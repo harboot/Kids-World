@@ -1,5 +1,5 @@
 {
-  "version": "8b8e7dbbdd46f2217923a99025fedf076b1e3212136c4320e5b6a07d87fc476d",
+  "version": "112ab92319a485017355053bd64ed76443ebdcea650b77ad7a5288f3781e7d6a",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "9b83618bc0628edbe976d9e6d01e2f8ede6f695eb5b6f3034a6c3f977230d4d5"
+      "revision": "dde61df4a785aa2ef2154630a32371e9e94fe88be7afda6790f3d046030c7a25"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -431,7 +431,7 @@
     },
     {
       "path": "./areas/princess-gallery/ariel-character.js",
-      "revision": "1ae8c556db4d78b8769675fb05ffc504069170b36a64a4ddf9adc3f656280952"
+      "revision": "77b24c6bb33e871b9ea65508f61e3aee880ca018f5bc8f3eab087154341eadfd"
     },
     {
       "path": "./areas/princess-gallery/ariel-reef.js",
@@ -455,7 +455,7 @@
     },
     {
       "path": "./areas/princess-gallery/aurora-character.js",
-      "revision": "4b6f9f1354368f3af5793c7e2cb0a12bfd9c6c06eccd730d989435e9f6e16eb2"
+      "revision": "04dbd1cb62d7da84730d311318309b512dd13428a34ee20105dd69382b920f89"
     },
     {
       "path": "./areas/princess-gallery/aurora-room.js",
@@ -467,7 +467,7 @@
     },
     {
       "path": "./areas/princess-gallery/belle-characters.js",
-      "revision": "b014741e6f0a5632a765093f48d4697aacc7c05fe5de367c04960a8014eb2a9d"
+      "revision": "3a857a89a7d99f9be43bf86375fc570e484cd6715ea5dea0f9571f2b60cfce9f"
     },
     {
       "path": "./areas/princess-gallery/belle-library.js",
@@ -483,7 +483,7 @@
     },
     {
       "path": "./areas/princess-gallery/cinderella-character.js",
-      "revision": "bcb324e9973130a29fefdbd5ce09a5c554275115df9b662e2a297db3e18c642e"
+      "revision": "1a46bd5d0bb9a48f1bc72a5d6488115af8711502ad3c4ce5e80222486bcaa040"
     },
     {
       "path": "./areas/princess-gallery/cinderella.js",
@@ -500,6 +500,10 @@
     {
       "path": "./areas/princess-gallery/exhibits.js",
       "revision": "861079e9964f2cb87bcb8b40e93246fe5cc44d894d498a58f2d246e386e25c05"
+    },
+    {
+      "path": "./areas/princess-gallery/gallery-humanoid.js",
+      "revision": "d0250d70ad8135dbb7c7afb20a6f978460184d3b0014d4df16e9364a7daaf9e3"
     },
     {
       "path": "./areas/princess-gallery/gallery.js",
@@ -527,7 +531,7 @@
     },
     {
       "path": "./areas/princess-gallery/jasmine-characters.js",
-      "revision": "bc0f525ee28d221cd7c4cfcd9ae50ed8631ad80586ff371dbf7d668d04333e64"
+      "revision": "dd7d639186015d96956a8700aa9a9efbfc9e3279ccb08b3c4e3d59f2c0ac5eb5"
     },
     {
       "path": "./areas/princess-gallery/jasmine-palace.js",
@@ -543,11 +547,11 @@
     },
     {
       "path": "./areas/princess-gallery/moana.js",
-      "revision": "1887e1063a91df657cb2c2c126567897729d6ed4e91fd465e653abb38b9542cc"
+      "revision": "362588036a76c4367711155155c4204382b52cb22a288e014b71640525389de1"
     },
     {
       "path": "./areas/princess-gallery/mulan-character.js",
-      "revision": "725f05be45f6cea5e7180736166b411de09af2b8056138ce39ad807a28f26a89"
+      "revision": "2dc0dbbf78cea478d4abb5df23d35ceec67e209b5547a56c65c283492bc429ad"
     },
     {
       "path": "./areas/princess-gallery/mulan-garden.js",
@@ -587,7 +591,7 @@
     },
     {
       "path": "./areas/princess-gallery/rapunzel-tower.js",
-      "revision": "32885d6a80b075c59a49afb57d7d8b023e86f51e01555f2f2f3f639b048eb0e5"
+      "revision": "7c3516a64780dec9715ba4560b169ea2e1b9e4cad879b4169f493daf1bf18d1e"
     },
     {
       "path": "./areas/princess-gallery/rapunzel.js",
@@ -603,7 +607,7 @@
     },
     {
       "path": "./areas/princess-gallery/snow-white.js",
-      "revision": "c91659ee9216033732498f68d3988b08eb1afb675d299141455c8095f0820e6f"
+      "revision": "5eee50ecccf1fd23055180716dccc25f49ff3b0d476e7d6d93c63f1fecfd17a0"
     },
     {
       "path": "./areas/princess-gallery/tasting.js",
@@ -611,7 +615,7 @@
     },
     {
       "path": "./areas/princess-gallery/tiana.js",
-      "revision": "1c2a16a8956f9ce13648c5ecd373982f0668c10d47263cbec43eeda7615c882a"
+      "revision": "405407dcad41625f05f3bcf7299518e7e95686be47fbdd2746dd9f23a9ca7868"
     },
     {
       "path": "./areas/princess-gallery/ticket-post.js",
@@ -619,7 +623,7 @@
     },
     {
       "path": "./areas/princess-gallery/visitors.js",
-      "revision": "a4c9b9ebb02381c0fdea06e4c8559bb21860f36f18c0dbe0cdd355816ac968ab"
+      "revision": "b8b8a151c07df7e2aa0adcecac110bec6874ba19fa1b7350f7143b2b46daba24"
     },
     {
       "path": "./areas/princess-gallery/walkway-lift.js",
@@ -923,7 +927,7 @@
     },
     {
       "path": "./core/humanoid/body.js",
-      "revision": "7b66a00f3340c0b0038dd3ba0f01f9b4d68352e541691e8b22271922a087eccf"
+      "revision": "cd5f2cce8192c6d7938add20c170d75c8918a5063b0686bbc0305e09860877c7"
     },
     {
       "path": "./core/humanoid/character-builder.js",
@@ -931,7 +935,7 @@
     },
     {
       "path": "./core/humanoid/character-config.js",
-      "revision": "82b637e2d1577e28673c9c5cbdf1732f04818c42cf685bfb1dba18dfd405db97"
+      "revision": "480c8e9f28f10f8ad90da36bc32890a9e736a6ee9cdcf7289a0d6dd1bb66cede"
     },
     {
       "path": "./core/humanoid/geometry.js",
