@@ -1,13 +1,51 @@
-# Universal Humanoid Rig
+# Universal Humanoid Character System
 
 The runtime lives in `core/humanoid/`. [humanoid.json](../character-lab/humanoid.json) is the canonical version 1 specification and the backend's existing contract. The PWA caches that shared JSON alongside the rig runtime for offline gameplay. Character Lab UI, AI files, and samples stay outside the mandatory cache.
 
-## Profiles and meshes
+## Build a character
 
-- Call `createHumanoidProfile()` for the original Character Lab proportions. To build another humanoid, supply a profile ID and override dimensions, joint-local rest positions or rotations, and socket-local positions or rotations by ID. Dimensional overrides adjust widths and segment lengths, and height scales the other rest offsets. Adjust the pelvis position explicitly when a new leg length requires a different ground clearance.
-- Pass the profile to `createRig(spec)`. Each call constructs new Three.js groups. The profile factory copies the canonical data and preserves all 18 joint IDs, the hierarchy, the nine attachment socket IDs, and version 1 limits. Use `rig.reset()` to restore joint transforms to profile rest.
-- Attach each mesh to its joint in local coordinates. For a legacy mesh baked in model space, update the bind matrices once and transform its vertices by the inverse joint bind matrix. Keep a small hidden overlap at seams where separate pieces articulate. Keep the NPC's world position and yaw on a parent above `rig.root`.
-- Use `rig.sockets.get(id)` for carried props and accessories. The sockets inherit their owning joint's transform and apply the profile's local position and orientation. A fitted prop may need a profile-specific position or scale adjustment.
+Import `createHumanoidCharacter(config, options)` from `core/humanoid/character-builder.js`. Omit the config for the original Character Lab look. The returned character exposes `root`, `joints`, `sockets`, `spec`, `meshes`, `contacts`, `footClearance`, and an `accessories` map. Attach the root to a world-placement group. Call `reset()` to restore joint rest transforms and `dispose()` to detach and release builder-owned meshes, materials, and JSON accessories. Geometry and materials are reused within each build where dimensions and shape match. Each character owns its configuration and resources.
+
+```js
+const character = createHumanoidCharacter({
+  version: 1,
+  id: 'courtyard-guard',
+  body: { preset: 'heavy', height: 1.9, shoulderWidth: .56, armThickness: 1.15 },
+  skin: { color: '#936240' },
+  face: { preset: 'square', expression: 'serious', eyeColor: '#445c49' },
+  hair: { style: 'bun', color: '#332726' },
+  clothing: {
+    top: { style: 'sleeveless_vest', color: '#283b49' },
+    bottom: { style: 'trousers', color: '#585047' },
+    footwear: { style: 'boots', color: '#272323' },
+  },
+});
+placement.add(character.root);
+```
+
+### Configuration v1
+
+Omitted fields inherit the Lab defaults or the selected preset. Version 1 accepts IDs starting with a lowercase letter and followed by letters, digits, or hyphens, up to 48 characters, and six-digit hex colors. Scale overrides take values from 0.65 to 1.6. Scale values of 1 use the underlying reference proportions. Invalid values and unknown fields throw before the character is added to the scene.
+
+| Section | Options |
+| --- | --- |
+| `body` | `preset` is `slim`, `normal`, `muscular`, or `heavy`. `height` is a reference stature from 1.2–2.4 m, `shoulderWidth` is 0.28–0.75 m, and `hipWidth` is 0.14–0.46 m. Scale controls are `chestScale` (width), `chestDepth`, `waistWidth`, `armLength`, `armThickness`, `legLength`, `legThickness`, `handSize`, `footSize`, `footHeight`, `headSize`, and `neckThickness`. `handPose` is `relaxed` or `grip`. |
+| `face` | `preset` is `round`, `oval`, or `square`. Scale controls are `headWidth`, `headDepth`, `jawWidth`, `noseSize`, `eyeSize`, `eyeSpacing`, `mouthWidth`, and `earSize`. The builder accepts `eyeColor`, `eyebrowColor`, and `facialHairColor`. |
+| `face` shapes | `chinShape` is `tapered`, `round`, or `square`. `cheekShape` is `soft`, `full`, or `defined`. `noseShape` is `straight`, `button`, or `aquiline`. `eyebrowShape` is `natural`, `straight`, `arched`, or `angled`. `mouthShape` is `neutral`, `smile`, or `frown`. `facialHair` is `none`, `mustache`, `beard`, or `goatee`. `expression` sets a `neutral`, `serious`, or `smile` expression before individual overrides. |
+| `skin` | `color`, with optional `highlight` and `shadow`. The exposed body shares the skin palette. |
+| `hair` | `style` is `bald`, `buzz_cut`, `short`, `side_parted`, `long`, `ponytail`, or `bun`. Set `color` independently. |
+| `clothing` | Each piece supports `style`, `color`, and `trimColor`. Top styles are `t_shirt`, `long_sleeve_shirt`, `sleeveless_vest`, and `jacket`. Bottom styles are `trousers` and `shorts`. Footwear styles are `shoes`, `boots`, and `sandals`. |
+| `accessories` | Up to 12 entries of `{ asset, position?, rotation?, scale? }`. Supply a complete existing v1 JSON geometry asset and optional socket-local offsets in meters and radians. The builder uses the shared Geometry Engine and applies per-asset and cumulative resource limits. |
+
+Body changes update exactly the affected parts, including limb segment lengths, their joint anchors, and socket positions. The builder adjusts the rest pelvis for leg length and sole clearance. Explicit limb, foot or head proportions can change finished visual height relative to the reference stature.
+
+### Specialized geometry
+
+Use the second argument for authored rig or mesh extensions. Pass `{ profile }` to override profile dimensions, named local joint transforms, or socket transforms. An existing complete `{ spec }` is accepted for compatibility. Profiles keep the shared 18-joint and nine-socket contract.
+
+Use `hooks.parts[part](context, buildDefault, side)` to replace or extend a region. Part keys are `hips`, `torso`, `neck`, `head`, `hair`, `arm`, `hand`, `leg`, and `foot`. Limb hooks can specialize one side with a key such as `leftArm`. Call `buildDefault()` to keep the standard geometry. The context provides the rig, config, palette, and joint-local `mesh(jointId, geometry, material, transform)`. Use `hooks.material(role, color)` for custom materials and `hooks.accessories(character, mount)` for programmatic props attached through `mount(socketId, geometry, material, transform)`. Meshes registered through these hooks transfer their geometry and materials to the character. External meshes added directly to sockets and custom textures remain caller-managed.
+
+A legacy baked mesh can be converted once using the inverse joint bind matrix. Coolie shares the builder's bare limbs, grip hands, neck, shorts, and shoes. Hooks retain his hand-authored facial planes, headband, and V-neck vest. His area owns the carried and ground sack geometry, collision footprint, and encounter logic. Future clothing such as skirts, robes or armor can use these same part hooks.
 
 ## Pose and animation
 

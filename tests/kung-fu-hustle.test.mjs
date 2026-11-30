@@ -345,7 +345,8 @@ test('Coolie uses simple articulated geometry and five carried sacks', async t =
     const position=geometry.attributes.position;
     assert.ok(position.count>=3&&position.itemSize===3);
     assert.equal((geometry.index?.count??position.count)%3,0);
-    for(const k of ['position','normal','color']){
+    assert.ok(m.material.vertexColors ? geometry.attributes.color : Number.isFinite(m.material.color.getHex()));
+    for(const k of ['position','normal', ...(m.material.vertexColors ? ['color'] : [])]){
       const attribute=geometry.attributes[k];
       assert.equal(attribute.count,position.count);
       assert.ok(attribute.array.every(Number.isFinite));

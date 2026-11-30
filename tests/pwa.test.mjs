@@ -340,7 +340,9 @@ test('the worker shares a download and serves lazy area modules and versioned st
   const source = await readFile(new URL('game.js', root), 'utf8');
   const rigPath = './character-lab/humanoid.json';
   const rig = await readFile(new URL(rigPath, root), 'utf8');
-  const files = { './index.html': shell, './stats.html': stats, './game.js': source, [rigPath]: rig };
+  const configPath = './areas/kung-fu-hustle/coolie-character.json';
+  const coolieConfig = await readFile(new URL(configPath, root), 'utf8');
+  const files = { './index.html': shell, './stats.html': stats, './game.js': source, [rigPath]: rig, [configPath]: coolieConfig };
   const firstStats = { revision: 1, updatedAt: '2026-11-23T18:10:00.000Z' };
   let release = await fixture({ ...files, './area-stats.json': JSON.stringify(firstStats) });
   const storage = new MemoryStorage();
@@ -358,7 +360,7 @@ test('the worker shares a download and serves lazy area modules and versioned st
     requests.push(url);
     if (offline) throw new TypeError('Offline');
     if (url === new URL('version.json', scope).href) return Response.json(release.manifest);
-    const headers = url.endsWith('/humanoid.json') ? { 'Content-Type': 'application/json' } : {};
+    const headers = url.endsWith('.json') ? { 'Content-Type': 'application/json' } : {};
     return new Response(release.payloads.get(url), { headers });
   };
   for (const [name, value] of Object.entries({ self: simulatedWorker, caches: storage, fetch: network })) {
@@ -424,7 +426,9 @@ test('the worker shares a download and serves lazy area modules and versioned st
     assert.equal(await module.text(), path);
   }
   for (const path of ['./areas/kung-fu-hustle/coolie-model.js', './core/humanoid/rig.js',
-    './core/humanoid/profile.js', './core/humanoid/pose.js', './core/humanoid/ik.js']) {
+    './core/humanoid/profile.js', './core/humanoid/pose.js', './core/humanoid/ik.js',
+    './core/humanoid/character-builder.js', './core/humanoid/body.js', './core/humanoid/head.js',
+    './core/humanoid/accessory.js', './core/humanoid/asset-validation.js']) {
     const dependency = await request(new URL(path, gameURL), 'cors');
     assert.equal(dependency.status, 200, path);
     assert.match(dependency.headers.get('Content-Type'), /javascript/);
@@ -433,6 +437,10 @@ test('the worker shares a download and serves lazy area modules and versioned st
   assert.equal(canonical.status, 200);
   assert.match(canonical.headers.get('Content-Type'), /^application\/json/);
   assert.deepEqual(await canonical.json(), JSON.parse(rig));
+  const config = await request(new URL(configPath, gameURL), 'cors');
+  assert.equal(config.status, 200);
+  assert.match(config.headers.get('Content-Type'), /^application\/json/);
+  assert.equal((await config.json()).id, 'coolie-porter');
   const firstData = new URL('area-stats.json', assetBase(scope, first.tag));
   assert.equal(await (await request('stats.html')).text(), `<html data-stats-url="${firstData.pathname}">`);
   assert.deepEqual(await (await request(firstData, 'cors')).json(), firstStats);

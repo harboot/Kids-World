@@ -1,5 +1,5 @@
 {
-  "version": "b22726377f7cce72710f33015cb7d482a548140ba5df9c8c01ab1ece9c69ccf2",
+  "version": "7a4cbe83763911aac0b63f1476bbb5fdc248f8d21d580cd4e6cb26f477f64696",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "1e707808cd3f7ecf656dc7170ee7da8ae9ba8efcd95420a7114cf8e38378734a"
+      "revision": "0312e88159c880d4c7af6bb6be9d11c4d0253319001f1d58123ae7b96960c098"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -210,12 +210,16 @@
       "revision": "9493c623ccc951430a2efdad639750525f82db729e993c5c4d1727fb62b37e9d"
     },
     {
+      "path": "./areas/kung-fu-hustle/coolie-character.json",
+      "revision": "d9b3d7d451fc5ade9dfa99375f4352d0052b29b8bada3677f5b2f3a7cb0f9aa0"
+    },
+    {
       "path": "./areas/kung-fu-hustle/coolie-model.js",
-      "revision": "013fc6f01509a3d7499ea0d8869010672d82d37f1a8cec918976b26588e0a0c5"
+      "revision": "4e9d36f69e3dc9326aba2308010673386a7dd9436724cbeb22c6e2a0753f0a07"
     },
     {
       "path": "./areas/kung-fu-hustle/coolie.js",
-      "revision": "382c9ede7f715bb7be2b731ff73d38e3bb903d8735d7c7149b35bef0cc61df37"
+      "revision": "b17a274c90584694c07af3bd15adb2e31ed2f8d1594ff93792ca2597a18215de"
     },
     {
       "path": "./areas/kung-fu-hustle/courtyard.js",
@@ -906,8 +910,40 @@
       "revision": "5b65fdd1baa1230c2a8a33d0b246564f7decaea286cd1f8e1853db37fc0e8fac"
     },
     {
+      "path": "./core/humanoid/accessory.js",
+      "revision": "c89cd06dd093826d8d29d312f9b37d802efd39f0ea43af9e34c160b97c58215c"
+    },
+    {
+      "path": "./core/humanoid/asset-validation.js",
+      "revision": "779654f66bc698f0caa34ad7961a7cc7153d4dfae5b9169cd4a5a92fecc308f9"
+    },
+    {
+      "path": "./core/humanoid/body.js",
+      "revision": "7b66a00f3340c0b0038dd3ba0f01f9b4d68352e541691e8b22271922a087eccf"
+    },
+    {
+      "path": "./core/humanoid/character-builder.js",
+      "revision": "0c61f8e02fe95212d09ccfdcf17546329b46d24ea666a11497b98f5c24442c64"
+    },
+    {
+      "path": "./core/humanoid/character-config.js",
+      "revision": "82b637e2d1577e28673c9c5cbdf1732f04818c42cf685bfb1dba18dfd405db97"
+    },
+    {
+      "path": "./core/humanoid/geometry.js",
+      "revision": "1f3a41927bb3df2d449d6cd263d12d270216acf12b769fc29607f915d44fff8d"
+    },
+    {
+      "path": "./core/humanoid/head.js",
+      "revision": "e7711addd49dd73dc762b81bdedc6308e0b9ae98c78b99d83b8fc7372ff3db44"
+    },
+    {
       "path": "./core/humanoid/ik.js",
       "revision": "73fe270285e70bdaa53be5f7cd4d54a590a385f9caf6e335b4d97d59c8ec26a3"
+    },
+    {
+      "path": "./core/humanoid/materials.js",
+      "revision": "61e2857b6fd078af84bd6ec0b4fbf9ff561a9b743bfc7aa8ebc986ea9f5f2732"
     },
     {
       "path": "./core/humanoid/pose.js",
@@ -1129,11 +1165,11 @@
     },
     {
       "path": "./character-lab/character.js",
-      "revision": "642b075832b3e6ebee3964d8549f2f4678c78c0cf1d107bb057e3cb418a17052"
+      "revision": "ee1028011114f088b437a3bdb7a0b167c3143d75dcafd2ea4dc3a7c2754f34b2"
     },
     {
       "path": "./character-lab/geometry-engine.js",
-      "revision": "d361cc1f51433f285155b4c37406ebb5e7cbac83bb88cb41e5ddfc04b64421a3"
+      "revision": "4213875b00663b2725df81d7fb891218c165e44175a967b5a28e0a6347f8a060"
     },
     {
       "path": "./character-lab/lab.css",
@@ -1193,7 +1229,7 @@
     },
     {
       "path": "./character-lab/validator.js",
-      "revision": "779654f66bc698f0caa34ad7961a7cc7153d4dfae5b9169cd4a5a92fecc308f9"
+      "revision": "6a35263b84454bad1d5ac2e3370f690b1473b7f65f911579b0ae822d53deda19"
     },
     {
       "path": "./character-lab/viewer.js",
