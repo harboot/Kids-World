@@ -56,16 +56,15 @@ async function missionFixture(t, { reducedMotion = () => false } = {}) {
 
 function assertSalute(npc) {
   npc.updateWorldMatrix(true,true);
-  const core=npc.getObjectByName('Uniform and head');
-  const arm=core.getObjectByName('Arm');
-  const elbow=arm.getObjectByName('Elbow');
-  const hand=elbow.getObjectByName('Hand');
-  const local=o=>core.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
-  const wrist=local(hand), joint=local(elbow);
-  assert.ok(joint.x<-.40 && joint.y>.49,'right elbow points outward');
-  assert.ok(wrist.x<-.12 && wrist.x>-.30 && wrist.y>.73 && wrist.y<.90 && wrist.z>.08,'right hand beside the temple');
-  const other=core.children.filter(o=>o.name==='Arm')[1];
-  assert.ok(local(other.getObjectByName('Hand')).y<.0,'left hand rests down');
+  const arm=npc.getObjectByName('rightShoulder'),elbow=npc.getObjectByName('rightElbow');
+  const hand=npc.getObjectByName('rightWrist'),head=npc.getObjectByName('head');
+  const local=o=>npc.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+  const palm=npc.worldToLocal(hand.localToWorld(new THREE.Vector3(0,-.045,.004)));
+  const joint=local(elbow), temple=npc.worldToLocal(head.localToWorld(new THREE.Vector3(-.115,.14,.06)));
+  assert.ok(joint.x<-.38 && joint.y>1.38,'right elbow points outward');
+  assert.ok(palm.x<-.085 && palm.x>-.24 && palm.y>1.53 && palm.y<1.67 && palm.z>.08,'right hand beside the temple');
+  assert.ok(palm.distanceTo(temple)<.14,'saluting palm stays near the head');
+  assert.ok(local(npc.getObjectByName('leftWrist')).y<.75,'left hand rests down');
   return arm.quaternion.clone();
 }
 
@@ -79,7 +78,7 @@ test('security panels at South Gate, West Post and East Post activate once and c
   assert.ok(node('04  /  EAST POST'));
   assert.equal(node('Motor Pool control panel'),undefined);
   assert.equal(node('South Lookout control panel'),undefined);
-  const guardArm = node('South Gate guard west').getObjectByName('Arm');
+  const guardArm = node('South Gate guard west').getObjectByName('rightShoulder');
   const panel = node('South Gate control panel');
   panels[0].act();
   panels[0].act();
@@ -141,7 +140,7 @@ test('tank is repaired in place with a single interaction, all parts reassemble 
 
 test('barracks inspection wakes one sleeping soldier, who stands and salutes before completion', async t=>{
   const {area,find,row,node,advance}=await missionFixture(t);
-  const npc=node('Barracks sleeping soldier'), arm=npc.getObjectByName('Arm');
+  const npc=node('Barracks sleeping soldier'), arm=npc.getObjectByName('rightShoulder');
   const [wake]=find('Wake Soldier');
   const initial=npc.position.clone();
   assert.equal(npc.parent.name,'Barracks 01');
@@ -461,4 +460,35 @@ test('all five CCTV optical origins clear their physical housings and nearby sce
     if(i<4)opts.prompt.act();
   }
   opts.prompt.act();
+});
+
+
+test('all Military Base human NPCs use independent canonical rigs and batched shared geometry',async t=>{
+  const {scene,node,advance}=await missionFixture(t);
+  const rigs=[];const batches=[];
+  scene.traverse(o=>{if(o.userData.militaryHumanoid)rigs.push(o);if(o.isInstancedMesh&&o.name.startsWith('Military Base animated humanoid '))batches.push(o);});
+  assert.equal(rigs.length,24);
+  assert.ok(batches.length>0);
+  assert.ok(batches.some(mesh=>mesh.count>=24),'common geometry is instanced across characters');
+  for(const root of rigs){
+    assert.equal(root.userData.humanoidRigVersion,1);
+    const joints=new Map();
+    root.traverse(o=>{if(o.userData.humanoidJointId)joints.set(o.userData.humanoidJointId,o);});
+    assert.equal(joints.size,18);
+    for(const side of ['right','left']){
+      assert.equal(joints.get(side+'Elbow').parent,joints.get(side+'Shoulder'));
+      assert.equal(joints.get(side+'Wrist').parent,joints.get(side+'Elbow'));
+      assert.equal(joints.get(side+'Knee').parent,joints.get(side+'Hip'));
+      assert.equal(joints.get(side+'Ankle').parent,joints.get(side+'Knee'));
+    }
+    assert.equal(root.getObjectByName('Military helmet').parent,joints.get('head'));
+  }
+  const pilot=node('Seated helicopter pilot');
+  assert.equal(pilot.getObjectByName('leftHip').rotation.x,-Math.PI/2);
+  assert.equal(pilot.getObjectByName('leftKnee').rotation.x,Math.PI/2);
+  const batch=batches.find(mesh=>mesh.count>=24);
+  const before=Array.from(batch.instanceMatrix.array);
+  advance(1);
+  assert.notDeepEqual(Array.from(batch.instanceMatrix.array),before);
+  for(const root of rigs){root.updateWorldMatrix(true,true);root.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite)));}
 });

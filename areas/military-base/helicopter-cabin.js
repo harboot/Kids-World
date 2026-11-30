@@ -1,3 +1,4 @@
+import { createMilitaryHuman, mountHelmet } from './humanoid.js';
 import { paintCanvasTexture, SURFACE_GAP } from '../../core/geometry.js';
 import { ink } from './scenery.js';
 
@@ -165,36 +166,58 @@ function seat(kit, moving, aircraft, side) {
 }
 
 function buildPilot(kit, moving, aircraft) {
-  const { group } = kit;
-  const { part, box, beam } = moving;
-  const pilot = group('Seated helicopter pilot', .55, .17, 1.06, 0, aircraft);
-  box(pilot, 0x536f61, 0, 1.68, -.05, .38, .54, .27, [.13, 0, 0]);
-  box(pilot, 0x69877a, 0, 1.74, .093, .30, .28, .072);
-  box(pilot, harness, 0, 1.60, .138, .35, .054, .043);
-  box(pilot, trim, 0, 1.602, .169, .076, .064, .024);
-  part(pilot, 'drum', 0xc8926d, 0, 1.955, .066, .081, .109, .08);
-  part(pilot, 'cap', 0xd0a074, 0, 2.16, .11, .167, .197, .155);
-  part(pilot, 'cap', 0x9cad8d, 0, 2.268, .085, .205, .142, .189);
-  box(pilot, 0x465956, 0, 2.217, .202, .32, .105, .125);
-  box(pilot, 0x65959c, 0, 2.209, .269, .265, .073, .019);
-  box(pilot, 0xabc9c2, 0, 2.23, .284, .245, .016, .016);
-  box(pilot, 0xd5a57c, 0, 2.137, .266, .054, .048, .052);
-  for (const side of [-1, 1]) {
-    const ear = side * .159;
-    part(pilot, 'drum', rubber, ear, 2.152, .101, .078, .055, .073, [0, 0, Math.PI / 2]);
-    part(pilot, 'drum', 0x717f77, ear + side * .031, 2.152, .101, .049, .026, .048, [0, 0, Math.PI / 2]);
-    beam(pilot, harness, [side * .134, 1.93, .081], [side * .079, 1.58, .157], .030);
-    beam(pilot, 0x54765f, [side * .155, 1.82, -.015], [side * .18, 1.59, .251], .114);
-    const palm = [side * .072, 1.73, .435];
-    beam(pilot, 0x6f916e, [side * .18, 1.59, .251], palm, .104);
-    part(pilot, 'cap', 0xc6956b, ...palm, .062, .06, .07);
-    box(pilot, 0x536e59, side * .107, 1.40, .274, .153, .18, .45);
-    box(pilot, rubber, side * .107, 1.15, .47, .139, .474, .15);
-    box(pilot, rubber, side * .107, .958, .56, .146, .093, .28);
+  const { THREE, group }=kit;
+  const {add,box,beam}=moving;
+  const pilot=group('Seated helicopter pilot',.55,.17,1.06,0,aircraft);
+  const rig=createMilitaryHuman(kit,moving,pilot,{
+    id:'military-pilot',body:{height:1.62,shoulderWidth:.36,hipWidth:.214,armThickness:.87,
+      legThickness:.94,headSize:1.03,handPose:'grip'},
+    skin:{color:'#d0a074'},face:{preset:'oval',expression:'neutral'},
+    hair:{style:'buzz_cut',color:'#39332c'},
+    clothing:{top:{style:'long_sleeve_shirt',color:'#536f61',trimColor:'#69877a'},
+      bottom:{style:'trousers',color:'#536e59'},
+      footwear:{style:'boots',color:'#303b39',trimColor:'#303b39'}}
+  },{
+    dimensions:{upperArmLength:.352,forearmLength:.205,thighLength:.36,shinLength:.34},
+    joints:{hips:{position:[0,1.43,.06]},spine:{position:[0,.12,-.08]},
+      chest:{position:[0,.14,.005]},neck:{position:[0,.25,.08]},
+      head:{position:[0,.08,.045]},
+      leftHip:{position:[.107,-.02,0]},rightHip:{position:[-.107,-.02,0]},
+      leftShoulder:{position:[.18,.13,0]},rightShoulder:{position:[-.18,.13,0]}}
+  });
+  const chest=rig.joints.get('chest'),head=rig.joints.get('head');
+  const gear=group('Pilot harness and flight vest',0,0,0,0,chest);
+  box(gear,0x69877a,0,.045,.119,.24,.235,.04);
+  box(gear,harness,0,-.09,.13,.29,.037,.035);
+  box(gear,trim,0,-.09,.151,.058,.041,.015);
+  for(const side of [-1,1])beam(gear,harness,[side*.116,.19,.103],[side*.065,-.09,.144],.025,.023);
+  const scale=1.62/1.82*1.03;
+  mountHelmet(kit,moving,head,0x9cad8d,'pilot',scale);
+  const visor=group('Pilot visor and headset',0,0,0,0,head);
+  const v=scale;
+  box(visor,0x465956,0,.118*v,.112*v,.248*v,.082*v,.060*v);
+  box(visor,0x65959c,0,.118*v,.147*v,.216*v,.055*v,.014*v);
+  box(visor,0xabc9c2,0,.137*v,.155*v,.195*v,.012*v,.010*v);
+  for(const side of [-1,1]){
+    add(visor,'drum',rubber,side*.139*v,.097*v,-.008*v,.051*v,.045*v,.062*v,[0,0,Math.PI/2]);
+    add(visor,'drum',0x717f77,side*.162*v,.097*v,-.008*v,.039*v,.024*v,.041*v,[0,0,Math.PI/2]);
   }
-  beam(pilot, rubber, [-.192, 2.144, .131], [-.163, 2.112, .235], .017);
-  beam(pilot, rubber, [-.163, 2.112, .235], [-.065, 2.092, .276], .016);
-  part(pilot, 'cap', rubber, -.065, 2.092, .276, .033, .019, .022);
+  beam(visor,rubber,[-.157*v,.093*v,.023*v],[-.125*v,.065*v,.104*v],.012);
+  beam(visor,rubber,[-.125*v,.065*v,.104*v],[-.048*v,.048*v,.137*v],.012);
+  add(visor,'cap',rubber,-.048*v,.048*v,.137*v,.023*v,.014*v,.016*v);
+
+  // Preserve the seated flight pose relative to the aircraft. The actual
+  // joint hierarchy carries the hands and feet, not detached primitives.
+  const down=new THREE.Vector3(0,-1,0);
+  for(const side of [-1,1]){
+    const key=side>0?'left':'right';
+    const shoulder=rig.joints.get(key+'Shoulder'),elbow=rig.joints.get(key+'Elbow');
+    const upper=new THREE.Quaternion().setFromUnitVectors(down,new THREE.Vector3(0,-.23,.266).normalize());
+    const lower=new THREE.Quaternion().setFromUnitVectors(down,new THREE.Vector3(-side*.088,.10,.15).normalize());
+    shoulder.quaternion.copy(upper);elbow.quaternion.copy(upper.clone().invert().multiply(lower));
+    rig.joints.get(key+'Hip').rotation.x=-Math.PI/2;
+    rig.joints.get(key+'Knee').rotation.x=Math.PI/2;
+  }
 }
 
 export function buildCabin(kit, moving, aircraft, document) {
