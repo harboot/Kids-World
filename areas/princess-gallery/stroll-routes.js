@@ -23,8 +23,8 @@ export function planStroll(route,blocked){
               const dr=side*width*(mode?Math.cos(t):Math.sin(t));
               const x=fx*f+fz*r,z=fz*f-fx*r;
               const yaw=Math.atan2(fx*df+fz*dr,fz*df-fx*dr);
-              if(blocked(x,z,yaw)){valid=false;break;}
               if(i){const prev=points[i-1];total+=Math.hypot(x-prev.x,z-prev.z);}
+              if(blocked(x,z,yaw,total)){valid=false;break;}
               points.push({x,z,yaw,distance:total});
             }
             if(valid&&(!best||total>best.length))best={points,length:total,span:length};

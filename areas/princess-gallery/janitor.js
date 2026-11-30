@@ -56,7 +56,7 @@ export function createJanitorMop(THREE,actor,rig,parts,palette,assemble){
     pad.rotation.y=.27*sweep;
     chest.rotation.set(.065,.055*sweep,.025*sweep);
     head.rotation.set(.23,.09*sweep,0);
-    actor.updateWorldMatrix(true,true);
+    actor.updateWorldMatrix(true,false);
     grip(arms[0],1.06-base.y);
     grip(arms[1],.96-base.y);
   };

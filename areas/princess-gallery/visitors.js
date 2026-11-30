@@ -372,15 +372,29 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
   // original collision circles: those are updated separately each frame.
   const movingCollisions=new Set(Object.values(routes).flatMap(r=>r.members.flatMap(g=>g.bodies.map(b=>b.collision))));
   const fixed=obstacles.filter(o=>!movingCollisions.has(o));
-  function blockedAt(route,dx,dz,yaw){
+  function blockedAt(route,dx,dz,yaw,distance){
     return route.members.some(({site,bodies})=>bodies.some(({radius,offset})=>{
-      const x=site.x+dx+Math.sin(yaw)*offset,z=site.z+dz+Math.cos(yaw)*offset;
-      return Math.abs(x)>38||z< -32||z>55||
-        strollObstacle(fixed,x,z,radius+.10)||blocksGround(x,z,radius+.10,0);
+      const clearAt=angle=>{
+        const x=site.x+dx+Math.sin(angle)*offset,z=site.z+dz+Math.cos(angle)*offset;
+        return Math.abs(x)>38||z< -32||z>55||
+          strollObstacle(route.fixed,x,z,radius+.10)||blocksGround(x,z,radius+.10,0);
+      };
+      if(clearAt(yaw))return true;
+      // Also validate the gradual change from the original facing direction
+      // on the first lap, notably the stroller's forward collision circle.
+      if(distance<route.speed*.75){
+        const glide=THREE.MathUtils.smoothstep(distance/route.speed,0,.75);
+        return clearAt(site.yaw+Math.atan2(Math.sin(yaw-site.yaw),Math.cos(yaw-site.yaw))*glide);
+      }
+      return false;
     }));
   }
   for(const route of Object.values(routes)){
-    route.path=planStroll(route,(x,z,yaw)=>blockedAt(route,x,z,yaw));
+    // The longest candidate is 12 m; restrict the obstacle scan to nearby
+    // geometry once, keeping load-time planning and frame checks lightweight.
+    route.fixed=fixed.filter(o=>route.members.some(({site})=>
+      !(o.right<site.x-17||o.left>site.x+17||o.back<site.z-17||o.front>site.z+17)));
+    route.path=planStroll(route,(x,z,yaw,distance)=>blockedAt(route,x,z,yaw,distance));
     for(const guest of route.members){
       guest.group.userData.strollLength=route.path?.length??0;
       guest.group.userData.strollSpan=route.path?.span??0;
@@ -405,7 +419,7 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
           });
           const blocked=changes.some(({guest,x,z,yaw})=>guest.bodies.some(({radius,offset})=>{
             const px=x+Math.sin(yaw)*offset,pz=z+Math.cos(yaw)*offset;
-            return strollObstacle(fixed,px,pz,radius+.10)||blocksGround(px,pz,radius+.10,0)||
+            return strollObstacle(route.fixed,px,pz,radius+.10)||blocksGround(px,pz,radius+.10,0)||
               (player?.y<3.9&&Math.hypot(player.x-px,player.z-pz)<radius+PLAYER_RADIUS+.13);
           }));
           if (!blocked){route.time=next;route.distance=distance;}

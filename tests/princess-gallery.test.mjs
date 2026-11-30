@@ -2088,3 +2088,39 @@ test('strolling gallery humanoids bend knees and settle when blocked',async t=>{
   assert.ok(guard.position.equals(pos));assert.ok(knees[0].every(k=>Math.abs(k.rotation.x)<.005));
   worlds.reset();assert.ok(knees.flat().every(k=>Math.abs(k.rotation.x)<.005));
 });
+
+
+test('gallery walkers have longer planned routes and janitor sweeps a floor-level mop',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {scene}=await worlds.load(ID);
+  const crowd=scene.getObjectByName('Gallery visitors and guards');
+  const walkers=crowd.children.slice(0,8);
+  const starts=walkers.map(o=>o.position.clone());
+  for(const actor of walkers){
+    assert.ok(actor.userData.strollSpan>=4,actor.name+' has an extended corridor');
+    assert.ok(actor.userData.strollLength>8,actor.name+' has a complete route');
+  }
+  const janitor=crowd.getObjectByName('Gallery janitor');
+  const mop=janitor.getObjectByName('Janitor mop');
+  const handle=mop.getObjectByName('Janitor mop handle');
+  const pad=mop.getObjectByName('Janitor mop head');
+  const initial=mop.position.clone(),rotation=handle.quaternion.clone();
+  const wrists=[];janitor.traverse(o=>{if(o.userData.humanoidJointId?.endsWith('Wrist'))wrists.push(o);});
+  assert.equal(wrists.length,2);
+  const before=wrists.map(o=>o.getWorldPosition(new THREE.Vector3()));
+  let range=0;
+  for(let i=0;i<60;i++)worlds.update(1/60,{x:0,y:EYE_HEIGHT,z:58});
+  assert.ok(mop.position.distanceTo(initial)>.03);
+  assert.ok(handle.quaternion.angleTo(rotation)>.01);
+  assert.ok(wrists.every((o,i)=>o.getWorldPosition(new THREE.Vector3()).distanceTo(before[i])>.005));
+  assert.ok(Math.abs(pad.getWorldPosition(new THREE.Vector3()).y-janitor.position.y)<.001);
+  for(let i=0;i<1200;i++){
+    worlds.update(1/60,{x:0,y:EYE_HEIGHT,z:58});
+    range=Math.max(range,...walkers.map((o,j)=>o.position.distanceTo(starts[j])));
+  }
+  assert.ok(range>4,'at least one walking group travels beyond the former small radius');
+  worlds.reset();
+  assert.ok(walkers.every((o,i)=>o.position.equals(starts[i])));
+  assert.ok(mop.position.distanceTo(initial)<1e-6);
+  assert.ok(handle.quaternion.angleTo(rotation)<1e-6);
+});
