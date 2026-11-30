@@ -47,7 +47,6 @@ export function buildTailor(THREE,scene,layout,onEncounter=()=>{}, sound=()=>{})
   }},hooks:{parts:{torso(){},hips(){},neck(){},head(){},hair(){}}}});
   root.add(rig.root);
   const upper=rig.joints.get('hips');
-  const torsoMarker=group('Tailor torso',root,0,.99,0);
   batch('Tailor white shirt and suspenders',upper,(o,b,t)=>{
     o(pants,0,-.025,0,.205,.13,.13,10,5);
     // Loose cotton shirt, with broad chest planes and a high-waisted trouser line.
@@ -97,19 +96,17 @@ export function buildTailor(THREE,scene,layout,onEncounter=()=>{}, sound=()=>{})
     const fore=rig.joints.get(anatomical+'Elbow');
     const armTarget=createCourtyardArm(THREE,root,rig,anatomical);
     const legTarget=createCourtyardLeg(THREE,root,rig,anatomical);
-    const foreMarker=group('Tailor '+side+' forearm',root);
-    const shoeMarker=group('Tailor '+side+' shoe',root);
     batch('Tailor '+side+' iron rings',fore,(o,b,t,add)=>{
       for(let j=0;j<9;j++)add(new THREE.TorusGeometry(.105-j*.0016,.017,8,16),0xffffff,0,-.027-j*.029,0,1,1,1,Math.PI/2);
     },metal);
-    return {s,armTarget,legTarget,fore,foreMarker,shoeMarker};
+    return {s,armTarget,legTarget};
   });
   // Static collision is kept narrow so the shop entrance remains usable.
   layout.solid(tailorPosition.x,tailorPosition.z,.64,.64,1.65);
   let ready=false,blend=0,turn=0;
   function pose(t){
     const hipY=mix(.99,.79,t);
-    upper.position.y=hipY;torsoMarker.position.y=hipY;
+    upper.position.y=hipY;
     upper.rotation.y=.035*t;
     head.rotation.y=-.035*t;
     for(const l of limbs){
@@ -117,13 +114,12 @@ export function buildTailor(THREE,scene,layout,onEncounter=()=>{}, sound=()=>{})
       // Horse stance: both shoes stay on the pavement and spread outward,
       // knees bend while the waist lowers.
       const footX=s*mix(.125,.43,t),footZ=s*mix(0,.10,t);
-      l.shoeMarker.position.set(footX,0,footZ);
       point.set(s*.125,hipY,0);end.set(s*mix(.125,.31,t),mix(.54,.43,t),.19*t+footZ*.45);
       tip.set(footX,rig.footClearance,footZ);l.legTarget.set(point,end,tip,s*.18*t);
       point.set(s*.245,hipY+.50,0);
       end.set(s*mix(.28,.35,t),hipY+mix(.19,.36,t),mix(.015,.25,t));
       tip.set(s*mix(.28,.245,t),hipY+mix(-.12,.68,t),mix(.035,.29,t));
-      l.armTarget.set(point,end,tip);l.foreMarker.quaternion.copy(l.fore.quaternion);
+      l.armTarget.set(point,end,tip);
     }
   }
   pose(0);

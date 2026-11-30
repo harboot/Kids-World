@@ -425,7 +425,7 @@ test('three new wall kiosks have usable entrances and the well is relocated',asy
 test('window resident shakes laundry and tracks only players on her gallery', async t => {
   const {visit}=await start(t);
   const root=visit.scene.getObjectByName('Resident animation root');
-  const head=root.getObjectByName('Resident head pivot');
+  const head=root.getObjectByName('neck').children.find(o=>o.name==='head');
   const arms=root.getObjectByName('Resident laundry arms');
   const cloth=root.getObjectByName('Resident laundry hinge');
   const cups=root.getObjectByName('Bra cups');
@@ -516,17 +516,18 @@ test('Tailor stands at east fabric shop, holds a Hung Gar guard nearby and relax
   assert.equal(root.position.y,0);
   const left=root.getObjectByName('Tailor left iron rings');
   const right=root.getObjectByName('Tailor right iron rings');
-  const torso=root.getObjectByName('Tailor torso');
-  const foot=root.getObjectByName('Tailor right shoe');
-  const forearm=root.getObjectByName('Tailor left forearm');
+  const torso=root.getObjectByName('hips');
+  const foot=root.getObjectByName('leftAnkle');
+  const forearm=root.getObjectByName('rightElbow');
   assert.ok(left&&right&&torso&&foot&&forearm);
   const neutral=forearm.quaternion.clone();
   const frame=(n,p)=>{for(let i=0;i<n;i++)visit.area.update(1/60,p);};
   const near=new THREE.Vector3(root.position.x-2,EYE_HEIGHT,root.position.z);
   frame(30,near);
   assert.ok(torso.position.y<.82);
-  assert.ok(foot.position.x>.4);
-  assert.ok(foot.position.y===0);
+  const localFoot=root.worldToLocal(foot.getWorldPosition(new THREE.Vector3()));
+  assert.ok(localFoot.x>.4);
+  assert.ok(localFoot.y>0&&localFoot.y<.2);
   assert.ok(forearm.quaternion.angleTo(neutral)>.5);
   frame(90,near);
   assert.ok(torso.position.y<.82);

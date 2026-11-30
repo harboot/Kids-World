@@ -1,3 +1,5 @@
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createCourtyardArm, createCourtyardLeg } from './courtyard-arm.js';
 import { floorRise, gallery, stories, wingSlope, wingX } from './layout.js';
 import { ink, masonryKit } from './masonry.js';
 import { EYE_HEIGHT } from '../../core/player.js';
@@ -131,7 +133,6 @@ export function buildResident(THREE, kit, scene, onEncounter=()=>{}, sound=()=>{
 
   kit.frame(wingX(-1, wallX, z), sill, z, yaw, () => {
     kit.mesh('Resident full-length robe', robe, robeGeometry(THREE));
-    kit.mesh('Faceted resident', 0xffffff, facetedResidentGeometry(THREE, robe, hands, 'body'));
     for (const [a, b] of [
       [[-.224, .649, .257], [-.120, .606, .294]],
       [[-.120, .606, .294], [0, .548, .285]],
@@ -149,6 +150,14 @@ export function buildResident(THREE, kit, scene, onEncounter=()=>{}, sound=()=>{
   root.position.set(wingX(-1, wallX, z), sill, z);
   root.rotation.y = yaw;
   scene.add(root);
+  const rig=createHumanoidCharacter({id:'window-resident',body:{preset:'heavy',height:1.9,shoulderWidth:.424,hipWidth:.32,armThickness:1.15,handSize:1.18,handPose:'grip'},
+    skin:{color:'#c98e6c'},face:{preset:'round'},hair:{style:'bun',color:'#322c28'},
+    clothing:{top:{style:'long_sleeve_shirt',color:'#bc848c',trimColor:'#e4c6c4'},bottom:{style:'trousers',color:'#bc848c'},footwear:{style:'shoes',color:'#745150'}}
+  },{profile:{dimensions:{upperArmLength:.46,forearmLength:.40,thighLength:.35,shinLength:.35},joints:{
+    hips:{position:[0,-.12,-.48]},spine:{position:[0,.45,.26]},chest:{position:[0,.283,.357]},
+    neck:{position:[.015,.16,.136]},head:{position:[0,.083,0]}
+  }},hooks:{parts:{hips(){},torso(){},head(){},hair(){}}}});
+  root.add(rig.root);
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, flatShading: true, roughness: .96, side: THREE.DoubleSide,
   });
@@ -161,16 +170,30 @@ export function buildResident(THREE, kit, scene, onEncounter=()=>{}, sound=()=>{
   }
   function part(name, parent, type) {
     const geometry = facetedResidentGeometry(THREE, robe, hands, type);
-    geometry.translate(-parent.position.x, -parent.position.y, -parent.position.z);
+    geometry.translate(-.015, -.856, -.273);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = name;
     mesh.castShadow = true;
     parent.add(mesh);
   }
-  const head = pivot('Resident head pivot', root, .015, .856, .273);
-  part('Resident animated head', head, 'head');
-  const arms = pivot('Resident laundry arms', root, 0, .613, .137);
-  part('Resident animated arms', arms, 'arms');
+  const head=rig.joints.get('head');
+  part('Resident animated head',head,'head');
+  const arms=pivot('Resident laundry arms',root,0,.613,.137);
+  const limbTargets=hands.map(([sign,hand])=>{
+    const side=sign>0?'left':'right';
+    return {sign,hand,arm:createCourtyardArm(THREE,root,rig,side),leg:createCourtyardLeg(THREE,root,rig,side)};
+  });
+  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+  function poseArms(){
+    const local=(v,x,y,z)=>root.worldToLocal(arms.localToWorld(v.set(x,y-.613,z-.137)));
+    for(const {sign,hand,arm} of limbTargets){
+      arm.set(local(a,sign*.212,.613,.137),local(b,sign*.587,hand[1]+.054,.418),local(c,...hand));
+    }
+  }
+  for(const {sign,leg} of limbTargets){
+    leg.set(a.set(sign*.16,-.12,-.48),b.set(sign*.16,-.42,-.52),c.set(sign*.16,-.79+rig.footClearance,-.51));
+  }
+
   // The cloth has its own hinge along the line between both hands. Rotation
   // preserves both grip points while the arms gently lift and shake the laundry.
   const left = new THREE.Vector3(...hands[0][1]);
@@ -183,12 +206,13 @@ export function buildResident(THREE, kit, scene, onEncounter=()=>{}, sound=()=>{
   const laundryKit = masonryKit(THREE, clothContents);
   buildBra(THREE, laundryKit, hands);
   laundryKit.finish();
+  poseArms();
 
   const target = new THREE.Vector3();
   const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
   let time = 0, greeted = false;
-  return {
-    reset(){time=0;greeted=false;arms.rotation.set(0,0,0);cloth.quaternion.identity();head.rotation.set(0,0,0);},
+  return {root,rig,
+    reset(){time=0;greeted=false;arms.rotation.set(0,0,0);cloth.quaternion.identity();head.rotation.set(0,0,0);poseArms();},
     update(dt, player) {
       if (!Number.isFinite(dt) || dt <= 0) return;
       dt = Math.min(dt, .1);
@@ -199,13 +223,14 @@ export function buildResident(THREE, kit, scene, onEncounter=()=>{}, sound=()=>{
       const wave = Math.sin(time * Math.PI * 2 / 2.0);
       arms.rotation.x = .11 * wave;
       arms.rotation.z = .035 * Math.sin(time * Math.PI * 2);
+      poseArms();
       cloth.quaternion.setFromAxisAngle(axis, .16 * Math.sin(time * Math.PI * 2 / .5));
       let turn = 0, tilt = 0, tracking=false;
       // Only players passing the same upper gallery can attract her gaze.
       if (player && Math.abs(player.y - EYE_HEIGHT - floorRise * (stories - 1)) < .65) {
         target.copy(player);
         root.worldToLocal(target);
-        target.sub(head.position);
+        target.sub(a.set(.015,.856,.273));
         const distance = Math.hypot(target.x, target.z);
         if (distance < 5.2 && target.z > .15) {
           tracking=true;
