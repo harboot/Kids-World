@@ -448,8 +448,8 @@ test('Beast breathes, tracks nearby players and returns to neutral behind or ups
   const {visit}=await start(t);
   const root=visit.scene.getObjectByName('The Beast — Fire Cloud Evil God');
   assert.deepEqual(root.position.toArray(),[.53,.01,9.72]);
-  const head=root.getObjectByName('Beast head pivot');
-  const body=root.getObjectByName('Beast breathing body');
+  const head=root.getObjectByName('neck').children.find(o=>o.name==='head');
+  const body=root.getObjectByName('spine');
   const throat=root.getObjectByName('Beast inflatable throat');
   const frame=(n,p)=>{for(let i=0;i<n;i++)visit.area.update(1/60,p);};
   const target=(x,z,y=EYE_HEIGHT)=>root.localToWorld(new THREE.Vector3(x,y,z));

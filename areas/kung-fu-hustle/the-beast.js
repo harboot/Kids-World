@@ -1,3 +1,5 @@
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createCourtyardArm, createCourtyardLeg } from './courtyard-arm.js';
 // Area-local frog stance NPC. Forward is local +Z.
 export const beastPosition = Object.freeze({ x: .53, y: .01, z: 9.72 });
 export const beastYawLimit = Math.PI / 3;
@@ -46,31 +48,33 @@ export function buildBeast(THREE, scene, layout, onEncounter=()=>{}, sound=()=>{
     g.computeVertexNormals();
     const m=new THREE.Mesh(g,material);m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
   }
-  // Grounded feet and hands remain fixed while the torso breathes.
-  batch('Beast planted limbs',root,(o,l)=>{
-    for(const s of [-1,1]){
-      l(cloth,[s*.22,.45,-.39],[s*.56,.30,-.76],.23,.20);
-      o(cloth,s*.56,.28,-.76,.23,.22,.25);
-      l(cloth,[s*.56,.29,-.76],[s*.40,.14,-1.08],.18,.12);
-      o(0x292929,s*.40,.10,-1.12,.17,.09,.25);
-      l(cloth,[s*.66,.29,.19],[s*.79,.12,.57],.16,.11);
-      o(skin,s*.80,.085,.64,.15,.075,.19);
-      for(let i=0;i<4;i++)o(skin,s*.80+(i-1.5)*.065,.055,.79,.034,.045,.09,6,4);
-      o(skin,s*.66,.07,.64,.065,.05,.09,6,4);
+  const rig=createHumanoidCharacter({id:'beast-frog-stance',body:{preset:'heavy',height:2.15,shoulderWidth:.70,hipWidth:.44,armThickness:1.6,legThickness:1.6,handSize:1.6,footSize:1.6},
+    skin:{color:'#b6815c'},face:{preset:'square'},hair:{style:'bald',color:'#42403c'},
+    clothing:{top:{style:'long_sleeve_shirt',color:'#242b2b'},bottom:{style:'trousers',color:'#242b2b'},footwear:{style:'shoes',color:'#292929'}}
+  },{profile:{dimensions:{upperArmLength:.40,forearmLength:.42,thighLength:.48,shinLength:.43},joints:{
+    hips:{position:[0,0,0]},spine:{position:[0,0,0]},chest:{position:[0,0,0]},neck:{position:[0,.67,.48]},head:{position:[0,0,0]}
+  }},hooks:{parts:{hips(){},torso(){},neck(){},head(){},hair(){}}}});
+  root.add(rig.root);
+  const body=rig.joints.get('spine');
+  const bodyMesh=group('Beast breathing body',body);
+  const limbs=[-1,1].map(sign=>{const side=sign>0?'left':'right';return {sign,arm:createCourtyardArm(THREE,root,rig,side),leg:createCourtyardLeg(THREE,root,rig,side)};});
+  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+  function poseLimbs(pulse=0){
+    for(const {sign,arm,leg} of limbs){
+      leg.set(a.set(sign*.22,.45,-.39),b.set(sign*.56,.30,-.76),c.set(sign*.40,rig.footClearance,-1.08));
+      arm.set(a.set(sign*.35,.51+.035*pulse,.20),b.set(sign*.66,.29,.19),c.set(sign*.79,.12,.57));
     }
-  });
-  const body=group('Beast breathing body',root);
-  batch('Beast dark jacket and upper arms',body,(o,l)=>{
+  }
+  poseLimbs();
+  batch('Beast dark jacket',bodyMesh,(o,l)=>{
     o(cloth,0,.46,-.27,.45,.30,.70,12,7);
     o(fold,0,.51,.17,.38,.25,.37);
     for(const s of [-1,1]){
-      o(cloth,s*.35,.52,.21,.23,.22,.25);
-      l(cloth,[s*.35,.51,.20],[s*.66,.29,.19],.21,.16);
       l(fold,[s*.18,.66,.33],[s*.07,.51,.51],.065,.04,5);
     }
     o(skin,0,.63,.46,.22,.20,.22);
   });
-  const head=group('Beast head pivot',body,0,.67,.48);
+  const head=rig.joints.get('head');
   const tilt=group('Beast raised head',head);tilt.rotation.x=-.16;
   batch('Beast faceted bald face',tilt,(o,l)=>{
     o(skin,0,.27,.06,.245,.30,.235,14,9);
@@ -110,13 +114,12 @@ export function buildBeast(THREE, scene, layout, onEncounter=()=>{}, sound=()=>{
   const fallenHead=tilt.clone(true);
   fallenHead.position.set(0,.16,.48);fallenHead.rotation.set(Math.PI/2,0,0);fallen.add(fallenHead);
   fallen.visible=false;
-  const planted=root.getObjectByName('Beast planted limbs');
   const target=new THREE.Vector3();
   let time=0, defeated=false;
   const smooth=t=>t*t*(3-2*t);
-  return {root, setDefeated(value){
+  return {root,rig, setDefeated(value){
     defeated=Boolean(value);time=0;body.position.y=0;head.rotation.y=0;throat.scale.set(1,1,1);
-    planted.visible=body.visible=!defeated;fallen.visible=defeated;tilt.rotation.x=-.16;
+    rig.root.visible=!defeated;fallen.visible=defeated;tilt.rotation.x=-.16;poseLimbs();
   }, update(dt,player){
     if(defeated)return;
     if(!Number.isFinite(dt)||dt<=0)return;
@@ -124,14 +127,14 @@ export function buildBeast(THREE, scene, layout, onEncounter=()=>{}, sound=()=>{
     if(before<1.15&&time>=1.15)sound('croak',beastPosition,5);
     const pulse=time<1.15?smooth(time/1.15):time<1.45?1:time<2.75?1-smooth((time-1.45)/1.3):0;
     throat.scale.set(1+.30*pulse,1+.35*pulse,1+.38*pulse);
-    body.position.y=.035*pulse;
+    body.position.y=.035*pulse;poseLimbs(pulse);
     let turn=0;
     if(player){
       target.copy(player);root.worldToLocal(target);
       const sameFloor=Math.abs(target.y-1.68)<1.05;
       const distance=Math.hypot(target.x,target.z);
-      turn=beastHeadTarget(target.x,target.z-head.position.z,distance,sameFloor);
-      if(sameFloor&&distance<4&&target.z-head.position.z>0)onEncounter('beast');
+      turn=beastHeadTarget(target.x,target.z-.48,distance,sameFloor);
+      if(sameFloor&&distance<4&&target.z-.48>0)onEncounter('beast');
     }
     head.rotation.y+=(turn-head.rotation.y)*(1-Math.exp(-6*dt));
   }};
