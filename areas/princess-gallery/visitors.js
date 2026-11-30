@@ -1,3 +1,4 @@
+import { createNpcWalk } from '../../core/humanoid/walk.js';
 import { createGalleryHumanoid } from './gallery-humanoid.js';
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
 import { PLAYER_RADIUS } from '../../core/movement.js';
@@ -75,7 +76,7 @@ function assemble(THREE, source, target, material) {
   target.add(new THREE.Mesh(geometry, material));
 }
 
-function buildPerson(THREE, group, parts, palette, style, color, skinColor, hairColor, satchel) {
+function buildPerson(THREE, group, parts, palette, style, color, skinColor, hairColor, satchel, index) {
   const { part, beam, matte } = parts;
   const { navy, boots, linen, gold, ink, white, leather, trim, fabricMesh, skirt, hem } = palette;
   const guard = style === 'guard';
@@ -145,7 +146,7 @@ function buildPerson(THREE, group, parts, palette, style, color, skinColor, hair
     part(body, 'gem', gold, .223, .817, .220, .027, .030, .015);
   }
   if(body.children.length)assemble(THREE, body, costume, fabricMesh);
-  const legs=[-1,1].map(side=>model.named(side>0?'leftHip':'rightHip',group.name+(side<0?' left leg':' right leg')));
+  for(const side of [-1,1])model.named(side>0?'leftHip':'rightHip',group.name+(side<0?' left leg':' right leg'));
   const head=model.named('head',group.name+' head');
   const headDetails=addGroup(THREE,head,'Local head accessories',0,.15,0);
   const face=new THREE.Group();
@@ -182,23 +183,32 @@ function buildPerson(THREE, group, parts, palette, style, color, skinColor, hair
     for (let i=0;i<7;i++) part(detail, 'box', linen, (i-3)*.032, -.90, 0, .027, .10, .16);
     assemble(THREE, detail, mop, fabricMesh);
   }
-  return (time, still, phase, pace = 0, vendorNearby = false) => {
+  const walk=createNpcWalk(model.rig,{
+    strideScale:dress?.72:parent?.85:1,armSwing:guard?.7:1,
+    torsoSway:dress||parent?0:1,initialPhase:index*.37
+  });
+  return (time, still, phase, distance = 0, vendorNearby = false, dt=0, reset=false) => {
     const glance = still ? 0 : Math.sin(time * .86 + phase);
     const gesture = still ? 0 : Math.sin(time * 1.45 + phase);
-    const step = Math.sin(time * 7.1) * pace;
+    const {weight}=reset?walk.reset():walk.update(distance/group.scale.x,dt,{still});
     const serve = still || !vendor ? 0 : (.35 + .65 * Number(vendorNearby)) * Math.max(0, gesture) ** 2;
-    legs[0].rotation.x = step * .29;
-    legs[1].rotation.x = -step * .29;
     head.rotation.set(child ? -.057 + gesture * .050 : glance * .037, glance * (guard ? .10 : .16),
       child ? .09 + glance * .067 : glance * .037);
     for (const [index, { arm, elbow }] of arms.entries()) {
       const side = index ? 1 : -1;
-      const pointing = child && index === 1 && pace === 0;
+      const pointing = child && index === 1 && weight < .01;
       const serving = index === 1 ? serve : 0;
-      arm.rotation.set(parent ? -1.24 : pointing ? -1.44 + gesture * .12 :
-        -.11 + (gesture * .078 - step * .44) * side - serving * .62,
-      pointing ? -.19 : 0, parent ? 0 : side * (pointing ? .23 : .12) + serving * .45);
-      elbow.rotation.x = parent ? -.13 : pointing ? -.14 + gesture * .14 : (guard ? -.11 : -.21) - serving * .84;
+      // The shared gait already weights its swing. Add only the remaining
+      // idle contribution; keep the stroller's two-handed pushing pose.
+      if(parent){
+        arm.rotation.set(-1.24,0,0);elbow.rotation.x=-.13;
+      }else{
+        const idle=1-weight;
+        arm.rotation.x+=idle*(pointing?-1.44+gesture*.12:-.11+gesture*.078*side-serving*.62);
+        arm.rotation.y=idle*(pointing?-.19:0);
+        arm.rotation.z=THREE.MathUtils.lerp(arm.rotation.z,side*(pointing?.23:.12)+serving*.45,idle);
+        elbow.rotation.x+=idle*(pointing?-.14+gesture*.14:(guard?-.11:-.21)-serving*.84);
+      }
       if (janitor && index === 1) {
         arm.rotation.set(-.36, 0, .14 + gesture * .08);
         elbow.rotation.x = -.38 + gesture * .08;
@@ -328,28 +338,29 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
     const group = addGroup(THREE, visitors, name, x, 0, z, yaw);
     group.scale.setScalar(scale);
     const bodies = style === 'ticket' ? [] : [occupant(obstacles, style === 'child' ? .42 : .54, 0)];
-    const pose = buildPerson(THREE, group, parts, palette, style, color, skin, hair, satchel);
+    const pose = buildPerson(THREE, group, parts, palette, style, color, skin, hair, satchel, index);
     const stroller = style === 'parent' ? buildStroller(THREE, group, parts, palette) : null;
     if (stroller) bodies.push(occupant(obstacles, .72, 1.12));
-    const guest = { site, group, pose, stroller, bodies, phase: index * 1.17, pace: 0, distance: 0 };
+    const guest = { site, group, pose, stroller, bodies, phase: index * 1.17, stepDistance: 0, distance: 0 };
     if (route) routes[route].members.push(guest);
     return guest;
   });
 
   let time = 0;
   function place(guest, x, z, yaw) {
-    guest.distance += Math.hypot(x - guest.group.position.x, z - guest.group.position.z);
+    guest.stepDistance = Math.hypot(x - guest.group.position.x, z - guest.group.position.z);
+    guest.distance += guest.stepDistance;
     guest.group.position.set(x, guest.site.y ?? 0, z);
     guest.group.rotation.y = yaw;
     for (const body of guest.bodies) body.place(x, z, yaw);
   }
 
-  function poseAll(still, player) {
+  function poseAll(still, player, dt=0, reset=false) {
     for (const guest of guests) {
-      const { site, pose, phase, stroller, distance, pace } = guest;
+      const { site, pose, phase, stroller, distance, stepDistance } = guest;
       const nearby = site.style === 'vendor' && player && player.y < 3.9 &&
         Math.hypot(player.x - site.x, player.z - site.z) < 5;
-      pose(time, still, phase, still ? 0 : pace, nearby);
+      pose(time, still, phase, still ? 0 : stepDistance, nearby, dt, reset);
       stroller?.pose(time, still, distance);
     }
   }
@@ -360,14 +371,15 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
     for (const guest of guests) {
       const { x, z, yaw } = guest.site;
       place(guest, x, z, yaw);
-      guest.distance = guest.pace = 0;
+      guest.distance = guest.stepDistance = 0;
     }
-    poseAll(true);
+    poseAll(true,undefined,0,true);
   }
   reset();
 
   return {
     update(dt, still, player) {
+      for(const guest of guests)guest.stepDistance=0;
       if (!still) {
         time += dt;
         for (const route of Object.values(routes)) {
@@ -386,12 +398,11 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
               radius + PLAYER_RADIUS + .13));
           if (!blocked) route.time = next;
           for (const { guest, x, z, yaw } of changes) {
-            guest.pace = blocked ? 0 : glide;
             if (!blocked) place(guest, x, z, yaw);
           }
         }
       }
-      poseAll(still, player);
+      poseAll(still, player, dt);
     },
     reset,
   };
