@@ -1,0 +1,260 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { apiUrl } from '../character-lab/ai-config.js';
+import { createGenerationController, requestGeneration } from '../character-lab/ai-client.js';
+import { validateAiResponse } from '../character-lab/ai-response-validator.js';
+import { createAssetRegistry } from '../character-lab/asset-registry.js';
+import { createAnimationPlayer } from '../character-lab/animation-engine.js';
+import { createRig } from '../character-lab/rig.js';
+import { createAccessory } from '../character-lab/geometry-engine.js';
+
+const read = path => JSON.parse(readFileSync(new URL('../character-lab/' + path, import.meta.url)));
+const spec = read('humanoid.json');
+const limits = read('ai-limits.json');
+const walk = read('samples/animations/walk.json');
+const wave = read('samples/animations/wave.json');
+const jump = read('samples/animations/one-leg-jump.json');
+const sword = read('samples/accessories/sword.json');
+const hat = {
+  version: 1, id: 'new-hat', name: 'New Hat', socket: 'head',
+  nodes: [
+    { id: 'brim', type: 'cylinder', dimensions: { radiusTop: .19, radiusBottom: .19, height: .025 } },
+    { id: 'top', type: 'cylinder', position: [0,.063,0], dimensions: { radiusTop: .112, radiusBottom: .126, height: .11 } },
+  ],
+};
+const response = (...operations) => ({ version: 1, message: 'Created assets.', operations });
+const add = (type, asset) => ({ operation: 'add', type, targetId: null, asset });
+const replace = (type, asset, targetId = asset.id) => ({ operation: 'replace', type, targetId, asset });
+const remove = (type, targetId) => ({ operation: 'remove', type, targetId });
+const context = { accessories: [], animations: [], activeActionId: null };
+
+function setup(overrides = {}) {
+  const rig = createRig(spec);
+  const player = createAnimationPlayer(rig, walk);
+  const disposed = [];
+  const registry = createAssetRegistry({
+    spec, limits, defaultActionId: walk.id,
+    buildAccessory(asset) {
+      const handle = createAccessory(asset, rig, { attach: false });
+      return {
+        attach: () => handle.attach(),
+        dispose: () => {
+          disposed.push(asset.id);
+          handle.dispose();
+        },
+      };
+    },
+    selectAnimation: clip => player.select(clip),
+    ...overrides,
+  });
+  return { rig, player, disposed, registry };
+}
+
+test('AI request sends only prompt and session JSON with a per-request bearer token', async () => {
+  const endpoint = apiUrl(' https://api.example.org/generate.php ');
+  assert.equal(endpoint, 'https://api.example.org/generate.php');
+  assert.throws(() => apiUrl('https://private:secrets@example.org/generate.php'), /HTTPS/);
+  assert.throws(() => apiUrl('https://api.example.org/generate.php?key=bad'), /HTTPS/);
+  assert.throws(() => apiUrl('http://api.example.org/generate.php'), /HTTPS/);
+  assert.equal(apiUrl('http://127.0.0.1:8000/generate.php', { allowLocal: true }), 'http://127.0.0.1:8000/generate.php');
+  const edited = { ...context, accessories: [hat] };
+  const controller = new AbortController();
+  let calls = 0;
+  const options = {
+    url: endpoint, prompt: '  Tambahkan mahkota\nBuat animasi lompat.  ', token: 'ephemeral-token',
+    context: edited, limits, signal: controller.signal,
+    async fetcher(url, options) {
+      calls++;
+      assert.equal(url, endpoint);
+      assert.equal(options.method, 'POST');
+      assert.equal(options.headers.Authorization, 'Bearer ephemeral-token');
+      assert.equal(options.credentials, 'omit');
+      assert.equal(options.redirect, 'error');
+      assert.deepEqual(JSON.parse(options.body), {
+        version: 1, prompt: 'Tambahkan mahkota\nBuat animasi lompat.', context: edited,
+      });
+      assert.equal(options.body.includes('ephemeral-token'), false);
+      controller.abort();
+      assert.equal(options.signal.aborted, true);
+      return Response.json(response());
+    },
+  };
+  assert.deepEqual(await requestGeneration(options), response());
+  await assert.rejects(requestGeneration({ ...options, token: '' }), /access token/);
+  await assert.rejects(requestGeneration({ ...options, prompt: '😃'.repeat(1001) }), /4000 bytes/);
+  assert.equal(calls, 1);
+});
+
+test('AI client handles API and decoding errors without retrying', async () => {
+  const options = { url: 'https://api.example.org', prompt: 'Jump', token: 'token', context, limits };
+  let calls = 0;
+  const send = (promise) => requestGeneration({ ...options, fetcher: async () => { calls++; return promise; } });
+  await assert.rejects(send(Response.json({ error: { message: 'Too many requests.' } }, { status: 429 })), /Too many requests/);
+  await assert.rejects(send(new Response('partial {')), /invalid JSON/);
+  await assert.rejects(requestGeneration({ ...options, fetcher: async () => { throw new TypeError('network'); } }), /could not be reached/);
+  assert.equal(calls, 2);
+});
+
+test('response envelope rejects unknown fields, missing payloads, removal data, and excessive operations', () => {
+  const payload = response(add('accessory', hat));
+  assert.equal(validateAiResponse(payload, 10), payload);
+  for (const bad of [
+    null, { ...payload, version: '1' }, { ...payload, surprise: 1 }, { ...payload, message: ' ' },
+    { ...payload, activeActionId: [] }, response(add('script', hat)),
+    response({ operation: 'remove', type: 'accessory', targetId: hat.id, asset: null }),
+    response({ operation: 'add', type: 'accessory', targetId: null }),
+    response({ operation: 'add', type: 'accessory', asset: hat }),
+  ]) assert.throws(() => validateAiResponse(bad, 10));
+  assert.throws(() => validateAiResponse(payload, 0), /operation count/);
+});
+
+test('registry adds multiple assets, replaces by stable ID, removes and disposes only requested assets', () => {
+  const { rig, registry, disposed, player } = setup();
+  registry.apply(response(add('accessory', hat), add('accessory', sword), add('animation', jump), add('animation', wave)));
+  assert.equal(rig.sockets.get('head').children[0].name, hat.id);
+  assert.equal(rig.sockets.get('rightHand').children[0].name, sword.id);
+  assert.equal(registry.context().activeActionId, wave.id);
+  assert.equal(player.status, walk.name);
+  assert.equal(player.trigger(), true);
+  assert.equal(player.status, wave.name);
+  player.update(3);
+  assert.equal(player.status, walk.name);
+
+  const oldSword = rig.sockets.get('rightHand').children[0];
+  const red = { ...hat, nodes: hat.nodes.map(node => ({ ...node, color: '#ff2222' })) };
+  registry.apply(response(replace('accessory', red)));
+  assert.deepEqual(disposed, [hat.id]);
+  assert.equal(registry.context().accessories[0].id, hat.id);
+  assert.equal(rig.sockets.get('head').children[0].children[0].material.color.getHexString(), 'ff2222');
+  assert.equal(rig.sockets.get('rightHand').children[0], oldSword);
+  assert.equal(registry.context().activeActionId, wave.id);
+  assert.equal(registry.select(jump.id), true);
+  registry.apply(response(remove('accessory', sword.id), remove('animation', jump.id)));
+  assert.equal(registry.context().activeActionId, null);
+  assert.equal(player.trigger(), false);
+  assert.equal(rig.sockets.get('rightHand').children.length, 0);
+  assert.deepEqual(disposed, [hat.id, sword.id]);
+  registry.reset();
+  assert.deepEqual(registry.context(), context);
+  assert.equal(rig.sockets.get('head').children.length, 0);
+});
+
+test('registry validates every operation, limits, references, and active selection before allocation', () => {
+  const { registry, rig } = setup({ limits: { ...limits, accessories: 1, keyframes: 80 } });
+  registry.apply(response(add('accessory', hat), add('animation', wave)));
+  const before = registry.context();
+  const head = rig.sockets.get('head').children[0];
+  const invalidClip = structuredClone(jump);
+  invalidClip.tracks[0].keys[0][1] = 1;
+  const invalidHat = { ...hat, socket: 'unknown' };
+  for (const bad of [
+    response(remove('accessory', hat.id), add('animation', invalidClip)),
+    response(replace('accessory', invalidHat)),
+    response(replace('animation', jump, wave.id)),
+    response(add('accessory', sword)),
+    response(add('animation', jump)),
+    response(remove('animation', hat.id)),
+    response(add('accessory', hat)),
+    response(replace('accessory', hat), remove('accessory', hat.id)),
+    response(add('animation', walk)),
+    { ...response(), activeActionId: hat.id },
+    { ...response(), activeActionId: 'missing' },
+  ]) {
+    assert.throws(() => registry.apply(bad));
+    assert.deepEqual(registry.context(), before);
+    assert.equal(rig.sockets.get('head').children[0], head);
+  }
+  const { registry: selection } = setup();
+  selection.apply({ ...response(add('animation', wave), add('animation', jump)), activeActionId: wave.id });
+  assert.equal(selection.context().activeActionId, wave.id);
+  selection.apply({ ...response(), activeActionId: null });
+  assert.equal(selection.context().activeActionId, null);
+});
+
+test('transaction rolls back staged resources after construction, attachment, or selection failure', () => {
+  for (const failure of ['construction', 'attachment', 'selection']) {
+    const attached = new Set();
+    let selected = null;
+    const { registry } = setup({
+      buildAccessory(asset) {
+        if (failure === 'construction' && asset.id === sword.id) throw new Error(failure);
+        return {
+          attach() {
+            attached.add(asset);
+            if (failure === 'attachment' && asset.id === sword.id) throw new Error(failure);
+          },
+          dispose() { attached.delete(asset); },
+        };
+      },
+      selectAnimation(clip) {
+        if (failure === 'selection' && clip?.id === jump.id) throw new Error(failure);
+        selected = clip?.id;
+      },
+    });
+    registry.apply(response(add('accessory', hat), add('animation', wave)));
+    const before = registry.context();
+    const red = { ...hat, name: 'Red Hat' };
+    assert.throws(() => registry.apply(response(
+      replace('accessory', red), add('accessory', sword), add('animation', jump),
+    )), new RegExp(failure));
+    assert.deepEqual(registry.context(), before);
+    assert.deepEqual([...attached], [before.accessories[0]]);
+    assert.equal(selected, wave.id);
+  }
+});
+
+test('Reset invalidates delayed results and permits a fresh generation', async () => {
+  const { registry } = setup();
+  const statuses = [];
+  const inFlight = [];
+  const controller = createGenerationController({
+    registry,
+    report: status => statuses.push(status),
+    request: options => new Promise(resolve => inFlight.push({ ...options, resolve })),
+  });
+  registry.apply(response(add('accessory', hat)));
+  const stale = controller.generate('Edit hat', 'private-token');
+  assert.deepEqual(inFlight[0].context.accessories, [hat]);
+  assert.equal(await controller.generate('Duplicate', 'private-token'), false);
+  controller.reset();
+  assert.equal(inFlight[0].signal.aborted, true);
+  assert.deepEqual(registry.context(), context);
+  const fresh = controller.generate('Create a wave', 'private-token');
+  inFlight[0].resolve(response(add('accessory', sword)));
+  inFlight[1].resolve(response(add('animation', wave)));
+  assert.equal(await stale, false);
+  assert.equal(await fresh, true);
+  assert.deepEqual(registry.context().accessories, []);
+  assert.equal(registry.context().activeActionId, wave.id);
+  assert.deepEqual(statuses, ['Generating...', '', 'Generating...', 'Validating...', 'Completed']);
+});
+
+test('Reset between receipt and validation prevents a response from committing', async () => {
+  const { registry } = setup();
+  const statuses = [];
+  let resume;
+  const controller = createGenerationController({
+    registry,
+    report: status => statuses.push(status),
+    request: async () => response(add('accessory', hat)),
+    yieldForStatus: () => new Promise(resolve => { resume = resolve; }),
+  });
+  const pending = controller.generate('Add hat', 'private-token');
+  await Promise.resolve();
+  assert.equal(statuses.at(-1), 'Validating...');
+  controller.reset();
+  resume();
+  assert.equal(await pending, false);
+  assert.deepEqual(registry.context(), context);
+  assert.deepEqual(statuses, ['Generating...', 'Validating...', '']);
+});
+
+test('deployment configuration and PHP backend are excluded from the PWA inventory', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../version.json', import.meta.url)));
+  const goesInRelease = ({ path }) => path.startsWith('./character-lab/backend/') ||
+    path === './character-lab/ai-deployment.json';
+  assert.equal([...manifest.files, ...manifest.onDemandFiles].some(goesInRelease), false);
+  assert.equal(manifest.files.some(({ path }) => path.startsWith('./character-lab/')), false);
+  assert.ok(manifest.onDemandFiles.some(({ path }) => path === './character-lab/asset-registry.js'));
+});

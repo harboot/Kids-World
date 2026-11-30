@@ -11,6 +11,7 @@ const roots = ['areas', 'assets', 'core', 'pwa', 'vendor'];
 const catalogPath = 'area-catalog.js';
 const entryFiles = ['area-stats.json', 'game.js', 'index.html', 'manifest.webmanifest', 'snow.html', 'stats.html', 'style.css'];
 const developmentDirs = new Set(['docs', 'test', 'tests', '__tests__', 'node_modules']);
+const deploymentOnly = new Set(['character-lab/backend', 'character-lab/ai-deployment.json']);
 const developmentFile = /\.(?:md|markdown|map)$|\.(?:test|spec)\.[cm]?js$/i;
 
 async function scan(directory) {
@@ -18,6 +19,7 @@ async function scan(directory) {
   const files = await Promise.all(entries.map(entry => {
     if (entry.name.startsWith('.')) return [];
     const path = directory + '/' + entry.name;
+    if (deploymentOnly.has(path)) return [];
     if (entry.isDirectory()) return developmentDirs.has(entry.name) ? [] : scan(path);
     if (entry.isFile()) return developmentFile.test(entry.name) ? [] : path;
     throw new Error(`Unsupported release entry: ${path}`);

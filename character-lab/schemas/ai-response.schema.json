@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai-response.schema.json",
+  "title": "Character Lab generation response v1",
+  "description": "Session limits and asset references are checked against the proposed state at runtime.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "message", "operations"],
+  "properties": {
+    "version": { "const": 1 },
+    "message": { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S" },
+    "operations": { "type": "array", "items": { "$ref": "#/$defs/operation" } },
+    "activeActionId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9-]{0,47}$" },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "type", "targetId"],
+      "properties": {
+        "operation": { "enum": ["add", "replace", "remove"] },
+        "type": { "enum": ["accessory", "animation"] },
+        "targetId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "asset": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "operation": { "const": "add" } } },
+          "then": { "properties": { "targetId": { "type": "null" } } },
+          "else": { "properties": { "targetId": { "$ref": "#/$defs/id" } } }
+        },
+        {
+          "if": { "properties": { "operation": { "const": "remove" } } },
+          "then": { "not": { "required": ["asset"] } },
+          "else": { "required": ["asset"] }
+        },
+        {
+          "if": { "properties": { "type": { "const": "accessory" } } },
+          "then": { "properties": { "asset": { "$ref": "geometry.schema.json" } } },
+          "else": { "properties": { "asset": { "$ref": "animation.schema.json" } } }
+        }
+      ]
+    }
+  }
+}

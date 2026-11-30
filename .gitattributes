@@ -1,0 +1,3 @@
+/character-lab/backend export-ignore
+/character-lab/backend/** export-ignore
+/character-lab/.character-lab-state export-ignore

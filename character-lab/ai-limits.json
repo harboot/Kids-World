@@ -1,0 +1,13 @@
+{
+  "promptBytes": 4000,
+  "contextBytes": 393216,
+  "requestBytes": 524288,
+  "operations": 10,
+  "accessories": 12,
+  "animations": 16,
+  "nodes": 240,
+  "triangles": 36000,
+  "keyframes": 3000,
+  "actionSeconds": 60,
+  "clientTimeoutSeconds": 105
+}

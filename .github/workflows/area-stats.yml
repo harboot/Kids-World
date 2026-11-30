@@ -1,6 +1,7 @@
 name: Generate area statistics and publish release
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -31,6 +32,8 @@ jobs:
       - run: node scripts/generate-pwa-manifest.mjs --check
       - name: Commit generated files and stage the validated release
         id: release
+        env:
+          CHARACTER_LAB_API_URL: ${{ vars.CHARACTER_LAB_API_URL }}
         shell: bash
         run: |
           base=$(git rev-parse HEAD)
@@ -68,6 +71,8 @@ jobs:
           release_dir="$RUNNER_TEMP/kids-world-pages"
           mkdir -p "$release_dir"
           git archive HEAD | tar -x -C "$release_dir"
+          test ! -e "$release_dir/character-lab/backend"
+          node scripts/configure-character-lab-pages.mjs "$release_dir"
           echo "publish=true" >> "$GITHUB_OUTPUT"
       - name: Upload the generated Pages release
         if: steps.release.outputs.publish == 'true'
