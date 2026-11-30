@@ -1,5 +1,5 @@
 {
-  "version": "b614f9bc2a7ad17a9f033f4c1d3c565636cd461b0128576ed003ea2a965367bc",
+  "version": "5a558184e955048ba41533dfc8ccfadf599ac549d7789a181a2565f38cd68955",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5f50434e6eda38480a69e800e61e006a8c15832b18809873f0332b385102d1cb"
+      "revision": "b322198b8a91217459facc398bfef8467455bbfb1c63e4357df32cab982b5d0a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -47,7 +47,7 @@
     },
     {
       "path": "./areas/arendelle-village/index.js",
-      "revision": "4afe03b6131c9420d2e5279ee487018e49fb9dd0875e6b5c295fe0e561234952"
+      "revision": "2a783b8871acf58d1a57c926a4013874c52b5b5d9198df10f4893d7cc972253e"
     },
     {
       "path": "./areas/arendelle-village/interactions.js",
@@ -94,8 +94,12 @@
       "revision": "73531735aced5c526bdd553485e6119c86b5eef990fbfaa346c5b43f916d4cc8"
     },
     {
+      "path": "./areas/arendelle-village/villager-routes.js",
+      "revision": "9b340ff96562c5916e65ad595037318100290d8501c8c4cc4b7451e3faf5f4c5"
+    },
+    {
       "path": "./areas/arendelle-village/villager.js",
-      "revision": "4f6bf781facd698b186481b35318b0ad4152b209d19a543fdb3ae3f024888b5a"
+      "revision": "e3fa963b537886831f54739e3354632700c1149faddb26743e47b11c922e9077"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
