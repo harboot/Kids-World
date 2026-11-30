@@ -274,6 +274,29 @@ export function createScenery(THREE, scene, document, playerRadius = PLAYER_RADI
 
   function movingParts() {
     const parts = new Map();
+    const customShapes = new Map();
+    // Builder geometries are deterministic. Share equal geometry across NPCs,
+    // while retaining each joint-local matrix and per-instance uniform color.
+    function addHumanoid(rig) {
+      const keys = new Map(), duplicates = new Set(), materials = new Set();
+      for (const mesh of rig.meshes) {
+        const g=mesh.geometry;
+        if (!keys.has(g)) {
+          const key=JSON.stringify([Array.from(g.attributes.position.array),Array.from(g.attributes.normal.array),g.index?Array.from(g.index.array):null]);
+          keys.set(g,key);
+        }
+        const key=keys.get(g);
+        if (!customShapes.has(key)) customShapes.set(key,{kind:'humanoid '+customShapes.size, geometry:g, entries:[],unlit:false});
+        const batch=customShapes.get(key);
+        if(batch.geometry!==g)duplicates.add(g);
+        mesh.updateMatrix();
+        batch.entries.push({node:mesh.parent,local:mesh.matrix.clone(),tint:mesh.material.color.getHex()});
+        materials.add(mesh.material);
+        mesh.removeFromParent();
+      }
+      for(const geometry of duplicates)geometry.dispose();
+      for(const material of materials)material.dispose();
+    }
     function add(node, kind, tint, x, y, z, w, h, d, rotation = [], unlit = false) {
       const key = kind + ':' + unlit;
       if (!parts.has(key)) parts.set(key, { kind, unlit, entries: [] });
@@ -286,7 +309,7 @@ export function createScenery(THREE, scene, document, playerRadius = PLAYER_RADI
     }
     function update() {
       scene.updateMatrixWorld();
-      for (const { mesh, entries } of parts.values()) {
+      for (const { mesh, entries } of [...parts.values(),...customShapes.values()]) {
         entries.forEach(({ node, local }, index) => {
           mesh.setMatrixAt(index, matrix.multiplyMatrices(node.matrixWorld, local));
         });
@@ -294,10 +317,10 @@ export function createScenery(THREE, scene, document, playerRadius = PLAYER_RADI
       }
     }
     function build() {
-      for (const partsOfKind of parts.values()) {
+      for (const partsOfKind of [...parts.values(),...customShapes.values()]) {
         const { kind, unlit, entries } = partsOfKind;
         const material = kind === 'shadow' ? (shadowInk ??= shadowMaterial()) : unlit ? unlitMaterial : staticMaterial;
-        const mesh = new THREE.InstancedMesh(shape(kind), material, entries.length);
+        const mesh = new THREE.InstancedMesh(partsOfKind.geometry ?? shape(kind), material, entries.length);
         mesh.name = 'Military Base animated ' + kind;
         if (kind === 'shadow') mesh.raycast = () => {};
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -309,7 +332,7 @@ export function createScenery(THREE, scene, document, playerRadius = PLAYER_RADI
       update();
     }
     return {
-      add, build, update,
+      add, build, update, addHumanoid,
       part: add,
       groundShadow(node, x, z, width, depth, y = .048) {
         add(node, 'shadow', 0x344f61, x, y, z, width, depth, 1, [-Math.PI / 2, 0, 0]);

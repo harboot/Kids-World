@@ -1,3 +1,4 @@
+import { createMilitaryHuman, mountHelmet, hex } from './humanoid.js';
 import { fence, lookout, repairTank } from './layout.js';
 import { ink } from './scenery.js';
 
@@ -17,15 +18,15 @@ export function buildSoldiers(kit, moving) {
   const { THREE } = kit;
   const down = new THREE.Vector3(0,-1,0);
   const upperLength=.25, lowerLength=.30;
-  const upperSalute=new THREE.Quaternion().setFromUnitVectors(down,new THREE.Vector3(-.19,.155,.055).normalize());
-  const lowerSaluteWorld=new THREE.Quaternion().setFromUnitVectors(down,new THREE.Vector3(.245,.20,.12).normalize());
+  const upperSalute=new THREE.Quaternion().setFromUnitVectors(down,new THREE.Vector3(-.16,.19,.045).normalize());
+  const lowerSaluteWorld=new THREE.Quaternion().setFromUnitVectors(down,new THREE.Vector3(.255,.16,.085).normalize());
   const lowerSalute=upperSalute.clone().invert().multiply(lowerSaluteWorld);
   function salutePose(arms, amount) {
     const t=THREE.MathUtils.clamp(amount,0,1);
     const right=arms[0];
     right.rotation.set(0,0,-.08);
     right.quaternion.slerp(upperSalute,t);
-    right.getObjectByName('Elbow').quaternion.identity().slerp(lowerSalute,t);
+    right.getObjectByName('rightElbow').quaternion.identity().slerp(lowerSalute,t);
   }
 
   function person(name, role, x, z, yaw, action = 'idle', route = null, elevation = 0, parent = kit.scene) {
@@ -33,40 +34,45 @@ export function buildSoldiers(kit, moving) {
     const skin = skinTones[index % skinTones.length];
     const colors = uniforms[role];
     const npc = group(name, x, elevation, z, yaw, parent);
-    const core = group('Uniform and head', 0, .79, 0, 0, npc);
-    add(core, 'box', colors.trousers, 0, .011, 0, .41, .15, .28);
-    add(core, 'box', colors.jacket, 0, .31, 0, .48, .49, .34);
-    add(core, 'box', colors.vest, 0, .324, .157, .43, .34, .12);
-    add(core, 'box', ink.dark, 0, .107, 0, .45, .09, .35);
-    add(core, 'box', ink.yellow, 0, .11, .187, .11, .07, .03);
-    add(core, 'box', colors.patch, .13, .453, .226, .126, .055, .021);
-    add(core, 'box', colors.vest, 0, .28, -.183, .34, .33, .14);
-    add(core, 'drum', skin, 0, .58, 0, .094, .129, .098);
-    const head = group('Head', 0, .718, .014, 0, core);
-    add(head, 'cap', skin, 0, .026, 0, .181, .196, .156);
-    add(head, 'box', skin, 0, .012, .152, .072, .055, .051);
-    for (const side of [-1, 1]) add(head, 'box', 0x40392d, side * .068, .058, .147, .035, .031, .018);
-    add(head, 'cap', colors.helmet, 0, .143, -.014, .207, .112, .185);
-    add(head, 'box', colors.helmet, 0, .096, .09, .324, .051, .235);
-    if (role === 'medic') {
-      add(core, 'box', colors.patch, -.132, .41, .224, .032, .104, .025);
-      for (const side of [-1, 1]) add(core, 'box', colors.patch, -.132 + side * .033, .41, .224, .035, .031, .025);
+    const rig=createMilitaryHuman(kit,moving,npc,{
+      id:'military-'+index,body:{preset:role==='guard'?'muscular':'normal',height:1.68,
+        shoulderWidth:.49,hipWidth:.218,armThickness:1.04,legThickness:1.03,headSize:1.04},
+      skin:{color:hex(skin)},face:{preset:['square','oval','round'][index%3],
+        expression:role==='guard'?'serious':'neutral',eyeSize:.94,noseSize:[.91,1.03,1.12][index%3]},
+      hair:{style:index%3===0?'bald':'buzz_cut',color:['#302b29','#4c382b','#211e20'][index%3]},
+      clothing:{top:{style:'long_sleeve_shirt',color:hex(colors.jacket),trimColor:hex(colors.vest)},
+        bottom:{style:'trousers',color:hex(colors.trousers),trimColor:hex(colors.trousers)},
+        footwear:{style:'boots',color:hex(ink.dark),trimColor:'#26333d'}}
+    },{
+      dimensions:{upperArmLength:upperLength,forearmLength:lowerLength,thighLength:.335,shinLength:.334},
+      joints:{hips:{position:[0,.79,0]},spine:{position:[0,.14,0]},chest:{position:[0,.17,0]},
+        neck:{position:[0,.238,0]},head:{position:[0,.092,.014]},
+        leftHip:{position:[.109,-.023,0]},rightHip:{position:[-.109,-.023,0]},
+        leftShoulder:{position:[.245,.13,0]},rightShoulder:{position:[-.245,.13,0]}}
+    });
+    const core=rig.joints.get('hips'),spine=rig.joints.get('spine'),chest=rig.joints.get('chest');
+    const head=rig.joints.get('head');
+    const arms=['right','left'].map(side=>rig.joints.get(side+'Shoulder'));
+    const elbows=['right','left'].map(side=>rig.joints.get(side+'Elbow'));
+    const legs=['right','left'].map(side=>rig.joints.get(side+'Hip'));
+    const knees=['right','left'].map(side=>rig.joints.get(side+'Knee'));
+    const ankles=['right','left'].map(side=>rig.joints.get(side+'Ankle'));
+    // Only role-specific kit is added over shared clothing. Slim vest panels
+    // and insignia sit on the chest; no legacy collar, torso or belt overlays.
+    const vest=group('Military utility vest',0,0,0,0,chest);
+    add(vest,'box',colors.vest,0,.065,.135,.29,.245,.045);
+    add(vest,'box',colors.vest,0,.055,-.127,.29,.245,.040);
+    for(const sign of [-1,1]){
+      add(vest,'box',colors.vest,sign*.118,.105,.113,.060,.204,.040,[0,0,sign*.13]);
+      add(vest,'box',colors.vest,sign*.081,-.007,.162,.106,.075,.040);
     }
-    const arms = [];
-    const legs = [];
-    for (const side of [-1, 1]) {
-      const arm = group('Arm', side * .28, .44, 0, 0, core);
-      add(arm, 'box', colors.jacket, 0, -upperLength/2, 0, .141, upperLength+.03, .178);
-      const elbow=group('Elbow',0,-upperLength,0,0,arm);
-      add(elbow,'box',colors.jacket,0,-lowerLength/2,0,.127,lowerLength+.025,.145);
-      const hand=group('Hand',0,-lowerLength-.045,0,0,elbow);
-      add(hand,'box',skin,0,0,0,.112,.115,.075);
-      arms.push(arm);
-      const leg = group('Leg', side * .109, .78, 0, 0, npc);
-      add(leg, 'box', colors.trousers, 0, -.321, 0, .174, .67, .189);
-      add(leg, 'box', ink.dark, 0, -.706, .043, .184, .151, .279);
-      legs.push(leg);
+    add(vest,'box',colors.patch,.092,.132,.161,.080,.036,.012);
+    if(role==='medic'){
+      add(vest,'box',0xf0e7cd,-.085,.133,.163,.077,.073,.010);
+      add(vest,'box',colors.patch,-.085,.133,.170,.020,.055,.008);
+      add(vest,'box',colors.patch,-.085,.133,.171,.055,.020,.008);
     }
+    mountHelmet(kit,moving,head,colors.helmet,role,1.68/1.82*1.04);
     if (!route && action !== 'sleep') groundShadow(npc, .143, -.11, .84, .68, .048);
     poses.push(time => {
       const phase = time * (action === 'march' ? 7.1 : 5.8) + index * (action === 'march' ? .055 : .48);
@@ -81,23 +87,26 @@ export function buildSoldiers(kit, moving) {
         npc.rotation.y = Math.atan2(endX - x, endZ - z) + turn;
         gait = Math.abs(direction) * .43;
       }
-      core.position.y = .79 + (action === 'idle' ? Math.sin(time * 2.1 + index) * .012 : Math.abs(Math.sin(phase)) * gait * .14);
+      core.position.y=.79+(action==='idle'?0:Math.abs(Math.sin(phase))*gait*.07);
+      spine.position.y=.14+(action==='idle'?Math.sin(time*2.1+index)*.006:0);
       head.rotation.y = Math.sin(time * .9 + index * .72) * (action === 'idle' ? .16 : .04);
       for (const [i, arm] of arms.entries()) {
         const swing = Math.sin(phase + i * Math.PI);
         arm.rotation.x = (action === 'idle' ? Math.sin(time * 1.8 + index + i) * .065 : swing * gait);
         arm.rotation.z = i === 0 ? -.08 : .08;
-        arm.getObjectByName('Elbow').quaternion.identity();
-        legs[i].rotation.x = -swing * gait * .77;
+        elbows[i].quaternion.identity();
+        legs[i].rotation.x=-swing*gait*.77;
+        knees[i].rotation.x=Math.max(0,-swing)*gait*.65;
+        ankles[i].rotation.x=-legs[i].rotation.x-knees[i].rotation.x;
       }
       const gesture = gestures.get(name);
       if (gesture) {
         const envelope = Math.min(1, gesture.time / .24, (gesture.duration - gesture.time) / .33);
         if (gesture.type === 'salute') {
-          core.position.y=.79;
+          core.position.y=.79;spine.position.y=.14;
           head.rotation.set(0,0,0);
           arms[1].rotation.set(0,0,.08);
-          for(const leg of legs) leg.rotation.x=0;
+          for(const chain of [legs,knees,ankles])for(const joint of chain)joint.rotation.x=0;
           salutePose(arms,Math.min(1,gesture.time/.30));
         } else {
           for (const arm of arms) arm.rotation.x = -1.27 * envelope;
@@ -105,7 +114,7 @@ export function buildSoldiers(kit, moving) {
         }
       } else head.rotation.x = 0;
     });
-    return {npc,core,head,arms,legs};
+    return {npc,rig,core,spine,head,arms,elbows,legs,knees,ankles};
   }
 
   person('South Gate guard west', 'guard', -3.08, fence.south - 3.1, .23);
@@ -132,7 +141,7 @@ export function buildSoldiers(kit, moving) {
 
   const hall=kit.scene.getObjectByName('Barracks 01');
   const sleeperModel=person('Barracks sleeping soldier','guard',-4.06,4.53,0,'sleep',null,.915,hall);
-  const {npc,core,head,arms,legs}=sleeperModel;
+  const {npc,core,spine,head,arms,elbows,legs,knees,ankles}=sleeperModel;
   const localPoint=new kit.THREE.Vector3(-2.65,.135,3.75);
   hall.updateWorldMatrix(true,false);hall.localToWorld(localPoint);
   let wakeTime=-1;
@@ -142,11 +151,13 @@ export function buildSoldiers(kit, moving) {
     const b=Math.max(0,Math.min(1,(wakeTime-.55)/.45));
     npc.position.set(-4.06+1.31*a,.135+.78*(1-a),4.53-.78*a);
     npc.rotation.set(-Math.PI/2*(1-a),Math.PI/2*a,0,'YXZ');
-    core.position.y=.79;head.rotation.set(0,0,0);
+    core.position.y=.79;spine.position.y=.14;head.rotation.set(0,0,0);
     for(const leg of legs)leg.rotation.x=-Math.PI/2*a*(1-b);
+    for(const knee of knees)knee.rotation.x=Math.PI/2*a*(1-b);
+    for(const ankle of ankles)ankle.rotation.x=0;
     for(const [i,arm] of arms.entries()){
       arm.rotation.set(0,0,i===0?-.08:.08);
-      arm.getObjectByName('Elbow').quaternion.identity();
+      elbows[i].quaternion.identity();
     }
     if(wakeTime>=1) salutePose(arms,Math.min(1,(wakeTime-1)/.22));
   }
