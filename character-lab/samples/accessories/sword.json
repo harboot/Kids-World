@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "id": "sword",
+  "name": "Sword",
+  "socket": "rightHand",
+  "nodes": [
+    {
+      "id": "sword-root",
+      "type": "group",
+      "rotation": [0, 0, -0.13]
+    },
+    {
+      "id": "grip",
+      "type": "cylinder",
+      "dimensions": {
+        "radiusTop": 0.021,
+        "radiusBottom": 0.019,
+        "height": 0.142
+      },
+      "color": "#513242",
+      "parent": "sword-root"
+    },
+    {
+      "id": "pommel",
+      "type": "sphere",
+      "dimensions": {
+        "radius": 0.028
+      },
+      "position": [0, -0.089, 0],
+      "color": "#e9a956",
+      "parent": "sword-root",
+      "scale": [1, 0.72, 0.78]
+    },
+    {
+      "id": "guard",
+      "type": "box",
+      "dimensions": {
+        "width": 0.154,
+        "height": 0.03,
+        "depth": 0.044
+      },
+      "position": [0, 0.076, 0],
+      "color": "#e7ab59",
+      "parent": "sword-root"
+    },
+    {
+      "id": "blade",
+      "type": "extrude",
+      "dimensions": {
+        "outline": [
+          [-0.033, 0],
+          [0.033, 0],
+          [0.027, 0.37],
+          [0, 0.449],
+          [-0.027, 0.37]
+        ],
+        "depth": 0.014
+      },
+      "position": [0, 0.086, -0.007],
+      "color": "#bad2da",
+      "parent": "sword-root",
+      "material": {
+        "roughness": 0.32,
+        "metalness": 0.32
+      }
+    },
+    {
+      "id": "fuller",
+      "type": "box",
+      "dimensions": {
+        "width": 0.011,
+        "height": 0.29,
+        "depth": 0.003
+      },
+      "position": [0, 0.261, 0.008],
+      "color": "#e4eef0",
+      "parent": "sword-root"
+    }
+  ]
+}

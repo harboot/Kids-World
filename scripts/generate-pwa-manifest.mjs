@@ -26,12 +26,13 @@ async function scan(directory) {
 }
 
 const areas = await readAreaSources(fileURLToPath(root));
-const inventory = [...entryFiles, ...(await Promise.all(roots.map(scan))).flat()].sort();
+const standalone = new Set(['move.html', ...await scan('character-lab')]);
+const inventory = [...entryFiles, ...standalone, ...(await Promise.all(roots.map(scan))).flat()].sort();
 const sources = new Map(await Promise.all(inventory.map(async path => [path, await readFile(new URL(path, root))])));
 const metadata = {};
 const registry = {};
-const mandatory = new Set(inventory.filter(path => !path.startsWith('areas/')));
-const optional = new Set();
+const mandatory = new Set(inventory.filter(path => !path.startsWith('areas/') && !standalone.has(path)));
+const optional = new Set(standalone);
 const owners = new Set();
 
 for (const { id, visibility, thumbnail, entry, directory, metadataPath } of areas) {

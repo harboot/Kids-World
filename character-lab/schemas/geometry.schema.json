@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "geometry.schema.json",
+  "title": "Character Lab accessory geometry v1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+    },
+    "socket": {
+      "enum": ["head", "face", "chest", "back", "waist", "leftHand", "leftFoot", "rightHand", "rightFoot"]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      },
+      "minItems": 1,
+      "maxItems": 64
+    }
+  },
+  "required": ["version", "id", "name", "socket", "nodes"],
+  "additionalProperties": false,
+  "description": "Runtime additionally checks geometry topology, hierarchy, combined scale, and the cumulative triangle budget.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9-]{0,47}$"
+    },
+    "size": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 2
+    },
+    "node": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": ["group", "box", "sphere", "cylinder", "cone", "capsule", "torus", "lathe", "extrude", "custom"]
+        },
+        "parent": {
+          "$ref": "#/$defs/id"
+        },
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "rotation": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -6.283185307179586,
+            "maximum": 6.283185307179586
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "scale": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 4
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "dimensions": {
+          "type": "object"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "material": {
+          "type": "object",
+          "properties": {
+            "roughness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metalness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "box"
+              }
+            }
+          },
+          "then": {
+            "required": ["dimensions"],
+            "properties": {
+              "dimensions": {
+                "$ref": "#/$defs/box"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "sphere"
+              }
+            }
+          },
+          "then": {
+            "required": ["dimensions"],
+            "properties": {
+              "dimensions": {
+                "$ref": "#/$defs/sphere"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "cylinder"
+              }
+            }
+          },
+          "then": {
+            "required": ["dimensions"],
+            "properties": {
+              "dimensions": {
+                "$ref": "#/$defs/cylinder"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "cone"
+              }
+            }
+          },
+          "then": {
+            "required": ["dimensions"],
+            "properties": {
+              "dimensions": {
+                "$ref": "#/$defs/cone"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "capsule"
+              }
+            }
+          },
+          "then": {
+            "required": ["dimensions"],
+            "properties": {
+              "dimensions": {
+                "$ref": "#/$defs/capsule"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "torus"
+              }
+            }
+          },
+          "then": {
+            "required": ["dimensions"],
+            "properties": {
+              "dimensions": {
+                "$ref": "#/$defs/torus"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "lathe"
+              }
+            }
+          },
+          "then": {
+            "required": ["dimensions"],
+            "properties": {
+              "dimensions": {
+                "$ref": "#/$defs/lathe"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "extrude"
+              }
+            }
+          },
+          "then": {
+            "required": ["dimensions"],
+            "properties": {
+              "dimensions": {
+                "$ref": "#/$defs/extrude"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "custom"
+              }
+            }
+          },
+          "then": {
+            "required": ["dimensions"],
+            "properties": {
+              "dimensions": {
+                "$ref": "#/$defs/custom"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["dimensions"]
+                },
+                {
+                  "required": ["color"]
+                },
+                {
+                  "required": ["material"]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "box": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/size"
+        },
+        "height": {
+          "$ref": "#/$defs/size"
+        },
+        "depth": {
+          "$ref": "#/$defs/size"
+        }
+      },
+      "required": ["width", "height", "depth"],
+      "additionalProperties": false
+    },
+    "sphere": {
+      "type": "object",
+      "properties": {
+        "radius": {
+          "$ref": "#/$defs/size"
+        }
+      },
+      "required": ["radius"],
+      "additionalProperties": false
+    },
+    "cylinder": {
+      "type": "object",
+      "properties": {
+        "radiusTop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "radiusBottom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "height": {
+          "$ref": "#/$defs/size"
+        }
+      },
+      "required": ["radiusTop", "radiusBottom", "height"],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "properties": {
+            "radiusTop": {
+              "$ref": "#/$defs/size"
+            }
+          }
+        },
+        {
+          "properties": {
+            "radiusBottom": {
+              "$ref": "#/$defs/size"
+            }
+          }
+        }
+      ]
+    },
+    "cone": {
+      "type": "object",
+      "properties": {
+        "radius": {
+          "$ref": "#/$defs/size"
+        },
+        "height": {
+          "$ref": "#/$defs/size"
+        }
+      },
+      "required": ["radius", "height"],
+      "additionalProperties": false
+    },
+    "capsule": {
+      "type": "object",
+      "properties": {
+        "radius": {
+          "$ref": "#/$defs/size"
+        },
+        "length": {
+          "$ref": "#/$defs/size"
+        }
+      },
+      "required": ["radius", "length"],
+      "additionalProperties": false
+    },
+    "torus": {
+      "type": "object",
+      "properties": {
+        "radius": {
+          "$ref": "#/$defs/size"
+        },
+        "tube": {
+          "$ref": "#/$defs/size"
+        }
+      },
+      "required": ["radius", "tube"],
+      "additionalProperties": false
+    },
+    "lathe": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              {
+                "type": "number",
+                "minimum": -2,
+                "maximum": 2
+              }
+            ],
+            "minItems": 2,
+            "items": false
+          },
+          "minItems": 2,
+          "maxItems": 64
+        }
+      },
+      "required": ["profile"],
+      "additionalProperties": false
+    },
+    "extrude": {
+      "type": "object",
+      "properties": {
+        "outline": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -2,
+              "maximum": 2
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3,
+          "maxItems": 64
+        },
+        "depth": {
+          "$ref": "#/$defs/size"
+        }
+      },
+      "required": ["outline", "depth"],
+      "additionalProperties": false
+    },
+    "custom": {
+      "type": "object",
+      "properties": {
+        "vertices": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -2,
+              "maximum": 2
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 3,
+          "maxItems": 2048
+        },
+        "faces": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2047
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "minItems": 1,
+          "maxItems": 4096
+        }
+      },
+      "required": ["vertices", "faces"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "version": "804fc5d495594a389f24681f2133c2bf6cd572d3f6488fd6b65c915da44ef7b9",
+  "version": "f0ee742a53d8a502d2976894be5013e22ab07934e7565a28db5c94cb8e45945b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -1078,6 +1078,86 @@
     {
       "path": "./areas/secret-apartment/unit17e.js",
       "revision": "c5f56317b7c6259ed3e199ab1d34fe5c43a06ee71effe11b1027bb606b09c016"
+    },
+    {
+      "path": "./character-lab/animation-engine.js",
+      "revision": "342959e330578d63cbfb8c67f023d61599dee440bd0285597e751a01e920ea37"
+    },
+    {
+      "path": "./character-lab/character.js",
+      "revision": "f507d3b2a0867395ee6f8b03b85b53543608151b2169419bd4079e290bc28b43"
+    },
+    {
+      "path": "./character-lab/geometry-engine.js",
+      "revision": "389633d0a831b2242d5e502d88544f26faa3f842fc2d6dca6c1d62152d88cd27"
+    },
+    {
+      "path": "./character-lab/humanoid.json",
+      "revision": "05e8da04b968798e45fc8cf50763ad5abe5de26496c9f1a79fe26b6d17954c20"
+    },
+    {
+      "path": "./character-lab/lab.css",
+      "revision": "a536fa63f791bc06edc2a09e71aa018e046efab7a10ec41719a85b5e7154840d"
+    },
+    {
+      "path": "./character-lab/lab.js",
+      "revision": "637fff4e1550376843831629e02f9fb3ffcaff536e9267501ca35347350dce0c"
+    },
+    {
+      "path": "./character-lab/rig.js",
+      "revision": "e62f1e8616a2b3eacabfb13306de86c02ab08d83b1885d9ccc56d021ff73fff5"
+    },
+    {
+      "path": "./character-lab/samples/accessories/cowboy-hat.json",
+      "revision": "0c3e49f8782128c264895cec81f0657e8cba8c05d9a2c4d9edeb0fc0873e33d8"
+    },
+    {
+      "path": "./character-lab/samples/accessories/sword.json",
+      "revision": "b7655248a953eff6f69d3190c062bc9ad580d88ef48e6a2b691ba7b6fb3dfde1"
+    },
+    {
+      "path": "./character-lab/samples/animations/fast-run.json",
+      "revision": "0955a98cb5778b0063a06cfcafc2ad263574a0d1cc39753fb0eeeaf3302216f0"
+    },
+    {
+      "path": "./character-lab/samples/animations/jump.json",
+      "revision": "0369075b4f3ebb14864820968b5237b931fcc8fcb2a8963d61707b0a1dc06bd0"
+    },
+    {
+      "path": "./character-lab/samples/animations/one-leg-jump.json",
+      "revision": "74dee155ef79346b8b1ec27cc205c249aa344d20100415350f6906711d698463"
+    },
+    {
+      "path": "./character-lab/samples/animations/walk.json",
+      "revision": "ac738a85ae90aa3936f6184f3513a386d88044fdfa7c285f9304436c20095f70"
+    },
+    {
+      "path": "./character-lab/samples/animations/wave.json",
+      "revision": "dbf0c6345c7b9f0fece77a6bac6d4bcc6e3d026d00d721b69e01478a8d537501"
+    },
+    {
+      "path": "./character-lab/schemas/animation.schema.json",
+      "revision": "da66a252ebe233594aeee1274fd89c40be6bbadba13c3c279434bcde3c184745"
+    },
+    {
+      "path": "./character-lab/schemas/geometry.schema.json",
+      "revision": "67302334e50836edde95a6ae5ceec3950454278f17cd34163b09860c408f0032"
+    },
+    {
+      "path": "./character-lab/schemas/rig.schema.json",
+      "revision": "70912233060e570312fbfca5072813fe2c9b515040b7c80028432ba430b3ba55"
+    },
+    {
+      "path": "./character-lab/validator.js",
+      "revision": "e89793258d52990d473cc93acd3ca339a294d40fae21dbae5f87067816b1ee1d"
+    },
+    {
+      "path": "./character-lab/viewer.js",
+      "revision": "4b8b8ef21ef71fffd9b0f314a51f9ebc06d953cb64df0cc6bc328d18c5c07d6b"
+    },
+    {
+      "path": "./move.html",
+      "revision": "67618095e3e3097e4e8f317f7be4e06ecfe3c93f0071421083022f4f038053f8"
     }
   ]
 }

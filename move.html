@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ee">
+  <title>AI Character Lab</title>
+  <link rel="icon" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./character-lab/lab.css">
+  <script type="module" src="./character-lab/lab.js"></script>
+</head>
+<body>
+  <main class="lab">
+    <header class="masthead">
+      <h1>AI Character Lab</h1>
+      <button id="reset" type="button" disabled>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M4 11a8 8 0 1 1 1.9 6.2M4 4v7h7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Reset
+      </button>
+    </header>
+    <div class="workspace">
+      <section class="studio" aria-labelledby="studio-title">
+        <div class="stage">
+          <div class="stage-label">
+            <h2 id="studio-title">Character viewport</h2>
+            <p><span class="status-dot" aria-hidden="true"></span><span id="status" role="status">Loading character…</span></p>
+          </div>
+          <div class="viewport" id="viewport"></div>
+        </div>
+        <div class="studio-caption">
+          <p>Click character or press <kbd>SPACE</kbd> to perform action.</p>
+          <p class="orbit-help">Drag to orbit · Scroll or pinch to zoom</p>
+        </div>
+      </section>
+      <aside class="samples" aria-labelledby="samples-title">
+        <h2 id="samples-title">Sample assets</h2>
+        <fieldset id="accessories" disabled>
+          <legend>Accessories</legend>
+          <button class="asset-option" type="button" value="cowboy-hat"><span>Cowboy Hat</span><small>Head</small><span class="asset-state" aria-hidden="true">+</span></button>
+          <button class="asset-option" type="button" value="sword"><span>Sword</span><small>Right hand</small><span class="asset-state" aria-hidden="true">+</span></button>
+        </fieldset>
+        <div class="action-picker">
+          <label for="action">Action</label>
+          <select id="action" disabled>
+            <option value="">Choose an action</option>
+            <option value="walk">Walking in place</option>
+            <option value="jump">Jump</option>
+            <option value="one-leg-jump">One-Leg Jump</option>
+            <option value="fast-run">Fast Run</option>
+            <option value="wave">Wave</option>
+          </select>
+        </div>
+        <p id="feedback" role="alert" hidden></p>
+      </aside>
+    </div>
+    <div class="reserved">
+      <section aria-labelledby="prompt-title">
+        <h2 id="prompt-title">AI prompt</h2>
+        <textarea rows="2" aria-labelledby="prompt-title" placeholder="Available in Phase 2" disabled></textarea>
+      </section>
+      <section aria-labelledby="generated-title">
+        <h2 id="generated-title">Generated Assets</h2>
+        <p>Available in Phase 2</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
