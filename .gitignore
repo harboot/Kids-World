@@ -1,1 +1,5 @@
 node_modules/
+/character-lab/.character-lab-state/
+/character-lab/backend/state/
+/character-lab/backend/config.local.php
+/character-lab/backend/.env*

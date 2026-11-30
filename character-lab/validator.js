@@ -127,7 +127,7 @@ function dimensions(node, path) {
   return triangleBudget[node.type];
 }
 
-export function validateGeometry(asset, spec) {
+export function inspectGeometry(asset, spec) {
   versioned(asset, 'geometry', ['socket', 'nodes']);
   requireValue(spec.sockets.some(socket => socket.id === asset.socket), 'geometry.socket', 'unknown attachment socket');
   list(asset.nodes, 'geometry.nodes', 1, 64);
@@ -170,6 +170,11 @@ export function validateGeometry(asset, spec) {
       requireValue(parent?.type === 'group', node.id, 'parent must be an existing group');
     }
   }
+  return { nodes: nodes.size, triangles };
+}
+
+export function validateGeometry(asset, spec) {
+  inspectGeometry(asset, spec);
   return asset;
 }
 

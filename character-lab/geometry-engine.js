@@ -20,42 +20,20 @@ const builders = {
   },
 };
 
-export function createAccessory(asset, rig) {
+export function createAccessory(asset, rig, { attach = true } = {}) {
   validateGeometry(asset, rig.spec);
   const socket = rig.sockets.get(asset.socket);
+  if (!socket) throw new Error('Attachment socket is unavailable.');
   const root = new THREE.Group();
   root.name = asset.id;
   const objects = new Map();
   const geometries = new Map();
   const materials = new Map();
-  for (const node of asset.nodes) {
-    let object;
-    if (node.type === 'group') {
-      object = new THREE.Group();
-    } else {
-      const shapeKey = JSON.stringify([node.type, node.dimensions]);
-      if (!geometries.has(shapeKey)) geometries.set(shapeKey, builders[node.type](node.dimensions));
-      const paint = node.color ?? '#aea49a';
-      const { roughness = .77, metalness = 0 } = node.material ?? {};
-      const materialKey = JSON.stringify([paint.toLowerCase(), roughness, metalness]);
-      if (!materials.has(materialKey)) {
-        materials.set(materialKey, new THREE.MeshStandardMaterial({ color: paint, roughness, metalness, flatShading: true }));
-      }
-      object = new THREE.Mesh(geometries.get(shapeKey), materials.get(materialKey));
-      object.castShadow = true;
-    }
-    object.name = node.id;
-    if (node.position) object.position.fromArray(node.position);
-    if (node.rotation) object.rotation.set(...node.rotation);
-    if (node.scale) object.scale.fromArray(node.scale);
-    objects.set(node.id, object);
-  }
-  for (const { id, parent } of asset.nodes) {
-    (objects.get(parent) ?? root).add(objects.get(id));
-  }
-  socket.add(root);
-  return {
+  const handle = {
     root,
+    attach() {
+      socket.add(root);
+    },
     dispose() {
       root.removeFromParent();
       for (const geometry of geometries.values()) geometry.dispose();
@@ -64,4 +42,36 @@ export function createAccessory(asset, rig) {
       materials.clear();
     },
   };
+  try {
+    for (const node of asset.nodes) {
+      let object;
+      if (node.type === 'group') {
+        object = new THREE.Group();
+      } else {
+        const shapeKey = JSON.stringify([node.type, node.dimensions]);
+        if (!geometries.has(shapeKey)) geometries.set(shapeKey, builders[node.type](node.dimensions));
+        const paint = node.color ?? '#aea49a';
+        const { roughness = .77, metalness = 0 } = node.material ?? {};
+        const materialKey = JSON.stringify([paint.toLowerCase(), roughness, metalness]);
+        if (!materials.has(materialKey)) {
+          materials.set(materialKey, new THREE.MeshStandardMaterial({ color: paint, roughness, metalness, flatShading: true }));
+        }
+        object = new THREE.Mesh(geometries.get(shapeKey), materials.get(materialKey));
+        object.castShadow = true;
+      }
+      object.name = node.id;
+      if (node.position) object.position.fromArray(node.position);
+      if (node.rotation) object.rotation.set(...node.rotation);
+      if (node.scale) object.scale.fromArray(node.scale);
+      objects.set(node.id, object);
+    }
+    for (const { id, parent } of asset.nodes) {
+      (objects.get(parent) ?? root).add(objects.get(id));
+    }
+    if (attach) handle.attach();
+    return handle;
+  } catch (error) {
+    handle.dispose();
+    throw error;
+  }
 }

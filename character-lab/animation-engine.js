@@ -32,6 +32,11 @@ function sample(clip, key, time, result) {
   for (let axis = 0; axis < 3; axis++) result[axis] = a[axis+1] + (b[axis+1] - a[axis+1]) * t;
 }
 
+export function actionDuration(clip) {
+  const cycles = clip.loop ? clip.repeatCount ?? 1 : 1;
+  return clip.duration * cycles / (clip.speed ?? 1);
+}
+
 export function createAnimationPlayer(rig, defaultAnimation) {
   const walk = compile(defaultAnimation, rig.spec);
   if (!walk.loop) throw new Error('The default animation must loop.');
@@ -96,8 +101,7 @@ export function createAnimationPlayer(rig, defaultAnimation) {
     },
     trigger() {
       if (!selected || active) return false;
-      const cycles = selected.loop ? selected.repeatCount ?? 1 : 1;
-      active = { clip: selected, elapsed: 0, length: selected.duration * cycles / selected.speed };
+      active = { clip: selected, elapsed: 0, length: actionDuration(selected) };
       return true;
     },
     reset() {

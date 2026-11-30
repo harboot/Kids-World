@@ -31,4 +31,10 @@ Runtime validation also checks group parents and cycles, socket resolution, repe
 
 The default walk loops continuously. A selected clip starts on trigger, crossfades from walking, and crossfades back before ending. For a triggered looping clip, optional `repeatCount` controls the number of cycles and defaults to one. `player.select(parsedJson)` validates and prepares any compatible clip. `player.trigger()` starts playback when the player is available. Floor correction lifts the whole pose if contact points would penetrate the ground. It does not solve foot placement or prop collisions.
 
-The sample files in [samples](samples/) pass through the same engine entry points. A new JSON file can be loaded through those functions without changing either engine. The temporary page selector lists bundled samples.
+The sample files in [samples](samples/) pass through the same engine entry points. A new JSON file can be loaded through those functions without changing either engine. The bundled samples also provide data references for AI generation.
+
+## AI generation
+
+Configure the [PHP backend and GitHub Pages variable](backend/README.md) to enable the AI prompt. The studio sends the current session definitions and selected action with each English or Indonesian instruction. Each successful request applies a complete [response envelope](schemas/ai-response.schema.json) of add, replace, or remove operations. A replacement preserves its asset ID. Accessories attach immediately and newly generated animations are available for selection. Use click, tap, or Space to play the active action.
+
+The registry stages all new resources before committing a response. Invalid operations leave the previous assets and selection intact. The session lives in the current page. Reset clears its assets, prompt and feedback, invalidates any outstanding request, and restores the original walk and camera. Cumulative budgets and the browser timeout are configured in [ai-limits.json](ai-limits.json).
