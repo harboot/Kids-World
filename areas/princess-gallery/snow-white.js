@@ -123,7 +123,7 @@ function buildSnowWhiteModel(THREE, parts, { torso, head, arms, legs }, colors) 
   }
   for (const leg of legs) {
     part(leg, facets, trim, 0, -.076, 0, .098, .143, .092);
-    part(leg, facets, shoe, 0, -.191, .078, .111, .081, .154);
+    part(leg.children.find(child=>child.userData.humanoidJointId==='leftKnee'||child.userData.humanoidJointId==='rightKnee').children.find(child=>child.userData.humanoidJointId?.endsWith('Ankle')), facets, shoe, 0, .009, .078, .111, .081, .154);
     batchCostumeParts(leg);
   }
 
@@ -260,8 +260,9 @@ function createActor({ THREE, parts, bay, ground, profile, toWorld, obstacles, p
     const leg=model.named(side>0?'leftHip':'rightHip',name+' leg');
     if (!princess) {
       part(leg, 'sphere', coat, 0, -.149, 0, .129, .226, .131);
-      part(leg, 'sphere', shoe, 0, -.396, .089, .139, .093, .207);
-      part(leg, 'gem', gold, 0, -.31, .184, .062, .031, .055);
+      const ankle=model.rig.joints.get((side>0?'left':'right')+'Ankle');
+      part(ankle, 'sphere', shoe, 0, .004, .089, .139, .093, .207);
+      part(ankle, 'gem', gold, 0, .09, .184, .062, .031, .055);
     }
     return leg;
   });

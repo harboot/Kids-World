@@ -95,12 +95,14 @@ export function buildFoot({ shaped, detail, config }, side) {
     shaped(ankle, 'shoe upper', [[-.076,.069,.124,.058],[-.015,.073,.113,.046],[.045,.044,.057,-.005]], 'boot', undefined, 10);
     return;
   }
-  if (style === 'sandals') {
-    shaped(ankle, 'sandal sole', [[-.055,.067,.124,.059],[-.04,.074,.131,.059]], 'sole', undefined, 10);
+  if (style === 'sandals' || style === 'barefoot') {
+    if(style==='sandals')shaped(ankle, 'sandal sole', [[-.055,.067,.124,.059],[-.04,.074,.131,.059]], 'sole', undefined, 10);
     shaped(ankle, 'bare foot', [[-.045,.068,.123,.058],[-.014,.067,.119,.058],[.011,.054,.095,.035],
       [.044,.045,.053,.0]], 'skin', undefined, 10);
-    detail(ankle, 'boot', [0,-.001,.108], [.12,.022,.024], [.27,0,0]);
-    detail(ankle, 'boot', [0,.021,.05], [.105,.023,.023], [.55,0,0]);
+    if(style==='sandals'){
+      detail(ankle, 'boot', [0,-.001,.108], [.12,.022,.024], [.27,0,0]);
+      detail(ankle, 'boot', [0,.021,.05], [.105,.023,.023], [.55,0,0]);
+    }
     return;
   }
   shaped(ankle, 'boot upper', [[-.087,.069,.122,.058],[-.060,.073,.129,.059],[-.027,.066,.113,.051],

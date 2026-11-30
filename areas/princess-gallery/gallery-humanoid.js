@@ -10,6 +10,7 @@ export function createGalleryHumanoid(THREE, actor, {
   sharedArms=false, sharedLegs=false, hands=true, handSize=1, armThickness=.9,
   legThickness=1, topStyle='long_sleeve_shirt', bottomStyle='trousers',
   spineAtHip=false, elbowZ=0, handZ=0, footwear='shoes',
+  sharedTorso=false, sharedHead=false, headSize=1, face={}, hair={style:'short',color:'#392826'},
 }){
   const [hx,hy,hz]=hip;
   const chestY=shoulder[1]-.13;
@@ -28,16 +29,21 @@ export function createGalleryHumanoid(THREE, actor, {
     joints[side+'Hip']={position:[sign*legX-hx,legY-hy,legZ-hz]};
   }
   const skip=()=>{};
-  const parts={hips:skip,torso:skip,neck:skip,head:skip,hair:skip};
+  const parts={};
+  if(!sharedTorso)Object.assign(parts,{hips:skip,torso:skip,neck:skip});
+  if(!sharedHead)Object.assign(parts,{head:skip,hair:skip});
   if(!sharedArms)parts.arm=skip;
   if(!sharedLegs){parts.leg=skip;parts.foot=skip;}
   if(!hands)parts.hand=skip;
   const rig=createHumanoidCharacter({
     id, body:{preset:'slim',height,shoulderWidth:Math.max(.28,Math.min(.75,shoulder[0]*2)),
-      hipWidth:Math.max(.14,Math.min(.46,legX*2)),armThickness,legThickness,handSize},
-    skin:{color:skin},clothing:{top:{style:topStyle,color:top},bottom:{style:bottomStyle,color:bottom},footwear:{style:footwear,color:shoes}}
+      hipWidth:Math.max(.14,Math.min(.46,legX*2)),armThickness,legThickness,handSize,headSize},
+    skin:{color:skin},face,hair,clothing:{top:{style:topStyle,color:top},bottom:{style:bottomStyle,color:bottom},footwear:{style:footwear,color:shoes}}
   },{profile:{dimensions:{upperArmLength:upper,forearmLength:fore,thighLength:thigh,shinLength:shin},joints},hooks:{parts}});
   actor.add(rig.root);
+  rig.root.userData.humanoidRigVersion=rig.spec.version;
+  rig.root.userData.humanoidId=rig.spec.id;
+  for(const [id,joint] of rig.joints)joint.userData.humanoidJointId=id;
   // Keep legacy scene lookup names on the actual joints; canonical IDs stay
   // in rig.joints and rig.spec. No duplicate animation skeleton.
   function named(id,name){const joint=rig.joints.get(id);if(name)joint.name=name;return joint;}
