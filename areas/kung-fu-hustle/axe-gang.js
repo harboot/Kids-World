@@ -56,7 +56,9 @@ export function buildAxeGang(THREE, scene, layout, sound=()=>{}, playCue=()=>{})
       else b(0x212125,0,.062,.17,.036,.13,.018);
     });
     if(!leader){
-      const fedora=node(rig.sockets.get('head'),'Gang fedora');
+      // The head socket is already near the crown. Seat the brim at the
+      // hairline below it so the fedora does not float over the short hair.
+      const fedora=node(rig.sockets.get('head'),'Gang fedora',0,-.050,0);
       part(fedora,'Felt fedora',(b,o,t,add)=>{
         add(new THREE.CylinderGeometry(.184,.19,.032,16),0x232329,0,.025,0,1,1,.86);
         add(new THREE.CylinderGeometry(.112,.137,.108,12),0x303036,0,.087,-.006,1,1,.94);

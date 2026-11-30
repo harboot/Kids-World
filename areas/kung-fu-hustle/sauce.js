@@ -79,9 +79,15 @@ export function buildSauce(THREE, scene, layout, sound=()=>{}) {
     o(0x936448,0,.028,.239,.009,.008,.004,6,4);
   });
   const head=rig.joints.get('head');
-  const foam=group(head,'Sauce shampoo foam');
+  // Anchor the shrinking foam at the scalp, not at the neck pivot.
+  const foam=group(head,'Sauce shampoo foam',0,.225,0);
   batch(foam,'Soap bubbles on wet hair',(o)=>{
-    for(let i=0;i<9;i++)o(0xf2eee2,-.085+(i%3)*.044,.30+Math.floor(i/3)*.019,-.055+(i%4)*.038,.046,.032,.041,7,5);
+    o(0xf2eee2,0,.047,0,.043,.029,.040,7,5);
+    for(let i=0;i<8;i++){
+      const angle=i*Math.PI/4;
+      const y=.014+(i%2)*.008;
+      o(0xf2eee2,Math.sin(angle)*.065,y,Math.cos(angle)*.055,.039,.031,.036,7,5);
+    }
   });
   // Keep plaid as local geometry, but each region is bound to its rig joint.
   function bakedAt(jointId,name,draw){

@@ -59,7 +59,8 @@ export function buildDonut(THREE,scene,layout,viewmodel,camera,sound=()=>{}){
     for(const s of [-1,1])b(apron,s*.115,1.445,.105,.045,.24,.044,-.48,0,s*.14);
     b(0xb9ad92,.08,.79,.221,.15,.13,.016);
   });
-  const cap=group(rig.sockets.get('head'),'Donut cook cap');
+  // Seat the cap around the buzz-cut crown, not above its narrow top.
+  const cap=group(rig.sockets.get('head'),'Donut cook cap',0,-.040,0);
   batch(cap,'White cook cap',(o,b,t)=>{
     t(0xe4d9c4,0,.035,0,.148,.155,.080,12);
     o(0xf0e8d4,0,.078,0,.15,.047,.14,12,5);
