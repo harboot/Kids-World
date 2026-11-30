@@ -4,12 +4,12 @@ import { createCoolieModel, sackGeometry } from './coolie-model.js';
 export { sackGeometry } from './coolie-model.js';
 export const cooliePosition = { x: 13.11, y: -.04, z: 14.27 };
 const yaw = -.65;
-const ankleHeight = .14, footZ = .04;
+const footZ = .04;
 const smooth = t => { t=Math.max(0,Math.min(1,t)); return t*t*(3-2*t); };
 const mix = (a,b,t)=>a+(b-a)*t;
 
 export function buildCoolie(THREE,scene,layout,onEncounter=()=>{}, sound=()=>{}) {
-  const { rig, pose, material, loadTransform, holdLoad } = createCoolieModel(THREE);
+  const { rig, pose, loadTransform, holdLoad } = createCoolieModel(THREE);
   const placement = new THREE.Group();
   placement.name = 'Coolie — porter';
   placement.position.set(cooliePosition.x, cooliePosition.y, cooliePosition.z);
@@ -18,7 +18,10 @@ export function buildCoolie(THREE,scene,layout,onEncounter=()=>{}, sound=()=>{})
   scene.add(placement);
 
   const { y: standingY, z: standingZ } = rig.joints.get('hips').position;
-  const geometry=sackGeometry(THREE);
+  const geometry = sackGeometry();
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true });
+  // Original sole plane sits 5 mm above the courtyard ground.
+  const ankleHeight = rig.footClearance + .045;
   const carried=[
     [0,1.56-standingY,-.105,.03,1.07,1.08,1.15],
     [-.03,1.89-standingY,-.22,-.05,1.12,1.05,1.20],
