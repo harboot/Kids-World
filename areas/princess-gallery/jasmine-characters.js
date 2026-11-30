@@ -1,3 +1,4 @@
+import { createGalleryHumanoid, poseGalleryArm } from './gallery-humanoid.js';
 import { addGroup } from '../../core/geometry.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { AGRABAH_BALCONY } from './jasmine-palace.js';
@@ -26,6 +27,12 @@ export function buildAgrabahCharacters(context) {
   const jasmineX = -2.07;
   const jasmineZ = 1.57;
   const jasmine = addGroup(THREE, room, 'Jasmine', jasmineX, AGRABAH_BALCONY, jasmineZ, .21);
+  const jasmineModel=createGalleryHumanoid(THREE,jasmine,{
+    id:'gallery-jasmine',skin:'#bc7e57',top:'#66aea3',bottom:'#3b736e',
+    hip:[0,.94,0],head:[0,1.90,.036],shoulder:[.34,1.39,0],
+    upper:.19,fore:.14,handSize:.90
+  });
+  const jasmineCostume=jasmineModel.costume();
   const figure = new THREE.Group();
   // Distinct tapered harem trousers and slippers instead of a single skirt shell.
   const trousers = new THREE.LatheGeometry([[.09,.14],[.20,.21],[.28,.47],[.25,.76],[.17,1.02],[.14,1.12]].map(([r,y])=>new THREE.Vector2(r,y)),12);
@@ -44,13 +51,15 @@ export function buildAgrabahCharacters(context) {
     part(figure, 'sphere', shade, side * .32, .53, .135, .083, .32, .072).rotation.z = side * -.12;
     part(figure, 'sphere', silk, side * .34, 1.45, -.002, .14, .16, .14);
     const wrist = [side * .51, 1.22 + (side + 1) * .085, .19 + (side + 1) * .065];
-    beam(figure, skin, [side * .34, 1.39, 0], wrist, .111);
-    part(figure, 'sphere', skin, ...wrist, .081, .084, .102);
-    part(figure, 'sphere', brass, wrist[0] - side * .04, wrist[1] + .02, wrist[2] - .04, .081, .065, .076);
+    const arm=poseGalleryArm(THREE,jasmine,jasmineModel,side,[side*.34,1.39,0],
+      [side*.43,(1.39+wrist[1])*.5-.025,wrist[2]*.45],wrist);
+    part(arm.shoulder,'sphere',skin,0,-arm.upper*.5,0,.061,arm.upper*.68,.060);
+    part(arm.elbow,'sphere',skin,0,-arm.fore*.5,0,.055,arm.fore*.65,.055);
+    part(arm.wrist,'drum',brass,0,.002,0,.068,.041,.061);
     part(figure, 'gem', gold, side * .31, 1.745, -.01, .060, .12, .056);
   }
-  const jasmineHead = addGroup(THREE, jasmine, 'Jasmine head', 0, 1.90, .036);
-  const hairModel = addGroup(THREE, figure, 'Braided hair', 0, 1.9, .036);
+  const jasmineHead=jasmineModel.named('head','Jasmine head');
+  const hairModel=addGroup(THREE,jasmineHead,'Braided hair');
   part(hairModel, 'sphere', hair, 0, .052, -.115, .355, .375, .325);
   part(hairModel, 'sphere', hair, -.17, .235, .097, .22, .128, .192).rotation.z = .47;
   part(hairModel, 'sphere', hair, .15, .24, .085, .22, .119, .19).rotation.z = -.40;
@@ -60,12 +69,18 @@ export function buildAgrabahCharacters(context) {
   }
   part(hairModel, 'drum', gold, .268, -.72, -.285, .085, .069, .082).rotation.z = .40;
   part(hairModel, 'gem', blue, -.092, .285, .223, .093, .112, .066).rotation.z = .22;
-  batch(figure, jasmine);
+  batch(figure, jasmineCostume);
   buildPrincessFace(THREE, parts, jasmineHead, { skin, blush, brow: hair, lip, iris: eye, pearl: cream }, false, { jaw: .23, eyeWidth: 1.04 });
   addRoundSolid(obstacles, ...toWorld(jasmineX, jasmineZ), .30, AGRABAH_BALCONY + 2.28);
 
   const aladinX = 3.92, aladinZ = 5.33;
   const aladin = addGroup(THREE, room, 'Aladin', aladinX, 0, aladinZ, -.33);
+  const aladinModel=createGalleryHumanoid(THREE,aladin,{
+    id:'gallery-aladin',skin:'#a7674f',top:'#686092',bottom:'#fff0df',
+    hip:[0,1.025,0],head:[0,1.925,.029],shoulder:[.36,1.41,-.015],
+    upper:.23,fore:.19,handSize:.95
+  });
+  const aladinCostume=aladinModel.costume();
   const costume = new THREE.Group();
   part(costume, 'sphere', cream, 0, 1.32, 0, .33, .40, .22);
   part(costume, 'drum', plum, 0, 1.025, .008, .327, .145, .24);
@@ -77,17 +92,19 @@ export function buildAgrabahCharacters(context) {
     part(costume, 'sphere', violet, side * .24, 1.347, .124, .15, .38, .122).rotation.z = -side * .18;
     part(costume, 'sphere', violet, side * .33, 1.46, .01, .15, .16, .15);
     const hand = [side * .47, 1.13 + (side - 1) * .085, .19];
-    beam(costume, skin, [side * .36, 1.41, -.015], hand, .122);
-    part(costume, 'sphere', warm, ...hand, .080, .091, .09);
+    const arm=poseGalleryArm(THREE,aladin,aladinModel,side,[side*.36,1.41,-.015],
+      [side*.43,(1.41+hand[1])*.5-.025,.08],hand);
+    part(arm.shoulder,'sphere',warm,0,-arm.upper*.5,0,.067,arm.upper*.65,.064);
+    part(arm.elbow,'sphere',warm,0,-arm.fore*.5,0,.061,arm.fore*.62,.060);
   }
-  const aladinHead = addGroup(THREE, aladin, 'Aladin head', 0, 1.925, .029);
-  const hat = addGroup(THREE, costume, 'Wrapped head scarf', 0, 1.925, .029);
+  const aladinHead=aladinModel.named('head','Aladin head');
+  const hat=addGroup(THREE,aladinHead,'Wrapped head scarf');
   part(hat, 'sphere', hair, 0, .07, -.096, .333, .337, .236);
   part(hat, 'sphere', plum, .008, .295, -.011, .352, .154, .288).rotation.z = .17;
   part(hat, 'sphere', violet, -.016, .36, -.052, .315, .157, .252).rotation.z = -.13;
   part(hat, 'gem', gold, .106, .335, .244, .072, .096, .062);
   part(hat, 'sphere', plum, -.297, .036, -.126, .10, .239, .13).rotation.z = -.34;
-  batch(costume, aladin);
+  batch(costume, aladinCostume);
   buildPrincessFace(THREE, parts, aladinHead, { skin: warm, blush, brow: hair, lip, iris: eye, pearl: cream });
   addRoundSolid(obstacles, ...toWorld(aladinX, aladinZ), .42, 2.43);
 

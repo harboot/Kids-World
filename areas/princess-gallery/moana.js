@@ -149,7 +149,7 @@ export function buildMoana(context) {
   const moana=addGroup(THREE,room,'Moana',-2.9,0,6.0);
   moana.rotation.y=.30;
   const model=createGalleryHumanoid(THREE,moana,{
-    id:'gallery-moana',skin:'#a56743',top:'#b45a40',bottom:'#e9d6b1',shoes:'#b47b54',
+    id:'gallery-moana',skin:'#a56743',top:'#b45a40',bottom:'#e9d6b1',shoes:'#a56743',
     height:2.25,hip:[0,1.10,0],head:[0,2.01,0],shoulder:[.30,1.55,0],
     upper:.38,fore:.30,thigh:.49,shin:.53,legX:.17,sharedArms:true,sharedLegs:true,
     topStyle:'sleeveless_vest',bottomStyle:'shorts',footwear:'sandals',armThickness:1.08,legThickness:1.08,handSize:1

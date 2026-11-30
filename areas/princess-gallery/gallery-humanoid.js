@@ -53,3 +53,28 @@ export function createGalleryHumanoid(THREE, actor, {
   }
   return {rig,named,arm,costume,spineY};
 }
+
+// Static book-holding / greeting poses: landmarks are actor-local. The
+// authored sleeves and gloves remain local geometry while hands use the
+// shared builder. This is not a shared animation controller.
+export function poseGalleryArm(THREE, actor, model, side, shoulder, elbow, palm){
+  const joints=model.arm(side);
+  const a=new THREE.Vector3(...shoulder), b=new THREE.Vector3(...elbow), c=new THREE.Vector3(...palm);
+  const direction=new THREE.Vector3().subVectors(c,b).normalize();
+  // The shared palm is below the wrist pivot.
+  c.addScaledVector(direction,-.052);
+  const down=new THREE.Vector3(0,-1,0);
+  function aim(joint,start,end){
+    const p=actor.localToWorld(start.clone()),q=actor.localToWorld(end.clone());
+    joint.parent.worldToLocal(p);joint.parent.worldToLocal(q);
+    joint.position.copy(p);
+    const delta=q.sub(p);const length=delta.length();
+    if(length>1e-6)joint.quaternion.setFromUnitVectors(down,delta.multiplyScalar(1/length));
+    joint.updateWorldMatrix(true,false);
+    return length;
+  }
+  const upper=aim(joints.shoulder,a,b),fore=aim(joints.elbow,b,c);
+  const wrist=actor.localToWorld(c.clone());joints.wrist.parent.worldToLocal(wrist);
+  joints.wrist.position.copy(wrist);joints.wrist.rotation.set(0,0,0);
+  return {...joints,upper,fore};
+}
