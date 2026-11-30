@@ -1,5 +1,5 @@
 {
-  "version": "06879fd26594e45e383d327959c29ef0e72c65ff4007f18976ad89f924190214",
+  "version": "a9b0335eac7426705c3a8c0f6be5870982c45ab703e6aa4c32f5355e0e521741",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5d66e79811f691c89fe0eb653851abb374c9b8964d6079ca36842c33fe7abf61"
+      "revision": "5e050ec2ab923e909d95c808850e1297823d1d0f656474b5e9fd4ca9688ed502"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -339,7 +339,7 @@
     },
     {
       "path": "./areas/military-base/helicopter-cabin.js",
-      "revision": "af91616f61897be06584e18fef75b1e01df6be0c81c5f188b7f37706d1543d8b"
+      "revision": "56bc68ffed2f33647f2457cc1e7f2f097ba5e1b731ee25065f3ac6894cebf1d8"
     },
     {
       "path": "./areas/military-base/helicopter-flight.js",
@@ -348,6 +348,10 @@
     {
       "path": "./areas/military-base/helicopter.js",
       "revision": "4ed8b9956c2ffde13952d7df4a6ae9fc2efe233d346ff10c97bc2127abe0fe0f"
+    },
+    {
+      "path": "./areas/military-base/humanoid.js",
+      "revision": "382461d11952ade272dc9c376db8f1504ac76f33b591256394fe489068340fdf"
     },
     {
       "path": "./areas/military-base/index.js",
@@ -407,11 +411,11 @@
     },
     {
       "path": "./areas/military-base/scenery.js",
-      "revision": "f6238ed84ae0d11abad09dbdadb502038fbd60aefd8ad55df80ba7069eab3608"
+      "revision": "6081391c2bca88091b9dd899adc77df843dd569e93ae4e476b75363ea521d9f3"
     },
     {
       "path": "./areas/military-base/soldiers.js",
-      "revision": "0afef893fb72e0ce046b8d08c863b748be11d7c13cbf86a7a79d10f7ed43137e"
+      "revision": "2f8e4db7e540ea0b977030be0afec6db8bc8ab6e30ae82d18d53dda263068294"
     },
     {
       "path": "./areas/military-base/tank-course.js",
