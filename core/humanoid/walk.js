@@ -27,7 +27,11 @@ export function createNpcWalk(rig,{strideScale=1,armSwing=1,torsoSway=1,initialP
   let phase=startPhase,weight=0;
   const state={phase,weight,cycleDistance};
   function apply(){
-    const drop=length*(.028+.012*(1-Math.cos(TAU*2*phase))*.5)*weight;
+    // Lower the pelvis enough for the farthest stance target to remain
+    // reachable, including at maximum strideScale.
+    const reach=travel*.5*weight;
+    const drop=length-Math.sqrt(length*length-reach*reach)
+      +length*(.006+.009*(1-Math.cos(TAU*2*phase))*.5)*weight;
     hips.position.y=hipY-drop;
     for(let i=0;i<2;i++){
       const leg=legs[i],p=(phase+i*.5)%1;
