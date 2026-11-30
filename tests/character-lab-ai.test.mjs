@@ -256,7 +256,8 @@ test('deployment configuration and PHP backend are excluded from the PWA invento
   const goesInRelease = ({ path }) => path.startsWith('./character-lab/backend/') ||
     path === './character-lab/ai-deployment.json';
   assert.equal([...manifest.files, ...manifest.onDemandFiles].some(goesInRelease), false);
-  assert.equal(manifest.files.some(({ path }) => path.startsWith('./character-lab/')), false);
+  assert.deepEqual(manifest.files.filter(({ path }) => path.startsWith('./character-lab/')).map(({ path }) => path),
+    ['./character-lab/humanoid.json']);
   assert.ok(manifest.onDemandFiles.some(({ path }) => path === './character-lab/asset-registry.js'));
 });
 

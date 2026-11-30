@@ -196,7 +196,7 @@ test('all sample poses stay in place and above the studio floor, including the l
 test('Character Lab is versioned outside the mandatory PWA precache', () => {
   const manifest = read('../version.json');
   const labPath = ({ path }) => path === './move.html' || path.startsWith('./character-lab/');
-  assert.equal(manifest.files.some(labPath), false);
+  assert.deepEqual(manifest.files.filter(labPath).map(({ path }) => path), ['./character-lab/humanoid.json']);
   assert.ok(manifest.onDemandFiles.some(({ path }) => path === './move.html'));
   assert.ok(manifest.onDemandFiles.some(({ path }) => path === './character-lab/lab.js'));
 });

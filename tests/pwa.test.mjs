@@ -338,7 +338,9 @@ test('the worker shares a download and serves lazy area modules and versioned st
   const shell = '<script type="module" src="./pwa/bootstrap.js"></script>';
   const stats = '<html data-stats-url="./area-stats.json">';
   const source = await readFile(new URL('game.js', root), 'utf8');
-  const files = { './index.html': shell, './stats.html': stats, './game.js': source };
+  const rigPath = './character-lab/humanoid.json';
+  const rig = await readFile(new URL(rigPath, root), 'utf8');
+  const files = { './index.html': shell, './stats.html': stats, './game.js': source, [rigPath]: rig };
   const firstStats = { revision: 1, updatedAt: '2026-11-23T18:10:00.000Z' };
   let release = await fixture({ ...files, './area-stats.json': JSON.stringify(firstStats) });
   const storage = new MemoryStorage();
@@ -356,7 +358,8 @@ test('the worker shares a download and serves lazy area modules and versioned st
     requests.push(url);
     if (offline) throw new TypeError('Offline');
     if (url === new URL('version.json', scope).href) return Response.json(release.manifest);
-    return new Response(release.payloads.get(url));
+    const headers = url.endsWith('/humanoid.json') ? { 'Content-Type': 'application/json' } : {};
+    return new Response(release.payloads.get(url), { headers });
   };
   for (const [name, value] of Object.entries({ self: simulatedWorker, caches: storage, fetch: network })) {
     const original = Object.getOwnPropertyDescriptor(globalThis, name);
@@ -420,6 +423,16 @@ test('the worker shares a download and serves lazy area modules and versioned st
     assert.match(module.headers.get('Content-Type'), /javascript/);
     assert.equal(await module.text(), path);
   }
+  for (const path of ['./areas/kung-fu-hustle/coolie-model.js', './core/humanoid/rig.js',
+    './core/humanoid/profile.js', './core/humanoid/pose.js', './core/humanoid/ik.js']) {
+    const dependency = await request(new URL(path, gameURL), 'cors');
+    assert.equal(dependency.status, 200, path);
+    assert.match(dependency.headers.get('Content-Type'), /javascript/);
+  }
+  const canonical = await request(new URL(rigPath, gameURL), 'cors');
+  assert.equal(canonical.status, 200);
+  assert.match(canonical.headers.get('Content-Type'), /^application\/json/);
+  assert.deepEqual(await canonical.json(), JSON.parse(rig));
   const firstData = new URL('area-stats.json', assetBase(scope, first.tag));
   assert.equal(await (await request('stats.html')).text(), `<html data-stats-url="${firstData.pathname}">`);
   assert.deepEqual(await (await request(firstData, 'cors')).json(), firstStats);

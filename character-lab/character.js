@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { createHumanoidProfile } from '../core/humanoid/profile.js';
 import { createRig } from './rig.js';
 
 // Closed faceted cross-sections. Each row is [height, half-width, half-depth, depth offset].
@@ -27,7 +28,7 @@ function loft(rows, segments = 8) {
   return geometry;
 }
 
-export function createCharacter(spec) {
+export function createCharacter(spec = createHumanoidProfile()) {
   const rig = createRig(spec);
   const colors = {
     skin: 0xb87852, warm: 0xcc8c65, innerEar: 0x975137, hair: 0x2b2429, hairLight: 0x473238,

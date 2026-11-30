@@ -335,7 +335,8 @@ test('Coolie uses simple articulated geometry and five carried sacks', async t =
   const ground=visit.scene.getObjectByName('Coolie ground sacks');
   assert.equal(carried.count,5);assert.equal(ground.count,17);
   assert.equal(carried.geometry,ground.geometry);
-  assert.equal(carried.parent.name,'Coolie torso pivot');
+  assert.equal(carried.parent.name,'back');
+  assert.equal(carried.parent.parent.name,'chest');
   const meshes=[];root.traverse(o=>{if(o.isMesh)meshes.push(o)});meshes.push(ground);
   assert.ok(body?.isMesh);
   // Verify usable geometry rather than an arbitrary per-model triangle ceiling.
@@ -360,31 +361,31 @@ test('Coolie uses simple articulated geometry and five carried sacks', async t =
 
 test('Coolie squats with planted feet and holds a proximity-triggered kick before resuming',async t=>{
   const {visit}=await start(t),root=visit.scene.getObjectByName('Coolie — porter');
-  const torso=root.getObjectByName('Coolie torso pivot');
-  const knee=root.getObjectByName('Coolie left knee');
-  const ankle=root.getObjectByName('Coolie left ankle');
-  const right=root.getObjectByName('Coolie right ankle');
+  const pelvis=root.getObjectByName('hips');
+  const knee=root.getObjectByName('rightKnee');
+  const ankle=root.getObjectByName('rightAnkle');
+  const left=root.getObjectByName('leftAnkle');
   const far=new THREE.Vector3(0,1.68,0),near=new THREE.Vector3(13.11,1.68,16.5);
   const frames=(n,p)=>{for(let i=0;i<n;i++)visit.area.update(1/60,p);};
   const at=o=>o.getWorldPosition(new THREE.Vector3());
-  const initial=at(ankle),rightInitial=at(right),standing=torso.position.y;
+  const initial=at(ankle),leftInitial=at(left),standing=pelvis.position.y;
   frames(96,far);
-  assert.ok(torso.position.y<standing-.24);
+  assert.ok(pelvis.position.y<standing-.24);
   assert.ok(at(ankle).distanceTo(initial)<1e-6);
-  assert.ok(at(right).distanceTo(rightInitial)<1e-6);
+  assert.ok(at(left).distanceTo(leftInitial)<1e-6);
   frames(80,near);
   const held=at(ankle),angle=knee.rotation.x;
   assert.ok(held.y>initial.y+.5);
   assert.ok(angle<.2);
   frames(24,near);
   assert.ok(at(ankle).distanceTo(held)<1e-6);
-  assert.ok(at(right).distanceTo(rightInitial)<1e-6);
+  assert.ok(at(left).distanceTo(leftInitial)<1e-6);
   frames(80,near);
   assert.ok(at(ankle).distanceTo(initial)<1e-6);
   // No second demonstration while player stays within the radius.
   frames(90,near);assert.ok(at(ankle).distanceTo(initial)<1e-6);
   frames(1,far);frames(80,near);
-  assert.ok(at(right).y>rightInitial.y+.5);
+  assert.ok(at(left).y>leftInitial.y+.5);
 });
 
 test('both damaged upper galleries have a true full-width gap and allow a drop', async t => {

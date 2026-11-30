@@ -59,12 +59,11 @@ async function readJson(url) {
 }
 
 async function start() {
-  const [spec, walk, limits] = await Promise.all([
-    readJson(new URL('./humanoid.json', import.meta.url)),
+  const [walk, limits] = await Promise.all([
     readJson(new URL('./samples/animations/walk.json', import.meta.url)),
     readJson(new URL('./ai-limits.json', import.meta.url)),
   ]);
-  const character = createCharacter(spec);
+  const character = createCharacter();
   const player = createAnimationPlayer(character, walk);
   const reset = document.querySelector('#reset');
   const form = document.querySelector('#generate-form');
@@ -89,7 +88,7 @@ async function start() {
   }, trigger);
 
   const registry = createAssetRegistry({
-    spec, limits, defaultActionId: walk.id,
+    spec: character.spec, limits, defaultActionId: walk.id,
     buildAccessory: asset => createAccessory(asset, character, { attach: false }),
     selectAnimation: clip => player.select(clip),
     stopAnimation: id => player.stop(id),
