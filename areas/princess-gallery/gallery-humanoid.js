@@ -10,7 +10,7 @@ export function createGalleryHumanoid(THREE, actor, {
   sharedArms=false, sharedLegs=false, hands=true, handSize=1, armThickness=.9,
   legThickness=1, topStyle='long_sleeve_shirt', bottomStyle='trousers',
   spineAtHip=false, elbowZ=0, handZ=0, footwear='shoes',
-  sharedTorso=false, sharedHead=false, headSize=1, face={}, hair={style:'short',color:'#392826'},
+  sharedTorso=false, sharedHead=false, headSize=1, handPose='relaxed', face={}, hair={style:'short',color:'#392826'},
 }){
   const [hx,hy,hz]=hip;
   const chestY=shoulder[1]-.13;
@@ -37,7 +37,7 @@ export function createGalleryHumanoid(THREE, actor, {
   if(!hands)parts.hand=skip;
   const rig=createHumanoidCharacter({
     id, body:{preset:'slim',height,shoulderWidth:Math.max(.28,Math.min(.75,shoulder[0]*2)),
-      hipWidth:Math.max(.14,Math.min(.46,legX*2)),armThickness,legThickness,handSize,headSize},
+      hipWidth:Math.max(.14,Math.min(.46,legX*2)),armThickness,legThickness,handSize,headSize,handPose},
     skin:{color:skin},face,hair,clothing:{top:{style:topStyle,color:top},bottom:{style:bottomStyle,color:bottom},footwear:{style:footwear,color:shoes}}
   },{profile:{dimensions:{upperArmLength:upper,forearmLength:fore,thighLength:thigh,shinLength:shin},joints},hooks:{parts}});
   actor.add(rig.root);

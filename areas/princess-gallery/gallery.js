@@ -385,6 +385,7 @@ export function buildGallery(THREE, scene, document, obstacles, services) {
   const carts = buildConcessions({ THREE, document, parent: shell, parts, obstacles, ...services });
   buildHangingDecor({ THREE, parent: shell, parts, colors, ceiling });
   const ticketOfficer = buildTicketPost({ THREE, document, parent: shell, parts, colors, obstacles });
-  const people = buildGalleryPeople({ THREE, parent: shell, parts, obstacles, vendors: carts.vendors, ticketOfficer });
+  const people = buildGalleryPeople({ THREE, parent: shell, parts, obstacles, vendors: carts.vendors, ticketOfficer,
+    blocksGround:(x,z,radius,feet)=>walkway.blocksGround(x,z,radius,feet)||lift.blocksGround(x,z,radius,feet) });
   return { exhibitVisits, ceiling, walkway, lift, people, carts };
 }
