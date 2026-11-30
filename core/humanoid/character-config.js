@@ -17,7 +17,7 @@ const facePresets = {
   square: { jawWidth: 1.24, chinShape: 'square', cheekShape: 'defined' },
 };
 
-export const soleDepth = Object.freeze({ boots: .106, shoes: .095, sandals: .055 });
+export const soleDepth = Object.freeze({ boots: .106, shoes: .095, sandals: .055, barefoot: .045 });
 const defaults = {
   body: { preset: 'normal', height: 1.82, chestScale: 1, chestDepth: 1, waistWidth: 1, armLength: 1, armThickness: 1,
     legLength: 1, legThickness: 1, handSize: 1, handPose: 'relaxed', footSize: 1, footHeight: 1, headSize: 1, neckThickness: 1 },
@@ -29,7 +29,7 @@ const defaults = {
 };
 const defaultColors = {
   jacket: '#c25135', t_shirt: '#526c81', long_sleeve_shirt: '#607855', sleeveless_vest: '#626548',
-  trousers: '#334e5b', shorts: '#99824b', boots: '#342e34', shoes: '#343632', sandals: '#896141',
+  trousers: '#334e5b', shorts: '#99824b', boots: '#342e34', shoes: '#343632', sandals: '#896141', barefoot: '#b87852',
 };
 const rules = {
   body: { preset: oneOf(...Object.keys(bodyPresets)), height: between(1.2, 2.4),
@@ -49,7 +49,7 @@ const expressions = { neutral: {}, serious: { eyebrowShape: 'angled', mouthShape
 const styles = {
   top: ['jacket','t_shirt','long_sleeve_shirt','sleeveless_vest'],
   bottom: ['trousers','shorts'],
-  footwear: ['boots','shoes','sandals'],
+  footwear: ['boots','shoes','sandals','barefoot'],
 };
 
 const optional = value => value === undefined ? {} : value;

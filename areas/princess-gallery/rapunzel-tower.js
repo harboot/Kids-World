@@ -1,3 +1,4 @@
+import { createGalleryHumanoid } from './gallery-humanoid.js';
 import { buildPrincessFace } from './princess-face.js';
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
@@ -246,20 +247,26 @@ function buildRapunzelCharacter(THREE, actor, parts) {
   const pleat = matte(0xb877bc);
   const trim = matte(0xe8b9cd);
 
+  const model=createGalleryHumanoid(THREE,actor,{
+    id:'gallery-rapunzel',skin:'#f5cfb5',top:'#9c59aa',bottom:'#7f4a9e',
+    hip:[0,1.025,0],head:[0,1.83,.04],shoulder:[.295,1.41,.015],
+    upper:.36,fore:.24,elbowZ:.012,handZ:.025,handSize:.90
+  });
+  const costume=model.costume();
   const skirtProfile = [[0.65, 0.01], [0.62, 0.10], [0.55, 0.39], [0.38, 0.78], [0.29, 1.04]]
     .map(([r, y]) => new THREE.Vector2(r, y));
-  part(actor, new THREE.LatheGeometry(skirtProfile, 20), dress, 0, 0, 0, 1, 1, 0.77);
-  part(actor, 'sphere', dress, 0, 1.025, 0, .294, .125, .226);
-  part(actor, 'sphere', bodice, 0, 1.20, 0, 0.34, 0.41, 0.23);
-  part(actor, 'sphere', trim, 0, 1.01, 0, 0.33, 0.065, 0.25);
-  part(actor, 'gem', petal, 0, 1.25, 0.235, 0.12, 0.18, 0.05);
-  part(actor, 'drum', linen, 0, 1.52, 0.016, 0.145, 0.20, 0.13);
+  part(costume, new THREE.LatheGeometry(skirtProfile, 20), dress, 0, 0, 0, 1, 1, 0.77);
+  part(costume, 'sphere', dress, 0, 1.025, 0, .294, .125, .226);
+  part(costume, 'sphere', bodice, 0, 1.20, 0, 0.34, 0.41, 0.23);
+  part(costume, 'sphere', trim, 0, 1.01, 0, 0.33, 0.065, 0.25);
+  part(costume, 'gem', petal, 0, 1.25, 0.235, 0.12, 0.18, 0.05);
+  part(costume, 'drum', linen, 0, 1.52, 0.016, 0.145, 0.20, 0.13);
   for (const side of [-1, 1]) {
-    part(actor, 'sphere', pleat, side * 0.30, 0.51, 0.21, 0.091, 0.47, 0.085).rotation.z = -side * 0.37;
-    part(actor, 'sphere', trim, side * 0.24, 1.40, 0.14, 0.10, 0.10, 0.077);
+    part(costume, 'sphere', pleat, side * 0.30, 0.51, 0.21, 0.091, 0.47, 0.085).rotation.z = -side * 0.37;
+    part(costume, 'sphere', trim, side * 0.24, 1.40, 0.14, 0.10, 0.10, 0.077);
   }
 
-  const head = addGroup(THREE, actor, 'Rapunzel head', 0, 1.83, 0.04);
+  const head = model.named('head','Rapunzel head');
   head.rotation.x = 0.14;
   part(head, 'sphere', hair, -0.035, 0.075, -0.077, 0.419, 0.416, 0.355);
   const face = addGroup(THREE, head, 'Rapunzel portrait', 0, 0, .046);
@@ -278,16 +285,12 @@ function buildRapunzelCharacter(THREE, actor, parts) {
   }
 
   const arms = [-1, 1].map(side => {
-    const shoulder = addGroup(THREE, actor, side > 0 ? 'Rapunzel waving shoulder' : 'Rapunzel resting shoulder',
-      side * 0.295, 1.41, 0.015);
+    const {shoulder,elbow}=model.arm(side,side>0?'Rapunzel waving shoulder':'Rapunzel resting shoulder',side>0?'Rapunzel waving elbow':'Rapunzel resting elbow');
     part(shoulder, 'sphere', pleat, 0, -0.035, 0, 0.165, 0.196, 0.152);
     part(shoulder, 'sphere', trim, 0, -0.16, 0, 0.117, 0.068, 0.11);
     part(shoulder, 'sphere', linen, 0, -0.245, 0, 0.075, 0.17, 0.077);
-    const elbow = addGroup(THREE, shoulder, side > 0 ? 'Rapunzel waving elbow' : 'Rapunzel resting elbow', 0, -0.36, 0.012);
     part(elbow, 'sphere', linen, 0, -.035, .008, .075, .085, .075);
     part(elbow, 'sphere', linen, 0, -0.131, 0.012, 0.065, 0.164, 0.071);
-    part(elbow, 'sphere', linen, 0, -0.30, 0.029, 0.084, 0.119, 0.050);
-    part(elbow, 'sphere', linen, -0.063, -0.29, 0.036, 0.041, 0.069, 0.035).rotation.z = -0.44;
     return { shoulder, elbow };
   });
   const [left, right] = arms;

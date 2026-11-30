@@ -1,3 +1,4 @@
+import { createGalleryHumanoid } from './gallery-humanoid.js';
 import { buildPrincessFace } from './princess-face.js';
 import { galleryCues } from './interaction-audio.js';
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
@@ -147,21 +148,24 @@ export function buildMoana(context) {
   // Moana stands on the beach beside the dock.
   const moana=addGroup(THREE,room,'Moana',-2.9,0,6.0);
   moana.rotation.y=.30;
-  for(const s of [-1,1]){
-    part(moana,'sphere',skin,s*.17,.40,0,.13,.37,.15);
-    part(moana,'sphere',skin,s*.17,.09,.10,.14,.09,.26);
-  }
+  const model=createGalleryHumanoid(THREE,moana,{
+    id:'gallery-moana',skin:'#a56743',top:'#b45a40',bottom:'#e9d6b1',shoes:'#a56743',
+    height:2.25,hip:[0,1.10,0],head:[0,2.01,0],shoulder:[.30,1.55,0],
+    upper:.38,fore:.30,thigh:.49,shin:.53,legX:.17,sharedArms:true,sharedLegs:true,
+    topStyle:'sleeveless_vest',bottomStyle:'shorts',footwear:'barefoot',legY:1.075,armThickness:1.08,legThickness:1.08,handSize:1
+  });
+  const costume=model.costume();
   const skirt=new THREE.LatheGeometry([[.45,.48],[.49,.56],[.43,.78],[.32,1.10]].map(([r,y])=>new THREE.Vector2(r,y)),16);
-  part(moana,skirt,ivory,0,0,0,1,1,.80);
+  part(costume,skirt,ivory,0,0,0,1,1,.80);
   for(let i=0;i<12;i++){
     const a=i*Math.PI/6;
-    part(moana,'box',rope,Math.sin(a)*.40,.75,Math.cos(a)*.40,.075,.46,.09).rotation.y=a;
+    part(costume,'box',rope,Math.sin(a)*.40,.75,Math.cos(a)*.40,.075,.46,.09).rotation.y=a;
   }
-  part(moana,'drum',red,0,1.11,0,.31,.17,.23);
-  part(moana,'sphere',skin,0,1.40,0,.33,.40,.23);
-  part(moana,'sphere',red,0,1.44,.13,.31,.22,.15);
-  part(moana,'drum',skin,0,1.74,0,.12,.20,.12);
-  const head=addGroup(THREE,moana,'Moana head',0,2.01,0);
+  part(costume,'drum',red,0,1.11,0,.31,.17,.23);
+  part(costume,'sphere',skin,0,1.40,0,.33,.40,.23);
+  part(costume,'sphere',red,0,1.44,.13,.31,.22,.15);
+  part(costume,'drum',skin,0,1.74,0,.12,.20,.12);
+  const head=model.named('head','Moana head');
   buildPrincessFace(THREE,parts,head,{skin,blush:matte(0xc08366),brow:hair,lip:matte(0x8d4039),iris:matte(0x573626),pearl:ivory},false,{jaw:.13,eyeWidth:1.02});
   part(head,'sphere',hair,0,.10,-.13,.33,.34,.27);
   const shoulders=[];
@@ -171,18 +175,12 @@ export function buildMoana(context) {
   }
   for(const s of [-1,1]){
     for(let i=0;i<5;i++)part(head,'sphere',hair,s*(.27+.025*Math.sin(i*1.6)),-.02-i*.16,-.16-i*.02,.14,.20,.17);
-    const arm=addGroup(THREE,moana,'Moana shoulder',s*.30,1.55,0);
+    const {shoulder:arm,elbow}=model.arm(s,'Moana shoulder','Moana elbow');
     arm.rotation.z=s*.20;
-    part(arm,'sphere',skin,0,-.035,0,.112,.12,.11);
-    part(arm,'sphere',skin,0,-.21,0,.105,.23,.11);
-    const elbow=addGroup(THREE,arm,'Moana elbow',0,-.38,.01);
-    part(elbow,'sphere',skin,0,-.025,0,.10,.10,.10);
-    part(elbow,'sphere',skin,0,-.16,.025,.09,.20,.10);
-    part(elbow,'sphere',skin,0,-.35,.035,.10,.11,.09);
     shoulders.push({arm,elbow,s});
   }
-  for(const side of [-1,1])beam(moana,rope,[side*.10,1.72,.17],[0,1.62,.25],.018);
-  part(moana,'gem',sea,0,1.62,.25,.075,.12,.04);
+  for(const side of [-1,1])beam(costume,rope,[side*.10,1.72,.17],[0,1.62,.25],.018);
+  part(costume,'gem',sea,0,1.62,.25,.075,.12,.04);
   addRoundSolid(obstacles,...toWorld(-2.9,6),.65,2.5);
 
   // Polynesian-inspired outrigger canoe with a curved hull and woven triangular sail.

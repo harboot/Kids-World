@@ -1,3 +1,4 @@
+import { createGalleryHumanoid } from './gallery-humanoid.js';
 import { buildPrincessFace } from './princess-face.js';
 import { cueSource, entryCue, galleryCues } from './interaction-audio.js';
 import { addGroup, paintCanvasTexture, SURFACE_GAP } from '../../core/geometry.js';
@@ -117,13 +118,14 @@ function buildSnowWhiteModel(THREE, parts, { torso, head, arms, legs }, colors) 
     part(upper, cuff, trim, 0, -.268, 0, .101, .066, .098);
     part(forearm, facets, skin, 0, -.018, .004, .077, .085, .073);
     part(forearm, facets, skin, 0, -.097, .012, .065, .181, .069);
-    part(forearm, facets, skin, 0, -.274, .032, .086, .114, .071);
     batchCostumeParts(upper);
     batchCostumeParts(forearm);
   }
   for (const leg of legs) {
     part(leg, facets, trim, 0, -.076, 0, .098, .143, .092);
-    part(leg, facets, shoe, 0, -.191, .078, .111, .081, .154);
+    const knee=leg.children.find(child=>child.userData.humanoidJointId?.endsWith('Knee'));
+    const ankle=knee.children.find(child=>child.userData.humanoidJointId?.endsWith('Ankle'));
+    part(ankle, facets, shoe, 0, .009, .078, .111, .081, .154);
     batchCostumeParts(leg);
   }
 
@@ -163,8 +165,18 @@ function createActor({ THREE, parts, bay, ground, profile, toWorld, obstacles, p
   const y = ground(x, z) + seat;
   const [wx, wz] = toWorld(x, z);
   const actor = addGroup(THREE, bay, name, x, y, z, yaw);
-  const torso = addGroup(THREE, actor, name + ' body');
-  const shoulderY = princess ? 1.64 : .96;
+  const shoulderY=princess?1.64:.96;
+  const model=createGalleryHumanoid(THREE,actor,{
+    id:'gallery-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),
+    skin:'#'+skin.color.getHexString(),top:'#'+coat.color.getHexString(),bottom:'#'+trim.color.getHexString(),
+    height:princess?2.1:1.2,hip:[0,princess?1.145:.49,0],
+    head:[0,princess?1.99:1.27,.025],shoulder:[princess?.258:.31,shoulderY,0],
+    upper:princess?.32:.232,fore:princess?.215:.15,
+    thigh:princess?.10:.20,shin:princess?.10:.20,
+    legX:.146,legY:princess?.26:.49,legZ:.01,handSize:princess?.90:1.35,
+    handZ:princess?.025:.017
+  });
+  const torso=model.named('root',name+' body');
   if (!princess) {
     part(torso, 'sphere', coat, 0, .77, -.013, .37, .43, .25);
     part(torso, 'drum', coat, 0, .49, 0, .326, .25, .24);
@@ -174,7 +186,7 @@ function createActor({ THREE, parts, bay, ground, profile, toWorld, obstacles, p
     part(torso, 'gem', gold, 0, .851, .234, .033, .034, .022);
   }
 
-  const head = addGroup(THREE, torso, name + ' head', 0, princess ? 1.99 : 1.27, .025);
+  const head=model.named('head',name+' head');
   if (!princess) {
     const headWidth = name === 'Happy' ? .443 : .393;
     const headDepth = .328;
@@ -229,17 +241,14 @@ function createActor({ THREE, parts, bay, ground, profile, toWorld, obstacles, p
   }
 
   const arms = [-1, 1].map(side => {
-    const upper = addGroup(THREE, torso, name + (side < 0 ? ' left shoulder' : ' right shoulder'),
-      side * (princess ? .258 : .31), shoulderY, 0);
+    const {shoulder:upper,elbow:forearm}=model.arm(side,name+(side<0?' left shoulder':' right shoulder'),name+' elbow');
     const length = princess ? .32 : .232;
     if (!princess) {
       part(upper, 'sphere', coat, 0, -length * .43, 0, .139, length * .62, .132);
       part(upper, 'drum', trim, 0, -length * .76, 0, .102, .066, .096);
     }
-    const forearm = addGroup(THREE, upper, name + ' elbow', 0, -length, 0);
     if (!princess) {
       part(forearm, 'sphere', skin, 0, -length * .38, .017, .067, length * .47, .074);
-      part(forearm, 'sphere', skin, 0, -length * .90, .029, .090, .115, .074);
     }
     if (name === 'Doc' && side > 0) {
       part(forearm, 'box', shoe, .02, -.22, .11, .32, .25, .069).rotation.z = -.19;
@@ -250,11 +259,12 @@ function createActor({ THREE, parts, bay, ground, profile, toWorld, obstacles, p
   });
 
   const legs = [-1, 1].map(side => {
-    const leg = addGroup(THREE, torso, name + ' leg', side * .146, princess ? .26 : .49, .01);
+    const leg=model.named(side>0?'leftHip':'rightHip',name+' leg');
     if (!princess) {
       part(leg, 'sphere', coat, 0, -.149, 0, .129, .226, .131);
-      part(leg, 'sphere', shoe, 0, -.396, .089, .139, .093, .207);
-      part(leg, 'gem', gold, 0, -.31, .184, .062, .031, .055);
+      const ankle=model.rig.joints.get((side>0?'left':'right')+'Ankle');
+      part(ankle, 'sphere', shoe, 0, .004, .089, .139, .093, .207);
+      part(ankle, 'gem', gold, 0, .09, .184, .062, .031, .055);
     }
     return leg;
   });
@@ -264,7 +274,7 @@ function createActor({ THREE, parts, bay, ground, profile, toWorld, obstacles, p
   } else {
     // Face details share the head pivot and can render in material batches.
     const face = new THREE.Group();
-    face.add(...head.children);
+    face.add(...head.children.filter(child=>child.isMesh));
     batch(face, head);
   }
 

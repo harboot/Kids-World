@@ -754,7 +754,7 @@ test('Cinderella stands in view from the entrance and leaves both stair approach
   assert.equal(character.rotation.y, restYaw);
   assert.deepEqual(head.rotation.toArray(), pose);
 
-  const gown = character.children.find(child => child.isMesh);
+  const gown = character.getObjectsByProperty('isMesh', true).find(mesh => mesh.isInstancedMesh && mesh.geometry.type === 'BufferGeometry') ?? character.getObjectsByProperty('isMesh', true)[0];
   let disposed = false;
   gown.material.addEventListener('dispose', () => { disposed = true; });
   worlds.unload();
@@ -1652,7 +1652,8 @@ test('gallery guests include guards, a child with their parents, and a parent wi
   assert.ok(guests);
   for (const name of ['Lobby guard', 'Royal Wing guard', 'Royal Wing visitor with satchel']) {
     const figure = guests.getObjectByName(name);
-    assert.ok(figure?.children.some(mesh => mesh.isMesh), name);
+    let meshes=0;figure?.traverse(object=>{if(object.isMesh)meshes++;});
+    assert.ok(meshes>0,name);
   }
   const child = guests.getObjectByName('Woodland family child');
   assert.ok(child.scale.y < .75);
@@ -2015,4 +2016,42 @@ test('extra gallery NPCs and ticket post are decorative and leave the entrance c
   assert.notDeepEqual(head.rotation.toArray(),rotation);
   assert.equal(area.missionStatus.missions.length, 10);
   assert.ok(area.interactions.every(item => !/ticket|janitor/i.test(item.label ?? '')));
+});
+
+
+test('Princess Gallery human actors share canonical humanoid joints and retain authored portraits',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {scene}=await worlds.load(ID);
+  function checkRig(root){
+    assert.equal(root.userData.humanoidRigVersion,1);
+    const joints=new Map();
+    root.traverse(node=>{
+      const id=node.userData.humanoidJointId;
+      if(id){assert.ok(!joints.has(id),id+' is unique');joints.set(id,node);}
+    });
+    assert.equal(joints.size,18);
+    assert.equal(joints.get('head').parent,joints.get('neck'));
+    for(const side of ['left','right']){
+      const elbow=joints.get(side+'Elbow'),wrist=joints.get(side+'Wrist');
+      assert.equal(elbow.parent,joints.get(side+'Shoulder'));
+      assert.equal(wrist.parent,elbow);
+      assert.equal(joints.get(side+'Knee').parent,joints.get(side+'Hip'));
+      assert.equal(joints.get(side+'Ankle').parent,joints.get(side+'Knee'));
+      assert.ok(wrist.children.some(o=>o.isMesh),'shared hand is visible');
+    }
+    root.updateWorldMatrix(true,true);
+    for(const joint of joints.values())assert.ok(joint.matrixWorld.elements.every(Number.isFinite));
+  }
+  const princessIds=['rapunzel','snow-white','cinderella','aurora','ariel','belle','jasmine','mulan','tiana','moana'];
+  const roots=[];scene.traverse(node=>{if(node.userData.humanoidRigVersion===1)roots.push(node);});
+  for(const id of princessIds){
+    const root=roots.find(node=>node.userData.humanoidId==='gallery-'+id);
+    assert.ok(root,id);checkRig(root);
+  }
+  const crowd=scene.getObjectByName('Gallery visitors and guards');
+  for(const actor of crowd.children){
+    const root=actor.children.find(node=>node.userData.humanoidRigVersion===1);
+    assert.ok(root,actor.name);checkRig(root);
+  }
+  assert.equal(roots.length,47); // ten princesses, seven dwarfs, two princes/companions and 28 visitors
 });

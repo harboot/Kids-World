@@ -1,3 +1,4 @@
+import { createGalleryHumanoid } from './gallery-humanoid.js';
 import { buildPrincessFace } from './princess-face.js';
 import { addGroup } from '../../core/geometry.js';
 import { MULAN_STAGE } from './mulan-garden.js';
@@ -32,14 +33,17 @@ export function buildMulanCharacter({ THREE, room, parts, colors }) {
   const clothShell = new THREE.CylinderGeometry(.28, .39, .42, 8);
   const tunicShell = new THREE.CylinderGeometry(.34, .285, .51, 8);
   const actor = addGroup(THREE, room, 'Mulan', x, top, z);
-  const body = addGroup(THREE, actor, 'Mulan body');
-  const torso = new THREE.Group();
-  // The waist is the shared articulation point; a continuous hip volume overlaps both legs.
-  const hips = addGroup(THREE, actor, 'Mulan hips', 0, .78, 0);
+  const model=createGalleryHumanoid(THREE,actor,{
+    id:'gallery-mulan',skin:'#d09772',top:'#58a49a',bottom:'#384360',shoes:'#3f3043',
+    height:2.1,hip:[0,.78,0],head:[0,1.831,.014],shoulder:[.294,1.45,-.013],
+    upper:.285,fore:.205,thigh:.335,shin:.335,legX:.165,spineAtHip:true,
+    sharedLegs:true,handSize:.95,legThickness:1.1,footwear:'boots',elbowZ:.006,handZ:.009
+  });
+  const hips=model.named('hips','Mulan hips');
   part(hips, facets, pants, 0, -.025, 0, .29, .19, .18);
-  const waistJoint = addGroup(THREE, actor, 'Mulan waist pivot', 0, .78, 0);
-  waistJoint.add(body);
-  body.position.y = -.78;
+  const waistJoint=model.named('spine','Mulan waist pivot');
+  const body=model.costume(waistJoint,'Mulan body',[0,.78,0]);
+  const torso=new THREE.Group();
 
   part(torso, clothShell, tunic, 0, .89, 0, 1, 1.24, .78);
   part(torso, tunicShell, cloth, 0, 1.27, 0, 1, 1, .72);
@@ -52,7 +56,7 @@ export function buildMulanCharacter({ THREE, room, parts, colors }) {
   part(torso, 'drum', skin, 0, 1.62, .018, .12, .24, .11);
   batch(torso, body);
 
-  const head = addGroup(THREE, body, 'Mulan head', 0, 1.831, .014);
+  const head = model.named('head','Mulan head');
   const portrait = new THREE.Group();
   buildPrincessFace(THREE, parts, head, { skin, blush: rouge, brow: hair, lip: matte(0x963b50), iris: matte(0x4a3031), pearl: colors.cream }, false, { jaw: .20, eyeWidth: .95 });
   part(portrait, facets, hair, 0, .101, -.11, .345, .312, .256);
@@ -68,23 +72,21 @@ export function buildMulanCharacter({ THREE, room, parts, colors }) {
   batch(portrait, head);
 
   const arms = [-1, 1].map(side => {
-    const shoulder = addGroup(THREE, body, 'Mulan shoulder', side * .294, 1.45, -.013);
+    const {shoulder,elbow,wrist}=model.arm(side,'Mulan shoulder','Mulan elbow');
     const sleeve = new THREE.Group();
     part(sleeve, facets, cloth, 0, -.025, 0, .132, .12, .132);
     part(sleeve, facets, cloth, 0, -.129, 0, .147, .220, .146);
     part(sleeve, 'drum', tunic, 0, -.253, 0, .111, .076, .104);
     batch(sleeve, shoulder);
 
-    const elbow = addGroup(THREE, shoulder, 'Mulan elbow', 0, -.285, .006);
     const cuff = new THREE.Group();
     part(cuff, facets, tunic, 0, -.024, 0, .105, .09, .104);
     part(cuff, facets, tunic, 0, -.106, .005, .103, .15, .098);
     part(cuff, 'drum', piping, 0, -.206, 0, .078, .062, .077);
-    part(cuff, facets, skin, 0, -.263, .009, .074, .088, .082);
     batch(cuff, elbow);
-    return { shoulder, elbow };
+    return { shoulder, elbow, wrist };
   });
-  const sword = addGroup(THREE, arms[1].elbow, 'Mulan practice sword', 0, -.267, .028);
+  const sword = addGroup(THREE, arms[1].wrist, 'Mulan practice sword', 0, -.062, .019);
   const swordParts = new THREE.Group();
   part(swordParts, 'box', boot, 0, -.023, 0, .066, .19, .064);
   part(swordParts, 'box', colors.gold, 0, -.138, 0, .234, .046, .081);
@@ -97,22 +99,14 @@ export function buildMulanCharacter({ THREE, room, parts, colors }) {
     steel, 0, 0, -.0175, 1, 1, 1);
   batch(swordParts, sword);
 
-  const legs = [-1, 1].map(side => {
-    const leg = addGroup(THREE, hips, 'Mulan leg', side * .165, 0, 0);
-    const clothes = new THREE.Group();
-    part(clothes, facets, pants, 0, -.255, 0, .174, .405, .151);
-    part(clothes, 'box', boot, 0, -.582, .011, .231, .26, .234);
-    part(clothes, facets, boot, 0, -.709, .068, .133, .09, .206);
-    batch(clothes, leg);
-    return leg;
-  });
+  const legs=[-1,1].map(side=>model.named(side>0?'leftHip':'rightHip','Mulan leg'));
 
   function pose(from, to = from, blend = 0) {
     const mix = key => THREE.MathUtils.lerp(from[key], to[key], blend);
     const shift = mix('shift');
     const bow = mix('bow');
     // Rotate the torso about the hips, not the floor. Both leg roots stay inside the tunic.
-    waistJoint.rotation.set(bow, mix('turn'), -shift * .38);
+    waistJoint.rotation.set(bow, mix('turn')*.65, -shift * .38);
     hips.rotation.y = mix('turn') * .35;
     head.rotation.set(-bow * .28, -waistJoint.rotation.y * .28, shift * .21);
     arms[0].shoulder.rotation.set(-.27, 0, mix('free'));
@@ -126,6 +120,7 @@ export function buildMulanCharacter({ THREE, room, parts, colors }) {
 
   pose(rest);
   return {
+    rig:model.rig,
     reset() { pose(rest); },
     perform(time, still) {
       if (still) {

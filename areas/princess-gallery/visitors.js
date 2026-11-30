@@ -1,3 +1,4 @@
+import { createGalleryHumanoid } from './gallery-humanoid.js';
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
 import { PLAYER_RADIUS } from '../../core/movement.js';
 
@@ -87,9 +88,24 @@ function buildPerson(THREE, group, parts, palette, style, color, skinColor, hair
   const skin = matte(skinColor);
   const hair = matte(hairColor);
   const clothing = guard ? navy : matte(color);
+  const hex=n=>'#'+n.toString(16).padStart(6,'0');
+  const model=createGalleryHumanoid(THREE,group,{
+    id:'gallery-visitor-'+style,skin:hex(skinColor),top:hex(guard?0x38466c:color),
+    bottom:hex(guard||child?0x38466c:0x626478),shoes:'#332e37',
+    height:1.82,hip:[0,.766,0],head:[0,(child?1.51:1.574)-.15,.008],
+    shoulder:[.235,1.271,.012],upper:.237,fore:.19,thigh:.33,shin:.34,
+    legX:.111,sharedArms:true,sharedLegs:true,armThickness:.90,legThickness:.95,
+    bottomStyle:dress?'shorts':'trousers',handSize:.92,
+    sharedTorso:!dress,sharedHead:true,headSize:child?1.55:1.45,
+    face:{preset:child?'round':dress?'oval':guard?'square':'oval',headWidth:child?1.14:1.05,expression:guard?'neutral':'smile'},
+    hair:{style:guard||vendor?'buzz_cut':dress?'bun':child?'short':satchel?'side_parted':'short',color:hex(hairColor)}
+  });
+  const costume=model.costume();
   const body = new THREE.Group();
-  part(body, 'sphere', clothing, 0, 1.063, 0, .242, .298, .156);
-  part(body, 'drum', skin, 0, 1.356, 0, .071, .146, .069);
+  if(dress){
+    part(body, 'sphere', clothing, 0, 1.063, 0, .242, .298, .156);
+    part(body, 'drum', skin, 0, 1.356, 0, .071, .146, .069);
+  }
   part(body, 'sphere', linen, 0, 1.281, .065, .105, .062, .098);
   part(body, 'sphere', guard ? gold : leather, 0, .912, 0, .224, .046, .152);
   if (dress) {
@@ -99,7 +115,6 @@ function buildPerson(THREE, group, parts, palette, style, color, skinColor, hair
       part(body, 'sphere', linen, side * .174, .545, .163, .032, .177, .029).rotation.z = side * .28;
     }
   } else {
-    part(body, 'box', clothing, 0, .845, 0, .355, .20, .224);
     if (!child) for (const side of [-1, 1]) {
       beam(body, guard ? gold : linen, [side * .096, 1.285, .126], [side * .039, 1.104, .154], .036);
     }
@@ -134,37 +149,13 @@ function buildPerson(THREE, group, parts, palette, style, color, skinColor, hair
     part(body, 'box', trim, .227, .855, .193, .206, .124, .043).rotation.z = -.16;
     part(body, 'gem', gold, .223, .817, .220, .027, .030, .015);
   }
-  assemble(THREE, body, group, fabricMesh);
-  const legs = [-1, 1].map(side => {
-    const leg = addGroup(THREE, group, group.name + (side < 0 ? ' left leg' : ' right leg'),
-      side * .111, .766, 0);
-    const shoe = new THREE.Group();
-    const pants = guard || child ? navy : trim;
-    part(shoe, 'sphere', boots, 0, -.695, .061, .094, .075, .146);
-    part(shoe, 'sphere', dress ? skin : pants, 0, dress ? -.544 : -.290, 0, .076, dress ? .168 : .356, .080);
-    if (guard) part(shoe, 'drum', boots, 0, -.597, 0, .079, .173, .082);
-    assemble(THREE, shoe, leg, fabricMesh);
-    return leg;
-  });
-
-  const head = addGroup(THREE, group, group.name + ' head', 0, child ? 1.51 : 1.574, .008);
-  const face = new THREE.Group();
-  const headWidth = child ? .219 : .189;
-  part(face, 'sphere', skin, 0, 0, .013, headWidth, child ? .218 : .220, .166);
-  part(face, 'sphere', hair, 0, .084, -.049, headWidth + .009, .169, .157);
-  for (const side of [-1, 1]) {
-    part(face, 'sphere', skin, side * headWidth, -.020, .014, .037, .052, .040);
-    const eye = [side * .067, .030, .162];
-    part(face, 'sphere', white, ...eye, .030, .035, .021);
-    part(face, 'sphere', ink, eye[0] + .006, .026, .179, .018, .022, .014);
-    part(face, 'sphere', white, eye[0] + .009, .038, .192, .007, .008, .004);
-    part(face, 'sphere', hair, eye[0], .094, .157, .035, .010, .013).rotation.z = -side * .13;
-    if (dress) part(face, 'sphere', gold, side * headWidth, -.072, .035, .023, .026, .022);
-  }
-  part(face, 'sphere', skin, 0, -.021, .167, .034, .038, .042);
-  for (const side of [-1, 1]) {
-    beam(face, leather, [0, -.083, .167], [side * .043, -.073, .163], .012);
-  }
+  assemble(THREE, body, costume, fabricMesh);
+  const legs=[-1,1].map(side=>model.named(side>0?'leftHip':'rightHip',group.name+(side<0?' left leg':' right leg')));
+  const head=model.named('head',group.name+' head');
+  const headDetails=addGroup(THREE,head,'Local head accessories',0,.15,0);
+  const face=new THREE.Group();
+  const headWidth=child?.219:.189;
+  if(dress)for(const side of [-1,1])part(face,'sphere',gold,side*headWidth,-.072,.035,.023,.026,.022);
   if (guard) {
     part(face, 'drum', navy, 0, .184, -.003, .214, .125, .186);
     part(face, 'drum', gold, 0, .138, .003, .219, .036, .189);
@@ -174,37 +165,22 @@ function buildPerson(THREE, group, parts, palette, style, color, skinColor, hair
     part(face, 'drum', clothing, 0, .143, -.012, .222, .062, .191);
     part(face, 'sphere', linen, .012, .194, -.025, .235, .095, .192);
     part(face, 'sphere', linen, .017, .139, .117, .174, .027, .125);
-  } else {
-    part(face, 'sphere', hair, -.061, .119, .122, headWidth * .70, .090, .103).rotation.z = .26;
-    if (dress) {
-      part(face, 'sphere', hair, .011, .103, -.169, .105, .102, .091);
-      part(face, 'sphere', clothing, -.146, .15, .083, .072, .043, .048).rotation.z = .27;
-    } else if (child) {
-      part(face, 'sphere', hair, .142, .086, -.068, .095, .107, .103);
-      part(face, 'sphere', clothing, .185, .069, -.047, .046, .047, .044);
-    }
+  } else if(dress){
+    part(face,'sphere',clothing,-.146,.15,.083,.072,.043,.048).rotation.z=.27;
+  } else if(child){
+    part(face,'sphere',clothing,.15,.15,-.035,.046,.047,.044);
   }
-  assemble(THREE, face, head, fabricMesh);
+  assemble(THREE,face,headDetails,fabricMesh);
 
-  const arms = [-1, 1].map(side => {
-    const arm = addGroup(THREE, group, group.name + (side < 0 ? ' left arm' : ' right arm'),
-      side * .235, 1.271, .012);
-    const sleeve = new THREE.Group();
-    part(sleeve, 'sphere', clothing, 0, -.113, 0, .083, .169, .086);
-    if (guard) part(sleeve, 'box', gold, 0, -.005, 0, .136, .041, .125);
-    const elbow = addGroup(THREE, arm, 'Elbow', 0, -.237, 0);
-    const cuff = new THREE.Group();
-    part(cuff, 'sphere', dress ? skin : clothing, 0, -.085, 0, .062, .118, .062);
-    part(cuff, 'drum', guard ? gold : linen, 0, -.167, 0, .064, .035, .065);
-    part(cuff, 'sphere', skin, 0, -.201, .007, .058, .088, .057);
-    assemble(THREE, sleeve, arm, fabricMesh);
-    assemble(THREE, cuff, elbow, fabricMesh);
-    return { arm, elbow };
+  const arms=[-1,1].map(side=>{
+    const {shoulder:arm,elbow,wrist}=model.arm(side,group.name+(side<0?' left arm':' right arm'),'Elbow');
+    if(guard)part(arm,'box',gold,0,-.005,0,.136,.041,.125);
+    return {arm,elbow,wrist};
   });
 
   // The janitor holds a lightweight mop; its handle stays with the animated hand.
   if (janitor) {
-    const mop = addGroup(THREE, arms[1].elbow, 'Janitor mop', 0, -.201, .007);
+    const mop = addGroup(THREE, arms[1].wrist, 'Janitor mop', 0, -.05, .018);
     const detail = new THREE.Group();
     beam(detail, leather, [0, -.84, 0], [0, .62, 0], .036);
     part(detail, 'box', trim, 0, -.84, 0, .19, .10, .12);

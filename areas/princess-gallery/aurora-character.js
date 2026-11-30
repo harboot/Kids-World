@@ -1,3 +1,4 @@
+import { createGalleryHumanoid } from './gallery-humanoid.js';
 import { addGroup } from '../../core/geometry.js';
 import { buildPrincessFace } from './princess-face.js';
 
@@ -57,14 +58,26 @@ export function buildAuroraCharacter(THREE, bed, parts, mattressTop) {
   const skin = matte(0xf4bd9c);
   const pearl = matte(0xfff7ee);
 
-  part(actor, drapedSkirt(THREE), matte(0xffffff, { vertexColors: true }), 0, 0, 0, 1, 1, 1);
+  const model=createGalleryHumanoid(THREE,actor,{
+    id:'gallery-aurora',skin:'#f4bd9c',top:'#c53e79',bottom:'#c53e79',
+    hip:[0,0,0],head:[0,1.005,.017],shoulder:[.263,.523,.017],
+    upper:.289,fore:.225,handZ:.012,handSize:.85,spineAtHip:true,
+    legY:0,legX:.133,thigh:.42,shin:.42
+  });
+  part(model.rig.joints.get('hips'), drapedSkirt(THREE), matte(0xffffff, { vertexColors: true }), 0, 0, 0, 1, 1, 1);
   for (const side of [-1, 1]) {
     const label = side < 0 ? 'left' : 'right';
-    const leg = addGroup(THREE, actor, 'Aurora ' + label + ' leg', side * .133, -.153, .88 + side * .042);
+    const key=side>0?'left':'right';
+    const leg=model.named(key+'Knee','Aurora '+label+' leg');
+    // The authored skirt hides the thighs; point the knee chain along the bed.
+    const thigh=model.rig.joints.get(key+'Hip');thigh.rotation.x=-Math.PI/2;
+    const kneeTarget=new THREE.Vector3(side*.133,-.153,.88+side*.042);
+    actor.localToWorld(kneeTarget);thigh.worldToLocal(kneeTarget);leg.position.copy(kneeTarget);
+    leg.rotation.x=Math.PI/2;
     leg.rotation.y = side * .072;
     part(leg, 'sphere', collar, 0, .006, .092, .087, .071, .246);
     part(leg, 'sphere', collar, 0, -.004, .273, .064, .060, .132);
-    const foot = addGroup(THREE, leg, 'Aurora ' + label + ' slipper', 0, -.01, .351);
+    const foot=model.named(key+'Ankle','Aurora '+label+' slipper');foot.position.set(0,-.01,.351);
     foot.rotation.x = -.61 - side * .08;
     part(foot, 'sphere', rose, 0, -.020, .050, .070, .043, .120);
     part(foot, 'sphere', dress, 0, .009, .084, .069, .060, .094);
@@ -74,8 +87,8 @@ export function buildAuroraCharacter(THREE, bed, parts, mattressTop) {
   }
 
   // Fixed hip fabric bridges the draped skirt and the rotating bodice.
-  part(actor, 'sphere', dress, 0, -.035, .025, .246, .167, .195);
-  const body = addGroup(THREE, actor, 'Aurora upper body');
+  part(model.rig.joints.get('hips'), 'sphere', dress, 0, -.035, .025, .246, .167, .195);
+  const body = model.named('spine','Aurora upper body');
   const bodice = new THREE.Group();
   part(bodice, 'sphere', dress, 0, .257, 0, .292, .341, .204);
   part(bodice, 'sphere', silk, 0, .293, .112, .166, .252, .119);
@@ -89,7 +102,7 @@ export function buildAuroraCharacter(THREE, bed, parts, mattressTop) {
   }
   batch(bodice, body);
 
-  const head = addGroup(THREE, body, 'Aurora head', 0, 1.005, .017);
+  const head = model.named('head','Aurora head');
   const setEyes = buildPrincessFace(THREE, parts, head, {
     skin, blush: matte(0xe69a8e), brow: matte(0x85522c), lip: matte(0xb74667), iris: matte(0x7967a8), pearl,
   }, true, { jaw: .21, eyeWidth: .97 });
@@ -113,14 +126,12 @@ export function buildAuroraCharacter(THREE, bed, parts, mattressTop) {
 
   const arms = [-1, 1].map(side => {
     const label = side < 0 ? 'left' : 'right';
-    const arm = addGroup(THREE, body, 'Aurora ' + label + ' shoulder', side * .263, .523, .017);
+    const {shoulder:arm,elbow}=model.arm(side,'Aurora '+label+' shoulder','Aurora '+label+' elbow');
     part(arm, 'sphere', silk, 0, -.092, 0, .121, .164, .118);
     part(arm, 'sphere', rose, 0, -.197, 0, .080, .133, .074);
-    const elbow = addGroup(THREE, arm, 'Aurora ' + label + ' elbow', 0, -.289, 0);
     part(elbow, 'sphere', rose, 0, -.025, 0, .077, .081, .071);
     part(elbow, 'sphere', dress, 0, -.116, 0, .066, .152, .061);
     part(elbow, 'drum', collar, 0, -.232, .003, .065, .058, .064);
-    part(elbow, 'sphere', skin, -side * .014, -.285, .012, .064, .088, .050);
     return { side, arm, elbow };
   });
 

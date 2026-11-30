@@ -1,3 +1,4 @@
+import { createGalleryHumanoid, poseGalleryArm } from './gallery-humanoid.js';
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
 import { addRoundSolid, spaceTransform } from './parts.js';
 import { buildPrincessFace } from './princess-face.js';
@@ -12,6 +13,12 @@ function buildReadingBelle(THREE, room, parts, palette) {
   const silk = matte(0xffcd65);
   const pearl = matte(0xffefda);
   const belle = addGroup(THREE, room, 'Belle reading', -3.48, 0, -.53, .40);
+  const model=createGalleryHumanoid(THREE,belle,{
+    id:'gallery-belle',skin:'#ffefda',top:'#e7ab38',bottom:'#e7ab38',
+    hip:[0,1.31,0],head:[0,2.043,.044],shoulder:[.266,1.682,0],
+    upper:.33,fore:.22,handSize:.85
+  });
+  const costume=model.costume();
   const details = new THREE.Group();
   const dress = new THREE.LatheGeometry([
     [.72, 0], [.89, .071], [.88, .24], [.805, .49], [.665, .75],
@@ -40,11 +47,11 @@ function buildReadingBelle(THREE, room, parts, palette) {
   for (const side of [-1, 1]) {
     part(details, 'sphere', silk, side * .266, 1.705, .011, .146, .084, .132).rotation.z = side * .40;
     beam(details, silk, [side * .032, 1.626, .177], [side * .208, 1.793, .144], .052);
-    const elbow = [side * .324, 1.383, .145];
-    beam(details, skin, [side * .266, 1.682, 0], elbow, .11);
-    part(details, 'sphere', pearl, ...elbow, .065, .068, .063);
-    beam(details, pearl, elbow, [side * .248, 1.487, .38], .115);
-    part(details, 'sphere', pearl, side * .259, 1.483, .398, .070, .071, .084);
+    const arm=poseGalleryArm(THREE,belle,model,side,[side*.266,1.682,0],
+      [side*.324,1.383,.145],[side*.259,1.483,.398]);
+    part(arm.shoulder,'sphere',skin,0,-arm.upper*.5,0,.063,arm.upper*.59,.061);
+    part(arm.elbow,'sphere',pearl,0,0,0,.065,.068,.063);
+    part(arm.elbow,'sphere',pearl,0,-arm.fore*.5,0,.065,arm.fore*.59,.061);
   }
   const book = addGroup(THREE, details, '', 0, 1.506, .393);
   book.rotation.x = .34;
@@ -57,9 +64,9 @@ function buildReadingBelle(THREE, room, parts, palette) {
       part(page, 'box', gold, 0, .046 + SURFACE_GAP.detail, -.068 + i * .055, .182, .009, .011);
     }
   }
-  batch(details, belle);
+  batch(details, costume);
 
-  const head = addGroup(THREE, belle, 'Belle head', 0, 2.043, .044);
+  const head=model.named('head','Belle head');
   head.rotation.set(.17, -.09, -.069);
   buildPrincessFace(THREE, parts, head, {
     skin, blush: matte(0xd5967d), brow: brunette, lip: matte(0xab425d), iris: matte(0x785f46), pearl,
