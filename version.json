@@ -1,5 +1,5 @@
 {
-  "version": "5a558184e955048ba41533dfc8ccfadf599ac549d7789a181a2565f38cd68955",
+  "version": "1be3d6b3a59e695b698cbff2554b020704bed4df9d7d38a3b1c7ddc395ca922e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b322198b8a91217459facc398bfef8467455bbfb1c63e4357df32cab982b5d0a"
+      "revision": "9d5734a8a46f9249115dd4bd625dd71fe4b1945ca0fc077a81b4a82a27178a6c"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -663,7 +663,7 @@
     },
     {
       "path": "./areas/snow-basin/characters.js",
-      "revision": "5a60fdfa92d3b59b85fcca441f18c774468c91dfd7d77e6a08a9484762124be3"
+      "revision": "f62d54e35695c90f1831f377f679207acd8da5cd25cd16b8a867bb38ee90e730"
     },
     {
       "path": "./areas/snow-basin/ice-tower.js",
@@ -672,6 +672,10 @@
     {
       "path": "./areas/snow-basin/index.js",
       "revision": "f1c80ac536413cd3e76f92563bae63c9dd8eb79fc312a3e1f2080f4ce9f8da01"
+    },
+    {
+      "path": "./areas/snow-basin/kristoff.js",
+      "revision": "9afc579f046876993a852cb968fec46d08f894ac6492bf63eb5ff91ef022ebfd"
     },
     {
       "path": "./areas/snow-basin/marshmallow.js",
