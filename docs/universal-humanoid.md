@@ -100,3 +100,7 @@ Princess Gallery uses the area-local `gallery-humanoid.js` adapter over the shar
 - `barefoot` is a supported shared footwear style for characters such as Moana. It generates the foot without sandal straps or sole.
 
 The gallery adapter is not a universal animation controller. Do not convert the room missions or replace their choreography. Inspect hands against held props, dress seams, sleeping position, foot grounding and mobile draw calls in game. Source migration alone does not prove visual fit or runtime correctness.
+
+### Clothing overlays after migration
+
+When replacing a legacy NPC torso with shared body geometry, remove redundant collars, lapels, belts, and decorative fabric patches from the old mesh. Use the builder's clothing as the default, and retain role-specific props, badges, aprons and custom garments only where they add identity. Fit local garment details against the new silhouette; do not layer thick primitives over the shared clothing. Ordinary Princess Gallery visitors use the shared shirt hem instead of a second belt; custom dresses use a thin fitted sash.

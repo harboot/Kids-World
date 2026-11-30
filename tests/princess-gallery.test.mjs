@@ -2055,3 +2055,20 @@ test('Princess Gallery human actors share canonical humanoid joints and retain a
   }
   assert.equal(roots.length,47); // ten princesses, seven dwarfs, two princes/companions and 28 visitors
 });
+
+
+test('ordinary gallery visitors use clean shared clothes without legacy chest and belt overlays',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {scene}=await worlds.load(ID);
+  const crowd=scene.getObjectByName('Gallery visitors and guards');
+  for(const name of ['Woodland family parent with jacket','Lobby ticket queue adult','Adventure Wing visitor','Adventure Wing stroller parent']){
+    const costume=crowd.getObjectByName(name).getObjectByName('Visitor local costume');
+    assert.ok(costume,name);
+    assert.equal(costume.children.length,0,name+' has no redundant costume overlay');
+  }
+  for(const name of ['Woodland family parent with dress','Lobby guard','Royal Wing visitor with satchel','Ticket officer']){
+    const costume=crowd.getObjectByName(name).getObjectByName('Visitor local costume');
+    assert.ok(costume.children.some(mesh=>mesh.isMesh),name+' retains role-specific clothing or accessories');
+  }
+  assert.ok(crowd.getObjectByName('Gallery janitor').getObjectByName('Janitor mop'));
+});
