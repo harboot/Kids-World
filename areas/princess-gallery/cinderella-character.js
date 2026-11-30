@@ -1,3 +1,4 @@
+import { createGalleryHumanoid } from './gallery-humanoid.js';
 import { addGroup } from '../../core/geometry.js';
 import { addRoundSolid, spaceTransform } from './parts.js';
 import { buildPrincessFace } from './princess-face.js';
@@ -11,6 +12,12 @@ export function buildCinderellaCharacter(THREE, ballroom, parts, exhibit, obstac
   const restPitch = .055;
   const restHeadTurn = -.12;
   const figure = addGroup(THREE, ballroom, 'Cinderella character', x, 0, z, restYaw);
+  const model=createGalleryHumanoid(THREE,figure,{
+    id:'gallery-cinderella',skin:'#fff1e5',top:'#76b7e6',bottom:'#5993ca',
+    hip:[0,1.19,0],head:[0,2.035,.022],shoulder:[.304,1.61,0],
+    upper:.305,fore:.215,handZ:.018,handSize:.87
+  });
+  const costume=model.costume();
   const details = new THREE.Group();
   const skin = matte(0xf2bf9d);
   const hair = matte(0xc08a36);
@@ -69,21 +76,18 @@ export function buildCinderellaCharacter(THREE, ballroom, parts, exhibit, obstac
     part(details, 'sphere', silk, side * .299, 1.058, .026, .296, .16, .352).rotation.z = side * -.48;
     part(details, 'sphere', trim, side * .158, 1.66, .149, .150, .059, .079).rotation.z = side * .26;
     part(details, 'sphere', silk, side * .284, 1.615, 0, .151, .137, .145).rotation.z = side * .2;
-    const shoulder = addGroup(THREE, details, '', side * .304, 1.61, 0);
+    const {shoulder,elbow}=model.arm(side);
     const raised = side > 0;
     shoulder.rotation.set(raised ? -.45 : -.06, 0, side * (raised ? .63 : .38));
     part(shoulder, 'sphere', skin, 0, -.17, 0, .085, .188, .082);
     part(shoulder, 'sphere', pearl, 0, -.255, 0, .078, .111, .078);
-    const elbow = addGroup(THREE, shoulder, '', 0, -.305, 0);
     elbow.rotation.set(raised ? -.78 : -.31, 0, -side * (raised ? 1.10 : .24));
     part(elbow, 'sphere', pearl, 0, -.028, 0, .078, .085, .076);
     part(elbow, 'sphere', pearl, 0, -.132, 0, .070, .172, .068);
-    part(elbow, 'sphere', pearl, 0, -.276, .018, .062, .095, .050);
-    part(elbow, 'sphere', pearl, -side * .05, -.239, .023, .026, .050, .023).rotation.z = side * .31;
   }
-  batch(details, figure);
+  batch(details, costume);
 
-  const head = addGroup(THREE, figure, 'Cinderella head', 0, 2.035, .022);
+  const head = model.named('head','Cinderella head');
   head.rotation.set(restPitch, restHeadTurn, -.065);
   buildPrincessFace(THREE, parts, head, {
     skin, blush: matte(0xe8a18b), brow: matte(0x795231), lip: matte(0xb34e65), iris: matte(0x437fbc), pearl,
@@ -127,7 +131,7 @@ export function buildCinderellaCharacter(THREE, ballroom, parts, exhibit, obstac
       const delta = yaw - figure.rotation.y;
       const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
       figure.rotation.y = still || Math.abs(turn) < .001 ? yaw : figure.rotation.y + damp(0, turn, 5.6, dt);
-      const pitch = watching ? clamp(Math.atan2(head.position.y - eyeY, distance), -.79, .31) : restPitch;
+      const pitch = watching ? clamp(Math.atan2(2.035 - eyeY, distance), -.79, .31) : restPitch;
       const headTurn = watching ? 0 : restHeadTurn;
       head.rotation.x = still ? pitch : damp(head.rotation.x, pitch, 7, dt);
       head.rotation.y = still ? headTurn : damp(head.rotation.y, headTurn, 7, dt);
