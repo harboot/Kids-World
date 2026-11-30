@@ -1,3 +1,5 @@
+import { planStroll, sampleStroll, strollObstacle } from './stroll-routes.js';
+import { createJanitorMop } from './janitor.js';
 import { createNpcWalk } from '../../core/humanoid/walk.js';
 import { createGalleryHumanoid } from './gallery-humanoid.js';
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
@@ -41,11 +43,11 @@ const extraPeople = [
   hair: [0x392826,0x9d5e3c,0x322629][i%3], satchel: style==='coat' && i%2===0 }));
 
 const strolls = {
-  lobby: { rx: .76, rz: -.45, period: 8.2 },
-  royalGuard: { rx: .57, rz: -.40, period: 8.8 },
-  family: { rx: .66, rz: .71, period: 9.6 },
-  royalVisitors: { rx: .54, rz: .45, period: 8.4 },
-  stroller: { rx: 1.09, rz: 1.36, period: 13.8 },
+  lobby: { heading: Math.PI, speed: .66 },
+  royalGuard: { heading: Math.PI/2, speed: .70 },
+  family: { heading: Math.PI/2, speed: .56 },
+  royalVisitors: { heading: Math.PI/2, speed: .60 },
+  stroller: { heading: 0, speed: .52 },
 };
 const vendorLooks = [[0xbc7f60, 0x433139], [0x9a654f, 0x3a2f32], [0xe0a784, 0x975745], [0xc38868, 0x392c30]];
 
@@ -96,7 +98,7 @@ function buildPerson(THREE, group, parts, palette, style, color, skinColor, hair
     height:1.82,hip:[0,.766,0],head:[0,(child?1.51:1.574)-.15,.008],
     shoulder:[.235,1.271,.012],upper:.237,fore:.19,thigh:.33,shin:.34,
     legX:.111,sharedArms:true,sharedLegs:true,armThickness:.90,legThickness:.95,
-    bottomStyle:dress?'shorts':'trousers',handSize:.92,
+    bottomStyle:dress?'shorts':'trousers',handSize:.92,handPose:janitor?'grip':'relaxed',
     sharedTorso:!dress,sharedHead:true,headSize:child?1.55:1.45,
     face:{preset:child?'round':dress?'oval':guard?'square':'oval',headWidth:child?1.14:1.05,expression:guard?'neutral':'smile'},
     hair:{style:guard||vendor?'buzz_cut':dress?'bun':child?'short':satchel?'side_parted':'short',color:hex(hairColor)}
@@ -174,15 +176,7 @@ function buildPerson(THREE, group, parts, palette, style, color, skinColor, hair
     return {arm,elbow,wrist};
   });
 
-  // The janitor holds a lightweight mop; its handle stays with the animated hand.
-  if (janitor) {
-    const mop = addGroup(THREE, arms[1].wrist, 'Janitor mop', 0, -.05, .018);
-    const detail = new THREE.Group();
-    beam(detail, leather, [0, -.84, 0], [0, .62, 0], .036);
-    part(detail, 'box', trim, 0, -.84, 0, .19, .10, .12);
-    for (let i=0;i<7;i++) part(detail, 'box', linen, (i-3)*.032, -.90, 0, .027, .10, .16);
-    assemble(THREE, detail, mop, fabricMesh);
-  }
+  const mopPose=janitor?createJanitorMop(THREE,group,model.rig,parts,palette,assemble):null;
   const walk=createNpcWalk(model.rig,{
     strideScale:dress?.72:parent?.85:1,armSwing:guard?.7:1,
     torsoSway:dress||parent?0:1,initialPhase:index*.37
@@ -209,11 +203,8 @@ function buildPerson(THREE, group, parts, palette, style, color, skinColor, hair
         arm.rotation.z=THREE.MathUtils.lerp(arm.rotation.z,side*(pointing?.23:.12)+serving*.45,idle);
         elbow.rotation.x+=idle*(pointing?-.14+gesture*.14:(guard?-.11:-.21)-serving*.84);
       }
-      if (janitor && index === 1) {
-        arm.rotation.set(-.36, 0, .14 + gesture * .08);
-        elbow.rotation.x = -.38 + gesture * .08;
-      }
     }
+    mopPose?.(time,still);
   };
 }
 
@@ -302,7 +293,7 @@ function occupant(obstacles, radius, offset) {
   };
   obstacles.push(collision);
   return {
-    radius, offset,
+    radius, offset, collision,
     place(x, z, yaw) {
       collision.x = x + Math.sin(yaw) * offset;
       collision.z = z + Math.cos(yaw) * offset;
@@ -314,7 +305,7 @@ function occupant(obstacles, radius, offset) {
   };
 }
 
-export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, ticketOfficer }) {
+export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, ticketOfficer, blocksGround=()=>false }) {
   const { matte } = parts;
   const drape = points => new THREE.LatheGeometry(points.map(point => new THREE.Vector2(...point)), 16);
   const palette = {
@@ -328,7 +319,7 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
   };
   const visitors = addGroup(THREE, parent, 'Gallery visitors and guards');
   const routes = Object.fromEntries(Object.entries(strolls).map(([key, path]) =>
-    [key, { ...path, time: 0, members: [] }]));
+    [key, { ...path, distance: 0, time: 0, members: [], sample: {} }]));
   const staff = vendors.map((vendor, index) => ({
     ...vendor, style: 'vendor', skin: vendorLooks[index][0], hair: vendorLooks[index][1],
   }));
@@ -367,7 +358,7 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
 
   function reset() {
     time = 0;
-    for (const route of Object.values(routes)) route.time = 0;
+    for (const route of Object.values(routes)) route.time = route.distance = 0;
     for (const guest of guests) {
       const { x, z, yaw } = guest.site;
       place(guest, x, z, yaw);
@@ -377,26 +368,61 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
   }
   reset();
 
+  // Include stationary NPCs and all scene solids, but not the moving groups'
+  // original collision circles: those are updated separately each frame.
+  const movingCollisions=new Set(Object.values(routes).flatMap(r=>r.members.flatMap(g=>g.bodies.map(b=>b.collision))));
+  const fixed=obstacles.filter(o=>!movingCollisions.has(o));
+  function blockedAt(route,dx,dz,yaw,distance){
+    return route.members.some(({site,bodies})=>bodies.some(({radius,offset})=>{
+      const clearAt=angle=>{
+        const x=site.x+dx+Math.sin(angle)*offset,z=site.z+dz+Math.cos(angle)*offset;
+        return Math.abs(x)>38||z< -32||z>55||
+          strollObstacle(route.fixed,x,z,radius+.10)||blocksGround(x,z,radius+.10,0);
+      };
+      if(clearAt(yaw))return true;
+      // Also validate the gradual change from the original facing direction
+      // on the first lap, notably the stroller's forward collision circle.
+      if(distance<route.speed*.75){
+        const glide=THREE.MathUtils.smoothstep(distance/route.speed,0,.75);
+        return clearAt(site.yaw+Math.atan2(Math.sin(yaw-site.yaw),Math.cos(yaw-site.yaw))*glide);
+      }
+      return false;
+    }));
+  }
+  for(const route of Object.values(routes)){
+    // The longest candidate is 12 m; restrict the obstacle scan to nearby
+    // geometry once, keeping load-time planning and frame checks lightweight.
+    route.fixed=fixed.filter(o=>route.members.some(({site})=>
+      !(o.right<site.x-17||o.left>site.x+17||o.back<site.z-17||o.front>site.z+17)));
+    route.path=planStroll(route,(x,z,yaw,distance)=>blockedAt(route,x,z,yaw,distance));
+    for(const guest of route.members){
+      guest.group.userData.strollLength=route.path?.length??0;
+      guest.group.userData.strollSpan=route.path?.span??0;
+    }
+  }
+
   return {
     update(dt, still, player) {
       for(const guest of guests)guest.stepDistance=0;
       if (!still) {
         time += dt;
         for (const route of Object.values(routes)) {
-          const next = route.time + dt;
-          const phase = next * Math.PI * 2 / route.period;
-          const dx = route.rx * Math.sin(phase), dz = route.rz * (1 - Math.cos(phase));
-          const direction = Math.atan2(route.rx * Math.cos(phase), route.rz * Math.sin(phase));
-          const glide = THREE.MathUtils.smoothstep(next, 0, .75);
-          const changes = route.members.map(guest => {
-            const { x, z, yaw } = guest.site;
-            const angle = Math.atan2(Math.sin(direction - yaw), Math.cos(direction - yaw));
-            return { guest, x: x + dx, z: z + dz, yaw: yaw + angle * glide };
+          if(!route.path)continue;
+          const next=route.time+dt,advance=route.speed*dt;
+          const distance=route.distance+advance;
+          const {x:dx,z:dz,yaw:direction}=sampleStroll(route.path,distance,route.sample);
+          const glide=THREE.MathUtils.smoothstep(next,0,.75);
+          const changes=route.members.map(guest=>{
+            const {x,z,yaw}=guest.site;
+            const angle=Math.atan2(Math.sin(direction-yaw),Math.cos(direction-yaw));
+            return {guest,x:x+dx,z:z+dz,yaw:yaw+angle*glide};
           });
-          const blocked = player?.y < 3.9 && changes.some(({ guest, x, z, yaw }) => guest.bodies.some(({ radius, offset }) =>
-            Math.hypot(player.x - x - Math.sin(yaw) * offset, player.z - z - Math.cos(yaw) * offset) <
-              radius + PLAYER_RADIUS + .13));
-          if (!blocked) route.time = next;
+          const blocked=changes.some(({guest,x,z,yaw})=>guest.bodies.some(({radius,offset})=>{
+            const px=x+Math.sin(yaw)*offset,pz=z+Math.cos(yaw)*offset;
+            return strollObstacle(route.fixed,px,pz,radius+.10)||blocksGround(px,pz,radius+.10,0)||
+              (player?.y<3.9&&Math.hypot(player.x-px,player.z-pz)<radius+PLAYER_RADIUS+.13);
+          }));
+          if (!blocked){route.time=next;route.distance=distance;}
           for (const { guest, x, z, yaw } of changes) {
             if (!blocked) place(guest, x, z, yaw);
           }
