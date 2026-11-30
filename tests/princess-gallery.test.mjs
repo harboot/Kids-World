@@ -754,7 +754,7 @@ test('Cinderella stands in view from the entrance and leaves both stair approach
   assert.equal(character.rotation.y, restYaw);
   assert.deepEqual(head.rotation.toArray(), pose);
 
-  const gown = character.children.find(child => child.isMesh);
+  const gown = character.getObjectsByProperty('isMesh', true).find(mesh => mesh.isInstancedMesh && mesh.geometry.type === 'BufferGeometry') ?? character.getObjectsByProperty('isMesh', true)[0];
   let disposed = false;
   gown.material.addEventListener('dispose', () => { disposed = true; });
   worlds.unload();
