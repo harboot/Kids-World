@@ -41,7 +41,7 @@ export function createViewer(container, character, update, onTrigger) {
   scene.add(rim);
 
   function positionCamera() {
-    const radius = distance * Math.max(1, .66 / camera.aspect);
+    const radius = distance * Math.max(1, .78 / camera.aspect);
     camera.position.set(
       target.x + radius * Math.sin(yaw) * Math.cos(pitch),
       target.y + radius * Math.sin(pitch),

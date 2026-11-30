@@ -1,5 +1,5 @@
 {
-  "version": "52b2ab92ae707ccecc7aa8e469f12db20c5a449c5507a8a9a54be7bcba064f9b",
+  "version": "f0ee742a53d8a502d2976894be5013e22ab07934e7565a28db5c94cb8e45945b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -1097,7 +1097,7 @@
     },
     {
       "path": "./character-lab/lab.css",
-      "revision": "befb72d075b27acd5c2f0ea5fd82a6de15fbeeea25a2d4ea25a3c5ca9fbf0856"
+      "revision": "a536fa63f791bc06edc2a09e71aa018e046efab7a10ec41719a85b5e7154840d"
     },
     {
       "path": "./character-lab/lab.js",
@@ -1153,11 +1153,11 @@
     },
     {
       "path": "./character-lab/viewer.js",
-      "revision": "73c0eeb1749e68bfbb6978fcdd6affafc0c3d31c9a9ce45c2f8d358a956ee68a"
+      "revision": "4b8b8ef21ef71fffd9b0f314a51f9ebc06d953cb64df0cc6bc328d18c5c07d6b"
     },
     {
       "path": "./move.html",
-      "revision": "db67c15b960bed135373f530acc7f9396cc8bb9f131b653c9c7d310e54d62ef0"
+      "revision": "67618095e3e3097e4e8f317f7be4e06ecfe3c93f0071421083022f4f038053f8"
     }
   ]
 }
