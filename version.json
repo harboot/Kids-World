@@ -1,5 +1,5 @@
 {
-  "version": "ac6192ac139912a4c48c0e1ff33da0c6d469a88daeeced6c55723d926fcf6cfc",
+  "version": "b626307d34b94d4e5a4fb15557d79f429c4e4a70f2d6eec9f8ff53391de15632",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "f59039fe1c7225e021799bedba31ad53d1a376e083ce546f0e1ec2c81f82b54c"
+      "revision": "618819b7c651a0da2cd2c24df03c470b31f4821483e0a2eca109dd10caa3ce07"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -207,7 +207,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/axe-gang.js",
-      "revision": "9493c623ccc951430a2efdad639750525f82db729e993c5c4d1727fb62b37e9d"
+      "revision": "94b5311354b2a9c354448c711eaa104ef7ee64c319cba1c4f24d77677c0659e6"
     },
     {
       "path": "./areas/kung-fu-hustle/coolie-character.json",
@@ -223,7 +223,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/courtyard-arm.js",
-      "revision": "8f9d71e919a96719aff84eb2d8b21ff5b75e34d6118ee169b0e0e94c4901bd67"
+      "revision": "9d6764410a10a4c4c4629293aed063980e752da8a71cc205367f7c133d63bc0e"
     },
     {
       "path": "./areas/kung-fu-hustle/courtyard.js",
@@ -239,7 +239,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/fong.js",
-      "revision": "a8288195007194a36a4ffe2745bb8f276472bb7724ab6494f18365050e17d8c9"
+      "revision": "b9e82490a414aa999b099dc9ecb0a0a72a01e11c8c2846a83e966eda0f95e46e"
     },
     {
       "path": "./areas/kung-fu-hustle/hand-of-god.js",
@@ -247,7 +247,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/harpists.js",
-      "revision": "a518d2559ad1394b4ad4ae605c09e829466fb41699d80ccf268be1bd6ffdedf3"
+      "revision": "0b5bc3b33b9992e819c9099b62e963532d76b560f1b9557295d2ba35695b5c3a"
     },
     {
       "path": "./areas/kung-fu-hustle/index.js",
@@ -263,7 +263,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/lipstick-girl.js",
-      "revision": "2fd9ec1830717c10064e5ac009b6a3a6a70a63fd0ae78d774c923e518fdc5ad1"
+      "revision": "4291af01862e5a3442f4a5f5bf49e44bbc578c48d8bff19b4397be472057e608"
     },
     {
       "path": "./areas/kung-fu-hustle/market.js",
@@ -295,11 +295,11 @@
     },
     {
       "path": "./areas/kung-fu-hustle/resident.js",
-      "revision": "48838b1c1779dfcb09dbd3d626e8ddd34b62855fcbfb768b61b4be1b5dfcd887"
+      "revision": "c4287238ef9c43da16f5ccede9b4420e83f45639ce357baf3b4840068f75df01"
     },
     {
       "path": "./areas/kung-fu-hustle/sauce.js",
-      "revision": "96784dcabe5bb34baecaf4e6b9d9a8cfbfc74c6082db166f07eab24d7594c363"
+      "revision": "34971fa88608bd41969db18e06d7e9313f412938bf53a09b0016d472d16786a2"
     },
     {
       "path": "./areas/kung-fu-hustle/scene.js",
@@ -311,11 +311,11 @@
     },
     {
       "path": "./areas/kung-fu-hustle/tailor.js",
-      "revision": "ae9917b9b5f33527352f57ca2f0acf88c28c5b70b6ca97a4937c1a10f94d0fd0"
+      "revision": "5826249261492a22f4206df2ae996ea54010ff618711cdd9001d9917a49b8e85"
     },
     {
       "path": "./areas/kung-fu-hustle/the-beast.js",
-      "revision": "57b4a6a15d054bbec4fd3fa22bbaad32d907f993730f529cd0f53c03e5e8de0c"
+      "revision": "2c645bb9e6c5a12018e17b535f7a9baf6ad8d53219cac8c38536e8ee0c458d79"
     },
     {
       "path": "./areas/military-base/barracks.js",
