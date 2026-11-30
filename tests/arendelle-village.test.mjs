@@ -16,6 +16,9 @@ const initialProgress = [
   { id: 'fishing', title: 'Catch and sell fish', current: 0, total: 3, complete: false },
   { id: 'reindeer', title: 'Return the lost reindeer', current: 0, total: 1, complete: false },
   { id: 'clock', title: 'Repair the Clock Tower', current: 0, total: 3, complete: false },
+  { id: 'bakery', title: 'Bake the Morning Bread', current: 0, total: 4, complete: false },
+  { id: 'fruit', title: 'Sort the Market Fruit', current: 0, total: 3, complete: false },
+  { id: 'boat', title: 'Send Off the Harbor Boat', current: 0, total: 2, complete: false },
 ];
 
 function assertMission(area, id, current, complete) {
@@ -117,7 +120,7 @@ test('buildings, quay, bridge walls, water edges and the world boundary block mo
       `blocked at ${blocked}`);
   }
   block([-3.86, -2.35], [-4.67, -2.35]); // House
-  block([7.4, 8.95], [7.4, 9.52]); // Bakery door
+  block([7.4, 20.85], [7.4, 20.38]); // Bakery back wall
   block([0, -10.7], [0, -11.1]); // Clock tower
   block([22.05, 6], [22.51, 6]); // Seawall on land
   block([22.05, 6], [23.1, 6], true);
@@ -132,34 +135,130 @@ test('buildings, quay, bridge walls, water edges and the world boundary block mo
   block([-36.57, 3.7], [-36.79, 3.7], true);
 });
 
-test('shop interactions show temporary messages without completing village missions', async t => {
-  const { visit, worlds, progress, writes, missionHud } = await fixture();
-  t.after(worlds.unload);
-  const { area } = visit;
-  const prompts = [
-    ['Visit Bakery', 'Bakery — Coming Soon', { x: 7.4, z: 8.5 }],
-    ['Visit Fruit Shop', 'Fruit Shop — Coming Soon', { x: 14.2, z: 8.6 }],
-  ];
-  assert.deepEqual(area.missionStatus.missions, initialProgress);
-  for (const [label, message, site] of prompts) {
-    const item = nearestInteraction(area.interactions, { ...site, y: 1.68 });
-    assert.equal(item.label, label);
-    item.act();
-    assert.equal(missionHud.toast.textContent, message);
-    assert.deepEqual(area.missionStatus.missions, initialProgress);
-    worlds.update(1.6);
-    missionHud.advance(1600);
-    assert.equal(missionHud.toast.textContent, message);
-    worlds.update(1.7);
-    missionHud.advance(1700);
-    assert.equal(missionHud.toast.textContent, '');
-    assert.deepEqual(area.missionStatus.missions, initialProgress);
+const bakerySteps = ['Shape Dough', 'Decorate Dough', 'Bake Bread', 'Put Bread on Display'];
+
+function bakeBread(visit) {
+  bakerySteps.forEach(label => find(visit, label).act());
+}
+
+function sortFruit(visit) {
+  for (const name of ['Apple', 'Pear', 'Orange']) {
+    find(visit, 'Pick Fruit from Mixed Crate').act();
+    find(visit, 'Use ' + name + ' Basket').act();
   }
-  assert.equal(nearestInteraction(area.interactions, { x: 7.4, y: 1.68, z: 10.1 }), null);
-  assert.equal(nearestInteraction(area.interactions, { x: 18.5, y: 1.68, z: -3 }).label, 'Talk to Fish Seller');
-  assert.equal(worlds.active.id, ID);
-  assert.ok(!progress.has(ID) && progress.has('garden') && progress.has('snow') && progress.has('wooden-house'));
-  assert.deepEqual(writes, []);
+}
+
+function depart(visit) {
+  find(visit, 'Coil the Mooring Rope').act();
+  find(visit, 'Ring the Departure Bell').act();
+}
+
+test('the expanded shops are walkable, and baking uses one dough through a full cycle even when the display is full', async t => {
+  const { visit, worlds, camera } = await fixture();
+  t.after(worlds.unload);
+  const { area, scene } = visit;
+  const player = createPlayer(THREE, camera);
+  player.reset({ x: 7.4, z: 7 }, area);
+  const [shape, decorate, bake, display] = bakerySteps.map(label => find(visit, label));
+  assert.ok(!area.interactions.some(item => item.label.startsWith('Visit ')));
+  assert.ok(shape.active && !decorate.active && !bake.active && !display.active);
+  followPath(player, camera, visit, [[7.4, 11.1], [8.08, 12.25]]);
+  assert.equal(nearestInteraction(area.interactions, camera.position), shape);
+  shape.act();
+  assert.ok(scene.getObjectByName('Shaped dough').visible);
+  assert.ok(!shape.active && decorate.active);
+  shape.act();
+  bake.act();
+  assertMission(area, 'bakery', 1, false);
+  followPath(player, camera, visit, [[8.08, 15.15]]);
+  assert.equal(nearestInteraction(area.interactions, camera.position), decorate);
+  decorate.act();
+  assert.ok(scene.getObjectByName('Decorated dough').visible);
+  assert.ok(!shape.active && bake.active);
+  followPath(player, camera, visit, [[7.4, 16.9], [7.4, 17.65]]);
+  assert.equal(nearestInteraction(area.interactions, camera.position), bake);
+  bake.act();
+  assert.ok(scene.getObjectByName('Freshly baked bread').visible && !shape.active && display.active);
+  followPath(player, camera, visit, [[6.78, 15.2], [6.78, 12.25]]);
+  assert.equal(nearestInteraction(area.interactions, camera.position), display);
+  display.act();
+  assertMission(area, 'bakery', 4, true);
+  for (let i = 0; i < 3; i++) bakeBread(visit);
+  assert.ok([1, 2, 3].every(i => scene.getObjectByName('Display loaf ' + i).visible));
+  assert.ok(shape.active);
+  assertMission(area, 'bakery', 4, true);
+});
+
+test('fruit stays in hand until matched or carried past the shop entrance, and sorting can be repeated', async t => {
+  const { visit, worlds, camera } = await fixture();
+  t.after(worlds.unload);
+  const { area, viewmodel } = visit;
+  const player = createPlayer(THREE, camera);
+  const pick = find(visit, 'Pick Fruit from Mixed Crate');
+  const apple = viewmodel.getObjectByName('Held Apple');
+  const update = dt => worlds.update(dt, camera.position);
+  player.reset({ x: 14.2, z: 7 }, area);
+  followPath(player, camera, visit, [[14.2, 11.45], [14.8, 12.2]], update);
+  assert.equal(nearestInteraction(area.interactions, camera.position), pick);
+  pick.act();
+  assert.ok(apple.visible && !pick.active);
+  find(visit, 'Use Pear Basket').act();
+  assert.ok(apple.visible && !pick.active);
+  assertMission(area, 'fruit', 0, false);
+  followPath(player, camera, visit, [[14.2, 10.8], [14.2, 8.9]], update);
+  assert.ok(!apple.visible && pick.active);
+  assert.equal(nearestInteraction(area.interactions, camera.position), null);
+  followPath(player, camera, visit, [[14.2, 11.45], [14.8, 12.2]], update);
+  pick.act();
+  followPath(player, camera, visit, [[14.65, 15.1], [15.88, 16.96]], update);
+  const appleBasket = find(visit, 'Use Apple Basket');
+  assert.equal(nearestInteraction(area.interactions, camera.position), appleBasket);
+  appleBasket.act();
+  assert.ok(!apple.visible && pick.active);
+  assertMission(area, 'fruit', 1, false);
+  for (const name of ['Pear', 'Orange']) {
+    pick.act();
+    find(visit, 'Use ' + name + ' Basket').act();
+  }
+  assertMission(area, 'fruit', 3, true);
+  sortFruit(visit);
+  assert.ok(!apple.visible && pick.active);
+  assertMission(area, 'fruit', 3, true);
+});
+
+test('the passenger boat returns and can depart again exactly 30 seconds after the bell', async t => {
+  const { visit, worlds, reduceMotion } = await fixture();
+  t.after(worlds.unload);
+  const { area, scene } = visit;
+  const boat = scene.getObjectByName('City passenger boat');
+  const rope = scene.getObjectByName('Passenger boat mooring lines');
+  const coil = scene.getObjectByName('Coiled mooring rope');
+  const home = boat.position.clone();
+  const untie = find(visit, 'Coil the Mooring Rope');
+  const bell = find(visit, 'Ring the Departure Bell');
+  assert.equal(nearestInteraction(area.interactions, { x: 32.2, z: 16.5, y: 1.68 }), untie);
+  assert.ok(untie.active && !bell.active && rope.visible && !coil.visible);
+  untie.act();
+  assert.equal(nearestInteraction(area.interactions, { x: 30.25, z: 18.0, y: 1.68 }), bell);
+  assert.ok(!untie.active && bell.active && !rope.visible && coil.visible);
+  assertMission(area, 'boat', 1, false);
+  bell.act();
+  assertMission(area, 'boat', 2, true);
+  worlds.update(0.05, undefined, 8);
+  assert.ok(boat.position.x > home.x + 10 && !untie.active && !bell.active);
+  worlds.update(21.875);
+  assert.ok(!untie.active && !rope.visible);
+  worlds.update(0.125);
+  assert.equal(boat.position.x, home.x);
+  assert.equal(boat.position.z, home.z);
+  assert.ok(untie.active && rope.visible && !coil.visible);
+  reduceMotion();
+  depart(visit);
+  worlds.update(10);
+  assert.ok(!boat.visible);
+  worlds.update(20);
+  assert.ok(boat.visible && untie.active && !bell.active);
+  assertMission(area, 'boat', 2, true);
 });
 
 test('Restart restores motion, and travel disposes the first visit before recreating it', async t => {
@@ -185,7 +284,7 @@ test('Restart restores motion, and travel disposes the first visit before recrea
     resource.addEventListener('dispose', () => disposed.set(resource, (disposed.get(resource) ?? 0) + 1));
   }
 
-  const bakery = visit.area.interactions.find(item => item.label === 'Visit Bakery');
+  const bakery = find(visit, 'Shape Dough');
   bakery.act();
   worlds.update(1);
   assert.ok(!boat.position.equals(stillBoat) && boat.rotation.z !== 0 && !waves.position.equals(stillWaves));
@@ -424,19 +523,21 @@ test('gears are unique reachable pickups and the repair starts all four clock fa
   assert.ok(gears.every(gear => gear.active) && !repair.active);
 });
 
-test('any order completes the village only after all three missions and replay preserves the record', async () => {
-  const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+test('any order completes the village only after all six missions and replay preserves the record', async () => {
+  const orders = [[0, 1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 0], [4, 2, 5, 1, 3, 0],
+    [1, 5, 3, 0, 4, 2], [3, 0, 2, 4, 5, 1], [2, 5, 1, 3, 0, 4]];
   for (const order of orders) {
     const { worlds, camera, progress, writes, completions, missionHud } = await fixture();
     try {
       function playVisit(visit, replay = false) {
-        const play = [() => deliverFish(visit, worlds), () => escort(visit, worlds, camera), () => repairClock(visit)];
+        const play = [() => deliverFish(visit, worlds), () => escort(visit, worlds, camera), () => repairClock(visit),
+          () => bakeBread(visit), () => sortFruit(visit), () => depart(visit)];
         assert.deepEqual(visit.area.missionStatus.missions, initialProgress);
         order.forEach((mission, i) => {
           play[mission]();
           assert.equal(visit.area.missionStatus.missions.filter(mission => mission.complete).length, i + 1);
-          assert.equal(missionHud.toast.textContent.includes('Arendelle Village complete!'), i === 2);
-          assert.equal(progress.has(ID), replay || i === 2);
+          assert.equal(missionHud.toast.textContent.includes('Arendelle Village complete!'), i === order.length - 1);
+          assert.equal(progress.has(ID), replay || i === order.length - 1);
         });
       }
       playVisit(worlds.active);

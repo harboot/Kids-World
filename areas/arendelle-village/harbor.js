@@ -63,21 +63,47 @@ export function buildHarbor(THREE, scene, kit) {
     { name: 'Green fishing boat', x: 35.6, z: 2.01, yaw: -Math.PI / 2, length: 4.65, width: 1.67, trim: 0x6c9885, mooring: [32.87, -0.19] },
     { name: 'City passenger boat', x: 34.67, z: 17.24, yaw: 0, length: 6.55, width: 2.67, trim: 0xab4e3a, mooring: [32.73, 15.20], passenger: true },
   ];
+  const tiedRope = group('Passenger boat mooring lines', 0, 0, 0);
+  const coil = group('Coiled mooring rope', 32.73, 0.055, 15.78);
+  for (let i = 0; i < 3; i++) {
+    part(coil, 'ring', rope, 0, i * 0.041, 0, 0.19 - i * 0.025, 0.15, 0.25 - i * 0.032,
+      { batch: coil, rotation: [Math.PI / 2, 0, 0] });
+  }
+  coil.visible = false;
+
+  const bellSite = { x: 30.25, z: 18.94 };
+  const bellStand = group('Departure bell stand', bellSite.x, 0, bellSite.z);
+  box(bellStand, oak, 0, 1.06, 0, 0.18, 2.12, 0.19);
+  box(bellStand, timber, 0, 2.08, -0.23, 0.22, 0.14, 0.66);
+  solid(bellStand, 0.22, 0.22, 2.12);
+  const bell = group('Departure bell', 0, 1.98, -0.44, 0, bellStand);
+  const bellBatch = { batch: bell };
+  part(bell, 'bowl', 0xca923d, 0, -0.22, 0, 0.19, 0.28, 0.19,
+    { ...bellBatch, rotation: [Math.PI, 0, 0] });
+  part(bell, 'drum', 0xe9bf66, 0, -0.37, 0, 0.206, 0.07, 0.206, bellBatch);
+  part(bell, 'rock', 0x805a36, 0, -0.42, 0, 0.055, 0.07, 0.055, bellBatch);
+  sign(bellStand, 'Departure Bell', 0, 1.36, -0.13, 1.24, 0.24, { yaw: Math.PI });
+
   const boats = sites.map(site => {
     const boat = group(site.name, site.x, -0.32, site.z, site.yaw);
     buildBoat(THREE, kit, site, boat, hull, finish);
     const z = site.passenger ? site.z - 2.66 : site.z;
     const x = site.passenger ? site.x - 0.77 : site.x + Math.sign(site.mooring[0] - site.x) * site.length * 0.43;
     const [mx, mz] = site.mooring;
-    beam(quay, rope, [mx - QUAY, 0.46, mz], [(mx + x) / 2 - QUAY, 0.13, (mz + z) / 2], 0.036);
-    beam(quay, rope, [(mx + x) / 2 - QUAY, 0.13, (mz + z) / 2], [x - QUAY, 0.08, z], 0.036);
-    if (site.passenger) {
-      beam(quay, rope, [32.73 - QUAY, 0.41, 19.31], [33.78 - QUAY, 0.10, 19.24], 0.039);
-    }
+    const lines = site.passenger ? tiedRope : city;
+    const options = site.passenger ? { batch: tiedRope } : undefined;
+    const sag = [(mx + x) / 2, 0.13, (mz + z) / 2];
+    beam(lines, rope, [mx, 0.46, mz], sag, 0.036, 0.036, options);
+    beam(lines, rope, sag, [x, 0.08, z], 0.036, 0.036, options);
+    if (site.passenger) beam(tiedRope, rope, [32.73, 0.41, 19.31], [33.78, 0.10, 19.24], 0.039, 0.039, options);
     return boat;
   });
 
-  return function pose(elapsed) {
+  const passenger = boats.find((boat, i) => sites[i].passenger);
+  const home = passenger.position.clone();
+  return { pose, passenger, home, tiedRope, coil, bell, bellSite };
+
+  function pose(elapsed) {
     ripples.position.x = (Math.cos(elapsed * 0.88) - 1) * 0.28;
     ripples.position.z = Math.sin(elapsed * 0.55) * 0.19;
     boats.forEach((boat, i) => {
@@ -85,7 +111,7 @@ export function buildHarbor(THREE, scene, kit) {
       boat.position.y = -0.32 + (Math.sin(elapsed * 1.2 + phase) - Math.sin(phase)) * 0.036;
       boat.rotation.z = (Math.sin(elapsed * 1.03 + phase) - Math.sin(phase)) * 0.027;
     });
-  };
+  }
 }
 
 function pier({ group, box, part, solid }, name, { left, right, front, back }) {

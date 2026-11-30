@@ -3,8 +3,8 @@ import { insideClearance } from './clearance.js';
 import { SURFACE_GAP } from '../../core/geometry.js';
 
 export const SHOPS = {
-  bakery: { name: 'Bakery', x: 7.4, z: 12.45, width: 5.7, depth: 5.7, yaw: Math.PI, wall: 0xf1b967, roof: 0x9b493e, accent: 0xa43c35 },
-  fruit: { name: 'Fruit Shop', x: 14.2, z: 12.5, width: 5.25, depth: 5.5, yaw: Math.PI, wall: 0xb4ca89, roof: 0x4e6c5e, accent: 0x426d47 },
+  bakery: { name: 'Bakery', x: 7.4, z: 14.9, width: 6.1, depth: 10.6, yaw: Math.PI, wall: 0xf1b967, roof: 0x9b493e, accent: 0xa43c35 },
+  fruit: { name: 'Fruit Shop', x: 14.2, z: 14.65, width: 5.85, depth: 9.8, yaw: Math.PI, wall: 0xb4ca89, roof: 0x4e6c5e, accent: 0x426d47 },
   fish: { name: 'Fish Shop', x: 13.6, z: -3, width: 6.0, depth: 5.5, yaw: Math.PI / 2, wall: 0x92c5c3, roof: 0x466577, accent: 0x276565 },
 };
 
@@ -22,7 +22,6 @@ const houses = [
   [8.9, -16.25, 5.7, 4.25, 4.15, 2.45, Math.PI, 0xb3c0d3, 0x4b617a, 'cottage'],
   [14.3, -15.5, 4.65, 4.4, 4.2, 2.6, Math.PI, 0xebd5a2, 0x75805d, 'cottage'],
   [13.0, -25.9, 5.3, 4.5, 4.5, 3.1, 0, 0xc4c48c, 0x8c5043, 'cottage'],
-  [8.1, 22.55, 5.1, 4.65, 4.0, 2.45, Math.PI, 0xe4c0a5, 0x78687f, 'cottage'],
 ];
 
 const wood = 0x594138;
@@ -45,32 +44,80 @@ export function buildBuildings(kit, getGroundHeight) {
     }
   }
 
+  const shops = {};
   for (const [kind, site] of Object.entries(SHOPS)) {
     const shop = group(site.name, site.x, getGroundHeight(site.x, site.z), site.z, site.yaw);
-    frame(kit, shop, { ...site, height: 4.1, rise: kind === 'fish' ? 2.35 : 2.7 });
-    storefront(kit, shop, kind, site);
+    const entrance = kind === 'fish' ? 0 : 2.18;
+    frame(kit, shop, { ...site, height: 4.1, rise: kind === 'fish' ? 2.35 : 2.7, entrance });
+    storefront(kit, shop, kind, site, entrance);
+    shops[kind] = shop;
   }
 
   const tower = group('Clock tower', 0, 0, -14);
   tower.scale.set(1.16, 1.42, 1.08);
   const clock = clockTower(kit, tower);
   const lookout = buildClockLookout(kit, clock);
-  return { clock, lookout, balcony: buildHouseBalcony(kit) };
+  return { clock, lookout, shops, balcony: buildHouseBalcony(kit) };
 }
 
-function frame(kit, house, { width, depth, height, rise, wall, roof }) {
+function frame(kit, house, { width, depth, height, rise, wall, roof, entrance = 0 }) {
   const { box, part, beam, solid } = kit;
   const half = width / 2;
   const front = depth / 2;
-  box(house, stone, 0, 0.085, 0, width + 0.15, 0.58, depth + 0.15, shadow);
-  box(house, wall, 0, height / 2 + 0.16, 0, width, height - 0.32, depth, shadow);
+  if (entrance) {
+    const thickness = 0.24;
+    const sideX = half - thickness / 2;
+    const backZ = -front + thickness / 2;
+    const frontZ = front - thickness / 2;
+    const panel = (x, z, w, d) => {
+      box(house, wall, x, height / 2, z, w, height, d, shadow);
+      solid(house, w, d, height, x, z);
+    };
+    for (const side of [-1, 1]) panel(side * sideX, 0, thickness, depth - thickness * 2);
+    panel(0, backZ, width, thickness);
+    const wing = (width - entrance) / 2;
+    for (const side of [-1, 1]) panel(side * (entrance + wing) / 2, frontZ, wing, thickness);
+    box(house, wall, 0, 3.48, frontZ, entrance, 1.24, thickness, shadow);
+    box(house, 0x81583d, 0, -0.027, 0, width - 0.19, 0.070, depth - 0.18);
+    const planks = Math.ceil(width / 0.38);
+    for (let i = 0; i < planks; i++) {
+      box(house, [0xbf8f63, 0xb58357, 0xc4966b][i % 3], (i + 0.5) * width / planks - half, 0,
+        0, width / planks - 0.012, 0.04, depth - 0.14);
+    }
+    box(house, 0xc6a27c, 0, height - 0.08, 0, width - thickness, 0.09, depth - thickness);
+    const innerX = half - thickness - 0.03;
+    const innerZ = -front + thickness + 0.03;
+    for (const side of [-1, 1]) {
+      box(house, 0x9b6f4c, side * innerX, 0.52, 0, 0.07, 0.99, depth - 2 * thickness);
+      box(house, trim, side * innerX, 1.04, 0, 0.11, 0.09, depth - 2 * thickness);
+      box(house, wood, side * innerX, 3.76, 0, 0.13, 0.18, depth - 2 * thickness);
+      for (const z of [-front + 1.36, 0, front - 1.36]) {
+        box(house, wood, side * innerX, 2.38, z, 0.10, 2.62, 0.19);
+      }
+    }
+    box(house, 0x9b6f4c, 0, 0.52, innerZ, 2 * innerX - 0.09, 0.99, 0.07);
+    box(house, trim, 0, 1.04, innerZ, 2 * innerX - 0.12, 0.09, 0.11);
+    for (const z of [-front + 1.36, 0, front - 1.36]) {
+      box(house, wood, 0, 3.86, z, 2 * innerX - 0.14, 0.23, 0.24);
+    }
+  } else {
+    box(house, stone, 0, 0.085, 0, width + 0.15, 0.58, depth + 0.15, shadow);
+    box(house, wall, 0, height / 2 + 0.16, 0, width, height - 0.32, depth, shadow);
+    solid(house, width + 0.17, depth + 0.17, height + rise);
+  }
   part(house, 'gable', wall, 0, height, 0, width, rise - 0.01, depth, shadow);
   gabledRoof(kit, house, width, depth, height, rise, roof);
 
   for (const side of [-1, 1]) {
     const face = side * (front + 0.022);
-    box(house, wood, 0, 0.38, face, width + 0.15, 0.16, 0.15);
-    box(house, wood, 0, 2.38, face, width + 0.16, 0.17, 0.15);
+    for (const y of [0.38, 2.38]) {
+      if (entrance && side === 1) {
+        const span = (width - entrance) / 2;
+        for (const edge of [-1, 1]) box(house, wood, edge * (entrance + span) / 2, y, face, span, 0.16, 0.15);
+      } else {
+        box(house, wood, 0, y, face, width + 0.15, 0.16, 0.15);
+      }
+    }
     box(house, wood, 0, height - 0.11, face, width + 0.12, 0.24, 0.16);
     box(house, wood, 0, height + rise * 0.36, face, 0.13, rise * 0.72, 0.13);
     for (const edge of [-1, 1]) {
@@ -92,7 +139,6 @@ function frame(kit, house, { width, depth, height, rise, wall, roof }) {
       0.64 + 2 * SURFACE_GAP.detail, 0.036, 0.59 + 2 * SURFACE_GAP.detail);
   }
   box(house, wood, chimney, height + rise * 0.74 + 0.84, -depth * 0.21, 0.81, 0.18, 0.75);
-  solid(house, width + 0.17, depth + 0.17, height + rise);
 }
 
 export function gabledRoof({ box, beam, part }, house, width, depth, height, rise, roof) {
@@ -197,12 +243,19 @@ function residence(kit, house, width, depth, height, style, index) {
   }
 }
 
-function storefront(kit, shop, kind, { width, depth, name, accent }) {
+function storefront(kit, shop, kind, { width, depth, name, accent }, entrance) {
   const { box, part, solid, sign } = kit;
   const front = depth / 2 + 0.07;
-  door(kit, shop, 0, front, 0.96, 2.05, accent);
+  if (entrance) {
+    for (const side of [-1, 1]) {
+      box(shop, wood, side * (entrance / 2 + 0.07), 1.39, front - 0.04, 0.14, 2.78, 0.28);
+    }
+    box(shop, wood, 0, 2.81, front - 0.04, entrance + 0.28, 0.17, 0.28);
+  } else {
+    door(kit, shop, 0, front, 0.96, 2.05, accent);
+  }
   for (const side of [-1, 1]) {
-    window(kit, shop, side * width * 0.274, 1.54, front, 1.37, 1.18, false);
+    window(kit, shop, side * width * (entrance ? 0.33 : 0.274), 1.54, front, 1.37, 1.18, false);
     window(kit, shop, side * width * 0.235, 3.28, front, 0.77, 0.86);
   }
   sign(shop, name, 0, 3.97, front + 0.12, 2.42, 0.45, { background: kind === 'bakery' ? '#742f29' : '#275449' });
@@ -213,9 +266,9 @@ function storefront(kit, shop, kind, { width, depth, name, accent }) {
     const stripe = (width * 0.91 + 0.006) / stripes;
     for (let i = 0; i < stripes; i++) {
       const x = stripe * (i + 0.5 - stripes / 2);
-      box(shop, i % 2 ? pale : accent, x, 2.51, front + 0.54, stripe, 0.095, 1.08,
+      box(shop, i % 2 ? pale : accent, x, 2.79, front + 0.54, stripe, 0.095, 1.08,
         { rotation: [tilt, 0, 0] });
-      box(shop, i % 2 ? pale : accent, x, 2.34, front + 1.06, stripe, 0.21, 0.09);
+      box(shop, i % 2 ? pale : accent, x, 2.62, front + 1.06, stripe, 0.21, 0.09);
     }
   }
 
