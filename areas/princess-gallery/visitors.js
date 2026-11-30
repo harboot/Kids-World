@@ -100,24 +100,19 @@ function buildPerson(THREE, group, parts, palette, style, color, skinColor, hair
     face:{preset:child?'round':dress?'oval':guard?'square':'oval',headWidth:child?1.14:1.05,expression:guard?'neutral':'smile'},
     hair:{style:guard||vendor?'buzz_cut':dress?'bun':child?'short':satchel?'side_parted':'short',color:hex(hairColor)}
   });
-  const costume=model.costume();
+  const costume=model.costume(undefined,'Visitor local costume');
   const body = new THREE.Group();
   if(dress){
     part(body, 'sphere', clothing, 0, 1.063, 0, .242, .298, .156);
     part(body, 'drum', skin, 0, 1.356, 0, .071, .146, .069);
   }
-  part(body, 'sphere', linen, 0, 1.281, .065, .105, .062, .098);
-  part(body, 'sphere', guard ? gold : leather, 0, .912, 0, .224, .046, .152);
   if (dress) {
     part(body, skirt, clothing, 0, 0, .002, 1, 1, .76);
     part(body, hem, linen, 0, 0, .002, 1, 1, .76);
-    for (const side of [-1, 1]) {
-      part(body, 'sphere', linen, side * .174, .545, .163, .032, .177, .029).rotation.z = side * .28;
-    }
+    // A thin sash follows the original dress bodice rather than a rounded
+    // belt floating outside it. Ordinary trousers use the shared shirt hem.
+    part(body, palette.sash, leather, 0, 0, 0, 1, 1, .65);
   } else {
-    if (!child) for (const side of [-1, 1]) {
-      beam(body, guard ? gold : linen, [side * .096, 1.285, .126], [side * .039, 1.104, .154], .036);
-    }
     if (guard) {
       for (const y of [.973, 1.06, 1.15]) part(body, 'sphere', gold, 0, y, .156, .023, .023, .022);
       part(body, 'gem', gold, -.105, 1.192, .143, .049, .058, .030);
@@ -149,7 +144,7 @@ function buildPerson(THREE, group, parts, palette, style, color, skinColor, hair
     part(body, 'box', trim, .227, .855, .193, .206, .124, .043).rotation.z = -.16;
     part(body, 'gem', gold, .223, .817, .220, .027, .030, .015);
   }
-  assemble(THREE, body, costume, fabricMesh);
+  if(body.children.length)assemble(THREE, body, costume, fabricMesh);
   const legs=[-1,1].map(side=>model.named(side>0?'leftHip':'rightHip',group.name+(side<0?' left leg':' right leg')));
   const head=model.named('head',group.name+' head');
   const headDetails=addGroup(THREE,head,'Local head accessories',0,.15,0);
@@ -315,6 +310,7 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
   const palette = {
     skirt: drape([[.334, .382], [.302, .484], [.240, .646], [.173, .865], [.177, .944]]),
     hem: drape([[.320, .319], [.345, .330], [.334, .382]]),
+    sash: drape([[.193,.878],[.197,.880],[.206,.898],[.210,.902],[.205,.902]]),
     fabricMesh: matte(0xffffff, { vertexColors: true }),
     navy: matte(0x38466c), boots: matte(0x332e37), linen: matte(0xf3ddba),
     ink: matte(0x392927), white: matte(0xfff0de), leather: matte(0x734739),
