@@ -29,18 +29,6 @@ function workbench({ box, solid }, shop, x, z, width = 1.25) {
   solid(shop, width, 0.86, 0.91, x, z);
 }
 
-function wallShelf({ box, part }, shop, x, z, color) {
-  for (const y of [1.78, 2.44]) {
-    box(shop, oak, x, y, z, 0.43, 0.12, 1.82);
-    for (const offset of [-0.70, 0.70]) box(shop, timber, x, y - 0.16, z + offset, 0.34, 0.21, 0.12);
-    for (const [index, offset] of [-0.54, 0, 0.53].entries()) {
-      const size = 0.14 + index * 0.024;
-      part(shop, 'barrel', color, x, y + 0.25, z + offset, size, 0.37, size);
-      part(shop, 'drum', timber, x, y + 0.45, z + offset, size, 0.06, size);
-    }
-  }
-}
-
 export function createBakery({ kit, shops, isActive, notify, playCue, onComplete }) {
   const { group, part, box, sign, solid } = kit;
   const shop = shops.bakery;
@@ -49,7 +37,6 @@ export function createBakery({ kit, shops, isActive, notify, playCue, onComplete
   const decorate = { x: -1.95, z: -0.25 };
   const oven = { x: 0, z: -4.20 };
   const display = { x: 1.95, z: 2.65 };
-  wallShelf(kit, shop, 2.51, -0.72, 0xd8bd91);
 
   for (const [site, label] of [[shape, 'Dough'], [decorate, 'Decorate'], [display, 'Bread Display']]) {
     workbench(kit, shop, site.x, site.z);
@@ -155,7 +142,6 @@ export function createFruitMarket({ kit, shops, viewmodel, isActive, notify, pla
   const shop = shops.fruit;
   const interior = shopInterior(shop, SHOPS.fruit);
   const mix = { x: -1.90, z: 2.45 };
-  wallShelf(kit, shop, 2.38, 0.75, 0xb9714c);
   workbench(kit, shop, mix.x, mix.z);
   box(shop, oak, mix.x, 0.94, mix.z, 1.12, 0.10, 0.70);
   for (const z of [-0.35, 0.35]) box(shop, timber, mix.x, 1.05, mix.z + z, 1.12, 0.24, 0.09);

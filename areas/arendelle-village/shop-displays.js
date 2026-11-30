@@ -50,7 +50,7 @@ function lantern({ box, part }, shop, x, front) {
   part(shop, 'cone', brass, x, 2.39, z, 0.13, 0.12, 0.13);
 }
 
-function bread({ part }, node, x, y, z, scale, roll = 0) {
+export function bread({ part }, node, x, y, z, scale, roll = 0) {
   const rotation = [0, 0, roll];
   part(node, 'rock', 0xd5974b, x, y, z, 0.27 * scale, 0.125 * scale, 0.145 * scale, { rotation });
   for (const offset of [-0.12, 0, 0.12]) {
@@ -83,7 +83,7 @@ function pastryStand({ box, part }, display) {
   }
 }
 
-function fruit({ part, box }, node, index, x, y, z, scale) {
+export function fruit({ part, box }, node, index, x, y, z, scale) {
   const pear = index === 1;
   part(node, 'rock', fruitColors[index], x, y, z, scale, scale * (pear ? 1.06 : 0.96), scale);
   if (pear) part(node, 'rock', fruitColors[index], x, y + scale * 0.64, z, scale * 0.63, scale * 0.85, scale * 0.65);

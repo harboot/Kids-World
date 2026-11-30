@@ -6,6 +6,7 @@ import { buildHarbor } from './harbor.js';
 import { clockDoors } from './interactions.js';
 import { createVillageMissions } from './missions.js';
 import { createScenery } from './scenery.js';
+import { decorateShopInteriors } from './shop-interiors.js';
 import { buildTerrain } from './terrain.js';
 import { buildBystanders } from './villager.js';
 import { metadata } from './metadata.js';
@@ -39,6 +40,7 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
   const kit = createScenery(THREE, scene, hud?.ownerDocument, obstacles);
   const terrain = buildTerrain(THREE, scene, kit);
   const { clock, lookout, balcony, shops } = buildBuildings(kit, terrain.getGroundHeight);
+  decorateShopInteriors(kit, shops);
   decorateVillage(kit, terrain.getGroundHeight);
   const harbor = buildHarbor(THREE, scene, kit);
   let elapsed = 0;

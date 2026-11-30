@@ -160,6 +160,9 @@ test('the expanded shops are walkable, and baking uses one dough through a full 
   const { area, scene } = visit;
   const player = createPlayer(THREE, camera);
   player.reset({ x: 7.4, z: 7 }, area);
+  for (const name of ['Bakery brick hearth surround', 'Bakery cooling rack', 'Bakery flour sacks and firewood']) {
+    assert.ok(scene.getObjectByName(name), name);
+  }
   const [shape, decorate, bake, display] = bakerySteps.map(label => find(visit, label));
   assert.ok(!area.interactions.some(item => item.label.startsWith('Visit ')));
   assert.ok(shape.active && !decorate.active && !bake.active && !display.active);
@@ -193,7 +196,10 @@ test('the expanded shops are walkable, and baking uses one dough through a full 
 test('fruit stays in hand until matched or carried past the shop entrance, and sorting can be repeated', async t => {
   const { visit, worlds, camera } = await fixture();
   t.after(worlds.unload);
-  const { area, viewmodel } = visit;
+  const { area, scene, viewmodel } = visit;
+  for (const name of ['Fruit Shop produce rack', 'Fruit Shop pantry rack', 'Fruit Shop harvest pennants', 'Fruit Shop woven runner']) {
+    assert.ok(scene.getObjectByName(name), name);
+  }
   const player = createPlayer(THREE, camera);
   const pick = find(visit, 'Pick Fruit from Mixed Crate');
   const apple = viewmodel.getObjectByName('Held Apple');

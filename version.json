@@ -1,5 +1,5 @@
 {
-  "version": "8feadfb0b55f0b05b7fa752ba349247c128073fe203363252df32e7c46ffb28c",
+  "version": "804fc5d495594a389f24681f2133c2bf6cd572d3f6488fd6b65c915da44ef7b9",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "1e82c53aacbb4bfd4c8e16aa1f124b2ff244e0e14188c6e5cfd1870bf3109a4d"
+      "revision": "224a0998ad9d4faeb9283c01c706c039fecbde55ea25c2abea2716a7673373d0"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -47,7 +47,7 @@
     },
     {
       "path": "./areas/arendelle-village/index.js",
-      "revision": "e79c3b2dd1bd9a363bff3f0f3cbcee0e72c8d546e339abd605f9ad432e74c4e1"
+      "revision": "4afe03b6131c9420d2e5279ee487018e49fb9dd0875e6b5c295fe0e561234952"
     },
     {
       "path": "./areas/arendelle-village/interactions.js",
@@ -55,7 +55,7 @@
     },
     {
       "path": "./areas/arendelle-village/market-missions.js",
-      "revision": "48ac43fb23486a5da8e6b28f982bc55fb5b27c1af07fa0b909e34625f4fb9d1f"
+      "revision": "4242042ea24f2e8f30a1b80f3758eae74df94b5012a070972bde7377b12e4961"
     },
     {
       "path": "./areas/arendelle-village/metadata.js",
@@ -79,7 +79,11 @@
     },
     {
       "path": "./areas/arendelle-village/shop-displays.js",
-      "revision": "76c070276416da75e23f23c6a6b7b40997464179c32496483cb42d3f5f0a7e58"
+      "revision": "546bc21bb40413780e9277cb417fcec67ba7d629910c394ec32299c717c6cd59"
+    },
+    {
+      "path": "./areas/arendelle-village/shop-interiors.js",
+      "revision": "2a22ccc4fa6464795abb6c2380dcd5e26c3b70a9972c28955e01c9789b77ea84"
     },
     {
       "path": "./areas/arendelle-village/terraces.js",
