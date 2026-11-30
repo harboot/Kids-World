@@ -30,7 +30,7 @@ export function buildAgrabahCharacters(context) {
   const jasmineModel=createGalleryHumanoid(THREE,jasmine,{
     id:'gallery-jasmine',skin:'#bc7e57',top:'#66aea3',bottom:'#3b736e',
     hip:[0,.94,0],head:[0,1.90,.036],shoulder:[.34,1.39,0],
-    upper:.19,fore:.14,handSize:.90
+    upper:.19,fore:.14,handSize:.90,legX:.19,thigh:.45,shin:.45
   });
   const jasmineCostume=jasmineModel.costume();
   const figure = new THREE.Group();
@@ -38,9 +38,11 @@ export function buildAgrabahCharacters(context) {
   const trousers = new THREE.LatheGeometry([[.09,.14],[.20,.21],[.28,.47],[.25,.76],[.17,1.02],[.14,1.12]].map(([r,y])=>new THREE.Vector2(r,y)),12);
   part(figure, 'sphere', teal, 0, .94, 0, .31, .25, .22);
   for(const side of [-1,1]) {
-    part(figure,trousers,teal,side*.19,0,0,1,1,.77);
-    part(figure,'drum',brass,side*.19,.17,0,.105,.075,.093);
-    part(figure,'sphere',blue,side*.19,.085,.10,.115,.086,.205);
+    const leg=side>0?'left':'right';
+    part(jasmineModel.rig.joints.get(leg+'Hip'),trousers,teal,0,-.94,0,1,1,.77);
+    const ankle=jasmineModel.rig.joints.get(leg+'Ankle');
+    part(ankle,'drum',brass,0,.13,0,.105,.075,.093);
+    part(ankle,'sphere',blue,0,.045,.10,.115,.086,.205);
   }
   part(figure, 'sphere', silk, 0, 1.28, .018, .34, .39, .233);
   part(figure, 'drum', brass, 0, 1.035, 0, .31, .091, .25);
@@ -78,7 +80,7 @@ export function buildAgrabahCharacters(context) {
   const aladinModel=createGalleryHumanoid(THREE,aladin,{
     id:'gallery-aladin',skin:'#a7674f',top:'#686092',bottom:'#fff0df',
     hip:[0,1.025,0],head:[0,1.925,.029],shoulder:[.36,1.41,-.015],
-    upper:.23,fore:.19,handSize:.95
+    upper:.23,fore:.19,handSize:.95,legX:.185,thigh:.44,shin:.43
   });
   const aladinCostume=aladinModel.costume();
   const costume = new THREE.Group();
@@ -87,8 +89,9 @@ export function buildAgrabahCharacters(context) {
   part(costume, 'gem', gold, -.19, 1.049, .24, .08, .10, .036);
   part(costume, 'drum', warm, 0, 1.671, 0, .13, .18, .13);
   for (const side of [-1, 1]) {
-    part(costume, 'sphere', cream, side * .185, .61, -.02, .197, .43, .19).rotation.z = side * .18;
-    part(costume, 'sphere', dark, side * .249, .16, .04, .15, .148, .25).rotation.y = side * .17;
+    const leg=side>0?'left':'right';
+    part(aladinModel.rig.joints.get(leg+'Hip'),'sphere',cream,0,-.415,-.02,.197,.43,.19).rotation.z=side*.18;
+    part(aladinModel.rig.joints.get(leg+'Ankle'),'sphere',dark,side*.064,.005,.04,.15,.148,.25).rotation.y=side*.17;
     part(costume, 'sphere', violet, side * .24, 1.347, .124, .15, .38, .122).rotation.z = -side * .18;
     part(costume, 'sphere', violet, side * .33, 1.46, .01, .15, .16, .15);
     const hand = [side * .47, 1.13 + (side - 1) * .085, .19];

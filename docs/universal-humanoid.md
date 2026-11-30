@@ -87,3 +87,16 @@ The area uses the common factory for Coolie, Donut, Sauce, Fong, Tailor, Brother
 ### Head accessory fit
 
 The `head` socket is already near the crown, not the neck or floor. When migrating an existing hat, helmet or hair accessory, remove its old absolute head-height offset. Fit the hat's lower rim to the actual scalp/hair silhouette with a small overlap; do not merely place it above the highest hair vertex. Account for head size, head shape and hairstyle. Attach foam and other shrinking effects around a scalp-local pivot so their scale animation does not pull them toward the neck. Keep adjustments per NPC/accessory, and check the fit during head rotation and in close-up when possible. Do not alter the canonical socket to compensate for a single costume.
+
+
+## Princess Gallery migration reference
+
+Princess Gallery uses the area-local `gallery-humanoid.js` adapter over the shared Universal Character Builder. Ten princesses, seven dwarfs, Aladin, Prince Naveen and 28 gallery visitors/staff now instantiate the same 18-joint rig. Scene-specific lookup names are retained on joints for existing scene code; canonical IDs remain in the rig map, spec and joint userData. The adapter uses original head, shoulder, waist and limb landmarks rather than imposing the default studio proportions.
+
+- Visitors, guards, vendors, janitor and ticket officer use shared arms, hands, legs, feet, face and hair. Trouser-wearing visitors also use shared torso/hips/neck geometry; dresses and costume details stay local. Preserve stroller scale, walking routes and service poses.
+- Princesses retain their existing storybook portrait, hair, dress, jewelry and sleeve geometry where necessary. Shared hands replace the old palm spheres; visible limbs such as Mulan's legs, Moana's arms/legs and Ariel's arms use shared geometry. Local custom clothing is mounted at the original landmarks. Hidden legs under gowns need not render.
+- Aurora retains the mattress-relative pose and eyelid animation; Ariel retains a custom animated mermaid tail (no visible human legs). Beast in Belle's library, magical Jin and the stroller baby remain specialized models outside this migration.
+- Mulan's sword and the janitor's mop are attached to the wrist chain. Jasmine's braid and Aladin's scarf follow their head joints. Keep custom accessories seated against each local head silhouette.
+- `barefoot` is a supported shared footwear style for characters such as Moana. It generates the foot without sandal straps or sole.
+
+The gallery adapter is not a universal animation controller. Do not convert the room missions or replace their choreography. Inspect hands against held props, dress seams, sleeping position, foot grounding and mobile draw calls in game. Source migration alone does not prove visual fit or runtime correctness.

@@ -123,7 +123,9 @@ function buildSnowWhiteModel(THREE, parts, { torso, head, arms, legs }, colors) 
   }
   for (const leg of legs) {
     part(leg, facets, trim, 0, -.076, 0, .098, .143, .092);
-    part(leg.children.find(child=>child.userData.humanoidJointId==='leftKnee'||child.userData.humanoidJointId==='rightKnee').children.find(child=>child.userData.humanoidJointId?.endsWith('Ankle')), facets, shoe, 0, .009, .078, .111, .081, .154);
+    const knee=leg.children.find(child=>child.userData.humanoidJointId?.endsWith('Knee'));
+    const ankle=knee.children.find(child=>child.userData.humanoidJointId?.endsWith('Ankle'));
+    part(ankle, facets, shoe, 0, .009, .078, .111, .081, .154);
     batchCostumeParts(leg);
   }
 
