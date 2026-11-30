@@ -1,5 +1,5 @@
 {
-  "version": "2c69013180421d385abbb8bcbecb810e5894d6117bec2006043951cdbf796e97",
+  "version": "b614f9bc2a7ad17a9f033f4c1d3c565636cd461b0128576ed003ea2a965367bc",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "78e5171393a313b5b2d91bcd1d0fc45af6b45fb5d60a143718db7b838710a64a"
+      "revision": "5f50434e6eda38480a69e800e61e006a8c15832b18809873f0332b385102d1cb"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -507,11 +507,11 @@
     },
     {
       "path": "./areas/princess-gallery/gallery-humanoid.js",
-      "revision": "d0250d70ad8135dbb7c7afb20a6f978460184d3b0014d4df16e9364a7daaf9e3"
+      "revision": "ad7f60a8255e01012f5a3744825486e8717f86582ff776cd19509ec24d934c69"
     },
     {
       "path": "./areas/princess-gallery/gallery.js",
-      "revision": "821b9d835f6c9417e5f637d2f85ffc85e43afa6c10b95a15ce5e13c5e2c5d89c"
+      "revision": "aa5d70241950209d5f1daae75da3170d21c96f8fc3ba4405409258f90724812e"
     },
     {
       "path": "./areas/princess-gallery/hanging-decor.js",
@@ -528,6 +528,10 @@
     {
       "path": "./areas/princess-gallery/interaction-audio.js",
       "revision": "918904140a243ded651632da545c086e25038a98c8d1823d8caadde5b5170cab"
+    },
+    {
+      "path": "./areas/princess-gallery/janitor.js",
+      "revision": "3881b5956afa0fa0da86b6ccff747ce1ddd8048fed850847f6b8afd54670b2fa"
     },
     {
       "path": "./areas/princess-gallery/jasmine-carpet.js",
@@ -614,6 +618,10 @@
       "revision": "5eee50ecccf1fd23055180716dccc25f49ff3b0d476e7d6d93c63f1fecfd17a0"
     },
     {
+      "path": "./areas/princess-gallery/stroll-routes.js",
+      "revision": "b235370ab7f83feedea4f67049a7c063b9a5bf35e7dc8622486e24a8682980a4"
+    },
+    {
       "path": "./areas/princess-gallery/tasting.js",
       "revision": "6c2c76186a7ff0ed235d55e89e1a8f77fec6b79415b45c9cda36dc8b67b9ccb0"
     },
@@ -627,7 +635,7 @@
     },
     {
       "path": "./areas/princess-gallery/visitors.js",
-      "revision": "99c5859a9a6c13731f1e8d719902d23d72bc9fb89619396fc7c043ba2f40ba2b"
+      "revision": "9130594b239b125fe00701aebff18b4863318d835add67fe14635301c82c662a"
     },
     {
       "path": "./areas/princess-gallery/walkway-lift.js",
