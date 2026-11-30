@@ -89,7 +89,8 @@ test('the village roads connect the entrance, plaza, west lanes, bridge, stable,
   assert.deepEqual([definition.width, definition.depth], [84, 72]);
   for (const name of ['Village trail lantern', 'Village Square', 'Clock tower', 'Village fountain', 'Village house 1',
     'Stone bridge', 'Village stables', 'Stable enclosure', 'Bakery', 'Fruit Shop', 'Fish Shop',
-    'Harbor seawall', 'Fishing pier', 'City boat pier', 'City passenger boat', 'Fjord mountains']) {
+    'Harbor seawall', 'Fishing pier', 'City boat pier', 'City passenger boat', 'Fjord mountains',
+    'Pastry stand', 'Bread display', 'Fruit crate stand', 'Fruit basket stand', 'Village baker', 'Fruit vendor', 'Market shopper']) {
     assert.ok(scene.getObjectByName(name), name);
   }
   const player = createPlayer(THREE, camera);

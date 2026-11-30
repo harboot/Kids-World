@@ -1,5 +1,6 @@
 import { buildHouseBalcony, railing } from './terraces.js';
 import { insideClearance } from './clearance.js';
+import { dressShopfront } from './shop-displays.js';
 import { SURFACE_GAP } from '../../core/geometry.js';
 
 export const SHOPS = {
@@ -247,10 +248,24 @@ function storefront(kit, shop, kind, { width, depth, name, accent }, entrance) {
   const { box, part, solid, sign } = kit;
   const front = depth / 2 + 0.07;
   if (entrance) {
+    const jambWidth = 0.18;
+    const reveal = 2 * SURFACE_GAP.trim;
+    const jambX = entrance / 2 + jambWidth / 2 - reveal;
+    const jambHeight = 2.73;
+    const jambZ = front - 0.075;
+    const jambDepth = 0.31;
+    const lintelDepth = jambDepth + 2 * SURFACE_GAP.trim;
+    // The jamb covers the masonry reveal. The lintel sits on the jamb ends,
+    // with a lip beyond both jamb faces.
     for (const side of [-1, 1]) {
-      box(shop, wood, side * (entrance / 2 + 0.07), 1.39, front - 0.04, 0.14, 2.78, 0.28);
+      box(shop, wood, side * jambX, jambHeight / 2, jambZ, jambWidth, jambHeight, jambDepth);
     }
-    box(shop, wood, 0, 2.81, front - 0.04, entrance + 0.28, 0.17, 0.28);
+    box(shop, wood, 0, jambHeight + 0.09, jambZ, 2 * jambX + jambWidth + 0.075, 0.18, lintelDepth);
+
+    const plankEdge = depth / 2 - 0.07;
+    const thresholdDepth = 0.49;
+    box(shop, 0x896246, 0, 0.012, plankEdge + thresholdDepth / 2,
+      entrance - 2 * reveal, 0.04, thresholdDepth);
   } else {
     door(kit, shop, 0, front, 0.96, 2.05, accent);
   }
@@ -272,35 +287,18 @@ function storefront(kit, shop, kind, { width, depth, name, accent }, entrance) {
     }
   }
 
-  for (const side of [-1, 1]) {
-    const x = side * width * 0.32;
-    const z = front + 0.67;
-    box(shop, wood, x, 0.4, z, 1.42, 0.76, 0.73);
-    box(shop, trim, x, 0.82, z, 1.56, 0.14, 0.83);
-    solid(shop, 1.56, 0.83, 0.9, x, z);
-    if (kind === 'bakery') {
-      part(shop, 'bowl', 0xaf7948, x, 0.93, z, 0.41, 0.19, 0.32);
-      for (let i = -2; i <= 2; i++) {
-        const lx = x + i * 0.135;
-        part(shop, 'rock', 0xd99a49, lx, 1.13, z, 0.105, 0.27, 0.14, { rotation: [0.34, 0, -0.22 + i * 0.14] });
-        box(shop, 0xf2cb85, lx, 1.13, z + 0.12, 0.06, 0.03, 0.02, { rotation: [0, 0, -0.4] });
+  if (entrance) {
+    dressShopfront(kit, shop, kind, width, front, accent);
+  } else {
+    for (const side of [-1, 1]) {
+      const x = side * width * 0.32;
+      const z = front + 0.67;
+      box(shop, wood, x, 0.4, z, 1.42, 0.76, 0.73);
+      box(shop, trim, x, 0.82, z, 1.56, 0.14, 0.83);
+      solid(shop, 1.56, 0.83, 0.9, x, z);
+      for (let i = -1; i <= 1; i++) {
+        fish(kit, shop, x + i * 0.36, 0.955, z + 0.15, 0.43, i === 0 ? 0x7d9b9d : 0xaac9bd, -Math.PI / 2);
       }
-    } else if (kind === 'fruit') {
-      for (let i = 0; i < 3; i++) {
-        const bin = x + (i - 1) * 0.46;
-        box(shop, 0xb2845d, bin, 0.98, z + 0.28, 0.44, 0.22, 0.08);
-        box(shop, wood, bin - 0.24, 0.98, z, 0.06, 0.22, 0.58);
-        for (let row = 0; row < 3; row++) {
-          for (const dx of [-0.1, 0.1]) {
-            const fruitZ = z + (row - 1) * 0.17;
-            const color = [0xcf4840, 0xb3bd5d, 0xe99837][i];
-            part(shop, 'rock', color, bin + dx, 1.01, fruitZ, 0.108, i === 1 ? 0.13 : 0.093, 0.095);
-            if (i === 1) box(shop, wood, bin + dx, 1.11, fruitZ, 0.026, 0.065, 0.024);
-          }
-        }
-      }
-    } else {
-      for (let i = -1; i <= 1; i++) fish(kit, shop, x + i * 0.36, 0.955, z + 0.15, 0.43, i === 0 ? 0x7d9b9d : 0xaac9bd, -Math.PI / 2);
       part(shop, 'barrel', 0x886341, x + side * 0.96, 0.4, z + 0.18, 0.32, 0.8, 0.33);
     }
   }
