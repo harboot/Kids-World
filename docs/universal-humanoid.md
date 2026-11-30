@@ -104,3 +104,10 @@ The gallery adapter is not a universal animation controller. Do not convert the 
 ### Clothing overlays after migration
 
 When replacing a legacy NPC torso with shared body geometry, remove redundant collars, lapels, belts, and decorative fabric patches from the old mesh. Use the builder's clothing as the default, and retain role-specific props, badges, aprons and custom garments only where they add identity. Fit local garment details against the new silhouette; do not layer thick primitives over the shared clothing. Ordinary Princess Gallery visitors use the shared shirt hem instead of a second belt; custom dresses use a thin fitted sash.
+
+
+## Military Base migration reference
+
+All 23 ground personnel (guards, patrols, formation soldiers, technicians, mechanics, logistics crew, medics and the barracks sleeper) and the seated helicopter pilot use the shared Character Builder and the canonical 18-joint rig. `areas/military-base/humanoid.js` is an area-local adapter; helmets, flight visor, headset, vests and patches are local equipment. Fit helmets to the actual scalp and keep utility vests shallow against the shared uniform; avoid retaining legacy collar or belt geometry. The sleeper and pilot retain local seated or lying poses. Patrol routes, mission cue timings, held salutes, and vehicle transforms stay area-local.
+
+To retain Military Base's mobile-friendly rendering architecture, `movingParts.addHumanoid` consumes the builder meshes at creation, groups identical position/normal/index geometry, and uses the existing animated instancing with per-instance colors and joint-local matrices. Original source meshes are detached and redundant geometries/materials disposed; the scene owns the remaining batch resources. Do not call the consumed builder's dispose method while these batches are live. Keep changes to the canonical rig independent of this area-specific batching. Inspect helmet fit, salute hand placement, sleeping position and pilot seat clearance in the running game when possible.
