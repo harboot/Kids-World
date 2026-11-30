@@ -1,3 +1,4 @@
+import { createGalleryHumanoid } from './gallery-humanoid.js';
 import { addGroup } from '../../core/geometry.js';
 import { buildPrincessFace } from './princess-face.js';
 
@@ -14,7 +15,14 @@ export function buildArielCharacter(THREE, room, parts) {
   const jade = matte(0x40b292);
   const seafoam = matte(0x72d5b2);
   const actor = addGroup(THREE, room, 'Ariel character');
-  const spine = addGroup(THREE, actor, 'Ariel swimming pose');
+  const model=createGalleryHumanoid(THREE,actor,{
+    id:'gallery-ariel',skin:'#f0b492',top:'#9b5ac5',bottom:'#278c71',
+    height:1.82,hip:[0,.21,-.012],head:[0,1.08,.047],shoulder:[.205,.703,0],
+    upper:.254,fore:.19,sharedArms:true,topStyle:'sleeveless_vest',handSize:.84,armThickness:.90,
+    elbowZ:.003,handZ:.025
+  });
+  const spine=model.named('root','Ariel swimming pose');
+  const costume=model.costume();
   const details = new THREE.Group();
   part(details, 'sphere', skin, 0, .42, .011, .245, .392, .173);
   part(details, 'sphere', skin, 0, .69, 0, .239, .185, .152);
@@ -28,9 +36,9 @@ export function buildArielCharacter(THREE, room, parts) {
     }
   }
   part(details, 'sphere', pearl, 0, .549, .212, .031, .047, .031);
-  batch(details, spine);
+  batch(details, costume);
 
-  const head = addGroup(THREE, spine, 'Ariel head', 0, 1.08, .047);
+  const head=model.named('head','Ariel head');
   buildPrincessFace(THREE, parts, head, {
     skin, blush: matte(0xe8967b), brow: matte(0x772940), lip: matte(0xb53659), iris: matte(0x2783b1), pearl,
   }, false, { jaw: .14, eyeWidth: 1.05 });
@@ -58,18 +66,11 @@ export function buildArielCharacter(THREE, room, parts) {
   batch(locks, curls);
 
   const arms = [-1, 1].map(side => {
-    const shoulder = addGroup(THREE, spine, 'Ariel shoulder', side * .205, .703, 0);
-    part(shoulder, 'sphere', skin, 0, -.025, 0, .087, .094, .082);
-    part(shoulder, 'sphere', skin, 0, -.116, 0, .080, .164, .075);
-    const elbow = addGroup(THREE, shoulder, '', 0, -.254, .003);
-    part(elbow, 'sphere', skin, 0, -.035, 0, .070, .083, .068);
-    part(elbow, 'sphere', skin, 0, -.110, 0, .061, .145, .062);
-    part(elbow, 'sphere', skin, .007, -.240, .025, .062, .081, .044);
-    part(elbow, 'sphere', skin, -side * .042, -.224, .041, .027, .054, .037).rotation.z = side * -.27;
+    const {shoulder,elbow}=model.arm(side,'Ariel shoulder');
     return { side, shoulder, elbow };
   });
 
-  const hip = addGroup(THREE, spine, 'Ariel tail', 0, .21, -.012);
+  const hip=addGroup(THREE,model.rig.joints.get('hips'),'Ariel tail');
   part(hip, 'sphere', emerald, 0, -.147, 0, .255, .320, .178);
   part(hip, 'sphere', seafoam, 0, -.063, .145, .184, .162, .065);
   part(hip, 'sphere', jade, 0, -.365, -.048, .188, .280, .140).rotation.x = .20;

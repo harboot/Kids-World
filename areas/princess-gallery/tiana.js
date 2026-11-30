@@ -1,3 +1,4 @@
+import { createGalleryHumanoid } from './gallery-humanoid.js';
 import { buildPrincessFace } from './princess-face.js';
 import { cueSource, entryCue, galleryCues } from './interaction-audio.js';
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
@@ -85,26 +86,29 @@ export function buildTiana({ THREE, document, bay, parts, exhibit, obstacles, pl
   function person(name,x,z,princess){
     const actor=addGroup(THREE,room,name,x,0,z);
     const cloth=princess?dress:matte(0x47765b);
+    const model=createGalleryHumanoid(THREE,actor,{
+      id:princess?'gallery-tiana':'gallery-naveen',skin:'#'+skin.color.getHexString(),
+      top:'#'+cloth.color.getHexString(),bottom:'#'+cream.color.getHexString(),shoes:'#'+bark.color.getHexString(),
+      height:2.15,hip:[0,princess?1.19:.89,0],head:[0,1.99,0],shoulder:[.32,1.56,0],
+      upper:.35,fore:.255,thigh:.39,shin:.39,legX:.15,sharedLegs:!princess,
+      handZ:.025,handSize:.93,elbowZ:.01
+    });
+    const costume=model.costume();
     if(princess){
       const skirt = new THREE.LatheGeometry([[.68,.06],[.75,.13],[.70,.36],[.55,.65],[.36,.96],[.245,1.20]].map(([r,y])=>new THREE.Vector2(r,y)),20);
-      part(actor,skirt,cloth,0,0,0,1,1,.79);
+      part(costume,skirt,cloth,0,0,0,1,1,.79);
       for(let i=0;i<8;i++){
         const a=i*Math.PI/4;
-        const petal=part(actor,'sphere',silk,Math.sin(a)*.48,.55,Math.cos(a)*.37,.18,.46,.095);
+        const petal=part(costume,'sphere',silk,Math.sin(a)*.48,.55,Math.cos(a)*.37,.18,.46,.095);
         petal.rotation.set(Math.cos(a)*.35,a,-Math.sin(a)*.35,'YXZ');
       }
-      part(actor,'sphere',cloth,0,1.19,0,.26,.18,.21);
-      part(actor,'drum',gold,0,1.19,0,.255,.065,.20);
-      part(actor,'gem',silk,0,1.37,.234,.08,.10,.035);
-    }else{
-      for(const s of [-1,1]){
-        part(actor,'box',cream,s*.15,.44,0,.23,.82,.24);
-        part(actor,'box',bark,s*.15,.10,.075,.25,.20,.38);
-      }
+      part(costume,'sphere',cloth,0,1.19,0,.26,.18,.21);
+      part(costume,'drum',gold,0,1.19,0,.255,.065,.20);
+      part(costume,'gem',silk,0,1.37,.234,.08,.10,.035);
     }
-    part(actor,'sphere',cloth,0,1.35,0,.33,.42,.23);
-    part(actor,'drum',skin,0,1.69,0,.12,.20,.12);
-    const head=addGroup(THREE,actor,name+' head',0,1.99,0);
+    part(costume,'sphere',cloth,0,1.35,0,.33,.42,.23);
+    part(costume,'drum',skin,0,1.69,0,.12,.20,.12);
+    const head=model.named('head',name+' head');
     if(princess){
       buildPrincessFace(THREE,parts,head,{skin,blush:matte(0xb86e61),brow:hair,lip:matte(0x8e4148),iris:matte(0x56342a),pearl:cream},false,{jaw:.18,eyeWidth:1.02});
       part(head,'sphere',hair,0,.095,-.11,.316,.32,.25);
@@ -123,21 +127,19 @@ export function buildTiana({ THREE, document, bay, parts, exhibit, obstacles, pl
       part(head,'sphere',matte(0x8e4148),0,-.12,.211,.08,.023,.025);
     }
     for(const s of [-1,1]){
-      const arm=addGroup(THREE,actor,name+' shoulder',s*.32,1.56,0);
+      const {shoulder:arm,elbow}=model.arm(s,name+' shoulder',name+' elbow');
       arm.rotation.z=s*.22;
       part(arm,'sphere',cloth,0,-.08,0,.14,.17,.13);
       part(arm,'sphere',skin,0,-.23,0,.10,.19,.10);
-      const elbow=addGroup(THREE,arm,name+' elbow',0,-.35,.01);
       part(elbow,'sphere',skin,0,-.015,0,.10,.10,.10);
       part(elbow,'sphere',skin,0,-.16,.02,.085,.19,.085);
-      part(elbow,'sphere',skin,0,-.32,.03,.09,.11,.08);
       if(princess)part(elbow,'drum',gold,0,-.26,.015,.091,.035,.087);
     }
-    if(!princess)part(actor,'box',gold,0,1.38,.23,.10,.28,.028);
+    if(!princess)part(costume,'box',gold,0,1.38,.23,.10,.28,.028);
     return actor;
   }
   const tiana=person('Tiana',-2.8,2.7,true);
-  const greetingShoulder=tiana.children.find(child=>child.name==='Tiana shoulder');
+  const greetingShoulder=tiana.getObjectByName('Tiana shoulder');
   addRoundSolid(obstacles,...toWorld(-2.8,2.7),.68,2.5);
   const prince=person('Prince Naveen',0,-2.7,false);
   prince.position.y=.40;
