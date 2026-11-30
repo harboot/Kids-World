@@ -1,3 +1,5 @@
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createCourtyardArm } from './courtyard-arm.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 
 export const wellPosition = Object.freeze({ x: -11.12, z: 5.14 });
@@ -35,7 +37,21 @@ export function buildSauce(THREE, scene, layout, sound=()=>{}) {
     g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();
     const m=new THREE.Mesh(g,mat);m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
   }
-  const torso=group(root,'Sauce torso',0,.84,0);
+  const rig=createHumanoidCharacter({
+    id:'sauce-barber',body:{preset:'slim',shoulderWidth:.41,hipWidth:.212,handPose:'grip'},
+    skin:{color:'#bb8967'},face:{preset:'oval',eyebrowShape:'angled'},
+    hair:{style:'short',color:'#252423'},
+    clothing:{top:{style:'sleeveless_vest',color:'#867b6a'},bottom:{style:'shorts',color:'#867b6a'},footwear:{style:'sandals'}}
+  },{profile:{dimensions:{upperArmLength:.28,forearmLength:.28},joints:{
+    hips:{position:[0,.84,0]},spine:{position:[0,.15,0]},chest:{position:[0,.18,0]},
+    neck:{position:[0,.24,0]},head:{position:[0,.09,0]},
+    leftShoulder:{position:[.205,.14,0]},rightShoulder:{position:[-.205,.14,0]}
+  }},hooks:{parts:{
+    // Bare torso and plaid shorts/feet are specialized legacy costume geometry.
+    torso(){},neck(){},hips(){},leg(){},foot(){}
+  }}});
+  root.add(rig.root);
+  const torso=rig.joints.get('hips');
   batch(torso,'Slim bare chest and protruding belly',(o,b,t,add)=>{
     // One continuous torso: broad, flat chest tapering into a modest forward belly.
     // Rings carry the silhouette instead of separate chest and stomach spheres.
@@ -62,23 +78,7 @@ export function buildSauce(THREE, scene, layout, sound=()=>{}) {
     t(skin,0,.59,0,.065,.087,.15);
     o(0x936448,0,.028,.239,.009,.008,.004,6,4);
   });
-  const head=group(torso,'Sauce head',0,.66,0);
-  batch(head,'Confused face and wet short hair',(o,b)=>{
-    o(skin,0,.15,0,.137,.19,.133,14,9);
-    o(skin,0,.055,.046,.108,.105,.105,12,7);
-    o(hair,0,.265,-.027,.139,.089,.132,12,6);
-    o(hair,0,.175,-.105,.119,.12,.044);
-    for(const s of [-1,1]){
-      o(skin,s*.138,.14,0,.027,.05,.028);
-      o(hair,s*.12,.207,-.037,.035,.078,.078);
-      o(0xe0c7aa,s*.057,.167,.12,.038,.015,.015,8,5);
-      o(0x302823,s*.057,.167,.133,.014,.015,.008,8,5);
-      b(0x3c3028,s*.058,.207,.12,.073,.014,.014,0,0,s*.19);
-    }
-    for(let j=0;j<5;j++)b(hair,-.085+j*.038,.256-j%2*.014,.112,.035,.085,.022,0,0,-.35);
-    o(skin,0,.122,.143,.031,.05,.042);
-    o(0x75483a,0,.061,.142,.048,.012,.012,8,5);
-  });
+  const head=rig.joints.get('head');
   const foam=group(head,'Sauce shampoo foam');
   batch(foam,'Soap bubbles on wet hair',(o)=>{
     for(let i=0;i<9;i++)o(0xf2eee2,-.085+(i%3)*.044,.30+Math.floor(i/3)*.019,-.055+(i%4)*.038,.046,.032,.041,7,5);
@@ -98,17 +98,10 @@ export function buildSauce(THREE, scene, layout, sound=()=>{}) {
     }
     b(0x544a41,0,.77,.135,.37,.045,.025);
   });
-  const down=new THREE.Vector3(0,-1,0), delta=new THREE.Vector3();
-  function arm(s){
-    const upper=group(root,'Sauce upper arm '+s), fore=group(root,'Sauce forearm '+s);
-    batch(upper,'Upper arm',(o,b,t)=>{t(skin,0,-.14,0,.072,.06,.28);o(skin,0,-.28,0,.061,.061,.061);});
-    batch(fore,'Forearm',(o,b,t)=>{t(skin,0,-.14,0,.058,.047,.28);o(skin,0,-.28,0,.058,.07,.045);});
-    return {upper,fore};
-  }
-  const right=arm(1),left=arm(-1);
+  const right=createCourtyardArm(THREE,root,rig,'left'),left=createCourtyardArm(THREE,root,rig,'right');
+  const shoulder=new THREE.Vector3();
   function vec(x,y,z){return new THREE.Vector3(x,y,z);}
-  function aim(g,a,b){g.position.copy(a);delta.subVectors(b,a);const length=delta.length();g.quaternion.setFromUnitVectors(down,delta.normalize());g.scale.y=length/.28;}
-  function poseArm(a,s,elbow,hand){aim(a.upper,vec(s*.205,1.31,0),elbow);aim(a.fore,elbow,hand);}
+  function poseArm(a,s,elbow,hand){a.set(shoulder.set(s*.205,1.31,0),elbow,hand);}
   const brush=group(root,'Sauce toothbrush');
   batch(brush,'Toothbrush',(o,b)=>{b(0xc4bda3,0,0,0,.024,.025,.19);b(0xeae6da,0,.018,-.076,.033,.025,.047);});
   const scoop=group(root,'Sauce dipper');
@@ -192,5 +185,5 @@ export function buildSauce(THREE, scene, layout, sound=()=>{}) {
   }
   // No new collision in the narrow existing west courtyard pedestrian route.
   reset();
-  return {root,trigger,update,reset,get state(){return state;}};
+  return {root,rig,trigger,update,reset,get state(){return state;}};
 }

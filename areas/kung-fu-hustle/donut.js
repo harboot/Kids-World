@@ -1,3 +1,5 @@
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createCourtyardArm } from './courtyard-arm.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { wingX } from './layout.js';
 import { PLAYER_ONLY_LAYER } from '../../core/render-layers.js';
@@ -36,58 +38,41 @@ export function buildDonut(THREE,scene,layout,viewmodel,camera,sound=()=>{}){
     const m=new THREE.Mesh(g,mat);m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
   }
 
-  const body=group(root,'Donut body');
-  batch(body,'Baker clothes and apron',(o,b,t)=>{
-    o(shirt,0,1.18,0,.267,.35,.178,12,7);
-    o(shirt,0,.88,0,.224,.19,.155,10,6);
-    t(skin,0,1.52,0,.078,.095,.15);
-    // A single broad apron bib with straps and a knee-length lower panel.
-    b(apron,0,1.22,.172,.31,.37,.032,0,0,0);
-    b(apron,0,.80,.178,.43,.48,.038);
-    b(0xc2b599,0,.99,.207,.44,.039,.018);
-    for(const s of [-1,1]){
-      b(apron,s*.115,1.445,.096,.045,.24,.044,-.48,0,s*.14);
-      t(pants,s*.122,.49,0,.121,.096,.71,10);
-      o(0x38332d,s*.126,.084,.069,.111,.082,.163,10,5);
-    }
-    b(0xb9ad92,.08,.79,.205,.15,.13,.016);
+  const rig=createHumanoidCharacter({
+    id:'donut-baker',body:{preset:'heavy',shoulderWidth:.45,hipWidth:.244,handSize:1.12},
+    skin:{color:'#c2926e'},face:{preset:'round',eyeSize:.9,jawWidth:1.13},
+    hair:{style:'buzz_cut',color:'#37332d'},
+    clothing:{top:{style:'t_shirt',color:'#968d76'},bottom:{style:'trousers',color:'#4d4840'},footwear:{style:'shoes',color:'#38332d'}}
+  },{profile:{dimensions:{upperArmLength:.31,forearmLength:.32},joints:{
+    hips:{position:[0,.91,0]},spine:{position:[0,.15,0]},chest:{position:[0,.18,0]},
+    neck:{position:[0,.25,0]},head:{position:[0,.09,0]},
+    leftShoulder:{position:[.225,.16,0]},rightShoulder:{position:[-.225,.16,0]}
+  }}});
+  root.add(rig.root);
+  const head=rig.joints.get('head');
+  // The baker's apron and cook cap are local costume pieces, not shared assets.
+  const apronGroup=group(root,'Donut apron');
+  batch(apronGroup,'Baker apron',(o,b)=>{
+    b(apron,0,1.22,.19,.34,.37,.032);
+    b(apron,0,.80,.195,.43,.48,.038);
+    b(0xc2b599,0,.99,.219,.44,.039,.018);
+    for(const s of [-1,1])b(apron,s*.115,1.445,.105,.045,.24,.044,-.48,0,s*.14);
+    b(0xb9ad92,.08,.79,.221,.15,.13,.016);
   });
-  const head=group(root,'Donut head',0,1.58,0);
-  batch(head,'Middle-aged face and white cook cap',(o,b,t)=>{
-    o(skin,0,.13,0,.159,.186,.145,14,8);
-    o(0xb17d59,0,.025,.045,.129,.084,.104,12,6);
-    for(const s of [-1,1]){
-      o(skin,s*.153,.12,0,.036,.051,.029);
-      o(0x37332d,s*.133,.194,-.041,.039,.072,.079);
-      b(0x4c392d,s*.064,.189,.127,.085,.018,.020,0,0,s*.13);
-      o(0xe7d0ae,s*.063,.15,.132,.038,.016,.011,8,5);
-      o(0x29231e,s*.063,.15,.142,.012,.013,.009,8,5);
-    }
-    o(skin,0,.112,.145,.036,.052,.047);
-    b(0x78513e,0,.039,.144,.085,.016,.012);
-    t(0xe4d9c4,0,.278,-.005,.164,.17,.098,12);
-    o(0xf0e8d4,0,.325,-.006,.165,.047,.15,12,5);
+  const cap=group(rig.sockets.get('head'),'Donut cook cap');
+  batch(cap,'White cook cap',(o,b,t)=>{
+    t(0xe4d9c4,0,.035,0,.148,.155,.080,12);
+    o(0xf0e8d4,0,.078,0,.15,.047,.14,12,5);
   });
-  const down=new THREE.Vector3(0,-1,0),delta=new THREE.Vector3();
-  function arm(s){
-    const upper=group(root,'Donut upper arm '+s),fore=group(root,'Donut forearm '+s);
-    batch(upper,'Rolled sleeve',(o,b,t)=>{
-      t(shirt,0,-.10,0,.107,.085,.20,10);
-      t(skin,0,-.245,0,.076,.07,.14,10);
-      o(skin,0,-.31,0,.073,.070,.071,10,5);
-    });
-    batch(fore,'Baker hand and forearm',(o,b,t)=>{
-      t(skin,0,-.15,0,.064,.077,.30,10);
-      o(skin,0,-.32,.025,.076,.064,.057,10,5);
-    });
-    return {upper,fore,elbow:new THREE.Vector3(),hand:new THREE.Vector3()};
+  function arm(side){
+    return {target:createCourtyardArm(THREE,root,rig,side),elbow:new THREE.Vector3(),hand:new THREE.Vector3()};
   }
-  const left=arm(-1),right=arm(1);
+  // The original scene's negative X arm is anatomical right.
+  const left=arm('right'),right=arm('left');
   const shoulder=new THREE.Vector3();
-  function aim(g,a,b,l){g.position.copy(a);delta.subVectors(b,a);const len=delta.length();g.quaternion.setFromUnitVectors(down,delta.normalize());g.scale.y=len/l;}
   function pose(a,s,ex,ey,ez,hx,hy,hz){
     shoulder.set(s*.225,1.40,0);a.elbow.set(ex,ey,ez);a.hand.set(hx,hy,hz);
-    aim(a.upper,shoulder,a.elbow,.31);aim(a.fore,a.elbow,a.hand,.32);
+    a.target.set(shoulder,a.elbow,a.hand);
   }
   function bun(parent,name,r){
     const g=group(parent,name);
@@ -171,5 +156,5 @@ export function buildDonut(THREE,scene,layout,viewmodel,camera,sound=()=>{}){
   }
   // The shop counter supplies the collision; the NPC stays behind it.
   reset();
-  return {root,trigger,update,reset,get eating(){return active;}};
+  return {root,rig,trigger,update,reset,get eating(){return active;}};
 }
