@@ -1135,3 +1135,33 @@ test('fallen pine can be walked across and jumped over without its landing exclu
   for(let i=0;i<55;i++)game.avatar.move(.02,{x:0,y:1},game.visit);
   assert.ok(game.camera.position.z>z+.6);
 });
+
+
+test('Kristoff uses the canonical humanoid chain with fitted winter clothing and local greeting',async t=>{
+  const game=await buildWorld();
+  const {visit,worlds}=game;t.after(worlds.unload);
+  const actor=visit.scene.getObjectByName('Kristoff');
+  assert.equal(actor.userData.humanoidRigVersion,1);
+  const joints=new Map();
+  actor.traverse(o=>{if(o.userData.humanoidJointId)joints.set(o.userData.humanoidJointId,o);});
+  assert.equal(joints.size,18);
+  assert.equal(joints.get('head').parent,joints.get('neck'));
+  for(const side of ['left','right']){
+    assert.equal(joints.get(side+'Elbow').parent,joints.get(side+'Shoulder'));
+    assert.equal(joints.get(side+'Wrist').parent,joints.get(side+'Elbow'));
+    assert.equal(joints.get(side+'Knee').parent,joints.get(side+'Hip'));
+    assert.equal(joints.get(side+'Ankle').parent,joints.get(side+'Knee'));
+    assert.ok(joints.get(side+'Wrist').getObjectByName('Kristoff mitten'));
+  }
+  assert.equal(actor.getObjectByName('Kristoff fur collar').parent,joints.get('chest'));
+  const start=actor.position.clone();
+  const elbow=joints.get('leftElbow'),wrist=joints.get('leftWrist');
+  game.stand({x:start.x,z:start.z-4.1});game.frame(.2);game.frame(.2);
+  assert.ok(elbow.rotation.x<-.1);
+  assert.ok(Math.abs(wrist.rotation.z)>.01);
+  assert.ok(actor.position.equals(start));
+  worlds.reset();
+  assert.equal(elbow.rotation.x,0);assert.equal(wrist.rotation.z,0);
+  assert.ok(actor.position.equals(start));
+  for(const name of ['Sven','Olaf'])assert.equal(visit.scene.getObjectByName(name).userData.humanoidRigVersion,undefined);
+});

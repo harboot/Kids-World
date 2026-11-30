@@ -1,3 +1,4 @@
+import { buildKristoff } from './kristoff.js';
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 
@@ -89,41 +90,12 @@ export function addSnowCharacters({ THREE, scene, kit, ground, playerRadius, red
   }
 
   const kristoff = addGroup(THREE, scene, 'Kristoff', 0.32, ground(0.32, 20.89), 20.89, -3.02);
-  const tunic = 0x38424d;
-  const fur = 0xb8a999;
-  const skin = 0xe0a77b;
-  const blond = 0xe4b750;
-  const boot = 0x4b3c37;
-  part(kristoff, facet, tunic, 0, 1.04, 0, 0.38, 0.53, 0.23);
-  part(kristoff, box, tunic, 0, 0.78, 0.015, 0.57, 0.36, 0.36);
-  part(kristoff, box, fur, 0, 1.37, 0.008, 0.51, 0.125, 0.37);
-  part(kristoff, box, fur, 0, 0.70, 0.012, 0.59, 0.077, 0.38);
-  part(kristoff, box, 0x64536d, 0, 0.94, 0.012, 0.61, 0.13, 0.43);
-  part(kristoff, box, 0xc1a27b, 0.062, 0.94, 0.234, 0.14, 0.105, 0.036);
-  for (const side of [-1, 1]) {
-    part(kristoff, box, 0x555d67, side * 0.16, 0.55, 0, 0.24, 0.44, 0.23);
-    part(kristoff, box, boot, side * 0.16, 0.20, 0.049, 0.26, 0.39, 0.30);
-    part(kristoff, box, boot, side * 0.16, 0.084, 0.14, 0.27, 0.16, 0.41);
-    part(kristoff, box, fur, side * 0.16, 0.34, 0.047, 0.273, 0.08, 0.31);
-  }
-  const kristoffHead = addGroup(THREE, kristoff, 'Kristoff head', 0, 1.43, 0);
-  part(kristoffHead, facet, skin, 0, 0.25, 0.034, 0.252, 0.292, 0.23);
-  part(kristoffHead, facet, blond, 0, 0.40, -0.01, 0.273, 0.23, 0.24);
-  part(kristoffHead, facet, blond, -0.104, 0.444, 0.159, 0.178, 0.137, 0.127, 0, 0, -0.32);
-  part(kristoffHead, facet, 0xf0c866, 0.099, 0.436, 0.162, 0.139, 0.115, 0.105, 0, 0, 0.42);
-  part(kristoffHead, facet, skin, 0, 0.239, 0.258, 0.057, 0.060, 0.066);
-  part(kristoffHead, box, 0x915940, 0.021, 0.158, 0.244, 0.114, 0.021, 0.021, 0, 0, 0.10);
-  for (const side of [-1, 1]) {
-    part(kristoffHead, facet, skin, side * 0.232, 0.247, 0.022, 0.061, 0.083, 0.067);
-    part(kristoffHead, facet, coal, side * 0.092, 0.295, 0.239, 0.033, 0.038, 0.025);
-  }
-  const arms = [-1, 1].map(side => {
-    const arm = addGroup(THREE, kristoff, 'Kristoff arm', side * 0.315, 1.29, 0);
-    part(arm, box, tunic, 0, -0.227, 0, 0.20, 0.48, 0.23);
-    part(arm, box, fur, 0, -0.43, 0, 0.214, 0.095, 0.246);
-    part(arm, facet, boot, 0, -0.54, 0.02, 0.125, 0.15, 0.12);
-    return arm;
-  });
+  const kristoffCharacter=buildKristoff(THREE,kristoff,material);
+  const kristoffHead=kristoffCharacter.joints.get('head');
+  const arms=['right','left'].map(side=>kristoffCharacter.joints.get(side+'Shoulder'));
+  const elbows=['right','left'].map(side=>kristoffCharacter.joints.get(side+'Elbow'));
+  const wrists=['right','left'].map(side=>kristoffCharacter.joints.get(side+'Wrist'));
+  const kristoffChest=kristoffCharacter.joints.get('chest');
 
   const olaf = addGroup(THREE, scene, 'Olaf', -8.1, ground(-8.1, 5.3), 5.3, 0.35);
   const olafBody = addGroup(THREE, olaf, 'Olaf body');
@@ -259,8 +231,15 @@ export function addSnowCharacters({ THREE, scene, kit, ground, playerRadius, red
         kristoffHead.rotation.x = Math.sin(t * 1.28) * 0.046;
         arms[0].rotation.z = -0.15 - 0.16 * Math.max(0, Math.sin(t * 1.2)) ** 6;
         const wave = Math.min(1, reaction * 8, (1 - reaction) * 5);
-        arms[1].rotation.z = 0.15 + wave * (2.83 + Math.sin(reaction * Math.PI * 7) * 0.24);
-        arms[1].rotation.x = -0.24 * wave;
+        // Greeting is local choreography on the canonical shoulder, elbow
+        // and wrist chain. Keep his feet planted beside Sven.
+        arms[1].rotation.z = .14 + wave * (1.92 + Math.sin(reaction * Math.PI * 7) * .08);
+        arms[1].rotation.x = -.18 * wave;
+        elbows[0].rotation.x = -.08 * Math.sin(t * 1.2) ** 2;
+        elbows[1].rotation.x = -.65 * wave;
+        elbows[1].rotation.y = -.12 * wave;
+        wrists[1].rotation.z = .28 * wave * Math.sin(reaction * Math.PI * 8);
+        kristoffChest.rotation.x = .012 * Math.sin(t * 1.4);
       },
     },
     {
