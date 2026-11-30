@@ -1,5 +1,5 @@
 {
-  "version": "112ab92319a485017355053bd64ed76443ebdcea650b77ad7a5288f3781e7d6a",
+  "version": "06879fd26594e45e383d327959c29ef0e72c65ff4007f18976ad89f924190214",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "dde61df4a785aa2ef2154630a32371e9e94fe88be7afda6790f3d046030c7a25"
+      "revision": "5d66e79811f691c89fe0eb653851abb374c9b8964d6079ca36842c33fe7abf61"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -623,7 +623,7 @@
     },
     {
       "path": "./areas/princess-gallery/visitors.js",
-      "revision": "b8b8a151c07df7e2aa0adcecac110bec6874ba19fa1b7350f7143b2b46daba24"
+      "revision": "8747f5cf2eae15e3de45c8d20eafa038093c27a88d61cca3d52bbe3e05b91271"
     },
     {
       "path": "./areas/princess-gallery/walkway-lift.js",
