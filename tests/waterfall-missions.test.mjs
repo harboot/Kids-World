@@ -82,7 +82,7 @@ function fixture(t, reducedMotion = false) {
     tick,stand,landmark,model,row,prompt,act,board,drive,dismount};
 }
 
-test('ten English missions start at zero and NPC hints leave progress untouched',t=>{
+test('ten English missions start at zero and nearby NPCs remain decorative',t=>{
   const f=fixture(t);
   const status=normalizeMissionStatus(f.visit.missionStatus);
   assert.deepEqual(status.missions.map(m=>m.title),titles);
@@ -92,15 +92,9 @@ test('ten English missions start at zero and NPC hints leave progress untouched'
   assert.equal(f.visit.interactions.some(item=>/cargo|firewood|pick up food/i.test(item.label)),false);
   assert.equal(f.beam.visible,false);
   assert.ok(f.trainBeams.every(marker=>!marker.visible));
-  for(const [name,label,topic] of [
-    ['Park ranger','Talk to Ranger',/gold.*cave/],
-    ['Camper','Talk to Camper',/night.*daylight/],
-    ['Fisherman','Talk to Fisherman',/spare rod/],
-    ['Retired miner','Talk to Miner',/train.*generator/],
-  ]){
+  assert.equal(f.visit.interactions.some(item=>/^Talk to /.test(item.label)),false);
+  for(const name of ['Park ranger','Camper','Fisherman','Retired miner']) {
     f.stand(f.model(name).position);
-    f.act(label);
-    assert.match(f.notifications.at(-1),topic);
   }
   assert.equal(normalizeMissionStatus(f.visit.missionStatus).completed,0);
 });
@@ -172,7 +166,12 @@ test('fishing cancels without taking input and waits for a bite until one fish r
   assert.equal(fish.visible,true);
   assert.ok(fish.position.distanceTo(f.model('Fishing basket').position)<0.5);
   assert.equal(f.viewmodel.getObjectByName('Held fishing rod').visible,false);
-  assert.notEqual(f.prompt()?.label,'Start Fishing');
+  assert.equal(f.prompt()?.label,'Start Fishing');
+  f.act('Start Fishing');
+  f.tick(12);
+  f.act('Catch Fish');
+  f.tick(1);
+  assert.equal(f.row('fishing').current,1);
   f.visit.reset();
   assert.equal(fish.visible,false);
 });

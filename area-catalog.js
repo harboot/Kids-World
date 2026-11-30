@@ -7,8 +7,8 @@ export const areaMetadata = {
       "Arendelle",
       "Village"
     ],
-    "description": "Catch fish for the Fish Shop, bring the lost reindeer home, and find three gears to fix the Clock Tower.",
-    "missionCount": 3,
+    "description": "Catch fish, return the lost reindeer, fix the Clock Tower, bake bread, sort market fruit, and send off the harbor boat.",
+    "missionCount": 6,
     "canvasLabel": "3D medieval harbor village with timber houses, a clock tower, and wooden piers",
     "themeColor": "#e9dabf",
     "width": 84,

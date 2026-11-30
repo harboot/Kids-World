@@ -141,6 +141,7 @@ export function createScenery(THREE, scene, document, obstacles) {
           mesh.setMatrixAt(i, matrix);
           mesh.setColorAt(i, color.setHex(ink));
         });
+        mesh.layers.mask = parent.layers.mask;
         parent.add(mesh);
       }
     }

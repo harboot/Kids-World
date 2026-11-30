@@ -3,7 +3,7 @@ import { buildBuildings } from './buildings.js';
 import { decorateVillage } from './decorations.js';
 import { buildFountain } from './fountain.js';
 import { buildHarbor } from './harbor.js';
-import { clockDoors, villageInteractions } from './interactions.js';
+import { clockDoors } from './interactions.js';
 import { createVillageMissions } from './missions.js';
 import { createScenery } from './scenery.js';
 import { buildTerrain } from './terrain.js';
@@ -38,9 +38,9 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
   const obstacles = [];
   const kit = createScenery(THREE, scene, hud?.ownerDocument, obstacles);
   const terrain = buildTerrain(THREE, scene, kit);
-  const { clock, lookout, balcony } = buildBuildings(kit, terrain.getGroundHeight);
+  const { clock, lookout, balcony, shops } = buildBuildings(kit, terrain.getGroundHeight);
   decorateVillage(kit, terrain.getGroundHeight);
-  const poseHarbor = buildHarbor(THREE, scene, kit);
+  const harbor = buildHarbor(THREE, scene, kit);
   let elapsed = 0;
   const isActive = () => !signal?.aborted;
   const outlineMaterial = clearanceMaterial(THREE);
@@ -50,10 +50,10 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
   const fountain = buildFountain(THREE, kit, mark, isActive);
   const poseBystanders = buildBystanders(kit, terrain.getGroundHeight);
   const missions = createVillageMissions({
-    THREE, scene, viewmodel, kit, terrain: { ...terrain, obstacles }, clock, mark, isActive, notify, playCue,
+    THREE, scene, viewmodel, kit, terrain: { ...terrain, obstacles }, clock, shops, harbor, mark, isActive, notify, playCue,
   }, { id: arendelleVillage.id, isLevelComplete, completeLevel });
   const interactions = [
-    ...villageInteractions(isActive, notify), ...clockDoors(clock, lookout, isActive, mark),
+    ...clockDoors(clock, lookout, isActive, mark),
     fountain.interaction, ...missions.interactions,
   ];
   kit.finish();
@@ -71,19 +71,19 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
     get missionStatus() { return missions.missionStatus; },
     reset() {
       elapsed = 0;
-      poseHarbor(0);
+      harbor.pose(0);
       poseBystanders(0, true);
       fountain.reset();
       missions.reset();
     },
-    update(dt, player) {
+    update(dt, player, frameElapsed = dt) {
       if (!isActive()) return;
       const still = reducedMotion();
       if (!still) elapsed += dt;
-      poseHarbor(still ? 0 : elapsed);
+      harbor.pose(still ? 0 : elapsed);
       poseBystanders(elapsed, still);
       fountain.update(elapsed, still);
-      missions.update(dt, player, elapsed, still);
+      missions.update(dt, player, elapsed, still, frameElapsed);
     },
   };
 }

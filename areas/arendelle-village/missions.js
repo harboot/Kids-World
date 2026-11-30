@@ -1,3 +1,5 @@
+import { createBoatMission } from './boat-mission.js';
+import { createBakery, createFruitMarket } from './market-missions.js';
 import { createClockMission } from './clock-mission.js';
 import { createFishing } from './fishing.js';
 import { createReindeer } from './reindeer.js';
@@ -11,9 +13,12 @@ export function createVillageMissions(context, { id, isLevelComplete, completeLe
   let recorded = isLevelComplete(id);
   const services = { ...context, onComplete };
   const clock = createClockMission(services);
-  const fishing = createFishing(services);
+  const fruit = createFruitMarket(services);
+  const fishing = createFishing({ ...services, isCarryingFruit: () => fruit.carrying });
+  const bakery = createBakery(services);
+  const boat = createBoatMission(services);
   const reindeer = createReindeer(services);
-  const activities = [fishing, reindeer, clock];
+  const activities = [fishing, reindeer, clock, bakery, fruit, boat];
   const missions = activities.map(activity => activity.mission);
 
   function onComplete(message) {
@@ -33,14 +38,14 @@ export function createVillageMissions(context, { id, isLevelComplete, completeLe
     blocksGround: clock.blocksGround,
     missionStatus: {
       missions,
-      get hint() { return fishing.hint || clock.hint || reindeer.hint; },
+      get hint() { return fruit.hint || bakery.hint || boat.hint || fishing.hint || clock.hint || reindeer.hint; },
     },
     reset() {
       finished = false;
       for (const activity of activities) activity.reset();
     },
-    update(dt, player, elapsed, still) {
-      for (const activity of activities) activity.update(dt, player, elapsed, still);
+    update(dt, player, elapsed, still, frameElapsed) {
+      for (const activity of activities) activity.update(dt, player, elapsed, still, frameElapsed);
     },
   };
 }

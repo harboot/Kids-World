@@ -14,7 +14,7 @@ const catchCue = [[74, { duration: 0.2, level: 0.10 }], [83, { duration: 0.32, l
 const coinsCue = [[84, { duration: 0.17, level: 0.13 }], [91, { duration: 0.23, level: 0.10 }, 0.07],
   [96, { duration: 0.28, level: 0.07 }, 0.14]];
 
-export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive, notify, playCue, onComplete }) {
+export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive, notify, playCue, onComplete, isCarryingFruit = () => false }) {
   const { group, part, box, beam, sign } = kit;
   const rack = group('Fishing rod rack', rackSite.x, 0, rackSite.z);
   for (const x of [-0.39, 0.39]) {
@@ -88,7 +88,7 @@ export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive,
       rod.rotation.set(-1.04, 0, -0.19);
       rod.scale.setScalar(0.59);
     }
-    rod.visible = state !== 'sold';
+    rod.visible = state !== 'sold' && (state !== 'ready' || !isCarryingFruit());
     bobber.visible = line.visible = isFishing();
   }
 
@@ -207,6 +207,7 @@ export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive,
           }
         }
       }
+      if (state === 'ready') rod.visible = !isCarryingFruit();
       celebration = Math.max(0, celebration - dt);
       pose(elapsed, still);
     },
