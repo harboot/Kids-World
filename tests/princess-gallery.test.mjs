@@ -2072,3 +2072,19 @@ test('ordinary gallery visitors use clean shared clothes without legacy chest an
   }
   assert.ok(crowd.getObjectByName('Gallery janitor').getObjectByName('Janitor mop'));
 });
+
+
+test('strolling gallery humanoids bend knees and settle when blocked',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {scene}=await worlds.load(ID);
+  const crowd=scene.getObjectByName('Gallery visitors and guards');
+  const guests=crowd.children.slice(0,8);
+  const knees=guests.map(actor=>{const result=[];actor.traverse(o=>{if(o.userData.humanoidJointId?.endsWith('Knee'))result.push(o);});assert.equal(result.length,2);return result;});
+  const peaks=guests.map(()=>0);
+  for(let i=0;i<180;i++){worlds.update(1/60,{x:0,y:EYE_HEIGHT,z:54.3});knees.forEach((pair,j)=>{peaks[j]=Math.max(peaks[j],...pair.map(k=>k.rotation.x));});}
+  assert.ok(peaks.every(p=>p>.15));
+  const guard=guests[0],pos=guard.position.clone();
+  for(let i=0;i<60;i++)worlds.update(1/60,{x:pos.x,y:EYE_HEIGHT,z:pos.z});
+  assert.ok(guard.position.equals(pos));assert.ok(knees[0].every(k=>Math.abs(k.rotation.x)<.005));
+  worlds.reset();assert.ok(knees.flat().every(k=>Math.abs(k.rotation.x)<.005));
+});
