@@ -10,7 +10,7 @@ test('Lipstick Girl crouches, looks up and cries only for a nearby ground-floor 
   const scene=new THREE.Scene(),layout=courtyardLayout(),encounters=[];
   const girl=buildLipstickGirl(THREE,scene,layout,id=>encounters.push(id));
   assert.deepEqual(girl.root.position.toArray(),Object.values(lipstickPosition));
-  const head=girl.root.getObjectByName('Lipstick Girl head'),tears=head.getObjectByName('Falling tears');
+  const head=girl.rig.joints.get('head'),tears=head.getObjectByName('Falling tears');
   const p={x:lipstickPosition.x+2,y:EYE_HEIGHT,z:lipstickPosition.z+.4};
   for(let i=0;i<20;i++)girl.update(.1,{...p,y:p.y+3.25});
   assert.equal(girl.crying,false);assert.equal(encounters.length,0);
@@ -22,16 +22,17 @@ test('Lipstick Girl crouches, looks up and cries only for a nearby ground-floor 
   const {x,z}=lipstickPosition;assert.equal(walkElevation(layout,{x:x+1,z},x,z,0,true),null);
 });
 
-test('Lipstick Girl has a continuous skirt, tapered arms, fingers and raised lips',()=>{
+test('Lipstick Girl has a continuous skirt, shared articulated arms and raised lips',()=>{
   const girl=buildLipstickGirl(THREE,new THREE.Scene(),courtyardLayout());
   const skirt=girl.root.getObjectByName('Continuous crouching skirt');
   assert.ok(skirt?.isMesh);
   skirt.geometry.computeBoundingBox();
   assert.ok(skirt.geometry.boundingBox.min.z>-.32);
-  for(const s of [-1,1]){
-    const arm=girl.root.getObjectByName('Crouching arm '+s),hand=arm.getObjectByName('Hand '+s);
-    assert.ok(arm.getObjectByName('Tapered arm').isMesh);
-    assert.equal(hand.children.length,6);
+  assert.equal(girl.rig.joints.size,18);
+  for(const side of ['left','right']){
+    const shoulder=girl.rig.joints.get(side+'Shoulder'),elbow=girl.rig.joints.get(side+'Elbow'),hand=girl.rig.joints.get(side+'Wrist');
+    assert.equal(elbow.parent,shoulder);assert.equal(hand.parent,elbow);
+    assert.ok(shoulder.children.some(o=>o.isMesh));assert.ok(hand.children.some(o=>o.isMesh));
   }
   for(const name of ['Sad resting expression','Crying expression']){
     const lips=girl.root.getObjectByName(name).getObjectByName('Full swollen red lips');

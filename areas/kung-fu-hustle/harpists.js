@@ -1,3 +1,5 @@
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createCourtyardArm } from './courtyard-arm.js';
 import { harpistPluck } from './performance-audio.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { floorRise, gallery } from './layout.js';
@@ -32,7 +34,16 @@ export function buildHarpists(THREE, scene, playCue=()=>{}) {
     const mesh=new THREE.Mesh(g,material);mesh.name=name;mesh.castShadow=true;parent.add(mesh);return mesh;
   }
   function musician(name,x,z,seated){
-    const g=group(root,name,x,0,z), torso=group(g,'Robe torso',0,seated?.55:.94,0);
+    const g=group(root,name,x,0,z);
+    const rig=createHumanoidCharacter({id:seated?'harpist-seated':'harpist-standing',
+      body:{preset:'normal',shoulderWidth:.40,armThickness:1.2},skin:{color:'#b49070'},
+      clothing:{top:{style:'long_sleeve_shirt',color:'#38454c'},bottom:{style:'trousers',color:'#38454c'},footwear:{style:'shoes',color:'#25272a'}}
+    },{profile:{dimensions:{upperArmLength:.30,forearmLength:.29},joints:{
+      hips:{position:[0,seated?.55:.94,0]},spine:{position:[0,.15,0]},chest:{position:[0,.18,0]},
+      neck:{position:[0,.16,0]},head:{position:[0,.08,0]}
+    }},hooks:{parts:{hips(){},torso(){},neck(){},leg(){},foot(){},head(){},hair(){}}}});
+    g.add(rig.root);
+    const torso=rig.joints.get('hips');
     batch(torso,'Traditional dark changshan',(b,o,t)=>{
       t(cloth,0,.23,0,.23,.22,.49,12,1,.68);
       o(cloth,0,.43,0,.235,.125,.146);
@@ -45,7 +56,7 @@ export function buildHarpists(THREE, scene, playCue=()=>{}) {
       else t(cloth,0,.50,0,.22,.29,.96,12,1,.72);
       for(const s of [-1,1])o(0x25272a,s*.113,.058,seated?.31:.07,.092,.064,.15,10,5);
     });
-    const head=group(torso,'Head',0,.57,0);
+    const head=rig.joints.get('head');
     batch(head,'Face, round sunglasses and felt hat',(b,o,t,add)=>{
       o(skin,0,.135,0,.125,.172,.125,14,9);o(skin,0,.035,.034,.096,.082,.096);
       for(const s of [-1,1]){o(skin,s*.123,.12,0,.024,.043,.028);o(0x17191c,s*.056,.159,.12,.048,.046,.016,12,6);b(trim,s*.102,.16,.060,.017,.017,.12);}
@@ -53,13 +64,11 @@ export function buildHarpists(THREE, scene, playCue=()=>{}) {
       t(hat,0,.246,0,.205,.215,.035,20,1,.86);t(hat,0,.31,-.006,.115,.146,.12,14,1,.91);t(0x485257,0,.265,-.006,.147,.148,.027,14,1,.91);
     });
     const arms=[-1,1].map(s=>{
-      const upper=group(g,'Upper sleeve '+s),lower=group(g,'Forearm sleeve '+s),hand=group(g,'Hand '+s);
-      batch(upper,'Loose sleeve',(b,o,t)=>{t(cloth,0,-.15,0,.109,.095,.30,10);o(cloth,0,-.02,0,.103,.10,.102);});
-      batch(lower,'Cuffed sleeve',(b,o,t)=>{t(cloth,0,-.14,0,.097,.083,.28,10);t(0xb9b4a4,0,-.274,0,.083,.080,.048,10);});
-      batch(hand,'Plucking fingers',(b,o)=>{o(skin,0,0,0,.053,.047,.074,10,6);for(let i=0;i<4;i++)o(skin,(i-1.5)*.022,-.01,.059,.014,.019,.039,7,5);});
-      return {s,upper,lower,hand};
+      const side=s>0?'left':'right';
+      const hand=group(g,'Hand '+s); // placement-local choreography target
+      return {s,hand,arm:createCourtyardArm(THREE,g,rig,side)};
     });
-    return {g,head,torso,arms,seated};
+    return {g,head,torso,arms,seated,rig};
   }
   const seated=musician('Seated Harpist',-.56,-.87,true), standing=musician('Standing Harpist',1.16,-1.03,false);
   const instrument=group(root,'Guzheng',-.56,.88,-.25);
@@ -75,8 +84,7 @@ export function buildHarpists(THREE, scene, playCue=()=>{}) {
     for(const s of [-1,1]){const arc=new THREE.Mesh(waveGeometry,m);arc.rotation.z=s*.45;arc.scale.set(1,.38,1);arc.position.y=s*.12;g.add(arc);}
     return {g,m,born:-Infinity};
   });
-  const down=new THREE.Vector3(0,-1,0),a=new THREE.Vector3(),b=new THREE.Vector3(),delta=new THREE.Vector3();
-  function aim(g,x,y,z,ex,ey,ez,len){a.set(x,y,z);b.set(ex,ey,ez);delta.subVectors(b,a);const length=delta.length();g.position.copy(a);g.quaternion.setFromUnitVectors(down,delta.normalize());g.scale.y=length/len;}
+  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
   let active=false,time=0,next=0;
   const trigger={x:harpistRoom.x,z:harpistRoom.z+.87,anchorY:harpistRoom.y+1.35,radius:1.9,label:'Play Music',silent:true,
     get active(){return !active;},reachable(p){return Math.abs(p.y-harpistRoom.y-EYE_HEIGHT)<.7&&p.z>=harpistRoom.z+.3&&p.z<=gallery.court+.03;},
@@ -99,7 +107,7 @@ export function buildHarpists(THREE, scene, playCue=()=>{}) {
         const sy=n.seated?.95:1.34, ex=s*(n.seated?.33:.25+.10*gesture),ey=n.seated?.82:1.04+.19*gesture,ez=n.seated?.23:.04+.13*gesture;
         const hx=s*(n.seated?.44+.22*pluck:.25+.22*gesture),hy=n.seated?1.01+.035*pluck:.78+.49*gesture,hz=n.seated?.60+.045*pluck:.045+.30*gesture;
         l.hand.rotation.set(n.seated?0:-.45*gesture,0,n.seated?0:s*.32*gesture);
-        aim(l.upper,s*.20,sy,0,ex,ey,ez,.30);aim(l.lower,ex,ey,ez,hx,hy,hz,.29);l.hand.position.set(hx,hy,hz);
+        l.hand.position.set(hx,hy,hz);l.arm.set(a.set(s*.20,sy,0),b.set(ex,ey,ez),c.set(hx,hy,hz),[n.seated?-Math.PI/2:-.45*gesture,0,n.seated?0:s*.32*gesture]);
       }
     }
     for(const w of pool){const age=time-w.born;w.g.visible=active&&age>=0&&age<travel;if(!w.g.visible)continue;
@@ -108,5 +116,5 @@ export function buildHarpists(THREE, scene, playCue=()=>{}) {
   }
   function reset(){active=false;time=0;next=0;for(const w of pool)w.born=-Infinity;pose();}
   function update(dt){if(!active||!Number.isFinite(dt)||dt<=0)return;time+=dt;if(time>=harpistDuration){reset();return;}while(next<pitches.length&&time>=next*interval)emit();pose();}
-  reset();return {root,waves,trigger,update,reset,get playing(){return active;}};
+  reset();return {root,rigs:[seated.rig,standing.rig],waves,trigger,update,reset,get playing(){return active;}};
 }

@@ -32,3 +32,33 @@ test('bakery, barber and lollipop seller share the humanoid builder without shar
     for(const joint of npc.rig.joints.values())assert.ok(joint.matrixWorld.elements.every(Number.isFinite));
   }
 });
+
+import { buildTailor } from '../areas/kung-fu-hustle/tailor.js';
+import { buildAxeGang } from '../areas/kung-fu-hustle/axe-gang.js';
+import { buildHarpists } from '../areas/kung-fu-hustle/harpists.js';
+import { buildBeast } from '../areas/kung-fu-hustle/the-beast.js';
+import { buildLipstickGirl } from '../areas/kung-fu-hustle/lipstick-girl.js';
+import { buildResident } from '../areas/kung-fu-hustle/resident.js';
+import { masonryKit } from '../areas/kung-fu-hustle/masonry.js';
+
+test('additional courtyard characters use independent canonical rigs',()=>{
+  const scene=new THREE.Scene(),layout={solid(){}};
+  const tailor=buildTailor(THREE,scene,layout);
+  const gang=buildAxeGang(THREE,scene,layout);
+  const harpists=buildHarpists(THREE,scene);
+  const beast=buildBeast(THREE,scene,layout);
+  const girl=buildLipstickGirl(THREE,scene,layout);
+  const kit=masonryKit(THREE,scene),resident=buildResident(THREE,kit,scene);kit.finish();
+  const rigs=[tailor.rig,...gang.rigs,...harpists.rigs,beast.rig,girl.rig,resident.rig];
+  assert.equal(rigs.length,13);
+  assert.equal(new Set(rigs.map(r=>r.root)).size,rigs.length);
+  gang.trigger.act();gang.update(.8);harpists.trigger.act();harpists.update(.3);
+  beast.update(.1);girl.update(.1);resident.update(.1);scene.updateMatrixWorld(true);
+  for(const rig of rigs){
+    assert.equal(rig.joints.size,18);assert.equal(rig.sockets.size,9);
+    assert.equal(rig.joints.get('leftKnee').parent,rig.joints.get('leftHip'));
+    assert.equal(rig.joints.get('rightWrist').parent,rig.joints.get('rightElbow'));
+    assert.ok(rig.meshes.length>0);
+    for(const joint of rig.joints.values())assert.ok(joint.matrixWorld.elements.every(Number.isFinite));
+  }
+});

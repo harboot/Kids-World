@@ -1,3 +1,5 @@
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createCourtyardArm, createCourtyardLeg } from './courtyard-arm.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { wingX } from './layout.js';
 
@@ -36,7 +38,15 @@ export function buildTailor(THREE,scene,layout,onEncounter=()=>{}, sound=()=>{})
     g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeVertexNormals();
     const mesh=new THREE.Mesh(g,mat);mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
   }
-  const upper=group('Tailor torso',root,0,.99,0);
+  const rig=createHumanoidCharacter({
+    id:'tailor-master',body:{preset:'muscular',height:1.96,shoulderWidth:.49,hipWidth:.25,handPose:'grip'},
+    skin:{color:'#c08c68'},face:{preset:'oval',headWidth:.9,expression:'serious'},
+    hair:{style:'short',color:'#292b29'},clothing:{top:{style:'t_shirt',color:'#e5dfd0'},bottom:{style:'trousers',color:'#454341'},footwear:{style:'shoes',color:'#292a28'}}
+  },{profile:{dimensions:{upperArmLength:.31,forearmLength:.32,thighLength:.44,shinLength:.43},joints:{
+    hips:{position:[0,.99,0]},spine:{position:[0,.15,0]},chest:{position:[0,.18,0]},neck:{position:[0,.24,0]},head:{position:[0,.09,0]}
+  }},hooks:{parts:{torso(){},hips(){},neck(){},head(){},hair(){}}}});
+  root.add(rig.root);
+  const upper=rig.joints.get('hips');
   batch('Tailor white shirt and suspenders',upper,(o,b,t)=>{
     o(pants,0,-.025,0,.205,.13,.13,10,5);
     // Loose cotton shirt, with broad chest planes and a high-waisted trouser line.
@@ -55,7 +65,7 @@ export function buildTailor(THREE,scene,layout,onEncounter=()=>{}, sound=()=>{})
     for(let j=0;j<4;j++)o(0xb4aa98,0,.12+j*.083,.166,.013,.014,.009,6,4);
     t(skin,0,.61,0,.066,.082,.17,10);
   });
-  const head=group('Tailor head',upper,0,.66,0);
+  const head=rig.joints.get('head');
   batch('Tailor shaped face and short hair',head,(o,b)=>{
     // Long, narrow face and exposed high forehead; hair recedes at the temples.
     o(skin,0,.165,0,.137,.235,.139,16,10);
@@ -80,44 +90,16 @@ export function buildTailor(THREE,scene,layout,onEncounter=()=>{}, sound=()=>{})
     for(let j=0;j<2;j++)b(0xac7958,0,.274+j*.038,.131-j*.014,.108-j*.02,.007,.009);
     o(0x30302d,-.047,.354,-.069,.070,.029,.061,10,5);
   });
-  const down=new THREE.Vector3(0,-1,0),delta=new THREE.Vector3();
-  const point=new THREE.Vector3(),end=new THREE.Vector3();
-  function segment(parent,name,length,draw){
-    const g=group(name,parent);batch(name+' geometry',g,draw);return {g,length};
-  }
-  function place(seg,a,b){
-    seg.g.position.copy(a);delta.subVectors(b,a);
-    const len=delta.length();seg.g.quaternion.setFromUnitVectors(down,delta.normalize());
-    seg.g.scale.y=len/seg.length;
-  }
+  const point=new THREE.Vector3(),end=new THREE.Vector3(),tip=new THREE.Vector3();
   const limbs=[-1,1].map(s=>{
-    const side=s<0?'left':'right';
-    const arm=segment(root,'Tailor '+side+' upper arm',.31,(o,b,t)=>{
-      t(shirt,0,-.105,0,.120,.107,.23,10);o(shirt,0,-.025,0,.123,.10,.112,10,6);t(0xf0e8d8,0,-.216,0,.112,.109,.045,10);
-      t(skin,0,-.235,0,.077,.071,.15,9);o(skin,0,-.31,0,.073,.075,.071,9,5);
-    });
-    const fore=segment(root,'Tailor '+side+' forearm',.32,(o,b,t)=>{
-      t(skin,0,-.16,0,.064,.080,.32,10);
-      o(skin,0,-.35,.014,.079,.072,.070,10,6);
-      for(let j=0;j<4;j++)o(0xc38e69,(j-1.5)*.035,-.395,.035,.020,.027,.033,8,5);
-      o(0xb67d59,s*.052,-.327,.034,.03,.048,.034,8,5);
-    });
-    // Nine closely stacked hollow iron rings follow each forearm's articulation.
-    batch('Tailor '+side+' iron rings',fore.g,(o,b,t,add)=>{
-      for(let j=0;j<9;j++)add(new THREE.TorusGeometry(.105-j*.0016,.017,8,16),0xffffff,0,-.027-j*.0335,0,1,1,1,Math.PI/2);
+    const side=s<0?'left':'right', anatomical=s<0?'right':'left';
+    const fore=rig.joints.get(anatomical+'Elbow');
+    const armTarget=createCourtyardArm(THREE,root,rig,anatomical);
+    const legTarget=createCourtyardLeg(THREE,root,rig,anatomical);
+    batch('Tailor '+side+' iron rings',fore,(o,b,t,add)=>{
+      for(let j=0;j<9;j++)add(new THREE.TorusGeometry(.105-j*.0016,.017,8,16),0xffffff,0,-.027-j*.029,0,1,1,1,Math.PI/2);
     },metal);
-    const thigh=segment(root,'Tailor '+side+' thigh',.44,(o,b,t)=>{
-      t(pants,0,-.21,0,.12,.085,.44,9);o(pants,0,-.03,0,.12,.10,.115,9,5);
-    });
-    const shin=segment(root,'Tailor '+side+' shin',.43,(o,b,t)=>{
-      t(pants,0,-.21,0,.089,.065,.43,9);o(pants,0,-.018,0,.086,.085,.081,9,5);
-    });
-    const shoe=group('Tailor '+side+' shoe',root);
-    batch('Tailor '+side+' cloth shoe',shoe,(o,b)=>{
-      o(shoes,0,.075,.055,.10,.075,.17,10,5);
-      b(0x716455,0,.024,.05,.175,.033,.27);
-    });
-    return {s,arm,fore,thigh,shin,shoe};
+    return {s,armTarget,legTarget};
   });
   // Static collision is kept narrow so the shop entrance remains usable.
   layout.solid(tailorPosition.x,tailorPosition.z,.64,.64,1.65);
@@ -132,21 +114,16 @@ export function buildTailor(THREE,scene,layout,onEncounter=()=>{}, sound=()=>{})
       // Horse stance: both shoes stay on the pavement and spread outward,
       // knees bend while the waist lowers.
       const footX=s*mix(.125,.43,t),footZ=s*mix(0,.10,t);
-      l.shoe.position.set(footX,0,footZ);l.shoe.rotation.y=s*.18*t;
       point.set(s*.125,hipY,0);end.set(s*mix(.125,.31,t),mix(.54,.43,t),.19*t+footZ*.45);
-      place(l.thigh,point,end);
-      point.copy(end);end.set(footX,.11,footZ);place(l.shin,point,end);
-      // Both fists raised near the face, with elbows bent and rings facing forward.
+      tip.set(footX,rig.footClearance,footZ);l.legTarget.set(point,end,tip,s*.18*t);
       point.set(s*.245,hipY+.50,0);
       end.set(s*mix(.28,.35,t),hipY+mix(.19,.36,t),mix(.015,.25,t));
-      place(l.arm,point,end);
-      point.copy(end);
-      end.set(s*mix(.28,.245,t),hipY+mix(-.12,.68,t),mix(.035,.29,t));
-      place(l.fore,point,end);
+      tip.set(s*mix(.28,.245,t),hipY+mix(-.12,.68,t),mix(.035,.29,t));
+      l.armTarget.set(point,end,tip);
     }
   }
   pose(0);
-  return {root,get ready(){return ready;},update(dt,player){
+  return {root,rig,get ready(){return ready;},update(dt,player){
     if(!Number.isFinite(dt)||dt<=0)return;
     const dx=player?player.x-tailorPosition.x:0,dz=player?player.z-tailorPosition.z:0;
     const distance=player?Math.hypot(dx,dz):Infinity;

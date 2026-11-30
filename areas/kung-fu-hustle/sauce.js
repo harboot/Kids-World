@@ -83,21 +83,28 @@ export function buildSauce(THREE, scene, layout, sound=()=>{}) {
   batch(foam,'Soap bubbles on wet hair',(o)=>{
     for(let i=0;i<9;i++)o(0xf2eee2,-.085+(i%3)*.044,.30+Math.floor(i/3)*.019,-.055+(i%4)*.038,.046,.032,.041,7,5);
   });
-  batch(root,'Low waist plaid shorts and slim legs',(o,b,t)=>{
+  // Keep plaid as local geometry, but each region is bound to its rig joint.
+  function bakedAt(jointId,name,draw){
+    const joint=rig.joints.get(jointId), holder=new THREE.Group();
+    const mesh=batch(holder,name,draw);
+    root.updateMatrixWorld(true);
+    mesh.geometry.applyMatrix4(new THREE.Matrix4().copy(joint.matrixWorld).invert().multiply(root.matrixWorld));
+    joint.add(mesh);
+  }
+  bakedAt('hips','Sauce waistband',(o,b)=>{
     o(cloth,0,.73,0,.205,.15,.147,12,6);
-    for(const s of [-1,1]){
-      t(cloth,s*.106,.51,0,.126,.115,.47,12);
-      // Plaid is painted on the cylinder surface using thin, close-fitting strips.
-      for(let j=0;j<12;j++){
-        const a=j*Math.PI/6;
-        b(j%3?0xaea18b:0x504b44,s*.106+Math.sin(a)*.123,.51,Math.cos(a)*.123,.024,.44,.007,0,a);
-      }
-      for(let j=0;j<4;j++)t(j%2?0x655b50:0xb5a68e,s*.106,.34+j*.11,0,.129-j*.002,.129-j*.002,.023,12);
-      t(skin,s*.106,.17,0,.066,.047,.25,9);
-      o(skin,s*.106,.055,.05,.073,.046,.134,10,5);
-    }
     b(0x544a41,0,.77,.135,.37,.045,.025);
   });
+  for(const side of ['left','right']){
+    const sign=side==='left'?1:-1;
+    bakedAt(side+'Hip','Sauce plaid shorts',(o,b,t)=>{
+      t(cloth,sign*.106,.51,0,.126,.115,.47,12);
+      for(let j=0;j<12;j++){const a=j*Math.PI/6;b(j%3?0xaea18b:0x504b44,sign*.106+Math.sin(a)*.123,.51,Math.cos(a)*.123,.024,.44,.007,0,a);}
+      for(let j=0;j<4;j++)t(j%2?0x655b50:0xb5a68e,sign*.106,.34+j*.11,0,.129-j*.002,.129-j*.002,.023,12);
+    });
+    bakedAt(side+'Knee','Sauce bare shin',(o,b,t)=>t(skin,sign*.106,.17,0,.066,.047,.25,9));
+    bakedAt(side+'Ankle','Sauce bare foot',(o)=>o(skin,sign*.106,.055,.05,.073,.046,.134,10,5));
+  }
   const right=createCourtyardArm(THREE,root,rig,'left'),left=createCourtyardArm(THREE,root,rig,'right');
   const shoulder=new THREE.Vector3();
   function vec(x,y,z){return new THREE.Vector3(x,y,z);}
