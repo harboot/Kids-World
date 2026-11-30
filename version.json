@@ -1,5 +1,5 @@
 {
-  "version": "a9b0335eac7426705c3a8c0f6be5870982c45ab703e6aa4c32f5355e0e521741",
+  "version": "2c69013180421d385abbb8bcbecb810e5894d6117bec2006043951cdbf796e97",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5e050ec2ab923e909d95c808850e1297823d1d0f656474b5e9fd4ca9688ed502"
+      "revision": "78e5171393a313b5b2d91bcd1d0fc45af6b45fb5d60a143718db7b838710a64a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -627,7 +627,7 @@
     },
     {
       "path": "./areas/princess-gallery/visitors.js",
-      "revision": "8747f5cf2eae15e3de45c8d20eafa038093c27a88d61cca3d52bbe3e05b91271"
+      "revision": "99c5859a9a6c13731f1e8d719902d23d72bc9fb89619396fc7c043ba2f40ba2b"
     },
     {
       "path": "./areas/princess-gallery/walkway-lift.js",
@@ -968,6 +968,10 @@
     {
       "path": "./core/humanoid/rig.js",
       "revision": "284025933b9aa6ff8ee8d5933cb6f56c918539815bddf862348a0645d9d51880"
+    },
+    {
+      "path": "./core/humanoid/walk.js",
+      "revision": "abeac7e65f26cc45c3946090c101523a8a4f6082832c644c42d3f3556015eb56"
     },
     {
       "path": "./core/interactions.js",
