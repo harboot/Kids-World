@@ -56,3 +56,26 @@ For procedural motion, `createProceduralPose(rig)` provides bounded joint rotati
 `createSagittalIK(options)` solves a two-link hinge chain in the hip's local YZ plane. Supply upper and lower lengths and optional absolute X limits, then write the solution into a reusable array with `solve(targetY, targetZ, angles, footPitch)`. The target is relative to the hip, both segments point down local −Y at zero rotation, and the knee bends in positive X. Convert world targets to the appropriate local frame first. Reach and angles are bounded. A target outside the available range may leave residual error. Coolie uses the solver for planted feet and keeps the area-specific squat, kick, sound, and encounter state in his area.
 
 For future migrations, record the existing bind geometry and animation behavior first. Derive a profile, split the model at its pivots, and keep gameplay triggers and collision footprints in the area. Verify silhouettes from several angles, planted feet or carried loads in motion, and representative JSON assets before adopting the rig in production.
+
+## Standard versus local creative freedom
+
+Required foundation for new human NPCs: use `createHumanoidCharacter` and the canonical version 1 rig. Preserve 18 joint IDs, their parents, and nine socket IDs. The default Lab body is a starting point, not a fixed silhouette or face. Set dimensions and appearance through config; use targeted hooks for distinctive features. Keep world placement on a parent above the rig. Do not attach visible body geometry to a parallel skeleton.
+
+```text
+root
+  hips
+    spine
+      chest
+        neck
+          head
+        leftShoulder -> leftElbow -> leftWrist
+        rightShoulder -> rightElbow -> rightWrist
+    leftHip -> leftKnee -> leftAnkle
+    rightHip -> rightKnee -> rightAnkle
+```
+
+Sockets: head, face, chest, back, waist, leftHand, rightHand, leftFoot, rightFoot. Positive X is anatomical left. A legacy NPC's variable named left may point to negative X; map by physical side, not its old label.
+
+Area-local animation is preferred when it expresses a unique scene. There is no requirement to use Character Lab's playback engine, export JSON clips, or share props across areas. Procedural poses, local IK, custom costume meshes, hand-held objects, and one-off cinematic geometry are supported. Keep mission callbacks, sound timings, placement, collision, and interaction logic unchanged during migration. Use sockets or joint-local groups to mount custom props. Keep special crouched/seated/prone costumes and meshes where a generic upright body would break the scene; document any remaining legacy geometry.
+
+For migration: (1) record original visual and behavior, (2) build a config and optional profile, (3) replace reusable body regions with builder geometry, (4) attach distinctive meshes and props to corresponding joints, (5) retarget local animation, (6) check posture, seams and prop contact, (7) validate when possible and report skipped checks. Do not claim a complete migration if major visible body regions still use separate legacy geometry.
