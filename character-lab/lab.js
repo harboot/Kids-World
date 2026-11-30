@@ -8,6 +8,49 @@ import { createAssetRegistry } from './asset-registry.js';
 
 const status = document.querySelector('#status');
 const feedback = document.querySelector('#feedback');
+const svgNamespace = 'http://www.w3.org/2000/svg';
+const assetIcons = {
+  Export: 'M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4',
+  Delete: 'M4 6h16M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6m4-6v6',
+};
+
+function assetButton(label, name, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-label', `${label} ${name}`);
+  button.addEventListener('click', onClick);
+  const iconPath = assetIcons[label];
+  if (!iconPath) {
+    button.textContent = label;
+    return button;
+  }
+  button.className = 'asset-icon';
+  button.title = `${label} ${name}`;
+  const svg = document.createElementNS(svgNamespace, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(svgNamespace, 'path');
+  path.setAttribute('d', iconPath);
+  svg.append(path);
+  button.append(svg);
+  return button;
+}
+
+function downloadAsset({ filename, json }) {
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.hidden = true;
+  document.body.append(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    // Give the browser time to start the download before releasing the URL.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
 
 async function readJson(url) {
   const response = await fetch(url);
@@ -49,6 +92,7 @@ async function start() {
     spec, limits, defaultActionId: walk.id,
     buildAccessory: asset => createAccessory(asset, character, { attach: false }),
     selectAnimation: clip => player.select(clip),
+    stopAnimation: id => player.stop(id),
   });
 
   function renderAssets() {
@@ -63,29 +107,35 @@ async function start() {
         name.textContent = asset.name;
         const detail = document.createElement('small');
         const description = type === 'Accessory' ? asset.socket.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase() :
-          `${Number(actionDuration(asset).toFixed(2))} s`;
+          `${Number(actionDuration(asset).toFixed(2))}\u00a0s`;
         detail.textContent = `${type} · ${description}`;
         text.append(name, detail);
-        row.append(text);
+        const controls = document.createElement('div');
+        controls.className = 'asset-controls';
         if (type === 'Animation') {
-          if (asset.id === activeActionId) {
-            const badge = document.createElement('span');
-            badge.className = 'active-asset';
-            badge.textContent = 'Active';
-            row.append(badge);
-          } else {
-            const select = document.createElement('button');
-            select.type = 'button';
-            select.textContent = 'Select';
-            select.setAttribute('aria-label', `Select ${asset.name}`);
-            select.addEventListener('click', () => {
-              registry.select(asset.id);
-              renderAssets();
-              viewer.focus();
-            });
-            row.append(select);
-          }
+          const active = asset.id === activeActionId;
+          const select = assetButton('Select', asset.name, () => {
+            if (active) return;
+            registry.select(asset.id);
+            renderAssets();
+            viewer.focus();
+          });
+          select.setAttribute('aria-pressed', String(active));
+          if (active) select.textContent = 'Active';
+          controls.append(select);
         }
+        controls.append(
+          assetButton('Export', asset.name, () => {
+            const file = registry.export(asset.id);
+            if (file) downloadAsset(file);
+          }),
+          assetButton('Delete', asset.name, () => {
+            if (!registry.delete(asset.id)) return;
+            renderAssets();
+            viewer.focus();
+          }),
+        );
+        row.append(text, controls);
         list.append(row);
       }
     }

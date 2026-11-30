@@ -46,6 +46,7 @@ function setup(overrides = {}) {
       };
     },
     selectAnimation: clip => player.select(clip),
+    stopAnimation: id => player.stop(id),
     ...overrides,
   });
   return { rig, player, disposed, registry };
@@ -257,4 +258,99 @@ test('deployment configuration and PHP backend are excluded from the PWA invento
   assert.equal([...manifest.files, ...manifest.onDemandFiles].some(goesInRelease), false);
   assert.equal(manifest.files.some(({ path }) => path.startsWith('./character-lab/')), false);
   assert.ok(manifest.onDemandFiles.some(({ path }) => path === './character-lab/asset-registry.js'));
+});
+
+test('each export is a formatted and complete current asset definition', () => {
+  const { registry } = setup();
+  const revised = { ...hat, nodes: hat.nodes.map(node => ({ ...node, color: '#ff2222' })) };
+  registry.apply(response(add('accessory', hat), add('animation', jump)));
+  registry.apply(response(replace('accessory', revised)));
+  for (const asset of [revised, jump]) {
+    const { filename, json } = registry.export(asset.id);
+    assert.equal(filename, asset.id + '.json');
+    assert.equal(json, JSON.stringify(asset, null, 2) + '\n');
+    assert.deepEqual(JSON.parse(json), asset);
+  }
+  assert.equal(registry.export('missing'), null);
+  assert.equal(registry.export(walk.id), null);
+});
+
+test('deleting one accessory detaches it and disposes its geometry and materials once', () => {
+  const { rig, registry, disposed } = setup();
+  registry.apply(response(add('accessory', hat), add('accessory', sword), add('animation', wave)));
+  const model = rig.sockets.get('head').children[0];
+  const held = rig.sockets.get('rightHand').children[0];
+  const resources = new Set();
+  model.traverse(part => {
+    if (part.isMesh) {
+      resources.add(part.geometry);
+      resources.add(part.material);
+    }
+  });
+  const released = [];
+  for (const resource of resources) resource.addEventListener('dispose', () => released.push(resource));
+  assert.equal(registry.delete(hat.id), true);
+  assert.equal(model.parent, null);
+  assert.equal(released.length, resources.size);
+  assert.deepEqual(new Set(released), resources);
+  assert.equal(registry.delete(hat.id), false);
+  assert.equal(registry.export(hat.id), null);
+  assert.equal(rig.sockets.get('rightHand').children[0], held);
+  assert.deepEqual(registry.context(), { accessories: [sword], animations: [wave], activeActionId: wave.id });
+
+  registry.reset();
+  assert.deepEqual(registry.context(), context);
+  assert.equal(registry.export(sword.id), null);
+  assert.equal(registry.export(wave.id), null);
+  assert.equal(held.parent, null);
+  assert.deepEqual(disposed, [hat.id, sword.id]);
+  assert.equal(released.length, resources.size);
+});
+
+test('deleting the selected action clears selection and blends the playing pose back to walking', () => {
+  const { rig, registry, player } = setup();
+  registry.apply(response(add('animation', wave), add('animation', jump)));
+  assert.equal(player.trigger(), true);
+  player.update(.5);
+  const height = rig.root.position.y;
+  assert.ok(height > .3);
+  assert.equal(registry.delete(jump.id), true);
+  assert.deepEqual(registry.context(), { accessories: [], animations: [wave], activeActionId: null });
+  player.update(0);
+  assert.equal(rig.root.position.y, height);
+  player.update(.09);
+  assert.ok(rig.root.position.y < height);
+  assert.ok(player.playingAction);
+  player.update(.1);
+  assert.equal(player.status, walk.name);
+  assert.equal(player.playingAction, false);
+  assert.equal(player.trigger(), false);
+});
+
+test('local and AI removal stop only the removed clip, even after selecting a different action', () => {
+  for (const useAi of [false, true]) {
+    const { registry, player } = setup();
+    registry.apply(response(add('animation', wave), add('animation', jump)));
+    assert.equal(player.trigger(), true);
+    assert.equal(registry.select(wave.id), true);
+    if (useAi) registry.apply(response(remove('animation', jump.id)));
+    else assert.equal(registry.delete(jump.id), true);
+    assert.equal(registry.context().activeActionId, wave.id);
+    assert.equal(player.trigger(), false);
+    player.update(.2);
+    assert.equal(player.status, walk.name);
+    assert.equal(player.trigger(), true);
+    assert.equal(player.status, wave.name);
+    registry.apply(response(add('animation', jump)));
+    assert.equal(registry.delete(jump.id), true);
+    player.update(.2);
+    assert.equal(player.status, wave.name);
+    assert.equal(registry.context().activeActionId, null);
+
+    registry.reset();
+    player.reset();
+    assert.deepEqual(registry.context(), context);
+    assert.equal(player.status, walk.name);
+    assert.equal(player.trigger(), false);
+  }
 });

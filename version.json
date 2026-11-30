@@ -1,5 +1,5 @@
 {
-  "version": "05b3201b0b031940d72fdf0b43c288f609d58aa1dd855fa87639b3c601eaeca0",
+  "version": "f1214a53f0fa2a4eeeb0fa65dcd0bda117a38c0bebc2c4f7369d1fbac471e78b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -1097,11 +1097,11 @@
     },
     {
       "path": "./character-lab/animation-engine.js",
-      "revision": "42fd35466bf081c7223cc794f234730cd658d68984aad4f43d8b670fbc2b0c31"
+      "revision": "c03a140b1c86ab44a1b0ffb11f532a47cf765c7f4cd343500cb473ccb6e8f77c"
     },
     {
       "path": "./character-lab/asset-registry.js",
-      "revision": "279dfae63b494240217f47f8a7a6e5c3ab55199e001c98985d6ea59521edd9e1"
+      "revision": "abd62a189c8c4d6ebf283fad3c5e362a9c7ac4ce6f42087bc4db4ae648e49ad3"
     },
     {
       "path": "./character-lab/character.js",
@@ -1117,11 +1117,11 @@
     },
     {
       "path": "./character-lab/lab.css",
-      "revision": "58d24fde3c50a473055f0bf22d4ad95130931d6290ec57fd65fe6f2589032e76"
+      "revision": "d17d7d2f5fceb13bc2601409d4264f8d7b450fe69942298fe3e8ffe0cfeb8114"
     },
     {
       "path": "./character-lab/lab.js",
-      "revision": "28d98b9143687b7d45c54625b6c93b1f59d1191e82a87b89090a87560c971d02"
+      "revision": "5fd7364ef491c42ef73bf8f891ac3a90b91a7d74dc34ef84c728cf28f24d4d28"
     },
     {
       "path": "./character-lab/rig.js",
