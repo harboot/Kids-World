@@ -1,3 +1,4 @@
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { sounds } from './sounds.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { PLAYER_ONLY_LAYER } from '../../core/render-layers.js';
@@ -57,21 +58,22 @@ export function buildFong(THREE,scene,layout,viewmodel,playCue=()=>{}){
   layout.solid(lollipopCart.x,lollipopCart.z,1.74,.83,1.02);
   const root=group(scene,'Fong — lollipop seller',fongPosition.x,fongPosition.y,fongPosition.z);root.rotation.y=Math.PI;
   const skin=0xd2a07d,white=0xf0e7d7,hair=0x282421,skirt=0xb84a65;
-  const torso=group(root,'Fong torso',0,.89,0);
-  batch(torso,({oval,box,drum})=>{
-    oval(white,0,.24,0,.405,.52,.255);oval(white,0,.045,0,.33,.19,.23);
-    drum(skin,0,.50,0,.115,.14,.125);
-    for(const s of [-1,1])box(0xfff6e6,s*.065,.43,.115,.115,.12,.032,0,0,s*.36);
-    for(let i=0;i<4;i++)oval(0xd2c4ae,0,.10+i*.076,.133,.023,.023,.013);
-  });
-  batch(root,({drum,oval,box})=>{
-    for(const s of [-1,1]){oval(skin,s*.10,.205,0,.13,.27,.13);oval(0x4f3b38,s*.105,.063,.05,.16,.10,.25);}
-  });
+  const rig=createHumanoidCharacter({
+    id:'fong-lollipop-seller',body:{preset:'slim',shoulderWidth:.40,hipWidth:.20,armLength:.83,handPose:'grip'},
+    skin:{color:'#d2a07d'},face:{preset:'oval'},hair:{style:'long',color:'#282421'},
+    clothing:{top:{style:'t_shirt',color:'#f0e7d7'},bottom:{style:'shorts',color:'#b84a65'},footwear:{style:'shoes',color:'#4f3b38'}}
+  },{profile:{joints:{
+    hips:{position:[0,.89,0]},spine:{position:[0,.15,0]},chest:{position:[0,.18,0]},
+    neck:{position:[0,.14,0]},head:{position:[0,.09,0]},
+    leftShoulder:{position:[.20,.06,0]},rightShoulder:{position:[-.20,.06,0]}
+  }},hooks:{parts:{head(){},hair(){}}}});
+  root.add(rig.root);
+  const torso=rig.joints.get('spine');
   // A flared skirt with a single surface and painted floral details.
   const sg=new THREE.CylinderGeometry(.17,.30,.67,20,5);const sp=sg.getAttribute('position'),sc=[];const col=new THREE.Color();
   for(let i=0;i<sp.count;i++){const a=Math.atan2(sp.getZ(i),sp.getX(i)),y=sp.getY(i);col.setHex(Math.sin(a*7+y*25)*Math.cos(a*3-y*19)>.40?0xf0c8bd:skirt);sc.push(col.r,col.g,col.b);}
   sg.setAttribute('color',new THREE.Float32BufferAttribute(sc,3));const sm=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true}));sm.position.y=.62;sm.castShadow=true;root.add(sm);
-  const head=group(torso,'Fong head',0,.56,0);
+  const head=rig.joints.get('head');
   // Continuous oval face: no separate chin sphere or oversized nose.
   const rings=[[-.018,.018,.035,.025],[.008,.061,.060,.024],[.040,.091,.080,.018],
     [.079,.112,.099,.008],[.125,.124,.113,.002],[.169,.122,.113,-.002],
@@ -133,10 +135,8 @@ export function buildFong(THREE,scene,layout,viewmodel,playCue=()=>{}){
   patch('Fong subtle nose',skin,[[0,.156],[.011,.123],[.014,.099],[.007,.094],[0,.096],[-.007,.094],[-.014,.099],[-.011,.123]],0,.109,.023,.001);
   patch('Fong natural upper lip',0x9d5952,[[-.025,.065],[-.009,.070],[0,.067],[.009,.070],[.025,.065],[0,.061]],0,.065,.006,.003);
   patch('Fong natural lower lip',0xb8756b,[[-.025,.065],[0,.061],[.025,.065],[.012,.055],[0,.052],[-.012,.055]],0,.058,.006,.003);
-  const arm=group(torso,'Fong offering arm',.20,.39,0);
-  batch(arm,({oval,box})=>{oval(white,0,-.10,0,.142,.25,.155);oval(skin,0,-.23,.015,.10,.18,.10);oval(skin,0,-.35,.035,.092,.105,.093);});
-  const held=lolly(arm,'Fong held lollipop',0,-.12,.145,.105,.15);held.rotation.x=-.25;
-  batch(torso,({oval})=>{oval(white,-.215,.27,0,.14,.25,.15);oval(skin,-.236,.067,0,.10,.21,.10);oval(skin,-.24,-.07,.025,.088,.12,.086);});
+  const arm=rig.joints.get('leftShoulder'),elbow=rig.joints.get('leftElbow');
+  const held=lolly(rig.sockets.get('leftHand'),'Fong held lollipop',0,.15,0,.105,.15);held.rotation.x=-.25;
   layout.solid(fongPosition.x,fongPosition.z,.52,.48,1.83);
   const heartShape=new THREE.Shape();heartShape.moveTo(0,-.45);heartShape.bezierCurveTo(-1.1,.22,-.50,.95,0,.40);heartShape.bezierCurveTo(.50,.95,1.1,.22,0,-.45);
   const heartGeometry=new THREE.ShapeGeometry(heartShape),hearts=group(scene,'Fong floating hearts');
@@ -150,7 +150,7 @@ export function buildFong(THREE,scene,layout,viewmodel,playCue=()=>{}){
   function pose(){
     const lean=active?smooth(time/.42)*(1-smooth((time-.68)/.55)):0;
     torso.rotation.x=.21*lean;head.rotation.z=-.15*lean;head.rotation.x=-.16*lean;
-    arm.rotation.x=-.65-.36*lean;arm.rotation.z=-.12;
+    arm.rotation.x=-.65-.36*lean;arm.rotation.z=.12;elbow.rotation.x=-.85;
     for(let i=0;i<pool.length;i++){const m=pool[i],age=time-.35-i*.13,t=age/1.35;m.visible=active&&t>=0&&t<1;if(!m.visible)continue;
       m.position.set(root.position.x+Math.cos(i*2.4)*(.17+.50*t),1.63+t*1.04,root.position.z+Math.sin(i*2.4)*(.20+.50*t));m.rotation.y=turn;m.rotation.z=.18*Math.sin(i+t*4);m.scale.setScalar(.13+.08*t);m.material.opacity=1-t;}
     if(overlay){overlay.visible=active&&time>.28&&time<2;for(let i=0;i<overlay.children.length;i++){const m=overlay.children[i],t=Math.max(0,Math.min(1,(time-.28)/1.72));m.position.set((i-1)*(.095+.16*t),-.07+.30*t+i*.015,0);m.scale.setScalar(.065+.025*t);m.material.opacity=(1-t)*smooth(t*9);}}
@@ -161,5 +161,5 @@ export function buildFong(THREE,scene,layout,viewmodel,playCue=()=>{}){
     if(q&&Math.abs(q.y-EYE_HEIGHT)<1&&Math.hypot(q.x-fongPosition.x,q.z-fongPosition.z)<8){target.set(q.x-fongPosition.x,0,q.z-fongPosition.z);if(target.lengthSq()>.01)yaw=Math.atan2(target.x,target.z);}
     const delta=Math.atan2(Math.sin(yaw-turn),Math.cos(yaw-turn));turn+=delta*(1-Math.exp(-dt*6));root.rotation.y=turn;
     if(active){time+=dt;if(time>=kissDuration){active=false;time=0;}}pose();}
-  reset();return {root,cart,sign,hearts,trigger,update,reset,get kissing(){return active;}};
+  reset();return {root,rig,cart,sign,hearts,trigger,update,reset,get kissing(){return active;}};
 }
