@@ -25,12 +25,29 @@ function checkBudget(entries, activeId, limits) {
   }
 }
 
-export function createAssetRegistry({ spec, limits, defaultActionId, buildAccessory, selectAnimation }) {
+export function createAssetRegistry({ spec, limits, defaultActionId, buildAccessory, selectAnimation, stopAnimation }) {
   let entries = new Map();
   let activeId = null;
 
   return {
     context() { return structuredClone(contextFor(entries, activeId)); },
+    export(id) {
+      const entry = entries.get(id);
+      if (!entry) return null;
+      return { filename: entry.asset.id + '.json', json: JSON.stringify(entry.asset, null, 2) + '\n' };
+    },
+    delete(id) {
+      const entry = entries.get(id);
+      if (!entry) return false;
+      if (activeId === id) {
+        selectAnimation(null);
+        activeId = null;
+      }
+      if (entry.type === 'animation') stopAnimation?.(id);
+      entry.handle?.dispose();
+      entries.delete(id);
+      return true;
+    },
     select(id) {
       const entry = entries.get(id);
       if (entry?.type !== 'animation') return false;
@@ -95,6 +112,7 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
 
       for (const [id, entry] of entries) {
         if (proposed.get(id) !== entry) entry.handle?.dispose();
+        if (!proposed.has(id) && entry.type === 'animation') stopAnimation?.(id);
       }
       entries = proposed;
       activeId = nextActive;

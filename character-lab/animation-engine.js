@@ -1,6 +1,7 @@
 import { Vector3 } from '../vendor/three.module.min.js';
 import { validateAnimation } from './validator.js';
 
+const transitionSeconds = .18;
 const smooth = t => t * t * (3 - 2 * t);
 
 function compile(asset, spec) {
@@ -56,9 +57,10 @@ export function createAnimationPlayer(rig, defaultAnimation) {
     let actionTime = 0;
     let weight = 0;
     if (active) {
-      const { clip, elapsed, length } = active;
-      const fade = Math.min(.18, length / 3);
+      const { clip, elapsed, length, exitElapsed } = active;
+      const fade = Math.min(transitionSeconds, length / 3);
       weight = smooth(Math.min(1, elapsed / fade, (length - elapsed) / fade));
+      if (exitElapsed !== null) weight *= smooth(1 - exitElapsed / transitionSeconds);
       const time = elapsed * clip.speed;
       actionTime = clip.loop ? time % clip.duration : Math.min(time, clip.duration);
     }
@@ -84,7 +86,10 @@ export function createAnimationPlayer(rig, defaultAnimation) {
   function update(delta) {
     if (!Number.isFinite(delta) || delta < 0) throw new Error('Animation delta must be finite and nonnegative.');
     walkingTime = (walkingTime + (delta % (walk.duration / walk.speed)) * walk.speed) % walk.duration;
-    if (active) {
+    if (active?.exitElapsed != null) {
+      active.exitElapsed += delta;
+      if (active.exitElapsed >= transitionSeconds) active = null;
+    } else if (active) {
       active.elapsed += delta;
       if (active.elapsed >= active.length) active = null;
     }
@@ -99,9 +104,13 @@ export function createAnimationPlayer(rig, defaultAnimation) {
     select(asset) {
       selected = asset === null ? null : compile(asset, rig.spec);
     },
+    stop(id) {
+      // Hold the outgoing pose while blending back to the walking loop.
+      if (active?.clip.id === id && active.exitElapsed === null) active.exitElapsed = 0;
+    },
     trigger() {
       if (!selected || active) return false;
-      active = { clip: selected, elapsed: 0, length: actionDuration(selected) };
+      active = { clip: selected, elapsed: 0, length: actionDuration(selected), exitElapsed: null };
       return true;
     },
     reset() {

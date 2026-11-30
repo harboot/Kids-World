@@ -38,3 +38,7 @@ The sample files in [samples](samples/) pass through the same engine entry point
 Configure the [PHP backend and GitHub Pages variable](backend/README.md) to enable the AI prompt. The studio sends the current session definitions and selected action with each English or Indonesian instruction. Each successful request applies a complete [response envelope](schemas/ai-response.schema.json) of add, replace, or remove operations. A replacement preserves its asset ID. Accessories attach immediately and newly generated animations are available for selection. Use click, tap, or Space to play the active action.
 
 The registry stages all new resources before committing a response. Invalid operations leave the previous assets and selection intact. The session lives in the current page. Reset clears its assets, prompt and feedback, invalidates any outstanding request, and restores the original walk and camera. Cumulative budgets and the browser timeout are configured in [ai-limits.json](ai-limits.json).
+
+## Manage generated assets
+
+Each row has Export and Delete controls. Export downloads the current definition as a formatted `<asset-id>.json` file, with the original schema version and ID. Delete removes that asset from the session. Deleting a playing action fades back to the walk. Animation rows show the total playback duration and which action is selected. These controls work locally in the current page session.
