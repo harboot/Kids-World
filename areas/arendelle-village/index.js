@@ -50,10 +50,10 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
     return addClearanceOutline(THREE, scene, label, footprint, outlineMaterial, elevation);
   }
   const fountain = buildFountain(THREE, kit, mark, isActive);
-  const poseBystanders = buildBystanders(kit, terrain.getGroundHeight);
   const missions = createVillageMissions({
     THREE, scene, viewmodel, kit, terrain: { ...terrain, obstacles }, clock, shops, harbor, mark, isActive, notify, playCue,
   }, { id: arendelleVillage.id, isLevelComplete, completeLevel });
+  const poseBystanders = buildBystanders(kit, terrain.getGroundHeight, {obstacles, blocksGround:terrain.blocksGround});
   const interactions = [
     ...clockDoors(clock, lookout, isActive, mark),
     fountain.interaction, ...missions.interactions,
@@ -74,7 +74,7 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
     reset() {
       elapsed = 0;
       harbor.pose(0);
-      poseBystanders(0, true);
+      poseBystanders(0, true, 0, undefined, true);
       fountain.reset();
       missions.reset();
     },
@@ -83,7 +83,7 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
       const still = reducedMotion();
       if (!still) elapsed += dt;
       harbor.pose(still ? 0 : elapsed);
-      poseBystanders(elapsed, still);
+      poseBystanders(elapsed, still, dt, player);
       fountain.update(elapsed, still);
       missions.update(dt, player, elapsed, still, frameElapsed);
     },
