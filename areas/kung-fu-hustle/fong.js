@@ -72,7 +72,7 @@ export function buildFong(THREE,scene,layout,viewmodel,playCue=()=>{}){
   // A flared skirt with a single surface and painted floral details.
   const sg=new THREE.CylinderGeometry(.17,.30,.67,20,5);const sp=sg.getAttribute('position'),sc=[];const col=new THREE.Color();
   for(let i=0;i<sp.count;i++){const a=Math.atan2(sp.getZ(i),sp.getX(i)),y=sp.getY(i);col.setHex(Math.sin(a*7+y*25)*Math.cos(a*3-y*19)>.40?0xf0c8bd:skirt);sc.push(col.r,col.g,col.b);}
-  sg.setAttribute('color',new THREE.Float32BufferAttribute(sc,3));const sm=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true}));sm.position.y=.62;sm.castShadow=true;root.add(sm);
+  sg.setAttribute('color',new THREE.Float32BufferAttribute(sc,3));const sm=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true}));sm.position.y=.62-.89;sm.castShadow=true;rig.joints.get('hips').add(sm);
   const head=rig.joints.get('head');
   // Continuous oval face: no separate chin sphere or oversized nose.
   const rings=[[-.018,.018,.035,.025],[.008,.061,.060,.024],[.040,.091,.080,.018],

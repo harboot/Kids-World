@@ -100,7 +100,7 @@ export function buildAxeGang(THREE, scene, layout, sound=()=>{}, playCue=()=>{})
         const raise=section===0?.30+.18*s*arms:section===1?.24+.20*s*cross:section===2?.46+.12*arms:.28+.20*s*arms;
         const hx=s*(.26+blend*(section===1?.26:.15)),hy=hip-.10+blend*(.34+raise),hz=.04+blend*(.13+.09*s*arms);
         const ex=s*(.25+.13*blend),ey=hip+.19+.16*blend,ez=.02+.12*blend;
-        l.arm.set(a.set(s*.21,hip+.43,0),b.set(ex,ey,ez),c.set(hx,hy,hz));
+        l.arm.set(a.set(s*.21,hip+.43,0),b.set(ex,ey,ez),c.set(hx,hy,hz),[-.15-.35*blend,0,-s*(.12+.65*blend)+.20*arms]);
       }
     }
   }

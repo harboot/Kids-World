@@ -7,6 +7,7 @@ export function createCourtyardArm(THREE, placement, rig, side) {
   const down = new THREE.Vector3(0,-1,0);
   const start = new THREE.Vector3(), end = new THREE.Vector3(), direction = new THREE.Vector3();
   const wristTarget = new THREE.Vector3();
+  const worldRotation=new THREE.Quaternion(), parentRotation=new THREE.Quaternion(), localRotation=new THREE.Quaternion(), euler=new THREE.Euler();
   const segments = [shoulder, elbow].map((joint,i) => ({
     joint, length: i ? rig.spec.dimensions.forearmLength : rig.spec.dimensions.upperArmLength,
     meshes: joint.children.filter(child=>child.isMesh).map(mesh=>({
@@ -28,7 +29,7 @@ export function createCourtyardArm(THREE, placement, rig, side) {
     joint.updateWorldMatrix(true,false);
   }
   return {
-    set(a,b,c) {
+    set(a,b,c,rotation=null) {
       // Legacy target c represents the palm, not the wrist pivot.
       direction.subVectors(c,b);
       const length=direction.length();
@@ -38,7 +39,12 @@ export function createCourtyardArm(THREE, placement, rig, side) {
       aim(segments[1],b,wristTarget);
       start.copy(wristTarget);placement.localToWorld(start);wrist.parent.worldToLocal(start);
       wrist.position.copy(start);
-      wrist.rotation.set(0,0,0);
+      if(rotation){
+        placement.getWorldQuaternion(worldRotation);
+        localRotation.setFromEuler(euler.set(rotation[0],rotation[1],rotation[2]));
+        wrist.parent.getWorldQuaternion(parentRotation);
+        wrist.quaternion.copy(parentRotation.invert().multiply(worldRotation).multiply(localRotation));
+      }else wrist.rotation.set(0,0,0);
       wrist.updateWorldMatrix(true,false);
     }
   };

@@ -107,7 +107,7 @@ export function buildHarpists(THREE, scene, playCue=()=>{}) {
         const sy=n.seated?.95:1.34, ex=s*(n.seated?.33:.25+.10*gesture),ey=n.seated?.82:1.04+.19*gesture,ez=n.seated?.23:.04+.13*gesture;
         const hx=s*(n.seated?.44+.22*pluck:.25+.22*gesture),hy=n.seated?1.01+.035*pluck:.78+.49*gesture,hz=n.seated?.60+.045*pluck:.045+.30*gesture;
         l.hand.rotation.set(n.seated?0:-.45*gesture,0,n.seated?0:s*.32*gesture);
-        l.hand.position.set(hx,hy,hz);l.arm.set(a.set(s*.20,sy,0),b.set(ex,ey,ez),c.set(hx,hy,hz));
+        l.hand.position.set(hx,hy,hz);l.arm.set(a.set(s*.20,sy,0),b.set(ex,ey,ez),c.set(hx,hy,hz),[n.seated?-Math.PI/2:-.45*gesture,0,n.seated?0:s*.32*gesture]);
       }
     }
     for(const w of pool){const age=time-w.born;w.g.visible=active&&age>=0&&age<travel;if(!w.g.visible)continue;

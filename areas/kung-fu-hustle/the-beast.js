@@ -62,7 +62,7 @@ export function buildBeast(THREE, scene, layout, onEncounter=()=>{}, sound=()=>{
   function poseLimbs(pulse=0){
     for(const {sign,arm,leg} of limbs){
       leg.set(a.set(sign*.22,.45,-.39),b.set(sign*.56,.30,-.76),c.set(sign*.40,rig.footClearance,-1.08));
-      arm.set(a.set(sign*.35,.51+.035*pulse,.20),b.set(sign*.66,.29,.19),c.set(sign*.79,.12,.57));
+      arm.set(a.set(sign*.35,.51+.035*pulse,.20),b.set(sign*.66,.29,.19),c.set(sign*.79,.12,.57),[-Math.PI/2,0,0]);
     }
   }
   poseLimbs();
