@@ -1,0 +1,34 @@
+# Character Lab
+
+Open `move.html` on a local static HTTP server or on the deployed site. For example, run `python -m http.server` at the repository root and visit `http://localhost:8000/move.html`. The lab requires WebGL 2 and uses the game's vendored Three.js. Its files are tracked by release generation outside the mandatory PWA precache.
+
+## Rig and coordinates
+
+[humanoid.json](humanoid.json) is the machine-readable rest pose, skeleton, dimensions, joint limits, and socket specification. Its structural contract is [rig.schema.json](schemas/rig.schema.json). The rig uses right-handed coordinates, meters, radians, +Y up, +Z forward, character left at +X, and local XYZ Euler rotations. Rotation and position limits are offsets from the joint's rest transform, one `[minimum, maximum]` pair per axis in X, Y, Z order. An axis with equal bounds is locked. Sockets inherit their joint's world transform and apply their own local position and rotation. For example, an accessory whose handle is centered at its origin follows the right wrist when attached to `rightHand`.
+
+## Geometry v1
+
+[geometry.schema.json](schemas/geometry.schema.json) defines accessory files. The top-level object has `version: 1`, `id`, `name`, `socket`, and `nodes`. Nodes have a unique ID and a type. An optional `parent` names a group in the same asset. A node with no parent attaches to the asset root, which follows the socket. Optional `position`, `rotation`, and `scale` vectors default to zero rotation and offset, and unit scale. Mesh nodes accept `color` as `#RRGGBB` and optional `material` settings for `roughness` and `metalness` in the range 0–1.
+
+| Type | Dimensions |
+| --- | --- |
+| `box` | `width`, `height`, `depth` |
+| `sphere` | `radius` |
+| `cylinder` | `radiusTop`, `radiusBottom`, `height` |
+| `cone` | `radius`, `height` |
+| `capsule` | `radius`, `length` between the hemispheres |
+| `torus` | `radius`, `tube` radius |
+| `lathe` | `profile` as ordered `[radius, height]` points around Y |
+| `extrude` | A simple XY `outline` of `[x, y]` points and `depth` along +Z |
+| `custom` | `vertices` as XYZ triples and `faces` as counterclockwise, zero-based triangle index triples viewed from outside |
+| `group` | Transform only |
+
+Runtime validation also checks group parents and cycles, socket resolution, repeated and degenerate faces, and simple extrusion outlines. It caps nesting at eight nodes per chain, combined scale at eight, accessory size at 64 nodes, and estimated geometry at 12,000 triangles. `createAccessory(parsedJson, rig)` validates before allocation and returns a handle whose `dispose()` detaches the accessory and releases its resources.
+
+## Animation v1
+
+[animation.schema.json](schemas/animation.schema.json) defines clips. Tracks specify `joint`, `property` (`rotation` or `position`), and `keys` of the form `[seconds, x, y, z]`. Values are local offsets from rest and must fall within the rig's axis limits. Only the root's vertical axis accepts position offsets for the supplied humanoid. Times increase strictly from zero to the clip's duration. Looping tracks use identical values at both ends. Clip interpolation is `linear` by default and also supports `smooth` (smoothstep) and `step`. Optional `speed` defaults to 1.
+
+The default walk loops continuously. A selected clip starts on trigger, crossfades from walking, and crossfades back before ending. For a triggered looping clip, optional `repeatCount` controls the number of cycles and defaults to one. `player.select(parsedJson)` validates and prepares any compatible clip. `player.trigger()` starts playback when the player is available. Floor correction lifts the whole pose if contact points would penetrate the ground. It does not solve foot placement or prop collisions.
+
+The sample files in [samples](samples/) pass through the same engine entry points. A new JSON file can be loaded through those functions without changing either engine. The temporary page selector lists bundled samples.

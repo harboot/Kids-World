@@ -1,0 +1,202 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { Vector3 } from '../vendor/three.module.min.js';
+import { createAnimationPlayer } from '../character-lab/animation-engine.js';
+import { createCharacter } from '../character-lab/character.js';
+import { createAccessory } from '../character-lab/geometry-engine.js';
+import { createRig } from '../character-lab/rig.js';
+import { validateAnimation, validateGeometry } from '../character-lab/validator.js';
+
+const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+const asset = path => read('../character-lab/' + path);
+const spec = asset('humanoid.json');
+const animation = id => asset('samples/animations/' + id + '.json');
+const accessory = id => asset('samples/accessories/' + id + '.json');
+
+test('humanoid hierarchy, rest transforms, and attachment joints match the rig contract', () => {
+  const rig = createRig(spec);
+  assert.equal(rig.root.name, 'root');
+  assert.equal(rig.root.parent, null);
+  const expected = {
+    root: null, hips: 'root', spine: 'hips', chest: 'spine', neck: 'chest', head: 'neck',
+  };
+  for (const side of ['left','right']) {
+    expected[side+'Shoulder'] = 'chest';
+    expected[side+'Elbow'] = side+'Shoulder';
+    expected[side+'Wrist'] = side+'Elbow';
+    expected[side+'Hip'] = 'hips';
+    expected[side+'Knee'] = side+'Hip';
+    expected[side+'Ankle'] = side+'Knee';
+  }
+  assert.equal(rig.joints.size, Object.keys(expected).length);
+  for (const joint of spec.joints) {
+    const group = rig.joints.get(joint.id);
+    assert.equal(group.parent?.name ?? null, expected[joint.id]);
+    assert.deepEqual(group.position.toArray(), joint.position);
+    assert.deepEqual(group.rotation.toArray(), [...joint.rotation, 'XYZ']);
+  }
+  assert.deepEqual(Object.fromEntries([...rig.sockets].map(([id, socket]) => [id, socket.parent.name])), {
+    head: 'head', face: 'head', chest: 'chest', back: 'chest', waist: 'hips',
+    leftHand: 'leftWrist', rightHand: 'rightWrist', leftFoot: 'leftAnkle', rightFoot: 'rightAnkle',
+  });
+  for (const socket of spec.sockets) {
+    assert.deepEqual(rig.sockets.get(socket.id).position.toArray(), socket.position);
+    assert.deepEqual(rig.sockets.get(socket.id).rotation.toArray(), [...socket.rotation, 'XYZ']);
+  }
+});
+
+test('geometry builds every supported primitive and rejects invalid and excessive definitions', () => {
+  const rig = createRig(spec);
+  const shapes = {
+    box: { width: .1, height: .2, depth: .3 },
+    sphere: { radius: .1 },
+    cylinder: { radiusTop: .1, radiusBottom: .2, height: .3 },
+    cone: { radius: .1, height: .2 },
+    capsule: { radius: .1, length: .2 },
+    torus: { radius: .1, tube: .02 },
+    lathe: { profile: [[.1,0],[.12,.1],[0,.2]] },
+    extrude: { outline: [[0,0],[.1,0],[0,.1]], depth: .02 },
+    custom: { vertices: [[0,0,0],[.1,0,0],[0,.1,0]], faces: [[0,1,2]] },
+  };
+  const group = { id: 'kit', type: 'group' };
+  const model = {
+    version: 1, id: 'test-shapes', name: 'Test shapes', socket: 'chest',
+    nodes: [...Object.entries(shapes).map(([type, dimensions]) => ({ id: type, type, dimensions, parent: 'kit' })), group],
+  };
+  const handle = createAccessory(model, rig);
+  assert.equal(handle.root.children[0].children.length, Object.keys(shapes).length);
+  for (const part of handle.root.children[0].children) {
+    assert.ok(part.geometry.attributes.position.count > 0);
+    assert.ok(part.geometry.attributes.normal.array.every(Number.isFinite));
+  }
+  handle.dispose();
+  assert.throws(() => validateGeometry({ ...model, socket: 'missing' }, spec), /unknown attachment socket/);
+  assert.throws(() => validateGeometry({ ...model, version: 2 }, spec), /schema version 1/);
+  assert.throws(() => validateGeometry({ ...model, nodes: [{ ...group, parent: 'kit' }, model.nodes[0]] }, spec), /cyclic/);
+  assert.throws(() => validateGeometry({
+    ...model, nodes: Array.from({ length: 60 }, (_, index) => ({ ...model.nodes[1], id: 'mesh'+index, parent: undefined })),
+  }, spec), /triangle budget/);
+  const mutate = (type, dimensions) => ({
+    ...model, nodes: model.nodes.map(node => node.id === type ? { ...node, dimensions } : node),
+  });
+  assert.throws(() => validateGeometry(mutate('box', { ...shapes.box, width: Infinity }), spec), /finite number/);
+  assert.throws(() => validateGeometry(mutate('custom', { ...shapes.custom, faces: [[0,1,3]] }), spec), /index out of range/);
+  assert.throws(() => validateGeometry(mutate('custom', { ...shapes.custom, faces: [[0,1,1]] }), spec), /degenerate face/);
+  assert.throws(() => validateGeometry(mutate('extrude', {
+    ...shapes.extrude, outline: [[0,0],[1,1],[1,0],[0,1]],
+  }), spec), /intersects itself/);
+});
+
+test('sample accessories follow moving sockets and dispose shared mesh resources once', () => {
+  const rig = createRig(spec);
+  const hat = createAccessory(accessory('cowboy-hat'), rig);
+  const sword = createAccessory(accessory('sword'), rig);
+  assert.equal(hat.root.parent, rig.sockets.get('head'));
+  assert.equal(sword.root.parent, rig.sockets.get('rightHand'));
+  const position = new Vector3();
+  const before = sword.root.getWorldPosition(position).clone();
+  rig.joints.get('rightShoulder').rotation.x = -1;
+  assert.ok(sword.root.getWorldPosition(position).distanceTo(before) > .2);
+  assert.ok(position.distanceTo(rig.sockets.get('rightHand').getWorldPosition(new Vector3())) < 1e-8);
+  const model = accessory('sword');
+  const grip = model.nodes.find(node => node.id === 'grip');
+  model.nodes.push({ ...grip, id: 'extra-grip' });
+  const shared = createAccessory(model, rig);
+  const originalGrip = shared.root.getObjectByName('grip');
+  const extraGrip = shared.root.getObjectByName('extra-grip');
+  assert.equal(originalGrip.geometry, extraGrip.geometry);
+  assert.equal(originalGrip.material, extraGrip.material);
+  let disposed = 0;
+  originalGrip.geometry.addEventListener('dispose', () => disposed++);
+  originalGrip.material.addEventListener('dispose', () => disposed++);
+  shared.dispose();
+  shared.dispose();
+  assert.equal(disposed, 2);
+  sword.dispose();
+  hat.dispose();
+  assert.equal(rig.sockets.get('head').children.length, 0);
+  assert.equal(rig.sockets.get('rightHand').children.length, 0);
+});
+
+test('animation validation checks joint limits, locking, interpolation, and timeline integrity', () => {
+  for (const id of ['walk','jump','one-leg-jump','fast-run','wave']) validateAnimation(animation(id), spec);
+  const jump = animation('jump');
+  const edit = patch => ({ ...jump, tracks: [{ ...jump.tracks[0], ...patch }] });
+  assert.throws(() => validateAnimation(edit({ joint: 'missing' }), spec), /unknown joint/);
+  assert.throws(() => validateAnimation(edit({ joint: 'hips' }), spec), /locked/);
+  assert.throws(() => validateAnimation(edit({ keys: [[0,0,0,0],[1.16,.01,0,0]] }), spec), /from 0 to 0/);
+  assert.throws(() => validateAnimation(edit({ joint: 'leftKnee', property: 'rotation',
+    keys: [[0,0,0,0],[1.16,-.1,0,0]] }), spec), /from 0 to 2.25/);
+  assert.throws(() => validateAnimation(edit({ keys: [[0,0,0,0],[0,0,0,0],[1.16,0,0,0]] }), spec), /strictly increase/);
+  assert.throws(() => validateAnimation(edit({ keys: [[.2,0,0,0],[1.16,0,0,0]] }), spec), /full duration/);
+  assert.throws(() => validateAnimation({ ...jump, tracks: [jump.tracks[0], jump.tracks[0]] }, spec), /duplicate track/);
+  assert.throws(() => validateAnimation({ ...edit({ keys: [[0,0,0,0],[1.16,0,.2,0]] }), loop: true }, spec), /endpoints/);
+  assert.throws(() => validateAnimation({ ...jump, interpolation: 'quadratic' }, spec), /interpolation/);
+});
+
+test('player loops walking, plays a new JSON action once on trigger, crossfades, and resets', () => {
+  const rig = createRig(spec);
+  const player = createAnimationPlayer(rig, animation('walk'));
+  const knee = rig.joints.get('leftKnee');
+  const initial = knee.rotation.x;
+  player.update(.3);
+  assert.notEqual(knee.rotation.x, initial);
+  assert.equal(player.trigger(), false);
+  const clip = {
+    version: 1, id: 'test-hop', name: 'Test hop', duration: 1, speed: 2,
+    loop: false, interpolation: 'linear',
+    tracks: [{ joint: 'root', property: 'position', keys: [[0,0,0,0],[.5,0,.6,0],[1,0,0,0]] }],
+  };
+  player.select(clip);
+  assert.equal(player.status, 'Walking in place');
+  assert.equal(player.trigger(), true);
+  assert.equal(player.trigger(), false);
+  assert.equal(player.status, 'Test hop');
+  player.update(.25);
+  assert.equal(rig.root.position.y, .6);
+  player.update(.249);
+  assert.equal(player.playingAction, true);
+  const before = rig.root.position.y;
+  player.update(.002);
+  assert.equal(player.status, 'Walking in place');
+  assert.ok(Math.abs(rig.root.position.y - before) < .01);
+  assert.equal(player.trigger(), true);
+  player.reset();
+  assert.equal(player.playingAction, false);
+  assert.equal(player.trigger(), false);
+  assert.equal(player.status, 'Walking in place');
+  assert.equal(knee.rotation.x, initial);
+});
+
+test('all sample poses stay in place and above the studio floor, including the looping run', () => {
+  const rig = createCharacter(spec);
+  const player = createAnimationPlayer(rig, animation('walk'));
+  const point = new Vector3();
+  for (const id of ['walk','jump','one-leg-jump','fast-run','wave']) {
+    const clip = animation(id);
+    player.select(clip);
+    assert.equal(player.trigger(), true);
+    const seconds = clip.duration * (clip.repeatCount ?? 1) / (clip.speed ?? 1);
+    let highest = 0;
+    for (let frame = 0; frame <= Math.ceil(seconds*60); frame++) {
+      player.update(1/60);
+      assert.equal(rig.root.position.x, 0);
+      assert.equal(rig.root.position.z, 0);
+      highest = Math.max(highest, rig.root.position.y);
+      for (const [part, local] of rig.contacts) {
+        assert.ok(point.copy(local).applyMatrix4(part.matrixWorld).y >= -1e-7, id + ' intersects the floor');
+      }
+    }
+    if (id.includes('jump')) assert.ok(highest > .35);
+    assert.equal(player.playingAction, false);
+  }
+});
+
+test('Character Lab is versioned outside the mandatory PWA precache', () => {
+  const manifest = read('../version.json');
+  const labPath = ({ path }) => path === './move.html' || path.startsWith('./character-lab/');
+  assert.equal(manifest.files.some(labPath), false);
+  assert.ok(manifest.onDemandFiles.some(({ path }) => path === './move.html'));
+  assert.ok(manifest.onDemandFiles.some(({ path }) => path === './character-lab/lab.js'));
+});

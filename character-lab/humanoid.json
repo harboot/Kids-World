@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "id": "studio-humanoid",
+  "coordinates": {
+    "handedness": "right",
+    "units": "meters",
+    "angleUnits": "radians",
+    "up": "+Y",
+    "forward": "+Z",
+    "characterLeft": "+X",
+    "rotationOrder": "XYZ"
+  },
+  "restPose": "Relaxed A-pose, feet flat on the ground. Joint transforms below define the rest pose.",
+  "dimensions": {
+    "height": 1.82,
+    "shoulderWidth": 0.44,
+    "hipWidth": 0.206,
+    "upperArmLength": 0.285,
+    "forearmLength": 0.248,
+    "thighLength": 0.389,
+    "shinLength": 0.388,
+    "footLength": 0.25
+  },
+  "joints": [
+    {
+      "id": "root",
+      "parent": null,
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [0, 0],
+        [0, 0],
+        [0, 0]
+      ],
+      "positionLimits": [
+        [0, 0],
+        [-0.36, 0.85],
+        [0, 0]
+      ]
+    },
+    {
+      "id": "hips",
+      "parent": "root",
+      "position": [0, 0.91, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-0.45, 0.45],
+        [-0.5, 0.5],
+        [-0.35, 0.35]
+      ]
+    },
+    {
+      "id": "spine",
+      "parent": "hips",
+      "position": [0, 0.15, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-0.42, 0.42],
+        [-0.5, 0.5],
+        [-0.35, 0.35]
+      ]
+    },
+    {
+      "id": "chest",
+      "parent": "spine",
+      "position": [0, 0.18, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-0.48, 0.48],
+        [-0.62, 0.62],
+        [-0.45, 0.45]
+      ]
+    },
+    {
+      "id": "neck",
+      "parent": "chest",
+      "position": [0, 0.225, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-0.35, 0.35],
+        [-0.55, 0.55],
+        [-0.35, 0.35]
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "neck",
+      "position": [0, 0.09, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-0.6, 0.6],
+        [-0.95, 0.95],
+        [-0.5, 0.5]
+      ]
+    },
+    {
+      "id": "leftShoulder",
+      "parent": "chest",
+      "position": [0.22, 0.142, 0],
+      "rotation": [0, 0, 0.14],
+      "rotationLimits": [
+        [-2.7, 1.4],
+        [-1.6, 1.6],
+        [-1.8, 2.9]
+      ]
+    },
+    {
+      "id": "leftElbow",
+      "parent": "leftShoulder",
+      "position": [0, -0.285, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-2.4, 0],
+        [-0.65, 0.65],
+        [0, 0]
+      ]
+    },
+    {
+      "id": "leftWrist",
+      "parent": "leftElbow",
+      "position": [0, -0.248, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-0.8, 0.8],
+        [-0.95, 0.95],
+        [-0.7, 0.7]
+      ]
+    },
+    {
+      "id": "leftHip",
+      "parent": "hips",
+      "position": [0.103, -0.027, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-1.85, 1.15],
+        [-0.65, 0.65],
+        [-0.75, 0.75]
+      ]
+    },
+    {
+      "id": "leftKnee",
+      "parent": "leftHip",
+      "position": [0, -0.389, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [0, 2.25],
+        [0, 0],
+        [0, 0]
+      ]
+    },
+    {
+      "id": "leftAnkle",
+      "parent": "leftKnee",
+      "position": [0, -0.388, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-0.9, 0.85],
+        [-0.25, 0.25],
+        [-0.28, 0.28]
+      ]
+    },
+    {
+      "id": "rightShoulder",
+      "parent": "chest",
+      "position": [-0.22, 0.142, 0],
+      "rotation": [0, 0, -0.14],
+      "rotationLimits": [
+        [-2.7, 1.4],
+        [-1.6, 1.6],
+        [-2.9, 1.8]
+      ]
+    },
+    {
+      "id": "rightElbow",
+      "parent": "rightShoulder",
+      "position": [0, -0.285, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-2.4, 0],
+        [-0.65, 0.65],
+        [0, 0]
+      ]
+    },
+    {
+      "id": "rightWrist",
+      "parent": "rightElbow",
+      "position": [0, -0.248, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-0.8, 0.8],
+        [-0.95, 0.95],
+        [-0.7, 0.7]
+      ]
+    },
+    {
+      "id": "rightHip",
+      "parent": "hips",
+      "position": [-0.103, -0.027, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-1.85, 1.15],
+        [-0.65, 0.65],
+        [-0.75, 0.75]
+      ]
+    },
+    {
+      "id": "rightKnee",
+      "parent": "rightHip",
+      "position": [0, -0.389, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [0, 2.25],
+        [0, 0],
+        [0, 0]
+      ]
+    },
+    {
+      "id": "rightAnkle",
+      "parent": "rightKnee",
+      "position": [0, -0.388, 0],
+      "rotation": [0, 0, 0],
+      "rotationLimits": [
+        [-0.9, 0.85],
+        [-0.25, 0.25],
+        [-0.28, 0.28]
+      ]
+    }
+  ],
+  "sockets": [
+    {
+      "id": "head",
+      "joint": "head",
+      "position": [0, 0.225, -0.01],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "face",
+      "joint": "head",
+      "position": [0, 0.118, 0.116],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "chest",
+      "joint": "chest",
+      "position": [0, 0.06, 0.121],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "back",
+      "joint": "chest",
+      "position": [0, 0.07, -0.109],
+      "rotation": [0, 3.141592654, 0]
+    },
+    {
+      "id": "waist",
+      "joint": "hips",
+      "position": [0, 0.036, 0.13],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "leftHand",
+      "joint": "leftWrist",
+      "position": [0, -0.065, 0.021],
+      "rotation": [1.16, 0, 0]
+    },
+    {
+      "id": "leftFoot",
+      "joint": "leftAnkle",
+      "position": [0, -0.06, 0.074],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "rightHand",
+      "joint": "rightWrist",
+      "position": [0, -0.065, 0.021],
+      "rotation": [1.16, 0, 0]
+    },
+    {
+      "id": "rightFoot",
+      "joint": "rightAnkle",
+      "position": [0, -0.06, 0.074],
+      "rotation": [0, 0, 0]
+    }
+  ]
+}

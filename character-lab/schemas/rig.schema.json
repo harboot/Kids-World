@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rig.schema.json",
+  "title": "Character Lab humanoid rig v1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "coordinates": {
+      "type": "object",
+      "properties": {
+        "handedness": {
+          "const": "right"
+        },
+        "units": {
+          "const": "meters"
+        },
+        "angleUnits": {
+          "const": "radians"
+        },
+        "up": {
+          "const": "+Y"
+        },
+        "forward": {
+          "const": "+Z"
+        },
+        "characterLeft": {
+          "const": "+X"
+        },
+        "rotationOrder": {
+          "const": "XYZ"
+        }
+      },
+      "required": ["handedness", "units", "angleUnits", "up", "forward", "characterLeft", "rotationOrder"],
+      "additionalProperties": false
+    },
+    "restPose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dimensions": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "shoulderWidth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hipWidth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "upperArmLength": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "forearmLength": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thighLength": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "shinLength": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "footLength": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": ["height", "shoulderWidth", "hipWidth", "upperArmLength", "forearmLength", "thighLength", "shinLength", "footLength"],
+      "additionalProperties": false
+    },
+    "joints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/joint"
+      },
+      "minItems": 18,
+      "maxItems": 18
+    },
+    "sockets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/socket"
+      },
+      "minItems": 9,
+      "maxItems": 9
+    }
+  },
+  "required": ["version", "id", "coordinates", "restPose", "dimensions", "joints", "sockets"],
+  "additionalProperties": false,
+  "description": "Joints are listed parent first. Local position and rotation define the rest pose. Limits are offsets from rest, in X, Y, Z order.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9-]{0,47}$"
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "joint": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "parent": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "$ref": "#/$defs/vector"
+        },
+        "rotation": {
+          "$ref": "#/$defs/vector"
+        },
+        "rotationLimits": {
+          "$ref": "#/$defs/limits"
+        },
+        "positionLimits": {
+          "$ref": "#/$defs/limits"
+        }
+      },
+      "required": ["id", "parent", "position", "rotation", "rotationLimits"],
+      "additionalProperties": false
+    },
+    "socket": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "joint": {
+          "$ref": "#/$defs/id"
+        },
+        "position": {
+          "$ref": "#/$defs/vector"
+        },
+        "rotation": {
+          "$ref": "#/$defs/vector"
+        }
+      },
+      "required": ["id", "joint", "position", "rotation"],
+      "additionalProperties": false
+    }
+  }
+}

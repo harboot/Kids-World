@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "animation.schema.json",
+  "title": "Character Lab animation v1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+    },
+    "duration": {
+      "type": "number",
+      "minimum": 0.12,
+      "maximum": 30
+    },
+    "speed": {
+      "type": "number",
+      "minimum": 0.25,
+      "maximum": 3
+    },
+    "loop": {
+      "type": "boolean"
+    },
+    "repeatCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "interpolation": {
+      "enum": ["linear", "smooth", "step"]
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/track"
+      },
+      "minItems": 1,
+      "maxItems": 36
+    }
+  },
+  "required": ["version", "id", "name", "duration", "loop", "tracks"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": ["repeatCount"]
+      },
+      "then": {
+        "properties": {
+          "loop": {
+            "const": true
+          }
+        }
+      }
+    }
+  ],
+  "description": "Runtime enforces each joint\u2019s limits, unique tracks, strictly increasing times, and consistent endpoints.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9-]{0,47}$"
+    },
+    "key": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 4,
+      "items": false
+    },
+    "track": {
+      "type": "object",
+      "properties": {
+        "joint": {
+          "enum": ["root", "hips", "spine", "chest", "neck", "head", "leftShoulder", "leftElbow", "leftWrist", "leftHip", "leftKnee", "leftAnkle", "rightShoulder", "rightElbow", "rightWrist", "rightHip", "rightKnee", "rightAnkle"]
+        },
+        "property": {
+          "enum": ["position", "rotation"]
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key"
+          },
+          "minItems": 2,
+          "maxItems": 128
+        }
+      },
+      "required": ["joint", "property", "keys"],
+      "additionalProperties": false
+    }
+  }
+}
