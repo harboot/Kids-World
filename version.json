@@ -1,5 +1,5 @@
 {
-  "version": "b626307d34b94d4e5a4fb15557d79f429c4e4a70f2d6eec9f8ff53391de15632",
+  "version": "8b8e7dbbdd46f2217923a99025fedf076b1e3212136c4320e5b6a07d87fc476d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "618819b7c651a0da2cd2c24df03c470b31f4821483e0a2eca109dd10caa3ce07"
+      "revision": "9b83618bc0628edbe976d9e6d01e2f8ede6f695eb5b6f3034a6c3f977230d4d5"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -207,7 +207,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/axe-gang.js",
-      "revision": "94b5311354b2a9c354448c711eaa104ef7ee64c319cba1c4f24d77677c0659e6"
+      "revision": "5d8133865a953591c045168f782aaed1f7eba7adae5a73a0d22f4f1939adf76f"
     },
     {
       "path": "./areas/kung-fu-hustle/coolie-character.json",
@@ -235,7 +235,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/donut.js",
-      "revision": "c9f700926a5adc97d0fcd328fb58aff53d67a079ee3666649ddc2a379c537d06"
+      "revision": "36654e7015de3ecc9cd20a607946fc4978f746bfce79453115d0ee5cadd61bf8"
     },
     {
       "path": "./areas/kung-fu-hustle/fong.js",
@@ -299,7 +299,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/sauce.js",
-      "revision": "34971fa88608bd41969db18e06d7e9313f412938bf53a09b0016d472d16786a2"
+      "revision": "10ba1f027087954f20a7a08df5031a0296855594ca5ae8aef9a2be839362e67f"
     },
     {
       "path": "./areas/kung-fu-hustle/scene.js",
