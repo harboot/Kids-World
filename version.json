@@ -1,5 +1,5 @@
 {
-  "version": "7a4cbe83763911aac0b63f1476bbb5fdc248f8d21d580cd4e6cb26f477f64696",
+  "version": "ac6192ac139912a4c48c0e1ff33da0c6d469a88daeeced6c55723d926fcf6cfc",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "0312e88159c880d4c7af6bb6be9d11c4d0253319001f1d58123ae7b96960c098"
+      "revision": "f59039fe1c7225e021799bedba31ad53d1a376e083ce546f0e1ec2c81f82b54c"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -222,6 +222,10 @@
       "revision": "b17a274c90584694c07af3bd15adb2e31ed2f8d1594ff93792ca2597a18215de"
     },
     {
+      "path": "./areas/kung-fu-hustle/courtyard-arm.js",
+      "revision": "8f9d71e919a96719aff84eb2d8b21ff5b75e34d6118ee169b0e0e94c4901bd67"
+    },
+    {
       "path": "./areas/kung-fu-hustle/courtyard.js",
       "revision": "afc18cf6e1df59ed870e2b256a2cafd7000cc655a9950676013bb8f4d08e1146"
     },
@@ -231,11 +235,11 @@
     },
     {
       "path": "./areas/kung-fu-hustle/donut.js",
-      "revision": "216d80fa7737015c648c998da2813c925f54280b3ab87545f11c159f9d477179"
+      "revision": "c9f700926a5adc97d0fcd328fb58aff53d67a079ee3666649ddc2a379c537d06"
     },
     {
       "path": "./areas/kung-fu-hustle/fong.js",
-      "revision": "95fcd58ae00ca98cf3e74754b7676d3a1b56d87568e86fbe7133dfcc233a9e00"
+      "revision": "a8288195007194a36a4ffe2745bb8f276472bb7724ab6494f18365050e17d8c9"
     },
     {
       "path": "./areas/kung-fu-hustle/hand-of-god.js",
@@ -295,7 +299,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/sauce.js",
-      "revision": "7f6d4a236d5f820c4e0ece4ea586c395d8247a0a6ef7a59f17848b4193962aac"
+      "revision": "96784dcabe5bb34baecaf4e6b9d9a8cfbfc74c6082db166f07eab24d7594c363"
     },
     {
       "path": "./areas/kung-fu-hustle/scene.js",
