@@ -713,3 +713,36 @@ test('the larger fountain animates its droplets, toggles from its valve, and res
   fountain.act();
   assert.equal(fountain.active, false);
 });
+
+
+test('village humans use the shared articulated builder with local fitted props',async t=>{
+  const {visit,worlds}=await fixture();t.after(worlds.unload);
+  const {scene}=visit;
+  const actors=[];scene.traverse(o=>{if(o.userData.villageHumanoid)actors.push(o);});
+  assert.equal(actors.length,9);
+  for(const actor of actors){
+    const joints=new Map();
+    actor.traverse(o=>{if(o.userData.humanoidJointId)joints.set(o.userData.humanoidJointId,o);});
+    assert.equal(joints.size,18,actor.name);
+    assert.equal(joints.get('head').parent,joints.get('neck'));
+    for(const side of ['left','right']){
+      assert.equal(joints.get(side+'Elbow').parent,joints.get(side+'Shoulder'));
+      assert.equal(joints.get(side+'Wrist').parent,joints.get(side+'Elbow'));
+      assert.equal(joints.get(side+'Knee').parent,joints.get(side+'Hip'));
+      assert.equal(joints.get(side+'Ankle').parent,joints.get(side+'Knee'));
+    }
+    const cap=actor.getObjectByName('Village fitted cap');
+    if(cap)assert.equal(cap.parent,joints.get('head'));
+    const basket=actor.getObjectByName('Village shopping basket');
+    if(basket)assert.equal(basket.parent,joints.get('leftWrist'));
+  }
+  const stationary=actors.filter(o=>['Village baker','Fruit vendor','Fish seller'].includes(o.name));
+  const starts=actors.map(o=>o.position.clone());
+  for(let i=0;i<240;i++)worlds.update(1/60,{x:0,y:EYE_HEIGHT,z:32});
+  for(const actor of stationary)assert.ok(actor.position.equals(starts[actors.indexOf(actor)]));
+  const walkers=actors.filter(o=>o.userData.strollLength>0);
+  assert.ok(walkers.length>0,'at least one safe stroll can be planned');
+  assert.ok(walkers.some(o=>o.position.distanceTo(starts[actors.indexOf(o)])>.5));
+  worlds.reset();
+  for(const [i,actor] of actors.entries())assert.ok(actor.position.distanceTo(starts[i])<1e-6);
+});

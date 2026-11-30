@@ -1,58 +1,135 @@
-// Each villager has a single moving rig with shared scenery geometry.
-export function buildVillager(kit, site, ground, { name, yaw = 0, coat, apron, hair, cap, basket = false }) {
-  const { group, box, part } = kit;
-  const person = group(name, site.x, ground(site.x, site.z), site.z, yaw);
-  const batch = { batch: person };
-  const skin = 0xd49771;
-  for (const side of [-1, 1]) {
-    box(person, 0x51423a, side * 0.13, 0.095, 0.075, 0.18, 0.19, 0.31, batch);
-    box(person, 0x4e4f52, side * 0.13, 0.40, 0, 0.175, 0.5, 0.21, batch);
-    box(person, coat, side * 0.30, 0.91, 0.02, 0.14, 0.49, 0.18,
-      { ...batch, rotation: [-0.18, 0, side * 0.13] });
-    part(person, 'rock', skin, side * 0.34, 0.68, 0.075, 0.081, 0.09, 0.08, batch);
-  }
-  box(person, coat, 0, 0.88, 0, 0.48, 0.58, 0.31, batch);
-  box(person, apron, 0, 0.79, 0.165, 0.34, 0.47, 0.04, batch);
-  box(person, 0xdcc7a0, 0, 0.9, 0.193, 0.35, 0.055, 0.027, batch);
-  part(person, 'rock', skin, 0, 1.33, 0.04, 0.225, 0.245, 0.214, batch);
-  part(person, 'rock', hair, 0, 1.50, -0.002, 0.249, 0.146, 0.216, batch);
-  for (const side of [-1, 1]) {
-    part(person, 'gem', 0x473737, side * 0.075, 1.36, 0.228, 0.025, 0.034, 0.02, batch);
-  }
-  part(person, 'gem', 0x995c50, 0, 1.263, 0.231, 0.047, 0.018, 0.012, batch);
-  if (cap !== undefined) {
-    part(person, 'drum', cap, 0, 1.57, 0.025, 0.248, 0.105, 0.229, batch);
-    part(person, 'rock', cap, 0, 1.64, 0.015, 0.228, 0.145, 0.21, batch);
-  }
-  if (basket) {
-    part(person, 'bowl', 0xaa774b, 0.36, 0.45, 0.15, 0.19, 0.23, 0.16, batch);
-    part(person, 'ring', 0x704935, 0.36, 0.572, 0.15, 0.185, 0.154, 0.21,
-      { ...batch, rotation: [Math.PI / 2, 0, 0] });
-    part(person, 'ring', 0xbe925a, 0.36, 0.568, 0.15, 0.132, 0.116, 0.19, batch);
-    part(person, 'rock', 0xde9d48, 0.38, 0.56, 0.17, 0.083, 0.09, 0.081, batch);
-  }
+import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createNpcWalk } from '../../core/humanoid/walk.js';
+import { planVillageStroll, sampleVillageStroll } from './villager-routes.js';
 
-  return (elapsed, still) => {
-    person.rotation.z = still ? 0 : Math.sin(elapsed * 1.8) * 0.019;
-    person.rotation.y = yaw + (still ? 0 : Math.sin(elapsed * 0.85) * 0.13);
-  };
+const hex=color=>'#'+color.toString(16).padStart(6,'0');
+
+// The placement group follows the terrain; the canonical rig owns all
+// articulated body geometry. Props are local to Arendelle and batched by joint.
+export function buildVillager(kit, site, ground, {
+  name, yaw=0, coat, apron, hair, cap, basket=false, role='vendor',
+  skin=0xd49771, height=1.66, preset='normal', face='oval', hairstyle='short',
+  facialHair='none', route=null
+}) {
+  const {group,box,part}=kit;
+  const person=group(name,site.x,ground(site.x,site.z),site.z,yaw);
+  const rig=createHumanoidCharacter({
+    id:'village-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),
+    body:{preset,height,headSize:1.15,handPose:basket?'grip':'relaxed'},
+    skin:{color:hex(skin)},face:{preset:face,expression:'smile',facialHair},
+    hair:{style:hairstyle,color:hex(hair)},
+    clothing:{top:{style:'long_sleeve_shirt',color:hex(coat),trimColor:hex(coat)},
+      bottom:{style:'trousers',color:'#4e4f52'},footwear:{style:'boots',color:'#51423a',trimColor:'#51423a'}}
+  });
+  person.add(rig.root);
+  person.userData.villageHumanoid=true;
+  person.userData.strollLength=route?.length??0;
+  rig.root.userData.humanoidRigVersion=rig.spec.version;
+  for(const [id,joint] of rig.joints)joint.userData.humanoidJointId=id;
+  const head=rig.joints.get('head'),chest=rig.joints.get('chest'),spine=rig.joints.get('spine');
+  const hips=rig.joints.get('hips'),wrist=rig.joints.get('leftWrist');
+  const size=height/1.82;
+  // Only working residents wear aprons. Thin fabric is fitted to the
+  // canonical torso, split at the waist so it follows the articulated rig.
+  if(role==='vendor'){
+    const chestFit=rig.config.body.chestDepth*size;
+    const waistWidth=rig.config.body.waistWidth*size;
+    const bib=group('Village apron bib',0,0,0,0,chest);
+    box(bib,apron,0,.018*size,.133*chestFit,.24*size,.18*size,.018,{batch:bib});
+    const skirt=group('Village apron skirt',0,0,0,0,spine);
+    box(skirt,apron,0,.024*size,.122*chestFit,.29*waistWidth,.17*size,.018,{batch:skirt});
+    const hem=group('Village apron hem',0,0,0,0,hips);
+    box(hem,apron,0,-.025*size,.116*chestFit,.29*size,.22*size,.021,{batch:hem});
+  }
+  if(cap!==undefined){
+    // The crown of shared hair is near .25–.27 m in head coordinates.
+    // Use a head-local rim (not an additional absolute head-height offset).
+    const h=size*rig.config.body.headSize;
+    const hat=group('Village fitted cap',0,0,0,0,head);
+    part(hat,'drum',cap,0,.202*h,-.003*h,.134*h,.042*h,.118*h,{batch:hat});
+    part(hat,'rock',cap,0,.251*h,-.009*h,.125*h,.076*h,.111*h,{batch:hat});
+  }
+  let carried=null;
+  if(basket){
+    carried=group('Village shopping basket',0,-.052,.018,0,wrist);
+    const batch={batch:carried};
+    // Torus lies in the vertical XY plane; its top meets the grip.
+    part(carried,'ring',0x704935,0,-.115,0,.119,.119,.12,batch);
+    part(carried,'bowl',0xaa774b,0,-.23,0,.148,.17,.121,batch);
+    part(carried,'rock',0xde9d48,.035,-.165,.021,.048,.054,.045,batch);
+    part(carried,'rock',0x9a5640,-.04,-.17,-.015,.047,.045,.047,batch);
+  }
+  const gait=createNpcWalk(rig,{strideScale:.9,armSwing:.84,torsoSway:.65});
+  const arms=['right','left'].map(side=>({shoulder:rig.joints.get(side+'Shoulder'),elbow:rig.joints.get(side+'Elbow')}));
+  const original=person.position.clone(),sample={};
+  let distance=0;
+  function pose(elapsed,still,dt=0,player,reset=false){
+    if(reset){distance=0;person.position.copy(original);person.rotation.set(0,yaw,0);gait.reset();}
+    let traveled=0;
+    if(route&&!still&&!reset&&dt>0){
+      const next=distance+route.speed*Math.min(dt,.1);
+      sampleVillageStroll(route,next,sample);
+      const x=site.x+sample.x,z=site.z+sample.z;
+      // Walking characters are ambient (no new player collision solids).
+      // Pause for the player rather than changing mission access.
+      if(!player||Math.abs(player.y-ground(x,z))>2.8||Math.hypot(player.x-x,player.z-z)>.95){
+        traveled=Math.hypot(x-person.position.x,z-person.position.z);
+        person.position.set(x,ground(x,z),z);
+        const delta=Math.atan2(Math.sin(sample.yaw-person.rotation.y),Math.cos(sample.yaw-person.rotation.y));
+        person.rotation.y+=delta*Math.min(1,dt*6);
+        distance=next;
+      }
+    }
+    const {weight}=gait.update(traveled,Math.max(0,dt),{still:still||reset});
+    const t=still||reset?0:elapsed;
+    if(!route)person.rotation.y=yaw+(still||reset?0:Math.sin(t*.85)*.13);
+    head.rotation.set(still||reset?0:.035*Math.sin(t*1.1),still||reset?0:.11*Math.sin(t*.85),0);
+    if(!still&&!reset){
+      chest.rotation.x+=(1-weight)*.018*Math.sin(t*1.8);
+      // Shopkeepers stay at their posts with a restrained greeting gesture.
+      if(role==='vendor'){
+        const gesture=.5+.5*Math.sin(t*1.25);
+        arms[0].shoulder.rotation.x=-.14-.17*gesture;
+        arms[0].elbow.rotation.x=-.24-.32*gesture;
+      }
+    }
+    if(carried){
+      arms[1].shoulder.rotation.x=-.09;
+      arms[1].elbow.rotation.x=-.15;
+      // Counter the arm pose so the basket remains upright, not swung into
+      // the leg. The attachment point remains the actual wrist.
+      person.updateWorldMatrix(true,false);
+      wrist.updateWorldMatrix(true,false);
+      wrist.getWorldQuaternion(carried.quaternion).invert();
+      person.getWorldQuaternion(basketOrientation);
+      carried.quaternion.multiply(basketOrientation);
+    }
+  }
+  // Reuse this quaternion for the carried prop; no per-frame allocations.
+  const basketOrientation=person.quaternion.clone();
+  pose(0,true,0,undefined,true);
+  return pose;
 }
 
-export function buildBystanders(kit, ground) {
-  const poses = [
-    [-5.0, 9.5, 0.62, 0x936252, 0xd0b67f, 0x62423a],
-    [5.25, -3.12, -0.78, 0x547987, 0xe0b383, 0x80503d],
-    [10.92, 8.98, Math.PI * 0.8, 0xab8251, 0x857451, 0x4d3c37],
-    [21.15, 12.16, 0.90, 0x688358, 0xd9ae7f, 0x8b5d40],
-    [-28.32, -7.82, 1.18, 0x865570, 0xd9ac7e, 0x533835],
-  ].map(([x, z, yaw, coat, apron, hair], i) =>
-    buildVillager(kit, { x, z }, ground, { name: 'Village resident ' + (i + 1), yaw, coat, apron, hair }));
-  for (const { x, z, ...appearance } of [
-    { x: 3.85, z: 8.78, name: 'Village baker', yaw: 2.35, coat: 0xa34843, apron: 0xe6cfa0, hair: 0x674637, cap: 0xe4d6ad },
-    { x: 17.62, z: 8.80, name: 'Fruit vendor', yaw: -2.27, coat: 0x418078, apron: 0xddad68, hair: 0x493632, cap: 0x865847 },
-    { x: 12.07, z: 7.57, name: 'Market shopper', yaw: 0.46, coat: 0x72669a, apron: 0xbaa37a, hair: 0x674735, basket: true },
-  ]) {
-    poses.push(buildVillager(kit, { x, z }, ground, appearance));
-  }
-  return (elapsed, still) => poses.forEach((pose, i) => pose(elapsed + i * 0.81, still));
+export function buildBystanders(kit,ground,{obstacles=[],blocksGround=()=>false}={}){
+  const residents=[
+    [-5.0,9.5,.62,0x936252,0xd0b67f,0x62423a,0xd49771,'normal','oval','short',1.67,Math.PI/2],
+    [5.25,-3.12,-.78,0x547987,0xe0b383,0x80503d,0xe1b58e,'slim','round','bun',1.58,Math.PI/2],
+    [10.92,8.98,Math.PI*.8,0xab8251,0x857451,0x4d3c37,0xb98160,'heavy','square','buzz_cut',1.72,Math.PI/2],
+    [21.15,12.16,.90,0x688358,0xd9ae7f,0x8b5d40,0xc38f71,'normal','oval','ponytail',1.64,0],
+    [-28.32,-7.82,1.18,0x865570,0xd9ac7e,0x533835,0xe4b18c,'slim','oval','side_parted',1.70,0],
+  ].map(([x,z,yaw,coat,apron,hair,skin,preset,face,hairstyle,height,heading],i)=>({
+    x,z,yaw,coat,apron,hair,skin,preset,face,hairstyle,height,heading,
+    name:'Village resident '+(i+1),role:'resident',facialHair:i===2?'mustache':'none'
+  }));
+  const sites=[...residents,
+    {x:3.85,z:8.78,name:'Village baker',yaw:2.35,coat:0xa34843,apron:0xe6cfa0,hair:0x674637,cap:0xe4d6ad,face:'round',preset:'heavy',hairstyle:'buzz_cut'},
+    {x:17.62,z:8.80,name:'Fruit vendor',yaw:-2.27,coat:0x418078,apron:0xddad68,hair:0x493632,cap:0x865847,skin:0xb98160,face:'square',hairstyle:'buzz_cut'},
+    {x:12.07,z:7.57,name:'Market shopper',yaw:.46,coat:0x72669a,apron:0xbaa37a,hair:0x674735,basket:true,role:'resident',heading:Math.PI/2,skin:0xe4b18c,face:'round',hairstyle:'bun',height:1.58},
+  ];
+  const poses=sites.map((site,i)=>{
+    const route=site.role==='resident'?planVillageStroll(site,ground,blocksGround,obstacles,sites):null;
+    return buildVillager(kit,site,ground,{...site,route});
+  });
+  return (elapsed,still,dt=0,player,reset=false)=>poses.forEach((pose,i)=>pose(elapsed+i*.81,still,dt,player,reset));
 }
