@@ -3,6 +3,7 @@ import { createBoatMission } from './boat-mission.js';
 import { createBakery, createFruitMarket } from './market-missions.js';
 import { createClockMission } from './clock-mission.js';
 import { createFishing } from './fishing.js';
+import { createPuppetShow } from './puppet-show.js';
 import { createReindeer } from './reindeer.js';
 
 const completionCue = [[67, { duration: 0.25, level: 0.13 }, 0.36],
@@ -20,7 +21,8 @@ export function createVillageMissions(context, { id, isLevelComplete, completeLe
   const bridge = createBridgeSignals(services);
   const boat = createBoatMission(services);
   const reindeer = createReindeer(services);
-  const activities = [fishing, reindeer, clock, bakery, fruit, boat, bridge];
+  const puppet = createPuppetShow(services);
+  const activities = [fishing, reindeer, clock, bakery, fruit, boat, bridge, puppet];
   const missions = activities.map(activity => activity.mission);
 
   function onComplete(message) {

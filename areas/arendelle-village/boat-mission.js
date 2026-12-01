@@ -1,5 +1,5 @@
 const tripDuration = 30;
-const sailingTime = 9;
+const sailingTime = 13;
 const ropeCue = [[55, { duration: 0.19, level: 0.14 }]];
 const bellCue = [
   [76, { duration: 0.54, level: 0.20 }],
