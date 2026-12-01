@@ -30,7 +30,7 @@ export const areaMetadata = {
     "canvasLabel": "3D crystal palace and mountaintop terrace",
     "themeColor": "#dce9fb",
     "width": 40,
-    "depth": 40,
+    "depth": 60.8,
     "spawn": {
       "x": 0,
       "z": 11.17

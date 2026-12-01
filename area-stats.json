@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-01T05:57:46.875Z",
+  "updatedAt": "2026-12-01T06:06:49.207Z",
   "summary": {
     "totalAreas": 10,
     "publicAreas": 9,
     "hiddenAreas": 1,
-    "totalFiles": 251,
-    "totalBytes": 2006951,
-    "projectBytes": 3006533
+    "totalFiles": 252,
+    "totalBytes": 2016994,
+    "projectBytes": 3016576
   },
   "areas": [
     {
@@ -34,13 +34,13 @@
       "visibility": "Public",
       "thumbnail": "./areas/frozen-castle/frozen-castle.jpg",
       "width": 40,
-      "depth": 40,
-      "mapArea": 1600,
+      "depth": 60.8,
+      "mapArea": 2432,
       "missionCount": 6,
-      "folderBytes": 117757,
-      "totalFiles": 14,
-      "jsFiles": 13,
-      "jsBytes": 99197,
+      "folderBytes": 127800,
+      "totalFiles": 15,
+      "jsFiles": 14,
+      "jsBytes": 109240,
       "imageFiles": 1,
       "imageBytes": 18560,
       "imageFormats": [
