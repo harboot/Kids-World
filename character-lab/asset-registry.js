@@ -114,6 +114,12 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
         for (const [id] of garments) if (id !== keep[0]) proposed.delete(id);
         warnings.push('Only one fitted top is worn; the latest requested top replaced the previous one.');
       }
+      const helmets = [...proposed].filter(([,entry]) => entry.type === 'accessory' && entry.asset.headwear);
+      if (helmets.length > 1) {
+        const keep = helmets.filter(([id])=>touched.has(id)).at(-1) ?? helmets.at(-1);
+        for (const [id] of helmets) if (id !== keep[0]) proposed.delete(id);
+        warnings.push('Latest fitted headwear replaced the previous one.');
+      }
       const nextActive = Object.hasOwn(response, 'activeActionId') ? response.activeActionId :
         latestAnimation ?? (proposed.has(activeId) ? activeId : null);
       if (nextActive !== null && proposed.get(nextActive)?.type !== 'animation') {

@@ -126,6 +126,42 @@
       },
       "minItems": 3,
       "maxItems": 3
+    },
+    "headwear": {
+      "type": "object",
+      "description": "Fitted shell or faceplate on head joint. Optional nodes are detail-only, in head socket coordinates.",
+      "properties": {
+        "style": {
+          "enum": [
+            "full_helmet",
+            "full_mask",
+            "helmet",
+            "mask",
+            "visor",
+            "hood"
+          ]
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "trimColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "visorColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hideHair": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "style",
+        "color"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -678,9 +714,23 @@
         }
       },
       "else": {
-        "properties": {
-          "nodes": {
-            "minItems": 1
+        "if": {
+          "required": [
+            "headwear"
+          ]
+        },
+        "then": {
+          "properties": {
+            "nodes": {
+              "maxItems": 52
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "nodes": {
+              "minItems": 1
+            }
           }
         }
       }
@@ -751,6 +801,34 @@
           "nodes": {
             "maxItems": 24
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "headwear"
+        ]
+      },
+      "then": {
+        "properties": {
+          "socket": {
+            "const": "head"
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "garment"
+              ]
+            },
+            {
+              "required": [
+                "gripAnchor"
+              ]
+            }
+          ]
         }
       }
     }

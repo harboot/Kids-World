@@ -128,9 +128,20 @@ function dimensions(node, path) {
 }
 
 export function inspectGeometry(asset, spec) {
-  versioned(asset, 'geometry', ['socket', 'nodes', 'garment', 'gripAnchor']);
+  versioned(asset, 'geometry', ['socket', 'nodes', 'garment', 'gripAnchor', 'headwear']);
   requireValue(spec.sockets.some(socket => socket.id === asset.socket), 'geometry.socket', 'unknown attachment socket');
   const fitted = asset.garment !== undefined;
+  const headwear = asset.headwear !== undefined;
+  if (headwear) {
+    record(asset.headwear,'geometry.headwear',['style','color','trimColor','visorColor','hideHair']);
+    requireValue(!fitted && asset.socket==='head','geometry.headwear','fitted headwear requires head socket');
+    requireValue(['full_helmet','full_mask','helmet','mask','visor','hood'].includes(asset.headwear.style),'geometry.headwear.style','unknown fitted headwear style');
+    for(const key of ['color','trimColor','visorColor']) {
+      if(key!=='color' && asset.headwear[key]===undefined) continue;
+      requireValue(typeof asset.headwear[key]==='string' && color.test(asset.headwear[key]),'geometry.headwear.'+key,'expected #RRGGBB');
+    }
+    if(asset.headwear.hideHair!==undefined) requireValue(typeof asset.headwear.hideHair==='boolean','geometry.headwear.hideHair','expected boolean');
+  }
   if (fitted) {
     record(asset.garment, 'geometry.garment', ['style', 'color', 'trimColor', 'bottom', 'footwear']);
     requireValue(asset.socket === 'chest', 'geometry.garment', 'fitted tops require the chest socket');
@@ -160,9 +171,9 @@ export function inspectGeometry(asset, spec) {
     vector(asset.gripAnchor, 'geometry.gripAnchor', 3, -.5, .5);
   }
   // Reserve a conservative budget for the procedural garment body and sleeves.
-  const fittedNodes = fitted ? 32 + (asset.garment.bottom ? 8 : 0) + (asset.garment.footwear ? 8 : 0) : 0;
-  list(asset.nodes, 'geometry.nodes', fitted ? 0 : 1, 64 - fittedNodes);
-  let triangles = fitted ? 4000 + (asset.garment.bottom ? 1500 : 0) + (asset.garment.footwear ? 1500 : 0) : 0;
+  const fittedNodes = fitted ? 32 + (asset.garment.bottom ? 8 : 0) + (asset.garment.footwear ? 8 : 0) : headwear ? 12 : 0;
+  list(asset.nodes, 'geometry.nodes', fitted || headwear ? 0 : 1, 64 - fittedNodes);
+  let triangles = fitted ? 4000 + (asset.garment.bottom ? 1500 : 0) + (asset.garment.footwear ? 1500 : 0) : headwear ? 1800 : 0;
   const nodes = new Map();
   for (const [index, node] of asset.nodes.entries()) {
     const path = `geometry.nodes[${index}]`;

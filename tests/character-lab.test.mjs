@@ -301,3 +301,20 @@ test('full fitted costume replaces lower clothing and footwear and restores cont
   assert.ok(!character.joints.get('leftAnkle').children.some(mesh=>mesh.name==='boot upper'));
   character.dispose();
 });
+
+test('appearance patches rebuild larger green bodies and fitted helmet follows head', async()=>{
+  const {defaultCharacter,patchCharacter}=await import('../character-lab/character.js');
+  const config=patchCharacter(defaultCharacter(),{version:1,id:'character-base',body:{preset:'muscular',height:2.2},skin:{color:'#4B973F'}});
+  const character=createCharacter(undefined,config);
+  assert.equal(character.spec.dimensions.height,2.2);
+  assert.ok(character.config.body.armThickness>1);
+  assert.equal(character.config.skin.color,'#4B973F');
+  const original=character.meshes.filter(m=>m.parent.name==='head');
+  const helmet=createAccessory({version:1,id:'helmet',name:'Helmet',socket:'head',headwear:{style:'full_helmet',color:'#a8272e',trimColor:'#d6ab50'},nodes:[]},character);
+  assert.equal(helmet.root.parent,character.joints.get('head'));
+  assert.ok(helmet.root.getObjectByName('faceplate'));
+  assert.ok(original.every(m=>!m.visible));
+  helmet.dispose();
+  assert.ok(original.every(m=>m.visible));
+  character.dispose();
+});
