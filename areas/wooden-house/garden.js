@@ -1,4 +1,5 @@
-import { ENTRY_X, ENTRY_WIDTH, ENTRY_HEIGHT, FRONT, YARD } from './layout.js';
+import { buildNeighborhood } from './neighborhood.js';
+import { ENTRY_X, ENTRY_WIDTH, ENTRY_HEIGHT, FRONT, SIDE, YARD, FRONT_GARDEN_EDGE } from './layout.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { colors } from './interior.js';
 
@@ -27,21 +28,27 @@ export function buildGarden(THREE,scene,builder){
     tree(x,z,s);if(Math.abs(x)<14&&z>-10)solid(x,z,.36*s,.36*s,2*s);
   }
   for(const x of [-10,-8,-6,3,5,7,9])part(yard,0x739a58,x,.32,13.75,1.4,.66,.86,'facet');
-  // Neighborhood scenery is entirely beyond the fence and batched.
-  part(yard,0x9b9a96,0,-.003,18.4,85,.035,4.8);
-  for(let x=-38;x<=38;x+=5)part(yard,0xe4dfca,x,.021,18.4,2.5,.018,.10);
-  part(yard,0xc9c3b2,0,.016,15.7,85,.04,.85);
-  for(const [x,z,tint,roof] of [[-24,27,0xe4c2a4,0x9b6458],[-11,27,0xc2d5ce,0x727b91],[3,27,0xe4d4b0,0xb07a64],[17,27,0xd5b8be,0x8d6a77],[30,27,0xc8d7b5,0x687b6d],[-23,-2,0xdac5b0,0x986959],[23,-4,0xc9d9ce,0x758e83]]){
-    part(yard,tint,x,1.8,z,7.2,3.6,5.8);
-    for(const side of [-1,1]){
-      const r=part(yard,roof,x+side*1.84,4.42,z,4.25,.20,6.35);
-      r.rotation.z=-side*.42;
-      part(yard,0xb7dce3,x+side*2,1.94,z-2.94,1.1,1.25,.09);
-      part(yard,0xf2e5ce,x+side*2,1.94,z-3.0,.055,1.25,.035);
+  // Tall raised planters bridge the full gap between the house and the
+  // perimeter fence. No route around them or through gaps between pots.
+  for(const side of [-1,1]){
+    const start=SIDE-.08,end=YARD.right-.03,span=end-start;
+    const barrier=group(side<0?'West garden planter barrier':'East garden planter barrier',side*(start+end)/2,0,FRONT_GARDEN_EDGE,yard);
+    part(barrier,0xa17b5c,0,.32,0,span,.64,.88);
+    part(barrier,0xc89f79,0,.66,0,span+.035,.10,.94);
+    part(barrier,0x796047,0,.72,0,span-.17,.025,.70);
+    for(let i=0;i<5;i++){
+      const px=(i-2)*span/5;
+      part(barrier,0x678e4c,px,1.04,0,span/5+.18,.74,.77,'facet');
+      part(barrier,0x83a85b,px+.09,1.25,.06,.66,.64,.67,'facet');
+      if(i%2===0){
+        part(barrier,0xd7a86f,px,.94,.33,.35,.37,.35,'taper');
+        part(barrier,0x538345,px,1.29,.33,.38,.42,.35,'facet');
+        part(barrier,side<0?0xeaa0b2:0xe9cf6c,px,1.52,.33,.20,.14,.20,'ball');
+      }
     }
-    part(yard,0x957558,x,1.12,z-2.94,1.08,2.22,.12);
-    part(yard,0x9b7563,x+2.3,4.45,z+.8,.55,1.15,.59);
+    solid(side*(start+end)/2,FRONT_GARDEN_EDGE,span,.90,1.57);
   }
+  buildNeighborhood(yard,builder);
 
   const x=1.1,z=10.4;
   const bed=group('Front garden flowerbed',x,0,z,scene);

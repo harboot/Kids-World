@@ -7,6 +7,15 @@ export const BACK = -5.4;
 export const FRONT = 5.7;
 export const ENTRY_X=-3.52, ENTRY_WIDTH=1.86, ENTRY_HEIGHT=2.43;
 export const YARD={left:-14,right:14,back:-10,front:15};
+export const FRONT_GARDEN_EDGE=FRONT+.52;
+
+// Keep the house interior and front lawn accessible; side passages and
+// backyard are decorative. The radius margin closes corner/jump shortcuts.
+export function outsideFrontGarden(x,z,radius=.34){
+  if(x<YARD.left+radius||x>YARD.right-radius||z>YARD.front-radius||z<YARD.back+radius)return true;
+  if(z<BACK)return true;
+  return z<FRONT_GARDEN_EDGE+radius&&Math.abs(x)>SIDE;
+}
 
 const STAIR_WIDTH = 2.04;
 // Align the wall edge of the treads with the face of the front baseboard.
