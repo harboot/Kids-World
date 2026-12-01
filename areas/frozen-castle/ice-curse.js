@@ -1,6 +1,6 @@
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 
-const villainSite = { x: 16.93, y: 0, z: -2.12 };
+const villainSite = { x: 18.95, y: 0, z: -2.10 };
 const releaseTime = 1.9;
 const curseCastTime = 1.45;
 const curseCue = [
@@ -23,6 +23,7 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
   const goodPose = spellJoints(goodElsa.joints);
   const darkYaw = darkElsa.actor.rotation.y;
   const { smoothstep } = THREE.MathUtils;
+  const shadow = buildShadowWave(THREE, builder);
   const wave = builder.group('Elsa thawing light', origin.x, origin.y, origin.z);
   const waveMaterial = new THREE.MeshBasicMaterial({
     color: 0xa1f2ff, side: THREE.DoubleSide, transparent: true, opacity: 0,
@@ -73,6 +74,7 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
       frozen = true;
       curseElapsed = 0;
       curseYaw = approachYaw;
+      shadow.pose(0, curseYaw, reducedMotion());
       npcs.setFrozen(true);
       if (reducedMotion()) {
         darkness = 1;
@@ -84,6 +86,7 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
   };
 
   function resetDarkPose() {
+    shadow.hide();
     darkElsa.actor.rotation.y = darkYaw;
     darkElsa.cape.rotation.x = 0;
     for (const joint of Object.values(darkPose)) joint.rotation.set(0, 0, 0);
@@ -158,6 +161,7 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
         darkPose.rightShoulder.rotation.set(-0.57 * sweep, 0, -0.43 * raise);
         darkPose.rightElbow.rotation.x = -0.63 * raise;
         darkElsa.cape.rotation.x = -0.14 * sweep;
+        shadow.pose(t, curseYaw, still);
       }
 
       if (thawElapsed !== null) {
@@ -183,6 +187,54 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
       clearWave();
       poseSky();
     },
+  };
+}
+
+function buildShadowWave(THREE, { group, part }) {
+  const { x, y, z } = villainSite;
+  const effect = group('Dark Elsa shadow burst', x, y, z);
+  effect.visible = false;
+
+  const orbMaterial = new THREE.MeshBasicMaterial({
+    color: 0x964cd6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const orb = part(effect, 'gem', orbMaterial, 0.04, 1.44, 0.53, 1, 1, 1);
+  const waveMaterial = new THREE.MeshBasicMaterial({
+    color: 0x33234d, side: THREE.DoubleSide, transparent: true, depthWrite: false, fog: false,
+  });
+  const rimMaterial = new THREE.MeshBasicMaterial({
+    color: 0xbe73e9, side: THREE.DoubleSide, transparent: true, depthWrite: false, fog: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const wave = new THREE.Mesh(new THREE.RingGeometry(0.72, 1, 56), waveMaterial);
+  wave.name = 'Dark Elsa shadow wave';
+  const rim = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 56), rimMaterial);
+  for (const [mesh, height] of [[wave, 0.057], [rim, 0.071]]) {
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = height;
+    effect.add(mesh);
+  }
+  const { clamp, smoothstep } = THREE.MathUtils;
+
+  return {
+    pose(progress, yaw, still) {
+      effect.visible = true;
+      effect.rotation.y = yaw;
+
+      const charge = smoothstep(progress, 0, 0.24) * (1 - smoothstep(progress, 0.30, 0.46));
+      orb.visible = charge > 0;
+      orb.scale.setScalar(0.07 + 0.16 * charge);
+      orbMaterial.opacity = charge * 0.72;
+
+      const spread = clamp((progress - 0.27) / 0.73, 0, 1);
+      const edge = Math.sin(Math.PI * spread) ** 0.8;
+      const radius = still ? 2.7 : 0.75 + spread ** 1.14 * 46;
+      wave.scale.setScalar(radius);
+      rim.scale.setScalar(radius);
+      waveMaterial.opacity = edge * (still ? 0.26 : 0.47);
+      rimMaterial.opacity = edge * (still ? 0.26 : 0.7);
+    },
+    hide() { effect.visible = false; },
   };
 }
 
