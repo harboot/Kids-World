@@ -1,9 +1,12 @@
+import { withDistanceCulling } from './object-distance.js';
 import { PLAYER_ONLY_LAYER } from './render-layers.js';
 
 export function createView(THREE, { game, canvas, fullscreen, touchDevice, contextLost, onInvalidate = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touchDevice, powerPreference: 'high-performance' });
   const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
   camera.layers.enable(PLAYER_ONLY_LAYER);
+  const distanceStats = {total:0, culled:0};
+  const viewer = new THREE.Vector3();
   let renderPending = true;
   let lost = false;
   let disposed = false;
@@ -78,7 +81,8 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     readMetrics() {
       const { render, memory } = renderer.info;
       return { triangles: render.triangles, calls: render.calls,
-        geometries: memory.geometries, textures: memory.textures, far: camera.far };
+        geometries: memory.geometries, textures: memory.textures, far: camera.far,
+        distanceTotal: distanceStats.total, distanceCulled: distanceStats.culled };
     },
     invalidate,
     sceneChanged() {
@@ -97,8 +101,14 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     render(scene, playing, activeCamera = camera) {
       if (lost || disposed || !scene || !(playing || renderPending)) return false;
       renderPending = false;
-      if (activeCamera === camera) renderer.render(scene, camera);
-      else {
+      if (activeCamera === camera && camera.parent === scene) {
+        camera.getWorldPosition(viewer);
+        withDistanceCulling(scene, viewer, () => renderer.render(scene, camera), distanceStats);
+      } else if (activeCamera === camera) {
+        distanceStats.total = distanceStats.culled = 0;
+        renderer.render(scene, camera);
+      } else {
+        distanceStats.total = distanceStats.culled = 0;
         const fog = scene.fog;
         // Distance fog is tuned for the player at ground level.
         scene.fog = null;
