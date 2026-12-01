@@ -1,5 +1,5 @@
 {
-  "version": "b10048ae02ab6efcbb63cd86f7777025576ff9c7c34e20b20791d086b1b73e5d",
+  "version": "a834975ffba5e8f709d698305485a0c11b89c91b6ed3b2d6f00d2dd8a0b31cd3",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -1261,7 +1261,7 @@
     },
     {
       "path": "./character-lab/lab.css",
-      "revision": "d17d7d2f5fceb13bc2601409d4264f8d7b450fe69942298fe3e8ffe0cfeb8114"
+      "revision": "b327814b89d350ed7f0c855390a9edf999bc72e753d13c8066c5e61326930c15"
     },
     {
       "path": "./character-lab/lab.js",
@@ -1325,7 +1325,7 @@
     },
     {
       "path": "./move.html",
-      "revision": "0868ae9a06849ae8883fd965c6857b7c70e278859736a96e9288ef25fba13148"
+      "revision": "e8fb4fa5c369a27b92c7258eb7abc6cb0c31e06f7f6cbec85bc8e160dd369cc7"
     }
   ]
 }
