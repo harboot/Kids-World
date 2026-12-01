@@ -181,7 +181,7 @@ test('turning the winter crest lights its wall ornaments and turns them off agai
 test('the expanded summit terrace loops around all four walls and connects through three arches', async () => {
   const { worlds, area, visit, camera } = await fixture();
   assert.equal(visit.definition.width, 40);
-  assert.equal(visit.definition.depth, 40);
+  assert.equal(visit.definition.depth, 60.8);
   assertProgress(area);
   const player = createPlayer(THREE, camera);
   player.reset(visit.definition.spawn, area);
@@ -195,9 +195,23 @@ test('the expanded summit terrace loops around all four walls and connects throu
   worlds.unload();
 });
 
-test('the outdoor railings contain walking and jumping on every side of the summit', async () => {
+test('the party terrace is walkable from the front corridor and contains movement along its curved rail', async t => {
+  const { worlds, area, camera, visit } = await fixture();
+  t.after(worlds.unload);
+  const player = createPlayer(THREE, camera);
+  player.reset({ x: 0.06, z: 17.16 }, area);
+  followPath(player, camera, visit, [{ x: 0, z: 22.5 }, { x: 0, z: 26.7 }, { x: 0, z: 28.6 }]);
+  assert.ok(camera.position.z > 28, 'player can reach the lookout beyond the stage');
+  assert.equal(walkElevation(area, { x: 0, z: 28.9 }, 0, 29.4, 0, true), 0);
+  assert.equal(walkElevation(area, { x: 0, z: 29.4 }, 0, 29.8, 0, true), null);
+  assert.equal(walkElevation(area, { x: 0, z: 29.4 }, 0, 29.8, 1.31, false), null);
+  assert.equal(walkElevation(area, { x: 10.9, z: 19.0 }, 10.9, 19.3, 0, true), null);
+  assert.equal(walkElevation(area, { x: 3.55, z: 23.2 }, 3.55, 22.75, 0, true), null, 'banquet tables block walking');
+});
+
+test('the original railings contain walking and jumping outside the party terrace opening', async () => {
   const { worlds, area, scene } = await fixture();
-  for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+  for (const [x, z] of [[1, 0], [-1, 0], [0, -1]]) {
     const from = { x: x * 18.85, z: z * 18.85 };
     assert.equal(walkElevation(area, from, x * 19.03, z * 19.03, 0, true), 0);
     assert.equal(walkElevation(area, from, x * 19.2, z * 19.2, 0, true), null);
@@ -349,7 +363,8 @@ test('Dark Elsa freezes every other NPC until walking near Elsa releases the cur
   assert.equal(walkElevation(area, { x: 17, z: -2.10 }, approach.x, approach.z, 0, true), 0);
   assert.equal(nearestInteraction(area.interactions, approach), darkElsa);
   assert.equal(shadow.visible, false);
-  assert.equal(bodies.length, 8);
+  assert.equal(bodies.length, 12);
+  assert.equal(bodies.filter(body => body.name.startsWith('Frozen body: Party')).length, 4);
   assert.ok(bodies.every(body => !body.visible));
   const ice = bodies[0].getObjectByName('Translucent ice shell').material;
   assert.equal(ice.transparent, true);
