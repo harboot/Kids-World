@@ -1,5 +1,5 @@
 {
-  "version": "f8ad42d774e10670b274c8abc966c86c10a55cba4a3a30028f72cd10b1efad3a",
+  "version": "e922400fd88702448905a03e5793ef8524ac092fe7e5f2a39a69bced65ebf2b4",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "4cc4325fd7597183828dcda4e433eea01c4813b7add676d2581f91f01ffc2b47"
+      "revision": "d88aba05a27e83c9d0e66afd9045763b1c5d4729866207b75f92c0b44ba31c2e"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -198,8 +198,12 @@
       "revision": "e681ccf349b0e43ebbadcd3a0d071b426124fe71a4077fa0b882f7c9d156e3a6"
     },
     {
+      "path": "./areas/frozen-castle/ice-curse.js",
+      "revision": "a8632a4383bda912d563f23d77733d4748255f83167c16f0ee727f6adc21b4a5"
+    },
+    {
       "path": "./areas/frozen-castle/index.js",
-      "revision": "e16155d9d03a2f768c93318a371cf6270104a79057b21022ba1326c06907f3b0"
+      "revision": "2b750b4221649d0d49ac892459e7c8f7564fd7546bbf155e0c9103cfb9ab7c29"
     },
     {
       "path": "./areas/frozen-castle/metadata.js",
@@ -211,7 +215,7 @@
     },
     {
       "path": "./areas/frozen-castle/npcs.js",
-      "revision": "07642cd423b91e37692eee5df48dacca6f5d13185bdc6d736b6c9b59aa91cf22"
+      "revision": "56533a8ed893090e9b1c75e36fdbae832cdf566c761384fd66b495df4e1ba689"
     },
     {
       "path": "./areas/frozen-castle/palace.js",
