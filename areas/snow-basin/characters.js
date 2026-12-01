@@ -1,3 +1,4 @@
+import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { buildKristoff } from './kristoff.js';
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
 import { EYE_HEIGHT } from '../../core/player.js';
@@ -261,6 +262,7 @@ export function addSnowCharacters({ THREE, scene, kit, ground, playerRadius, red
   ];
 
   for (const character of characters) {
+    character.shouldPose = createAnimationDistanceGate();
     const { model, width, depth, height } = character;
     const { x, y, z } = model.position;
     const cos = Math.cos(model.rotation.y);
@@ -312,10 +314,13 @@ export function addSnowCharacters({ THREE, scene, kit, ground, playerRadius, red
             character.action();
           }
         }
+        const reacting = character.remaining > 0;
         if (still) character.remaining = 0;
         else character.remaining = Math.max(0, character.remaining - dt);
         const reaction = character.remaining > 0 ? 1 - character.remaining / character.duration : 0;
-        character.pose(still ? 0 : time, reaction);
+        if (character.shouldPose(dt, eye, character.model.position, still || reacting ||
+            (character.model === sven && feeding > 0) || (character.model === olaf && celebration > 0)))
+          character.pose(still ? 0 : time, reaction);
       }
       if (celebration > 0) {
         celebration = Math.max(0, celebration - dt);
@@ -343,6 +348,7 @@ export function addSnowCharacters({ THREE, scene, kit, ground, playerRadius, red
       for (const character of characters) {
         character.remaining = 0;
         character.nearby = false;
+        character.shouldPose(0);
         character.pose(0, 0);
       }
     },

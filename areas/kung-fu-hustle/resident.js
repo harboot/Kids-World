@@ -1,3 +1,4 @@
+import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createCourtyardArm, createCourtyardLeg } from './courtyard-arm.js';
 import { floorRise, gallery, stories, wingSlope, wingX } from './layout.js';
@@ -211,8 +212,10 @@ export function buildResident(THREE, kit, scene, onEncounter=()=>{}, sound=()=>{
   const target = new THREE.Vector3();
   const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
   let time = 0, greeted = false;
+  const shouldPose = createAnimationDistanceGate();
+  const worldPosition = new THREE.Vector3();
   return {root,rig,
-    reset(){time=0;greeted=false;arms.rotation.set(0,0,0);cloth.quaternion.identity();head.rotation.set(0,0,0);poseArms();},
+    reset(){shouldPose(0);time=0;greeted=false;arms.rotation.set(0,0,0);cloth.quaternion.identity();head.rotation.set(0,0,0);poseArms();},
     update(dt, player) {
       if (!Number.isFinite(dt) || dt <= 0) return;
       dt = Math.min(dt, .1);
@@ -220,11 +223,7 @@ export function buildResident(THREE, kit, scene, onEncounter=()=>{}, sound=()=>{
       time = (time + dt) % 40;
       const eyeY=EYE_HEIGHT+floorRise*(stories-1);
       if(Math.floor(before/2)!==Math.floor(time/2))sound('laundry',root.position,4,eyeY);
-      const wave = Math.sin(time * Math.PI * 2 / 2.0);
-      arms.rotation.x = .11 * wave;
-      arms.rotation.z = .035 * Math.sin(time * Math.PI * 2);
-      poseArms();
-      cloth.quaternion.setFromAxisAngle(axis, .16 * Math.sin(time * Math.PI * 2 / .5));
+      root.getWorldPosition(worldPosition);
       let turn = 0, tilt = 0, tracking=false;
       // Only players passing the same upper gallery can attract her gaze.
       if (player && Math.abs(player.y - EYE_HEIGHT - floorRise * (stories - 1)) < .65) {
@@ -241,6 +240,13 @@ export function buildResident(THREE, kit, scene, onEncounter=()=>{}, sound=()=>{
         }
       }
       greeted=tracking;
+      // Encounter and audio logic above always runs, even for distant actors.
+      if (!shouldPose(dt, player, worldPosition, tracking)) return;
+      const wave = Math.sin(time * Math.PI * 2 / 2.0);
+      arms.rotation.x = .11 * wave;
+      arms.rotation.z = .035 * Math.sin(time * Math.PI * 2);
+      poseArms();
+      cloth.quaternion.setFromAxisAngle(axis, .16 * Math.sin(time * Math.PI * 2 / .5));
       const follow = 1 - Math.exp(-7 * dt);
       head.rotation.y += (turn - head.rotation.y) * follow;
       head.rotation.x += (tilt - head.rotation.x) * follow;

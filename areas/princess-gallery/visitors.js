@@ -1,3 +1,4 @@
+import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { planStroll, sampleStroll, strollObstacle } from './stroll-routes.js';
 import { createJanitorMop } from './janitor.js';
 import { createNpcWalk } from '../../core/humanoid/walk.js';
@@ -332,7 +333,7 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
     const pose = buildPerson(THREE, group, parts, palette, style, color, skin, hair, satchel, index);
     const stroller = style === 'parent' ? buildStroller(THREE, group, parts, palette) : null;
     if (stroller) bodies.push(occupant(obstacles, .72, 1.12));
-    const guest = { site, group, pose, stroller, bodies, phase: index * 1.17, stepDistance: 0, distance: 0 };
+    const guest = { site, group, pose, stroller, bodies, phase: index * 1.17, stepDistance: 0, distance: 0, pendingDistance: 0, pendingDt: 0, shouldPose: createAnimationDistanceGate() };
     if (route) routes[route].members.push(guest);
     return guest;
   });
@@ -351,7 +352,12 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
       const { site, pose, phase, stroller, distance, stepDistance } = guest;
       const nearby = site.style === 'vendor' && player && player.y < 3.9 &&
         Math.hypot(player.x - site.x, player.z - site.z) < 5;
-      pose(time, still, phase, still ? 0 : stepDistance, nearby, dt, reset);
+      // Keep route and collision updates independent of the visual pose cadence.
+      guest.pendingDistance += still ? 0 : stepDistance;
+      guest.pendingDt += dt;
+      if (!guest.shouldPose(dt, player, guest.group.position, still || reset || nearby)) continue;
+      pose(time, still, phase, guest.pendingDistance, nearby, guest.pendingDt, reset);
+      guest.pendingDistance = guest.pendingDt = 0;
       stroller?.pose(time, still, distance);
     }
   }
@@ -362,7 +368,7 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
     for (const guest of guests) {
       const { x, z, yaw } = guest.site;
       place(guest, x, z, yaw);
-      guest.distance = guest.stepDistance = 0;
+      guest.distance = guest.stepDistance = guest.pendingDistance = guest.pendingDt = 0;
     }
     poseAll(true,undefined,0,true);
   }

@@ -1,3 +1,4 @@
+import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createNpcWalk } from '../../core/humanoid/walk.js';
 import { planVillageStroll, sampleVillageStroll } from './villager-routes.js';
@@ -76,8 +77,10 @@ export function buildVillager(kit, site, ground, {
   const arms=['right','left'].map(side=>({shoulder:rig.joints.get(side+'Shoulder'),elbow:rig.joints.get(side+'Elbow')}));
   const original=person.position.clone(),sample={};
   let distance=0;
+  const shouldPose=createAnimationDistanceGate();
+  let pendingDistance=0,pendingDt=0;
   function pose(elapsed,still,dt=0,player,reset=false){
-    if(reset){distance=0;person.position.copy(original);person.rotation.set(0,yaw,0);gait.reset();}
+    if(reset){pendingDistance=pendingDt=0;distance=0;person.position.copy(original);person.rotation.set(0,yaw,0);gait.reset();}
     let traveled=0;
     if(route&&!still&&!reset&&dt>0){
       const next=distance+route.speed*Math.min(dt,.1);
@@ -92,7 +95,12 @@ export function buildVillager(kit, site, ground, {
         distance=next;
       }
     }
-    const {weight}=gait.update(traveled,Math.max(0,dt),{still:still||reset});
+    // Route and collision avoidance continue every frame; only rig poses are gated.
+    pendingDistance+=traveled;
+    pendingDt+=Math.max(0,dt);
+    if(!shouldPose(dt,player,person.position,still||reset||Boolean(audienceReaction)))return;
+    const {weight}=gait.update(pendingDistance,pendingDt,{still:still||reset});
+    pendingDistance=pendingDt=0;
     const t=still||reset?0:elapsed;
     if(!route)person.rotation.y=yaw+(still||reset?0:Math.sin(t*.85)*.13);
     head.rotation.set(still||reset?0:.035*Math.sin(t*1.1),still||reset?0:.11*Math.sin(t*.85),0);
