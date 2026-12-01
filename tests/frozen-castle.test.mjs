@@ -44,16 +44,22 @@ async function fixture({ saved = [], still = false } = {}) {
     crystals: withLabel('Activate crystal'),
     music: withLabel('Play crystal'),
     stairs: withLabel('Build ice staircase')[0],
+    throne: withLabel('Sit on Ice Throne')[0],
+    banner: withLabel('Raise the Royal Banner')[0],
+    bell: withLabel('Ring the Terrace Bell')[0],
   };
 }
 
 const completionNotice = 'Castle Magic Restored! Frozen Castle complete!';
 
-function assertProgress(area, { crystals = 0, stairs = 0, melody = 0, stairsFinished = stairs === 1 } = {}) {
+function assertProgress(area, { crystals = 0, stairs = 0, melody = 0, throne = 0, banner = 0, bell = 0, stairsFinished = stairs === 1 } = {}) {
   assert.deepEqual(area.missionStatus.missions, [
     { id: 'crystals', title: 'Activate ice crystals', current: crystals, total: 2, complete: crystals === 2 },
     { id: 'stairs', title: 'Build the ice staircase', current: stairs, total: 1, complete: stairsFinished },
     { id: 'melody', title: 'Play the crystal melody', current: melody, total: 3, complete: melody === 3 },
+    { id: 'throne', title: 'Sit on the Ice Throne', current: throne, total: 1, complete: throne === 1 },
+    { id: 'banner', title: 'Raise the Royal Banner', current: banner, total: 1, complete: banner === 1 },
+    { id: 'bell', title: 'Ring the Terrace Bell', current: bell, total: 1, complete: bell === 1 },
   ]);
 }
 
@@ -77,6 +83,8 @@ function stairsModels(scene) {
 function finishMission(game, mission) {
   if (mission === 'crystals') game.crystals.forEach(item => item.act());
   if (mission === 'melody') [...game.music].reverse().forEach(item => item.act());
+  if (mission === 'throne') game.throne.act({ sit() {} });
+  if (mission === 'banner' || mission === 'bell') game[mission].act();
   if (mission === 'stairs') {
     game.stairs.act();
     game.worlds.update(6);
@@ -103,8 +111,8 @@ test('the castle route uses the safe hall spawn before Snow Basin missions are c
   assertProgress(area);
 });
 
-test('all missions, the throne and mountain lookout are reachable before building', async () => {
-  const { worlds, area, visit, crystals, stairs, music } = await fixture();
+test('all ground-level missions and the mountain lookout are reachable before building', async () => {
+  const { worlds, area, visit, crystals, stairs, music, throne, bell } = await fixture();
   const start = { ...visit.definition.spawn, feet: 0 };
   const { width, depth } = visit.definition;
   const queue = [start];
@@ -121,8 +129,7 @@ test('all missions, the throne and mountain lookout are reachable before buildin
       queue.push({ x, z, feet });
     }
   }
-  const throne = area.interactions.find(item => item.label === 'Sit on Ice Throne');
-  for (const item of [...crystals, stairs, ...music, throne]) {
+  for (const item of [...crystals, stairs, ...music, throne, bell]) {
     assert.ok(queue.some(cell => nearestInteraction(area.interactions, { ...cell, y: cell.feet + 1.68 }) === item),
       `standing approach for ${item.label} at ${item.x},${item.z}`);
   }
@@ -202,35 +209,68 @@ test('only the two front terrace crystals activate and project light from their 
   finishMission(game, 'stairs');
   finishMission(game, 'melody');
   assertProgress(area, { crystals: 2, stairs: 1, melody: 3 });
-  assert.deepEqual(game.notifications, [completionNotice]);
+  assert.deepEqual(game.notifications, []);
 });
 
-test('sitting lowers and lights the chandelier, and standing raises and dims it', async t => {
+test('sitting completes the throne mission, lowers the chandelier and starts the royal dance', async t => {
   const game = await fixture();
   const { worlds, area, scene } = game;
   t.after(worlds.unload);
   const chandelier = scene.getObjectByName('Crystal chandelier');
   const light = chandelier.getObjectByName('Chandelier light');
   const throne = area.interactions.find(item => item.label === 'Sit on Ice Throne');
+  const dancers = ['Elsa', 'Anna'].map(name => scene.getObjectByName(name));
+  const initialYaw = dancers.map(dancer => dancer.rotation.y);
   let stand;
+  let seat;
   const restingY = chandelier.position.y;
   finishMission(game, 'crystals');
   assert.equal(light.intensity, 0);
   throne.act({ sit(pose, label, onStand) {
     assert.equal(label, 'Stand up');
     stand = onStand;
+    seat = pose;
   } });
+  assertProgress(area, { crystals: 2, throne: 1 });
   worlds.update(0.7);
+  const danceArms = dancers.map(dancer => dancer.getObjectByName('rightShoulder').rotation.x);
+  dancers.forEach(dancer => {
+    assert.equal(dancer.rotation.y, Math.atan2(seat.x - dancer.position.x, seat.z - dancer.position.z));
+  });
   assert.ok(chandelier.position.y < restingY && chandelier.position.y > restingY - 0.85);
   assert.ok(light.intensity > 0);
   worlds.update(2.2);
   assert.equal(chandelier.position.y, restingY - 0.85);
+  dancers.forEach((dancer, i) => {
+    assert.notEqual(dancer.getObjectByName('rightShoulder').rotation.x, danceArms[i]);
+  });
   stand();
   worlds.update(0.7);
   assert.ok(chandelier.position.y > restingY - 0.85 && chandelier.position.y < restingY);
   worlds.update(2.2);
   assert.equal(chandelier.position.y, restingY);
   assert.equal(light.intensity, 0);
+  assert.deepEqual(dancers.map(dancer => dancer.rotation.y), initialYaw);
+  assertProgress(area, { crystals: 2, throne: 1 });
+});
+
+test('the terrace bell rings repeatedly and the guard salutes without adding progress twice', async t => {
+  const { worlds, area, scene, bell, cues } = await fixture();
+  t.after(worlds.unload);
+  const model = scene.getObjectByName('Terrace bell');
+  const guard = scene.getObjectByName('Terrace guard').getObjectByName('rightShoulder');
+  const rest = guard.rotation.x;
+  bell.act();
+  worlds.update(0.2);
+  assert.notEqual(model.rotation.x, 0);
+  assert.notEqual(guard.rotation.x, rest);
+  assertProgress(area, { bell: 1 });
+  worlds.update(3);
+  assert.ok(Math.abs(model.rotation.x) < 1e-8);
+  assert.equal(guard.rotation.x, rest);
+  bell.act();
+  assert.equal(cues.length, 2);
+  assertProgress(area, { bell: 1 });
 });
 
 test('the curved staircase forms exactly three sections and safely connects the upper balcony', async () => {
@@ -297,16 +337,27 @@ test('the curved staircase forms exactly three sections and safely connects the 
 
 test('the player can ascend and descend the whole curved staircase with normal movement', async () => {
   const game = await fixture({ saved: ['frozen-castle'], still: true });
-  const { area, camera, visit, worlds } = game;
+  const { area, camera, visit, worlds, banner, scene } = game;
   const player = createPlayer(THREE, camera);
   const waypoints = Array.from({ length: 28 }, (_, i) => stairPoint(-0.053 + i * 0.039));
   waypoints.push({ x: -2, z: 11.72 }, { x: 0, z: 11.72 });
   assertProgress(area);
+  assert.equal(banner.active, false);
   finishMission(game, 'stairs');
+  assert.equal(banner.active, true);
+  assert.equal(banner.reachable({ x: banner.x, y: 1.68, z: 11.5 }), false);
   player.reset(waypoints[0], area);
 
   followPath(player, camera, visit, waypoints.slice(1));
   assert.ok(Math.abs(camera.position.y - (BALCONY_HEIGHT + 1.68)) < 1e-5);
+  followPath(player, camera, visit, [{ x: banner.x, z: 11.43 }]);
+  assert.equal(nearestInteraction(area.interactions, camera.position), banner);
+  const cloth = scene.getObjectByName('Royal banner cloth');
+  assert.ok(cloth.scale.y < 1);
+  banner.act();
+  assert.equal(cloth.scale.y, 1);
+  assertProgress(area, { stairs: 1, banner: 1 });
+  followPath(player, camera, visit, [{ x: 0, z: 11.72 }]);
   followPath(player, camera, visit, waypoints.slice(0, -1).reverse());
   assert.ok(Math.abs(camera.position.y - 1.68) < 1e-5);
   worlds.unload();
@@ -334,26 +385,25 @@ test('the blue, pink and purple tuning crystals play distinct notes and can be r
   worlds.unload();
 });
 
-test('all mission orders record completion only once', async () => {
-  for (const order of [
-    ['crystals', 'stairs', 'melody'], ['crystals', 'melody', 'stairs'],
-    ['stairs', 'crystals', 'melody'], ['stairs', 'melody', 'crystals'],
-    ['melody', 'crystals', 'stairs'], ['melody', 'stairs', 'crystals'],
-  ]) {
+test('all six missions are required and any mission completed last records the castle once', async () => {
+  const totals = { crystals: 2, stairs: 1, melody: 3, throne: 1, banner: 1, bell: 1 };
+  const ids = Object.keys(totals);
+  for (const last of ids.filter(id => id !== 'stairs')) {
+    const order = [...ids.filter(id => id !== last), last];
     const game = await fixture({ saved: [`snow@${areas.snow.completionRevision}`] });
     const { worlds, area, recorded, writes, getStorage, notifications } = game;
-    const totals = { crystals: 2, stairs: 1, melody: 3 };
     const completed = {};
     assert.equal(game.progress.has(ID), false);
     order.forEach((mission, index) => {
       finishMission(game, mission);
       completed[mission] = totals[mission];
+      const finished = index === order.length - 1;
       assertProgress(area, completed);
-      assert.deepEqual(notifications, index === 2 ? [completionNotice] : []);
-      assert.equal(game.progress.has(ID), index === 2);
-      assert.deepEqual(recorded, index === 2 ? [ID] : []);
+      assert.deepEqual(notifications, finished ? [completionNotice] : []);
+      assert.equal(game.progress.has(ID), finished);
+      assert.deepEqual(recorded, finished ? [ID] : []);
     });
-    for (const item of [...game.crystals, game.stairs, ...game.music]) item.act();
+    ids.forEach(id => finishMission(game, id));
     assertProgress(area, totals);
     assert.deepEqual(notifications, [completionNotice]);
     assert.deepEqual(recorded, [ID]);
@@ -374,7 +424,7 @@ test('restart and replay restore temporary states, retain completion, and releas
   const originalPosition = fountain.position.clone();
   const sparkles = scene.getObjectByName('Crystal sparkles');
   const models = stairsModels(scene);
-  for (const mission of ['melody', 'stairs', 'crystals']) finishMission(game, mission);
+  for (const mission of ['melody', 'stairs', 'crystals', 'banner', 'bell', 'throne']) finishMission(game, mission);
   assert.ok(aurora.visible && progress.has(ID));
   const throne = area.interactions.find(item => item.label === 'Sit on Ice Throne');
   throne.act({ sit() {} });
@@ -391,8 +441,9 @@ test('restart and replay restore temporary states, retain completion, and releas
   assert.ok(models.every(model => !model.visible));
   assert.ok(scene.getObjectByName('Musical crystal 1').children[1].visible === false);
   assert.ok(crystals.every(item => item.active));
+  assert.ok(scene.getObjectByName('Royal banner cloth').scale.y < 1);
   assert.equal(writes.length, 1);
-  for (const mission of ['crystals', 'melody', 'stairs']) finishMission(game, mission);
+  for (const mission of ['crystals', 'melody', 'stairs', 'throne', 'banner', 'bell']) finishMission(game, mission);
   assert.deepEqual(recorded, [ID]);
 
   let disposed = false;

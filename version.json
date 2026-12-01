@@ -1,13 +1,13 @@
 {
-  "version": "0204911387f99ff4bafaef1b2115b23f88ff0e34ee25dc0da978e525c81f6eb9",
+  "version": "0afde516311d469a38c07f776d97bd9ddce6c503424c9799e0b9f5ad41db141e",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "4ae7a95d094ba7c817025c8338d410a5f4fd658aebaaea4acf85240474c026e5"
+      "revision": "6df3bbac25d58fbc3ca45b59e1341bd0cc7a105ad8e46c12bcfeaf605ebaea03"
     },
     {
       "path": "./area-stats.json",
-      "revision": "fc1883f6baf98a696c7d0e98d6d2580e0fdc8509ae920d85b8423aac0d2b400c"
+      "revision": "0ee902276408c9297f9640f1fffc718f499051829b658e7a469e8b84ff24f85c"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -187,7 +187,7 @@
     },
     {
       "path": "./areas/frozen-castle/decorations.js",
-      "revision": "5f931179036c6354390009142535e9c71f57ab7e6e7d1e5e8aaf5a4eaa577961"
+      "revision": "134c7524886e2a9dd91a20411ff86f55aa6e373d8809df1629923f401b250ebe"
     },
     {
       "path": "./areas/frozen-castle/frozen-castle.jpg",
@@ -195,11 +195,11 @@
     },
     {
       "path": "./areas/frozen-castle/index.js",
-      "revision": "12b4dc51bb2e0fa530b207d0d430710037fca285fe3780189d559bd54362ed53"
+      "revision": "9bf1a17cde26ae90770ef1453d0a501564339452947047d93f185c1b4e8740b6"
     },
     {
       "path": "./areas/frozen-castle/metadata.js",
-      "revision": "0748f87d5174e975766c107abe2b1be1398374314df15aa71f18d6895fe4e009"
+      "revision": "4f03dcc3b5dae728f2163fa6655560d9a427ade464760ee21daadd61639d0ba8"
     },
     {
       "path": "./areas/frozen-castle/music.js",
@@ -207,11 +207,15 @@
     },
     {
       "path": "./areas/frozen-castle/npcs.js",
-      "revision": "c33e63017dc3deaa6f4906bf4a75c68b739575b32ff2efb12c476af8118a4e88"
+      "revision": "7a9e97bc22e3a56ca620054c1ce1f8cc8960c446c4a98e62b2d03ae1ea39126c"
     },
     {
       "path": "./areas/frozen-castle/palace.js",
       "revision": "2befcf7a289f3e74d6eb41fb921eef614199b449a1d8e072b3be7db562a386c9"
+    },
+    {
+      "path": "./areas/frozen-castle/royal-missions.js",
+      "revision": "037c073607d2790513981946fcdca94701cf03ee5a3a9f915e744288e98bf05c"
     },
     {
       "path": "./areas/frozen-castle/staircase.js",
