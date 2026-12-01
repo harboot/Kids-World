@@ -75,6 +75,11 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
 
   return {
     camera,
+    readMetrics() {
+      const { render, memory } = renderer.info;
+      return { triangles: render.triangles, calls: render.calls,
+        geometries: memory.geometries, textures: memory.textures, far: camera.far };
+    },
     invalidate,
     sceneChanged() {
       if (lost || disposed) return;
