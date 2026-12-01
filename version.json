@@ -1,5 +1,5 @@
 {
-  "version": "ef22f828f5a83f84681d90079936bb5503b39dba9fb23d828575059a67b7a41e",
+  "version": "2b345329c6befd6d670d11a59dac6bcc5550812e1a5fe87ae6dbf844d599cd4b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -1305,11 +1305,11 @@
     },
     {
       "path": "./character-lab/lab.css",
-      "revision": "9d5799ee01d9b957ad4bf399027996ede88d4fdd5e78f08003c33640c21675df"
+      "revision": "4aa5a7ab11cff23863afba2c1813bd1d271a1d829a5b3aef75fcbec1cb14a1de"
     },
     {
       "path": "./character-lab/lab.js",
-      "revision": "c6125e7386a3406111291e262aa114babcc24d42ffc5b6f2edf8306ad0d5777c"
+      "revision": "c4a55bc4fc07af711e96f0f328abddf25e37de94a2d1c668f62ed2c6ad422c4f"
     },
     {
       "path": "./character-lab/rig.js",
@@ -1372,6 +1372,10 @@
       "revision": "70912233060e570312fbfca5072813fe2c9b515040b7c80028432ba430b3ba55"
     },
     {
+      "path": "./character-lab/shared-preview.js",
+      "revision": "f9e7f6cecec03df91e8fe91c99b5ff838722d80b66d9e091db91a16272e6a486"
+    },
+    {
       "path": "./character-lab/validator.js",
       "revision": "6a35263b84454bad1d5ac2e3370f690b1473b7f65f911579b0ae822d53deda19"
     },
@@ -1381,7 +1385,7 @@
     },
     {
       "path": "./move.html",
-      "revision": "7c5ca83da1116765a0cb9b09565b9f24434f9d64d82fa00f627d8bcc93483eb8"
+      "revision": "d08476dfb3da2360d45a5a62556cbe507b808f08952a377afe03724485db88f4"
     }
   ]
 }
