@@ -1,7 +1,7 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
 import { PALACE_WIDTH, PALACE_DEPTH } from './palace.js';
-import { PARTY_TERRACE_RADIUS, PARTY_TERRACE_START, SUMMIT_SIZE } from './metadata.js';
-import { buildPartyTerrace } from './party-terrace.js';
+import { SUMMIT_SIZE } from './metadata.js';
+import { buildPartyTerrace, PARTY_TERRACE_RADIUS, PARTY_TERRACE_START } from './party-terrace.js';
 
 const edge = SUMMIT_SIZE / 2;
 const railLine = PARTY_TERRACE_START;
