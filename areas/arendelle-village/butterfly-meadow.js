@@ -4,6 +4,7 @@ import { seededRandom } from '../../core/random.js';
 const site = { x: -22.94, z: -24.52 };
 const flightSeconds = 30;
 const triggerRadius = 3.15;
+const spreadScale = 1.4;
 const butterflyCount = 18;
 const flowerColors = [0xffce6e, 0xdc7195, 0xb297df, 0xec9063, 0xf5e6bc, 0x89b9d5];
 const wingColors = [0xf5a657, 0xc296e7, 0x66c4dc, 0xec84ad, 0xf4d569, 0x8ad2a4];
@@ -18,7 +19,7 @@ export function createButterflyMeadow({ THREE, scene, kit, terrain, isActive, no
   const meadow = group('Butterfly Meadow flowers', site.x, 0, site.z);
   for (let i = 0; i < 84; i++) {
     const a = random() * Math.PI * 2;
-    const r = Math.sqrt(random()) * 3.0;
+    const r = Math.sqrt(random()) * 3.0 * spreadScale;
     const x = Math.cos(a) * r;
     const z = Math.sin(a) * r * 0.78;
     const y = ground(site.x + x, site.z + z);
@@ -49,7 +50,7 @@ export function createButterflyMeadow({ THREE, scene, kit, terrain, isActive, no
   const matrix = new THREE.Matrix4();
   const insects = Array.from({ length: butterflyCount }, (_, i) => {
     const phase = i * Math.PI * 2 / butterflyCount;
-    const radius = 0.55 + random() * 2.26;
+    const radius = (0.55 + random() * 2.26) * spreadScale;
     const x = site.x + Math.cos(phase) * radius;
     const z = site.z + Math.sin(phase) * radius * 0.72;
     swarm.setColorAt(5 * i, color.setHex(0x554239));
@@ -67,7 +68,7 @@ export function createButterflyMeadow({ THREE, scene, kit, terrain, isActive, no
     const flight = ease(Math.max(0, Math.min(1, time / 2.1, (flightSeconds - time) / 3.8)));
     insects.forEach(({ x, y, z, phase, radius, size }, i) => {
       const angle = phase + (still ? 0 : time * (0.51 + (i % 4) * 0.072));
-      const sweep = radius + 0.48;
+      const sweep = radius + 0.48 * spreadScale;
       const flightX = site.x + Math.cos(angle) * sweep;
       const flightZ = site.z + Math.sin(angle) * sweep * 0.79;
       const rise = 0.68 + i % 5 * 0.29 + (still ? 0 : Math.sin(time * 2.2 + phase) * 0.26);
