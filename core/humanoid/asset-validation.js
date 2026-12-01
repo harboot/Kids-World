@@ -128,10 +128,27 @@ function dimensions(node, path) {
 }
 
 export function inspectGeometry(asset, spec) {
-  versioned(asset, 'geometry', ['socket', 'nodes']);
+  versioned(asset, 'geometry', ['socket', 'nodes', 'garment', 'gripAnchor']);
   requireValue(spec.sockets.some(socket => socket.id === asset.socket), 'geometry.socket', 'unknown attachment socket');
-  list(asset.nodes, 'geometry.nodes', 1, 64);
-  let triangles = 0;
+  const fitted = asset.garment !== undefined;
+  if (fitted) {
+    record(asset.garment, 'geometry.garment', ['style', 'color', 'trimColor']);
+    requireValue(asset.socket === 'chest', 'geometry.garment', 'fitted tops require the chest socket');
+    requireValue(['jacket','winter_jacket','t_shirt','long_sleeve_shirt','sleeveless_vest'].includes(asset.garment.style),
+      'geometry.garment.style', 'unknown fitted garment style');
+    for (const key of ['color', 'trimColor']) {
+      if (key === 'trimColor' && asset.garment[key] === undefined) continue;
+      requireValue(typeof asset.garment[key] === 'string' && color.test(asset.garment[key]), 'geometry.garment.' + key, 'expected #RRGGBB');
+    }
+  }
+  if (asset.gripAnchor !== undefined) {
+    requireValue(!fitted && ['leftHand','rightHand'].includes(asset.socket), 'geometry.gripAnchor', 'only handheld props accept grip anchors');
+    vector(asset.gripAnchor, 'geometry.gripAnchor', 3, -.5, .5);
+  }
+  // Reserve a conservative budget for the procedural garment body and sleeves.
+  const fittedNodes = fitted ? 32 : 0;
+  list(asset.nodes, 'geometry.nodes', fitted ? 0 : 1, 64 - fittedNodes);
+  let triangles = fitted ? 4000 : 0;
   const nodes = new Map();
   for (const [index, node] of asset.nodes.entries()) {
     const path = `geometry.nodes[${index}]`;
@@ -170,7 +187,7 @@ export function inspectGeometry(asset, spec) {
       requireValue(parent?.type === 'group', node.id, 'parent must be an existing group');
     }
   }
-  return { nodes: nodes.size, triangles };
+  return { nodes: nodes.size + fittedNodes, triangles };
 }
 
 export function validateGeometry(asset, spec) {

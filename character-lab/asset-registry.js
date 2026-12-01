@@ -87,6 +87,9 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
         }
         proposed.set(id, { type, asset, cost });
       }
+      if ([...proposed.values()].filter(entry => entry.type === 'accessory' && entry.asset.garment).length > 1) {
+        throw new Error('Only one fitted top can be worn. Replace or remove the previous garment.');
+      }
       const nextActive = Object.hasOwn(response, 'activeActionId') ? response.activeActionId :
         latestAnimation ?? (proposed.has(activeId) ? activeId : null);
       if (nextActive !== null && proposed.get(nextActive)?.type !== 'animation') {

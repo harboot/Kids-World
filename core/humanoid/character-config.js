@@ -28,7 +28,7 @@ const defaults = {
   hair: { style: 'side_parted', color: '#2b2429' },
 };
 const defaultColors = {
-  jacket: '#c25135', t_shirt: '#526c81', long_sleeve_shirt: '#607855', sleeveless_vest: '#626548',
+  jacket: '#c25135', winter_jacket: '#315d90', t_shirt: '#526c81', long_sleeve_shirt: '#607855', sleeveless_vest: '#626548',
   trousers: '#334e5b', shorts: '#99824b', boots: '#342e34', shoes: '#343632', sandals: '#896141', barefoot: '#b87852',
 };
 const rules = {
@@ -47,7 +47,7 @@ const rules = {
 };
 const expressions = { neutral: {}, serious: { eyebrowShape: 'angled', mouthShape: 'frown' }, smile: { mouthShape: 'smile' } };
 const styles = {
-  top: ['jacket','t_shirt','long_sleeve_shirt','sleeveless_vest'],
+  top: ['jacket','winter_jacket','t_shirt','long_sleeve_shirt','sleeveless_vest'],
   bottom: ['trousers','shorts'],
   footwear: ['boots','shoes','sandals','barefoot'],
 };

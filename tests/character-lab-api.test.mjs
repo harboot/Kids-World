@@ -111,7 +111,8 @@ test('PHP endpoint enforces the method, exact CORS allowlist, bearer authenticat
   assert.equal(request.store, false);
   assert.equal(request.input.length, 1);
   assert.equal(request.input[0].role, 'user');
-  assert.deepEqual(JSON.parse(request.input[0].content[0].text), {
+  assert.ok(request.input[0].content[0].text.startsWith('Return a valid JSON object only.\n\n'));
+  assert.deepEqual(JSON.parse(request.input[0].content[0].text.split('\n\n')[1]), {
     instruction: 'Perbesar topinya\nTambahkan animasi.', currentSession: current,
   });
   assert.equal(JSON.stringify(request).includes(token), false);

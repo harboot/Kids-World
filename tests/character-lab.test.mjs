@@ -200,3 +200,37 @@ test('Character Lab is versioned outside the mandatory PWA precache', () => {
   assert.ok(manifest.onDemandFiles.some(({ path }) => path === './move.html'));
   assert.ok(manifest.onDemandFiles.some(({ path }) => path === './character-lab/lab.js'));
 });
+
+test('fitted winter jacket replaces the original torso and sleeves and restores them on disposal', () => {
+  const character = createCharacter(spec);
+  const original = character.meshes.filter(mesh => mesh.parent.name === 'chest' || mesh.parent.name === 'leftElbow');
+  const definition = accessory('winter-jacket');
+  const staged = createAccessory(definition, character, { attach: false });
+  assert.ok(original.every(mesh => mesh.visible));
+  staged.attach();
+  assert.ok(original.every(mesh => !mesh.visible));
+  assert.ok(character.joints.get('chest').children.some(mesh => mesh.name === 'winter jacket'));
+  assert.ok(character.joints.get('leftElbow').children.some(mesh => mesh.name === 'winter fore sleeve'));
+  const replacement = createAccessory({ ...definition, id: 'replacement', garment: { ...definition.garment, color: '#223344' } }, character);
+  staged.dispose();
+  assert.ok(original.every(mesh => !mesh.visible));
+  replacement.dispose();
+  assert.ok(original.every(mesh => mesh.visible));
+  assert.ok(!character.joints.get('chest').children.some(mesh => mesh.name === 'winter jacket'));
+  character.dispose();
+});
+
+test('fitted garment and grip validation reject incompatible definitions', () => {
+  const character = createCharacter(spec);
+  const jacket = accessory('winter-jacket');
+  assert.throws(() => createAccessory({ ...jacket, socket: 'head' }, character), /chest socket/);
+  assert.throws(() => createAccessory({ version: 1, id: 'bad-jacket', name: 'Jaket', socket: 'chest', nodes: [
+    { id: 'box', type: 'box', dimensions: { width: .4, height: .4, depth: .2 } },
+  ] }, character), /fitted garment/);
+  const sword = accessory('sword');
+  const held = createAccessory(sword, character);
+  assert.equal(held.root.parent, character.sockets.get('rightHand'));
+  held.dispose();
+  assert.throws(() => createAccessory({ ...sword, gripAnchor: [.5,.5,.5] }, character), /Grip anchor/);
+  character.dispose();
+});

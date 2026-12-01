@@ -22,6 +22,7 @@ const builders = {
 
 export function createAccessory(asset, rig, { attach = true } = {}) {
   validateGeometry(asset, rig.spec);
+  if (asset.garment) throw new Error('Fitted garments require the Character Lab garment builder.');
   const socket = rig.sockets.get(asset.socket);
   if (!socket) throw new Error('Attachment socket is unavailable.');
   const root = new THREE.Group();
@@ -67,6 +68,19 @@ export function createAccessory(asset, rig, { attach = true } = {}) {
     }
     for (const { id, parent } of asset.nodes) {
       (objects.get(parent) ?? root).add(objects.get(id));
+    }
+    if (asset.gripAnchor) {
+      // The anchor is expressed in the complete asset's original local coordinates.
+      const anchor = new THREE.Vector3(...asset.gripAnchor);
+      const bounds = new THREE.Box3().setFromObject(root);
+      if (!bounds.clone().expandByScalar(.015).containsPoint(anchor)) {
+        throw new Error('Grip anchor must touch the handheld geometry.');
+      }
+      const group = new THREE.Group();
+      const children = [...root.children];
+      for (const child of children) group.add(child);
+      group.position.copy(anchor).negate();
+      root.add(group);
     }
     if (attach) handle.attach();
     return handle;

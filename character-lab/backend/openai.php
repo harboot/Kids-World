@@ -35,6 +35,7 @@ function responsesRequest(array $config, stdClass $instruction, stdClass $limits
         'Response envelope schema' => readDefinition('schemas/ai-response.schema.json'),
         'Session limits' => $limits,
         'Accessory example' => readDefinition('samples/accessories/sword.json'),
+        'Fitted garment example' => readDefinition('samples/accessories/winter-jacket.json'),
         'Animation example' => readDefinition('samples/animations/wave.json'),
     ];
     foreach ($references as $name => $definition) {
@@ -51,7 +52,7 @@ function responsesRequest(array $config, stdClass $instruction, stdClass $limits
             'role' => 'user',
             'content' => [[
                 'type' => 'input_text',
-                'text' => encode(['instruction' => $instruction->prompt, 'currentSession' => $instruction->context]),
+                'text' => "Return a valid JSON object only.\n\n" . encode(['instruction' => $instruction->prompt, 'currentSession' => $instruction->context]),
             ]],
         ]],
     ];
@@ -96,6 +97,15 @@ function callOpenAi(array $config, array $payload): string
             throw new ApiError(503, 'The generation provider is temporarily busy.');
         }
         if ($status < 200 || $status >= 300) {
+            $error = json_decode($response, true);
+            $details = $error['error'] ?? [];
+            error_log('Character Lab OpenAI Error: ' . json_encode([
+                'http_status' => $status,
+                'model' => $config['model'],
+                'type' => $details['type'] ?? 'unknown',
+                'code' => $details['code'] ?? 'unknown',
+                'param' => $details['param'] ?? null,
+            ]));
             throw new ApiError(502, 'The generation provider could not complete the request.');
         }
         return $response;

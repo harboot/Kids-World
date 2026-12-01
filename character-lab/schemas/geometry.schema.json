@@ -17,18 +17,73 @@
       "pattern": "\\S"
     },
     "socket": {
-      "enum": ["head", "face", "chest", "back", "waist", "leftHand", "leftFoot", "rightHand", "rightFoot"]
+      "enum": [
+        "head",
+        "face",
+        "chest",
+        "back",
+        "waist",
+        "leftHand",
+        "leftFoot",
+        "rightHand",
+        "rightFoot"
+      ]
     },
     "nodes": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/node"
       },
-      "minItems": 1,
+      "minItems": 0,
       "maxItems": 64
+    },
+    "garment": {
+      "type": "object",
+      "description": "A body-fitted replacement top with articulated sleeves. Nodes are optional extra chest-surface details, never the garment shell.",
+      "properties": {
+        "style": {
+          "enum": [
+            "jacket",
+            "winter_jacket",
+            "t_shirt",
+            "long_sleeve_shirt",
+            "sleeveless_vest"
+          ]
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "trimColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      },
+      "required": [
+        "style",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "gripAnchor": {
+      "type": "array",
+      "description": "Grip center in original asset coordinates; the engine moves this point to the hand socket.",
+      "items": {
+        "type": "number",
+        "minimum": -0.5,
+        "maximum": 0.5
+      },
+      "minItems": 3,
+      "maxItems": 3
     }
   },
-  "required": ["version", "id", "name", "socket", "nodes"],
+  "required": [
+    "version",
+    "id",
+    "name",
+    "socket",
+    "nodes"
+  ],
   "additionalProperties": false,
   "description": "Runtime additionally checks geometry topology, hierarchy, combined scale, and the cumulative triangle budget.",
   "$defs": {
@@ -48,7 +103,18 @@
           "$ref": "#/$defs/id"
         },
         "type": {
-          "enum": ["group", "box", "sphere", "cylinder", "cone", "capsule", "torus", "lathe", "extrude", "custom"]
+          "enum": [
+            "group",
+            "box",
+            "sphere",
+            "cylinder",
+            "cone",
+            "capsule",
+            "torus",
+            "lathe",
+            "extrude",
+            "custom"
+          ]
         },
         "parent": {
           "$ref": "#/$defs/id"
@@ -108,7 +174,10 @@
           "additionalProperties": false
         }
       },
-      "required": ["id", "type"],
+      "required": [
+        "id",
+        "type"
+      ],
       "additionalProperties": false,
       "allOf": [
         {
@@ -120,7 +189,9 @@
             }
           },
           "then": {
-            "required": ["dimensions"],
+            "required": [
+              "dimensions"
+            ],
             "properties": {
               "dimensions": {
                 "$ref": "#/$defs/box"
@@ -137,7 +208,9 @@
             }
           },
           "then": {
-            "required": ["dimensions"],
+            "required": [
+              "dimensions"
+            ],
             "properties": {
               "dimensions": {
                 "$ref": "#/$defs/sphere"
@@ -154,7 +227,9 @@
             }
           },
           "then": {
-            "required": ["dimensions"],
+            "required": [
+              "dimensions"
+            ],
             "properties": {
               "dimensions": {
                 "$ref": "#/$defs/cylinder"
@@ -171,7 +246,9 @@
             }
           },
           "then": {
-            "required": ["dimensions"],
+            "required": [
+              "dimensions"
+            ],
             "properties": {
               "dimensions": {
                 "$ref": "#/$defs/cone"
@@ -188,7 +265,9 @@
             }
           },
           "then": {
-            "required": ["dimensions"],
+            "required": [
+              "dimensions"
+            ],
             "properties": {
               "dimensions": {
                 "$ref": "#/$defs/capsule"
@@ -205,7 +284,9 @@
             }
           },
           "then": {
-            "required": ["dimensions"],
+            "required": [
+              "dimensions"
+            ],
             "properties": {
               "dimensions": {
                 "$ref": "#/$defs/torus"
@@ -222,7 +303,9 @@
             }
           },
           "then": {
-            "required": ["dimensions"],
+            "required": [
+              "dimensions"
+            ],
             "properties": {
               "dimensions": {
                 "$ref": "#/$defs/lathe"
@@ -239,7 +322,9 @@
             }
           },
           "then": {
-            "required": ["dimensions"],
+            "required": [
+              "dimensions"
+            ],
             "properties": {
               "dimensions": {
                 "$ref": "#/$defs/extrude"
@@ -256,7 +341,9 @@
             }
           },
           "then": {
-            "required": ["dimensions"],
+            "required": [
+              "dimensions"
+            ],
             "properties": {
               "dimensions": {
                 "$ref": "#/$defs/custom"
@@ -276,13 +363,19 @@
             "not": {
               "anyOf": [
                 {
-                  "required": ["dimensions"]
+                  "required": [
+                    "dimensions"
+                  ]
                 },
                 {
-                  "required": ["color"]
+                  "required": [
+                    "color"
+                  ]
                 },
                 {
-                  "required": ["material"]
+                  "required": [
+                    "material"
+                  ]
                 }
               ]
             }
@@ -303,7 +396,11 @@
           "$ref": "#/$defs/size"
         }
       },
-      "required": ["width", "height", "depth"],
+      "required": [
+        "width",
+        "height",
+        "depth"
+      ],
       "additionalProperties": false
     },
     "sphere": {
@@ -313,7 +410,9 @@
           "$ref": "#/$defs/size"
         }
       },
-      "required": ["radius"],
+      "required": [
+        "radius"
+      ],
       "additionalProperties": false
     },
     "cylinder": {
@@ -333,7 +432,11 @@
           "$ref": "#/$defs/size"
         }
       },
-      "required": ["radiusTop", "radiusBottom", "height"],
+      "required": [
+        "radiusTop",
+        "radiusBottom",
+        "height"
+      ],
       "additionalProperties": false,
       "anyOf": [
         {
@@ -362,7 +465,10 @@
           "$ref": "#/$defs/size"
         }
       },
-      "required": ["radius", "height"],
+      "required": [
+        "radius",
+        "height"
+      ],
       "additionalProperties": false
     },
     "capsule": {
@@ -375,7 +481,10 @@
           "$ref": "#/$defs/size"
         }
       },
-      "required": ["radius", "length"],
+      "required": [
+        "radius",
+        "length"
+      ],
       "additionalProperties": false
     },
     "torus": {
@@ -388,7 +497,10 @@
           "$ref": "#/$defs/size"
         }
       },
-      "required": ["radius", "tube"],
+      "required": [
+        "radius",
+        "tube"
+      ],
       "additionalProperties": false
     },
     "lathe": {
@@ -417,7 +529,9 @@
           "maxItems": 64
         }
       },
-      "required": ["profile"],
+      "required": [
+        "profile"
+      ],
       "additionalProperties": false
     },
     "extrude": {
@@ -442,7 +556,10 @@
           "$ref": "#/$defs/size"
         }
       },
-      "required": ["outline", "depth"],
+      "required": [
+        "outline",
+        "depth"
+      ],
       "additionalProperties": false
     },
     "custom": {
@@ -480,8 +597,59 @@
           "maxItems": 4096
         }
       },
-      "required": ["vertices", "faces"],
+      "required": [
+        "vertices",
+        "faces"
+      ],
       "additionalProperties": false
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "garment"
+        ]
+      },
+      "then": {
+        "properties": {
+          "socket": {
+            "const": "chest"
+          },
+          "nodes": {
+            "maxItems": 32
+          }
+        },
+        "not": {
+          "required": [
+            "gripAnchor"
+          ]
+        }
+      },
+      "else": {
+        "properties": {
+          "nodes": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "gripAnchor"
+        ]
+      },
+      "then": {
+        "properties": {
+          "socket": {
+            "enum": [
+              "leftHand",
+              "rightHand"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }
