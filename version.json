@@ -1,5 +1,5 @@
 {
-  "version": "c9d635b864e7242d184a298f707b9b186fffe287616bc5770952d40a678b17cf",
+  "version": "cbd6450020dc03c6fb6e7ed16126034c70851ec8106bf6f24a8f35ac3e6052d4",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "4fe9b499e5716dba64fdfe26d2b3b8d9cb9a61c263c3d9828b4b627a3a39ade2"
+      "revision": "745abcc6857ce7014e2b4af4ac3b93f194bb25e8ca84e87198f44409c85854da"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -215,7 +215,7 @@
     },
     {
       "path": "./areas/frozen-castle/npcs.js",
-      "revision": "7bcf6f23c0ebf0e0713c019fc770d0874108ed28de19e0b192755a513c2a74af"
+      "revision": "863f69f1a0d9207b53a21e612e495fc2a4e1629de374a5e675353488bf576a5a"
     },
     {
       "path": "./areas/frozen-castle/palace.js",
@@ -395,7 +395,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "8290ef0c137530f0dd3306b9e4c48807526d5c5827d4697384d5fb0a59480004"
+      "revision": "39cc3ffaed1f50afd3ae1a40795a73e86ff102b628d411d2ff8d95b53ce271b9"
     },
     {
       "path": "./areas/military-base/jeep.js",
@@ -455,7 +455,7 @@
     },
     {
       "path": "./areas/military-base/soldiers.js",
-      "revision": "2f8e4db7e540ea0b977030be0afec6db8bc8ab6e30ae82d18d53dda263068294"
+      "revision": "93842fbe81cd06bbebd09072f58a5f0734837793d337033ab6fc87c1eb5d2855"
     },
     {
       "path": "./areas/military-base/tank-course.js",
@@ -779,7 +779,7 @@
     },
     {
       "path": "./areas/waterfall-valley/characters.js",
-      "revision": "8dc9c1e4825036cc6c754d21d41448a8499cf7246b9cdd47bb3e0a08e1529601"
+      "revision": "37a9b1297809aef4d93d97b9831f7aa4d29bfd95e72ea803d9b42a5f8279ad74"
     },
     {
       "path": "./areas/waterfall-valley/detail-kit.js",
@@ -952,6 +952,10 @@
     {
       "path": "./character-lab/humanoid.json",
       "revision": "05e8da04b968798e45fc8cf50763ad5abe5de26496c9f1a79fe26b6d17954c20"
+    },
+    {
+      "path": "./core/animation-distance.js",
+      "revision": "520eb073a99617320285fb4e598429fa778759a4907de3419b58674669a05f2f"
     },
     {
       "path": "./core/area-picker.js",
