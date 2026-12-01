@@ -701,7 +701,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
         guidedCamera.updateProjectionMatrix();
       }
       const rendered = view.render(visit.scene, activePlayer, drone?.camera ?? guidedCamera);
-      if (rendered && route?.fps) frameMeter.sample(stamp);
+      if (rendered && route?.fps) frameMeter.sample(stamp, view.readMetrics, visit.scene);
       if (playerInput()) scheduleFrame();
     } catch (error) {
       console.error(error);

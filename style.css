@@ -298,7 +298,10 @@ kbd {
   border-radius: 6px;
   color: #fff;
   background: #182521ed;
-  font: 600 12px/1.25 ui-monospace, monospace;
+  font: 600 11px/1.35 ui-monospace, monospace;
+  white-space: pre-line;
+  max-width: calc(100% - 24px);
+  overflow-wrap: anywhere;
   pointer-events: none;
 }
 
