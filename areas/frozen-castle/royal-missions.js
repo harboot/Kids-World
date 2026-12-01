@@ -1,4 +1,5 @@
 import { BALCONY_HEIGHT } from './staircase.js';
+import { HALL_COLUMN_ROWS, HALL_COLUMN_X, snowflake } from './palace.js';
 
 const bannerSite = { x: 2.7, z: 10.5 };
 const bellSite = { x: -7.25, z: -18.15 };
@@ -122,7 +123,9 @@ function mission(id, title, complete) {
   };
 }
 
-function buildBanner(THREE, { architecture, group, part, beam, materials }) {
+function buildBanner(THREE, builder) {
+  const { architecture, group, part, beam, materials } = builder;
+  const revealHallBanners = buildHallBanners(THREE, builder);
   const mast = group('Royal banner mast', bannerSite.x, BALCONY_HEIGHT, bannerSite.z - 0.37, architecture);
   for (const x of [-0.87, 0.87]) {
     beam(mast, materials.blue, [x, 0.08, 0], [x, 2.3, 0], 0.11);
@@ -167,6 +170,64 @@ function buildBanner(THREE, { architecture, group, part, beam, materials }) {
     drape.position.y = crossbarY;
     drape.rotation.x = still ? 0 : raised * Math.sin(waveTime * 1.45) * 0.045;
     lever.rotation.x = 0.42 - 0.94 * raised;
+    revealHallBanners(raised);
+  };
+}
+
+function buildHallBanners(THREE, builder) {
+  const { architecture, group, part, beam, batchParts, materials } = builder;
+  const { blue, deep, pearl, silver } = materials;
+  const wallTop = 5.55;
+  const columnTop = 6.28;
+  const wallFabric = new THREE.Group();
+  const columnFabric = new THREE.Group();
+
+  for (const side of [-1, 1]) {
+    for (const z of [-7, 0, 7]) {
+      const x = side * 13.28;
+      const bar = group('Wall royal banner crossbar', x, wallTop, z, architecture);
+      const cloth = group('Wall royal banner', x, 0, z, wallFabric);
+      bar.rotation.y = cloth.rotation.y = -side * Math.PI / 2;
+      beam(bar, silver, [-0.89, 0, 0], [0.89, 0, 0], 0.085);
+      part(cloth, 'box', deep, 0, -0.90, 0, 1.49, 1.8, 0.064);
+      for (const edge of [-1, 1]) {
+        beam(bar, blue, [edge * 0.64, 0, -0.53], [edge * 0.64, 0, 0], 0.085);
+        part(cloth, 'box', pearl, edge * 0.69, -0.915, 0.045, 0.052, 1.72, 0.023);
+      }
+      part(cloth, 'gem', blue, 0, -1.80, 0, 0.745, 0.53, 0.052);
+      part(cloth, 'gem', silver, 0, -0.86, 0.067, 0.28, 0.4, 0.027);
+    }
+
+    for (const z of HALL_COLUMN_ROWS.slice(0, -1)) {
+      const columnOffset = side * 0.74;
+      const x = side * HALL_COLUMN_X - columnOffset;
+      const bar = group('Column royal banner crossbar', x, columnTop, z + 0.53, architecture);
+      const cloth = group('Hanging royal banner', x, 0, z + 0.53, columnFabric);
+      beam(bar, blue, [columnOffset, 0, -0.53], [columnOffset, 0, 0], 0.14);
+      beam(bar, silver, [-0.88, 0, 0], [0.88, 0, 0], 0.085);
+      for (const edge of [-1, 1]) {
+        part(bar, 'gem', silver, edge * 0.89, 0, 0, 0.14, 0.12, 0.12);
+        part(cloth, 'box', pearl, edge * 0.69, -1.005, 0.049, 0.06, 1.75, 0.026);
+      }
+      part(cloth, 'box', deep, 0, -1.06, 0, 1.48, 2.06, 0.07);
+      part(cloth, 'gem', blue, 0, -2.08, 0, 0.74, 0.49, 0.03);
+      for (const face of [-1, 1]) {
+        snowflake(builder, cloth, silver, 0, -0.80, face * 0.063, 0.46);
+      }
+    }
+  }
+
+  const walls = group('Wall royal banner drapes', 0, wallTop, 0);
+  const columns = group('Column royal banner drapes', 0, columnTop, 0);
+  batchParts(wallFabric, walls);
+  batchParts(columnFabric, columns);
+  walls.visible = columns.visible = false;
+
+  // Each set is instanced in its own coordinate space, so all twelve
+  // banners unfurl using two group transforms and leave their mounts fixed.
+  return progress => {
+    walls.visible = columns.visible = progress > 0;
+    walls.scale.y = columns.scale.y = Math.max(0.03, progress);
   };
 }
 

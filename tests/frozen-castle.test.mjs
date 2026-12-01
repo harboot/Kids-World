@@ -417,6 +417,40 @@ test('the player can ascend and descend the whole curved staircase with normal m
   worlds.unload();
 });
 
+test('the balcony lever unfurls and lowers all thirteen banners together', async t => {
+  const game = await fixture();
+  const { worlds, area, scene, banner } = game;
+  t.after(worlds.unload);
+  const balcony = scene.getObjectByName('Royal banner drape');
+  const hall = ['Wall royal banner drapes', 'Column royal banner drapes'].map(name => scene.getObjectByName(name));
+  for (const group of hall) {
+    const fabric = group.children.find(mesh => mesh.material.color.getHex() === 0x254975);
+    assert.equal(fabric.count, 6);
+    assert.equal(group.visible, false);
+  }
+  finishMission(game, 'stairs');
+  banner.act();
+  worlds.update(0.75);
+  assert.ok(hall.every(group => group.visible && group.scale.y > 0 && group.scale.y < 1));
+  assert.ok(balcony.scale.y > 0.14 && balcony.scale.y < 1);
+  worlds.update(0.75);
+  assert.ok(hall.every(group => group.scale.y === 1));
+  assert.equal(balcony.scale.y, 1);
+
+  banner.act();
+  worlds.update(1.5);
+  assert.ok(hall.every(group => !group.visible));
+  assert.equal(balcony.scale.y, 0.14);
+  assertProgress(area, { stairs: 1, banner: 1 });
+
+  banner.act();
+  worlds.update(1.5);
+  assert.ok(hall.every(group => group.visible && group.scale.y === 1));
+  worlds.reset();
+  assert.ok(hall.every(group => !group.visible));
+  assert.equal(balcony.scale.y, 0.14);
+});
+
 test('walking onto the five floor piano keys plays and lights each crystal once per step', async t => {
   const game = await fixture();
   const { worlds, area, scene, music, cues } = game;
