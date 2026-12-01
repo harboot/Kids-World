@@ -7,7 +7,7 @@ import { createInteractions, nearestInteraction } from '../core/interactions.js'
 import { createLevelProgress } from '../core/level-progress.js';
 import { PLAYER_RADIUS, walkElevation } from '../core/movement.js';
 import { createPlayer, EYE_HEIGHT } from '../core/player.js';
-import { FRONT, STAIR_Z, UPSTAIRS, ENTRY_X, YARD, SIDE, BACK, FRONT_GARDEN_EDGE, outsideFrontGarden } from '../areas/wooden-house/layout.js';
+import { FRONT, BACK, SIDE, STAIR_Z, UPSTAIRS, ENTRY_X, YARD, FRONT_GARDEN_EDGE, outsideFrontGarden } from '../areas/wooden-house/layout.js';
 import { areaURL, createWorldManager, resolveArea } from '../core/world-manager.js';
 
 const house = 'wooden-house';
@@ -377,8 +377,8 @@ test('all eleven tasks show one hint and can be completed in different orders', 
     });
     for (const [id, task] of Object.entries(tasks)) {
       if (tidy[id]) assert.ok(tidy[id](model), id);
-      assert.equal(task.active, false);
-      task.act();
+      assert.equal(task.active, id==='water-flowers');
+      if(id!=='water-flowers')task.act();
     }
     assert.ok(model.stars.visible);
     worlds.update(2);
@@ -534,6 +534,13 @@ test('garden door opens on approach and closes away from the player; yard stays 
   worlds.update(.65,new THREE.Vector3(ENTRY_X,EYE_HEIGHT,FRONT+4));
   assert.equal(door.rotation.y,0);
   for(const [x,z] of [[YARD.left,0],[YARD.right,0],[0,YARD.back],[0,YARD.front]])assert.ok(area.blocksGround(x,z,PLAYER_RADIUS,0));
+  for(const x of [-SIDE-1,SIDE+1]){
+    assert.ok(area.blocksGround(x,FRONT-1,PLAYER_RADIUS,0));
+    assert.ok(area.blocksGround(x,FRONT+.30,PLAYER_RADIUS,0),'planter blocks the side passage');
+    assert.equal(area.blocksGround(x,FRONT+2,PLAYER_RADIUS,0),false,'front garden remains playable');
+  }
+  assert.ok(area.blocksGround(0,BACK-1,PLAYER_RADIUS,0));
+  assert.equal(area.blocksGround(0,0,PLAYER_RADIUS,0),false,'interior remains playable');
   assert.ok(definition.width>20&&definition.depth>18);
   worlds.reset();assert.equal(door.rotation.y,0);
 });
@@ -542,20 +549,29 @@ test('flower watering is a manual garden mission and does not trigger on approac
   const {worlds,cues}=fixture();t.after(worlds.unload);
   const {area,scene}=await worlds.load(house);
   const water=missions(area)['water-flowers'];
-  const position=new THREE.Vector3(water.x,EYE_HEIGHT,water.z-1.4);
+  const position=new THREE.Vector3(water.x,EYE_HEIGHT,water.z-2.05);
   worlds.update(.02,position);worlds.update(1.3);
   assert.deepEqual(area.missionStatus.missions,missionProgress());
   assert.equal(cues.length,0);
   assert.ok(water.reachable(position));assert.equal(water.requiresView,false);
   assert.equal(nearestInteraction(area.interactions,position,()=>false),water);
   assert.equal(water.reachable(new THREE.Vector3(water.x,UPSTAIRS+EYE_HEIGHT,water.z)),false);
+  assert.ok(water.x>0);
+  const bed=scene.getObjectByName('Front garden flowerbed');
+  assert.equal(bed.children.filter(o=>/^Garden flower \d+$/.test(o.name)).length,24);
   const drops=scene.getObjectByName('Flower watering droplets');
   water.act();worlds.update(.4);
   assert.ok(drops.visible);assert.equal(water.active,false);
   worlds.update(1);
   assert.ok(!drops.visible);
   assert.deepEqual(area.missionStatus.missions,missionProgress(['water-flowers']));
-  water.act();assert.equal(cues.length,1);
+  assert.equal(water.active,true);
+  water.act();worlds.update(.4);
+  assert.ok(drops.visible);assert.equal(water.active,false);
+  water.act();assert.equal(cues.length,2);
+  worlds.update(1);
+  assert.equal(water.active,true);assert.equal(drops.visible,false);
+  assert.deepEqual(area.missionStatus.missions,missionProgress(['water-flowers']));
   worlds.reset();assert.equal(water.active,true);assert.equal(drops.visible,false);
 });
 

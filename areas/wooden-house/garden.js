@@ -1,3 +1,4 @@
+import { buildPlayground } from './playground.js';
 import { buildNeighborhood } from './neighborhood.js';
 import { ENTRY_X, ENTRY_WIDTH, ENTRY_HEIGHT, FRONT, SIDE, YARD, FRONT_GARDEN_EDGE } from './layout.js';
 import { EYE_HEIGHT } from '../../core/player.js';
@@ -27,7 +28,7 @@ export function buildGarden(THREE,scene,builder){
   for(const [x,z,s] of [[-11.8,10,1.1],[10.8,11,1.3],[-11,-3,.9],[11,-4,1.1],[-17,9,1.2],[17,11,1.3],[-17,-12,1.4],[14,-14,1.4]]){
     tree(x,z,s);if(Math.abs(x)<14&&z>-10)solid(x,z,.36*s,.36*s,2*s);
   }
-  for(const x of [-10,-8,-6,3,5,7,9])part(yard,0x739a58,x,.32,13.75,1.4,.66,.86,'facet');
+  for(const x of [-12.5,-.9,3.4,11.8])part(yard,0x739a58,x,.32,13.75,1.4,.66,.86,'facet');
   // Tall raised planters bridge the full gap between the house and the
   // perimeter fence. No route around them or through gaps between pots.
   for(const side of [-1,1]){
@@ -49,18 +50,19 @@ export function buildGarden(THREE,scene,builder){
     solid(side*(start+end)/2,FRONT_GARDEN_EDGE,span,.90,1.57);
   }
   buildNeighborhood(yard,builder);
+  buildPlayground(builder,yard);
 
-  const x=1.1,z=10.4;
+  const x=6.5,z=10.5;
   const bed=group('Front garden flowerbed',x,0,z,scene);
-  part(bed,0x8b6445,0,.10,0,2.35,.22,1.35);
+  part(bed,0x8b6445,0,.10,0,5.05,.22,2.65);
   for(const side of [-1,1]){
-    part(bed,0xc69b72,side*1.20,.16,0,.14,.32,1.50);
-    part(bed,0xc69b72,0,.16,side*.70,2.26,.32,.14);
+    part(bed,0xc69b72,side*2.60,.16,0,.14,.32,2.80);
+    part(bed,0xc69b72,0,.16,side*1.37,5.06,.32,.14);
   }
-  solid(x,z,2.54,1.54,.33);
+  solid(x,z,5.34,2.88,.33);
   const blossoms=[];
-  for(let i=0;i<9;i++){
-    const px=(i%3-1)*.72,pz=(Math.floor(i/3)-1)*.37,h=.37+(i%3)*.09;
+  for(let i=0;i<24;i++){
+    const px=(i%6-2.5)*.78,pz=(Math.floor(i/6)-1.5)*.60,h=.37+(i%3)*.09;
     const plant=group('Garden flower '+(i+1),px,.22,pz,bed);
     part(plant,0x508847,0,h/2,0,.037,h,.037,'round');
     for(const side of [-1,1])part(plant,0x679b50,side*.10,h*.46,0,.23,.075,.11,'ball').rotation.z=side*.5;
@@ -71,26 +73,26 @@ export function buildGarden(THREE,scene,builder){
     }
     part(bloom,0xf5cf55,0,.035,0,.13,.09,.13,'ball');
   }
-  const can=group('Garden watering can',-1.02,.22,-.56,bed);
+  const can=group('Garden watering can',-2.27,.22,-1.13,bed);
   part(can,0x74a6b6,0,.20,0,.32,.35,.29,'round');
   part(can,0x74a6b6,.22,.29,0,.39,.065,.065,'round').rotation.z=-Math.PI/2+.30;
   part(can,0xc1d8db,.40,.35,0,.10,.12,.12,'ball');
   part(can,0x457d92,0,.39,0,.23,.05,.18,'round');
   const drops=group('Flower watering droplets',x,0,z,scene);
-  const dropMeshes=Array.from({length:18},(_,i)=>part(drops,0x91d8f3,0,0,0,.047,.105,.047,'ball',false));
+  const dropMeshes=Array.from({length:36},(_,i)=>part(drops,0x91d8f3,0,0,0,.047,.105,.047,'ball',false));
   drops.visible=false;
   return {
-    id:'water-flowers',label:'Water the Flowers',actionLabel:'Water the Flowers',hint:'Go out through the front door and water the flowers in the garden.',
-    x,z,floor:0,anchorY:.72,radius:2.2,duration:1.1,outdoor:true,requiresView:false,
+    id:'water-flowers',label:'Water the Flowers',actionLabel:'Water the Flowers',hint:'Go out through the front door and water the flowers in the large garden on the right.',
+    x,z,floor:0,anchorY:.72,radius:3.25,duration:1.1,outdoor:true,requiresView:false,repeatable:true,
     sound:[[74,{duration:.16,endPitch:82,level:.10}],[81,{duration:.23,endPitch:88,level:.10},.30]],
     render(t,moving){
       drops.visible=moving&&t>0&&t<1;
       can.rotation.z=moving?-.40*Math.sin(t*Math.PI):0;
       dropMeshes.forEach((drop,i)=>{
-        const p=(t*3+i/18)%1;
-        drop.position.set((i%6-2.5)*.36,.25+(1-p)*.98,(Math.floor(i/6)-1)*.34);
+        const p=(t*3+i/36)%1;
+        drop.position.set((i%9-4)*.52,.25+(1-p)*.98,(Math.floor(i/9)-1.5)*.64);
       });
-      blossoms.forEach((b,i)=>{b.scale.setScalar(1+.13*t);b.rotation.z=moving?Math.sin(t*8+i)*.10:0;});
+      blossoms.forEach((b,i)=>{b.scale.setScalar(1+.13*(moving?Math.sin(t*Math.PI):t));b.rotation.z=moving?Math.sin(t*8+i)*.10:0;});
     }
   };
 }

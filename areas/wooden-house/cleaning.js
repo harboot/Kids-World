@@ -56,7 +56,7 @@ export function createCleaningMissions(THREE, scene, models, { playCue, reducedM
   }
 
   function available(task) {
-    return !signal?.aborted && (!task.completed || task.model.replayOnApproach === true) &&
+    return !signal?.aborted && (!task.completed || task.model.replayOnApproach === true || task.model.repeatable === true) &&
       task.elapsed === null && (!task.model.ready || task.model.ready());
   }
 
@@ -101,7 +101,7 @@ export function createCleaningMissions(THREE, scene, models, { playCue, reducedM
       const still = reducedMotion();
       for (const task of tasks) {
         const { model } = task;
-        if (task.completed && !model.replayOnApproach) continue;
+        if (task.completed && !model.replayOnApproach && !model.repeatable) continue;
         let entered = false;
         if (model.automatic && position) {
           const nearby = Math.hypot(position.x - model.x, position.z - model.z) <= model.radius &&
