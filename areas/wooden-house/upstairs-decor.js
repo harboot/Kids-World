@@ -22,8 +22,6 @@ export function furnishUpperHall(THREE, scene, builder) {
   const { group, part, solid } = builder;
   for (const [name, x, tint] of [
     ['Parents’ room', -7.05, 0x93664d],
-    ['Study', -4.47, 0x72877d],
-    ['Toilet', -1.85, 0x768ba0],
   ]) {
     const door = decorativeDoor(builder, name + ' decorative door', x, UPSTAIRS, tint, scene);
     const map = paintCanvasTexture(THREE, globalThis.document, 256, 64, (ctx, width, height) => {
@@ -43,6 +41,7 @@ export function furnishUpperHall(THREE, scene, builder) {
     door.add(plaque);
   }
 
+  buildToilet(builder,scene);
   rug(builder, -4.47, 3.59, 5.85, 1.75, colors.teal, 0xaec4b7, UPSTAIRS);
   rug(builder, 5.6, 1.19, 2.7, 1.84, colors.plum, 0xd8becb, UPSTAIRS);
   const console = group('Upstairs linen console', -2.25, UPSTAIRS, -.19, scene);
@@ -78,4 +77,62 @@ export function furnishUpperHall(THREE, scene, builder) {
   }
   part(basket, colors.cream, .08, .446, -.03, .32, .13, .31, 'ball');
   solid(-8.0, 2.53, .58, .56, UPSTAIRS + .65, UPSTAIRS);
+}
+
+
+// Former narrow passage to the right of the girl's bedroom (x 6.1–8.65).
+// The entrance remains open: its leaf is folded against the east wall.
+function buildToilet(builder,scene){
+  const {group,part,solid}=builder;
+  const room=group('Upstairs toilet',7.375,UPSTAIRS,-3,scene);
+  const white=0xf0f3ed, tile=0xb4ccd1, grout=0x9eb2b4, ceramic=0xeaf2f0;
+  const wallHeight=3.16;
+  const obstacle=(x,z,w,d,h)=>solid(7.375+x,-3+z,w,d,UPSTAIRS+h,UPSTAIRS);
+  // Tile overlay raised above the original floor, with recessed grout.
+  part(room,grout,0,.010,0,2.36,.016,4.55);
+  for(let ix=0;ix<5;ix++)for(let iz=0;iz<9;iz++){
+    part(room,(ix+iz)%2?0xdce9e7:0xc9dddf,(ix-2)*.465,.025,(iz-4)*.50,.45,.016,.485);
+  }
+  // Front partition with a clear 1.40 m opening, no invisible door blocker.
+  for(const [left,right] of [[-1.275,-.625],[.775,1.275]]){
+    const x=(left+right)/2,w=right-left;
+    part(room,tile,x,wallHeight/2,2.4,w,wallHeight,.18);
+    obstacle(x,2.4,w,.18,wallHeight);
+  }
+  part(room,tile,.075,2.76,2.4,1.40,.80,.18);
+  const frame=group('Toilet open doorway',.075,0,2.4,room);
+  for(const x of [-.70,.70])part(frame,colors.walnut,x,1.19,.018,.085,2.38,.20);
+  part(frame,colors.walnut,0,2.38,.018,1.48,.10,.20);
+  const door=group('Toilet open door',.745,0,2.32,room);
+  door.rotation.y=Math.PI/2;
+  part(door,0x768ba0,.65,1.16,0,1.28,2.30,.075);
+  part(door,colors.oak,.65,1.18,.047,1.05,1.95,.025);
+  part(door,colors.gold,1.17,1.07,.09,.11,.11,.10,'ball');
+  obstacle(.745,1.67,.10,1.30,2.30);
+  // Wall tiles stop below the upper painted wall; leave room to walk.
+  for(const x of [-1.165,1.165]){
+    part(room,tile,x,.68,-.13,.035,1.32,4.31);
+    for(let j=0;j<8;j++)part(room,grout,x+(x<0?.022:-.022),.68,-1.94+j*.53,.012,1.32,.012);
+  }
+  const toilet=group('Toilet WC',-.22,0,-1.67,room);
+  part(toilet,ceramic,0,.20,.08,.44,.40,.54,'taper');
+  part(toilet,ceramic,0,.43,.19,.59,.30,.76,'ball');
+  part(toilet,0x708a96,0,.565,.22,.40,.035,.53,'ball');
+  part(toilet,white,0,.59,.22,.59,.055,.72,'ball');
+  part(toilet,ceramic,0,.75,-.35,.57,.62,.27);
+  part(toilet,white,0,1.075,-.35,.62,.08,.31);
+  part(toilet,0xa4b9bc,.18,1.13,-.32,.09,.045,.065,'round');
+  obstacle(-.22,-1.60,.72,1.03,1.15);
+  const sink=group('Toilet wash basin',.92,0,-.46,room);
+  part(sink,ceramic,0,.43,0,.31,.82,.40,'taper');
+  part(sink,white,-.04,.85,0,.57,.15,.65,'ball');
+  part(sink,0x87a5b0,-.08,.925,0,.39,.030,.43,'ball');
+  part(sink,0x8a9c9e,.16,.995,0,.06,.18,.07,'round');
+  part(sink,0x8a9c9e,.08,1.065,0,.21,.05,.055);
+  obstacle(.91,-.46,.59,.68,1.15);
+  part(room,colors.walnut,1.155,1.61,-.46,.036,.76,.63);
+  part(room,0xb8dce0,1.13,1.61,-.46,.022,.66,.53);
+  part(room,0x879b9d,-1.14,1.02,-.62,.09,.055,.43);
+  part(room,white,-1.09,.84,-.62,.10,.36,.36);
+  part(room,0x90b4ba,-.23,.043,.38,.68,.035,.82);
 }
