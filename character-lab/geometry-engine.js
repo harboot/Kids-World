@@ -22,7 +22,7 @@ function reveal(mesh) {
   }
 }
 
-function createGarment(asset, character, attach) {
+function createGarment(asset, character, attach, warnings) {
   if (!character.config || !character.meshes) throw new Error('A fitted garment requires a built humanoid character.');
   const original = character.meshes.filter(topPart);
   // Reuse the articulated body generator, not a static box on the front socket.
@@ -40,19 +40,19 @@ function createGarment(asset, character, attach) {
   try {
     if (asset.nodes.length) {
       const { garment, ...definition } = asset;
-      details = createSocketAccessory(definition, character, { attach: false });
+      details = createSocketAccessory(definition, character, { attach: false, onWarning: message => warnings.push(message) });
       const bounds = new Box3().setFromObject(details.root);
       const allowed = new Box3(new Vector3(-.29,-.30,-.27), new Vector3(.29,.18,.13));
-      if (!allowed.containsBox(bounds)) throw new Error('Garment details must stay close to the chest and clear of the head.');
+      if (!allowed.containsBox(bounds)) warnings.push('Garment details extend beyond the recommended chest region.');
       if (asset.nodes.some(node => node.type === 'box' && node.dimensions.width > .25 &&
           node.dimensions.height > .22 && node.dimensions.depth > .12)) {
-        throw new Error('Use the fitted garment body, not a large chest box.');
+        warnings.push('A large box may obscure the fitted garment.');
       }
     }
     const root = details?.root ?? new Group();
     root.name = asset.id;
     const handle = {
-      root,
+      root, warnings,
       attach() {
         if (disposed || attached) return;
         for (const mesh of original) hide(mesh);
@@ -82,14 +82,16 @@ function createGarment(asset, character, attach) {
 
 export function createAccessory(asset, character, { attach = true } = {}) {
   validateGeometry(asset, character.spec);
-  if (asset.garment) return createGarment(asset, character, attach);
+  const warnings = [];
+  if (asset.garment) return createGarment(asset, character, attach, warnings);
   const label = asset.name + ' ' + asset.id;
   if (asset.socket === 'chest' && /\b(jacket|jaket|hoodie|shirt|kaos|kemeja|baju|vest|rompi|coat|mantel)\b/i.test(label)) {
-    throw new Error('Clothing needs a fitted garment definition, not a chest-mounted prop.');
+    warnings.push('Chest-mounted clothing may fit poorly; a fitted garment is recommended.');
   }
   if (['leftHand','rightHand'].includes(asset.socket) && /\b(sword|pedang)\b/i.test(label) &&
       asset.nodes.filter(node => node.type !== 'group').length < 3) {
-    throw new Error('A sword needs a shaped blade, grip, and guard or pommel.');
+    warnings.push('Sword has a simple shape; a blade, grip and guard are recommended.');
   }
-  return createSocketAccessory(asset, character, { attach });
+  const handle = createSocketAccessory(asset, character, { attach, onWarning: message => warnings.push(message) });
+  return { ...handle, warnings };
 }

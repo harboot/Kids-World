@@ -54,12 +54,15 @@ export function createGenerationController({ request, registry, report, yieldFor
         report('Validating...');
         await yieldForStatus();
         if (pending !== run) return false;
+        let warnings;
         try {
-          registry.apply(result);
+          warnings = registry.apply(result);
         } catch (error) {
           throw new Error(`Generated assets were rejected. ${error.message}`);
         }
-        report('Completed', result.message);
+        const notes = Array.isArray(warnings) ? warnings : [];
+        report('Completed', notes.length ? 'Warning: ' + notes.slice(0, 4).join(' ') +
+          (notes.length > 4 ? ' (+' + (notes.length - 4) + ' more adjustments.)' : '') + ' ' + result.message : result.message);
         return true;
       } catch (error) {
         if (pending === run) report('Failed', error.message);

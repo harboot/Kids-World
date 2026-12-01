@@ -20,7 +20,7 @@ const builders = {
   },
 };
 
-export function createAccessory(asset, rig, { attach = true } = {}) {
+export function createAccessory(asset, rig, { attach = true, onWarning } = {}) {
   validateGeometry(asset, rig.spec);
   if (asset.garment) throw new Error('Fitted garments require the Character Lab garment builder.');
   const socket = rig.sockets.get(asset.socket);
@@ -74,13 +74,16 @@ export function createAccessory(asset, rig, { attach = true } = {}) {
       const anchor = new THREE.Vector3(...asset.gripAnchor);
       const bounds = new THREE.Box3().setFromObject(root);
       if (!bounds.clone().expandByScalar(.015).containsPoint(anchor)) {
-        throw new Error('Grip anchor must touch the handheld geometry.');
+        if (!onWarning) throw new Error('Grip anchor must touch the handheld geometry.');
+        onWarning('Grip anchor is outside the object; using the original socket alignment.');
       }
-      const group = new THREE.Group();
-      const children = [...root.children];
-      for (const child of children) group.add(child);
-      group.position.copy(anchor).negate();
-      root.add(group);
+      else {
+        const group = new THREE.Group();
+        const children = [...root.children];
+        for (const child of children) group.add(child);
+        group.position.copy(anchor).negate();
+        root.add(group);
+      }
     }
     if (attach) handle.attach();
     return handle;

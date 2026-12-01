@@ -220,17 +220,31 @@ test('fitted winter jacket replaces the original torso and sleeves and restores 
   character.dispose();
 });
 
-test('fitted garment and grip validation reject incompatible definitions', () => {
+test('fitted garment contract remains strict but visual fit issues are warnings', () => {
   const character = createCharacter(spec);
   const jacket = accessory('winter-jacket');
   assert.throws(() => createAccessory({ ...jacket, socket: 'head' }, character), /chest socket/);
-  assert.throws(() => createAccessory({ version: 1, id: 'bad-jacket', name: 'Jaket', socket: 'chest', nodes: [
+  const rough = createAccessory({ version: 1, id: 'bad-jacket', name: 'Jaket', socket: 'chest', nodes: [
     { id: 'box', type: 'box', dimensions: { width: .4, height: .4, depth: .2 } },
-  ] }, character), /fitted garment/);
+  ] }, character);
+  assert.match(rough.warnings.join(' '), /fitted garment/);
+  rough.dispose();
   const sword = accessory('sword');
   const held = createAccessory(sword, character);
   assert.equal(held.root.parent, character.sockets.get('rightHand'));
   held.dispose();
-  assert.throws(() => createAccessory({ ...sword, gripAnchor: [.5,.5,.5] }, character), /Grip anchor/);
+  const misaligned = createAccessory({ ...sword, gripAnchor: [.5,.5,.5] }, character);
+  assert.match(misaligned.warnings.join(' '), /Grip anchor/);
+  misaligned.dispose();
   character.dispose();
+});
+
+test('lathe accepts a descending inner wall for hollow pots', () => {
+  const rig = createRig(spec);
+  const pot = { version:1,id:'pot',name:'Pot',socket:'rightHand',nodes:[
+    { id:'body',type:'lathe',dimensions:{profile:[[0,0],[.12,0],[.14,.17],[.13,.17],[.11,.02],[0,.02]]} },
+  ] };
+  const handle = createAccessory(pot,rig);
+  assert.ok(handle.root.children[0].geometry.attributes.normal.array.every(Number.isFinite));
+  handle.dispose();
 });

@@ -111,10 +111,10 @@ function dimensions(node, path) {
       requireValue(point[0] >= 0, path, 'profile radius must be nonnegative');
       if (i === 0) continue;
       const previous = dim.profile[i-1];
-      requireValue(Math.hypot(point[0]-previous[0], point[1]-previous[1]) >= .001 &&
-        point[1] >= previous[1] && (point[0] > 0 || previous[0] > 0), path,
-        'profile must rise in Y without coincident points or edges on the axis');
+      requireValue(Math.hypot(point[0]-previous[0], point[1]-previous[1]) >= .001, path,
+        'profile contains coincident or excessively short consecutive points');
     }
+    requireValue(dim.profile.some(point => point[0] >= .001), path, 'profile needs a nonzero radius');
     return 32 * (dim.profile.length-1);
   }
   if (node.type === 'extrude') {
