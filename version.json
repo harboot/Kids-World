@@ -1,5 +1,5 @@
 {
-  "version": "ce498b6eadf92a7396c10b027602edd8a78dc99b2e495c887b260758cd855ba1",
+  "version": "2dcb497c8ea4450aaede2cb726c8b796010f35f5ee19317e1ff391c8ef74ef4d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "aeca841f7d299e9810ba3df0c837f05ca9ed7e4c83c843ca26e059560e2e417c"
+      "revision": "7ce0e5754089328bf379592f6d0585e557ef3ff0bd53b176891ac109c5f7d508"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -775,7 +775,7 @@
     },
     {
       "path": "./areas/waterfall-valley/caverns.js",
-      "revision": "eda7bb370c6877c07318e988665f66d427c99d5a855f4b83698d6da87d405015"
+      "revision": "a0fcc6783cd66465970c6d90c21c99dacf9c8620d062b29c2be719b4fe501dc1"
     },
     {
       "path": "./areas/waterfall-valley/characters.js",
@@ -807,7 +807,7 @@
     },
     {
       "path": "./areas/waterfall-valley/landform.js",
-      "revision": "bbe8d2b1669372c854fac56518491baddc7acbc9a460ced03db5d3085730c49e"
+      "revision": "90cb2debdb721f54edecaaf7af502d4929c2f66a4db43a00d2d00c5290f3b5b1"
     },
     {
       "path": "./areas/waterfall-valley/lift-layout.js",
@@ -847,7 +847,7 @@
     },
     {
       "path": "./areas/waterfall-valley/outdoors.js",
-      "revision": "ecf9cd12554fbe7dc7eac060493615ccd5924c47a40c3a04ffb2d1a257fc001d"
+      "revision": "46385d03e4e2f135dd17ac82ed2fc0e69b08d22daad765b4e18e22f0697ac10b"
     },
     {
       "path": "./areas/waterfall-valley/rail-route.js",
