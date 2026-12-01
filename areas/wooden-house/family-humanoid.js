@@ -72,7 +72,7 @@ export function createFamilyArmIK(person,index){
     joint.quaternion.setFromUnitVectors(down,end.sub(start).normalize());
     joint.updateWorldMatrix(true,false);
   }
-  return target=>{
+  return (target,orientation)=>{
     root.worldToLocal(shoulder.getWorldPosition(a));
     axis.subVectors(target,a);
     const d=THREE.MathUtils.clamp(axis.length(),Math.abs(u-l)+.0001,u+l-.0001);
@@ -85,6 +85,7 @@ export function createFamilyArmIK(person,index){
     // Hold the spoon in actor-local orientation independently of the elbow.
     root.getWorldQuaternion(actorQ);wrist.parent.getWorldQuaternion(parentQ);
     wrist.quaternion.copy(parentQ.invert().multiply(actorQ));
+    if(orientation)wrist.quaternion.multiply(orientation);
   };
 }
 

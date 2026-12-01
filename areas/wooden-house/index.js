@@ -17,7 +17,7 @@ export const woodenHouse = {
 
 export default woodenHouse;
 
-function loadHouse({ THREE, scene, signal, playCue = () => {}, reducedMotion = () => false, completeLevel, notify }) {
+function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}, reducedMotion = () => false, completeLevel, notify }) {
   const obstacles = [];
   const upper = upstairsBlockers();
   const builder = createHouseBuilder(THREE, scene, obstacles, upper);
@@ -26,7 +26,7 @@ function loadHouse({ THREE, scene, signal, playCue = () => {}, reducedMotion = (
   decorativeDoor(builder, 'Wooden House front door', 7.57, UPSTAIRS, 0xb57b56, scene, 5.21);
   furnishUpperHall(THREE, scene, builder);
   const [bed, dishes, painting, tv, toys] = buildFurniture(THREE, scene, builder);
-  const family = buildFamily(scene, builder);
+  const family = buildFamily(scene, builder,{camera,viewmodel});
   const { mother, table, father, bird, wake, girl } = family.tasks;
   bed.ready = () => family.awake;
   const models = [mother, dishes, table, father, bird, painting, tv, wake, bed, toys, girl];
@@ -63,9 +63,10 @@ function loadHouse({ THREE, scene, signal, playCue = () => {}, reducedMotion = (
     update(dt, position) {
       sparkles.update(dt, reducedMotion());
       cleaning.update(dt, position);
-      family.update(dt, reducedMotion());
+      family.update(dt, reducedMotion(),position);
     },
     unload() {
+      family.reset();
       cleaning.reset();
       sparkles.hide();
     },
