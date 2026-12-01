@@ -110,7 +110,7 @@ test('the castle route uses the safe hall spawn before Snow Basin missions are c
   assert.equal(walkElevation(area, castle.spawn, castle.spawn.x, castle.spawn.z, 0, true), 0);
   assert.ok(camera.getWorldDirection(new THREE.Vector3()).z < 0, 'player faces the hall');
   const formerExit = { x: 0, y: camera.position.y, z: castle.spawn.z + 0.4 };
-  assert.equal(nearestInteraction(area.interactions, formerExit), null);
+  assert.equal(nearestInteraction(area.interactions, formerExit, () => false), null);
   assert.equal(progress.has('snow'), false);
   assertProgress(area);
 });
@@ -146,6 +146,36 @@ test('all ground-level missions and the mountain lookout are reachable before bu
   assert.equal(walkElevation(area, { x: 5.7, z: 7.6 }, 5.7, 7.8, 0, true), null, 'pillar collision');
   assert.equal(walkElevation(area, { x: 11, z: -3.50 }, 11, -3.78, 0, true), null, 'fountain collision');
   worlds.unload();
+});
+
+test('turning the winter crest lights its wall ornaments and turns them off again', async t => {
+  const { worlds, area, scene } = await fixture();
+  t.after(worlds.unload);
+  const crest = area.interactions.find(item => item.label === 'Turn crest to light the wall');
+  const dial = scene.getObjectByName('Winter crest dial');
+  const light = dial.children[1].material;
+  assert.ok(scene.children.some(mesh => mesh.isInstancedMesh && mesh.material === light && mesh.count > 12));
+  assert.equal(nearestInteraction(area.interactions, { x: 0, y: 1.68, z: 11.45 }, () => true), crest);
+  assert.equal(nearestInteraction(area.interactions, { x: 0, y: BALCONY_HEIGHT + 1.68, z: 11.45 }, () => true), null);
+  assert.equal(light.emissiveIntensity, 0);
+  assert.equal(dial.rotation.z, 0);
+
+  crest.act();
+  worlds.update(0.31);
+  assert.ok(light.emissiveIntensity > 0 && dial.rotation.z > 0 && dial.rotation.z < Math.PI / 2);
+  worlds.update(0.31);
+  assert.equal(dial.rotation.z, Math.PI / 2);
+  assert.equal(crest.label, 'Turn crest to switch lights off');
+  crest.act();
+  worlds.update(0.62);
+  assert.equal(light.emissiveIntensity, 0);
+  assert.equal(dial.rotation.z, 0);
+  crest.act();
+  worlds.update(0.62);
+  assert.equal(dial.rotation.z, Math.PI / 2);
+  worlds.reset();
+  assert.equal(light.emissiveIntensity, 0);
+  assert.equal(dial.rotation.z, 0);
 });
 
 test('the expanded summit terrace loops around all four walls and connects through three arches', async () => {
