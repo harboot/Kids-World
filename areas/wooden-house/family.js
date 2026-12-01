@@ -1,39 +1,10 @@
+import { createFamilyPerson as person, createFamilyArmIK, groundSeatedFamilyPerson } from './family-humanoid.js';
 import { colors, rug } from './interior.js';
 import { UPSTAIRS } from './layout.js';
 
 const { cream, linen, oak, walnut, gold, rose, teal, blue, ink, mint, plum } = colors;
 const cue = (pitch, endPitch, duration, level, offset = 0) =>
   [pitch, { endPitch, duration, level, attack: .008, wave: 'triangle' }, offset];
-
-function person({ group, part }, parent, name, { x, y = 0, z, skin, hair, shirt, pants, scale = 1 }) {
-  const root = group(name, x, y, z, parent);
-  root.scale.setScalar(scale);
-  part(root, shirt, 0, .97, 0, .49, .55, .32, 'ball');
-  part(root, pants, 0, .66, 0, .42, .19, .27, 'ball');
-  part(root, skin, 0, 1.23, .008, .17, .19, .16, 'round');
-  const head = group(name + ' head', 0, 1.43, .015, root);
-  part(head, skin, 0, 0, 0, .46, .44, .42, 'ball');
-  part(head, hair, 0, .131, -.055, .478, .27, .418, 'ball');
-  part(head, skin, 0, -.01, .207, .093, .085, .066, 'ball');
-  part(head, 0xa35d50, 0, -.089, .186, .11, .023, .043, 'ball');
-  const arms = [];
-  const legs = [];
-  const eyes = [];
-  for (const side of [-1, 1]) {
-    part(head, skin, side * .212, -.018, .006, .105, .142, .083, 'ball');
-    eyes.push(part(head, ink, side * .095, .037, .188, .045, .052, .028, 'ball'));
-    part(head, 0xe5877d, side * .137, -.044, .166, .067, .037, .038, 'ball');
-    const arm = group(name + ' arm', side * .235, 1.117, .019, root);
-    part(arm, shirt, 0, -.16, 0, .145, .34, .15, 'ball');
-    part(arm, skin, 0, -.337, .02, .13, .15, .133, 'ball');
-    arms.push(arm);
-    const leg = group(name + ' leg', side * .109, .65, 0, root);
-    part(leg, pants, 0, -.256, 0, .177, .52, .18, 'ball');
-    part(leg, walnut, 0, -.563, .065, .18, .13, .25, 'ball');
-    legs.push(leg);
-  }
-  return { root, head, arms, legs, eyes };
-}
 
 export function buildFamily(scene, builder) {
   const { group, part, solid } = builder;
@@ -44,32 +15,19 @@ export function buildFamily(scene, builder) {
   const shirt = 0xd07b65;
   const mother = person(builder, scene, 'Mother cooking', {
     x: stoveX, z: momZ, skin, hair: 0x603b2c, shirt, pants: 0x5b745e,
+    height:1.78,hairstyle:'bun',face:'round',armLength:1.28,handPose:'grip',apron:true,
   });
   mother.root.rotation.y = Math.PI;
-  part(mother.head, 0x603b2c, 0, .085, -.217, .28, .30, .28, 'ball');
-  part(mother.root, linen, 0, .84, .154, .37, .49, .095, 'ball');
-  const stirringArm = mother.arms[1];
-  stirringArm.clear();
-  const shoulder = stirringArm.position.clone();
-  const elbow = shoulder.clone();
-  const alongArm = shoulder.clone();
-  const up = shoulder.clone().set(0, 1, 0);
-  const sleeve = part(mother.root, shirt, 0, 0, 0, .145, .34, .15, 'ball');
-  const forearm = part(mother.root, skin, 0, 0, 0, .12, .34, .12, 'ball');
-  const hand = group('Stirring hand', 0, 0, 0, mother.root);
-  part(hand, skin, 0, 0, 0, .132, .133, .14, 'ball');
-  const spoon = group('Cooking spoon', 0, 0, 0, hand);
-  spoon.rotation.x = .60;
-  part(spoon, oak, 0, 0, .145, .043, .041, .344);
-  const spoonBowl = part(spoon, oak, 0, 0, .33, .10, .041, .133, 'ball');
-  spoonBowl.name = 'Spoon bowl';
-
-  function poseArm(mesh, from, to) {
-    alongArm.subVectors(to, from);
-    mesh.scale.y = alongArm.length() + .13;
-    mesh.position.lerpVectors(from, to, .5);
-    mesh.quaternion.setFromUnitVectors(up, alongArm.normalize());
-  }
+  const solveStir=createFamilyArmIK(mother,1);
+  const handOffset=-.052*mother.rig.config.body.height/1.82;
+  const hand=group('Stirring hand',0,handOffset,.004,mother.wrists[1]);
+  const spoon=group('Cooking spoon',0,0,0,hand);
+  spoon.rotation.x=.38;
+  const spoonLength=.62;
+  part(spoon,oak,0,0,.285,.038,.037,.58);
+  const spoonBowl=part(spoon,oak,0,0,spoonLength,.10,.041,.133,'ball');
+  spoonBowl.name='Spoon bowl';
+  const stirTarget=mother.root.position.clone();
 
   const cookingPot = group('Soup pot', stoveX, 1.055, potZ);
   part(cookingPot, 0xa25e54, 0, .165, 0, .53, .29, .53, 'taper');
@@ -125,9 +83,8 @@ export function buildFamily(scene, builder) {
   solid(cageX, cageZ, 1.22, 1.15, 2.28);
 
   const dad = person(builder, scene, 'Father playing with the bird', {
-    x: -4.58, z: -4.10, skin: 0xb87855, hair: 0x49332b, shirt: 0x67939d, pants: 0x4e6457, scale: 1.035,
+    x: -4.58, z: -4.10, skin: 0xb87855, hair: 0x49332b, shirt: 0x67939d, pants: 0x4e6457, height:1.83,preset:'normal',face:'square',hairstyle:'side_parted',facialHair:'mustache',headSize:1.20,
   });
-  part(dad.head, 0x54352c, 0, -.056, .19, .199, .056, .049, 'ball');
   solid(-4.58, -4.1, .52, .48, 1.75);
   const bird = group('Bird in the cage', cageX, 1.34, cageZ, scene);
   part(bird, 0xe9ae49, 0, .11, 0, .27, .28, .225, 'ball');
@@ -141,15 +98,21 @@ export function buildFamily(scene, builder) {
   });
 
   const boy = person(builder, scene, 'Boy sleeping in the blue bedroom', {
-    x: -4.56, y: UPSTAIRS + .87, z: -2.81, skin: 0xd99a71, hair: 0x63402c, shirt: 0x739fcb, pants: 0x598399, scale: .68,
+    x: -4.56, y: UPSTAIRS + .87, z: -2.81, skin: 0xd99a71, hair: 0x63402c, shirt: 0x739fcb, pants: 0x598399, height:1.20,preset:'slim',face:'round',headSize:1.55,hairstyle:'short',
   });
   const girl = person(builder, scene, 'Girl playing with dolls', {
-    x: 2.52, y: UPSTAIRS - .09, z: -3.86, skin: 0xc28761, hair: 0x57402e, shirt: 0xc27a9a, pants: 0x8d659d, scale: .72,
+    x: 2.52, y: UPSTAIRS - .09, z: -3.86, skin: 0xc28761, hair: 0x57402e, shirt: 0xc27a9a, pants: 0x8d659d, height:1.23,preset:'slim',face:'round',headSize:1.55,hairstyle:'long',
   });
-  for (const side of [-1, 1]) {
-    part(girl.head, 0x57402e, side * .207, .066, -.052, .22, .24, .22, 'ball');
-    part(girl.head, rose, side * .267, .125, .002, .115, .091, .08, 'ball');
-  }
+  // Pose the child with hips near the rug and articulated knees/ankles.
+  girl.legs.forEach((leg,i)=>{
+    leg.rotation.set(-1.43,0,i?.22:-.22);
+    girl.knees[i].rotation.x=.18;
+    girl.ankles[i].rotation.x=1.25;
+  });
+  groundSeatedFamilyPerson(girl,UPSTAIRS);
+  // Begin in the same mattress-relative sleeping pose used by the mission.
+  boy.root.rotation.x=-Math.PI/2;
+  boy.setEyes(0);
   const girlBed = group('Rose bedroom bed', 4.72, UPSTAIRS, -3.72);
   part(girlBed, oak, 0, .29, 0, 1.62, .37, 2.56);
   part(girlBed, plum, 0, .68, -1.22, 1.75, 1.31, .15);
@@ -237,7 +200,8 @@ export function buildFamily(scene, builder) {
         const p = ease(t);
         boy.root.position.set(-4.56 - 1.42 * p, UPSTAIRS + .87 * (1 - p), -2.81 - 1.15 * p);
         boy.root.rotation.set(-Math.PI / 2 * (1 - p), -.27 * p, 0);
-        boy.eyes.forEach(eye => { eye.scale.y = .009 + p * .043; });
+        boy.setEyes(p);
+        boy.elbows.forEach(elbow=>{elbow.rotation.x=-.18*(1-p);});
       }),
     girl: task('girl', 'Play dolls with the girl', 'Upstairs, approach the girl beside her dollhouse in the rose bedroom.', 2.36, -3.14, UPSTAIRS, .72, 2.15, 1.5,
       [cue(76, 81, .16, .12), cue(81, 85, .17, .13, .22), cue(84, 91, .19, .12, .51), cue(88, 92, .23, .10, .77)], (t, moving) => {
@@ -254,13 +218,15 @@ export function buildFamily(scene, builder) {
     const phase = t * 4.4;
     const stirRadius = .067 + stirring * .051;
     mother.arms[0].rotation.set(-.67 - stirring * .15, 0, -.16);
-    hand.position.set(Math.cos(phase) * stirRadius, 1.55 + Math.sin(phase * 2) * .016,
-      momZ - potZ - .33 * Math.cos(spoon.rotation.x) + Math.sin(phase) * stirRadius);
-    elbow.set(.29 + hand.position.x * .32, 1.22, .36);
-    poseArm(sleeve, shoulder, elbow);
-    poseArm(forearm, elbow, hand.position);
-    mother.head.rotation.x = .29 + stirring * .12 + Math.sin(phase) * .035;
-    mother.head.rotation.y = hand.position.x * .50;
+    // The bowl must stay in the soup, including during the mission's
+    // larger stir. Work backwards from the bowl to the wrist target.
+    stirTarget.set(Math.cos(phase)*stirRadius,
+      1.365+spoonLength*Math.sin(spoon.rotation.x)+Math.sin(phase*2)*.010-handOffset,
+      momZ-potZ-spoonLength*Math.cos(spoon.rotation.x)+Math.sin(phase)*stirRadius-.004);
+    solveStir(stirTarget);
+    mother.elbows[0].rotation.x=-.46-stirring*.20;
+    mother.head.rotation.x=.22+stirring*.10+Math.sin(phase)*.035;
+    mother.head.rotation.y=stirTarget.x*.50;
     wisps.forEach((wisp, i) => {
       const rise = (t * .53 + i / 3) % 1;
       wisp.position.set(Math.sin(t * 1.8 + i) * .12, .025 + rise * .56, -.03);
@@ -271,6 +237,9 @@ export function buildFamily(scene, builder) {
     dad.head.rotation.y = .12 + Math.sin(t * 1.3) * .15;
     dad.arms[0].rotation.set(-.95 - waving * .39, 0, -.29 + Math.sin(t * 4) * .21);
     dad.arms[1].rotation.z = .12;
+    dad.elbows[0].rotation.x=-.30-waving*.48;
+    dad.wrists[0].rotation.z=waving*.20*Math.sin(t*5);
+    dad.elbows[1].rotation.x=-.08;
     const hop = Math.abs(Math.sin(t * 2.8));
     bird.position.set(cageX + Math.sin(t * 1.35) * .18, 1.34 + (hop ** 10) * (.09 + singing * .31), cageZ);
     bird.rotation.y = Math.sin(t * 1.26) * 1.18 + .5;
@@ -278,9 +247,11 @@ export function buildFamily(scene, builder) {
     if (!awake) boy.head.rotation.z = Math.sin(t * 1.35) * .045;
     else boy.head.rotation.z = .03;
     girl.root.rotation.y = -.18;
-    girl.legs.forEach((leg, i) => { leg.rotation.x = -1.19; leg.rotation.z = i ? .26 : -.26; });
     girl.arms[0].rotation.x = -1.01 + .23 * Math.sin(t * 3.2);
     girl.arms[1].rotation.x = -.76 - .42 * Math.sin(t * 3.2) - playing * .28;
+    girl.elbows[0].rotation.x=-.33-.25*playing;
+    girl.elbows[1].rotation.x=-.45-.20*Math.sin(t*3.2);
+    girl.wrists[1].rotation.z=.12*Math.sin(t*3.2);
     girl.head.rotation.x = .18 + Math.sin(t * 2.1) * .08;
     dolls.forEach((doll, i) => {
       const bounce = (i === 1 ? .19 : .03) + .24 * playing;
@@ -289,6 +260,7 @@ export function buildFamily(scene, builder) {
     });
   }
 
+  pose(true);
   return {
     tasks,
     get awake() { return awake; },
@@ -297,7 +269,12 @@ export function buildFamily(scene, builder) {
       pose(still);
     },
     reset() {
-      time = 0;
+      time=stirring=waving=singing=playing=0;
+      awake=false;
+      boy.root.position.set(-4.56,UPSTAIRS+.87,-2.81);
+      boy.root.rotation.set(-Math.PI/2,0,0);
+      boy.setEyes(0);
+      boy.elbows.forEach(elbow=>{elbow.rotation.x=-.18;});
       pose(true);
     },
   };
