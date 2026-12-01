@@ -31,6 +31,7 @@ function responsesRequest(array $config, stdClass $instruction, stdClass $limits
     $references = [
         'Humanoid rig' => readDefinition('humanoid.json'),
         'Geometry schema' => readDefinition('schemas/geometry.schema.json'),
+        'Character appearance patch schema' => readDefinition('schemas/character.schema.json'),
         'Animation schema' => readDefinition('schemas/animation.schema.json'),
         'Response envelope schema' => readDefinition('schemas/ai-response.schema.json'),
         'Session limits' => $limits,

@@ -23,7 +23,9 @@ export function validateAiResponse(response, maxOperations) {
     const label = `operation ${index + 1}`;
     object(operation, ['operation', 'type', 'targetId', 'asset'], label);
     if (!['add', 'replace', 'remove'].includes(operation.operation) ||
-        !['accessory', 'animation'].includes(operation.type)) throw new Error(`Invalid ${label} type.`);
+        !['accessory', 'animation', 'character'].includes(operation.type)) throw new Error(`Invalid ${label} type.`);
+    if (operation.type === 'character' && (operation.operation === 'add' || operation.targetId !== 'character-base' ||
+        (operation.operation === 'replace' && operation.asset?.id !== 'character-base'))) throw new Error('Invalid character mutation target.');
     const adding = operation.operation === 'add';
     if (adding ? operation.targetId !== null :
       typeof operation.targetId !== 'string' || !assetId.test(operation.targetId)) {

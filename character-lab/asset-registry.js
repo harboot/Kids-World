@@ -1,3 +1,4 @@
+import { characterId, defaultCharacter, patchCharacter } from './character.js';
 import { repairGeometry } from './geometry-repair.js';
 import { actionDuration } from './animation-engine.js';
 import { validateAiResponse } from './ai-response-validator.js';
@@ -5,15 +6,16 @@ import { inspectGeometry, validateAnimation } from './validator.js';
 
 const encoder = new TextEncoder();
 
-function contextFor(entries, activeActionId) {
+function contextFor(entries, activeActionId, character) {
   const context = { accessories: [], animations: [], activeActionId };
   for (const { type, asset } of entries.values()) {
     (type === 'accessory' ? context.accessories : context.animations).push(asset);
   }
+  if (character) context.character = character;
   return context;
 }
 
-function checkBudget(entries, activeId, limits) {
+function checkBudget(entries, activeId, limits, character) {
   const totals = { accessories: 0, animations: 0, nodes: 0, triangles: 0, keyframes: 0 };
   for (const { cost } of entries.values()) {
     for (const [key, value] of Object.entries(cost)) totals[key] += value;
@@ -21,23 +23,29 @@ function checkBudget(entries, activeId, limits) {
   for (const [key, value] of Object.entries(totals)) {
     if (value > limits[key]) throw new Error(`Session limit exceeded for ${key}.`);
   }
-  if (encoder.encode(JSON.stringify(contextFor(entries, activeId))).length > limits.contextBytes) {
+  if (encoder.encode(JSON.stringify(contextFor(entries, activeId, character))).length > limits.contextBytes) {
     throw new Error('Session context is too large.');
   }
 }
 
-export function createAssetRegistry({ spec, limits, defaultActionId, buildAccessory, selectAnimation, stopAnimation }) {
+export function createAssetRegistry({ spec, limits, defaultActionId, buildAccessory, selectAnimation, stopAnimation, stageCharacter }) {
   let entries = new Map();
   let activeId = null;
+  let character = stageCharacter ? defaultCharacter() : undefined;
 
   return {
-    context() { return structuredClone(contextFor(entries, activeId)); },
+    context() { return structuredClone(contextFor(entries, activeId, character)); },
     export(id) {
+      if (id === characterId && character) return {filename:characterId+'.json',json:JSON.stringify(character,null,2)+'\n'};
       const entry = entries.get(id);
       if (!entry) return null;
       return { filename: entry.asset.id + '.json', json: JSON.stringify(entry.asset, null, 2) + '\n' };
     },
     delete(id) {
+      if (id === characterId && character) {
+        this.apply({version:1,message:'Base restored.',operations:[{operation:'remove',type:'character',targetId:characterId}]});
+        return true;
+      }
       const entry = entries.get(id);
       if (!entry) return false;
       if (activeId === id) {
@@ -62,9 +70,17 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
       const touched = new Set();
       const warnings = [];
       let latestAnimation;
+      let nextCharacter = character;
+      let rebuild = false;
       for (const { operation, type, targetId, asset: definition } of response.operations) {
+        if (type === 'character') {
+          if (!stageCharacter || rebuild) throw new Error('Only one character mutation is supported per request.');
+          nextCharacter = operation === 'remove' ? defaultCharacter() : patchCharacter(character, definition);
+          rebuild = true;
+          continue;
+        }
         const id = operation === 'add' ? definition.id : targetId;
-        if (touched.has(id) || id === defaultActionId) {
+        if (touched.has(id) || id === defaultActionId || id === characterId) {
           throw new Error(`Asset ID "${id}" is repeated or reserved.`);
         }
         touched.add(id);
@@ -103,22 +119,33 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
       if (nextActive !== null && proposed.get(nextActive)?.type !== 'animation') {
         throw new Error('The selected action is missing or is not an animation.');
       }
-      checkBudget(proposed, nextActive, limits);
+      checkBudget(proposed, nextActive, limits, nextCharacter);
 
       const staged = [];
+      let replacement;
       try {
+        if (rebuild) replacement = stageCharacter(nextCharacter);
         for (const [id, entry] of proposed) {
-          if (entry.type !== 'accessory' || entry === entries.get(id)) continue;
-          entry.handle = buildAccessory(entry.asset);
-          staged.push(entry.handle);
-          warnings.push(...(entry.handle.warnings ?? []).map(message => entry.asset.name + ': ' + message));
+          if (entry.type !== 'accessory' || (!rebuild && entry === entries.get(id))) continue;
+          let handle;
+          try { handle = (replacement?.buildAccessory ?? buildAccessory)(entry.asset); }
+          catch (error) {
+            if (!rebuild || touched.has(id)) throw error;
+            proposed.delete(id);
+            warnings.push(entry.asset.name + ': could not be fitted to the changed body; removed.');
+            continue;
+          }
+          proposed.set(id, {...entry, handle});
+          staged.push(handle);
+          warnings.push(...(handle.warnings ?? []).map(message => entry.asset.name + ': ' + message));
         }
         for (const handle of staged) handle.attach();
-        if (nextActive !== activeId || proposed.get(nextActive) !== entries.get(activeId)) {
-          selectAnimation(proposed.get(nextActive)?.asset ?? null);
+        if (rebuild || nextActive !== activeId || proposed.get(nextActive) !== entries.get(activeId)) {
+          (replacement?.selectAnimation ?? selectAnimation)(proposed.get(nextActive)?.asset ?? null);
         }
       } catch (error) {
         for (const handle of staged) handle.dispose();
+        replacement?.dispose();
         throw error;
       }
 
@@ -126,6 +153,8 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
         if (proposed.get(id) !== entry) entry.handle?.dispose();
         if (!proposed.has(id) && entry.type === 'animation') stopAnimation?.(id);
       }
+      replacement?.commit();
+      character = nextCharacter;
       entries = proposed;
       activeId = nextActive;
       return warnings;
@@ -135,6 +164,10 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
       for (const entry of entries.values()) entry.handle?.dispose();
       entries.clear();
       activeId = null;
+      if (stageCharacter) {
+        character=defaultCharacter();
+        stageCharacter(character).commit();
+      }
     },
   };
 }

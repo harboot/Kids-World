@@ -133,9 +133,20 @@ export function createViewer(container, character, update, onTrigger) {
   });
 
   return {
+    setCharacter(next) {
+      character.root.removeFromParent();
+      character=next;
+      scene.add(character.root);
+      const height=character.spec.dimensions.height;
+      target.y=1.06*height/1.82;
+      distance=Math.max(distance,defaults.distance*height/1.82);
+      positionCamera();
+    },
     focus() { canvas.focus({ preventScroll: true }); },
     reset() {
       ({ yaw, pitch, distance } = defaults);
+      target.y=1.06*character.spec.dimensions.height/1.82;
+      distance*=character.spec.dimensions.height/1.82;
       pointers.clear();
       tap = null;
       positionCamera();

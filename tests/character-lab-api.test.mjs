@@ -118,7 +118,7 @@ test('PHP endpoint enforces the method, exact CORS allowlist, bearer authenticat
   assert.equal(JSON.stringify(request).includes(token), false);
   assert.equal(JSON.stringify(request).includes('mock-upstream-key'), false);
   assert.equal(request.instructions.includes('Perbesar topinya'), false);
-  for (const label of ['Humanoid rig','Geometry schema','Animation schema','Response envelope schema','Session limits','Accessory example','Hollow vessel and side-handle example','Animation example']) {
+  for (const label of ['Humanoid rig','Geometry schema','Character appearance patch schema','Animation schema','Response envelope schema','Session limits','Accessory example','Hollow vessel and side-handle example','Animation example']) {
     assert.ok(request.instructions.includes('\n\n' + label + '\n{'), label);
   }
   assert.ok(request.instructions.includes('"leftKnee"'));

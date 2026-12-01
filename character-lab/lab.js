@@ -1,5 +1,5 @@
 import { actionDuration, createAnimationPlayer } from './animation-engine.js';
-import { createCharacter } from './character.js';
+import { createCharacter, defaultCharacter, characterId } from './character.js';
 import { createAccessory } from './geometry-engine.js';
 import { createViewer } from './viewer.js';
 import { loadAiConfig, loadAccessToken, persistAccessToken, validAccessToken } from './ai-config.js';
@@ -63,8 +63,8 @@ async function start() {
     readJson(new URL('./samples/animations/walk.json', import.meta.url)),
     readJson(new URL('./ai-limits.json', import.meta.url)),
   ]);
-  const character = createCharacter();
-  const player = createAnimationPlayer(character, walk);
+  let character = createCharacter();
+  let player = createAnimationPlayer(character, walk);
   const reset = document.querySelector('#reset');
   const form = document.querySelector('#generate-form');
   const prompt = document.querySelector('#prompt');
@@ -141,12 +141,33 @@ async function start() {
     buildAccessory: asset => createAccessory(asset, character, { attach: false }),
     selectAnimation: clip => player.select(clip),
     stopAnimation: id => player.stop(id),
+    stageCharacter(config) {
+      const next=createCharacter(undefined,config);
+      let nextPlayer;
+      try { nextPlayer=createAnimationPlayer(next,walk); }
+      catch(error) { next.dispose(); throw error; }
+      return {
+        buildAccessory: asset=>createAccessory(asset,next,{attach:false}),
+        selectAnimation: clip=>nextPlayer.select(clip),
+        dispose:()=>next.dispose(),
+        commit() {
+          const previous=character;
+          viewer.setCharacter(next);
+          character=next;
+          player=nextPlayer;
+          previous.dispose();
+          showStatus();
+        },
+      };
+    },
   });
 
   function renderAssets() {
-    const { accessories, animations, activeActionId } = registry.context();
+    const { accessories, animations, activeActionId, character: appearance } = registry.context();
+    const transformed = JSON.stringify(appearance) !== JSON.stringify(defaultCharacter());
+    const bodyAssets = transformed ? [{id:characterId,name:'Character appearance'}] : [];
     list.replaceChildren();
-    for (const [type, assets] of [['Accessory', accessories], ['Animation', animations]]) {
+    for (const [type, assets] of [['Character', bodyAssets], ['Accessory', accessories], ['Animation', animations]]) {
       for (const asset of assets) {
         const row = document.createElement('li');
         row.className = 'asset-row';
@@ -154,7 +175,7 @@ async function start() {
         const name = document.createElement('strong');
         name.textContent = asset.name;
         const detail = document.createElement('small');
-        const description = type === 'Accessory' ? asset.socket.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase() :
+        const description = type === 'Character' ? 'Body / appearance' : type === 'Accessory' ? asset.socket.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase() :
           `${Number(actionDuration(asset).toFixed(2))}\u00a0s`;
         detail.textContent = `${type} · ${description}`;
         text.append(name, detail);
@@ -187,7 +208,7 @@ async function start() {
         list.append(row);
       }
     }
-    empty.hidden = accessories.length + animations.length !== 0;
+    empty.hidden = transformed || accessories.length + animations.length !== 0;
   }
 
   const controller = createGenerationController({

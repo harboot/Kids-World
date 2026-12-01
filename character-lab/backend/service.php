@@ -40,11 +40,24 @@ function parseRequest(string $raw, stdClass $limits): stdClass
     }
 
     $context = $request->context;
-    if (count((array) $context) !== 3 || !is_array($context->accessories ?? null) ||
+    if (array_diff(array_keys((array) $context), ['accessories','animations','activeActionId','character']) || !is_array($context->accessories ?? null) ||
         !is_array($context->animations ?? null) || !property_exists($context, 'activeActionId') ||
         count($context->accessories) > $limits->accessories || count($context->animations) > $limits->animations ||
         strlen(encode($context)) > $limits->contextBytes) {
         throw new ApiError(400, 'Invalid or excessive session context.');
+    }
+    if (property_exists($context, 'character')) {
+        $appearance = $context->character;
+        if (!$appearance instanceof stdClass || ($appearance->version ?? null) !== 1 ||
+            ($appearance->id ?? null) !== 'character-base' || strlen(encode($appearance)) > 16384 ||
+            array_diff(array_keys((array) $appearance), ['version','id','body','skin','face','hair','clothing'])) {
+            throw new ApiError(400, 'Invalid character appearance context.');
+        }
+        foreach (['body','skin','face','hair','clothing'] as $section) {
+            if (property_exists($appearance, $section) && !($appearance->$section instanceof stdClass)) {
+                throw new ApiError(400, 'Invalid character appearance section.');
+            }
+        }
     }
     $ids = [];
     $nodes = 0;
@@ -53,7 +66,7 @@ function parseRequest(string $raw, stdClass $limits): stdClass
         $field = $type === 'accessory' ? 'nodes' : 'tracks';
         foreach ($assets as $asset) {
             if (!$asset instanceof stdClass || ($asset->version ?? null) !== 1 || !assetId($asset->id ?? null) ||
-                $asset->id === 'walk' || isset($ids[$asset->id]) || !is_string($asset->name ?? null) ||
+                in_array($asset->id, ['walk','character-base'], true) || isset($ids[$asset->id]) || !is_string($asset->name ?? null) ||
                 !is_array($asset->$field ?? null)) {
                 throw new ApiError(400, 'Invalid asset in session context.');
             }
