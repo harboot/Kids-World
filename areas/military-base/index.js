@@ -84,7 +84,7 @@ export const militaryBase = {
         }
         hangar.update(dt, position);
         missions.update(dt, position);
-        soldiers.update(time, dt);
+        soldiers.update(time, dt, missions.viewPosition ?? position);
         lighting.update(missions.viewPosition ?? position ?? camera?.position ?? metadata.spawn);
         moving.update();
       },

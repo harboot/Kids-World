@@ -1,3 +1,4 @@
+import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { palaceGround } from './palace.js';
 import { thronePose } from './decorations.js';
@@ -120,8 +121,13 @@ export function buildCastleNpcs(THREE, builder, services) {
       freezeBodies.push(buildFrozenBody(THREE, builder, person, head, iceBlockGeometry, iceBlockMaterial));
     }
     const facingThrone = Math.atan2(thronePose.x - x, thronePose.z - z);
-    return (elapsed, still, throneOccupied, bellRinging) => {
-      if (frozen && person !== goodElsa?.actor) return;
+    const shouldPose = createAnimationDistanceGate();
+    let wasFrozen = false;
+    return (elapsed, still, throneOccupied, bellRinging, player, dt) => {
+      if (frozen && person !== goodElsa?.actor) { wasFrozen = true; return; }
+      const force = wasFrozen || still || royal || site.bellGuard;
+      wasFrozen = false;
+      if (!shouldPose(dt, player, person.position, force)) return;
       const phase = elapsed * 1.2 + index * 1.73;
       const glance = still ? 0 : Math.sin(phase);
       const dancing = royal && throneOccupied;
@@ -155,7 +161,7 @@ export function buildCastleNpcs(THREE, builder, services) {
     },
     reset: elsa.reset,
     update(dt, elapsed, still, throneOccupied, bellRinging, player) {
-      poses.forEach(pose => pose(elapsed, still, throneOccupied, bellRinging));
+      poses.forEach(pose => pose(elapsed, still, throneOccupied, bellRinging, player, dt));
       elsa.update(dt, still, throneOccupied, player);
     },
   };
