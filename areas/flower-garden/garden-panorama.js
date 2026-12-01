@@ -58,7 +58,7 @@ export function addPanorama(THREE, { scene, mesh, box, facet, matte, instances }
       reflections.push([x, -.389, z, .5 + random() * 1.65, 1, .052 + random() * .045, .18 + lake.angle]);
     }
   }
-  instances(ripple, highlights, reflections);
+  instances(ripple, highlights, reflections, null, false, 65);
 
   const trunks = [];
   const broadleaf = [];

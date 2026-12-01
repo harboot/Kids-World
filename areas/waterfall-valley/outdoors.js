@@ -1,3 +1,4 @@
+import { spatialBuckets, registerDistanceBatch } from '../../core/object-distance.js';
 import { flyingFoxRoute } from './flying-fox.js';
 import { detailClearing } from './detail-sites.js';
 import { seededRandom } from '../../core/random.js';
@@ -168,14 +169,20 @@ export function addForest(THREE, scene, terrain, bedrock, bridges) {
     }
   }
 
-  function finish(name, batch, geometry, material) {
-    const mesh = new THREE.InstancedMesh(geometry, material, batch.length);
-    mesh.name = name;
-    batch.forEach(({ matrix, color }, i) => {
-      mesh.setMatrixAt(i, matrix);
-      mesh.setColorAt(i, color);
-    });
-    scene.add(mesh);
+  function finish(name, batch, geometry, material, distance = 0) {
+    const groups = distance ? spatialBuckets(batch, entry => [entry.matrix.elements[12],entry.matrix.elements[14]]) : [batch.map((_,i)=>i)];
+    for (const [cell, indices] of groups.entries()) {
+      if (!indices.length) continue;
+      const mesh = new THREE.InstancedMesh(geometry, material, indices.length);
+      mesh.name = distance ? name + ' / cell ' + cell : name;
+      indices.forEach((source, i) => {
+        const {matrix,color}=batch[source];
+        mesh.setMatrixAt(i, matrix);
+        mesh.setColorAt(i, color);
+      });
+      scene.add(mesh);
+      if (distance) registerDistanceBatch(scene, mesh, distance);
+    }
   }
   const facets = new THREE.MeshLambertMaterial({ flatShading: true });
   const stones = new THREE.DodecahedronGeometry(1);
@@ -186,8 +193,8 @@ export function addForest(THREE, scene, terrain, bedrock, bridges) {
   finish('Pine trunks', trunks, new THREE.CylinderGeometry(0.67, 1.15, 1, 5), facets);
   finish('Pine crowns', tree, new THREE.CylinderGeometry(0.04, 1, 1, 7), facets);
   finish('Granite boulders', rocks, stones, facets);
-  finish('Alpine undergrowth', bushes, stones, facets);
-  finish('Bunchgrasses', grass, new THREE.ConeGeometry(1, 1, 4), facets);
+  finish('Alpine undergrowth', bushes, stones, facets, 80);
+  finish('Bunchgrasses', grass, new THREE.ConeGeometry(1, 1, 4), facets, 60);
   finish('Faceted clouds', clouds, new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: false }));
   return { obstacles: obstacles.filter(({ x,z }) => !detailClearing(x,z)),
     waterRocks: waterRocks.filter(({ x,z }) => !detailClearing(x,z)) };

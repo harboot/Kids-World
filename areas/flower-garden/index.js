@@ -1,3 +1,4 @@
+import { spatialBuckets, registerDistanceBatch } from '../../core/object-distance.js';
 import { addMesh, rectangleBounds } from '../../core/geometry.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { seededRandom } from '../../core/random.js';
@@ -169,19 +170,26 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
   pen(-9.8, -0.9, -11.5, -2.1, 'cow', roofRed);
   pen(0.8, 9.4, -10.1, -2.1, 'chicken', roofBlue);
 
-  function instances(geometry, material, rows, colors, shadow = false) {
-    const batch = new THREE.InstancedMesh(geometry, material, rows.length);
-    rows.forEach(([x, y, z, sx, sy, sz, angle = 0, pitch = 0], index) => {
-      transform.position.set(x, y, z);
-      transform.scale.set(sx, sy, sz);
-      transform.rotation.set(pitch, angle, 0);
-      transform.updateMatrix();
-      batch.setMatrixAt(index, transform.matrix);
-      if (colors) batch.setColorAt(index, colors[index]);
-    });
-    batch.castShadow = shadow;
-    batch.receiveShadow = true;
-    scene.add(batch);
+  function instances(geometry, material, rows, colors, shadow = false, distance = 0) {
+    const groups = distance && !shadow ? spatialBuckets(rows, row => [row[0],row[2]]) : [rows.map((_,i)=>i)];
+    for (const [cell, indices] of groups.entries()) {
+      if (!indices.length) continue;
+      const batch = new THREE.InstancedMesh(geometry, material, indices.length);
+      if (distance) batch.name = 'Garden decorative cell ' + cell;
+      indices.forEach((source, index) => {
+        const [x,y,z,sx,sy,sz,angle=0,pitch=0]=rows[source];
+        transform.position.set(x, y, z);
+        transform.scale.set(sx, sy, sz);
+        transform.rotation.set(pitch, angle, 0);
+        transform.updateMatrix();
+        batch.setMatrixAt(index, transform.matrix);
+        if (colors) batch.setColorAt(index, colors[source]);
+      });
+      batch.castShadow = shadow;
+      batch.receiveShadow = true;
+      scene.add(batch);
+      if (distance) registerDistanceBatch(scene, batch, distance);
+    }
   }
 
   instances(box, wood, posts.map(([x, z]) => [x, 0.75, z, 0.21, 1.5, 0.21]), null, true);

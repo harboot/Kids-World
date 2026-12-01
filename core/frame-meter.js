@@ -68,7 +68,8 @@ export function createFrameMeter(label) {
           `Triangles ${fmt(metrics.triangles)} · Calls ${fmt(metrics.calls)}`,
           `Scene snapshot: ${fmt(sceneStats?.triangles)} tris · ${fmt(sceneStats?.meshes)} meshes`,
           `Geo ${fmt(metrics.geometries)} · Tex ${fmt(metrics.textures)}`,
-          `Camera far ${fmt(metrics.far)}`
+          `Camera far ${fmt(metrics.far)}`,
+          `Distance batches ${fmt(metrics.distanceCulled)} / ${fmt(metrics.distanceTotal)} culled`
         ].map(line => '\n' + line).join('');
       }
       refreshAt = stamp + refreshMs;
