@@ -147,7 +147,7 @@ export function buildStaircase(THREE, builder, document) {
   function pose() {
     for (const { model, growth } of segments) {
       model.visible = growth !== null;
-      model.position.y = growth === 1 ? 0 : -0.58 * (1 - (growth ?? 0)) ** 3;
+      model.position.y = growth === 1 ? 0 : -1.25 * (1 - (growth ?? 0)) ** 2;
     }
     const limit = builtFraction();
     barricades.forEach((model, i) => { model.visible = limit === (i + 1) / layers; });

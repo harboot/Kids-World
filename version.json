@@ -1,13 +1,13 @@
 {
-  "version": "0618cf31a8cf064de39aa40510b3ac4b9863b555c94073c6e9032613a551fb7e",
+  "version": "0204911387f99ff4bafaef1b2115b23f88ff0e34ee25dc0da978e525c81f6eb9",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "d707e83c69853ddada23ef02be7a7322622e25d4d0b52aefbfb5eefd9221cbd6"
+      "revision": "4ae7a95d094ba7c817025c8338d410a5f4fd658aebaaea4acf85240474c026e5"
     },
     {
       "path": "./area-stats.json",
-      "revision": "c614a583488d3246d514b5714fa53ff7d419a5af6e78c3ae5ddf5baddea909cd"
+      "revision": "fc1883f6baf98a696c7d0e98d6d2580e0fdc8509ae920d85b8423aac0d2b400c"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -183,11 +183,11 @@
     },
     {
       "path": "./areas/frozen-castle/activities.js",
-      "revision": "d1852704c7dbc294e155069ed81efd05a3a52e0cf5b7a605cf8cfc7715c95f39"
+      "revision": "2038df4d68923dcc3721b837a3673a26eda11752723dae631bac04b781853150"
     },
     {
       "path": "./areas/frozen-castle/decorations.js",
-      "revision": "ddb0d824f4dfd8be4e727abd4cfd443d6011f1ba1fa65c0195e4abd811ee21fa"
+      "revision": "5f931179036c6354390009142535e9c71f57ab7e6e7d1e5e8aaf5a4eaa577961"
     },
     {
       "path": "./areas/frozen-castle/frozen-castle.jpg",
@@ -195,15 +195,19 @@
     },
     {
       "path": "./areas/frozen-castle/index.js",
-      "revision": "9d0ce7299472659eb6464e5a8d7043305c5d50742a15f8d0d984fc3ecfa90dc9"
+      "revision": "12b4dc51bb2e0fa530b207d0d430710037fca285fe3780189d559bd54362ed53"
     },
     {
       "path": "./areas/frozen-castle/metadata.js",
-      "revision": "473bf08fb0aaa53ca93793020d53837e8e11c072121a1a2faa2d8f962f649021"
+      "revision": "0748f87d5174e975766c107abe2b1be1398374314df15aa71f18d6895fe4e009"
     },
     {
       "path": "./areas/frozen-castle/music.js",
       "revision": "fba26596b593195c595e30783a28e435b024ce81e8c0da07051884941bf9778c"
+    },
+    {
+      "path": "./areas/frozen-castle/npcs.js",
+      "revision": "c33e63017dc3deaa6f4906bf4a75c68b739575b32ff2efb12c476af8118a4e88"
     },
     {
       "path": "./areas/frozen-castle/palace.js",
@@ -211,7 +215,7 @@
     },
     {
       "path": "./areas/frozen-castle/staircase.js",
-      "revision": "baf932fe8f0d81e2e7a0f40a1c9ef43f32372c0d01131b912fab209a19d9cc68"
+      "revision": "7ff170cc549a79aa3e54d2c7ecf7d47fac397df725a245cc6564b8613f4df4bb"
     },
     {
       "path": "./areas/frozen-castle/summit.js",
@@ -959,7 +963,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "aadce195819e4120671cf7f936e248eab34eda70bfe3b1b60bdc3a227a65b00c"
+      "revision": "dc04870db6d028c6f01094a6b78018c96ceae703df6cabe7dcdb6e03c9730a33"
     },
     {
       "path": "./core/geometry.js",

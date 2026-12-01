@@ -49,10 +49,10 @@ async function fixture({ saved = [], still = false } = {}) {
 
 const completionNotice = 'Castle Magic Restored! Frozen Castle complete!';
 
-function assertProgress(area, { crystals = 0, stairs = 0, melody = 0, stairsFinished = stairs === 3 } = {}) {
+function assertProgress(area, { crystals = 0, stairs = 0, melody = 0, stairsFinished = stairs === 1 } = {}) {
   assert.deepEqual(area.missionStatus.missions, [
-    { id: 'crystals', title: 'Activate ice crystals', current: crystals, total: 4, complete: crystals === 4 },
-    { id: 'stairs', title: 'Build the ice staircase', current: stairs, total: 3, complete: stairsFinished },
+    { id: 'crystals', title: 'Activate ice crystals', current: crystals, total: 2, complete: crystals === 2 },
+    { id: 'stairs', title: 'Build the ice staircase', current: stairs, total: 1, complete: stairsFinished },
     { id: 'melody', title: 'Play the crystal melody', current: melody, total: 3, complete: melody === 3 },
   ]);
 }
@@ -78,8 +78,8 @@ function finishMission(game, mission) {
   if (mission === 'crystals') game.crystals.forEach(item => item.act());
   if (mission === 'melody') [...game.music].reverse().forEach(item => item.act());
   if (mission === 'stairs') {
-    for (let i = 0; i < 3; i++) game.stairs.act();
-    game.worlds.update(0.6);
+    game.stairs.act();
+    game.worlds.update(6);
   }
 }
 
@@ -166,55 +166,71 @@ test('the outdoor railings contain walking and jumping on every side of the summ
   worlds.unload();
 });
 
-test('each terrace corner has a giant solid crystal and all four activate the chandelier', async () => {
+test('only the two front terrace crystals activate and project light from their tips', async t => {
   const game = await fixture();
-  const { worlds, area, scene, crystals, music, stairs, cues } = game;
-  const chandelier = scene.getObjectByName('Crystal chandelier').children[1].material;
-  const dim = chandelier.emissiveIntensity;
+  const { worlds, area, scene, crystals, music, cues } = game;
+  t.after(worlds.unload);
   assertProgress(area);
-  assert.equal(crystals.length, 4);
+  assert.equal(crystals.length, 2);
   assert.equal(music.length, 3);
-  assert.ok(stairs.active);
+  assert.equal(scene.getObjectByName('Activation crystal 3'), undefined);
+  assert.deepEqual(crystals.map(({ x, z }) => [x, z]), [[17.90, 18.01], [-17.81, 17.81]]);
 
-  const corners = new Set();
   for (const [i, crystal] of crystals.entries()) {
     const { x, z } = crystal;
-    corners.add([Math.sign(x), Math.sign(z)].join(','));
-    assert.ok(Math.abs(x) > 17 && Math.abs(z) > 17, 'the crystal is on an outdoor corner');
     const model = scene.getObjectByName('Activation crystal ' + (i + 1));
     assert.equal(model.position.x, x);
     assert.equal(model.position.z, z);
-    assert.ok(new THREE.Box3().setFromObject(model).max.y > 7.9, 'the crystal is monument-sized');
-    assert.equal(walkElevation(area, { x: x * 0.85, z }, x, z, 0, true), null, 'the player cannot cross the pedestal');
+    const beam = model.getObjectByName('Crystal sky beam');
+    const tip = [7, 7.54][i];
+    assert.ok(Math.abs(new THREE.Box3().setFromObject(model.children[0]).max.y - tip) < 1e-7);
+    const beamBounds = new THREE.Box3().setFromObject(beam);
+    assert.ok(Math.abs(beamBounds.min.y - tip) < 1e-7);
+    assert.ok(beamBounds.max.y > 40);
+    assert.equal(beam.visible, false);
+    assert.equal(walkElevation(area, { x: x * 0.85, z }, x, z, 0, true), null);
+
+    const previousCues = cues.length;
+    crystal.act();
+    const activeCues = cues.length;
+    assert.ok(activeCues > previousCues);
+    crystal.act();
+    assert.equal(cues.length, activeCues);
+    assert.equal(beam.visible, true);
+    assertProgress(area, { crystals: i + 1 });
   }
-  assert.equal(corners.size, 4);
-
-  const thirdCrystal = scene.getObjectByName('Activation crystal 3');
-  const glow = thirdCrystal.children[0].material;
-  const dimCrystal = glow.emissiveIntensity;
-  crystals[2].act();
-  assert.ok(thirdCrystal.getObjectByName('Crystal sparkles').visible);
-  crystals[2].act();
-  assert.equal(cues.length, 1);
-  assertProgress(area, { crystals: 1 });
-  worlds.update(0.5);
-  assert.ok(glow.emissiveIntensity > dimCrystal);
-  assert.equal(chandelier.emissiveIntensity, dim);
-
-  crystals[0].act();
-  assertProgress(area, { crystals: 2 });
-  crystals[1].act();
   finishMission(game, 'stairs');
   finishMission(game, 'melody');
-  assertProgress(area, { crystals: 3, stairs: 3, melody: 3 });
-  assert.equal(chandelier.emissiveIntensity, dim);
-  crystals[3].act();
-  worlds.update(0.7);
-  assertProgress(area, { crystals: 4, stairs: 3, melody: 3 });
+  assertProgress(area, { crystals: 2, stairs: 1, melody: 3 });
   assert.deepEqual(game.notifications, [completionNotice]);
-  assert.ok(chandelier.emissiveIntensity > dim);
-  assert.ok(crystals.every(item => !item.active));
-  worlds.unload();
+});
+
+test('sitting lowers and lights the chandelier, and standing raises and dims it', async t => {
+  const game = await fixture();
+  const { worlds, area, scene } = game;
+  t.after(worlds.unload);
+  const chandelier = scene.getObjectByName('Crystal chandelier');
+  const light = chandelier.getObjectByName('Chandelier light');
+  const throne = area.interactions.find(item => item.label === 'Sit on Ice Throne');
+  let stand;
+  const restingY = chandelier.position.y;
+  finishMission(game, 'crystals');
+  assert.equal(light.intensity, 0);
+  throne.act({ sit(pose, label, onStand) {
+    assert.equal(label, 'Stand up');
+    stand = onStand;
+  } });
+  worlds.update(0.7);
+  assert.ok(chandelier.position.y < restingY && chandelier.position.y > restingY - 0.85);
+  assert.ok(light.intensity > 0);
+  worlds.update(2.2);
+  assert.equal(chandelier.position.y, restingY - 0.85);
+  stand();
+  worlds.update(0.7);
+  assert.ok(chandelier.position.y > restingY - 0.85 && chandelier.position.y < restingY);
+  worlds.update(2.2);
+  assert.equal(chandelier.position.y, restingY);
+  assert.equal(light.intensity, 0);
 });
 
 test('the curved staircase forms exactly three sections and safely connects the upper balcony', async () => {
@@ -244,11 +260,15 @@ test('the curved staircase forms exactly three sections and safely connects the 
 
   let progress = -0.03;
   for (let i = 0; i < models.length; i++) {
+    if (i === 0) stairs.act();
     stairs.act();
+    assert.equal(stairs.active, false);
     assert.equal(models.filter(model => model.visible).length, i + 1);
     assert.ok(models[i].position.y < 0);
-    assertProgress(area, { stairs: i + 1, stairsFinished: false });
-    worlds.update(0.6);
+    assertProgress(area);
+    worlds.update(1);
+    assert.ok(models[i].position.y < 0, 'each section animates for longer than one second');
+    worlds.update(1);
     assert.equal(models[i].position.y, 0);
     const end = (i + 1) / 3;
     for (; progress < end - 0.038; progress += 0.005) {
@@ -263,7 +283,7 @@ test('the curved staircase forms exactly three sections and safely connects the 
   stairs.act();
   assert.equal(stairs.active, false);
   assert.ok(barriers.every(model => !model.visible));
-  assertProgress(area, { stairs: 3 });
+  assertProgress(area, { stairs: 1 });
 
   for (; progress <= 1; progress += 0.005) walkToward(stairPoint(progress));
   for (let x = -4.45; x <= 0; x += 0.08) walkToward({ x, z: 11.72 });
@@ -322,7 +342,7 @@ test('all mission orders record completion only once', async () => {
   ]) {
     const game = await fixture({ saved: [`snow@${areas.snow.completionRevision}`] });
     const { worlds, area, recorded, writes, getStorage, notifications } = game;
-    const totals = { crystals: 4, stairs: 3, melody: 3 };
+    const totals = { crystals: 2, stairs: 1, melody: 3 };
     const completed = {};
     assert.equal(game.progress.has(ID), false);
     order.forEach((mission, index) => {
@@ -356,13 +376,17 @@ test('restart and replay restore temporary states, retain completion, and releas
   const models = stairsModels(scene);
   for (const mission of ['melody', 'stairs', 'crystals']) finishMission(game, mission);
   assert.ok(aurora.visible && progress.has(ID));
+  const throne = area.interactions.find(item => item.label === 'Sit on Ice Throne');
+  throne.act({ sit() {} });
   assert.ok(chandelier.emissiveIntensity > originalGlow);
   assert.ok(fountain.position.equals(originalPosition));
   assert.equal(sparkles.visible, false);
+  assert.ok(scene.getObjectByName('Crystal sky beam').visible);
   assert.ok(models.every(model => model.position.y === 0));
   worlds.reset();
   assertProgress(area);
   assert.equal(chandelier.emissiveIntensity, originalGlow);
+  assert.equal(scene.getObjectByName('Crystal sky beam').visible, false);
   assert.equal(aurora.visible, false);
   assert.ok(models.every(model => !model.visible));
   assert.ok(scene.getObjectByName('Musical crystal 1').children[1].visible === false);

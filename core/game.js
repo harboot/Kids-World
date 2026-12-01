@@ -546,7 +546,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     };
   }
 
-  function sit(pose, standLabel) {
+  function sit(pose, standLabel, onStand) {
     const revision = interactionRevision;
     player.sit(pose);
     game.dataset.seated = 'true';
@@ -559,6 +559,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
         delete game.dataset.seated;
         controls.clear();
         interactions.pin(null);
+        onStand?.();
       },
     });
   }

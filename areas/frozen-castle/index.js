@@ -4,6 +4,7 @@ import { buildPalace, createPalaceBuilder } from './palace.js';
 import { blocksSummitEdge, buildSummit } from './summit.js';
 import { metadata } from './metadata.js';
 import { music } from './music.js';
+import { buildCastleNpcs } from './npcs.js';
 
 const ID = metadata.id;
 const completionCue = [
@@ -27,13 +28,13 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
   const builder = createPalaceBuilder(THREE, scene, obstacles);
   buildPalace(THREE, scene, builder, hud?.ownerDocument);
   buildSummit(THREE, scene, builder);
-  const { throneInteraction, droplets, chandelierGlow, aurora } = buildDecorations(THREE, builder);
+  const { throneInteraction, droplets, aurora, poseChandelier, resetChandelier } = buildDecorations(THREE, builder, reducedMotion);
+  const poseNpcs = buildCastleNpcs(THREE, builder);
 
   let released = false;
   let recorded = isLevelComplete(ID);
   let elapsed = 0;
   let celebration = 0;
-  let chandelier = 0;
 
   const isActive = () => !released && !signal?.aborted;
   const activity = createCastleActivities(THREE, builder, hud?.ownerDocument, {
@@ -61,10 +62,9 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
   function pose(dt) {
     const still = reducedMotion();
     if (!still) elapsed += dt;
-    if (missions.crystals) chandelier = still ? 1 : Math.min(1, chandelier + dt * 1.6);
+    poseChandelier(dt, still);
+    poseNpcs(elapsed, still);
     const shimmer = celebration > 0 ? (still ? 0.5 : (0.55 + 0.38 * Math.cos(celebration * 9)) * celebration / 2.4) : 0;
-    chandelierGlow.color.setRGB(0.18 + chandelier * 0.47, 0.36 + chandelier * 0.48, 0.49 + chandelier * 0.5);
-    chandelierGlow.emissiveIntensity = 0.34 + chandelier * 1.95 + shimmer * 1.9;
 
     aurora.visible = missions.melody;
     aurora.position.y = 7.8 + (still ? 0 : Math.sin(elapsed * 0.68) * 0.23);
@@ -77,7 +77,7 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
   function reset() {
     elapsed = 0;
     celebration = 0;
-    chandelier = 0;
+    resetChandelier();
     activity.reset();
     pose(0);
   }
