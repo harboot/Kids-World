@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { apiUrl } from '../character-lab/ai-config.js';
+import { apiUrl, accessTokenKey, validAccessToken, loadAccessToken, persistAccessToken } from '../character-lab/ai-config.js';
 import { createGenerationController, requestGeneration } from '../character-lab/ai-client.js';
 import { validateAiResponse } from '../character-lab/ai-response-validator.js';
 import { createAssetRegistry } from '../character-lab/asset-registry.js';
@@ -354,4 +354,33 @@ test('local and AI removal stop only the removed clip, even after selecting a di
     assert.equal(player.status, walk.name);
     assert.equal(player.trigger(), false);
   }
+});
+
+test('access token persistence is namespaced, validates tokens, and supports clearing', () => {
+  const values = new Map([['unrelated', 'keep']]);
+  const storage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: key => values.delete(key),
+  };
+  const token = 'testing-token-1234567890abcdef';
+  assert.equal(loadAccessToken(storage), '');
+  assert.equal(validAccessToken(token), true);
+  assert.equal(persistAccessToken(token, storage), true);
+  assert.equal(values.get(accessTokenKey), token);
+  assert.equal(loadAccessToken(storage), token);
+  assert.equal(persistAccessToken('bad token', storage), false);
+  assert.equal(validAccessToken(token + '\n'), false);
+  assert.equal(loadAccessToken(storage), token);
+  assert.equal(persistAccessToken('', storage), true);
+  assert.equal(loadAccessToken(storage), '');
+  assert.equal(values.get('unrelated'), 'keep');
+  const denied = {
+    getItem() { throw Error('denied'); },
+    setItem() { throw Error('denied'); },
+    removeItem() { throw Error('denied'); },
+  };
+  assert.equal(loadAccessToken(denied), '');
+  assert.equal(persistAccessToken(token, denied), false);
+  assert.equal(persistAccessToken('', denied), false);
 });

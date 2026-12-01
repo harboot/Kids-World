@@ -24,3 +24,30 @@ export async function loadAiConfig(fetchConfig = fetch) {
   const localPage = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   return apiUrl(deployment.apiUrl, { allowLocal: localPage });
 }
+
+export const accessTokenKey = 'kids-world.character-lab.access-token.v1';
+
+export function validAccessToken(value) {
+  return typeof value === 'string' && /^[!-~]{24,256}$/.test(value) && !/[\r\n]/.test(value);
+}
+
+export function loadAccessToken(storage) {
+  try {
+    const value = (storage ?? globalThis.localStorage).getItem(accessTokenKey);
+    return validAccessToken(value) ? value : '';
+  } catch {
+    return '';
+  }
+}
+
+export function persistAccessToken(value, storage) {
+  if (value !== '' && !validAccessToken(value)) return false;
+  try {
+    const target = storage ?? globalThis.localStorage;
+    if (value === '') target.removeItem(accessTokenKey);
+    else target.setItem(accessTokenKey, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
