@@ -167,3 +167,32 @@ actor.dispose();
 ```
 
 These are explicit, caller-owned handles, not automatic additions to `config.accessories` or the character's owned mesh array. Keep one fitted outfit and one fitted headwear at a time (the Lab registry enforces this). Dispose equipment before its character; do not transform its handle root to reposition a fitted garment, whose meshes span multiple joints. The original socket-only configuration path remains unchanged. For animated instancing (Military Base), or specialized part hooks and unusual body proportions, a separate adoption step must preserve batching, geometry ownership, custom silhouettes and contact behavior. Do not mount fitted equipment on a rig whose original meshes have already been consumed by a batch. No AI, export UI, or backend code is required by the shared runtime. The canonical rig JSON still resides at `character-lab/humanoid.json` as before (a shared data contract, not a dependency on the Lab application). New core modules are included by the existing PWA inventory scanner.
+
+## Universal NPC costume (Phase 2)
+
+`core/humanoid/costume.js` adds an opt-in `createNpcCostume(character, options)` API for live, non-batched humanoids. It uses the Phase 1 equipment engine for headwear, fitted garments (including footwear), and ordinary socket props, and adds procedural armor, pose-following dress skirts, capes and gloves. It does not alter existing NPCs or the Lab JSON/API contract.
+
+Options:
+- `garment`: existing v1 fitted garment asset, including optional bottom and footwear; `headwear`: existing v1 fitted headwear asset.
+- `dress: { color, trimColor, sleeves?, length?, flare? }`: fitted bodice plus open faceted skirt. Length is a fraction of leg length (.35–1); flare is 1.1–2.8. Underlying legs are retained. Use suitable base leggings/underwear for the design. Choose dress or garment/armor, not both.
+- `robe: { color, trimColor, sleeves?, length?, flare? }`: uses the same fitted bodice and pose-following lower cloth with a longer, narrower default silhouette. Mutually exclusive with dress/garment/armor.
+- `armor: { color, trimColor, shoulders?, bracers? }`: fitted torso, waist, shoulder and forearm segments, mounted to their respective joints.
+- `gloves: { color, trimColor, side?: 'left'|'right'|'both' }`: replace visible hand surfaces with colored, fitted surfaces and cuff; preserve the original hand pose and geometry ownership.
+- `cape: { color, trimColor, length? }`: chest-mounted faceted cloth with a trim, length .25–1.35 of leg length.
+- `accessories: [{ asset, scaleMode?: 'socket'|'body'|'none', scale?: number }]`: use validated ordinary socket assets. Scale around the grip/socket origin by NPC height and, for hand/head/foot sockets, the relevant body proportions. No automatic rescaling of legacy accessories.
+
+```js
+import { createNpcCostume } from '../core/humanoid/costume.js';
+const costume = createNpcCostume(actor, {
+  armor: { color: '#647886', trimColor: '#c0a16a' },
+  gloves: { color: '#3b302a' },
+  cape: { color: '#8d333d' },
+  accessories: [{ asset: sword, scaleMode: 'socket' }],
+});
+// After the existing NPC pose update (not a replacement animation controller):
+costume.update(0); // optional sway in [-1,1]
+// On unload, before actor.dispose():
+costume.dispose();
+```
+
+The costume owns its new meshes/materials/geometries and equipment handles. Dispose it before disposing the character; failed creation rolls back its own changes. Only one costume per actor is allowed, and existing independently mounted fitted outfits/headwear should be removed first. It does not register new meshes in the original character mesh array or adapt animated instancing, collision, floor clearance, foot IK or navigation. Dress/cape deformation is deliberately lightweight and not collision-aware cloth simulation. Extreme poses may clip; verify actual NPC designs and area-level performance during selective adoption. No per-frame geometry or material creation. Existing area controllers, defaults, Lab UI and Plesk files remain unchanged.
