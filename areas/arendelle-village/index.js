@@ -59,13 +59,26 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
     fountain.interaction, ...missions.interactions,
   ];
   kit.finish();
+  const villageColliders = scene.children.filter(actor => actor.userData.villageColliderHeight);
+  function blocksVillager(x, z, radius, feet, from) {
+    const reach = (radius + 0.27) ** 2;
+    return villageColliders.some(actor => {
+      const { x: ax, y: base, z: az } = actor.position;
+      if (feet >= base + actor.userData.villageColliderHeight || feet + 1.47 <= base) return false;
+      const target = (x - ax) ** 2 + (z - az) ** 2;
+      if (!from) return target < reach;
+      const previous = (from.x - ax) ** 2 + (from.z - az) ** 2;
+      return target < reach && (previous >= reach || target <= previous);
+    });
+  }
 
   return {
     getGroundHeight(x, z, feet) {
       return lookout.surface(x, z, feet) ?? balcony.surface(x, z, feet) ?? terrain.getGroundHeight(x, z);
     },
     blocksGround(x, z, radius, feet = 0, from) {
-      if (terrain.blocksGround(x, z, radius) || missions.blocksGround(x, z, feet)) return true;
+      if (terrain.blocksGround(x, z, radius) || missions.blocksGround(x, z, feet) ||
+          blocksVillager(x, z, radius, feet, from)) return true;
       return Boolean(from && (lookout.blocks(x, z, radius, feet, from) || balcony.blocks(x, z, radius, feet, from)));
     },
     obstacles,

@@ -4,7 +4,7 @@ const brass = 0xd1a36a;
 const cue = [[67, { duration: 0.2, level: 0.14 }], [76, { duration: 0.32, level: 0.14 }, 0.18]];
 
 export function createBridgeSignals({ kit, terrain, mark, isActive, notify, playCue, onComplete }) {
-  const { group, box, part, beam, sign } = kit;
+  const { group, box, part, beam, sign, solid } = kit;
   const { getGroundHeight } = terrain;
   const flags = [-20.2, -17.38, -14.52].map((x, i) => {
     const z = 21.47;
@@ -23,12 +23,15 @@ export function createBridgeSignals({ kit, terrain, mark, isActive, notify, play
     return flag;
   });
 
-  const site = { x: -17.38, z: 18.33 };
+  const site = { x: -11.95, z: 20.15 };
   const height = getGroundHeight(site.x, site.z);
-  const console = group('Bridge signal lever housing', site.x, height + 0.85, 17.55);
-  box(console, oak, 0, 0.13, 0.015, 0.55, 0.28, 0.30);
-  sign(console, 'Flag Signals', 0, 0.215, 0.182, 0.60, 0.135);
-  const handle = group('Bridge signal lever handle', 0, 0.29, 0.032, 0, console);
+  const console = group('Bridge signal lever housing', site.x, height, 21.12, Math.PI);
+  box(console, oak, 0, 0.42, 0, 0.23, 0.84, 0.24);
+  box(console, 0x9d886c, 0, 0.11, 0, 0.45, 0.22, 0.39);
+  solid(console, 0.55, 0.39, 1.12);
+  box(console, oak, 0, 0.94, 0.015, 0.55, 0.28, 0.30);
+  sign(console, 'Flag Signals', 0, 1.045, 0.182, 0.60, 0.135);
+  const handle = group('Bridge signal lever handle', 0, 1.10, 0.032, 0, console);
   box(handle, 0x55443c, 0, 0.18, 0, 0.059, 0.38, 0.059, { batch: handle });
   part(handle, 'rock', 0xbb5341, 0, 0.36, 0, 0.096, 0.08, 0.083, { batch: handle });
 
@@ -47,7 +50,7 @@ export function createBridgeSignals({ kit, terrain, mark, isActive, notify, play
 
   const interaction = {
     ...site, radius: 1.2, anchorY: height + 1.18, label: 'Raise the Bridge Flags', silent: true,
-    reachable: player => player.z >= 17.75 && player.z <= 21.2,
+    reachable: player => player.x > -13 && player.z <= 21.12,
     get active() { return isActive() && !raising && progress < 1; },
     act() {
       if (!this.active) return;

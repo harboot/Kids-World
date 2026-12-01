@@ -20,6 +20,7 @@ const initialProgress = [
   { id: 'fruit', title: 'Sort the Market Fruit', current: 0, total: 3, complete: false },
   { id: 'boat', title: 'Send Off the Harbor Boat', current: 0, total: 2, complete: false },
   { id: 'bridge-signals', title: 'Bridge Flag Signals', current: 0, total: 1, complete: false },
+  { id: 'puppet-show', title: 'Town Square Puppet Show', current: 0, total: 1, complete: false },
 ];
 
 function assertMission(area, id, current, complete) {
@@ -237,8 +238,8 @@ test('one reachable lever raises and resets all three bridge flags', async t => 
   const { visit, worlds, camera } = await fixture();
   t.after(worlds.unload);
   const player = createPlayer(THREE, camera);
-  player.reset({ x: -12.35, z: 19.55 }, visit.area);
-  followPath(player, camera, visit, [[-17.38, 19.55], [-17.38, 18.56]]);
+  player.reset({ x: -11.85, z: 19.55 }, visit.area);
+  assert.ok(camera.position.x > -13);
   const lever = find(visit, 'Raise the Bridge Flags');
   assert.equal(nearestInteraction(visit.area.interactions, camera.position), lever);
   const flags = [1, 2, 3].map(i => visit.scene.getObjectByName('Bridge signal flag ' + i));
@@ -252,6 +253,48 @@ test('one reachable lever raises and resets all three bridge flags', async t => 
   worlds.reset();
   assert.ok(lever.active);
   assert.deepEqual(flags.map(flag => flag.position.y), lowered);
+});
+
+test('the puppet show animates a single puppet with an audience at ground and balcony levels', async t => {
+  const { visit, worlds } = await fixture();
+  t.after(worlds.unload);
+  const { area, scene } = visit;
+  const show = find(visit, 'Watch the Puppet Show');
+  assert.equal(nearestInteraction(area.interactions, { x: show.x, z: show.z, y: EYE_HEIGHT }), show);
+  const puppet = scene.getObjectByName('Town Square puppet');
+  const spectators = scene.children.filter(node => node.name.startsWith('Puppet show spectator '));
+  assert.equal(spectators.length, 7);
+  assert.equal(spectators.filter(node => node.position.y === 2.4).length, 2);
+  show.act();
+  worlds.update(0.5);
+  assert.ok(Math.abs(puppet.position.x) > 0.1 && !show.active);
+  worlds.update(4.2);
+  for (const spectator of spectators) {
+    const joints = [];
+    spectator.traverse(joint => { if (joint.userData.humanoidJointId?.endsWith('Elbow')) joints.push(joint); });
+    assert.ok(joints.every(joint => joint.rotation.x < -0.5));
+  }
+  worlds.update(2);
+  assertMission(area, 'puppet-show', 1, true);
+  assert.ok(show.active);
+  playPuppetShow(visit, worlds);
+  worlds.reset();
+  assertMission(area, 'puppet-show', 0, false);
+});
+
+test('ground and balcony NPCs block the player only at their own level', async t => {
+  const { visit, worlds } = await fixture();
+  t.after(worlds.unload);
+  const { area, scene } = visit;
+  for (const name of ['Fish seller', 'Puppet show spectator 2', 'Puppet show spectator 6']) {
+    const { x, y, z } = scene.getObjectByName(name).position;
+    assert.ok(area.blocksGround(x, z, PLAYER_RADIUS, y, { x: x - 0.9, z }));
+    assert.equal(area.blocksGround(x, z, PLAYER_RADIUS, y, { x: x - 0.05, z: z + 0.05 }), true);
+    const leave = y < 2 ? { x: x + 0.45, z } : { x, z: z - 0.45 };
+    assert.equal(area.blocksGround(leave.x, leave.z, PLAYER_RADIUS, y, { x, z }), false, name);
+  }
+  const balcony = scene.getObjectByName('Puppet show spectator 6').position;
+  assert.equal(area.blocksGround(balcony.x, balcony.z, PLAYER_RADIUS, 0), false);
 });
 
 test('fruit stays in hand until matched or carried past the shop entrance, and sorting can be repeated', async t => {
@@ -317,11 +360,11 @@ test('the passenger boat returns and can depart again exactly 30 seconds after t
   assertMission(area, 'boat', 2, true);
   worlds.update(0.05, undefined, 8);
   assert.ok(boat.visible && boat.position.x > home.x + 10 && !untie.active && !bell.active);
-  worlds.update(2);
+  worlds.update(6);
   assert.equal(boat.visible, false);
-  worlds.update(11.5);
+  worlds.update(4.5);
   assert.ok(boat.visible && boat.position.x > home.x + 10);
-  worlds.update(8.375);
+  worlds.update(11.375);
   assert.ok(!untie.active && !rope.visible);
   worlds.update(0.125);
   assert.equal(boat.position.x, home.x);
@@ -425,9 +468,21 @@ function deliverFish(visit, worlds) {
   find(visit, 'Sell 2 Fish').act();
 }
 
-function repairClock(visit) {
-  for (const gear of visit.area.interactions.filter(item => item.label === 'Collect Clock Gear')) gear.act();
+const gearNames = ['Market clock gear', 'Bridge clock gear', 'Harbor clock gear'];
+
+function collectGear(visit, worlds, name) {
+  const stand = visit.scene.getObjectByName(name + ' stand');
+  worlds.update(0.03, { x: stand.position.x, z: stand.position.z + 0.85, y: stand.position.y + EYE_HEIGHT });
+}
+
+function repairClock(visit, worlds) {
+  for (const name of gearNames) collectGear(visit, worlds, name);
   find(visit, 'Repair Clock Tower').act();
+}
+
+function playPuppetShow(visit, worlds) {
+  find(visit, 'Watch the Puppet Show').act();
+  worlds.update(6.3);
 }
 
 function escort(visit, worlds, camera, checkStep = () => {}) {
@@ -560,28 +615,26 @@ test('the reindeer crosses the bridge and reaches the trough after the stable ke
   assert.ok(deer.position.equals(original));
 });
 
-test('gears are unique reachable pickups and the repair starts all four clock faces', async t => {
+test('gears are unique automatic pickups and the repair starts all four clock faces', async t => {
   const { visit, worlds, cues, reduceMotion } = await fixture();
   t.after(worlds.unload);
   const { area, scene } = visit;
-  const gears = area.interactions.filter(item => item.label === 'Collect Clock Gear');
   const repair = find(visit, 'Repair Clock Tower');
   const hands = scene.getObjectsByProperty('name', 'Clock minute hand');
-  const gearNames = ['Market clock gear', 'Bridge clock gear', 'Harbor clock gear'];
-  assert.equal(gears.length, 3);
+  assert.ok(!area.interactions.some(item => item.label === 'Collect Clock Gear'));
   assert.equal(hands.length, 4);
   repair.act();
   worlds.update(2.5);
   assert.ok(hands.every(hand => hand.rotation.z === 0));
   assert.equal(repair.active, false);
-  gears.forEach((gear, i) => {
-    const site = { x: gear.x, z: gear.z + 0.8, y: 1.68 };
-    const feet = area.getGroundHeight(site.x, site.z);
-    assert.equal(walkElevation(area, site, site.x, site.z, feet, true), feet);
-    assert.equal(nearestInteraction(area.interactions, site), gear);
-    gear.act();
-    gear.act();
-    assert.ok(!gear.active && !scene.getObjectByName(gearNames[i]).visible);
+  gearNames.forEach((name, i) => {
+    const ring = scene.getObjectByName(name + ' pickup ring');
+    assert.ok(ring.visible);
+    worlds.update(0.03, { x: ring.position.x, z: ring.position.z + 0.85, y: ring.position.y + EYE_HEIGHT + 2 });
+    assertMission(area, 'clock', i, false);
+    collectGear(visit, worlds, name);
+    collectGear(visit, worlds, name);
+    assert.ok(!ring.visible && !scene.getObjectByName(name).visible);
     assertMission(area, 'clock', i + 1, false);
     assert.equal(repair.active, i === 2);
   });
@@ -601,18 +654,18 @@ test('gears are unique reachable pickups and the repair starts all four clock fa
   worlds.reset();
   assert.ok(hands.every(hand => hand.rotation.z === 0));
   assert.ok(gearNames.every(name => scene.getObjectByName(name).visible));
-  assert.ok(gears.every(gear => gear.active) && !repair.active);
+  assert.ok(gearNames.every(name => scene.getObjectByName(name + ' pickup ring').visible) && !repair.active);
 });
 
-test('any order completes the village only after all seven missions and replay preserves the record', async () => {
-  const orders = [[0, 1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1, 0], [4, 2, 6, 5, 1, 3, 0],
-    [1, 5, 3, 0, 4, 6, 2], [3, 0, 2, 4, 6, 5, 1], [2, 5, 1, 3, 0, 6, 4]];
+test('any order completes the village only after all eight missions and replay preserves the record', async () => {
+  const orders = [[0, 1, 2, 3, 4, 5, 6, 7], [7, 6, 5, 4, 3, 2, 1, 0], [4, 2, 6, 5, 1, 3, 7, 0],
+    [1, 5, 3, 0, 7, 4, 6, 2], [3, 0, 2, 4, 6, 5, 7, 1], [2, 5, 1, 3, 0, 6, 7, 4]];
   for (const order of orders) {
     const { worlds, camera, progress, writes, completions, missionHud } = await fixture();
     try {
       function playVisit(visit, replay = false) {
-        const play = [() => deliverFish(visit, worlds), () => escort(visit, worlds, camera), () => repairClock(visit),
-          () => bakeBread(visit, worlds), () => sortFruit(visit), () => depart(visit), () => raiseFlags(visit, worlds)];
+        const play = [() => deliverFish(visit, worlds), () => escort(visit, worlds, camera), () => repairClock(visit, worlds),
+          () => bakeBread(visit, worlds), () => sortFruit(visit), () => depart(visit), () => raiseFlags(visit, worlds), () => playPuppetShow(visit, worlds)];
         assert.deepEqual(visit.area.missionStatus.missions, initialProgress);
         order.forEach((mission, i) => {
           play[mission]();
@@ -724,7 +777,7 @@ test('the repair button uses a thin clearance marker and unlocks its approach on
   assert.equal(walkElevation(area, approach, blocked.x, blocked.z, 0, true), null);
   assert.equal(walkElevation(area, approach, blocked.x, blocked.z, 0.92, false), null);
   assert.equal(nearestInteraction(area.interactions, approach), null);
-  for (const item of area.interactions.filter(item => item.label === 'Collect Clock Gear')) item.act();
+  for (const name of gearNames) collectGear(visit, worlds, name);
   assert.equal(nearestInteraction(area.interactions, approach), repair);
   assert.equal(nearestInteraction(area.interactions, { ...blocked, y: 1.68 }), null);
   repair.act();
@@ -793,7 +846,7 @@ test('village humans use the shared articulated builder with local fitted props'
   const {visit,worlds}=await fixture();t.after(worlds.unload);
   const {scene}=visit;
   const actors=[];scene.traverse(o=>{if(o.userData.villageHumanoid)actors.push(o);});
-  assert.equal(actors.length,12);
+  assert.equal(actors.length,19);
   for(const actor of actors){
     const joints=new Map();
     actor.traverse(o=>{if(o.userData.humanoidJointId)joints.set(o.userData.humanoidJointId,o);});

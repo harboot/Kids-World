@@ -101,7 +101,7 @@ Keep changes area-local, modular, child-friendly, and compatible with the existi
 | [Wooden House](https://harboot.github.io/Kids-World/?area=wooden-house) | 11 | Help the family, tidy the rooms, wash dishes and put away toys. |
 | [Snow Basin](https://harboot.github.io/Kids-World/?area=snow) | 10 | Chop a pine, hit snowmen, slide, find Olaf's nose, feed Sven, climb Ice Tower, skate, warm the cabin, meet Marshmallow and wake the trolls. |
 | [Frozen Castle](https://harboot.github.io/Kids-World/?area=frozen-castle) | 3 | Activate ice crystals, build an ice staircase and play a melody. |
-| [Arendelle Village](https://harboot.github.io/Kids-World/?area=arendelle-village) | 7 | Catch and sell fish, return the lost reindeer, repair the clock tower, bake bread, sort fruit, send off the harbor boat and raise the bridge flags. |
+| [Arendelle Village](https://harboot.github.io/Kids-World/?area=arendelle-village) | 8 | Catch and sell fish, return the lost reindeer, repair the clock tower, bake bread, sort fruit, send off the harbor boat, raise the bridge flags and watch the puppet show. |
 | [Princess Gallery](https://harboot.github.io/Kids-World/?area=princess-gallery) | 10 | Explore fairy-tale exhibits, meet characters and discover interactive scenes. |
 | [Military Base](https://harboot.github.io/Kids-World/?area=military-base) | 10 | Patrol, direct tank repair, delivery, radar, helicopter tour, driving checkpoints, night vision, CCTV, generator and barracks inspection. |
 | [Kung Fu Hustle](https://harboot.github.io/Kids-World/?area=kung-fu-hustle) | 11 | Meet residents, draw water, eat a bun, dance, play guzheng, buy a lollipop and discover Buddha Palm. |

@@ -9,7 +9,7 @@ const hex=color=>'#'+color.toString(16).padStart(6,'0');
 export function buildVillager(kit, site, ground, {
   name, yaw=0, coat, apron, hair, cap, basket=false, role='vendor',
   skin=0xd49771, height=1.66, preset='normal', face='oval', hairstyle='short',
-  facialHair='none', route=null, parent, seatHeight
+  facialHair='none', route=null, parent, seatHeight, audienceReaction
 }) {
   const {group,box,part}=kit;
   const person=group(name,site.x,ground(site.x,site.z),site.z,yaw,parent);
@@ -23,6 +23,7 @@ export function buildVillager(kit, site, ground, {
   });
   person.add(rig.root);
   person.userData.villageHumanoid=true;
+  if (seatHeight === undefined) person.userData.villageColliderHeight = height;
   person.userData.strollLength=route?.length??0;
   rig.root.userData.humanoidRigVersion=rig.spec.version;
   for(const [id,joint] of rig.joints)joint.userData.humanoidJointId=id;
@@ -82,8 +83,7 @@ export function buildVillager(kit, site, ground, {
       const next=distance+route.speed*Math.min(dt,.1);
       sampleVillageStroll(route,next,sample);
       const x=site.x+sample.x,z=site.z+sample.z;
-      // Walking characters are ambient (no new player collision solids).
-      // Pause for the player rather than changing mission access.
+      // Stop before an NPC's walking collision reaches the player.
       if(!player||Math.abs(player.y-ground(x,z))>2.8||Math.hypot(player.x-x,player.z-z)>.95){
         traveled=Math.hypot(x-person.position.x,z-person.position.z);
         person.position.set(x,ground(x,z),z);
@@ -103,6 +103,17 @@ export function buildVillager(kit, site, ground, {
         const gesture=.5+.5*Math.sin(t*1.25);
         arms[0].shoulder.rotation.x=-.14-.17*gesture;
         arms[0].elbow.rotation.x=-.24-.32*gesture;
+      }
+    }
+    if (audienceReaction) {
+      const reaction = audienceReaction();
+      const clap = still ? 0.85 : 0.52 + Math.sin(t * 17) * 0.46;
+      for (const { shoulder, elbow } of arms) {
+        const side = Math.sign(shoulder.position.x);
+        shoulder.rotation.x = -0.66 * reaction;
+        shoulder.rotation.z = -side * (0.22 + clap * 0.23) * reaction;
+        elbow.rotation.x = -0.92 * reaction;
+        elbow.rotation.z = -side * clap * 0.22 * reaction;
       }
     }
     if(carried){
@@ -129,7 +140,7 @@ export function buildBystanders(kit,ground,{obstacles=[],blocksGround=()=>false}
     [5.25,-3.12,-.78,0x547987,0xe0b383,0x80503d,0xe1b58e,'slim','round','bun',1.58,Math.PI/2],
     [10.92,8.98,Math.PI*.8,0xab8251,0x857451,0x4d3c37,0xb98160,'heavy','square','buzz_cut',1.72,Math.PI/2],
     [21.15,12.16,.90,0x688358,0xd9ae7f,0x8b5d40,0xc38f71,'normal','oval','ponytail',1.64,0],
-    [-28.32,-7.82,1.18,0x865570,0xd9ac7e,0x533835,0xe4b18c,'slim','oval','side_parted',1.70,0],
+    [-28.56,-7.82,1.18,0x865570,0xd9ac7e,0x533835,0xe4b18c,'slim','oval','side_parted',1.70,0],
   ].map(([x,z,yaw,coat,apron,hair,skin,preset,face,hairstyle,height,heading],i)=>({
     x,z,yaw,coat,apron,hair,skin,preset,face,hairstyle,height,heading,
     name:'Village resident '+(i+1),role:'resident',facialHair:i===2?'mustache':'none'
@@ -137,7 +148,7 @@ export function buildBystanders(kit,ground,{obstacles=[],blocksGround=()=>false}
   const sites=[...residents,
     {x:3.85,z:8.78,name:'Village baker',yaw:2.35,coat:0xa34843,apron:0xe6cfa0,hair:0x674637,cap:0xe4d6ad,face:'round',preset:'heavy',hairstyle:'buzz_cut'},
     {x:17.62,z:8.80,name:'Fruit vendor',yaw:-2.27,coat:0x418078,apron:0xddad68,hair:0x493632,cap:0x865847,skin:0xb98160,face:'square',hairstyle:'buzz_cut'},
-    {x:12.07,z:7.57,name:'Market shopper',yaw:.46,coat:0x72669a,apron:0xbaa37a,hair:0x674735,basket:true,role:'resident',heading:Math.PI/2,skin:0xe4b18c,face:'round',hairstyle:'bun',height:1.58},
+    {x:12.07,z:7.85,name:'Market shopper',yaw:.46,coat:0x72669a,apron:0xbaa37a,hair:0x674735,basket:true,role:'resident',heading:Math.PI/2,skin:0xe4b18c,face:'round',hairstyle:'bun',height:1.58},
   ];
   const poses=sites.map((site,i)=>{
     const route=site.role==='resident'?planVillageStroll(site,ground,blocksGround,obstacles,sites):null;

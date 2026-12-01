@@ -1,3 +1,4 @@
+import { EYE_HEIGHT } from '../../core/player.js';
 import { insideClearance } from './clearance.js';
 import { SURFACE_GAP } from '../../core/geometry.js';
 
@@ -23,8 +24,10 @@ export function createClockMission({ kit, terrain, clock, mark, isActive, notify
     solid(stand, 0.59, 0.53, 0.91);
     const model = group(site.name, 0, gearHeight, 0, 0, stand);
     buildGear(kit, model);
-    const outline = mark(site.name, { ...site, width: 1.18, depth: 1.12 }, stand.position.y);
-    return { site, stand, model, outline, collected: false };
+    const ring = group(site.name + ' pickup ring', site.x, stand.position.y + 0.038, site.z);
+    part(ring, 'ring', 0xffd367, 0, 0, 0, 0.64, 0.64, 0.105,
+      { batch: ring, rotation: [-Math.PI / 2, 0, 0] });
+    return { site, stand, model, ring, collected: false };
   });
 
   const clearance = { ...repairSite, z: repairSite.z + 0.34, width: 1.67, depth: 1.62 };
@@ -48,19 +51,20 @@ export function createClockMission({ kit, terrain, clock, mark, isActive, notify
   let count = 0;
   let repaired = false;
   let runningTime = 0;
-  const interactions = gears.map(gear => ({
-    ...gear.site, anchorY: gear.stand.position.y + gearHeight + 0.35, radius: 1.55, label: 'Collect Clock Gear', silent: true,
-    get active() { return isActive() && !gear.collected; },
-    act() {
-      if (!this.active) return;
+  function collectNearby(player) {
+    if (!Number.isFinite(player?.y) || !isActive()) return;
+    for (const gear of gears) {
+      if (gear.collected || Math.abs(player.y - EYE_HEIGHT - gear.stand.position.y) > 0.95 ||
+          Math.hypot(player.x - gear.site.x, player.z - gear.site.z) > 1.20) continue;
       gear.collected = true;
-      gear.model.visible = gear.outline.visible = false;
+      gear.model.visible = gear.ring.visible = false;
       count++;
       playCue(pickup);
       notify(count === gears.length ? 'All three gears found!' : `Clock gear found. ${gears.length - count} to go!`);
-    },
-  }));
-  interactions.push({
+    }
+  }
+
+  const interactions = [{
     ...repairSite, anchorY: 1.35, radius: 2.02, label: 'Repair Clock Tower', requiresView: true, silent: true,
     reachable: player => player.y < 3.3 && player.z > panel.position.z && !insideClearance(clearance, player.x, player.z),
     get active() { return isActive() && !repaired && count === gears.length; },
@@ -72,7 +76,7 @@ export function createClockMission({ kit, terrain, clock, mark, isActive, notify
       playCue(bell);
       onComplete('The clock is running and the village bell is ringing!');
     },
-  });
+  }];
 
   function pose(elapsed, still) {
     gears.forEach(({ model }, i) => {
@@ -107,12 +111,13 @@ export function createClockMission({ kit, terrain, clock, mark, isActive, notify
       repairOutline.visible = true;
       for (const gear of gears) {
         gear.collected = false;
-        gear.model.visible = gear.outline.visible = true;
+        gear.model.visible = gear.ring.visible = true;
       }
       lever.rotation.z = 0.42;
       pose(0, true);
     },
     update(dt, player, elapsed, still) {
+      collectNearby(player);
       if (repaired) runningTime += dt;
       pose(elapsed, still);
     },
