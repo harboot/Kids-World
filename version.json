@@ -1,13 +1,13 @@
 {
-  "version": "bd5ccf16049a313e649674a663334df17ce4dfc47b49e608cffd75e341a53a04",
+  "version": "d4791aa00ca23f197713515e41fe893f1464c98f3a73ee68da94d3e0e7b3a101",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "f36f89d59040780873795f213b089306639538c85db7463bd435a14572ea7cf0"
+      "revision": "a431a62677bff4a34f7e59e043f94fa0e836b9904ff7f211e90d0d85f09e4e6c"
     },
     {
       "path": "./area-stats.json",
-      "revision": "c8d779c393ce5b7976c208a9854bf4678977a0d61e2b2c7ee924b0b912998915"
+      "revision": "322ea8032d272f4a6d05c6cc9d32c9f6272ae3bbe8a0ea368336a85289cb3fbd"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -15,7 +15,7 @@
     },
     {
       "path": "./areas/arendelle-village/boat-mission.js",
-      "revision": "f25fcd2026c1415e9b5589437253ddade827898f55c4ebc0c421864e1abc8ed0"
+      "revision": "97882a0f0d7b4272b7c3187ee0c7cd58a7b14658f4f9e6f9a3f9bb30a2cc558d"
     },
     {
       "path": "./areas/arendelle-village/bridge-signals.js",
@@ -24,6 +24,10 @@
     {
       "path": "./areas/arendelle-village/buildings.js",
       "revision": "30e472d9185705bad8ac2d5203f91aa5be752171fbb5ce34f5410cc4d20f9b24"
+    },
+    {
+      "path": "./areas/arendelle-village/butterfly-meadow.js",
+      "revision": "8807776be9bdd8d088f952a22037bdc469c389424e57fff6f3f6f1489d0bdd23"
     },
     {
       "path": "./areas/arendelle-village/clearance.js",
@@ -51,11 +55,11 @@
     },
     {
       "path": "./areas/arendelle-village/index.js",
-      "revision": "9eba7aef972b533663d5879636c6cc5a61227fe3fe6e9325ceec519abdbcb74f"
+      "revision": "3776ea4f9747abbecc2adf271e85640d768e213fcd19c4961e8d914f3f9ed8c2"
     },
     {
       "path": "./areas/arendelle-village/interactions.js",
-      "revision": "76cb5f99e0c07118942cf43b54fcd0988c0ed2d6cea882c7a777b0834243a982"
+      "revision": "f0a10adac65de138a9f48cb5edb71d658f06b6ba329ce944769d65d59a0e3839"
     },
     {
       "path": "./areas/arendelle-village/market-missions.js",
@@ -63,11 +67,11 @@
     },
     {
       "path": "./areas/arendelle-village/metadata.js",
-      "revision": "f3c1e9a83a3364ac8e9430f0eb41b4fa2e3098c2aa25915c32534ad340b40df9"
+      "revision": "bbb62083acbb30f0bcf789a640c75e3299d06dcf558b617d3d675bb8fdadc70a"
     },
     {
       "path": "./areas/arendelle-village/missions.js",
-      "revision": "6da103e01176a88144da809a3871c4ae9387fbca6ca5aec2452eda637624ffa5"
+      "revision": "d26a447b42ea049400e7ebadce49ac19d2277c7a86365ef32506a59fab1ed0da"
     },
     {
       "path": "./areas/arendelle-village/music.js",
@@ -75,7 +79,7 @@
     },
     {
       "path": "./areas/arendelle-village/puppet-show.js",
-      "revision": "e10de9b4e607eff1210030a33453ab1a4d179dd2459c3644372f75f6c5891822"
+      "revision": "e81f811c6585ac4b1e6cfe0f11833b5d2b4c5ac0b12fe77b5ddce0927be64822"
     },
     {
       "path": "./areas/arendelle-village/reindeer.js",

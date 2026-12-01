@@ -1,8 +1,10 @@
+import { createButterflyMeadow } from './butterfly-meadow.js';
 import { createBridgeSignals } from './bridge-signals.js';
 import { createBoatMission } from './boat-mission.js';
 import { createBakery, createFruitMarket } from './market-missions.js';
 import { createClockMission } from './clock-mission.js';
 import { createFishing } from './fishing.js';
+import { createClockLookoutMission } from './interactions.js';
 import { createPuppetShow } from './puppet-show.js';
 import { createReindeer } from './reindeer.js';
 
@@ -22,7 +24,9 @@ export function createVillageMissions(context, { id, isLevelComplete, completeLe
   const boat = createBoatMission(services);
   const reindeer = createReindeer(services);
   const puppet = createPuppetShow(services);
-  const activities = [fishing, reindeer, clock, bakery, fruit, boat, bridge, puppet];
+  const meadow = createButterflyMeadow(services);
+  const lookout = createClockLookoutMission(services);
+  const activities = [fishing, reindeer, clock, bakery, fruit, boat, bridge, puppet, meadow, lookout];
   const missions = activities.map(activity => activity.mission);
 
   function onComplete(message) {
@@ -42,7 +46,7 @@ export function createVillageMissions(context, { id, isLevelComplete, completeLe
     blocksGround: clock.blocksGround,
     missionStatus: {
       missions,
-      get hint() { return fruit.hint || bakery.hint || boat.hint || fishing.hint || clock.hint || reindeer.hint; },
+      get hint() { return fruit.hint || bakery.hint || fishing.hint || clock.hint || reindeer.hint; },
     },
     reset() {
       finished = false;

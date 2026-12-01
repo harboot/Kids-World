@@ -1,6 +1,6 @@
 import { buildVillager } from './villager.js';
 
-const stageSite = { x: -20.49, z: -8.51 };
+const stageSite = { x: -21.00, z: -5.40 };
 const duration = 6.2;
 const bowAt = 4.1;
 const timber = 0x815638;
@@ -56,11 +56,11 @@ export function createPuppetShow({ kit, terrain, mark, isActive, notify, playCue
   let complete = false;
   const reaction = () => running && showTime >= bowAt ? Math.min(1, (showTime - bowAt) * 4, (duration - showTime) * 4) : 0;
   const audience = [
-    [-22.15, -9.59, 0x7f658c, 0x4e3a34, 0xb57b62, 'bun'],
-    [-21.19, -9.60, 0x467e7c, 0x5e422d, 0xe1b283, 'short'],
-    [-19.63, -9.62, 0xab694b, 0x3f3030, 0xc38b69, 'side_parted'],
-    [-18.65, -9.66, 0x626994, 0x885b40, 0xe4b58b, 'ponytail'],
-    [-22.07, -11.55, 0x9c7552, 0x483334, 0xc58d6b, 'short'],
+    [-22.66, -6.48, 0x7f658c, 0x4e3a34, 0xb57b62, 'bun'],
+    [-21.70, -6.49, 0x467e7c, 0x5e422d, 0xe1b283, 'short'],
+    [-20.14, -6.51, 0xab694b, 0x3f3030, 0xc38b69, 'side_parted'],
+    [-19.16, -6.55, 0x626994, 0x885b40, 0xe4b58b, 'ponytail'],
+    [-22.58, -8.44, 0x9c7552, 0x483334, 0xc58d6b, 'short'],
     [-23.89, -11.81, 0x708a63, 0x503434, 0xddae82, 'side_parted', 2.4],
     [-21.93, -11.81, 0xa0616d, 0x624434, 0xbd805c, 'bun', 2.4],
   ].map(([x, z, coat, hair, skin, hairstyle, balcony], i) =>
@@ -69,7 +69,7 @@ export function createPuppetShow({ kit, terrain, mark, isActive, notify, playCue
       coat, hair, skin, hairstyle, role: 'spectator', audienceReaction: reaction,
     }));
 
-  const site = { x: stageSite.x, z: -10.56 };
+  const site = { x: stageSite.x, z: stageSite.z - 2.05 };
   const marker = mark('Puppet Show', { ...site, width: 0.94, depth: 0.56 }, ground(site.x, site.z));
   function pose(elapsed, still, dt = 0, reset = false) {
     const dance = running && !still && showTime < bowAt;
@@ -84,7 +84,7 @@ export function createPuppetShow({ kit, terrain, mark, isActive, notify, playCue
   return {
     interactions: [{
       ...site, anchorY: 1.48, radius: 1.35, label: 'Watch the Puppet Show', silent: true,
-      reachable: player => player.y < 2.65 && player.z < -9.08,
+      reachable: player => player.y < 2.65 && player.z < stageSite.z - 0.57,
       get active() { return isActive() && !running; },
       act() {
         if (!this.active) return;

@@ -18,9 +18,11 @@ const initialProgress = [
   { id: 'clock', title: 'Repair the Clock Tower', current: 0, total: 3, complete: false },
   { id: 'bakery', title: 'Bake the Morning Bread', current: 0, total: 4, complete: false },
   { id: 'fruit', title: 'Sort the Market Fruit', current: 0, total: 3, complete: false },
-  { id: 'boat', title: 'Send Off the Harbor Boat', current: 0, total: 2, complete: false },
+  { id: 'boat', title: 'Send Off the Harbor Boat', current: 0, total: 1, complete: false },
   { id: 'bridge-signals', title: 'Bridge Flag Signals', current: 0, total: 1, complete: false },
   { id: 'puppet-show', title: 'Town Square Puppet Show', current: 0, total: 1, complete: false },
+  { id: 'butterfly-meadow', title: 'Visit the Butterfly Meadow', current: 0, total: 1, complete: false },
+  { id: 'clock-lookout', title: 'Climb the Clock Tower', current: 0, total: 1, complete: false },
 ];
 
 function assertMission(area, id, current, complete) {
@@ -33,6 +35,7 @@ async function fixture(initial = ID) {
   const writes = [];
   const completions = [];
   const cues = [];
+  const cueSources = [];
   const missionHud = missionHudFixture();
   const progress = createLevelProgress(areas, () => ({
     getItem: () => stored,
@@ -45,12 +48,12 @@ async function fixture(initial = ID) {
     services: {
       isLevelComplete: progress.has, reducedMotion: () => still,
       completeLevel(id) { completions.push(id); progress.complete(id); },
-      playCue(notes) { cues.push(notes); },
+      playCue(notes, source) { cues.push(notes); cueSources.push(source); },
       notify: missionHud.notify,
     },
   });
   const visit = await worlds.load(initial);
-  return { visit, worlds, camera, progress, writes, completions, cues, missionHud, reduceMotion() { still = true; } };
+  return { visit, worlds, camera, progress, writes, completions, cues, cueSources, missionHud, reduceMotion() { still = true; } };
 }
 
 function followPath(player, camera, visit, points, onStep = () => {}) {
@@ -159,7 +162,6 @@ function sortFruit(visit) {
 }
 
 function depart(visit) {
-  find(visit, 'Coil the Mooring Rope').act();
   find(visit, 'Ring the Departure Bell').act();
 }
 
@@ -262,6 +264,7 @@ test('the puppet show animates a single puppet with an audience at ground and ba
   const show = find(visit, 'Watch the Puppet Show');
   assert.equal(nearestInteraction(area.interactions, { x: show.x, z: show.z, y: EYE_HEIGHT }), show);
   const puppet = scene.getObjectByName('Town Square puppet');
+  assert.deepEqual(puppet.parent.position.toArray(), [-21, 0, -5.4]);
   const spectators = scene.children.filter(node => node.name.startsWith('Puppet show spectator '));
   assert.equal(spectators.length, 7);
   assert.equal(spectators.filter(node => node.position.y === 2.4).length, 2);
@@ -338,7 +341,7 @@ test('fruit stays in hand until matched or carried past the shop entrance, and s
 });
 
 test('the passenger boat returns and can depart again exactly 30 seconds after the bell', async t => {
-  const { visit, worlds, reduceMotion } = await fixture();
+  const { visit, worlds, reduceMotion, cues, cueSources } = await fixture();
   t.after(worlds.unload);
   const { area, scene } = visit;
   const boat = scene.getObjectByName('City passenger boat');
@@ -348,35 +351,68 @@ test('the passenger boat returns and can depart again exactly 30 seconds after t
   const passengers = boat.children.filter(child => child.userData.villageHumanoid);
   assert.equal(passengers.length, 2);
   assert.ok(passengers.every(passenger => passenger.visible));
-  const untie = find(visit, 'Coil the Mooring Rope');
   const bell = find(visit, 'Ring the Departure Bell');
-  assert.equal(nearestInteraction(area.interactions, { x: 32.2, z: 16.5, y: 1.68 }), untie);
-  assert.ok(untie.active && !bell.active && rope.visible && !coil.visible);
-  untie.act();
+  assert.ok(!area.interactions.some(item => item.label === 'Coil the Mooring Rope'));
+  assert.ok(bell.active && rope.visible && !coil.visible);
   assert.equal(nearestInteraction(area.interactions, { x: 30.25, z: 18.0, y: 1.68 }), bell);
-  assert.ok(!untie.active && bell.active && !rope.visible && coil.visible);
-  assertMission(area, 'boat', 1, false);
   bell.act();
-  assertMission(area, 'boat', 2, true);
+  bell.act();
+  assert.equal(cues.length, 1);
+  assert.ok(cues[0].length >= 4, 'uses a layered bell sound');
+  assert.deepEqual(cueSources[0], { x: bell.x, z: bell.z, eyeY: EYE_HEIGHT, range: 18 });
+  assert.ok(!bell.active && !rope.visible && coil.visible);
+  assertMission(area, 'boat', 1, true);
   worlds.update(0.05, undefined, 8);
-  assert.ok(boat.visible && boat.position.x > home.x + 10 && !untie.active && !bell.active);
+  assert.ok(boat.visible && boat.position.x > home.x + 10 && !bell.active);
   worlds.update(6);
   assert.equal(boat.visible, false);
   worlds.update(4.5);
   assert.ok(boat.visible && boat.position.x > home.x + 10);
   worlds.update(11.375);
-  assert.ok(!untie.active && !rope.visible);
+  assert.ok(!bell.active && !rope.visible);
   worlds.update(0.125);
   assert.equal(boat.position.x, home.x);
   assert.equal(boat.position.z, home.z);
-  assert.ok(untie.active && rope.visible && !coil.visible);
+  assert.ok(bell.active && rope.visible && !coil.visible);
   reduceMotion();
   depart(visit);
   worlds.update(10);
   assert.ok(!boat.visible);
   worlds.update(20);
-  assert.ok(boat.visible && untie.active && !bell.active);
-  assertMission(area, 'boat', 2, true);
+  assert.ok(boat.visible && bell.active);
+  assertMission(area, 'boat', 1, true);
+});
+
+test('the butterflies fly on approach and rearm after thirty seconds and a fresh approach', async t => {
+  const { visit, worlds, camera, cues } = await fixture();
+  t.after(worlds.unload);
+  const { scene, area } = visit;
+  const player = createPlayer(THREE, camera);
+  const swarm = scene.getObjectByName('Butterfly Meadow swarm');
+  const matrix = new THREE.Matrix4();
+  swarm.getMatrixAt(0, matrix);
+  const perch = matrix.clone();
+  player.reset({ x: -22.94, z: -20.35 }, area);
+  worlds.update(0.03, camera.position);
+  assertMission(area, 'butterfly-meadow', 0, false);
+  followPath(player, camera, visit, [[-22.94, -22.15]], dt => worlds.update(dt, camera.position));
+  assertMission(area, 'butterfly-meadow', 1, true);
+  worlds.update(1, camera.position);
+  swarm.getMatrixAt(0, matrix);
+  assert.ok(!matrix.equals(perch));
+  const near = camera.position.clone();
+  const far = { x: -22.94, z: -20.0, y: EYE_HEIGHT };
+  worlds.update(1, far);
+  worlds.update(10, near);
+  assert.equal(cues.length, 1, 'reentering while butterflies are still flying does not restart them');
+  worlds.update(20, far);
+  swarm.getMatrixAt(0, matrix);
+  assert.ok(Math.abs(matrix.elements[13] - perch.elements[13]) < 1e-6);
+  worlds.update(0.01, near);
+  worlds.update(1, near);
+  swarm.getMatrixAt(0, matrix);
+  assert.ok(matrix.elements[13] > perch.elements[13]);
+  assert.equal(cues.length, 2);
 });
 
 test('Restart restores motion, and travel disposes the first visit before recreating it', async t => {
@@ -657,15 +693,18 @@ test('gears are unique automatic pickups and the repair starts all four clock fa
   assert.ok(gearNames.every(name => scene.getObjectByName(name + ' pickup ring').visible) && !repair.active);
 });
 
-test('any order completes the village only after all eight missions and replay preserves the record', async () => {
-  const orders = [[0, 1, 2, 3, 4, 5, 6, 7], [7, 6, 5, 4, 3, 2, 1, 0], [4, 2, 6, 5, 1, 3, 7, 0],
-    [1, 5, 3, 0, 7, 4, 6, 2], [3, 0, 2, 4, 6, 5, 7, 1], [2, 5, 1, 3, 0, 6, 7, 4]];
+test('any order completes the village only after all ten missions and replay preserves the record', async () => {
+  const orders = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [9, 8, 7, 6, 5, 4, 3, 2, 1, 0], [8, 1, 5, 3, 0, 7, 4, 6, 9, 2]];
   for (const order of orders) {
     const { worlds, camera, progress, writes, completions, missionHud } = await fixture();
     try {
       function playVisit(visit, replay = false) {
         const play = [() => deliverFish(visit, worlds), () => escort(visit, worlds, camera), () => repairClock(visit, worlds),
-          () => bakeBread(visit, worlds), () => sortFruit(visit), () => depart(visit), () => raiseFlags(visit, worlds), () => playPuppetShow(visit, worlds)];
+          () => bakeBread(visit, worlds), () => sortFruit(visit), () => depart(visit), () => raiseFlags(visit, worlds), () => playPuppetShow(visit, worlds),
+          () => worlds.update(0.03, { x: -22.94, z: -24.52, y: EYE_HEIGHT }),
+          () => find(visit, 'Go Up Clock Tower').act({ relocate: ({ x, z, elevation }) =>
+            worlds.update(0.03, { x, z, y: elevation + EYE_HEIGHT }) }),
+        ];
         assert.deepEqual(visit.area.missionStatus.missions, initialProgress);
         order.forEach((mission, i) => {
           play[mission]();
@@ -745,7 +784,11 @@ test('the Clock Tower doors relocate the player between levels and the lookout r
   assert.ok(tower.scale.y >= 1.4 && tower.scale.x > 1);
   player.reset({ x: up.x, z: up.z + 1.05 }, area);
   assert.equal(nearestInteraction(area.interactions, camera.position), up);
+  assertMission(area, 'clock-lookout', 0, false);
   up.act({ relocate });
+  worlds.update(0.03, camera.position);
+  assertMission(area, 'clock-lookout', 1, true);
+  assertMission(area, 'clock', 0, false);
   const elevation = camera.position.y - 1.68;
   assert.ok(elevation > 9, 'the upper door opens onto the raised lookout');
   assert.equal(area.getGroundHeight(camera.position.x, camera.position.z), 0, 'ground stays separate below');
