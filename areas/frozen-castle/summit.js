@@ -1,17 +1,23 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
 import { PALACE_WIDTH, PALACE_DEPTH } from './palace.js';
-import { SUMMIT_SIZE } from './metadata.js';
+import { PARTY_TERRACE_RADIUS, PARTY_TERRACE_START, SUMMIT_SIZE } from './metadata.js';
+import { buildPartyTerrace } from './party-terrace.js';
 
 const edge = SUMMIT_SIZE / 2;
-const railLine = edge - 0.4;
+const railLine = PARTY_TERRACE_START;
 const railWidth = 0.32;
 
 export function blocksSummitEdge(x, z, playerRadius) {
-  return Math.max(Math.abs(x), Math.abs(z)) + playerRadius > railLine - railWidth / 2;
+  const limit = railLine - railWidth / 2;
+  if (Math.abs(x) + playerRadius <= limit && Math.abs(z) + playerRadius <= limit) return false;
+  const join = z >= PARTY_TERRACE_START - railWidth / 2 - playerRadius;
+  return !join ||
+    Math.hypot(x, Math.max(0, z - PARTY_TERRACE_START)) + playerRadius > PARTY_TERRACE_RADIUS - railWidth / 2;
 }
 
 export function buildSummit(THREE, scene, builder) {
   buildTerrace(builder);
+  buildPartyTerrace(THREE, builder);
   addMountainRange(THREE, scene);
 
   const clouds = new THREE.MeshBasicMaterial({ color: 0xe5efff });
@@ -44,15 +50,21 @@ function buildTerrace(builder) {
   }
 
   // Build the same lattice and rail cap on each side, with continuous corners.
-  const length = railLine * 2;
   for (let side = 0; side < 4; side++) {
     const yaw = side * Math.PI / 2;
     const rim = group('Summit railing', Math.sin(yaw) * railLine, 0, Math.cos(yaw) * railLine, architecture);
     rim.rotation.y = yaw;
     function rail(material, y, z, height, depth) {
       // One pair runs through the corners, and the other meets its inside edges.
-      const span = 2 * (railLine + z) + (side % 2 ? -depth : depth);
-      box(rim, material, 0, y, z, span, height, depth);
+      const halfSpan = railLine + z + (side % 2 ? -depth : depth) / 2;
+      if (side === 0) {
+        for (const end of [-1, 1]) {
+          box(rim, material, end * (halfSpan + PARTY_TERRACE_RADIUS) / 2, y, z,
+            halfSpan - PARTY_TERRACE_RADIUS, height, depth);
+        }
+      } else {
+        box(rim, material, 0, y, z, 2 * halfSpan, height, depth);
+      }
     }
     rail(deep, -0.37, 0.13, 0.74, 0.54);
     rail(glass, 0.08, 0, 0.16, railWidth);
@@ -60,26 +72,32 @@ function buildTerrace(builder) {
     rail(frost, capTop - 0.065, 0, 0.13, 0.22);
     rail(light, capTop, -0.02, 2 * SURFACE_GAP.detail, 0.089);
     rail(blue, 0.29, 0, 0.089, 0.17);
-    box(rim, light, 0, 0.01, -1.06, length - 2.12, 0.021, 0.067);
+    rail(light, 0.01, -1.06, 0.021, 0.067);
 
-    const bays = 20;
-    for (let i = 0; i < bays; i++) {
-      const left = -railLine + i * length / bays;
-      const right = left + length / bays;
-      const middle = (left + right) / 2;
-      const top = [middle, 0.91, 0];
-      const bottom = [middle, 0.31, 0];
-      for (const x of [left, right]) {
-        beam(rim, pearl, [x, 0.63, 0], top, 0.055);
-        beam(rim, pearl, [x, 0.63, 0], bottom, 0.055);
-      }
-      const corner = i === 0;
-      const pillar = i % 5 === 0;
-      const post = pillar ? 0.31 : 0.14;
-      box(rim, blue, left, 0.61, 0, post, 1.22, post);
-      part(rim, 'gem', pillar ? silver : frost, left, pillar ? 1.39 : 1.32, 0, pillar ? 0.22 : 0.11, pillar ? 0.27 : 0.14, pillar ? 0.22 : 0.11);
-      if (pillar) {
-        part(rim, 'gem', corner ? lilac : glass, left, -0.88, 0.12, 0.45, corner ? 1.42 : 1.02, 0.32);
+    const spans = side === 0
+      ? [[-railLine, -PARTY_TERRACE_RADIUS], [PARTY_TERRACE_RADIUS, railLine]]
+      : [[-railLine, railLine]];
+    for (const [start, end] of spans) {
+      const bays = Math.ceil((end - start) / 1.96);
+      for (let i = 0; i < bays; i++) {
+        const left = start + i * (end - start) / bays;
+        const right = start + (i + 1) * (end - start) / bays;
+        const middle = (left + right) / 2;
+        const top = [middle, 0.91, 0];
+        const bottom = [middle, 0.31, 0];
+        for (const x of [left, right]) {
+          beam(rim, pearl, [x, 0.63, 0], top, 0.055);
+          beam(rim, pearl, [x, 0.63, 0], bottom, 0.055);
+        }
+        if (side === 0 && left === PARTY_TERRACE_RADIUS) continue;
+        const corner = left === -railLine;
+        const pillar = i % 5 === 0;
+        const post = pillar ? 0.31 : 0.14;
+        box(rim, blue, left, 0.61, 0, post, 1.22, post);
+        part(rim, 'gem', pillar ? silver : frost, left, pillar ? 1.39 : 1.32, 0, pillar ? 0.22 : 0.11, pillar ? 0.27 : 0.14, pillar ? 0.22 : 0.11);
+        if (pillar) {
+          part(rim, 'gem', corner ? lilac : glass, left, -0.88, 0.12, 0.45, corner ? 1.42 : 1.02, 0.32);
+        }
       }
     }
   }
