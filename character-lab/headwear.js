@@ -38,7 +38,15 @@ export function armoredHelmetSurfaces(style) {
     const partial=style==='mask';
     if(style!=='full_helmet' && (!plate || (partial&&r>4)))continue;
     if(plate&&r===4&&(i===2||i===5))eye(a,b,c,d);
-    else quad(plate?'faceplate':'shell',a,b,c,d);
+    else if(r===2){
+      // Split the whole ring band consistently: a slim dark mouth seam on
+      // the frontal cells, without T-junctions or floating detail meshes.
+      const lo=lerp(a,d,.37),ro=lerp(b,c,.37),hi=lerp(a,d,.46),ri=lerp(b,c,.46);
+      const key=plate?'faceplate':'shell';
+      quad(key,a,b,ro,lo);
+      quad(plate&&i>=2&&i<=5?'recess':key,lo,ro,ri,hi);
+      quad(key,hi,ri,c,d);
+    } else quad(plate?'faceplate':'shell',a,b,c,d);
   }
   if(style==='full_helmet'){
     const low=rings[0],high=rings.at(-1);
