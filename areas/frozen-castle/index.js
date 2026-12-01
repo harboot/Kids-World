@@ -82,6 +82,7 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
     if (!still) elapsed += dt;
     poseChandelier(dt, still);
     npcs.update(dt, elapsed, still, royal.throneOccupied, royal.bellRinging, player);
+    curse.poseCast(still);
     const shimmer = celebration > 0 ? (still ? 0.5 : (0.55 + 0.38 * Math.cos(celebration * 9)) * celebration / 2.4) : 0;
 
     aurora.visible = activity.missions.melody;
