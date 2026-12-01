@@ -150,8 +150,10 @@ export function createHumanoidCharacter(input, { spec, profile = {}, hooks = {} 
   function buildPart(key, fallback, side) {
     const sideKey = side && side + key[0].toUpperCase() + key.slice(1);
     const override = (sideKey && hooks.parts?.[sideKey]) || hooks.parts?.[key];
+    const first=meshes.length;
     if (override) override(context, () => fallback(context, side), side);
     else fallback(context, side);
+    for(let i=first;i<meshes.length;i++) meshes[i].userData.humanoidPart=key;
   }
   function dispose() {
     rig.root.removeFromParent();

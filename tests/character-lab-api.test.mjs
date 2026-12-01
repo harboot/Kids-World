@@ -118,7 +118,7 @@ test('PHP endpoint enforces the method, exact CORS allowlist, bearer authenticat
   assert.equal(JSON.stringify(request).includes(token), false);
   assert.equal(JSON.stringify(request).includes('mock-upstream-key'), false);
   assert.equal(request.instructions.includes('Perbesar topinya'), false);
-  for (const label of ['Humanoid rig','Geometry schema','Animation schema','Response envelope schema','Session limits','Accessory example','Hollow vessel and side-handle example','Animation example']) {
+  for (const label of ['Humanoid rig','Geometry schema','Character appearance patch schema','Animation schema','Response envelope schema','Session limits','Accessory example','Hollow vessel and side-handle example','Animation example']) {
     assert.ok(request.instructions.includes('\n\n' + label + '\n{'), label);
   }
   assert.ok(request.instructions.includes('"leftKnee"'));
@@ -176,4 +176,15 @@ test('PHP fails closed when private configuration is missing', php, () => {
     !key.startsWith('CHARACTER_LAB_') && !key.startsWith('OPENAI_')));
   const reply = execFileSync('php', [entry], { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   assert.deepEqual(JSON.parse(reply), { error: { message: 'The generation service is unavailable.' } });
+});
+
+test('PHP accepts the current character appearance context and forwards it to the provider', php, async t => {
+  const mock=await startMock(t);
+  const appearance={version:1,id:'character-base',body:{preset:'muscular',height:2.2},skin:{color:'#4B973F'}};
+  const current={...context,character:appearance};
+  assert.equal((await mock.send(payload('Make the hair shorter',current))).status,200);
+  const [{payload:request}]=await mock.calls();
+  assert.deepEqual(JSON.parse(request.input[0].content[0].text.split('\n\n')[1]).currentSession.character,appearance);
+  assert.equal((await mock.send(payload('Edit',{...context,character:{...appearance,id:'wrong'}}))).status,400);
+  assert.equal((await mock.send(payload('Edit',{...context,character:{...appearance,body:[]}}))).status,400);
 });

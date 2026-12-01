@@ -423,3 +423,32 @@ test('self-crossing emblem outlines are repaired and exported without rejecting 
   assert.deepEqual(saved.nodes[1].dimensions.outline,emblem.nodes[1].dimensions.outline);
   registry.reset();
 });
+
+test('character mutation preserves registry assets, selection and supports reset',()=>{
+  let committed=0,selected=null;
+  const {registry}=setup({stageCharacter(config){return {
+    buildAccessory:()=>({attach(){},dispose(){}}),
+    selectAnimation:clip=>{selected=clip?.id??null;},
+    commit(){committed++;},dispose(){},
+  };}});
+  registry.apply(response(add('accessory',hat),add('animation',wave)));
+  registry.apply(response(replace('character',{version:1,id:'character-base',skin:{color:'#4B973F'},body:{preset:'muscular'}})));
+  assert.equal(registry.context().character.skin.color,'#4B973F');
+  assert.equal(registry.context().accessories[0].id,hat.id);
+  assert.equal(selected,wave.id);
+  assert.equal(committed,1);
+  registry.apply(response(replace('character',{version:1,id:'character-base',hair:{style:'bald'}})));
+  assert.equal(registry.context().character.skin.color,'#4B973F');
+  registry.reset();
+  assert.equal(registry.context().character.skin,undefined);
+  assert.equal(registry.context().accessories.length,0);
+});
+
+test('failed character patch or staging keeps the current registry unchanged',()=>{
+  const {registry}=setup({stageCharacter(){throw new Error('staging failed');}});
+  registry.apply(response(add('accessory',hat)));
+  const before=registry.context();
+  assert.throws(()=>registry.apply(response(replace('character',{version:1,id:'character-base',body:{height:99}}))));
+  assert.throws(()=>registry.apply(response(replace('character',{version:1,id:'character-base',skin:{color:'#4B973F'}}))),/staging failed/);
+  assert.deepEqual(registry.context(),before);
+});
