@@ -169,6 +169,7 @@ export function buildPalace(THREE, scene, builder, document) {
       gem(silver, x - side * 0.36, 4.35, z + 0.16, 0.17, 2.1, 0.2);
       gem(lilac, x + side * 0.41, 1.25, z + 0.17, 0.25, 0.96, 0.25);
       solid(x, z, 1.32, 1.32, 7.1);
+      if (z !== 8.65) hangColumnBanner(builder, x, z, side);
     }
   }
 
@@ -248,6 +249,27 @@ export function arch({ beam }, parent, material, width, shoulder, crown, thickne
   const points = [[-x, 0, 0], [-x, shoulder, 0], [-x * 0.73, shoulder + crown * 0.42, 0],
     [0, shoulder + crown, 0], [x * 0.73, shoulder + crown * 0.42, 0], [x, shoulder, 0], [x, 0, 0]];
   for (let i = 1; i < points.length; i++) beam(parent, material, points[i - 1], points[i], thickness, depth);
+}
+
+function hangColumnBanner(builder, columnX, columnZ, side) {
+  const { architecture, group, part, beam, materials } = builder;
+  const { blue, deep, pearl, silver } = materials;
+  const columnOffset = side * 0.74;
+  const banner = group('Hanging royal banner', columnX - columnOffset, 5.22, columnZ + 0.53, architecture);
+
+  // Hang the crossbar on the balcony-facing side of the pillar.
+  beam(banner, blue, [columnOffset, 1.06, -0.53], [columnOffset, 1.06, 0], 0.14);
+  beam(banner, silver, [-0.88, 1.06, 0], [0.88, 1.06, 0], 0.085);
+  for (const edge of [-1, 1]) {
+    part(banner, 'gem', silver, edge * 0.89, 1.06, 0, 0.14, 0.12, 0.12);
+    part(banner, 'box', pearl, edge * 0.69, 0.055, 0.049, 0.06, 1.75, 0.026);
+  }
+
+  part(banner, 'box', deep, 0, 0, 0, 1.48, 2.06, 0.07);
+  part(banner, 'gem', blue, 0, -1.02, 0, 0.74, 0.49, 0.03);
+  for (const face of [-1, 1]) {
+    snowflake(builder, banner, silver, 0, 0.26, face * 0.063, 0.46);
+  }
 }
 
 export function snowflake({ beam }, parent, material, x, y, z, size) {
