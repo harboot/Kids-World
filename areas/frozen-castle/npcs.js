@@ -1,6 +1,7 @@
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { palaceGround } from './palace.js';
 import { thronePose } from './decorations.js';
+import { buildElsaMagic } from './elsa-magic.js';
 
 const cast = [
   { name: 'Entrance guard', x: -2.65, z: 9, yaw: 0.25, role: 'guard', height: 1.91,
@@ -23,7 +24,9 @@ const cast = [
     preset: 'slim', face: 'round', skin: '#efbb9a', hair: '#9b502f', coat: '#723d72', trim: '#f3b8bb' },
 ];
 
-export function buildCastleNpcs(THREE, { group, part, beam, ice, solid, materials }) {
+export function buildCastleNpcs(THREE, builder, services) {
+  const { group, part, beam, ice, solid, materials } = builder;
+  let elsa;
   const navy = ice(0x303d55);
   const skirtGeometry = new THREE.CylinderGeometry(0.15, 0.31, 1, 10);
   const poses = cast.map((site, index) => {
@@ -51,8 +54,9 @@ export function buildCastleNpcs(THREE, { group, part, beam, ice, solid, material
     const scale = height / 1.82;
     const collar = ice(trim);
     const fabric = ice(coat);
+    let skirt;
     if (royal) {
-      const skirt = new THREE.Mesh(skirtGeometry, name === 'Elsa' ? fabric : ice(0x31558a));
+      skirt = new THREE.Mesh(skirtGeometry, name === 'Elsa' ? fabric : ice(0x31558a));
       skirt.name = 'Winter gown';
       skirt.scale.set(scale, hips.position.y - 0.1, scale * 0.82);
       skirt.position.y = -skirt.scale.y / 2;
@@ -86,6 +90,10 @@ export function buildCastleNpcs(THREE, { group, part, beam, ice, solid, material
     const rightElbow = rig.joints.get('rightElbow');
     const leftShoulder = rig.joints.get('leftShoulder');
     const leftElbow = rig.joints.get('leftElbow');
+    if (name === 'Elsa') {
+      const arms = [[-1, rightShoulder, rightElbow], [1, leftShoulder, leftElbow]];
+      elsa = buildElsaMagic(THREE, builder, { person, head, chest, skirt, arms, yaw }, services);
+    }
     const facingThrone = Math.atan2(thronePose.x - x, thronePose.z - z);
     return (elapsed, still, throneOccupied, bellRinging) => {
       const phase = elapsed * 1.2 + index * 1.73;
@@ -112,7 +120,12 @@ export function buildCastleNpcs(THREE, { group, part, beam, ice, solid, material
       }
     };
   });
-  return (elapsed, still, throneOccupied, bellRinging) => {
-    poses.forEach(pose => pose(elapsed, still, throneOccupied, bellRinging));
+  return {
+    interaction: elsa.interaction,
+    reset: elsa.reset,
+    update(dt, elapsed, still, throneOccupied, bellRinging, player) {
+      poses.forEach(pose => pose(elapsed, still, throneOccupied, bellRinging));
+      elsa.update(dt, still, throneOccupied, player);
+    },
   };
 }

@@ -262,6 +262,42 @@ test('sitting completes the throne mission, lowers the chandelier and starts the
   assertProgress(area, { crystals: 2, throne: 1 });
 });
 
+test('Elsa can repeatedly switch costumes, and the throne and area reset release the effect', async t => {
+  const { worlds, area, scene, throne } = await fixture();
+  t.after(worlds.unload);
+  const magic = area.interactions.find(item => item.label === 'Transform Elsa');
+  const elsa = scene.getObjectByName('Elsa');
+  const tiara = scene.getObjectByName('Elsa crystal tiara');
+  const effect = scene.getObjectByName('Elsa ice transformation');
+  const standingHeight = elsa.position.y;
+  const player = { x: magic.x, y: standingHeight + 1.68, z: magic.z + 2 };
+  assert.equal(nearestInteraction(area.interactions, player), magic);
+  assert.equal(tiara.visible, false);
+
+  magic.act();
+  worlds.update(1, player);
+  assert.ok(elsa.position.y > standingHeight && effect.visible);
+  assert.equal(magic.active, false);
+  worlds.update(0.5, player);
+  assert.ok(tiara.visible);
+  worlds.update(1.5, player);
+  assert.equal(elsa.position.y, standingHeight);
+  assert.equal(effect.visible, false);
+  assert.equal(magic.label, "Restore Elsa's outfit");
+
+  magic.act();
+  throne.act({ sit() {} });
+  worlds.update(0.1, player);
+  assert.equal(elsa.position.y, standingHeight);
+  assert.equal(effect.visible, false);
+  assert.equal(tiara.visible, false);
+  assert.equal(magic.active, false);
+  worlds.reset();
+  assert.equal(magic.active, true);
+  assert.equal(magic.label, 'Transform Elsa');
+  assertProgress(area);
+});
+
 test('the terrace bell rings repeatedly and three guards salute without adding progress twice', async t => {
   const { worlds, area, scene, bell, cues } = await fixture();
   t.after(worlds.unload);
