@@ -1,3 +1,4 @@
+import { repairGeometry } from './geometry-repair.js';
 import { actionDuration } from './animation-engine.js';
 import { validateAiResponse } from './ai-response-validator.js';
 import { inspectGeometry, validateAnimation } from './validator.js';
@@ -59,6 +60,7 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
       validateAiResponse(response, limits.operations);
       const proposed = new Map(entries);
       const touched = new Set();
+      const warnings = [];
       let latestAnimation;
       for (const { operation, type, targetId, asset: definition } of response.operations) {
         const id = operation === 'add' ? definition.id : targetId;
@@ -75,9 +77,12 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
           continue;
         }
         if (definition.id !== id) throw new Error('A replacement must preserve its asset ID.');
-        const asset = structuredClone(definition);
+        let asset = structuredClone(definition);
         let cost;
         if (type === 'accessory') {
+          const repaired = repairGeometry(asset);
+          asset = repaired.asset;
+          warnings.push(...repaired.warnings.map(message => asset.name + ': ' + message));
           cost = { accessories: 1, ...inspectGeometry(asset, spec) };
         } else {
           validateAnimation(asset, spec);
@@ -87,8 +92,11 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
         }
         proposed.set(id, { type, asset, cost });
       }
-      if ([...proposed.values()].filter(entry => entry.type === 'accessory' && entry.asset.garment).length > 1) {
-        throw new Error('Only one fitted top can be worn. Replace or remove the previous garment.');
+      const garments = [...proposed].filter(([,entry]) => entry.type === 'accessory' && entry.asset.garment);
+      if (garments.length > 1) {
+        const keep = garments.filter(([id]) => touched.has(id)).at(-1) ?? garments.at(-1);
+        for (const [id] of garments) if (id !== keep[0]) proposed.delete(id);
+        warnings.push('Only one fitted top is worn; the latest requested top replaced the previous one.');
       }
       const nextActive = Object.hasOwn(response, 'activeActionId') ? response.activeActionId :
         latestAnimation ?? (proposed.has(activeId) ? activeId : null);
@@ -103,6 +111,7 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
           if (entry.type !== 'accessory' || entry === entries.get(id)) continue;
           entry.handle = buildAccessory(entry.asset);
           staged.push(entry.handle);
+          warnings.push(...(entry.handle.warnings ?? []).map(message => entry.asset.name + ': ' + message));
         }
         for (const handle of staged) handle.attach();
         if (nextActive !== activeId || proposed.get(nextActive) !== entries.get(activeId)) {
@@ -119,6 +128,7 @@ export function createAssetRegistry({ spec, limits, defaultActionId, buildAccess
       }
       entries = proposed;
       activeId = nextActive;
+      return warnings;
     },
     reset() {
       selectAnimation(null);

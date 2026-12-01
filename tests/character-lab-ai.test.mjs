@@ -384,3 +384,28 @@ test('access token persistence is namespaced, validates tokens, and supports cle
   assert.equal(persistAccessToken(token, denied), false);
   assert.equal(persistAccessToken('', denied), false);
 });
+
+test('AI geometry repairs pot edits and short transforms in multi-asset requests', () => {
+  const {registry,rig} = setup();
+  const pot = {version:1,id:'pot',name:'Pot',socket:'rightHand',nodes:[
+    {id:'body',type:'lathe',dimensions:{profile:[[0,0],[.12,0],[.14,.17],[.13,.17],[.11,.02],[0,.02]]}},
+  ]};
+  registry.apply(response(add('accessory',pot)));
+  const edited=structuredClone(pot);
+  edited.nodes[0].dimensions.profile.splice(3,0,[.14,.17]);
+  edited.nodes[0].color='#123456';
+  const warnings=registry.apply(response(replace('accessory',edited)));
+  assert.match(warnings.join(' '),/lathe/);
+  assert.deepEqual(JSON.parse(registry.export('pot').json).nodes[0].dimensions.profile,pot.nodes[0].dimensions.profile);
+  const hammer={version:1,id:'hammer',name:'Hammer',socket:'leftHand',nodes:[
+    {id:'handle',type:'cylinder',position:[0,.1],dimensions:{radiusTop:.02,radiusBottom:.02,height:.2}},
+    {id:'head',type:'box',position:[0,.2,0,1],dimensions:{width:.16,height:.05,depth:.05}}
+  ]};
+  const notes=registry.apply(response(remove('accessory','pot'),add('accessory',sword),add('accessory',hammer)));
+  assert.match(notes.join(' '),/position corrected/);
+  assert.equal(rig.sockets.get('rightHand').children.length,1);
+  assert.equal(rig.sockets.get('leftHand').children.length,1);
+  assert.deepEqual(JSON.parse(registry.export('hammer').json).nodes.map(n=>n.position),[[0,.1,0],[0,.2,0]]);
+  assert.equal(hammer.nodes[0].position.length,2);
+  registry.reset();
+});
