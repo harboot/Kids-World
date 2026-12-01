@@ -1,9 +1,21 @@
-export function buildHips({ shaped }) {
+export function buildHips({ shaped, config }) {
+  if (config.clothing.bottom.style === 'underwear') {
+    shaped('hips', 'seat', [[-.105,.143,.081],[-.061,.187,.103],[.02,.179,.111],[.104,.163,.106]], 'pants');
+    shaped('hips', 'underwear waistband', [[.076,.168,.109],[.103,.168,.109],[.112,.163,.106]], 'seam');
+    return;
+  }
   shaped('hips', 'seat', [[-.105,.143,.081],[-.061,.189,.104],[.02,.181,.112],[.104,.163,.106]], 'pants');
 }
 
 export function buildTorso({ shaped, detail, config }) {
   const { style } = config.clothing.top;
+  if (style === 'bare') {
+    shaped('hips', 'top hem', [[.107,.158,.104],[.15,.157,.105],[.18,.16,.107]], 'skin');
+    shaped('spine', 'waist', [[-.055,.156,.105],[.045,.157,.108],[.128,.17,.116],[.216,.182,.118]], 'skin');
+    shaped('chest', 'top', [[-.09,.174,.113],[-.019,.183,.12],[.094,.214,.128],[.151,.216,.115],
+      [.204,.141,.081],[.225,.078,.07]], 'skin');
+    return;
+  }
   if (style === 'winter_jacket') {
     shaped('hips', 'winter hem', [[.045,.177,.117],[.085,.181,.12],[.15,.174,.117],[.205,.16,.108]], 'darkRust');
     shaped('spine', 'winter waist', [[-.057,.177,.12],[.01,.18,.129],[.075,.18,.128],[.084,.17,.118],
@@ -57,8 +69,8 @@ export function buildArm({ shaped, rounded, config }, side) {
     shaped(elbow, 'arm', [[-.27,.037,.036],[-.229,.041,.039],[-.188,.045,.043]], 'skin');
     return;
   }
-  if (style === 'sleeveless_vest' || style === 't_shirt') {
-    const bare = style === 'sleeveless_vest';
+  if (style === 'bare' || style === 'sleeveless_vest' || style === 't_shirt') {
+    const bare = style !== 't_shirt';
     if (bare) {
       shaped(shoulder, 'upper arm', [[-.305,.064,.066],[-.238,.073,.077],[-.117,.086,.082],
         [-.031,.087,.085],[.024,.074,.075],[.061,.045,.047]], 'skin');
@@ -98,6 +110,13 @@ export function buildHand({ shaped, rounded, config }, side) {
 
 export function buildLeg({ shaped, rounded, config }, side) {
   const hip = side+'Hip', knee = side+'Knee';
+  if (config.clothing.bottom.style === 'underwear') {
+    shaped(hip, 'underwear leg', [[-.135,.087,.088],[-.11,.091,.093],[-.035,.098,.1],[.029,.095,.097],[.069,.083,.086]], 'pants');
+    shaped(hip, 'exposed thigh', [[-.427,.054,.058,.007],[-.367,.065,.065,.009],[-.19,.079,.081],[-.125,.082,.084]], 'skin');
+    shaped(knee, 'exposed shin', [[-.398,.039,.041],[-.287,.052,.052,-.008],[-.160,.073,.069,-.017],
+      [-.065,.063,.067,.005],[.066,.054,.058,.009]], 'skin');
+    return;
+  }
   if (config.clothing.bottom.style === 'shorts') {
     shaped(hip, 'shorts', [[-.262,.086,.087],[-.235,.09,.092],[-.08,.099,.1],[.029,.095,.097],[.069,.083,.086]], 'pants');
     shaped(hip, 'exposed thigh', [[-.427,.054,.058,.007],[-.367,.065,.065,.009],[-.249,.069,.071]], 'skin');

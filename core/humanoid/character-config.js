@@ -29,7 +29,7 @@ const defaults = {
 };
 const defaultColors = {
   jacket: '#c25135', winter_jacket: '#315d90', t_shirt: '#526c81', long_sleeve_shirt: '#607855', sleeveless_vest: '#626548',
-  trousers: '#334e5b', shorts: '#99824b', boots: '#342e34', shoes: '#343632', sandals: '#896141', barefoot: '#b87852',
+  bare: '#b87852', underwear: '#414650', trousers: '#334e5b', shorts: '#99824b', boots: '#342e34', shoes: '#343632', sandals: '#896141', barefoot: '#b87852',
 };
 const rules = {
   body: { preset: oneOf(...Object.keys(bodyPresets)), height: between(1.2, 2.4),
@@ -47,8 +47,8 @@ const rules = {
 };
 const expressions = { neutral: {}, serious: { eyebrowShape: 'angled', mouthShape: 'frown' }, smile: { mouthShape: 'smile' } };
 const styles = {
-  top: ['jacket','winter_jacket','t_shirt','long_sleeve_shirt','sleeveless_vest'],
-  bottom: ['trousers','shorts'],
+  top: ['jacket','winter_jacket','t_shirt','long_sleeve_shirt','sleeveless_vest','bare'],
+  bottom: ['trousers','shorts','underwear'],
   footwear: ['boots','shoes','sandals','barefoot'],
 };
 

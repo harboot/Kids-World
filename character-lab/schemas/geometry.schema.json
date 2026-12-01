@@ -39,7 +39,7 @@
     },
     "garment": {
       "type": "object",
-      "description": "A body-fitted replacement top with articulated sleeves. Nodes are optional extra chest-surface details, never the garment shell.",
+      "description": "A body-fitted replacement top with optional bottom and footwear; nodes are optional chest-surface details, never the garment shell.",
       "properties": {
         "style": {
           "enum": [
@@ -57,6 +57,57 @@
         "trimColor": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "bottom": {
+          "type": "object",
+          "properties": {
+            "style": {
+              "enum": [
+                "trousers",
+                "shorts",
+                "underwear"
+              ]
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "trimColor": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "required": [
+            "style",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "footwear": {
+          "type": "object",
+          "properties": {
+            "style": {
+              "enum": [
+                "boots",
+                "shoes",
+                "sandals",
+                "barefoot"
+              ]
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "trimColor": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "required": [
+            "style",
+            "color"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -647,6 +698,58 @@
               "leftHand",
               "rightHand"
             ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "garment"
+        ],
+        "properties": {
+          "garment": {
+            "required": [
+              "bottom",
+              "footwear"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nodes": {
+            "maxItems": 16
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "garment"
+        ],
+        "properties": {
+          "garment": {
+            "anyOf": [
+              {
+                "required": [
+                  "bottom"
+                ]
+              },
+              {
+                "required": [
+                  "footwear"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nodes": {
+            "maxItems": 24
           }
         }
       }

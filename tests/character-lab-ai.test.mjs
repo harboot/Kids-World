@@ -409,3 +409,17 @@ test('AI geometry repairs pot edits and short transforms in multi-asset requests
   assert.equal(hammer.nodes[0].position.length,2);
   registry.reset();
 });
+
+test('self-crossing emblem outlines are repaired and exported without rejecting the costume', () => {
+  const {registry}=setup();
+  const emblem={version:1,id:'hero-emblem',name:'Hero emblem',socket:'chest',nodes:[
+    {id:'badge',type:'extrude',dimensions:{outline:[[-.08,0],[.08,.12],[.08,0],[-.08,.12]],depth:.005},color:'#CC2222'},
+    {id:'detail',type:'extrude',dimensions:{outline:[[0,0],[.04,0],[.04,.04],[.02,.02],[0,.04]],depth:.005}}
+  ]};
+  const notes=registry.apply(response(add('accessory',emblem)));
+  assert.match(notes.join(' '),/outline/);
+  const saved=JSON.parse(registry.export(emblem.id).json);
+  assert.notDeepEqual(saved.nodes[0].dimensions.outline,emblem.nodes[0].dimensions.outline);
+  assert.deepEqual(saved.nodes[1].dimensions.outline,emblem.nodes[1].dimensions.outline);
+  registry.reset();
+});
