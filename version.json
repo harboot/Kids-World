@@ -1,5 +1,5 @@
 {
-  "version": "cbd6450020dc03c6fb6e7ed16126034c70851ec8106bf6f24a8f35ac3e6052d4",
+  "version": "a62ce85c81328c8874ecf2837e7b9f8cf2bc2b1a8dda1aa6e9198a476e156edf",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "745abcc6857ce7014e2b4af4ac3b93f194bb25e8ca84e87198f44409c85854da"
+      "revision": "fa3680d8a49ccb31a57aa153064eb3738e37654a18902fb1cfeb7de2c610bb02"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -111,7 +111,7 @@
     },
     {
       "path": "./areas/arendelle-village/villager.js",
-      "revision": "736f28805c0f5ea4bac635ba97ef7585ae9e216db6c86a558be5ae4f57a20730"
+      "revision": "5a53b8bfbf1b98786207d0d1bbbbfb14691ebcf5d122c4c7f2304d07fecee0cf"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -119,7 +119,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-animals.js",
-      "revision": "c4bc29040468d812835c4f2c51fb7dfd82c081c4970d8672d9528e33ed73d3d9"
+      "revision": "e26fc7c346b2b5db0914393f43202e82bee278d9e02de490b3699de2879ea98d"
     },
     {
       "path": "./areas/flower-garden/garden-balloon.js",
@@ -335,7 +335,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/resident.js",
-      "revision": "c4287238ef9c43da16f5ccede9b4420e83f45639ce357baf3b4840068f75df01"
+      "revision": "05527f88bd295f9ac8ee6ce252b7fb4c79a53e9e5795db3baca2343f9091426b"
     },
     {
       "path": "./areas/kung-fu-hustle/sauce.js",
@@ -675,7 +675,7 @@
     },
     {
       "path": "./areas/princess-gallery/visitors.js",
-      "revision": "9130594b239b125fe00701aebff18b4863318d835add67fe14635301c82c662a"
+      "revision": "1bae9ffb8ce9bd7d605ff7e0712707440d198e7a6474011ad4659f49d63944db"
     },
     {
       "path": "./areas/princess-gallery/walkway-lift.js",
@@ -699,7 +699,7 @@
     },
     {
       "path": "./areas/snow-basin/characters.js",
-      "revision": "f62d54e35695c90f1831f377f679207acd8da5cd25cd16b8a867bb38ee90e730"
+      "revision": "171fb21338ff5bc18da69c09529fed566c2d51e7250ce682c91a14bf051e822c"
     },
     {
       "path": "./areas/snow-basin/ice-tower.js",
