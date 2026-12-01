@@ -12,7 +12,7 @@ import { areaURL, createWorldManager, resolveArea } from '../core/world-manager.
 
 const house = 'wooden-house';
 const labels = {
-  mother: 'Help Mom stir the soup', dishes: 'Wash dishes', table: 'Set the dining table',
+  mother: 'Greet Mom', dishes: 'Wash dishes', table: 'Set the dining table',
   father: 'Whistle with Dad', bird: 'Feed the bird', painting: 'Straighten painting', tv: 'Turn off TV',
   wake: 'Gently wake the boy', bed: 'Make bed', toys: 'Put away toys', girl: 'Play dolls with the girl',
 };
@@ -139,10 +139,12 @@ test('the player starts inside and takes the front staircase to the decorated up
   const door = scene.getObjectByName('Wooden House front door');
   assert.deepEqual(door.position.toArray(), [7.57, 3.36, 5.21]);
   assert.equal(area.getGroundHeight(3.3, FRONT - .21, 0), area.getGroundHeight(3.3, STAIR_Z, 0));
-  for (const name of ['Wooden House front door', 'Parents’ room decorative door', 'Study decorative door',
-    'Toilet decorative door', 'Upstairs linen console', 'Upstairs reading bench']) {
+  for (const name of ['Wooden House front door', 'Parents’ room decorative door', 'Toilet open door', 'Upstairs toilet',
+    'Toilet WC', 'Toilet wash basin', 'Upstairs linen console', 'Upstairs reading bench']) {
     assert.ok(scene.getObjectByName(name), name);
   }
+  assert.equal(scene.getObjectByName('Study decorative door'),undefined);
+  assert.equal(scene.getObjectByName('Toilet decorative door'),undefined);
   const direction = new THREE.Vector2();
   function walk(x, z) {
     for (let frame = 0; frame < 300; frame++) {
@@ -162,6 +164,13 @@ test('the player starts inside and takes the front staircase to the decorated up
   walk(2.06, -2.15);
   assert.ok(!tasks.dishes.reachable(new THREE.Vector3(tasks.dishes.x, camera.position.y, tasks.dishes.z)));
   walk(2.06, 1.2);
+  walk(6.9,1.2);
+  walk(7.1,.1);
+  walk(7.35,-1.2);
+  walk(7.35,-2.6);
+  walk(7.35,-1.2);
+  walk(7.1,.1);
+  walk(6.9,1.2);
   walk(-6.55, 1.2);
   walk(-6.55, -2.07);
   assert.ok(!tasks.bed.active && !tasks.toys.reachable({ x: tasks.toys.x, y: EYE_HEIGHT, z: tasks.toys.z }));
@@ -203,19 +212,48 @@ test('family missions count one approach while Mom, Dad and the girl react again
   }
 });
 
-test('Mom stirs the pot with the spoon throughout the approach animation', async t => {
-  const { worlds } = fixture();
-  t.after(worlds.unload);
-  const { scene } = await worlds.load(house);
-  const bowl = scene.getObjectByName('Spoon bowl');
-  const position = new THREE.Vector3();
-  approachFamily(worlds, 'mother');
-  for (let frame = 0; frame < 90; frame++) {
-    worlds.update(1 / 60);
-    bowl.getWorldPosition(position);
-    assert.ok(Math.hypot(position.x - 4.44, position.z + 4.40) < .13);
-    assert.ok(position.y > 1.34 && position.y < 1.39);
-  }
+test('Mom turns toward the player and shows hearts on each greeting',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {scene,area}=await worlds.load(house);
+  const mom=scene.getObjectByName('Mother cooking');
+  const hearts=scene.getObjectByName('Mom greeting hearts');
+  assert.equal(hearts.visible,false);
+  approachFamily(worlds,'mother');
+  for(let i=0;i<42;i++)worlds.update(1/60,new THREE.Vector3(...familySpots.mother));
+  assert.ok(Math.abs(Math.atan2(Math.sin(mom.rotation.y),Math.cos(mom.rotation.y)))<.05);
+  assert.ok(hearts.visible);
+  assert.ok(hearts.children.length>=3);
+  assert.equal(mom.getObjectByName('Cooking spoon').visible,false);
+  worlds.update(1.5,new THREE.Vector3(...familySpots.mother));
+  assert.ok(area.missionStatus.missions.find(m=>m.id==='mother').complete);
+  worlds.update(.02,new THREE.Vector3(6.84,EYE_HEIGHT,2.28));
+  approachFamily(worlds,'mother');
+  assert.ok(hearts.visible);
+  worlds.reset();
+  assert.equal(hearts.visible,false);
+});
+
+test('Dad whistles with both hands near his mouth and player claps in first person',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {scene,viewmodel}=await worlds.load(house);
+  const dad=scene.getObjectByName('Father playing with the bird');
+  const mouth=dad.getObjectByName('mouth');
+  const hands=viewmodel.getObjectByName('Player clapping hands');
+  assert.equal(hands.visible,false);
+  approachFamily(worlds,'father');
+  worlds.update(.34,new THREE.Vector3(...familySpots.father));
+  assert.ok(hands.visible);
+  const p=mouth.getWorldPosition(new THREE.Vector3());
+  const wrists=[];dad.traverse(o=>{if(o.userData.humanoidJointId?.endsWith('Wrist'))wrists.push(o);});
+  assert.equal(wrists.length,2);
+  for(const wrist of wrists)assert.ok(wrist.getWorldPosition(new THREE.Vector3()).distanceTo(p)<.17);
+  const first=hands.children[0].position.x;
+  worlds.update(.10);
+  assert.notEqual(hands.children[0].position.x,first);
+  worlds.update(1.3);
+  assert.equal(hands.visible,false);
+  worlds.reset();
+  assert.equal(hands.visible,false);
 });
 
 test('each mission makes its actual furniture tidy exactly once and only after the animation', async () => {

@@ -249,7 +249,7 @@ export function buildFamily(scene, builder, {camera,viewmodel}={}) {
       mother.arms.forEach((arm,i)=>arm.rotation.set(-.08,0,i?.14:-.14));
       mother.elbows.forEach(elbow=>elbow.rotation.set(-.16,0,0));
       mother.wrists.forEach(wrist=>wrist.rotation.set(0,0,0));
-      mother.head.rotation.set(momNearby?-.035:0,0,0);
+      mother.head.rotation.set(momNearby?-.035:0,momNearby?Math.max(-.55,Math.min(.55,turnDelta)):0,0);
     }
     hearts.pose(Math.min(1,heartTime/2),momNearby&&heartTime<2,still);
     wisps.forEach((wisp, i) => {
@@ -261,17 +261,18 @@ export function buildFamily(scene, builder, {camera,viewmodel}={}) {
     dad.root.rotation.y = -1.71;
     dad.head.rotation.y = .12 + Math.sin(t * 1.3) * .15;
     dad.arms[0].rotation.set(-.95 - waving * .39, 0, -.29 + Math.sin(t * 4) * .21);
-    dad.arms[1].rotation.z = .12;
-    dad.elbows[0].rotation.x=-.30-waving*.48;
-    dad.wrists[0].rotation.z=waving*.20*Math.sin(t*5);
-    dad.elbows[1].rotation.x=-.08;
+    dad.arms[1].rotation.set(-.10,0,.12);
+    dad.elbows[0].rotation.set(-.30,0,0);
+    dad.wrists[0].rotation.set(0,0,0);
+    dad.elbows[1].rotation.set(-.08,0,0);
     dad.wrists[1].rotation.set(0,0,0);
     if(whistling&&waving>0&&!still){
       dad.root.worldToLocal(mouth.getWorldPosition(mouthPoint));
       for(let i=0;i<2;i++){
         const sign=i?1:-1;
         dad.root.worldToLocal(dad.wrists[i].getWorldPosition(restTarget));
-        whistleTarget.copy(mouthPoint).add(new THREE.Vector3(sign*.047,-.066,.063));
+        whistleTarget.copy(mouthPoint);
+        whistleTarget.x+=sign*.047;whistleTarget.y-=.066;whistleTarget.z+=.063;
         whistleTarget.lerpVectors(restTarget,whistleTarget,waving);
         whistleIK[i](whistleTarget,handOrientation);
       }

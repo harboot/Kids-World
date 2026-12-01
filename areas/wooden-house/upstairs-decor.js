@@ -41,7 +41,7 @@ export function furnishUpperHall(THREE, scene, builder) {
     door.add(plaque);
   }
 
-  buildToilet(builder);
+  buildToilet(builder,scene);
   rug(builder, -4.47, 3.59, 5.85, 1.75, colors.teal, 0xaec4b7, UPSTAIRS);
   rug(builder, 5.6, 1.19, 2.7, 1.84, colors.plum, 0xd8becb, UPSTAIRS);
   const console = group('Upstairs linen console', -2.25, UPSTAIRS, -.19, scene);
@@ -82,9 +82,9 @@ export function furnishUpperHall(THREE, scene, builder) {
 
 // Former narrow passage to the right of the girl's bedroom (x 6.1–8.65).
 // The entrance remains open: its leaf is folded against the east wall.
-function buildToilet(builder){
+function buildToilet(builder,scene){
   const {group,part,solid}=builder;
-  const room=group('Upstairs toilet',7.375,UPSTAIRS,-3);
+  const room=group('Upstairs toilet',7.375,UPSTAIRS,-3,scene);
   const white=0xf0f3ed, tile=0xb4ccd1, grout=0x9eb2b4, ceramic=0xeaf2f0;
   const wallHeight=3.16;
   const obstacle=(x,z,w,d,h)=>solid(7.375+x,-3+z,w,d,UPSTAIRS+h,UPSTAIRS);
