@@ -4,6 +4,7 @@ const bannerSite = { x: 2.7, z: 10.5 };
 const bellSite = { x: -7.25, z: -18.15 };
 const bannerRaiseTime = 1.5;
 const bellSwingTime = 2.6;
+const saluteDuration = 5;
 
 const bannerCue = [
   [62, { duration: 0.3, level: 0.12, wave: 'triangle' }],
@@ -24,9 +25,12 @@ export function buildRoyalMissions(THREE, builder, { playCue, reducedMotion, isA
   let throneOccupied = false;
   let seatedOnce = false;
   let raised = false;
+  let raisedOnce = false;
   let rang = false;
   let bannerTime = 0;
   let bellRemaining = 0;
+  let saluteRemaining = 0;
+  let bannerWaveTime = 0;
 
   function setThroneOccupied(occupied) {
     throneOccupied = occupied;
@@ -37,16 +41,21 @@ export function buildRoyalMissions(THREE, builder, { playCue, reducedMotion, isA
 
   const interactions = [
     {
-      ...bannerSite, anchorY: BALCONY_HEIGHT + 0.85, radius: 1.65, label: 'Raise the Royal Banner', silent: true,
+      ...bannerSite, anchorY: BALCONY_HEIGHT + 0.85, radius: 1.65, silent: true,
+      get label() { return raised ? 'Lower the Royal Banner' : 'Raise the Royal Banner'; },
       reachable: player => player.y >= BALCONY_HEIGHT + 1.35 && player.z >= bannerSite.z,
-      get active() { return isActive() && stairsComplete() && !raised; },
+      get active() { return isActive() && stairsComplete(); },
       act() {
         if (!this.active) return;
-        raised = true;
-        if (reducedMotion()) bannerTime = bannerRaiseTime;
-        poseBanner(bannerTime, reducedMotion());
-        playCue(bannerCue);
-        onMissionComplete();
+        raised = !raised;
+        const still = reducedMotion();
+        if (still) bannerTime = raised ? bannerRaiseTime : 0;
+        poseBanner(bannerTime, bannerWaveTime, still);
+        playCue(raised ? bannerCue : [[62, { duration: 0.35, level: 0.10, wave: 'triangle' }]]);
+        if (raised && !raisedOnce) {
+          raisedOnce = true;
+          onMissionComplete();
+        }
       },
     },
     {
@@ -55,6 +64,7 @@ export function buildRoyalMissions(THREE, builder, { playCue, reducedMotion, isA
       act() {
         if (!this.active) return;
         bellRemaining = bellSwingTime;
+        saluteRemaining = saluteDuration;
         playCue(bellCue);
         if (rang) return;
         rang = true;
@@ -66,12 +76,12 @@ export function buildRoyalMissions(THREE, builder, { playCue, reducedMotion, isA
   const missionStatus = {
     missions: [
       mission('throne', 'Sit on the Ice Throne', () => seatedOnce),
-      mission('banner', 'Raise the Royal Banner', () => raised),
+      mission('banner', 'Raise the Royal Banner', () => raisedOnce),
       mission('bell', 'Ring the Terrace Bell', () => rang),
     ],
     get hint() {
       if (!seatedOnce) return 'Sit on the Ice Throne at the far end of the hall.';
-      if (!raised) return 'Follow the ice staircase to the balcony and raise the banner.';
+      if (!raisedOnce) return 'Follow the ice staircase to the balcony and raise the banner.';
       if (!rang) return 'Find the bell outside the north arch and ring it.';
       return '';
     },
@@ -80,19 +90,22 @@ export function buildRoyalMissions(THREE, builder, { playCue, reducedMotion, isA
   return {
     interactions, missionStatus, setThroneOccupied,
     get throneOccupied() { return throneOccupied; },
-    get bellRinging() { return bellRemaining > 1.3; },
+    get bellRinging() { return saluteRemaining > 0; },
     reset() {
-      throneOccupied = seatedOnce = raised = rang = false;
-      bannerTime = bellRemaining = 0;
-      poseBanner(0, true);
+      throneOccupied = seatedOnce = raised = raisedOnce = rang = false;
+      bannerTime = bannerWaveTime = bellRemaining = saluteRemaining = 0;
+      poseBanner(0, 0, true);
       poseBell(0, true);
     },
     update(dt) {
       const still = reducedMotion();
-      if (raised) {
-        bannerTime += dt;
-        poseBanner(still ? bannerRaiseTime : bannerTime, still);
+      const targetTime = raised ? bannerRaiseTime : 0;
+      if (bannerTime !== targetTime || raised) {
+        bannerTime = still ? targetTime : raised ? Math.min(targetTime, bannerTime + dt) : Math.max(0, bannerTime - dt);
+        bannerWaveTime = still ? 0 : bannerWaveTime + dt;
+        poseBanner(bannerTime, bannerWaveTime, still);
       }
+      saluteRemaining = Math.max(0, saluteRemaining - dt);
       if (bellRemaining > 0) {
         bellRemaining = Math.max(0, bellRemaining - dt);
         poseBell(bellRemaining, still);
@@ -110,6 +123,7 @@ function mission(id, title, complete) {
 }
 
 function buildBanner(THREE, { architecture, group, part, beam, materials }) {
+  addWallBanners({ architecture, group, part, beam, materials });
   const mast = group('Royal banner mast', bannerSite.x, BALCONY_HEIGHT, bannerSite.z - 0.37, architecture);
   for (const x of [-0.87, 0.87]) {
     beam(mast, materials.blue, [x, 0.08, 0], [x, 2.3, 0], 0.11);
@@ -139,27 +153,38 @@ function buildBanner(THREE, { architecture, group, part, beam, materials }) {
     colors.push(color.r, color.g, color.b);
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  const drape = group('Royal banner drape', 0, 0, 0, rig);
   const flag = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   flag.name = 'Royal banner cloth';
-  flag.frustumCulled = false;
-  rig.add(flag);
+  flag.position.y = -1.37 / 2;
+  drape.add(flag);
 
-  return (time, still) => {
+  return (time, waveTime, still) => {
     const raised = THREE.MathUtils.smoothstep(time, 0, bannerRaiseTime);
     const crossbarY = 1.02 + 1.25 * raised;
     const unfurl = 0.14 + 0.86 * raised;
     crossbar.position.y = crossbarY;
-    flag.scale.y = unfurl;
-    flag.position.y = crossbarY - 1.37 * unfurl / 2;
+    drape.scale.y = unfurl;
+    drape.position.y = crossbarY;
+    drape.rotation.x = still ? 0 : raised * Math.sin(waveTime * 1.45) * 0.045;
     lever.rotation.x = 0.42 - 0.94 * raised;
-    for (let i = 0; i < positions.count; i++) {
-      const hang = (0.685 - positions.getY(i)) / 1.37;
-      const wave = still ? 0 : Math.sin(time * 4.6 + positions.getX(i) * 5.1 + hang * 3.4);
-      positions.setZ(i, raised * hang * wave * 0.17);
-    }
-    positions.needsUpdate = true;
-    geometry.computeVertexNormals();
   };
+}
+
+function addWallBanners({ architecture, group, part, beam, materials }) {
+  for (const side of [-1, 1]) {
+    for (const z of [-7, 0, 7]) {
+      const banner = group('Wall royal banner', side * 13.28, 4.65, z, architecture);
+      banner.rotation.y = -side * Math.PI / 2;
+      beam(banner, materials.silver, [-0.89, 0.9, 0], [0.89, 0.9, 0], 0.085);
+      part(banner, 'box', materials.deep, 0, 0, 0, 1.49, 1.8, 0.064);
+      for (const x of [-0.69, 0.69]) {
+        part(banner, 'box', materials.pearl, x, -0.015, 0.045, 0.052, 1.72, 0.023);
+      }
+      part(banner, 'gem', materials.blue, 0, -0.9, 0, 0.745, 0.53, 0.052);
+      part(banner, 'gem', materials.silver, 0, 0.04, 0.067, 0.28, 0.4, 0.027);
+    }
+  }
 }
 
 function buildBell(THREE, { architecture, group, part, beam, ice, solid, materials }) {

@@ -5,6 +5,7 @@ import { blocksSummitEdge, buildSummit } from './summit.js';
 import { metadata } from './metadata.js';
 import { music } from './music.js';
 import { buildCastleNpcs } from './npcs.js';
+import { buildSnowTerrace } from './snow-terrace.js';
 import { buildRoyalMissions } from './royal-missions.js';
 
 const ID = metadata.id;
@@ -24,7 +25,7 @@ export const frozenCastle = {
 export default frozenCastle;
 
 function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMotion = () => false,
-  isLevelComplete = () => false, completeLevel = () => {}, notify }) {
+  isPlayerGrounded = () => true, isLevelComplete = () => false, completeLevel = () => {}, notify }) {
   const obstacles = [];
   const builder = createPalaceBuilder(THREE, scene, obstacles);
   buildPalace(THREE, scene, builder, hud?.ownerDocument);
@@ -37,8 +38,9 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
   let celebration = 0;
 
   const isActive = () => !released && !signal?.aborted;
+  const snowTerrace = buildSnowTerrace(THREE, builder, { isActive, reducedMotion });
   const activity = createCastleActivities(THREE, builder, hud?.ownerDocument, {
-    playCue, reducedMotion, isActive, onMissionComplete,
+    playCue, reducedMotion, isPlayerGrounded, isActive, onMissionComplete,
   });
   const royal = buildRoyalMissions(THREE, builder, {
     playCue, reducedMotion, isActive, onMissionComplete,
@@ -90,23 +92,25 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
     resetChandelier();
     activity.reset();
     royal.reset();
+    snowTerrace.reset();
     pose(0);
   }
 
   return {
     obstacles,
-    interactions: [...activity.interactions, throne, ...royal.interactions],
+    interactions: [...activity.interactions, throne, ...royal.interactions, snowTerrace.interaction],
     blocksGround(x, z, radius, feet, from) {
       return blocksSummitEdge(x, z, radius) || activity.staircase.blocksGround(x, z, radius, feet, from);
     },
     getGroundHeight: activity.staircase.getGroundHeight,
     missionStatus,
     reset,
-    update(dt) {
+    update(dt, player) {
       if (!isActive()) return;
       celebration = Math.max(0, celebration - dt);
-      activity.update(dt);
+      activity.update(dt, player);
       royal.update(dt);
+      snowTerrace.update(dt);
       pose(dt);
     },
     unload() {

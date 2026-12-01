@@ -42,7 +42,7 @@ async function fixture({ saved = [], still = false } = {}) {
   return {
     worlds, camera, visit, area, scene, getStorage, writes, progress, recorded, cues, notifications,
     crystals: withLabel('Activate crystal'),
-    music: withLabel('Play crystal'),
+    music: Array.from({ length: 5 }, (_, i) => scene.getObjectByName('Piano key ' + (i + 1))),
     stairs: withLabel('Build ice staircase')[0],
     throne: withLabel('Sit on Ice Throne')[0],
     banner: withLabel('Raise the Royal Banner')[0],
@@ -56,7 +56,7 @@ function assertProgress(area, { crystals = 0, stairs = 0, melody = 0, throne = 0
   assert.deepEqual(area.missionStatus.missions, [
     { id: 'crystals', title: 'Activate ice crystals', current: crystals, total: 2, complete: crystals === 2 },
     { id: 'stairs', title: 'Build the ice staircase', current: stairs, total: 1, complete: stairsFinished },
-    { id: 'melody', title: 'Play the crystal melody', current: melody, total: 3, complete: melody === 3 },
+    { id: 'melody', title: 'Play the crystal melody', current: melody, total: 5, complete: melody === 5 },
     { id: 'throne', title: 'Sit on the Ice Throne', current: throne, total: 1, complete: throne === 1 },
     { id: 'banner', title: 'Raise the Royal Banner', current: banner, total: 1, complete: banner === 1 },
     { id: 'bell', title: 'Ring the Terrace Bell', current: bell, total: 1, complete: bell === 1 },
@@ -80,9 +80,13 @@ function stairsModels(scene) {
   return [1, 2, 3].map(i => scene.getObjectByName('Ice staircase section ' + i));
 }
 
+function stepOnPiano({ worlds }, key) {
+  worlds.update(0.05, { ...key.position, y: 1.68 });
+}
+
 function finishMission(game, mission) {
   if (mission === 'crystals') game.crystals.forEach(item => item.act());
-  if (mission === 'melody') [...game.music].reverse().forEach(item => item.act());
+  if (mission === 'melody') [...game.music].reverse().forEach(key => stepOnPiano(game, key));
   if (mission === 'throne') game.throne.act({ sit() {} });
   if (mission === 'banner' || mission === 'bell') game[mission].act();
   if (mission === 'stairs') {
@@ -129,14 +133,18 @@ test('all ground-level missions and the mountain lookout are reachable before bu
       queue.push({ x, z, feet });
     }
   }
-  for (const item of [...crystals, stairs, ...music, throne, bell]) {
+  for (const item of [...crystals, stairs, throne, bell]) {
     assert.ok(queue.some(cell => nearestInteraction(area.interactions, { ...cell, y: cell.feet + 1.68 }) === item),
       `standing approach for ${item.label} at ${item.x},${item.z}`);
+  }
+  for (const key of music) {
+    assert.ok(queue.some(cell => Math.hypot(cell.x - key.position.x, cell.z - key.position.z) < 0.28 && cell.feet === 0),
+      'each of the five keys must be reachable on foot');
   }
   assert.ok(queue.some(cell => Math.abs(cell.x) < 1 && cell.z < -9.4 && cell.feet === 1.6), 'the central staircase is walkable');
   assert.ok(queue.some(cell => Math.abs(cell.x + 9.95) < 0.8 && cell.z < -12), 'the north summit arch is reachable');
   assert.equal(walkElevation(area, { x: 5.7, z: 7.6 }, 5.7, 7.8, 0, true), null, 'pillar collision');
-  assert.equal(walkElevation(area, { x: 8.45, z: -1.5 }, 8.45, -1.8, 0, true), null, 'fountain collision');
+  assert.equal(walkElevation(area, { x: 11, z: -3.50 }, 11, -3.78, 0, true), null, 'fountain collision');
   worlds.unload();
 });
 
@@ -179,7 +187,7 @@ test('only the two front terrace crystals activate and project light from their 
   t.after(worlds.unload);
   assertProgress(area);
   assert.equal(crystals.length, 2);
-  assert.equal(music.length, 3);
+  assert.equal(music.length, 5);
   assert.equal(scene.getObjectByName('Activation crystal 3'), undefined);
   assert.deepEqual(crystals.map(({ x, z }) => [x, z]), [[17.90, 18.01], [-17.81, 17.81]]);
 
@@ -208,7 +216,7 @@ test('only the two front terrace crystals activate and project light from their 
   }
   finishMission(game, 'stairs');
   finishMission(game, 'melody');
-  assertProgress(area, { crystals: 2, stairs: 1, melody: 3 });
+  assertProgress(area, { crystals: 2, stairs: 1, melody: 5 });
   assert.deepEqual(game.notifications, []);
 });
 
@@ -254,20 +262,23 @@ test('sitting completes the throne mission, lowers the chandelier and starts the
   assertProgress(area, { crystals: 2, throne: 1 });
 });
 
-test('the terrace bell rings repeatedly and the guard salutes without adding progress twice', async t => {
+test('the terrace bell rings repeatedly and three guards salute without adding progress twice', async t => {
   const { worlds, area, scene, bell, cues } = await fixture();
   t.after(worlds.unload);
   const model = scene.getObjectByName('Terrace bell');
-  const guard = scene.getObjectByName('Terrace guard').getObjectByName('rightShoulder');
-  const rest = guard.rotation.x;
+  const guards = ['Terrace guard', 'Terrace guard west', 'Terrace guard east'].map(name =>
+    scene.getObjectByName(name).getObjectByName('rightShoulder'));
+  const rest = guards.map(guard => guard.rotation.x);
   bell.act();
   worlds.update(0.2);
   assert.notEqual(model.rotation.x, 0);
-  assert.notEqual(guard.rotation.x, rest);
+  guards.forEach((guard, i) => assert.notEqual(guard.rotation.x, rest[i]));
   assertProgress(area, { bell: 1 });
   worlds.update(3);
   assert.ok(Math.abs(model.rotation.x) < 1e-8);
-  assert.equal(guard.rotation.x, rest);
+  guards.forEach((guard, i) => assert.notEqual(guard.rotation.x, rest[i]));
+  worlds.update(2);
+  assert.deepEqual(guards.map(guard => guard.rotation.x), rest);
   bell.act();
   assert.equal(cues.length, 2);
   assertProgress(area, { bell: 1 });
@@ -352,41 +363,76 @@ test('the player can ascend and descend the whole curved staircase with normal m
   assert.ok(Math.abs(camera.position.y - (BALCONY_HEIGHT + 1.68)) < 1e-5);
   followPath(player, camera, visit, [{ x: banner.x, z: 11.43 }]);
   assert.equal(nearestInteraction(area.interactions, camera.position), banner);
-  const cloth = scene.getObjectByName('Royal banner cloth');
+  const cloth = scene.getObjectByName('Royal banner drape');
   assert.ok(cloth.scale.y < 1);
   banner.act();
   assert.equal(cloth.scale.y, 1);
   assertProgress(area, { stairs: 1, banner: 1 });
+  assert.equal(banner.label, 'Lower the Royal Banner');
+  banner.act();
+  assert.ok(cloth.scale.y < 1);
+  assertProgress(area, { stairs: 1, banner: 1 });
+  assert.equal(banner.label, 'Raise the Royal Banner');
+  banner.act();
+  assert.equal(cloth.scale.y, 1);
   followPath(player, camera, visit, [{ x: 0, z: 11.72 }]);
   followPath(player, camera, visit, waypoints.slice(0, -1).reverse());
   assert.ok(Math.abs(camera.position.y - 1.68) < 1e-5);
   worlds.unload();
 });
 
-test('the blue, pink and purple tuning crystals play distinct notes and can be replayed', async () => {
-  const { worlds, area, scene, music, cues } = await fixture();
+test('walking onto the five floor piano keys plays and lights each crystal once per step', async t => {
+  const game = await fixture();
+  const { worlds, area, scene, music, cues } = game;
+  t.after(worlds.unload);
   const aurora = scene.getObjectByName('Ceiling aurora');
+  const material = index => scene.getObjectByName('Musical crystal ' + (index + 1)).children[1].material;
+  const originalGlow = material(0).emissiveIntensity;
   assert.equal(aurora.visible, false);
-  for (const index of [1, 1, 2, 0]) {
-    music[index].act();
-    assert.ok(scene.getObjectByName('Musical crystal ' + (index + 1)).children[1].visible);
-    if (index === 1) assertProgress(area, { melody: 1 });
-    if (index === 2) assertProgress(area, { melody: 2 });
-  }
-  worlds.update(0.1);
-  assertProgress(area, { melody: 3 });
+  assert.ok(!area.interactions.some(item => item.label === 'Play crystal'));
+
+  stepOnPiano(game, music[0]);
+  assert.ok(material(0).emissiveIntensity > originalGlow);
+  stepOnPiano(game, music[0]);
+  assert.equal(cues.length, 1);
+  assertProgress(area, { melody: 1 });
+  for (const key of music.slice(1)) stepOnPiano(game, key);
+  assertProgress(area, { melody: 5 });
   assert.ok(aurora.visible);
-  assert.equal(cues[0][0][0], cues[1][0][0]);
-  assert.equal(new Set([cues[0][0][0], cues[2][0][0], cues[3][0][0]]).size, 3);
-  assert.ok(cues[4].length > 3, 'the completed melody plays its own sequence');
-  music[1].act();
-  assertProgress(area, { melody: 3 });
-  assert.equal(cues.length, 6, 'replaying a note does not replay the completion sequence');
-  worlds.unload();
+  assert.equal(new Set(cues.slice(0, 5).map(cue => cue[0][0])).size, 5);
+  assert.ok(cues[5].length > 3, 'the completed melody plays its own sequence');
+  stepOnPiano(game, music[0]);
+  assertProgress(area, { melody: 5 });
+  assert.equal(cues.length, 7, 'returning to a key plays its note again');
+});
+
+test('the snow machine can be aimed outward and stops emitting when the player exits', async t => {
+  const { worlds, area, scene } = await fixture();
+  t.after(worlds.unload);
+  const machine = area.interactions.find(item => item.label === 'Use snow machine');
+  const spray = scene.getObjectByName('Snow machine spray');
+  const nozzle = scene.getObjectByName('Snow machine nozzle');
+  let stop, look, ended = false;
+  machine.act({ guideCamera(aim, { prompt }) {
+    look = aim;
+    stop = prompt.act;
+    return () => { ended = true; };
+  } });
+  const originalYaw = nozzle.rotation.y;
+  look(0.35, -0.25);
+  assert.notEqual(nozzle.rotation.y, originalYaw);
+  worlds.update(0.1);
+  assert.ok(spray.visible && spray.geometry.drawRange.count > 0);
+  assert.ok(spray.geometry.attributes.position.getX(0) < nozzle.position.x);
+  stop();
+  assert.ok(ended);
+  worlds.update(2);
+  assert.equal(spray.visible, false);
+  assert.equal(machine.active, true);
 });
 
 test('all six missions are required and any mission completed last records the castle once', async () => {
-  const totals = { crystals: 2, stairs: 1, melody: 3, throne: 1, banner: 1, bell: 1 };
+  const totals = { crystals: 2, stairs: 1, melody: 5, throne: 1, banner: 1, bell: 1 };
   const ids = Object.keys(totals);
   for (const last of ids.filter(id => id !== 'stairs')) {
     const order = [...ids.filter(id => id !== last), last];
@@ -439,9 +485,9 @@ test('restart and replay restore temporary states, retain completion, and releas
   assert.equal(scene.getObjectByName('Crystal sky beam').visible, false);
   assert.equal(aurora.visible, false);
   assert.ok(models.every(model => !model.visible));
-  assert.ok(scene.getObjectByName('Musical crystal 1').children[1].visible === false);
+  assert.equal(scene.getObjectByName('Musical crystal 1').children[1].material.emissiveIntensity, 0.14);
   assert.ok(crystals.every(item => item.active));
-  assert.ok(scene.getObjectByName('Royal banner cloth').scale.y < 1);
+  assert.ok(scene.getObjectByName('Royal banner drape').scale.y < 1);
   assert.equal(writes.length, 1);
   for (const mission of ['crystals', 'melody', 'stairs', 'throne', 'banner', 'bell']) finishMission(game, mission);
   assert.deepEqual(recorded, [ID]);
@@ -454,7 +500,7 @@ test('restart and replay restore temporary states, retain completion, and releas
   assert.equal(visit.scene.children.length, 0);
   assert.ok(disposed);
   assert.equal(aurora.visible, false);
-  for (const item of [...crystals, game.stairs, ...game.music]) item.act();
+  for (const item of [...crystals, game.stairs]) item.act();
   area.update(3);
   assert.equal(cues.length, previousCues);
   const next = await worlds.load(ID);
