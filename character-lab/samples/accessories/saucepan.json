@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "id": "saucepan",
+  "name": "Open cooking saucepan",
+  "socket": "rightHand",
+  "gripAnchor": [
+    0,
+    0,
+    0
+  ],
+  "nodes": [
+    {
+      "id": "vessel-frame",
+      "type": "group",
+      "rotation": [
+        -1.16,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "pot-body",
+      "parent": "vessel-frame",
+      "type": "lathe",
+      "position": [
+        0,
+        -0.085,
+        0.265
+      ],
+      "dimensions": {
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.102,
+            0
+          ],
+          [
+            0.114,
+            0.008
+          ],
+          [
+            0.122,
+            0.02
+          ],
+          [
+            0.128,
+            0.105
+          ],
+          [
+            0.13,
+            0.148
+          ],
+          [
+            0.134,
+            0.153
+          ],
+          [
+            0.134,
+            0.159
+          ],
+          [
+            0.119,
+            0.159
+          ],
+          [
+            0.117,
+            0.153
+          ],
+          [
+            0.115,
+            0.105
+          ],
+          [
+            0.109,
+            0.025
+          ],
+          [
+            0.102,
+            0.017
+          ],
+          [
+            0,
+            0.017
+          ]
+        ]
+      },
+      "color": "#88969f",
+      "material": {
+        "roughness": 0.37,
+        "metalness": 0.48
+      }
+    },
+    {
+      "id": "handle-grip",
+      "parent": "vessel-frame",
+      "type": "cylinder",
+      "position": [
+        0,
+        0,
+        0.025
+      ],
+      "rotation": [
+        1.570796327,
+        0,
+        0
+      ],
+      "dimensions": {
+        "radiusTop": 0.019,
+        "radiusBottom": 0.022,
+        "height": 0.18
+      },
+      "color": "#4a352b"
+    },
+    {
+      "id": "handle-end",
+      "parent": "vessel-frame",
+      "type": "sphere",
+      "position": [
+        0,
+        0,
+        -0.065
+      ],
+      "scale": [
+        1,
+        1,
+        0.66
+      ],
+      "dimensions": {
+        "radius": 0.021
+      },
+      "color": "#4a352b"
+    },
+    {
+      "id": "handle-neck",
+      "parent": "vessel-frame",
+      "type": "cylinder",
+      "position": [
+        0,
+        0,
+        0.12
+      ],
+      "rotation": [
+        1.570796327,
+        0,
+        0
+      ],
+      "dimensions": {
+        "radiusTop": 0.012,
+        "radiusBottom": 0.016,
+        "height": 0.066
+      },
+      "color": "#63717a",
+      "material": {
+        "roughness": 0.35,
+        "metalness": 0.5
+      }
+    },
+    {
+      "id": "handle-mount",
+      "parent": "vessel-frame",
+      "type": "box",
+      "position": [
+        0,
+        0,
+        0.143
+      ],
+      "dimensions": {
+        "width": 0.043,
+        "height": 0.042,
+        "depth": 0.023
+      },
+      "color": "#63717a",
+      "material": {
+        "roughness": 0.35,
+        "metalness": 0.5
+      }
+    },
+    {
+      "id": "rivet-left",
+      "parent": "vessel-frame",
+      "type": "sphere",
+      "position": [
+        -0.012,
+        0,
+        0.156
+      ],
+      "scale": [
+        1,
+        1,
+        0.55
+      ],
+      "dimensions": {
+        "radius": 0.007
+      },
+      "color": "#c5d0d4"
+    },
+    {
+      "id": "rivet-right",
+      "parent": "vessel-frame",
+      "type": "sphere",
+      "position": [
+        0.012,
+        0,
+        0.156
+      ],
+      "scale": [
+        1,
+        1,
+        0.55
+      ],
+      "dimensions": {
+        "radius": 0.007
+      },
+      "color": "#c5d0d4"
+    }
+  ]
+}
