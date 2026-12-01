@@ -201,7 +201,7 @@ export function buildFamily(scene, builder, {camera,viewmodel}={}) {
         waving=moving?Math.min(1,t*8,(1-t)*8):0;
         singing=waving;
       }),
-    bird: task('bird', 'Feed the bird', 'Look at the seed bowl in the cage beside Dad.', cageX, cageZ, 0, 1.52, 2.1, 1,
+    bird: task('bird', 'Feed the bird', 'Walk up to the birdcage beside Dad to feed the bird.', cageX, cageZ, 0, 1.52, 2.1, 1,
       [cue(90, 96, .085, .12), cue(86, 94, .10, .11, .14), cue(92, 100, .13, .09, .36)], (t, moving) => {
         seed.visible = t > .10;
         singing = moving ? Math.sin(t * Math.PI) : 0;
@@ -220,7 +220,7 @@ export function buildFamily(scene, builder, {camera,viewmodel}={}) {
         playing = moving ? Math.sin(t * Math.PI) : 0;
       }),
   };
-  for (const id of ['mother', 'father', 'wake', 'girl']) tasks[id].automatic = true;
+  for (const id of ['mother', 'father', 'bird', 'wake', 'girl']) tasks[id].automatic = true;
   for (const id of ['mother', 'father', 'girl']) tasks[id].replayOnApproach = true;
   tasks.wake.approach = player => player.z < -.80 && player.x < 0;
   tasks.girl.approach = player => player.z < -.80 && player.x > 0;

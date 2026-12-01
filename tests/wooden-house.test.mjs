@@ -63,6 +63,7 @@ function missions(area) {
 const familySpots = {
   mother: [4.44, EYE_HEIGHT, -2.02],
   father: [-4.58, EYE_HEIGHT, -2.70],
+  bird: [-6.60, EYE_HEIGHT, -2.90],
   wake: [-6.52, UPSTAIRS + EYE_HEIGHT, -2.12],
   girl: [2.06, UPSTAIRS + EYE_HEIGHT, -2.15],
 };
@@ -204,7 +205,7 @@ test('family missions count one approach while Mom, Dad and the girl react again
     assert.equal(cues.length, count + 1);
     worlds.update(.02, new THREE.Vector3(6.84, EYE_HEIGHT, 2.28));
     approachFamily(worlds, id);
-    assert.equal(cues.length, count + (id === 'wake' ? 1 : 2));
+    assert.equal(cues.length, count + (['wake','bird'].includes(id) ? 1 : 2));
     worlds.update(1.7, new THREE.Vector3(x, y, z));
     assert.deepEqual(area.missionStatus.missions, missionProgress([id]));
     if (id === 'wake') assert.equal(tasks.bed.active, true);
@@ -502,4 +503,27 @@ test('Wooden House family uses canonical humanoids with fitted props and local p
   worlds.reset();
   assert.equal(boy.rotation.x,-Math.PI/2);
   assert.equal(boy.position.y,UPSTAIRS+.87);
+});
+
+
+test('bird feeding and waking the boy need proximity only, with no interaction prompt',async t=>{
+  const {worlds,cues}=fixture();t.after(worlds.unload);
+  const {area}=await worlds.load(house);
+  for(const id of ['bird','wake']){
+    worlds.reset();
+    assert.equal(missions(area)[id],undefined);
+    const [x,y,z]=familySpots[id];
+    const before=cues.length;
+    worlds.update(.02,new THREE.Vector3(x,id==='bird'?UPSTAIRS+EYE_HEIGHT:EYE_HEIGHT,z));
+    worlds.update(1.5);
+    assert.equal(cues.length,before);
+    approachFamily(worlds,id);
+    worlds.update(1.5);
+    assert.deepEqual(area.missionStatus.missions,missionProgress([id]));
+    assert.equal(cues.length,before+1);
+    worlds.update(.02,new THREE.Vector3(6.84,EYE_HEIGHT,2.28));
+    approachFamily(worlds,id);worlds.update(1.5);
+    assert.equal(cues.length,before+1);
+    if(id==='wake')assert.ok(missions(area).bed.active);
+  }
 });
