@@ -18,6 +18,14 @@ const cast = [
     face: 'square', skin: '#cc956d', hair: '#462f28', coat: '#2b4c71', trim: '#bdddf2', bellGuard: true },
   { name: 'Terrace guard east', x: -4.27, z: -17.77, yaw: -0.43, role: 'guard', height: 1.78,
     face: 'round', skin: '#704935', hair: '#312629', coat: '#2b4c71', trim: '#bdddf2', bellGuard: true },
+  { name: 'Party guest west', x: -2.08, z: 23.2, yaw: 0.41, role: 'guest', height: 1.67,
+    preset: 'slim', face: 'oval', skin: '#d3997c', hair: '#5b392c', coat: '#98678e', trim: '#f6cad4' },
+  { name: 'Party guest east', x: 2.07, z: 22.96, yaw: -0.48, role: 'guest', height: 1.83,
+    face: 'square', skin: '#81553d', hair: '#32272a', coat: '#436482', trim: '#dcceec' },
+  { name: 'Party host', x: -5.9, z: 21.9, yaw: 0.30, role: 'guest', height: 1.72,
+    face: 'round', skin: '#c78965', hair: '#3c3137', coat: '#627f79', trim: '#f9e2b8' },
+  { name: 'Party guest near the stage', x: 4.45, z: 26.22, yaw: -0.42, role: 'guest', height: 1.61,
+    preset: 'slim', face: 'round', skin: '#edb99d', hair: '#8a5440', coat: '#906779', trim: '#e6cbf4' },
   { name: 'Elsa', x: -1.20, z: -6.15, yaw: 0.28, role: 'royal', height: 1.78,
     preset: 'slim', face: 'oval', skin: '#f2c8b6', hair: '#f4e3b3', coat: '#64b8cf', trim: '#d6f5ff' },
   { name: 'Anna', x: 1.20, z: -6.15, yaw: -0.3, role: 'royal', height: 1.68,
@@ -41,6 +49,7 @@ export function buildCastleNpcs(THREE, builder, services) {
     const { name, x, z, yaw, role, height, preset = 'normal', face, skin, hair, coat, trim } = site;
     const royal = role === 'royal';
     const guard = role === 'guard';
+    const guest = role === 'guest';
     const person = group(name, x, palaceGround(x, z), z);
     person.rotation.y = yaw;
     const rig = createHumanoidCharacter({
@@ -48,7 +57,7 @@ export function buildCastleNpcs(THREE, builder, services) {
       body: { preset, height, headSize: 1.09 },
       skin: { color: skin },
       face: { preset: face, expression: guard ? 'neutral' : 'smile', eyeColor: royal ? '#437c8e' : '#47332d' },
-      hair: { style: name === 'Elsa' ? 'bun' : 'side_parted', color: hair },
+      hair: { style: name === 'Elsa' || (guest && preset === 'slim') ? 'bun' : 'side_parted', color: hair },
       clothing: {
         top: { style: 'jacket', color: coat, trimColor: trim },
         bottom: { style: 'trousers', color: royal ? coat : '#364357' },
@@ -82,11 +91,16 @@ export function buildCastleNpcs(THREE, builder, services) {
         part(head, 'drum', collar, side * 0.142 * scale, -0.248 * scale, 0.129 * scale, 0.022, 0.018, 0.02);
       }
     } else {
-      part(head, 'drum', collar, 0, 0.208 * scale, 0, 0.132 * scale, 0.053 * scale, 0.122 * scale);
-      part(head, 'ball', fabric, 0, 0.255 * scale, -0.008, 0.126 * scale, 0.085 * scale, 0.112 * scale);
+      if (!guest) {
+        part(head, 'drum', collar, 0, 0.208 * scale, 0, 0.132 * scale, 0.053 * scale, 0.122 * scale);
+        part(head, 'ball', fabric, 0, 0.255 * scale, -0.008, 0.126 * scale, 0.085 * scale, 0.112 * scale);
+      }
       part(chest, 'drum', collar, 0, 0.207 * scale, 0, 0.123 * scale, 0.054 * scale, 0.105 * scale);
       if (guard) {
         part(chest, 'gem', materials.silver, 0.094 * scale, 0.125 * scale, 0.129 * scale, 0.056, 0.067, 0.024);
+      } else if (guest) {
+        part(chest, 'gem', collar, 0.105 * scale, 0.129 * scale, 0.137 * scale, 0.055, 0.063, 0.031);
+        part(chest, 'ball', materials.silver, 0.107 * scale, 0.142 * scale, 0.153 * scale, 0.020, 0.021, 0.018);
       } else {
         beam(chest, collar, [0.06, 0.22 * scale, 0.101], [0.092, 0.015, 0.137], 0.072, 0.035);
         part(chest, 'box', navy, 0, -0.04, 0.122, 0.16 * scale, 0.13 * scale, 0.036);
