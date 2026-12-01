@@ -1,5 +1,5 @@
 {
-  "version": "0afde516311d469a38c07f776d97bd9ddce6c503424c9799e0b9f5ad41db141e",
+  "version": "3b15e876c2ac65c0837be3098ad71d5fe87b3e6c48f8d51a14b6695b0fd135f6",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "0ee902276408c9297f9640f1fffc718f499051829b658e7a469e8b84ff24f85c"
+      "revision": "471ddcceec7be5512d762eaf54c0d527efdaed96310a8771ef846fb5aa37b310"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -183,11 +183,11 @@
     },
     {
       "path": "./areas/frozen-castle/activities.js",
-      "revision": "2038df4d68923dcc3721b837a3673a26eda11752723dae631bac04b781853150"
+      "revision": "636ef547b41115e9513b214619793fd1f62910ea4af8a11474161955de6c17ef"
     },
     {
       "path": "./areas/frozen-castle/decorations.js",
-      "revision": "134c7524886e2a9dd91a20411ff86f55aa6e373d8809df1629923f401b250ebe"
+      "revision": "e9476566de30b3404be009725a032d3f46d8afcd28ef1224e2885fca62b9272e"
     },
     {
       "path": "./areas/frozen-castle/frozen-castle.jpg",
@@ -195,7 +195,7 @@
     },
     {
       "path": "./areas/frozen-castle/index.js",
-      "revision": "9bf1a17cde26ae90770ef1453d0a501564339452947047d93f185c1b4e8740b6"
+      "revision": "d91360208575ea5f0c4bc7f664a4527a3d3fdadecccad82ea18eaeb3d063a256"
     },
     {
       "path": "./areas/frozen-castle/metadata.js",
@@ -207,7 +207,7 @@
     },
     {
       "path": "./areas/frozen-castle/npcs.js",
-      "revision": "7a9e97bc22e3a56ca620054c1ce1f8cc8960c446c4a98e62b2d03ae1ea39126c"
+      "revision": "65b051bf4fd0fab9400d2fad9a1757e02d6f5840f8f5d50cbab2db91d98d227f"
     },
     {
       "path": "./areas/frozen-castle/palace.js",
@@ -215,7 +215,11 @@
     },
     {
       "path": "./areas/frozen-castle/royal-missions.js",
-      "revision": "037c073607d2790513981946fcdca94701cf03ee5a3a9f915e744288e98bf05c"
+      "revision": "ba5544bdac30a0b53e7f198cf655b17425ed878638eee6738ce86fc695c086af"
+    },
+    {
+      "path": "./areas/frozen-castle/snow-terrace.js",
+      "revision": "1f24a50bfe3598716acdea9164fc0321ccc07704fe047ebb61f81800a7118bc2"
     },
     {
       "path": "./areas/frozen-castle/staircase.js",
