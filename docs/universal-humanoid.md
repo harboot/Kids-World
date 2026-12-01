@@ -175,6 +175,7 @@ These are explicit, caller-owned handles, not automatic additions to `config.acc
 Options:
 - `garment`: existing v1 fitted garment asset, including optional bottom and footwear; `headwear`: existing v1 fitted headwear asset.
 - `dress: { color, trimColor, sleeves?, length?, flare? }`: fitted bodice plus open faceted skirt. Length is a fraction of leg length (.35–1); flare is 1.1–2.8. Underlying legs are retained. Use suitable base leggings/underwear for the design. Choose dress or garment/armor, not both.
+- `robe: { color, trimColor, sleeves?, length?, flare? }`: uses the same fitted bodice and pose-following lower cloth with a longer, narrower default silhouette. Mutually exclusive with dress/garment/armor.
 - `armor: { color, trimColor, shoulders?, bracers? }`: fitted torso, waist, shoulder and forearm segments, mounted to their respective joints.
 - `gloves: { color, trimColor, side?: 'left'|'right'|'both' }`: replace visible hand surfaces with colored, fitted surfaces and cuff; preserve the original hand pose and geometry ownership.
 - `cape: { color, trimColor, length? }`: chest-mounted faceted cloth with a trim, length .25–1.35 of leg length.

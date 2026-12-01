@@ -51,3 +51,27 @@ test('failed equipment creation rolls back all costume changes',()=>{
   const again=createNpcCostume(actor,{gloves:{side:'left'}});
   again.dispose();actor.dispose();
 });
+
+test('robe and fitted headwear are composable and restore original meshes on disposal',()=>{
+  const actor=make(),before=actor.meshes.slice();
+  const helmet={version:1,id:'robe-hood',name:'Hood',socket:'head',headwear:{style:'hood',color:'#473965'},nodes:[]};
+  const costume=createNpcCostume(actor,{robe:{color:'#473965'},headwear:helmet});
+  try {
+    assert.ok(costume.meshes.some(m=>m.name==='fitted robe skirt'));
+    assert.equal(costume.handles[1].root.parent,actor.joints.get('head'));
+    assert.ok(before.some(m=>m.userData.humanoidPart==='hair'&&!m.visible));
+  } finally {
+    costume.dispose();assert.ok(before.every(m=>m.visible));actor.dispose();
+  }
+});
+
+test('fitted garment and footwear reuse the shared body generator',()=>{
+  const actor=make(),feet=actor.meshes.filter(m=>m.userData.humanoidPart==='foot');
+  const garment={version:1,id:'uniform',name:'Uniform and boots',socket:'chest',
+    garment:{style:'long_sleeve_shirt',color:'#354d42',footwear:{style:'boots',color:'#40362f'}},nodes:[]};
+  const costume=createNpcCostume(actor,{garment});
+  try {
+    assert.ok(feet.every(m=>!m.visible));
+    assert.ok(actor.joints.get('leftAnkle').children.some(m=>m.visible&&m.name==='boot upper'));
+  } finally {costume.dispose();assert.ok(feet.every(m=>m.visible));actor.dispose();}
+});

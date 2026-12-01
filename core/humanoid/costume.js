@@ -50,10 +50,14 @@ export function npcAccessoryScale(character,socket,mode='body') {
 export function createNpcCostume(character, options={}) {
   if(!character?.config || !character.meshes || !character.joints) throw new Error('Costume requires a built humanoid.');
   if(active.has(character)) throw new Error('Dispose the previous NPC costume before equipping another.');
-  const allowed=['garment','headwear','dress','armor','cape','gloves','accessories'];
+  const allowed=['garment','headwear','dress','robe','armor','cape','gloves','accessories'];
   if(Object.keys(options).some(k=>!allowed.includes(k))) throw new Error('Unknown NPC costume option.');
-  if(options.dress && options.garment) throw new Error('Dress already includes a fitted bodice; choose dress or garment.');
-  if(options.dress && options.armor) throw new Error('Choose dress or armor for the torso.');
+  for(const key of allowed.filter(k=>k!=='accessories')){
+    const value=options[key];
+    if(value!==undefined&&(!value||typeof value!=='object'||Array.isArray(value))) throw new Error('Invalid NPC costume '+key+'.');
+  }
+  if(options.dress&&options.robe)throw new Error('Choose dress or robe.');
+  if((options.dress||options.robe)&&(options.garment||options.armor))throw new Error('Choose dress/robe or garment/armor for the torso.');
   if(options.accessories!==undefined && !Array.isArray(options.accessories)) throw new Error('Expected costume accessories array.');
   const handles=[],meshes=[],hidden=[],geometries=new Set(),materials=new Map(),warnings=[];
   const updates=[];
@@ -92,7 +96,7 @@ export function createNpcCostume(character, options={}) {
     if(active.get(character)===result)active.delete(character);
   }
   const result={meshes,handles,warnings,update(sway=0){
-    if(disposed)return;
+    if(disposed||!updates.length)return;
     character.root.updateWorldMatrix(true,true);
     for(const update of updates)update(Number.isFinite(sway)?clamp(sway,-1,1):0);
   },dispose};
@@ -145,16 +149,16 @@ export function createNpcCostume(character, options={}) {
       ],8),mat(trim));cuff.position.set(c.x,0,c.z);
     }
   }
-  function buildDress(config) {
+  function buildDress(config, robe=false) {
     const color=materialColor(config.color,'#536ab0'),trim=materialColor(config.trimColor,'#d1ad67');
-    equip({version:1,id:'npc-dress-bodice',name:'Fitted dress bodice',socket:'chest',
+    equip({version:1,id:robe?'npc-robe-bodice':'npc-dress-bodice',name:robe?'Fitted robe bodice':'Fitted dress bodice',socket:'chest',
       garment:{style:config.sleeves===false?'sleeveless_vest':'long_sleeve_shirt',color,trimColor:trim},nodes:[]});
     const hips=character.joints.get('hips'),b=jointBounds(character,'hips');
     const s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
-    const d=character.spec.dimensions, length=config.length??.78;
+    const d=character.spec.dimensions, length=config.length??(robe?.94:.78);
     if(!Number.isFinite(length)||length<.35||length>1)throw new Error('Dress length must be 0.35–1 of leg length.');
     const L=(d.thighLength+d.shinLength)*length;
-    const flare=config.flare??1.8;
+    const flare=config.flare??(robe?1.45:1.8);
     if(!Number.isFinite(flare)||flare<1.1||flare>2.8)throw new Error('Dress flare must be 1.1–2.8.');
     const waist=b.max.y-.025*height,w=s.x/2+.018*height,depth=s.z/2+.018*height;
     // Open skirt, with a contrasting hem band and faceted cloth folds.
@@ -167,7 +171,7 @@ export function createNpcCostume(character, options={}) {
     g.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
     g.setIndex(indices);
     g.addGroup(0,(rows.length-2)*n*6,0);g.addGroup((rows.length-2)*n*6,n*6,1);
-    const skirt=own('hips','fitted dress skirt',g,[mat(color,false,true),mat(trim,false,true)]);
+    const skirt=own('hips',robe?'fitted robe skirt':'fitted dress skirt',g,[mat(color,false,true),mat(trim,false,true)]);
     const local=new THREE.Matrix4(),left=new THREE.Vector3(),right=new THREE.Vector3();
     // Spread/deform lower rings around the moving leg centers; the waist stays
     // fixed. This is inexpensive pose-following cloth, not cloth physics.
@@ -201,17 +205,16 @@ export function createNpcCostume(character, options={}) {
     if(!Number.isFinite(length)||length<.25||length>1.35)throw new Error('Cape length must be 0.25–1.35 of leg length.');
     const L=(character.spec.dimensions.thighLength+character.spec.dimensions.shinLength)*length;
     const widths=[s.x*.43,s.x*.48,s.x*.57,s.x*.67],rows=4,cols=9;
-    const positions=new Float32Array(rows*cols*3),indices=[];
+    const positions=new Float32Array(rows*cols*3),main=[],edge=[];
     const g=new THREE.BufferGeometry();
     for(let r=0;r<rows-1;r++)for(let i=0;i<cols-1;i++){
-      const a=r*cols+i,b=a+1,c=a+cols,d=c+1;indices.push(a,b,c,b,d,c);
+      const a=r*cols+i,b=a+1,c=a+cols,d=c+1;
+      (i===0||i===cols-2?edge:main).push(a,b,c,b,d,c);
     }
-    g.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));g.setIndex(indices);
-    // Color the outermost cloth strips separately, sharing the same vertices.
-    for(let r=0;r<rows-1;r++){
-      const offset=r*(cols-1)*6;
-      g.addGroup(offset,6,1);g.addGroup(offset+6,(cols-3)*6,0);g.addGroup(offset+(cols-2)*6,6,1);
-    }
+    g.setAttribute('position',new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
+    g.setIndex([...main,...edge]);
+    // Two material groups, rather than separate draw calls per cloth strip.
+    g.addGroup(0,main.length,0);g.addGroup(main.length,edge.length,1);
     own('chest','fitted cape',g,[mat(color,false,true),mat(trim,false,true)]);
     const update=sway=>{
       for(let r=0;r<rows;r++)for(let i=0;i<cols;i++){
@@ -230,6 +233,7 @@ export function createNpcCostume(character, options={}) {
       equip(options.garment);
     }
     if(options.dress)buildDress(options.dress);
+    if(options.robe)buildDress(options.robe,true);
     if(options.armor)buildArmor(options.armor);
     if(options.gloves){
       if(options.gloves.side&&!['left','right','both'].includes(options.gloves.side))throw new Error('Invalid glove side.');
@@ -245,6 +249,7 @@ export function createNpcCostume(character, options={}) {
       if(!entry?.asset||entry.asset.garment||entry.asset.headwear)throw new Error('Use ordinary socket assets in costume accessories.');
       if(ids.has(entry.asset.id)||character.accessories?.has(entry.asset.id))throw new Error('Duplicate costume accessory ID.');
       ids.add(entry.asset.id);
+      if(entry.scale!==undefined&&!validScale(entry.scale))throw new Error('Invalid costume accessory scale.');
       const scale=npcAccessoryScale(character,entry.asset.socket,entry.scaleMode??'socket')*(entry.scale??1);
       if(!validScale(scale))throw new Error('Invalid costume accessory scale.');
       equip(entry.asset).root.scale.setScalar(scale);
