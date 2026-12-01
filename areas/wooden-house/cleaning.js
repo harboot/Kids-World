@@ -86,7 +86,7 @@ export function createCleaningMissions(THREE, scene, models, { playCue, reducedM
     interactions: tasks.filter(({ model }) => !model.automatic).map(task => {
       const { id, x, z, label, anchorY, radius } = task.model;
       return {
-        id, x, z, radius, label, anchorY, requiresView: true, silent: true,
+        id, x, z, radius, label:task.model.actionLabel??label, anchorY, requiresView:task.model.requiresView??true, silent: true,
         reachable: player => reachable(task.model, player),
         get active() { return available(task); },
         act() { start(task); },

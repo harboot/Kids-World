@@ -1,6 +1,6 @@
 import { addGroup, addMesh, rectangleBounds } from '../../core/geometry.js';
 import { PLAYER_ONLY_LAYER } from '../../core/render-layers.js';
-import { BACK, FRONT, SIDE, UPSTAIRS } from './layout.js';
+import { BACK, FRONT, SIDE, UPSTAIRS, ENTRY_X, ENTRY_WIDTH, ENTRY_HEIGHT } from './layout.js';
 
 const HEIGHT = UPSTAIRS + 3.16;
 const HOUSE_WIDTH = SIDE * 2;
@@ -96,7 +96,6 @@ export function buildInterior(THREE, scene, { group, part, solid }) {
   scene.add(sun, fill);
 
   const midpoint = (FRONT + BACK) / 2;
-  part(room, 0x94a96c, 0, -.16, 0, 20, .3, 18);
   part(room, honey, 0, -.13, midpoint, HOUSE_WIDTH, .24, HOUSE_DEPTH);
   const rows = Math.ceil(HOUSE_DEPTH / .36);
   const spacing = HOUSE_DEPTH / rows;
@@ -136,9 +135,10 @@ export function buildInterior(THREE, scene, { group, part, solid }) {
   }
 
 
-  function wall(face, center, span) {
-    part(face, cream, center, HEIGHT / 2, 0, span, HEIGHT, .19);
+  function wall(face, center, span, bottom=0, top=HEIGHT) {
+    part(face, cream, center, (bottom+top)/2, 0, span, top-bottom, .19);
     for (const floor of [0, UPSTAIRS]) {
+      if(floor<bottom||floor>=top)continue;
       part(face, oak, center, floor + .51, .107, span, 1.02, .036);
       part(face, walnut, center, floor + .065, .147, span, .13, .075);
       part(face, honey, center, floor + 1.015, .149, span, .098, .093);
@@ -153,12 +153,20 @@ export function buildInterior(THREE, scene, { group, part, solid }) {
   const right = group('East wall', SIDE, 0, midpoint);
   right.rotation.y = -Math.PI / 2;
   wall(back, 0, HOUSE_WIDTH);
-  wall(front, 0, HOUSE_WIDTH);
+  // Front wall is rotated 180 degrees, so local X is minus world X.
+  const doorLocal=-ENTRY_X, leftEdge=doorLocal-ENTRY_WIDTH/2,rightEdge=doorLocal+ENTRY_WIDTH/2;
+  wall(front,(-SIDE+leftEdge)/2,leftEdge+SIDE);
+  wall(front,(rightEdge+SIDE)/2,SIDE-rightEdge);
+  part(front,cream,doorLocal,(UPSTAIRS+ENTRY_HEIGHT)/2,0,ENTRY_WIDTH,UPSTAIRS-ENTRY_HEIGHT,.19);
+  wall(front,doorLocal,ENTRY_WIDTH,UPSTAIRS,HEIGHT);
   wall(left, 0, HOUSE_DEPTH);
   wall(right, 0, HOUSE_DEPTH);
   solid(0, BACK, HOUSE_WIDTH, .20, HEIGHT);
   for (const x of [-SIDE, SIDE]) solid(x, midpoint, .20, HOUSE_DEPTH, HEIGHT);
-  solid(0, FRONT, HOUSE_WIDTH, .22, HEIGHT);
+  const leftDoor=ENTRY_X-ENTRY_WIDTH/2,rightDoor=ENTRY_X+ENTRY_WIDTH/2;
+  solid((-SIDE+leftDoor)/2,FRONT,leftDoor+SIDE,.22,HEIGHT);
+  solid((rightDoor+SIDE)/2,FRONT,SIDE-rightDoor,.22,HEIGHT);
+  solid(ENTRY_X,FRONT,ENTRY_WIDTH,.22,HEIGHT,UPSTAIRS);
 
   function window(parent, x, y, width, curtain) {
     const floor = y >= UPSTAIRS ? UPSTAIRS : 0;
@@ -190,7 +198,6 @@ export function buildInterior(THREE, scene, { group, part, solid }) {
   }
   window(back, -4.35, 2.41, 1.85, rose);
   window(back, 2.2, 2.42, 1.63);
-  window(front, 3.52, 2.24, 2.12, rose);
   window(right, 1.68, 2.36, 1.85, mint);
   window(left, 3.93, 2.48, 1.5);
 
@@ -198,7 +205,7 @@ export function buildInterior(THREE, scene, { group, part, solid }) {
   window(back, 3.2, UPSTAIRS + 2.0, 1.94, rose);
   window(left, -1.47, UPSTAIRS + 1.89, 1.76, colors.blue);
   const facade = group('Exterior window frames', 0, 0, FRONT);
-  for (const [x, floor, tint] of [[-4.35, 0, mint], [4.35, 0, rose], [-4.35, UPSTAIRS, colors.blue], [4.35, UPSTAIRS, rose]]) {
+  for (const [x, floor, tint] of [[4.35, 0, rose], [-4.35, UPSTAIRS, colors.blue], [4.35, UPSTAIRS, rose]]) {
     window(facade, x, floor + 2.03, 1.72);
     for (const side of [-1, 1]) {
       part(facade, tint, x + side * 1.19, floor + 2.03, .23, .43, 1.38, .13);
