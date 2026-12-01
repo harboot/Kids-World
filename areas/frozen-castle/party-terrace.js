@@ -1,4 +1,7 @@
-import { PARTY_TERRACE_RADIUS, PARTY_TERRACE_START } from './metadata.js';
+import { metadata, SUMMIT_SIZE } from './metadata.js';
+
+export const PARTY_TERRACE_RADIUS = (metadata.depth - SUMMIT_SIZE) / 2;
+export const PARTY_TERRACE_START = SUMMIT_SIZE / 2 - 0.4;
 
 const stageZ = 26.7;
 const stageHeight = 0.18;

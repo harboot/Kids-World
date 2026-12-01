@@ -1,6 +1,4 @@
 export const SUMMIT_SIZE = 40;
-export const PARTY_TERRACE_RADIUS = 10.4;
-export const PARTY_TERRACE_START = SUMMIT_SIZE / 2 - 0.4;
 
 export const metadata = {
   id: 'frozen-castle',
@@ -11,6 +9,6 @@ export const metadata = {
   canvasLabel: '3D crystal palace and mountaintop terrace',
   themeColor: '#dce9fb',
   width: SUMMIT_SIZE,
-  depth: SUMMIT_SIZE + 2 * PARTY_TERRACE_RADIUS,
+  depth: 60.8,
   spawn: { x: 0, z: 11.17 },
 };
