@@ -433,3 +433,35 @@ test('the offline release includes every Wooden House runtime module', async () 
   assert.ok(files.length >= 4);
   for (const file of files) assert.ok(included.has('./areas/wooden-house/' + file), file);
 });
+
+
+test('Wooden House family uses canonical humanoids with fitted props and local poses',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {scene}=await worlds.load(house);
+  const actors=['Mother cooking','Father playing with the bird','Boy sleeping in the blue bedroom','Girl playing with dolls'].map(name=>scene.getObjectByName(name));
+  for(const actor of actors){
+    assert.equal(actor.userData.humanoidRigVersion,1,actor.name);
+    const joints=new Map();
+    actor.traverse(o=>{if(o.userData.humanoidJointId)joints.set(o.userData.humanoidJointId,o);});
+    assert.equal(joints.size,18);
+    assert.equal(joints.get('head').parent,joints.get('neck'));
+    for(const side of ['left','right']){
+      assert.equal(joints.get(side+'Elbow').parent,joints.get(side+'Shoulder'));
+      assert.equal(joints.get(side+'Wrist').parent,joints.get(side+'Elbow'));
+      assert.equal(joints.get(side+'Knee').parent,joints.get(side+'Hip'));
+      assert.equal(joints.get(side+'Ankle').parent,joints.get(side+'Knee'));
+    }
+  }
+  const [mother,dad,boy,girl]=actors;
+  assert.equal(mother.getObjectByName('Stirring hand').parent.userData.humanoidJointId,'leftWrist');
+  assert.ok(mother.getObjectByName('Mother fitted apron'));
+  assert.equal(boy.rotation.x,-Math.PI/2);
+  const girlBounds=new THREE.Box3().setFromObject(girl);
+  assert.ok(Math.abs(girlBounds.min.y-UPSTAIRS)<.025,'seated child stays near the rug');
+  approachFamily(worlds,'wake');worlds.update(1.3);
+  assert.ok(Math.abs(boy.rotation.x)<1e-6);
+  assert.ok(Math.abs(boy.position.y-UPSTAIRS)<1e-6);
+  worlds.reset();
+  assert.equal(boy.rotation.x,-Math.PI/2);
+  assert.equal(boy.position.y,UPSTAIRS+.87);
+});
