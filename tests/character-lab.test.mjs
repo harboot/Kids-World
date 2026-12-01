@@ -318,3 +318,24 @@ test('appearance patches rebuild larger green bodies and fitted helmet follows h
   assert.ok(original.every(m=>m.visible));
   character.dispose();
 });
+
+test('armored helmet uses a contoured continuous faceplate with inset eye panels', async()=>{
+  const {armoredHelmetSurfaces}=await import('../character-lab/headwear.js');
+  const surfaces=armoredHelmetSurfaces('full_helmet');
+  const points=values=>Array.from({length:values.length/3},(_,i)=>values.slice(i*3,i*3+3));
+  const gold=points(surfaces.faceplate);
+  const z=gold.map(p=>p[2]);
+  assert.ok(Math.max(...z)-Math.min(...z)>.4,'faceplate must not be planar');
+  const shell=new Set(points(surfaces.shell).map(p=>p.join(',')));
+  assert.ok(gold.filter(p=>shell.has(p.join(','))).length>12,'shell and plate must share edges');
+  assert.ok(surfaces.lens.length>0&&surfaces.recess.length>surfaces.lens.length);
+  for(const values of Object.values(surfaces)){
+    assert.equal(values.length%9,0);
+    assert.ok(values.every(Number.isFinite));
+    for(let i=0;i<values.length;i+=9){
+      const a=new Vector3(...values.slice(i,i+3)),b=new Vector3(...values.slice(i+3,i+6)),c=new Vector3(...values.slice(i+6,i+9));
+      assert.ok(b.sub(a).cross(c.sub(a)).lengthSq()>1e-12,'nondegenerate face');
+    }
+  }
+  assert.ok(Object.values(surfaces).reduce((n,v)=>n+v.length/9,0)<1800);
+});
