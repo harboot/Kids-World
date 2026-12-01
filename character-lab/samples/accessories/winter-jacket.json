@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "blue-winter-jacket",
+  "name": "Blue Winter Jacket",
+  "socket": "chest",
+  "garment": {
+    "style": "winter_jacket",
+    "color": "#315D90",
+    "trimColor": "#203B59"
+  },
+  "nodes": []
+}

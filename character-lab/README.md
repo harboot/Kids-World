@@ -42,3 +42,9 @@ The registry stages all new resources before committing a response. Invalid oper
 ## Manage generated assets
 
 Each row has Export and Delete controls. Export downloads the current definition as a formatted `<asset-id>.json` file, with the original schema version and ID. Delete removes that asset from the session. Deleting a playing action fades back to the walk. Animation rows show the total playback duration and which action is selected. These controls work locally in the current page session.
+
+## Fitted clothing and held props
+
+A geometry v1 asset may include `garment: { style, color, trimColor? }` with socket `chest` and an empty or optional detail-only `nodes` array. Character Lab uses the shared humanoid builder to replace the torso and sleeves, including articulated upper and lower arms, rather than attach a box to the front socket. Supported styles: jacket, winter_jacket, t_shirt, long_sleeve_shirt, sleeveless_vest. Only one top is active; deleting it restores the original. Fitted garment exports are reproducible using the Character Lab geometry engine with a built humanoid, not a bare rig. A conservative 32-node/4000-triangle reservation counts toward session limits. Handheld assets can provide a `gripAnchor` in original asset coordinates to align their grip to the palm. Old ordinary socket assets remain valid. The engine rejects obviously incomplete swords and unstructured chest clothing in Character Lab; it does not guarantee aesthetic quality or eliminate all clipping.
+
+Deploy matching backend `openai.php`, `system-prompt.txt`, `schemas/geometry.schema.json`, and both updated/new accessory samples after upgrading. Keep the existing private environment configuration and public entry point.

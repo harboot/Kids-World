@@ -4,6 +4,22 @@ export function buildHips({ shaped }) {
 
 export function buildTorso({ shaped, detail, config }) {
   const { style } = config.clothing.top;
+  if (style === 'winter_jacket') {
+    shaped('hips', 'winter hem', [[.045,.177,.117],[.085,.181,.12],[.15,.174,.117],[.205,.16,.108]], 'darkRust');
+    shaped('spine', 'winter waist', [[-.057,.177,.12],[.01,.18,.129],[.075,.18,.128],[.084,.17,.118],
+      [.1,.185,.132],[.163,.195,.133],[.216,.196,.129]], 'rust');
+    shaped('chest', 'winter jacket', [[-.092,.194,.132],[-.032,.206,.14],[.015,.205,.139],[.024,.195,.13],
+      [.041,.216,.145],[.103,.231,.142],[.151,.228,.126],[.2,.147,.091],[.226,.083,.078]], 'rust');
+    shaped('chest', 'winter collar', [[.19,.107,.092],[.207,.104,.089],[.241,.097,.087],[.252,.091,.08]], 'darkRust');
+    detail('spine', 'darkRust', [0,.064,.13], [.015,.23,.012]);
+    detail('chest', 'darkRust', [0,.066,.14], [.016,.235,.014]);
+    detail('chest', 'gold', [0,.145,.147], [.016,.028,.012]);
+    for (const side of [-1,1]) {
+      detail('spine', 'rustLight', [side*.104,.07,.107], [.093,.061,.025], [0,side*.28,side*-.28]);
+      detail('spine', 'darkRust', [side*.104,.094,.119], [.074,.009,.009], [0,side*.28,side*-.28]);
+    }
+    return;
+  }
   if (style !== 'jacket') {
     shaped('hips', 'top hem', [[.05,.167,.111],[.11,.168,.114],[.18,.16,.107]], 'darkRust');
     shaped('spine', 'waist', [[-.055,.162,.112],[.045,.161,.111],[.128,.174,.12],[.216,.186,.121]], 'rust');
@@ -31,6 +47,16 @@ export function buildNeck({ rounded }) {
 export function buildArm({ shaped, rounded, config }, side) {
   const shoulder = side+'Shoulder', elbow = side+'Elbow';
   const { style } = config.clothing.top;
+  if (style === 'winter_jacket') {
+    shaped(shoulder, 'winter upper sleeve', [[-.306,.068,.072],[-.251,.078,.083],[-.168,.085,.088],
+      [-.158,.077,.08],[-.143,.091,.094],[-.055,.104,.102],[.015,.093,.089],[.067,.043,.045]], 'rust');
+    rounded(elbow, 'rust', [0,-.003,0], [.073,.076,.075]);
+    shaped(elbow, 'winter fore sleeve', [[-.202,.062,.061],[-.156,.073,.071],[-.095,.077,.077],
+      [-.085,.069,.069],[-.071,.079,.08],[.03,.067,.07]], 'rust');
+    shaped(elbow, 'winter cuff', [[-.221,.052,.051],[-.197,.063,.062],[-.175,.063,.061]], 'darkRust');
+    shaped(elbow, 'arm', [[-.27,.037,.036],[-.229,.041,.039],[-.188,.045,.043]], 'skin');
+    return;
+  }
   if (style === 'sleeveless_vest' || style === 't_shirt') {
     const bare = style === 'sleeveless_vest';
     if (bare) {
