@@ -3,7 +3,6 @@ import { buildBuildings } from './buildings.js';
 import { decorateVillage } from './decorations.js';
 import { buildFountain } from './fountain.js';
 import { buildHarbor } from './harbor.js';
-import { clockDoors } from './interactions.js';
 import { createVillageMissions } from './missions.js';
 import { createScenery } from './scenery.js';
 import { decorateShopInteriors } from './shop-interiors.js';
@@ -51,13 +50,10 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
   }
   const fountain = buildFountain(THREE, kit, mark, isActive);
   const missions = createVillageMissions({
-    THREE, scene, viewmodel, kit, terrain: { ...terrain, obstacles }, clock, shops, harbor, mark, isActive, notify, playCue,
+    THREE, scene, viewmodel, kit, terrain: { ...terrain, obstacles }, clock, lookout, shops, harbor, mark, isActive, notify, playCue,
   }, { id: arendelleVillage.id, isLevelComplete, completeLevel });
   const poseBystanders = buildBystanders(kit, terrain.getGroundHeight, {obstacles, blocksGround:terrain.blocksGround});
-  const interactions = [
-    ...clockDoors(clock, lookout, isActive, mark),
-    fountain.interaction, ...missions.interactions,
-  ];
+  const interactions = [fountain.interaction, ...missions.interactions];
   kit.finish();
   const villageColliders = scene.children.filter(actor => actor.userData.villageColliderHeight);
   function blocksVillager(x, z, radius, feet, from) {
