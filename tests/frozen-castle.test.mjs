@@ -298,6 +298,49 @@ test('Elsa can repeatedly switch costumes, and the throne and area reset release
   assertProgress(area);
 });
 
+test('Dark Elsa freezes every other NPC until walking near Elsa releases the curse', async t => {
+  const { worlds, area, scene, music } = await fixture();
+  t.after(worlds.unload);
+  const darkElsa = area.interactions.find(item => item.label === 'Talk to Dark Elsa');
+  const goodElsa = scene.getObjectByName('Elsa');
+  const wave = scene.getObjectByName('Elsa thawing light');
+  const skyColor = scene.background.getHex();
+  const bodies = scene.children.filter(child => child.name.startsWith('Frozen body: '));
+  const annaHead = scene.getObjectByName('Anna').getObjectByName('head');
+  assert.equal(darkElsa.x, 16.93);
+  assert.equal(darkElsa.z, -2.12);
+  assert.equal(bodies.length, 8);
+  assert.ok(bodies.every(body => !body.visible));
+  assert.ok(!scene.getObjectByName('Frozen body: Elsa'));
+  assert.ok(!scene.getObjectByName('Frozen body: Dark Elsa'));
+
+  darkElsa.act();
+  assert.ok(area.interactions.every(item => item.active === false));
+  assert.ok(bodies.every(body => body.visible));
+  assert.ok(annaHead.visible && annaHead.children.some(mesh => mesh.isMesh && mesh.visible));
+  stepOnPiano({ worlds }, music[0]);
+  assertProgress(area);
+  worlds.update(1);
+  assert.notEqual(scene.background.getHex(), skyColor);
+  assert.match(area.missionStatus.hint, /Approach Elsa/);
+
+  const { x, y, z } = goodElsa.position;
+  worlds.update(0.3, { x, y: y + 1.68, z: z + 1.7 });
+  assert.ok(wave.visible);
+  assert.ok(bodies.every(body => body.visible));
+  worlds.update(1.7);
+  assert.ok(!wave.visible && bodies.every(body => !body.visible));
+  assert.equal(scene.background.getHex(), skyColor);
+  assert.equal(darkElsa.active, true);
+
+  darkElsa.act();
+  assert.ok(bodies.every(body => body.visible));
+  worlds.reset();
+  assert.equal(darkElsa.active, true);
+  assert.ok(!wave.visible && bodies.every(body => !body.visible));
+  assert.equal(scene.background.getHex(), skyColor);
+});
+
 test('the terrace bell rings repeatedly and three guards salute without adding progress twice', async t => {
   const { worlds, area, scene, bell, cues } = await fixture();
   t.after(worlds.unload);
