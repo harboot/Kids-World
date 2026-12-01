@@ -307,11 +307,18 @@ test('Dark Elsa freezes every other NPC until walking near Elsa releases the cur
   const darkArm = darkActor.getObjectByName('leftShoulder');
   const goodArm = goodElsa.getObjectByName('leftShoulder');
   const wave = scene.getObjectByName('Elsa thawing light');
+  const shadow = scene.getObjectByName('Dark Elsa shadow burst');
+  const shadowWave = scene.getObjectByName('Dark Elsa shadow wave');
   const skyColor = scene.background.getHex();
   const bodies = scene.children.filter(child => child.name.startsWith('Frozen body: '));
   const annaHead = scene.getObjectByName('Anna').getObjectByName('head');
-  assert.equal(darkElsa.x, 16.93);
-  assert.equal(darkElsa.z, -2.12);
+  assert.equal(darkElsa.x, 18.95);
+  assert.equal(darkElsa.z, -2.10);
+  assert.deepEqual(darkActor.position.toArray(), [18.95, 0, -2.10]);
+  const approach = { x: 17.45, y: 1.68, z: -2.10 };
+  assert.equal(walkElevation(area, { x: 17, z: -2.10 }, approach.x, approach.z, 0, true), 0);
+  assert.equal(nearestInteraction(area.interactions, approach), darkElsa);
+  assert.equal(shadow.visible, false);
   assert.equal(bodies.length, 8);
   assert.ok(bodies.every(body => !body.visible));
   const ice = bodies[0].getObjectByName('Translucent ice shell').material;
@@ -333,10 +340,15 @@ test('Dark Elsa freezes every other NPC until walking near Elsa releases the cur
   assert.ok(visibleMeshes(annaArm) > 0, 'Anna remains visible through the ice');
   worlds.update(0.4);
   assert.ok(Math.abs(darkArm.rotation.x) > 0.25, 'Dark Elsa raises her arm to cast');
+  assert.ok(shadow.visible && shadowWave.material.opacity > 0);
+  const firstRadius = shadowWave.scale.x;
+  worlds.update(0.4);
+  assert.ok(shadowWave.scale.x > firstRadius);
   stepOnPiano({ worlds }, music[0]);
   assertProgress(area);
   worlds.update(1);
   assert.notEqual(scene.background.getHex(), skyColor);
+  assert.equal(shadow.visible, false);
   assert.match(area.missionStatus.hint, /Approach Elsa/);
 
   const { x, y, z } = goodElsa.position;
@@ -355,6 +367,7 @@ test('Dark Elsa freezes every other NPC until walking near Elsa releases the cur
   assert.ok(bodies.every(body => body.visible));
   worlds.reset();
   assert.equal(darkElsa.active, true);
+  assert.equal(shadow.visible, false);
   assert.ok(!wave.visible && bodies.every(body => !body.visible));
   assert.equal(scene.background.getHex(), skyColor);
 });
