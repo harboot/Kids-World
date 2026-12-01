@@ -51,8 +51,8 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
   const npcs = buildCastleNpcs(THREE, builder, {
     canTransform: () => canInteract() && !royal.throneOccupied, playCue, reducedMotion,
   });
-  const { throneInteraction, droplets, aurora, poseChandelier, resetChandelier } = buildDecorations(
-    THREE, builder, reducedMotion, royal.setThroneOccupied,
+  const { throneInteraction, droplets, aurora, poseChandelier, resetChandelier, wallOrnaments } = buildDecorations(
+    THREE, builder, reducedMotion, royal.setThroneOccupied, canInteract,
   );
   curse = buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMotion, playCue, notify });
   builder.batchArchitecture();
@@ -81,6 +81,7 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
     const still = reducedMotion();
     if (!still) elapsed += dt;
     poseChandelier(dt, still);
+    wallOrnaments.update(dt);
     npcs.update(dt, elapsed, still, royal.throneOccupied, royal.bellRinging, player);
     curse.poseCast(still);
     const shimmer = celebration > 0 ? (still ? 0.5 : (0.55 + 0.38 * Math.cos(celebration * 9)) * celebration / 2.4) : 0;
@@ -97,6 +98,7 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
     elapsed = 0;
     celebration = 0;
     resetChandelier();
+    wallOrnaments.reset();
     activity.reset();
     royal.reset();
     snowTerrace.reset();
@@ -107,7 +109,7 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
 
   return {
     obstacles,
-    interactions: [...activity.interactions, throne, ...royal.interactions, snowTerrace.interaction, npcs.interaction, curse.interaction],
+    interactions: [...activity.interactions, throne, ...royal.interactions, snowTerrace.interaction, npcs.interaction, curse.interaction, wallOrnaments.interaction],
     blocksGround(x, z, radius, feet, from) {
       return blocksSummitEdge(x, z, radius) || activity.staircase.blocksGround(x, z, radius, feet, from);
     },
