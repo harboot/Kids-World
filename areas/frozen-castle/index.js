@@ -30,7 +30,6 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
   const builder = createPalaceBuilder(THREE, scene, obstacles);
   buildPalace(THREE, scene, builder, hud?.ownerDocument);
   buildSummit(THREE, scene, builder);
-  const poseNpcs = buildCastleNpcs(THREE, builder);
 
   let released = false;
   let recorded = isLevelComplete(ID);
@@ -45,6 +44,9 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
   const royal = buildRoyalMissions(THREE, builder, {
     playCue, reducedMotion, isActive, onMissionComplete,
     stairsComplete: () => activity.missions.stairs,
+  });
+  const npcs = buildCastleNpcs(THREE, builder, {
+    canTransform: () => isActive() && !royal.throneOccupied, playCue, reducedMotion,
   });
   const { throneInteraction, droplets, aurora, poseChandelier, resetChandelier } = buildDecorations(
     THREE, builder, reducedMotion, royal.setThroneOccupied,
@@ -71,11 +73,11 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
     act(context) { if (isActive()) throneInteraction.act(context); },
   };
 
-  function pose(dt) {
+  function pose(dt, player) {
     const still = reducedMotion();
     if (!still) elapsed += dt;
     poseChandelier(dt, still);
-    poseNpcs(elapsed, still, royal.throneOccupied, royal.bellRinging);
+    npcs.update(dt, elapsed, still, royal.throneOccupied, royal.bellRinging, player);
     const shimmer = celebration > 0 ? (still ? 0.5 : (0.55 + 0.38 * Math.cos(celebration * 9)) * celebration / 2.4) : 0;
 
     aurora.visible = activity.missions.melody;
@@ -93,12 +95,13 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
     activity.reset();
     royal.reset();
     snowTerrace.reset();
+    npcs.reset();
     pose(0);
   }
 
   return {
     obstacles,
-    interactions: [...activity.interactions, throne, ...royal.interactions, snowTerrace.interaction],
+    interactions: [...activity.interactions, throne, ...royal.interactions, snowTerrace.interaction, npcs.interaction],
     blocksGround(x, z, radius, feet, from) {
       return blocksSummitEdge(x, z, radius) || activity.staircase.blocksGround(x, z, radius, feet, from);
     },
@@ -111,7 +114,7 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
       activity.update(dt, player);
       royal.update(dt);
       snowTerrace.update(dt);
-      pose(dt);
+      pose(dt, player);
     },
     unload() {
       released = true;
