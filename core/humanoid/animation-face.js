@@ -11,7 +11,7 @@ export function createNpcFace(character,{blinkInterval=4.1,initialPhase=0}={}){
   const brows=parts.filter(m=>m.name==='eyebrow');
   const centerMouth=mouth.find(m=>m.name==='mouth');
   const extraCorners=centerMouth&&!mouth.some(m=>m.name==='mouth corner')?[-1,1].map(sign=>{
-    const m=centerMouth.clone();m.name='NPC animated mouth corner';m.visible=false;head.add(m);return {m,sign};
+    const m=centerMouth.clone();m.name='NPC animated mouth corner';m.visible=false;centerMouth.add(m);return {m,sign};
   }):[];
   const records=[...new Set([...eyes,...mouth,...brows])].map(m=>({m,p:m.position.clone(),s:m.scale.clone(),r:m.rotation.clone()}));
   let time=finite(initialPhase),disposed=false;
@@ -30,9 +30,7 @@ export function createNpcFace(character,{blinkInterval=4.1,initialPhase=0}={}){
       for(const {m,sign} of extraCorners){
         if(!centerMouth.visible||!['smile','sad'].includes(expression))continue;
         const bend=expression==='smile'?1:-1;
-        m.visible=true;m.position.copy(centerMouth.position);m.scale.copy(centerMouth.scale);
-        m.position.x+=sign*centerMouth.scale.x*.77;m.position.y+=bend*centerMouth.scale.y*.40;
-        m.position.z-=centerMouth.scale.z*.12;m.scale.x*=.52;m.scale.y*=.60;m.rotation.z=sign*bend*.36;
+        m.visible=true;m.position.set(sign*.77,bend*.40,-.12);m.scale.set(.52,.60,1);m.rotation.set(0,0,sign*bend*.36);
       }
       for(const {m,p,s,r} of records){
         if(!m.visible)continue; // never reveal a fitted helmet's hidden face

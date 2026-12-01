@@ -27,7 +27,7 @@ const library={
   stand_up:base(.85,false,(p,d,o,t)=>{sit(p,d,o,1-smooth(t));both(p,'Shoulder',-.65*sin(Math.PI*t));}),
   sleep:base(4.8,true,(p,d,o,t)=>{sleep(p,d,o);p('chest',.018*wave(t));}),
   wake_up:base(1.6,false,(p,d,o,t)=>{sleep(p,d,o,1-smooth(t));both(p,'Shoulder',-1.7*sin(Math.PI*t),0,.25*sin(Math.PI*t));both(p,'Elbow',-.5*sin(Math.PI*t));p('head',-.15*sin(Math.PI*t));}),
-  kneel:base(3,true,(p,d,o,t)=>{both(p,'Hip',-.35);both(p,'Knee',1.95);both(p,'Ankle',-.7);p('chest',.12);drop(-.39);both(p,'Shoulder',-.25);both(p,'Elbow',-.7);}),
+  kneel:base(3,true,(p,d,o,t)=>{both(p,'Hip',-.35);both(p,'Knee',1.95);both(p,'Ankle',-.7);p('chest',.12);d(-.39);both(p,'Shoulder',-.25);both(p,'Elbow',-.7);}),
   wave:action(1.4,false,(p,d,o,t)=>{for(const s of sides(o)){arm(p,s,-1.6,-1.25,.7);p(s+'Wrist',0,0,(s==='left'?1:-1)*.55*wave(t*2));}}),
   salute:action(1.6,false,(p,d,o,t)=>{for(const s of sides(o))arm(p,s,-1.12,-1.85,.76,-.25);}),
   point:action(1.8,false,(p,d,o,t)=>{for(const s of sides(o))arm(p,s,-1.45,-.10,.14);}),
@@ -45,7 +45,7 @@ const library={
   cheer:action(1.7,false,(p,d,o,t)=>{both(p,'Shoulder',-2.25,0,.48);both(p,'Elbow',-.4-.3*wave(t*2));p('chest',-.12);}),
   surprised:action(1.2,false,(p,d,o,t)=>{both(p,'Shoulder',-1.15,0,.68);both(p,'Elbow',-1.55);p('head',-.2);p('chest',-.12);}),
   scared:action(2,true,(p,d,o,t)=>{both(p,'Shoulder',-1.2,0,.18);both(p,'Elbow',-2.0);p('head',.18,.035*wave(t*7));p('chest',.16);}),
-  dance:action(2.4,true,(p,d,o,t)=>{p('hips',0,.2*wave(t),.12*wave(t));p('chest',0,-.22*wave(t),-.10*wave(t));for(const s of ['left','right']){const q=s==='left'?1:-1;arm(p,s,-.95-.65*q*wave(t),-1.05,.6);p(s+'Hip',-.17-.15*q*wave(t));p(s+'Knee',.38+.22*q*wave(t));}drop(-.07);}),
+  dance:action(2.4,true,(p,d,o,t)=>{p('hips',0,.2*wave(t),.12*wave(t));p('chest',0,-.22*wave(t),-.10*wave(t));for(const s of ['left','right']){const q=s==='left'?1:-1;arm(p,s,-.95-.65*q*wave(t),-1.05,.6);p(s+'Hip',-.17-.15*q*wave(t));p(s+'Knee',.38+.22*q*wave(t));}d(-.07);}),
   freeze:{layer:'control',duration:0,loop:false,sample:()=>{}},
 };
 export const NPC_ANIMATIONS=Object.freeze(Object.fromEntries(Object.entries(library).map(([id,def])=>[id,Object.freeze(def)])));
