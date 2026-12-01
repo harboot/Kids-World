@@ -25,7 +25,7 @@ export const areaMetadata = {
       "Frozen",
       "Castle"
     ],
-    "description": "Explore the palace and its mountain terrace. Activate four corner crystals, build an ice staircase and play a crystal melody.",
+    "description": "Explore the palace and its mountain terrace. Activate two terrace crystals, build an ice staircase and play a crystal melody.",
     "missionCount": 3,
     "canvasLabel": "3D crystal palace and mountaintop terrace",
     "themeColor": "#dce9fb",

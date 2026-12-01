@@ -1,6 +1,6 @@
 import { snowflake } from './palace.js';
 
-export function buildDecorations(THREE, builder) {
+export function buildDecorations(THREE, builder, reducedMotion) {
   const { architecture, group, part, beam, solid, ice, materials } = builder;
   const { frost, pearl, blue, deep, glass, lilac, silver, light } = materials;
 
@@ -26,10 +26,14 @@ export function buildDecorations(THREE, builder) {
     part(throne, 'gem', silver, side * 1.12, 1.32, 0.87, 0.24, 0.43, 0.23);
   }
   solid(0, -11.36, 4.45, 2.65, 5.93);
+  let throneOccupied = false;
   const throneInteraction = {
     x: 0, z: -10.7, radius: 1.75, anchorY: 2.61, label: 'Sit on Ice Throne',
     reachable: player => player.z > -10.07 && Math.abs(player.x) < 1.65 && player.y >= 3,
-    act({ sit }) { sit({ x: 0, y: 3.73, z: -11.18, yaw: Math.PI }, 'Stand up'); },
+    act({ sit }) {
+      sit({ x: 0, y: 3.73, z: -11.18, yaw: Math.PI }, 'Stand up', () => setThroneOccupied(false));
+      setThroneOccupied(true);
+    },
   };
 
   const fountain = group('Frozen fountain', 8.45, 0, -3.7, architecture);
@@ -61,13 +65,18 @@ export function buildDecorations(THREE, builder) {
     solid(x, z, 1.68, 1.78, 2.06);
   }
 
-  const chandelier = group('Crystal chandelier', 0, 7.0, 0.05);
+  const hangingHeight = 7;
+  const drop = 0.85;
+  const travelDuration = 2.2;
+  const chandelier = group('Crystal chandelier', 0, hangingHeight, 0.05);
   const chandelierGlow = ice(0x77a5c2, 0x24455c);
   const rings = part(chandelier, 'drum', deep, 0, -0.35, 0, 1.83, 0.13, 1.83);
   rings.rotation.y = Math.PI / 8;
   part(chandelier, 'drum', chandelierGlow, 0, -0.23, 0, 1.78, 0.13, 1.78);
   part(chandelier, 'gem', chandelierGlow, 0, -1.15, 0, 0.56, 1.34, 0.56);
-  beam(chandelier, glass, [0, -0.17, 0], [0, 4.72, 0], 0.16);
+  const hanger = beam(chandelier, glass, [0, -0.17, 0], [0, 4.72, 0], 0.16);
+  const hangerLength = hanger.scale.y;
+  const hangerCenter = hanger.position.y;
   for (let i = 0; i < 8; i++) {
     const angle = (i + 0.5) * Math.PI / 4;
     const x = 1.72 * Math.cos(angle);
@@ -76,8 +85,41 @@ export function buildDecorations(THREE, builder) {
     part(chandelier, 'gem', chandelierGlow, x, -0.75, z, 0.2, 0.73 + (i % 2) * 0.25, 0.2);
     part(chandelier, 'gem', frost, x * 0.75, -0.73, z * 0.75, 0.1, 0.48, 0.1);
   }
+  const chandelierLight = new THREE.PointLight(0xc9efff, 0, 15, 2);
+  chandelierLight.name = 'Chandelier light';
+  chandelierLight.position.y = -1.75;
+  chandelier.add(chandelierLight);
+  let travel = 0;
+
+  function poseChandelier(dt, still) {
+    const target = Number(throneOccupied);
+    const step = dt / travelDuration;
+    if (still) travel = target;
+    else if (throneOccupied) travel = Math.min(1, travel + step);
+    else travel = Math.max(0, travel - step);
+    const glow = THREE.MathUtils.smoothstep(travel, 0, 1);
+    const offset = drop * glow;
+    chandelier.position.y = hangingHeight - offset;
+    hanger.scale.y = hangerLength + offset;
+    hanger.position.y = hangerCenter + offset / 2;
+    chandelierGlow.color.setRGB(0.18 + glow * 0.47, 0.36 + glow * 0.48, 0.49 + glow * 0.5);
+    chandelierGlow.emissiveIntensity = glow * 2.3;
+    chandelierLight.intensity = glow * 64;
+  }
+
+  function setThroneOccupied(occupied) {
+    throneOccupied = occupied;
+    poseChandelier(0, reducedMotion());
+  }
+
+  function resetChandelier() {
+    throneOccupied = false;
+    poseChandelier(0, true);
+  }
+
   const aurora = buildAurora(THREE, group);
-  return { throneInteraction, droplets, chandelierGlow, aurora };
+  resetChandelier();
+  return { throneInteraction, droplets, aurora, poseChandelier, resetChandelier };
 }
 
 function buildAurora(THREE, group) {

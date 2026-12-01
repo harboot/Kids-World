@@ -1,13 +1,13 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
 import { addPalaceSign } from './palace.js';
 import { buildStaircase, stairSite } from './staircase.js';
-import { SUMMIT_SIZE } from './metadata.js';
 
-const corner = SUMMIT_SIZE / 2 - 2.35;
 const activationSites = [
-  { x: corner, z: corner }, { x: -corner, z: corner },
-  { x: -corner, z: -corner }, { x: corner, z: -corner },
+  { x: 17.90, y: 7.00, z: 18.01 },
+  { x: -17.81, y: 7.54, z: 17.81 },
 ];
+const stairSectionDuration = 2;
+const beamHeight = 38;
 const musicSites = [
   { x: 8.15, z: 4.55, pitch: 74, color: 0x70d7ff },
   { x: 10.55, z: 3.12, pitch: 81, color: 0xff8dcf },
@@ -25,6 +25,7 @@ export function createCastleActivities(THREE, builder, document, { playCue, redu
   const staircase = buildStaircase(THREE, builder, document);
   const { segments } = staircase;
   const crystalGeometry = createCrystalGeometry(THREE);
+  const beamGeometry = new THREE.CylinderGeometry(0.16, 0.54, beamHeight, 8, 1, true);
 
   const activation = activationSites.map((site, i) => {
     const yaw = Math.atan2(-site.x, -site.z);
@@ -39,7 +40,7 @@ export function createCastleActivities(THREE, builder, document, { playCue, redu
     model.rotation.y = yaw;
     const material = ice(0x5c859e, 0x1b5c69);
     for (const [x, y, z, width, height, tilt] of [
-      [0, 0.59, 0, 1.19, 7.45, 0],
+      [0, 0.59, 0, 1.19, site.y - 0.59, 0],
       [0.69, 0.55, 0.11, 0.49, 4.2, -0.18],
       [-0.66, 0.53, 0.16, 0.44, 3.4, 0.19],
     ]) {
@@ -51,8 +52,17 @@ export function createCastleActivities(THREE, builder, document, { playCue, redu
     }
     const sparkles = group('Crystal sparkles', 0, 0, 0, model);
     for (let j = 0; j < 6; j++) part(sparkles, 'gem', light, 0, 0, 0, 0.12, 0.22, 0.12);
-    solid(site.x, site.z, 2.7, 2.7, 8);
-    return { site, material, sparkles, active: false, charge: 0, burst: 0 };
+    const beamMaterial = new THREE.MeshBasicMaterial({
+      color: 0x75e6ff, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    });
+    const beam = new THREE.Mesh(beamGeometry, beamMaterial);
+    beam.name = 'Crystal sky beam';
+    beam.position.y = site.y + beamHeight / 2;
+    beam.visible = false;
+    model.add(beam);
+    solid(site.x, site.z, 2.7, 2.7, site.y);
+    return { site, material, sparkles, beam, active: false, charge: 0, burst: 0 };
   });
 
   const music = musicSites.map((site, i) => {
@@ -85,7 +95,7 @@ export function createCastleActivities(THREE, builder, document, { playCue, redu
 
   const interactions = [
     ...activation.map(crystal => ({
-      ...crystal.site, radius: 2.85, anchorY: 1.6, label: 'Activate crystal', silent: true,
+      x: crystal.site.x, z: crystal.site.z, radius: 2.85, anchorY: 1.6, label: 'Activate crystal', silent: true,
       get active() { return isActive() && !crystal.active; },
       act() {
         if (!this.active) return;
@@ -102,11 +112,14 @@ export function createCastleActivities(THREE, builder, document, { playCue, redu
     {
       ...stairSite, radius: 2.15, anchorY: 1.12, label: 'Build ice staircase', silent: true,
       reachable: player => player.x >= stairSite.x - 0.9 && player.y < 3.2,
-      get active() { return isActive() && segments.some(section => section.growth === null); },
+      get active() { return isActive() && segments[0].growth === null; },
       act() {
         if (!this.active) return;
-        const section = segments.find(item => item.growth === null);
-        section.growth = reducedMotion() ? 1 : 0;
+        if (reducedMotion()) {
+          for (const section of segments) section.growth = 1;
+        } else {
+          segments[0].growth = 0;
+        }
         staircase.pose();
         playCue(buildCue);
         if (missions.stairs) finishStairs();
@@ -141,6 +154,8 @@ export function createCastleActivities(THREE, builder, document, { playCue, redu
     if (crystal.active) crystal.charge = still ? 1 : Math.min(1, crystal.charge + dt * 2.9);
     crystal.material.color.setRGB(0.12 + crystal.charge * 0.28, 0.23 + crystal.charge * 0.57, 0.34 + crystal.charge * 0.59);
     crystal.material.emissiveIntensity = 0.22 + crystal.charge * 1.45;
+    crystal.beam.visible = crystal.active;
+    crystal.beam.material.opacity = crystal.active ? 0.42 + 0.28 * crystal.charge : 0;
     crystal.sparkles.visible = !still && crystal.burst > 0;
     if (!crystal.sparkles.visible) return;
     const phase = 1 - crystal.burst / 0.7;
@@ -167,8 +182,8 @@ export function createCastleActivities(THREE, builder, document, { playCue, redu
         get complete() { return missions.crystals; },
       },
       {
-        id: 'stairs', title: 'Build the ice staircase', total: segments.length,
-        get current() { return segments.reduce((count, section) => count + Number(section.growth !== null), 0); },
+        id: 'stairs', title: 'Build the ice staircase', total: 1,
+        get current() { return Number(missions.stairs); },
         get complete() { return missions.stairs; },
       },
       {
@@ -178,8 +193,8 @@ export function createCastleActivities(THREE, builder, document, { playCue, redu
       },
     ],
     get hint() {
-      if (!missions.crystals) return 'Find the crystals at the four terrace corners.';
-      if (!missions.stairs) return segments.some(section => section.growth === null)
+      if (!missions.crystals) return 'Find the two crystals outside, beside the front terrace railing.';
+      if (!missions.stairs) return segments[0].growth === null
         ? 'Build the staircase from the hall.' : 'Wait for the ice staircase to finish forming.';
       if (!missions.melody) return 'Play the three tuning crystals in the hall.';
       return '';
@@ -202,12 +217,16 @@ export function createCastleActivities(THREE, builder, document, { playCue, redu
       }
     },
     update(dt) {
-      const stairsWereComplete = missions.stairs;
-      for (const section of segments) {
-        if (section.growth === null || section.growth === 1) continue;
-        section.growth = reducedMotion() ? 1 : Math.min(1, section.growth + dt / 0.56);
-      }
-      if (!stairsWereComplete) {
+      if (segments[0].growth !== null && !missions.stairs) {
+        let remaining = dt / stairSectionDuration;
+        const instant = reducedMotion();
+        for (const section of segments) {
+          if (section.growth === 1) continue;
+          const growth = section.growth ?? 0;
+          section.growth = instant ? 1 : Math.min(1, growth + remaining);
+          if (section.growth < 1) break;
+          remaining = Math.max(0, remaining - (1 - growth));
+        }
         staircase.pose();
         if (missions.stairs) finishStairs();
       }
@@ -230,7 +249,7 @@ function createCrystalGeometry(THREE) {
   }
   const tip = positions.length / 3;
   const base = tip + 1;
-  positions.push(0.07, 1, -0.04, 0, 0, 0);
+  positions.push(0, 1, 0, 0, 0, 0);
   for (let i = 0; i < sides; i++) {
     const next = (i + 1) % sides;
     indices.push(i, next, base, i + 2 * sides, tip, next + 2 * sides);
