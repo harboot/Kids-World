@@ -443,3 +443,12 @@ test('character mutation preserves registry assets, selection and supports reset
   assert.equal(registry.context().character.skin,undefined);
   assert.equal(registry.context().accessories.length,0);
 });
+
+test('failed character patch or staging keeps the current registry unchanged',()=>{
+  const {registry}=setup({stageCharacter(){throw new Error('staging failed');}});
+  registry.apply(response(add('accessory',hat)));
+  const before=registry.context();
+  assert.throws(()=>registry.apply(response(replace('character',{version:1,id:'character-base',body:{height:99}}))));
+  assert.throws(()=>registry.apply(response(replace('character',{version:1,id:'character-base',skin:{color:'#4B973F'}}))),/staging failed/);
+  assert.deepEqual(registry.context(),before);
+});
