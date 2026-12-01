@@ -7,6 +7,7 @@ import { music } from './music.js';
 import { buildCastleNpcs } from './npcs.js';
 import { buildSnowTerrace } from './snow-terrace.js';
 import { buildRoyalMissions } from './royal-missions.js';
+import { buildIceCurse } from './ice-curse.js';
 
 const ID = metadata.id;
 const completionCue = [
@@ -36,26 +37,29 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
   let elapsed = 0;
   let celebration = 0;
 
+  let curse;
   const isActive = () => !released && !signal?.aborted;
-  const snowTerrace = buildSnowTerrace(THREE, builder, { isActive, reducedMotion });
+  const canInteract = () => isActive() && !curse?.frozen;
+  const snowTerrace = buildSnowTerrace(THREE, builder, { isActive: canInteract, reducedMotion });
   const activity = createCastleActivities(THREE, builder, hud?.ownerDocument, {
-    playCue, reducedMotion, isPlayerGrounded, isActive, onMissionComplete,
+    playCue, reducedMotion, isPlayerGrounded, isActive: canInteract, onMissionComplete,
   });
   const royal = buildRoyalMissions(THREE, builder, {
-    playCue, reducedMotion, isActive, onMissionComplete,
+    playCue, reducedMotion, isActive: canInteract, onMissionComplete,
     stairsComplete: () => activity.missions.stairs,
   });
   const npcs = buildCastleNpcs(THREE, builder, {
-    canTransform: () => isActive() && !royal.throneOccupied, playCue, reducedMotion,
+    canTransform: () => canInteract() && !royal.throneOccupied, playCue, reducedMotion,
   });
   const { throneInteraction, droplets, aurora, poseChandelier, resetChandelier } = buildDecorations(
     THREE, builder, reducedMotion, royal.setThroneOccupied,
   );
+  curse = buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMotion, playCue, notify });
   builder.batchArchitecture();
 
   const missionStatus = {
     missions: [...activity.missionStatus.missions, ...royal.missionStatus.missions],
-    get hint() { return activity.missionStatus.hint || royal.missionStatus.hint; },
+    get hint() { return curse.frozen ? curse.hint : activity.missionStatus.hint || royal.missionStatus.hint; },
   };
 
   function onMissionComplete() {
@@ -69,8 +73,8 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
   }
   const throne = {
     ...throneInteraction,
-    get active() { return isActive(); },
-    act(context) { if (isActive()) throneInteraction.act(context); },
+    get active() { return canInteract(); },
+    act(context) { if (canInteract()) throneInteraction.act(context); },
   };
 
   function pose(dt, player) {
@@ -95,13 +99,14 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
     activity.reset();
     royal.reset();
     snowTerrace.reset();
+    curse.reset();
     npcs.reset();
     pose(0);
   }
 
   return {
     obstacles,
-    interactions: [...activity.interactions, throne, ...royal.interactions, snowTerrace.interaction, npcs.interaction],
+    interactions: [...activity.interactions, throne, ...royal.interactions, snowTerrace.interaction, npcs.interaction, curse.interaction],
     blocksGround(x, z, radius, feet, from) {
       return blocksSummitEdge(x, z, radius) || activity.staircase.blocksGround(x, z, radius, feet, from);
     },
@@ -111,7 +116,8 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
     update(dt, player) {
       if (!isActive()) return;
       celebration = Math.max(0, celebration - dt);
-      activity.update(dt, player);
+      curse.update(dt, player);
+      activity.update(dt, curse.frozen ? undefined : player);
       royal.update(dt);
       snowTerrace.update(dt);
       pose(dt, player);
