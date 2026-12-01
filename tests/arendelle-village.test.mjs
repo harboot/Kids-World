@@ -13,12 +13,13 @@ import { missionHudFixture } from './helpers/mission-hud.mjs';
 const ID = 'arendelle-village';
 const CASTLE = 'frozen-castle';
 const initialProgress = [
-  { id: 'fishing', title: 'Catch and sell fish', current: 0, total: 3, complete: false },
+  { id: 'fishing', title: 'Catch and sell fish', current: 0, total: 2, complete: false },
   { id: 'reindeer', title: 'Return the lost reindeer', current: 0, total: 1, complete: false },
   { id: 'clock', title: 'Repair the Clock Tower', current: 0, total: 3, complete: false },
   { id: 'bakery', title: 'Bake the Morning Bread', current: 0, total: 4, complete: false },
   { id: 'fruit', title: 'Sort the Market Fruit', current: 0, total: 3, complete: false },
   { id: 'boat', title: 'Send Off the Harbor Boat', current: 0, total: 2, complete: false },
+  { id: 'bridge-signals', title: 'Bridge Flag Signals', current: 0, total: 1, complete: false },
 ];
 
 function assertMission(area, id, current, complete) {
@@ -138,8 +139,15 @@ test('buildings, quay, bridge walls, water edges and the world boundary block mo
 
 const bakerySteps = ['Shape Dough', 'Decorate Dough', 'Bake Bread', 'Put Bread on Display'];
 
-function bakeBread(visit) {
-  bakerySteps.forEach(label => find(visit, label).act());
+function bakeBread(visit, worlds) {
+  bakerySteps.slice(0, 3).forEach(label => find(visit, label).act());
+  worlds.update(3);
+  find(visit, bakerySteps[3]).act();
+}
+
+function raiseFlags(visit, worlds) {
+  find(visit, 'Raise the Bridge Flags').act();
+  worlds.update(2);
 }
 
 function sortFruit(visit) {
@@ -163,13 +171,15 @@ test('the expanded shops are walkable, and baking uses one dough through a full 
   for (const name of ['Bakery brick hearth surround', 'Bakery cooling rack', 'Bakery flour sacks and firewood']) {
     assert.ok(scene.getObjectByName(name), name);
   }
+  const held = ['Shaped dough', 'Decorated dough', 'Freshly baked bread'].map(name => visit.viewmodel.getObjectByName(name));
+  const door = scene.getObjectByName('Bakery oven door');
   const [shape, decorate, bake, display] = bakerySteps.map(label => find(visit, label));
   assert.ok(!area.interactions.some(item => item.label.startsWith('Visit ')));
   assert.ok(shape.active && !decorate.active && !bake.active && !display.active);
   followPath(player, camera, visit, [[7.4, 11.1], [8.08, 12.25]]);
   assert.equal(nearestInteraction(area.interactions, camera.position), shape);
   shape.act();
-  assert.ok(scene.getObjectByName('Shaped dough').visible);
+  assert.ok(held[0].visible && !held[1].visible && !held[2].visible);
   assert.ok(!shape.active && decorate.active);
   shape.act();
   bake.act();
@@ -177,20 +187,71 @@ test('the expanded shops are walkable, and baking uses one dough through a full 
   followPath(player, camera, visit, [[8.08, 15.15]]);
   assert.equal(nearestInteraction(area.interactions, camera.position), decorate);
   decorate.act();
-  assert.ok(scene.getObjectByName('Decorated dough').visible);
+  assert.ok(!held[0].visible && held[1].visible && !held[2].visible);
   assert.ok(!shape.active && bake.active);
   followPath(player, camera, visit, [[7.4, 16.9], [7.4, 17.65]]);
   assert.equal(nearestInteraction(area.interactions, camera.position), bake);
+  const openAngle = door.rotation.x;
   bake.act();
-  assert.ok(scene.getObjectByName('Freshly baked bread').visible && !shape.active && display.active);
+  assert.ok(held.every(model => !model.visible) && !shape.active && !display.active);
+  worlds.update(0.5, camera.position);
+  assert.ok(door.rotation.x < openAngle);
+  worlds.update(2.45, camera.position);
+  assert.ok(!held[2].visible && !display.active);
+  worlds.update(0.05, camera.position);
+  assert.equal(door.rotation.x, openAngle);
+  assert.ok(held[2].visible && !shape.active && display.active);
   followPath(player, camera, visit, [[6.78, 15.2], [6.78, 12.25]]);
   assert.equal(nearestInteraction(area.interactions, camera.position), display);
   display.act();
+  assert.ok(held.every(model => !model.visible));
   assertMission(area, 'bakery', 4, true);
-  for (let i = 0; i < 3; i++) bakeBread(visit);
+  for (let i = 0; i < 3; i++) bakeBread(visit, worlds);
   assert.ok([1, 2, 3].every(i => scene.getObjectByName('Display loaf ' + i).visible));
   assert.ok(shape.active);
   assertMission(area, 'bakery', 4, true);
+});
+
+test('leaving the Bakery drops carried bread or cancels the oven without losing completed loaves', async t => {
+  const { visit, worlds } = await fixture();
+  t.after(worlds.unload);
+  const [shape, decorate, bake, display] = bakerySteps.map(label => find(visit, label));
+  const outside = { x: 7.4, z: 9.35, y: 1.68 };
+  bakeBread(visit, worlds);
+  assertMission(visit.area, 'bakery', 4, true);
+  for (const stop of [1, 2, 3, 4]) {
+    shape.act();
+    if (stop >= 2) decorate.act();
+    if (stop >= 3) bake.act();
+    if (stop === 4) worlds.update(3);
+    assert.ok(!shape.active);
+    worlds.update(0.03, outside);
+    worlds.update(3);
+    assert.ok(shape.active && !decorate.active && !display.active);
+    assert.ok(visit.viewmodel.children.every(model => !model.visible || !/dough|bread/i.test(model.name)));
+    assertMission(visit.area, 'bakery', 4, true);
+  }
+});
+
+test('one reachable lever raises and resets all three bridge flags', async t => {
+  const { visit, worlds, camera } = await fixture();
+  t.after(worlds.unload);
+  const player = createPlayer(THREE, camera);
+  player.reset({ x: -12.35, z: 19.55 }, visit.area);
+  followPath(player, camera, visit, [[-17.38, 19.55], [-17.38, 18.56]]);
+  const lever = find(visit, 'Raise the Bridge Flags');
+  assert.equal(nearestInteraction(visit.area.interactions, camera.position), lever);
+  const flags = [1, 2, 3].map(i => visit.scene.getObjectByName('Bridge signal flag ' + i));
+  const lowered = flags.map(flag => flag.position.y);
+  lever.act();
+  worlds.update(0.7, camera.position);
+  assert.ok(!lever.active && flags.every((flag, i) => flag.position.y > lowered[i]));
+  assertMission(visit.area, 'bridge-signals', 0, false);
+  worlds.update(1, camera.position);
+  assertMission(visit.area, 'bridge-signals', 1, true);
+  worlds.reset();
+  assert.ok(lever.active);
+  assert.deepEqual(flags.map(flag => flag.position.y), lowered);
 });
 
 test('fruit stays in hand until matched or carried past the shop entrance, and sorting can be repeated', async t => {
@@ -241,6 +302,9 @@ test('the passenger boat returns and can depart again exactly 30 seconds after t
   const rope = scene.getObjectByName('Passenger boat mooring lines');
   const coil = scene.getObjectByName('Coiled mooring rope');
   const home = boat.position.clone();
+  const passengers = boat.children.filter(child => child.userData.villageHumanoid);
+  assert.equal(passengers.length, 2);
+  assert.ok(passengers.every(passenger => passenger.visible));
   const untie = find(visit, 'Coil the Mooring Rope');
   const bell = find(visit, 'Ring the Departure Bell');
   assert.equal(nearestInteraction(area.interactions, { x: 32.2, z: 16.5, y: 1.68 }), untie);
@@ -252,8 +316,12 @@ test('the passenger boat returns and can depart again exactly 30 seconds after t
   bell.act();
   assertMission(area, 'boat', 2, true);
   worlds.update(0.05, undefined, 8);
-  assert.ok(boat.position.x > home.x + 10 && !untie.active && !bell.active);
-  worlds.update(21.875);
+  assert.ok(boat.visible && boat.position.x > home.x + 10 && !untie.active && !bell.active);
+  worlds.update(2);
+  assert.equal(boat.visible, false);
+  worlds.update(11.5);
+  assert.ok(boat.visible && boat.position.x > home.x + 10);
+  worlds.update(8.375);
   assert.ok(!untie.active && !rope.visible);
   worlds.update(0.125);
   assert.equal(boat.position.x, home.x);
@@ -353,8 +421,8 @@ function catchFish(worlds, cast) {
 function deliverFish(visit, worlds) {
   find(visit, 'Pick Up Fishing Rod').act();
   const cast = find(visit, 'Cast Fishing Line');
-  for (let i = 0; i < 3; i++) catchFish(worlds, cast);
-  find(visit, 'Sell 3 Fish').act();
+  for (let i = 0; i < 2; i++) catchFish(worlds, cast);
+  find(visit, 'Sell 2 Fish').act();
 }
 
 function repairClock(visit) {
@@ -384,7 +452,7 @@ function escort(visit, worlds, camera, checkStep = () => {}) {
   for (let i = 0; i < 90; i++) update(0.04);
 }
 
-test('fishing supports pickup, bite timing, misses, walking away, and a single sale of three fish', async t => {
+test('fishing supports pickup, bite timing, misses, walking away, and repeated sales of two fish', async t => {
   const { visit, worlds, progress, cues, missionHud } = await fixture();
   t.after(worlds.unload);
   const { area, scene } = visit;
@@ -398,7 +466,7 @@ test('fishing supports pickup, bite timing, misses, walking away, and a single s
   const site = { x: cast.x, z: cast.z, y: 1.68 };
   assert.equal(pickUp.label, 'Pick Up Fishing Rod');
   seller.act();
-  assert.match(missionHud.toast.textContent, /Bring me three fish/);
+  assert.match(missionHud.toast.textContent, /Bring me two fish/);
   assert.equal(cast.active, false);
   assert.ok(!line.visible && !bobber.visible);
   pickUp.act();
@@ -421,20 +489,26 @@ test('fishing supports pickup, bite timing, misses, walking away, and a single s
   worlds.update(1, { x: site.x - 4, z: site.z });
   assert.ok(cast.active && !line.visible);
 
-  for (let i = 1; i <= 3; i++) {
+  for (let i = 1; i <= 2; i++) {
     catchFish(worlds, cast);
     assertMission(area, 'fishing', i, false);
   }
   assert.equal(cast.active, false);
   cast.act();
-  assert.equal(seller.label, 'Sell 3 Fish');
+  assert.equal(seller.label, 'Sell 2 Fish');
   assert.match(area.missionStatus.hint, /Take your fish to the Fish Shop/);
   const before = cues.length;
   seller.act();
   seller.act();
   assert.equal(cues.length, before + 1);
-  assert.equal(seller.active, false);
-  assertMission(area, 'fishing', 3, true);
+  assert.ok(seller.active && cast.active);
+  assertMission(area, 'fishing', 2, true);
+  catchFish(worlds, cast);
+  catchFish(worlds, cast);
+  assert.equal(seller.label, 'Sell 2 Fish');
+  seller.act();
+  assert.equal(cues.length, before + 6);
+  assertMission(area, 'fishing', 2, true);
   assert.ok(!progress.has(ID));
   assert.equal(area.interactions, items);
 
@@ -530,15 +604,15 @@ test('gears are unique reachable pickups and the repair starts all four clock fa
   assert.ok(gears.every(gear => gear.active) && !repair.active);
 });
 
-test('any order completes the village only after all six missions and replay preserves the record', async () => {
-  const orders = [[0, 1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 0], [4, 2, 5, 1, 3, 0],
-    [1, 5, 3, 0, 4, 2], [3, 0, 2, 4, 5, 1], [2, 5, 1, 3, 0, 4]];
+test('any order completes the village only after all seven missions and replay preserves the record', async () => {
+  const orders = [[0, 1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1, 0], [4, 2, 6, 5, 1, 3, 0],
+    [1, 5, 3, 0, 4, 6, 2], [3, 0, 2, 4, 6, 5, 1], [2, 5, 1, 3, 0, 6, 4]];
   for (const order of orders) {
     const { worlds, camera, progress, writes, completions, missionHud } = await fixture();
     try {
       function playVisit(visit, replay = false) {
         const play = [() => deliverFish(visit, worlds), () => escort(visit, worlds, camera), () => repairClock(visit),
-          () => bakeBread(visit), () => sortFruit(visit), () => depart(visit)];
+          () => bakeBread(visit, worlds), () => sortFruit(visit), () => depart(visit), () => raiseFlags(visit, worlds)];
         assert.deepEqual(visit.area.missionStatus.missions, initialProgress);
         order.forEach((mission, i) => {
           play[mission]();
@@ -719,7 +793,7 @@ test('village humans use the shared articulated builder with local fitted props'
   const {visit,worlds}=await fixture();t.after(worlds.unload);
   const {scene}=visit;
   const actors=[];scene.traverse(o=>{if(o.userData.villageHumanoid)actors.push(o);});
-  assert.equal(actors.length,9);
+  assert.equal(actors.length,12);
   for(const actor of actors){
     const joints=new Map();
     actor.traverse(o=>{if(o.userData.humanoidJointId)joints.set(o.userData.humanoidJointId,o);});
