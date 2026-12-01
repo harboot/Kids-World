@@ -73,7 +73,7 @@ export function buildGarden(THREE,scene,builder){
   const dropMeshes=Array.from({length:18},(_,i)=>part(drops,0x91d8f3,0,0,0,.047,.105,.047,'ball',false));
   drops.visible=false;
   return {
-    id:'water-flowers',label:'Water the Flowers',actionLabel:'Water Flowers',hint:'Go out through the front door and water the flowers in the garden.',
+    id:'water-flowers',label:'Water the Flowers',actionLabel:'Water the Flowers',hint:'Go out through the front door and water the flowers in the garden.',
     x,z,floor:0,anchorY:.72,radius:2.2,duration:1.1,outdoor:true,requiresView:false,
     sound:[[74,{duration:.16,endPitch:82,level:.10}],[81,{duration:.23,endPitch:88,level:.10},.30]],
     render(t,moving){
@@ -107,16 +107,20 @@ export function buildFrontDoor(scene,builder){
     if(!player)return;
     const near=Math.abs(player.y-EYE_HEIGHT)<.95&&Math.hypot(player.x-ENTRY_X,player.z-FRONT)<2.5;
     const target=near?-Math.PI*.52:0;
-    angle=still?target:angle+Math.max(-dt*3.5,Math.min(dt*3.5,target-angle));
+    const next=still?target:angle+Math.max(-dt*3.5,Math.min(dt*3.5,target-angle));
+    // Keep a player in the swept leaf safe when it swings outward.
+    if(!near||!touchesAt(player.x,player.z,.34,next)||Math.abs(player.y-EYE_HEIGHT)>.95)angle=next;
     hinge.rotation.y=angle;
+  }
+  function touchesAt(x,z,radius,a){
+    const dx=x-hingeX,dz=z-FRONT,c=Math.cos(a),s=Math.sin(a);
+    const along=Math.max(0,Math.min(width,dx*c-dz*s));
+    return Math.hypot(dx-along*c,dz+along*s)<radius+.055;
   }
   return {
     update,
     blocks(x,z,radius,feet){
-      if(feet>ENTRY_HEIGHT||feet<-.1)return false;
-      const dx=x-hingeX,dz=z-FRONT,c=Math.cos(angle),s=Math.sin(angle);
-      const along=Math.max(0,Math.min(width,dx*c-dz*s));
-      return Math.hypot(dx-along*c,dz+along*s)<radius+.055;
+      return feet<=ENTRY_HEIGHT&&feet>=-.1&&touchesAt(x,z,radius,angle);
     },
     reset(){angle=0;hinge.rotation.y=0;}
   };
