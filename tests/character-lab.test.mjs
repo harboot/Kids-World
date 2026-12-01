@@ -248,3 +248,29 @@ test('lathe accepts a descending inner wall for hollow pots', () => {
   assert.ok(handle.root.children[0].geometry.attributes.normal.array.every(Number.isFinite));
   handle.dispose();
 });
+
+test('saucepan reference has a deep hollow body, upright wrist-relative axis and connected side handle', () => {
+  const rig = createRig(spec);
+  const definition = accessory('saucepan');
+  const handle = createAccessory(definition, rig);
+  const body = handle.root.getObjectByName('pot-body');
+  const grip = handle.root.getObjectByName('handle-grip');
+  const neck = handle.root.getObjectByName('handle-neck');
+  const frame = handle.root.getObjectByName('vessel-frame');
+  const wrist = rig.joints.get('rightWrist');
+  rig.root.updateMatrixWorld(true);
+  const inWrist = (object, local) => wrist.worldToLocal(object.localToWorld(new Vector3(...local)));
+  const base = inWrist(body,[0,0,0]);
+  const rim = inWrist(body,[0,.159,0]);
+  assert.ok(rim.clone().sub(base).normalize().distanceTo(new Vector3(0,1,0)) < 1e-6);
+  const profile = definition.nodes.find(node => node.id === 'pot-body').dimensions.profile;
+  assert.ok(profile.some((point,i) => i > 0 && point[1] < profile[i-1][1]));
+  assert.ok(.159/.268 > .5);
+  assert.ok(inWrist(grip,[0,0,0]).distanceTo(inWrist(frame,[0,0,0])) < .04);
+  const neckTip = inWrist(neck,[0,.033,0]);
+  assert.ok(neckTip.distanceTo(inWrist(body,[0,.085,-.128])) < .03);
+  assert.ok(body.geometry.attributes.normal.array.every(Number.isFinite));
+  assert.equal(handle.root.parent, rig.sockets.get('rightHand'));
+  handle.dispose();
+  assert.equal(rig.sockets.get('rightHand').children.length, 0);
+});

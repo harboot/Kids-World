@@ -36,6 +36,7 @@ function responsesRequest(array $config, stdClass $instruction, stdClass $limits
         'Session limits' => $limits,
         'Accessory example' => readDefinition('samples/accessories/sword.json'),
         'Fitted garment example' => readDefinition('samples/accessories/winter-jacket.json'),
+        'Hollow vessel and side-handle example' => readDefinition('samples/accessories/saucepan.json'),
         'Animation example' => readDefinition('samples/animations/wave.json'),
     ];
     foreach ($references as $name => $definition) {
