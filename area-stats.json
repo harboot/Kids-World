@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-01T04:03:45.392Z",
+  "updatedAt": "2026-12-01T04:10:22.162Z",
   "summary": {
     "totalAreas": 10,
     "publicAreas": 9,
     "hiddenAreas": 1,
-    "totalFiles": 243,
-    "totalBytes": 1940105,
-    "projectBytes": 2939657
+    "totalFiles": 244,
+    "totalBytes": 1947245,
+    "projectBytes": 2946797
   },
   "areas": [
     {
@@ -185,14 +185,14 @@
       "name": "Wooden House",
       "visibility": "Public",
       "thumbnail": "./areas/wooden-house/wooden-house.jpg",
-      "width": 20,
-      "depth": 18,
-      "mapArea": 360,
+      "width": 32,
+      "depth": 36,
+      "mapArea": 1152,
       "missionCount": 11,
-      "folderBytes": 100582,
-      "totalFiles": 13,
-      "jsFiles": 12,
-      "jsBytes": 82290,
+      "folderBytes": 107722,
+      "totalFiles": 14,
+      "jsFiles": 13,
+      "jsBytes": 89430,
       "imageFiles": 1,
       "imageBytes": 18292,
       "imageFormats": [

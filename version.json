@@ -1,13 +1,13 @@
 {
-  "version": "d4791aa00ca23f197713515e41fe893f1464c98f3a73ee68da94d3e0e7b3a101",
+  "version": "13e39b58db59f5948abf71445f5d0bc777116ec2a2f2e0a712ffd2b04f02a4c9",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "a431a62677bff4a34f7e59e043f94fa0e836b9904ff7f211e90d0d85f09e4e6c"
+      "revision": "d707e83c69853ddada23ef02be7a7322622e25d4d0b52aefbfb5eefd9221cbd6"
     },
     {
       "path": "./area-stats.json",
-      "revision": "322ea8032d272f4a6d05c6cc9d32c9f6272ae3bbe8a0ea368336a85289cb3fbd"
+      "revision": "92fd5aeb9d01ba80142d6bd143423ecf3db51b920401b9a6f0704134a51514be"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -855,7 +855,7 @@
     },
     {
       "path": "./areas/wooden-house/cleaning.js",
-      "revision": "be84a3c674781c8e2021c3d9a74c6d6d95c4374b381c8266f8e13ff866955fd9"
+      "revision": "97aca923471cb53f9331c8f0deb3e613cebca6ddb1c12a5a867ea92d23c9ae54"
     },
     {
       "path": "./areas/wooden-house/clearance.js",
@@ -871,27 +871,31 @@
     },
     {
       "path": "./areas/wooden-house/family.js",
-      "revision": "9d89d7e19be35a66907fe9e803f02eb1d8d440734c8fb8b6f466ddeb48acd084"
+      "revision": "02e9cd4bcb9c6339c43076940553845de961c543ddf5ed0fb2499d1ac9d2a5a7"
     },
     {
       "path": "./areas/wooden-house/furniture.js",
-      "revision": "faab72a9038e3c1295f07f23b11c03d0cc1230e1a6abc25068e9e7f88d8a54f0"
+      "revision": "70f69c933576c9f0c1ce75fc06a5d38b0095ed33e016e6661f7e3cbc2ab2657f"
+    },
+    {
+      "path": "./areas/wooden-house/garden.js",
+      "revision": "ec095695ea95c8edcbf60c6cb7a0ed8f8ceb4d8e6575269b84d8fb751987f5da"
     },
     {
       "path": "./areas/wooden-house/index.js",
-      "revision": "81ee5423bca6db2893e23703f0ef560feed993905cc6bd809eaaf79135438361"
+      "revision": "13f112a5546abe94ae594f650bc56f0b2f2d72f227657b1c9f52663dfc2d364f"
     },
     {
       "path": "./areas/wooden-house/interior.js",
-      "revision": "9035d145c8e7ef3ecc1509250efff8fba4322fa7b51c7b338064ae19b82033a2"
+      "revision": "484fe0e17361180cdf9c19f8041512135d77e54ad72f1ef6c4b6836bf0b603b7"
     },
     {
       "path": "./areas/wooden-house/layout.js",
-      "revision": "06b379c78080de9bbcbae4d9990606a346b4fb5960f95dc5f43a711136a529b6"
+      "revision": "fbb3beaa0beeb797850498f3f9ff9c40ac29f83f022af24fe802a1d9a4eff006"
     },
     {
       "path": "./areas/wooden-house/metadata.js",
-      "revision": "4f56b3c3ce4debd530a9be0ecb003da7da40e10ee45b6b5ffe0c2971b7798329"
+      "revision": "15191c9d95c73fdfb2e2bc4984fbf7ef9e0da931140e92d47ba9cfa5f3af7496"
     },
     {
       "path": "./areas/wooden-house/music.js",

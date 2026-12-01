@@ -177,13 +177,13 @@ export const areaMetadata = {
       "Wooden",
       "House"
     ],
-    "description": "Meet the family and help around their two-storey home.",
+    "description": "Meet the family, help around their two-storey home, and water the front garden.",
     "missionCount": 11,
     "canvasLabel": "3D wooden family house with two floors",
     "themeColor": "#f4e5cf",
     "completionRevision": 2,
-    "width": 20,
-    "depth": 18,
+    "width": 32,
+    "depth": 36,
     "spawn": {
       "x": 6.84,
       "z": 2.28,
