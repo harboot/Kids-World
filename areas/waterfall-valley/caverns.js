@@ -1,15 +1,15 @@
 import { crystalSites } from './detail-sites.js';
 import { seededRandom } from '../../core/random.js';
-import { CLIFF_Z, faces, mix, smooth } from './landform.js';
+import { CLIFF_Z, faces, chunkedFaces, mix, smooth } from './landform.js';
 import { chambers, lakeBasin, mineLake } from './mine-layout.js';
 import { aditEntryZ, shaft, shaftContains } from './lift-layout.js';
 
 export function addCaverns(THREE, scene, layout, lamps, kit) {
   const { floor, ceiling, opening } = layout;
   const material = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
-  const floorMesh = faces(THREE, scene, 'Faceted cavern floors', material);
-  const walls = faces(THREE, scene, 'Irregular cavern walls', material);
-  const roof = faces(THREE, scene, 'Cavern ceilings', material);
+  const floorMesh = chunkedFaces(THREE, scene, 'Faceted cavern floors', material);
+  const walls = chunkedFaces(THREE, scene, 'Irregular cavern walls', material);
+  const roof = chunkedFaces(THREE, scene, 'Cavern ceilings', material);
   const dark = new THREE.Color(0x333e47);
   const cool = new THREE.Color(0x347888);
   const warm = new THREE.Color(0xdc995c);
@@ -82,9 +82,9 @@ export function addCaverns(THREE, scene, layout, lamps, kit) {
   }
   addCavity(layout, false);
   addCavity(layout.adit, true);
-  const rockSurfaces = [floorMesh, walls, roof].map(mesh => mesh.finish());
+  const rockSurfaces = [floorMesh, walls, roof].flatMap(mesh => mesh.finish());
 
-  const formations = faces(THREE, scene, 'Stalactites and flowstone', material);
+  const formations = chunkedFaces(THREE, scene, 'Stalactites and flowstone', material);
   const outcrops = [];
   for (const chamber of chambers) {
     for (let i = 0; i < 39; i++) {
@@ -117,7 +117,7 @@ export function addCaverns(THREE, scene, layout, lamps, kit) {
       formations.triangle(...tri, tri.map(p => tint(p, 0.8, 0.87 + random() * 0.36)));
     }
   }
-  rockSurfaces.push(formations.finish());
+  rockSurfaces.push(...formations.finish());
 
   const water = faces(THREE, scene, 'Still water in Echo Lake', material);
   const pool = new THREE.Color(0x25636d);
