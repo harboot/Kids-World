@@ -1,5 +1,5 @@
 {
-  "version": "6486b33184a80ca5314c0a3eabc929a5f7a434a5acdf38ec1e0319c8dceb1a04",
+  "version": "a4bef39831446080ce6c7445858cf82967b30f624fc3d551dd9acd9ce7ee14cb",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d8a3ecee11139ee8bf1e0dc4e846541206b2b79f452945964233f57aa5fb7399"
+      "revision": "f7369f04edfd1028f49bb8af8d7bd1d763dab3f01c49c4618026c548dee13678"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -999,11 +999,11 @@
     },
     {
       "path": "./core/humanoid/asset-validation.js",
-      "revision": "cbfebb967be87e8cb10fb9812256d2b3ae616bd7d8c1d279a885a7840fa02681"
+      "revision": "25db09f63897fcbf73c24891c096ce43ba4ca4695a7ba0362102febfdd0ee1a2"
     },
     {
       "path": "./core/humanoid/body.js",
-      "revision": "d95330fbef5eff6bd7d7ef420a79b8464fb3fcdac0fdac5e63e8a74d5aeca593"
+      "revision": "ab076e09314447a10928c913df03f2773860d7fb2a73aead2e0a7ae8965ded71"
     },
     {
       "path": "./core/humanoid/character-builder.js",
@@ -1011,7 +1011,7 @@
     },
     {
       "path": "./core/humanoid/character-config.js",
-      "revision": "977f0b465e73e7d8e72a75264b36871380c231c69019893e3cc2464823149871"
+      "revision": "f393f82438d609330d9f105ecaa5b4d5a571097d7db1466f5766265a7152aef8"
     },
     {
       "path": "./core/humanoid/geometry.js",
@@ -1245,7 +1245,7 @@
     },
     {
       "path": "./character-lab/animation-engine.js",
-      "revision": "c03a140b1c86ab44a1b0ffb11f532a47cf765c7f4cd343500cb473ccb6e8f77c"
+      "revision": "b56dd2af223d62bd6f36c2127e7aedb5b0aba473c331080858bc2ec6280c1bbd"
     },
     {
       "path": "./character-lab/asset-registry.js",
@@ -1253,15 +1253,15 @@
     },
     {
       "path": "./character-lab/character.js",
-      "revision": "ee1028011114f088b437a3bdb7a0b167c3143d75dcafd2ea4dc3a7c2754f34b2"
+      "revision": "34e1c6fc3ad2674a286c8f53b92d3f9143641f9f100c735acc6986b1ceb2c242"
     },
     {
       "path": "./character-lab/geometry-engine.js",
-      "revision": "26e31b0b90b3695bbdc8105e2ca1edd5e4b455f834cba4b3a5411644ba8c8b8b"
+      "revision": "76b9b7d1d9b5732c08ef1d2316f62083cf2908754465e085d5b1dca743762265"
     },
     {
       "path": "./character-lab/geometry-repair.js",
-      "revision": "86f0328ba11e7f3d4a98c07e1a1fda4428ff2501680c1db147fa338559b29a48"
+      "revision": "729e973b40cd5f27a816adcefcda0f7a36f75729384bf4b58bcbce553bdff85d"
     },
     {
       "path": "./character-lab/lab.css",
@@ -1321,7 +1321,7 @@
     },
     {
       "path": "./character-lab/schemas/geometry.schema.json",
-      "revision": "ff3b97f2cd5d89e01c04d0bf201e2f3033446c43a9f9dcdd3035c454ce2457dc"
+      "revision": "36dd9ba4c08c12cd5d7a10acb7bdca4be1ce93fd7ac439d3e6adacdaddd9a2e5"
     },
     {
       "path": "./character-lab/schemas/rig.schema.json",
