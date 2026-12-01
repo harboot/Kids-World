@@ -38,12 +38,12 @@ export function buildDecorations(THREE, builder, reducedMotion, onThroneChanged)
     },
   };
 
-  const fountain = group('Frozen fountain', 8.45, 0, -3.7, architecture);
+  const fountain = group('Frozen fountain', 11.0, 0, -5.75, architecture);
   part(fountain, 'drum', blue, 0, 0.28, 0, 1.98, 0.56, 1.98);
   part(fountain, 'drum', frost, 0, 0.55, 0, 2.06, 0.18, 2.06);
   part(fountain, 'drum', glass, 0, 0.65, 0, 1.79, 0.056, 1.79);
   part(fountain, 'gem', silver, 0, 1.42, 0, 0.6, 1.06, 0.6);
-  const droplets = group('Fountain ice droplets', 8.45, 0, -3.7);
+  const droplets = group('Fountain ice droplets', 11.0, 0, -5.75);
   for (let i = 0; i < 8; i++) {
     const angle = i * Math.PI / 4;
     const x = Math.cos(angle);
@@ -51,7 +51,7 @@ export function buildDecorations(THREE, builder, reducedMotion, onThroneChanged)
     beam(fountain, pearl, [x * 0.44, 1.67, z * 0.44], [x * 1.43, 0.72, z * 1.43], 0.063);
     part(droplets, 'gem', light, x, 1.15, z, 0.1, 0.16, 0.1);
   }
-  solid(8.45, -3.7, 3.54, 3.54, 1.9);
+  solid(11.0, -5.75, 3.54, 3.54, 1.9);
 
   for (const [x, z, rotation] of [[-7.75, 5.55, -0.7], [11.65, -8.6, -1.6]]) {
     const sculpture = group('Ice bird sculpture', x, 0, z, architecture);
