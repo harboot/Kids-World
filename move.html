@@ -54,11 +54,39 @@
           <div class="viewport" id="viewport"></div>
         </div>
         <div class="studio-caption">
-          <p>Click character or press <kbd>SPACE</kbd> to perform action.</p>
+          <p id="playback-hint">Click character or press <kbd>SPACE</kbd> to perform action.</p>
           <p class="orbit-help">Drag to orbit · Scroll or pinch to zoom</p>
         </div>
       </section>
       <div class="workspace-controls">
+        <nav class="lab-modes" aria-label="Preview mode">
+          <button id="ai-mode" type="button" aria-pressed="true" disabled>AI Character</button>
+          <button id="shared-mode" type="button" aria-pressed="false" disabled>Shared Animation</button>
+        </nav>
+        <section id="shared-preview" class="prompt-panel" aria-labelledby="shared-title" hidden>
+          <h2 id="shared-title">Shared Animation Preview</h2>
+          <p class="preview-help">Test the Phase 3 NPC engine on your current character. No AI request or token required.</p>
+          <div class="preview-fields">
+            <label>Base animation<select id="preview-base"></select></label>
+            <label>Action layer<select id="preview-action"></select></label>
+            <label>Action side<select id="preview-side"><option value="default">Default</option><option value="left">Left</option><option value="right">Right</option><option value="both">Both</option></select></label>
+            <label>Expression<select id="preview-expression"><option value="neutral">Neutral</option><option value="smile">Smile</option><option value="sad">Sad</option><option value="angry">Angry</option><option value="surprised">Surprised</option></select></label>
+            <label>Playback speed <output id="preview-speed-value" for="preview-speed">1×</output><input id="preview-speed" type="range" min="0.25" max="2" step="0.25" value="1"></label>
+            <label>Look left / right<input id="preview-yaw" type="range" min="-1" max="1" step="0.1" value="0"></label>
+            <label>Look up / down<input id="preview-pitch" type="range" min="-1" max="1" step="0.1" value="0"></label>
+            <label class="preview-check"><input id="preview-loop" type="checkbox">Loop action</label>
+            <label class="preview-check"><input id="preview-talking" type="checkbox">Talking</label>
+            <label class="preview-check"><input id="preview-still" type="checkbox">Reduced motion</label>
+          </div>
+          <div class="preview-buttons">
+            <button id="preview-play" type="button">Play / Replay</button>
+            <button id="preview-pause" type="button" aria-pressed="false">Freeze</button>
+            <button id="preview-stop" type="button">Stop action</button>
+            <button id="preview-reset" type="button">Reset preview</button>
+          </div>
+          <p id="preview-info" class="preview-help" role="status"></p>
+          <p class="preview-help">Walk, run and sneak are in place. Jump previews the shared body pose; the area owns the jump trajectory. Sit, sleep and work poses have no furniture or target-object IK here.</p>
+        </section>
         <section class="prompt-panel" aria-labelledby="prompt-title">
           <h2 id="prompt-title"><label for="prompt">AI prompt</label></h2>
           <form id="generate-form" autocomplete="off">

@@ -5,6 +5,7 @@ import { createViewer } from './viewer.js';
 import { loadAiConfig, loadAccessToken, persistAccessToken, validAccessToken } from './ai-config.js';
 import { createGenerationController, requestGeneration } from './ai-client.js';
 import { createAssetRegistry } from './asset-registry.js';
+import { createSharedPreview, bindSharedPreview } from './shared-preview.js';
 
 const status = document.querySelector('#status');
 const feedback = document.querySelector('#feedback');
@@ -125,14 +126,46 @@ async function start() {
   const list = document.querySelector('#generated-assets');
   let endpoint = '';
 
+  let sharedPreview = null;
+  const aiMode=document.querySelector('#ai-mode'),sharedMode=document.querySelector('#shared-mode');
+  const previewPanel=document.querySelector('#shared-preview');
+  const aiPanels=[form.closest('section'),list.closest('section')];
+  const hint=document.querySelector('#playback-hint');
+  const originalHint=hint.innerHTML;
   function showStatus() {
-    if (status.textContent !== player.status) status.textContent = player.status;
+    const label=sharedPreview?.status??player.status;
+    if(status.textContent!==label)status.textContent=label;
+    previewControls.sync();
   }
+  const previewControls=bindSharedPreview(previewPanel,()=>sharedPreview,showStatus);
+  function setMode(shared) {
+    if(shared===Boolean(sharedPreview))return;
+    if(shared){
+      sharedPreview=createSharedPreview(character);
+      previewControls.reset();
+    }else{
+      sharedPreview.dispose();
+      sharedPreview=null;
+      player.update(0);
+    }
+    aiMode.setAttribute('aria-pressed',String(!shared));
+    sharedMode.setAttribute('aria-pressed',String(shared));
+    previewPanel.hidden=!shared;
+    for(const panel of aiPanels)panel.hidden=shared;
+    if(shared)hint.textContent='Click character or press SPACE to replay the selected shared motion.';
+    else hint.innerHTML=originalHint;
+    showStatus();
+  }
+  aiMode.addEventListener('click',()=>setMode(false));
+  sharedMode.addEventListener('click',()=>setMode(true));
+  aiMode.disabled=sharedMode.disabled=false;
   function trigger() {
-    if (player.trigger()) showStatus();
+    if(sharedPreview)previewControls.trigger();
+    else if(player.trigger())showStatus();
   }
   const viewer = createViewer(document.querySelector('#viewport'), character, delta => {
-    player.update(delta);
+    if(sharedPreview)sharedPreview.update(delta);
+    else player.update(delta);
     showStatus();
   }, trigger);
 
@@ -151,6 +184,9 @@ async function start() {
         selectAnimation: clip=>nextPlayer.select(clip),
         dispose:()=>next.dispose(),
         commit() {
+          // A generated body replacement or global Reset must release the
+          // preview controller before disposing the old character.
+          setMode(false);
           const previous=character;
           viewer.setCharacter(next);
           character=next;
@@ -248,6 +284,7 @@ async function start() {
   });
 
   reset.addEventListener('click', () => {
+    setMode(false);
     controller.reset();
     prompt.value = '';
     player.reset();

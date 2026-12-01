@@ -225,3 +225,20 @@ textarea::placeholder { color: var(--muted); }
   .masthead h1 { font-size: clamp(1.45rem, 6vw, 2rem); }
   #reset { padding: 8px 9px; }
 }
+
+/* Shared NPC animation preview */
+.lab-modes { display: flex; gap: 6px; }
+.lab-modes button { flex: 1; justify-content: center; font-weight: 600; padding-inline: 8px; }
+.lab-modes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: white; }
+.preview-help { font-size: .81rem; color: var(--muted); line-height: 1.45; }
+.preview-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 12px; margin-block: 14px; }
+.preview-fields label { min-width: 0; display: grid; align-content: start; gap: 5px; font-size: .82rem; font-weight: 600; }
+.preview-fields select { width: 100%; min-height: 42px; border: 1px solid var(--line); border-radius: 5px; background: #f8f4ed; padding: 7px; color: inherit; font: inherit; }
+.preview-fields input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0; }
+.preview-fields .preview-check { display: flex; align-items: center; min-height: 34px; gap: 7px; }
+.preview-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.preview-buttons { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.preview-buttons button { font-size: .82rem; padding-inline: 10px; }
+#preview-play { background: var(--accent); border-color: var(--accent); color: white; }
+#preview-pause[aria-pressed="true"] { background: #f6e6dd; color: #853a26; }
+#preview-info { margin-bottom: 8px; font-weight: 600; }
