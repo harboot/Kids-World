@@ -1,5 +1,5 @@
 {
-  "version": "ab7bb3e0f7e4e8695d72ea862f968afaaa2880206d19545dfacd63d96398e106",
+  "version": "6a169997c6d28a3453c5560a69e634e6b0ab57bc8460a682b080879466e48dfd",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b8bd7169b3b2144abe6719037c5c092d673df2d79eb47a05fed58bc20aab6c8e"
+      "revision": "960cabd0ef3150d756c715de6e00daec8da27b6e6fc6d0be13a5df5aa5b3da9a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -995,7 +995,11 @@
     },
     {
       "path": "./core/humanoid/accessory.js",
-      "revision": "5dfb369b0c36b7f96aad22d22d6336628c4007504c73ddf64c6a63640551b478"
+      "revision": "466da5c57760ba40885e05984b316d0bdaedd30ef27c6c25155cefbb1d6cd60f"
+    },
+    {
+      "path": "./core/humanoid/animation.js",
+      "revision": "211c4a65119da70343842bf2ff1590cb03f20220b87a92136a7ab973d347d78d"
     },
     {
       "path": "./core/humanoid/asset-validation.js",
@@ -1014,12 +1018,28 @@
       "revision": "f393f82438d609330d9f105ecaa5b4d5a571097d7db1466f5766265a7152aef8"
     },
     {
+      "path": "./core/humanoid/equipment-visibility.js",
+      "revision": "bb2c122e1ba2198991459b034b4dcc92dcd0137672a0f55a4e546adc2d8ceacd"
+    },
+    {
+      "path": "./core/humanoid/equipment.js",
+      "revision": "0acce1520aac2f0009d7941294a9556a73705d4e15a82de02dffbc5041dc828d"
+    },
+    {
+      "path": "./core/humanoid/garment.js",
+      "revision": "4fa70c2d656118404fc89c9526ba13630ce3515235bab71447ff819b653d389e"
+    },
+    {
       "path": "./core/humanoid/geometry.js",
       "revision": "1f3a41927bb3df2d449d6cd263d12d270216acf12b769fc29607f915d44fff8d"
     },
     {
       "path": "./core/humanoid/head.js",
       "revision": "e7711addd49dd73dc762b81bdedc6308e0b9ae98c78b99d83b8fc7372ff3db44"
+    },
+    {
+      "path": "./core/humanoid/headwear.js",
+      "revision": "34825b72d5a77cb731b8d9e6e9ad240d90ef1f7edd389c185ee2071e301236de"
     },
     {
       "path": "./core/humanoid/ik.js",
@@ -1245,7 +1265,7 @@
     },
     {
       "path": "./character-lab/animation-engine.js",
-      "revision": "b56dd2af223d62bd6f36c2127e7aedb5b0aba473c331080858bc2ec6280c1bbd"
+      "revision": "c88cbae0956f4d2166ce61acf91ef86203724f3b667ad7011eda68718ff77f3b"
     },
     {
       "path": "./character-lab/asset-registry.js",
@@ -1257,7 +1277,7 @@
     },
     {
       "path": "./character-lab/geometry-engine.js",
-      "revision": "99217f1dd081e75163cd388e686d255b18efa27a553576cded6b41e5d413043b"
+      "revision": "e8e35f1cbfebd0972c83b4c1ff578a161012391c5b0a988882c2c13b2d7ef8a5"
     },
     {
       "path": "./character-lab/geometry-repair.js",
@@ -1265,7 +1285,7 @@
     },
     {
       "path": "./character-lab/headwear.js",
-      "revision": "d1570ce5dc2739e11f51f3b6a9b06aa6ae44f277b27e6b0d3bbf4e4ba016ffb7"
+      "revision": "f9022ad322adb7aa06180a9de35d5a4d26906f8a7e54fcc7ecb2c3de8faef168"
     },
     {
       "path": "./character-lab/lab.css",
