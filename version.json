@@ -1,5 +1,5 @@
 {
-  "version": "e3c17b8a7f37f9822fa48e80fc5aaea41404601d305996752f833e581539f48b",
+  "version": "ae7ca7bf2144b003d7dcc69d0949e1f9e08bd6ceb57427c4e74d7b565a284eb3",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "91ebbcbd7c5881d02cc92beae27e30ac64ce103c6a5bc53c3a18bfdd7fc7cf4f"
+      "revision": "0c8ec921e6aecdd0ca74661623cb288e6e90a673040d26421cbd8f2dcac4fd55"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -199,7 +199,7 @@
     },
     {
       "path": "./areas/frozen-castle/ice-curse.js",
-      "revision": "3c9f9a12738dd2a2a54188bd305f1a169961cbd422e54fdf96e37fbb8af6cc9a"
+      "revision": "205f20489c79be9064af0b3274231bf861c61f03d81b62f9f12e21dab032b566"
     },
     {
       "path": "./areas/frozen-castle/index.js",
