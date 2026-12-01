@@ -303,6 +303,9 @@ test('Dark Elsa freezes every other NPC until walking near Elsa releases the cur
   t.after(worlds.unload);
   const darkElsa = area.interactions.find(item => item.label === 'Talk to Dark Elsa');
   const goodElsa = scene.getObjectByName('Elsa');
+  const darkActor = scene.getObjectByName('Dark Elsa');
+  const darkArm = darkActor.getObjectByName('leftShoulder');
+  const goodArm = goodElsa.getObjectByName('leftShoulder');
   const wave = scene.getObjectByName('Elsa thawing light');
   const skyColor = scene.background.getHex();
   const bodies = scene.children.filter(child => child.name.startsWith('Frozen body: '));
@@ -311,6 +314,9 @@ test('Dark Elsa freezes every other NPC until walking near Elsa releases the cur
   assert.equal(darkElsa.z, -2.12);
   assert.equal(bodies.length, 8);
   assert.ok(bodies.every(body => !body.visible));
+  const ice = bodies[0].getObjectByName('Translucent ice shell').material;
+  assert.equal(ice.transparent, true);
+  assert.ok(ice.opacity > 0 && ice.opacity < 1);
   assert.ok(!scene.getObjectByName('Frozen body: Elsa'));
   assert.ok(!scene.getObjectByName('Frozen body: Dark Elsa'));
 
@@ -318,6 +324,15 @@ test('Dark Elsa freezes every other NPC until walking near Elsa releases the cur
   assert.ok(area.interactions.every(item => item.active === false));
   assert.ok(bodies.every(body => body.visible));
   assert.ok(annaHead.visible && annaHead.children.some(mesh => mesh.isMesh && mesh.visible));
+  const annaArm = scene.getObjectByName('Anna').getObjectByName('leftShoulder');
+  const visibleMeshes = arm => {
+    const meshes = [];
+    arm.traverse(node => { if (node.isMesh && node.visible) meshes.push(node); });
+    return meshes.length;
+  };
+  assert.ok(visibleMeshes(annaArm) > 0, 'Anna remains visible through the ice');
+  worlds.update(0.4);
+  assert.ok(Math.abs(darkArm.rotation.x) > 0.25, 'Dark Elsa raises her arm to cast');
   stepOnPiano({ worlds }, music[0]);
   assertProgress(area);
   worlds.update(1);
@@ -327,9 +342,12 @@ test('Dark Elsa freezes every other NPC until walking near Elsa releases the cur
   const { x, y, z } = goodElsa.position;
   worlds.update(0.3, { x, y: y + 1.68, z: z + 1.7 });
   assert.ok(wave.visible);
+  assert.ok(Math.abs(goodArm.rotation.x) > 0.25, 'Elsa gathers light with her hands');
   assert.ok(bodies.every(body => body.visible));
   worlds.update(1.7);
   assert.ok(!wave.visible && bodies.every(body => !body.visible));
+  assert.equal(goodArm.rotation.x, 0);
+  assert.equal(darkArm.rotation.x, 0);
   assert.equal(scene.background.getHex(), skyColor);
   assert.equal(darkElsa.active, true);
 

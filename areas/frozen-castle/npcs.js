@@ -30,7 +30,11 @@ export function buildCastleNpcs(THREE, builder, services) {
   let goodElsa;
   let frozen = false;
   const freezeBodies = [];
-  const iceBlockGeometry = new THREE.CylinderGeometry(0.31, 0.47, 1, 7, 1);
+  const iceBlockGeometry = new THREE.CylinderGeometry(0.36, 0.48, 1, 7, 1);
+  const iceBlockMaterial = new THREE.MeshLambertMaterial({
+    color: 0x88cee9, emissive: 0x173e55, flatShading: true,
+    transparent: true, opacity: 0.61, depthWrite: false,
+  });
   const navy = ice(0x303d55);
   const skirtGeometry = new THREE.CylinderGeometry(0.15, 0.31, 1, 10);
   const poses = cast.map((site, index) => {
@@ -95,15 +99,15 @@ export function buildCastleNpcs(THREE, builder, services) {
     const leftShoulder = rig.joints.get('leftShoulder');
     const leftElbow = rig.joints.get('leftElbow');
     if (name === 'Elsa') {
-      goodElsa = person;
+      goodElsa = { actor: person, joints: rig.joints };
       const arms = [[-1, rightShoulder, rightElbow], [1, leftShoulder, leftElbow]];
       elsa = buildElsaMagic(THREE, builder, { person, head, chest, skirt, arms, yaw }, services);
     } else {
-      freezeBodies.push(buildFrozenBody(THREE, builder, person, rig.root, head, iceBlockGeometry));
+      freezeBodies.push(buildFrozenBody(THREE, builder, person, head, iceBlockGeometry, iceBlockMaterial));
     }
     const facingThrone = Math.atan2(thronePose.x - x, thronePose.z - z);
     return (elapsed, still, throneOccupied, bellRinging) => {
-      if (frozen && person !== goodElsa) return;
+      if (frozen && person !== goodElsa?.actor) return;
       const phase = elapsed * 1.2 + index * 1.73;
       const glance = still ? 0 : Math.sin(phase);
       const dancing = royal && throneOccupied;
@@ -143,13 +147,14 @@ export function buildCastleNpcs(THREE, builder, services) {
   };
 }
 
-function buildFrozenBody(THREE, { group, part, materials }, person, rig, head, geometry) {
+function buildFrozenBody(THREE, { group, part, materials }, person, head, geometry, material) {
   const position = person.position;
   const shell = group('Frozen body: ' + person.name, position.x, position.y, position.z);
   shell.visible = false;
   shell.rotation.y = person.rotation.y;
   const height = head.getWorldPosition(new THREE.Vector3()).y - position.y - 0.045;
-  const block = new THREE.Mesh(geometry, materials.glass);
+  const block = new THREE.Mesh(geometry, material);
+  block.name = 'Translucent ice shell';
   block.position.y = height / 2;
   block.scale.set(1.09, height, 0.95);
   shell.add(block);
@@ -159,20 +164,5 @@ function buildFrozenBody(THREE, { group, part, materials }, person, rig, head, g
   }
   part(shell, 'gem', materials.frost, 0.12, height * 0.68, 0.33, 0.075, 0.19, 0.044);
 
-  const covered = [];
-  rig.traverse(node => {
-    if (!node.isMesh) return;
-    let parent = node.parent;
-    while (parent && parent !== rig && parent !== head) parent = parent.parent;
-    if (parent !== head) covered.push({ node, visible: node.visible });
-  });
-
-  return frozen => {
-    if (frozen === shell.visible) return;
-    shell.visible = frozen;
-    for (const mesh of covered) {
-      if (frozen) mesh.visible = mesh.node.visible;
-      mesh.node.visible = frozen ? false : mesh.visible;
-    }
-  };
+  return frozen => { shell.visible = frozen; };
 }
