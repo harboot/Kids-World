@@ -33,6 +33,63 @@ function cleanPoints(points, closed) {
   return clean.length >= (closed ? 3 : 2) ? clean : points;
 }
 
+const cross = (a,b,c) => (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+function intersects(a,b,c,d) {
+  return [0,1].every(i => Math.max(a[i],b[i]) >= Math.min(c[i],d[i]) &&
+    Math.max(c[i],d[i]) >= Math.min(a[i],b[i])) &&
+    cross(a,b,c)*cross(a,b,d) <= 0 && cross(c,d,a)*cross(c,d,b) <= 0;
+}
+function crossing(points) {
+  for(let i=0;i<points.length;i++) {
+    for(let j=i+2;j<points.length;j++) {
+      if(i===0 && j===points.length-1) continue;
+      if(intersects(points[i],points[(i+1)%points.length],points[j],points[(j+1)%points.length])) return [i,j];
+    }
+  }
+  return null;
+}
+function usableOutline(points) {
+  return points.length>=3 && !crossing(points) &&
+    points.every((p,i)=>distance(p,points[(i+1)%points.length])>=.001 &&
+      Math.abs(cross(points[(i+points.length-1)%points.length],p,points[(i+1)%points.length]))>=1e-8) &&
+    Math.abs(points.reduce((s,p,i)=>s+p[0]*points[(i+1)%points.length][1]-p[1]*points[(i+1)%points.length][0],0))>=1e-6;
+}
+function hull(points) {
+  const sorted=[...points].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const half = list => {
+    const out=[];
+    for(const p of list) {
+      while(out.length>=2 && cross(out.at(-2),out.at(-1),p)<=1e-8) out.pop();
+      out.push(p);
+    }
+    return out.slice(0,-1);
+  };
+  return [...half(sorted),...half([...sorted].reverse())];
+}
+// Preserve valid concave silhouettes. Untangle crossings before using a
+// deliberately approximate convex outer boundary as a last resort.
+function repairOutline(input) {
+  if (!Array.isArray(input) || input.length<3 || input.length>64 ||
+      !input.every(p=>Array.isArray(p)&&p.length===2&&p.every(n=>finite(n)&&Math.abs(n)<=2))) return {points:input};
+  let points=cleanPoints(input,true);
+  if(usableOutline(points)) return {points, note:'duplicate or collinear outline points removed.'};
+  points=points.filter((p,i)=>!points.slice(0,i).some(q=>distance(p,q)<.001));
+  const seen=new Set();
+  for(let i=0;i<128;i++) {
+    points=cleanPoints(points,true);
+    if(usableOutline(points)) return {points,note:'self-intersecting outline untangled.'};
+    const pair=crossing(points);
+    const key=JSON.stringify(points);
+    if(!pair || seen.has(key)) break;
+    seen.add(key);
+    const [a,b]=pair;
+    points.splice(a+1,b-a,...points.slice(a+1,b+1).reverse());
+  }
+  const approximate=cleanPoints(hull(input),true);
+  if(usableOutline(approximate)) return {points:approximate,note:'invalid outline simplified to its outer silhouette (approximation).'};
+  return {points:input};
+}
+
 export function repairGeometry(definition) {
   const asset = structuredClone(definition);
   const warnings = [];
@@ -53,7 +110,10 @@ export function repairGeometry(definition) {
     const d = node.dimensions;
     if (!d || typeof d !== 'object' || Array.isArray(d)) continue;
     if (node.type === 'lathe') update(d,'profile',cleanPoints(d.profile,false),label+' duplicate/short lathe points removed.');
-    if (node.type === 'extrude') update(d,'outline',cleanPoints(d.outline,true),label+' duplicate or collinear outline points removed.');
+    if (node.type === 'extrude') {
+      const { points, note } = repairOutline(d.outline);
+      update(d,'outline',points,label+' '+(note ?? 'outline corrected.'));
+    }
     if (node.type === 'custom' && Array.isArray(d.vertices) && d.vertices.length <= 2048 &&
         d.vertices.every(v => Array.isArray(v) && v.length === 3 && v.every(finite)) &&
         Array.isArray(d.faces) && d.faces.length <= 4096) {

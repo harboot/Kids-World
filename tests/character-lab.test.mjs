@@ -274,3 +274,30 @@ test('saucepan reference has a deep hollow body, upright wrist-relative axis and
   handle.dispose();
   assert.equal(rig.sockets.get('rightHand').children.length, 0);
 });
+
+test('Character Lab base uses underwear and barefoot', () => {
+  const character = createCharacter();
+  assert.equal(character.config.clothing.top.style,'bare');
+  assert.equal(character.config.clothing.bottom.style,'underwear');
+  assert.equal(character.config.clothing.footwear.style,'barefoot');
+  assert.ok(character.meshes.some(mesh=>mesh.name==='underwear leg'));
+  assert.ok(character.meshes.some(mesh=>mesh.name==='bare foot'));
+  character.dispose();
+});
+test('full fitted costume replaces lower clothing and footwear and restores contacts on delete', () => {
+  const character=createCharacter();
+  const original=character.meshes.filter(mesh=>/^(leftHip|rightHip|leftKnee|rightKnee|leftAnkle|rightAnkle)$/.test(mesh.parent.name));
+  const count=character.contacts.length;
+  const outfit={version:1,id:'hero-outfit',name:'Hero outfit',socket:'chest',garment:{
+    style:'long_sleeve_shirt',color:'#2155A4',bottom:{style:'trousers',color:'#2155A4'},footwear:{style:'boots',color:'#B62930'}
+  },nodes:[]};
+  const handle=createAccessory(outfit,character);
+  assert.ok(original.every(mesh=>!mesh.visible));
+  assert.ok(character.joints.get('leftAnkle').children.some(mesh=>mesh.name==='boot upper'));
+  assert.ok(character.contacts.length>count);
+  handle.dispose();
+  assert.ok(original.every(mesh=>mesh.visible));
+  assert.equal(character.contacts.length,count);
+  assert.ok(!character.joints.get('leftAnkle').children.some(mesh=>mesh.name==='boot upper'));
+  character.dispose();
+});

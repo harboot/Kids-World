@@ -24,16 +24,31 @@ function reveal(mesh) {
 
 function createGarment(asset, character, attach, warnings) {
   if (!character.config || !character.meshes) throw new Error('A fitted garment requires a built humanoid character.');
-  const original = character.meshes.filter(topPart);
+  const { bottom, footwear, ...top } = asset.garment;
+  const original = character.meshes.filter(mesh => topPart(mesh) ||
+    (bottom && (/^(leftHip|rightHip|leftKnee|rightKnee)$/.test(mesh.parent?.name) ||
+      (mesh.parent?.name === 'hips' && !topPart(mesh)))) ||
+    (footwear && /^(leftAnkle|rightAnkle)$/.test(mesh.parent?.name)));
   // Reuse the articulated body generator, not a static box on the front socket.
   const skip = () => {};
   const donor = createHumanoidCharacter({
     ...character.config, accessories: [],
-    clothing: { ...character.config.clothing, top: asset.garment },
+    clothing: { ...character.config.clothing, top, ...(bottom ? { bottom } : {}), ...(footwear ? { footwear } : {}) },
   }, { spec: character.spec, hooks: { parts: {
-    hips: skip, neck: skip, head: skip, hair: skip, hand: skip, leg: skip, foot: skip,
+    ...(!bottom ? { hips: skip, leg: skip } : {}),
+    ...(!footwear ? { foot: skip } : {}),
+    neck: skip, head: skip, hair: skip, hand: skip,
   } } });
   const parts = donor.meshes.map(mesh => [mesh, character.joints.get(mesh.parent.name)]);
+  const donorContacts = [...donor.contacts];
+  function removeContacts() {
+    const contacts = character.contacts;
+    if (!contacts) return;
+    const owned = new Set(donorContacts);
+    for (let i = contacts.length-1; i >= 0; i--) {
+      if (owned.has(contacts[i])) contacts.splice(i,1);
+    }
+  }
   let details;
   let attached = false;
   let disposed = false;
@@ -58,6 +73,7 @@ function createGarment(asset, character, attach, warnings) {
         for (const mesh of original) hide(mesh);
         attached = true;
         for (const [mesh, joint] of parts) joint.add(mesh);
+        character.contacts?.push(...donorContacts);
         if (details) details.attach();
         else character.sockets.get('chest').add(root);
       },
@@ -65,6 +81,7 @@ function createGarment(asset, character, attach, warnings) {
         if (disposed) return;
         disposed = true;
         if (attached) for (const mesh of original) reveal(mesh);
+        removeContacts();
         details?.dispose();
         root.removeFromParent();
         donor.dispose();
@@ -74,6 +91,7 @@ function createGarment(asset, character, attach, warnings) {
     return handle;
   } catch (error) {
     if (attached) for (const mesh of original) reveal(mesh);
+    removeContacts();
     details?.dispose();
     donor.dispose();
     throw error;

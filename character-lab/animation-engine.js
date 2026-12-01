@@ -77,6 +77,7 @@ export function createAnimationPlayer(rig, defaultAnimation) {
     rig.root.updateMatrixWorld(true);
     let lowest = 0;
     for (const [part, point] of rig.contacts ?? []) {
+      if (!part.visible) continue;
       lowest = Math.min(lowest, contact.copy(point).applyMatrix4(part.matrixWorld).y);
     }
     rig.root.position.y -= lowest;
