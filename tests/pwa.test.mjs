@@ -428,7 +428,8 @@ test('the worker shares a download and serves lazy area modules and versioned st
   for (const path of ['./areas/kung-fu-hustle/coolie-model.js', './core/humanoid/rig.js',
     './core/humanoid/profile.js', './core/humanoid/pose.js', './core/humanoid/ik.js',
     './core/humanoid/character-builder.js', './core/humanoid/body.js', './core/humanoid/head.js',
-    './core/humanoid/accessory.js', './core/humanoid/asset-validation.js']) {
+    './core/humanoid/accessory.js', './core/humanoid/asset-validation.js', './core/humanoid/equipment.js',
+    './core/humanoid/garment.js', './core/humanoid/headwear.js', './core/humanoid/equipment-visibility.js', './core/humanoid/animation.js']) {
     const dependency = await request(new URL(path, gameURL), 'cors');
     assert.equal(dependency.status, 200, path);
     assert.match(dependency.headers.get('Content-Type'), /javascript/);

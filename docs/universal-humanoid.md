@@ -139,3 +139,31 @@ All four human family members use the shared Character Builder and canonical 18-
 ### Wooden House greeting and whistle update
 
 `Greet Mom` replaces the former soup-stirring mission while retaining mission ID `mother`. Mother cooks as an ambient pose when alone, turns toward the nearby player, lowers her hands and shows a short burst of floating hearts on entry. The approach mission remains repeatable without double-counting progress. Dad's whistle uses two local wrist IK targets beside the mouth, plus camera-local clapping hands during the action; neither the camera transform nor the shared humanoid rig is changed. Reduced motion suppresses clapping and uses a static heart pose. Both effects reset and unload with the area. The former east upstairs corridor is a furnished accessible toilet; its door is fixed open. The nonfunctional decorative Study and old Toilet doors are removed from the hall.
+
+## Shared equipment and JSON action playback (Phase 1)
+
+Character Lab and NPC code can import the same runtime implementations from `core/humanoid/`. Existing Lab module paths are compatibility re-exports. The base builder, canonical rig, socket positions, ordinary walking, and area controllers are unchanged. No existing area has been migrated by this consolidation.
+
+- `equipment.js`: `createEquipment(asset, character, { attach = true } = {})` validates a v1 accessory and dispatches ordinary socket props, fitted garments, and fitted headwear. Returns a handle with `root`, `warnings`, `attach()` and `dispose()`. Visual warnings are advisory. Geometry safety/resource validation remains enforced per asset.
+- `garment.js`: articulated fitted upper/lower clothing and footwear. Uses canonical joint IDs even when NPC scene objects have custom names.
+- `headwear.js`: existing contoured helmet, mask, hood and visor generator, fitted to head bounds.
+- `equipment-visibility.js`: shared reference-counted visibility restoration for fitted equipment.
+- `animation.js`: existing JSON action playback and walk/action blending. Use a valid looping baseline clip. The default grounding assumes a world floor at Y=0; use `{ grounding: false }` if the area owns floor placement. Do not run this controller and `createNpcWalk` over the same joints at the same time.
+
+Example for a new, non-batched NPC:
+
+```js
+import { createHumanoidCharacter } from '../core/humanoid/character-builder.js';
+import { createEquipment } from '../core/humanoid/equipment.js';
+
+const actor = createHumanoidCharacter({ id: 'new-guard' });
+const helmet = createEquipment({
+  version: 1, id: 'guard-helmet', name: 'Guard helmet', socket: 'head',
+  headwear: { style: 'helmet', color: '#596247', hideHair: true }, nodes: [],
+}, actor);
+// On unload, release equipment before the underlying character.
+helmet.dispose();
+actor.dispose();
+```
+
+These are explicit, caller-owned handles, not automatic additions to `config.accessories` or the character's owned mesh array. Keep one fitted outfit and one fitted headwear at a time (the Lab registry enforces this). Dispose equipment before its character; do not transform its handle root to reposition a fitted garment, whose meshes span multiple joints. The original socket-only configuration path remains unchanged. For animated instancing (Military Base), or specialized part hooks and unusual body proportions, a separate adoption step must preserve batching, geometry ownership, custom silhouettes and contact behavior. Do not mount fitted equipment on a rig whose original meshes have already been consumed by a batch. No AI, export UI, or backend code is required by the shared runtime. The canonical rig JSON still resides at `character-lab/humanoid.json` as before (a shared data contract, not a dependency on the Lab application). New core modules are included by the existing PWA inventory scanner.

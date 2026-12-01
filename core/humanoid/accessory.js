@@ -22,7 +22,7 @@ const builders = {
 
 export function createAccessory(asset, rig, { attach = true, onWarning } = {}) {
   validateGeometry(asset, rig.spec);
-  if (asset.garment || asset.headwear) throw new Error('Fitted assets require the Character Lab fitted builder.');
+  if (asset.garment || asset.headwear) throw new Error('Fitted assets require the shared createEquipment API (equipment.js).');
   const socket = rig.sockets.get(asset.socket);
   if (!socket) throw new Error('Attachment socket is unavailable.');
   const root = new THREE.Group();
