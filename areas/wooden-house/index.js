@@ -3,7 +3,7 @@ import { addCleaningSparkles, createCleaningMissions } from './cleaning.js';
 import { buildFamily } from './family.js';
 import { buildFurniture } from './furniture.js';
 import { buildInterior, createHouseBuilder } from './interior.js';
-import { BACK, FRONT, SIDE, UPSTAIRS, YARD, buildUpperFloor, houseCeiling, houseGround, upstairsBlockers } from './layout.js';
+import { BACK, FRONT, SIDE, UPSTAIRS, YARD, outsideFrontGarden, buildUpperFloor, houseCeiling, houseGround, upstairsBlockers } from './layout.js';
 import { metadata } from './metadata.js';
 import { music } from './music.js';
 import { furnishUpperHall } from './upstairs-decor.js';
@@ -53,7 +53,7 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
     getGroundHeight: houseGround,
     getCeilingHeight: houseCeiling,
     blocksGround(x, z, radius = .34, feet = 0) {
-      return x<YARD.left+radius||x>YARD.right-radius||z<YARD.back+radius||z>YARD.front-radius||
+      return outsideFrontGarden(x,z,radius)||
         door.blocks(x,z,radius,feet)||upper.blocks(x,z,feet)||cleaning.blocksGround(x,z,feet);
     },
     interactions: cleaning.interactions,

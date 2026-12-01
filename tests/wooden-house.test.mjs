@@ -7,7 +7,7 @@ import { createInteractions, nearestInteraction } from '../core/interactions.js'
 import { createLevelProgress } from '../core/level-progress.js';
 import { PLAYER_RADIUS, walkElevation } from '../core/movement.js';
 import { createPlayer, EYE_HEIGHT } from '../core/player.js';
-import { FRONT, STAIR_Z, UPSTAIRS, ENTRY_X, YARD } from '../areas/wooden-house/layout.js';
+import { FRONT, STAIR_Z, UPSTAIRS, ENTRY_X, YARD, SIDE, BACK, FRONT_GARDEN_EDGE, outsideFrontGarden } from '../areas/wooden-house/layout.js';
 import { areaURL, createWorldManager, resolveArea } from '../core/world-manager.js';
 
 const house = 'wooden-house';
@@ -557,4 +557,21 @@ test('flower watering is a manual garden mission and does not trigger on approac
   assert.deepEqual(area.missionStatus.missions,missionProgress(['water-flowers']));
   water.act();assert.equal(cues.length,1);
   worlds.reset();assert.equal(water.active,true);assert.equal(drops.visible,false);
+});
+
+
+test('the playable garden is restricted to the front of the house, including corner shortcuts',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {area}=await worlds.load(house);
+  for(const side of [-1,1]){
+    for(const x of [SIDE+.05,10,13.4])for(const z of [BACK+.2,0,FRONT,FRONT_GARDEN_EDGE]){
+      assert.equal(outsideFrontGarden(side*x,z,PLAYER_RADIUS),true);
+      for(const feet of [0,1,UPSTAIRS])assert.ok(area.blocksGround(side*x,z,PLAYER_RADIUS,feet));
+    }
+    assert.equal(outsideFrontGarden(side*11,10,PLAYER_RADIUS),false);
+  }
+  assert.equal(outsideFrontGarden(0,BACK-.1,PLAYER_RADIUS),true);
+  assert.equal(outsideFrontGarden(0,0,PLAYER_RADIUS),false);
+  assert.equal(outsideFrontGarden(ENTRY_X,FRONT,PLAYER_RADIUS),false);
+  assert.equal(outsideFrontGarden(1.1,9,PLAYER_RADIUS),false);
 });
