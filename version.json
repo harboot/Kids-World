@@ -1,5 +1,5 @@
 {
-  "version": "06a406972d5335a680af3bcd608ed086535838c7bb07917f2258851bfc1253f4",
+  "version": "30d4bb9fe790453ae673c69863305ac49e708a246240b5f217c2fecb08714fc1",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "65b14f665401b93f142fb74fa2a6e97ad1cedd50b29ef4bbca37b4ed30328c83"
+      "revision": "5bc5c50a5c50326502c63a011a50cec5b6b473e30ef3fa4df49a0a0ac5c69f2f"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -995,15 +995,15 @@
     },
     {
       "path": "./core/humanoid/accessory.js",
-      "revision": "c89cd06dd093826d8d29d312f9b37d802efd39f0ea43af9e34c160b97c58215c"
+      "revision": "9bcf0da56454c49646aadb2e22e874ce09ecfe92f23f3e485e381602d7cfd93d"
     },
     {
       "path": "./core/humanoid/asset-validation.js",
-      "revision": "779654f66bc698f0caa34ad7961a7cc7153d4dfae5b9169cd4a5a92fecc308f9"
+      "revision": "8d017740d8c22e029ae19cce404d0fca22ab0ae973db58686ff804c36a74f3cd"
     },
     {
       "path": "./core/humanoid/body.js",
-      "revision": "cd5f2cce8192c6d7938add20c170d75c8918a5063b0686bbc0305e09860877c7"
+      "revision": "d95330fbef5eff6bd7d7ef420a79b8464fb3fcdac0fdac5e63e8a74d5aeca593"
     },
     {
       "path": "./core/humanoid/character-builder.js",
@@ -1011,7 +1011,7 @@
     },
     {
       "path": "./core/humanoid/character-config.js",
-      "revision": "480c8e9f28f10f8ad90da36bc32890a9e736a6ee9cdcf7289a0d6dd1bb66cede"
+      "revision": "977f0b465e73e7d8e72a75264b36871380c231c69019893e3cc2464823149871"
     },
     {
       "path": "./core/humanoid/geometry.js",
@@ -1249,7 +1249,7 @@
     },
     {
       "path": "./character-lab/asset-registry.js",
-      "revision": "abd62a189c8c4d6ebf283fad3c5e362a9c7ac4ce6f42087bc4db4ae648e49ad3"
+      "revision": "ac5d165b18bd90d36ca30e793ee54c652c3d52fb6cb579239695c0151d1bd1b6"
     },
     {
       "path": "./character-lab/character.js",
@@ -1257,7 +1257,7 @@
     },
     {
       "path": "./character-lab/geometry-engine.js",
-      "revision": "4213875b00663b2725df81d7fb891218c165e44175a967b5a28e0a6347f8a060"
+      "revision": "10d69b4686f08cba7d0a54ae38b201168f6b31f51deab2e59413297e462547ac"
     },
     {
       "path": "./character-lab/lab.css",
@@ -1277,7 +1277,11 @@
     },
     {
       "path": "./character-lab/samples/accessories/sword.json",
-      "revision": "b7655248a953eff6f69d3190c062bc9ad580d88ef48e6a2b691ba7b6fb3dfde1"
+      "revision": "6c7ad2af8a093223980462dd2277d84e22edb8a830fdaae144f2cf470fc28652"
+    },
+    {
+      "path": "./character-lab/samples/accessories/winter-jacket.json",
+      "revision": "7b0b55389841d22fb005d9d86e7a7beb806b6dca3fbe756b0e09b502d51623e0"
     },
     {
       "path": "./character-lab/samples/animations/fast-run.json",
@@ -1309,7 +1313,7 @@
     },
     {
       "path": "./character-lab/schemas/geometry.schema.json",
-      "revision": "67302334e50836edde95a6ae5ceec3950454278f17cd34163b09860c408f0032"
+      "revision": "ff3b97f2cd5d89e01c04d0bf201e2f3033446c43a9f9dcdd3035c454ce2457dc"
     },
     {
       "path": "./character-lab/schemas/rig.schema.json",
