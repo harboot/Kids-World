@@ -1,5 +1,5 @@
 {
-  "version": "c16dc52116226b37142fa7d47767544df97ff87d64deb7bd6a8c04d64f186aa7",
+  "version": "f8ad42d774e10670b274c8abc966c86c10a55cba4a3a30028f72cd10b1efad3a",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "a6b69256493bc24cd05521736a12fb58d921916e8a348c8562359373f5f58594"
+      "revision": "4cc4325fd7597183828dcda4e433eea01c4813b7add676d2581f91f01ffc2b47"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -215,11 +215,11 @@
     },
     {
       "path": "./areas/frozen-castle/palace.js",
-      "revision": "fb5d68f5146dd69bd1fb21b7932ad440a496082bfa5bdb6518c3970bfe03a45a"
+      "revision": "a13a8fb78a98a3d3e8d749328d851cc50ba000e70f78317b188d700650349149"
     },
     {
       "path": "./areas/frozen-castle/royal-missions.js",
-      "revision": "1b7f3021b8841234588ee5e2edb694f32acef9e9ae057d16d0ffdacbd4eecf3c"
+      "revision": "88f5e81e4e5e6d27f58bb3bf70b58dace0425d957c32108813dd441d4f7f3367"
     },
     {
       "path": "./areas/frozen-castle/snow-terrace.js",
