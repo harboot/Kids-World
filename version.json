@@ -1,5 +1,5 @@
 {
-  "version": "6a169997c6d28a3453c5560a69e634e6b0ab57bc8460a682b080879466e48dfd",
+  "version": "c8fd1b76d1d0ea50f89c48fc3f601c6ac1529432ab82b85d0b039a9b6c848887",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "960cabd0ef3150d756c715de6e00daec8da27b6e6fc6d0be13a5df5aa5b3da9a"
+      "revision": "ba04e2c9e5848ae7ca2fc2023f75b526061a14fe7eb1be98734960836da61564"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -1016,6 +1016,10 @@
     {
       "path": "./core/humanoid/character-config.js",
       "revision": "f393f82438d609330d9f105ecaa5b4d5a571097d7db1466f5766265a7152aef8"
+    },
+    {
+      "path": "./core/humanoid/costume.js",
+      "revision": "106fe04d53d5a963914987708ce74a355c14913d8339beaa33f0e3b9548954f1"
     },
     {
       "path": "./core/humanoid/equipment-visibility.js",
