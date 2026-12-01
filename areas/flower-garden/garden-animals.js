@@ -1,3 +1,4 @@
+import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 
 const moo = [
@@ -126,11 +127,11 @@ export function createAnimals(THREE, scene, playerRadius, finishMission, playCue
     }
 
     return {
-      update(dt, speed, greetingProgress = 0) {
+      update(dt, speed, greetingProgress = 0, applyPose = true) {
         elapsed += dt;
         stride = (stride + speed * dt * 11) % fullTurn;
         walk = THREE.MathUtils.damp(walk, Math.min(speed / 0.46, 1), 10, dt);
-        pose(greetingProgress);
+        if (applyPose) pose(greetingProgress);
       },
       reset() {
         elapsed = 0;
@@ -152,7 +153,7 @@ export function createAnimals(THREE, scene, playerRadius, finishMission, playCue
     const cow = build(body, legs);
     root.add(body, shadow);
     scene.add(root);
-    return { root, body, cow, legs, x, z, rx, rz, pace, offset, width, depth, height, front, time: 0, reaction: 0, greeted: false };
+    return { root, body, cow, legs, x, z, rx, rz, pace, offset, width, depth, height, front, time: 0, reaction: 0, greeted: false, shouldPose: createAnimationDistanceGate() };
   }
 
   // Each route keeps the animal inside its own pen, even while the gate is open.
@@ -183,7 +184,7 @@ export function createAnimals(THREE, scene, playerRadius, finishMission, playCue
     return edgeX * edgeX + edgeZ * edgeZ < playerRadius * playerRadius;
   }
 
-  function place(animal, time, player) {
+  function place(animal, time, player, applyPose = true) {
     const angle = time * animal.pace + animal.offset;
     const sin = Math.sin(angle);
     const cos = Math.cos(angle);
@@ -198,6 +199,7 @@ export function createAnimals(THREE, scene, playerRadius, finishMission, playCue
     if (animal.cow) {
       return Math.abs(animal.pace) * Math.hypot(sin * animal.rx, cos * animal.rz);
     }
+    if (!applyPose) return;
     const stride = Math.sin((time * Math.abs(animal.pace) + animal.offset) * 10);
     animal.body.position.y = 0.016 + Math.abs(stride) * 0.025;
     for (const { joint, phase } of animal.legs) joint.rotation.x = stride * phase * 0.45;
@@ -213,6 +215,7 @@ export function createAnimals(THREE, scene, playerRadius, finishMission, playCue
       for (const animal of animals) {
         animal.reaction = 0;
         animal.greeted = false;
+        animal.shouldPose(0);
         animal.cow?.reset();
         place(animal, 0);
       }
@@ -231,8 +234,9 @@ export function createAnimals(THREE, scene, playerRadius, finishMission, playCue
           finishMission(animal.cow ? 'cow' : 'chicken');
         }
         if (!animal.reaction) {
-          const speed = place(animal, animal.time + dt, player);
-          animal.cow?.update(dt, speed);
+          const applyPose = animal.shouldPose(dt, player, animal.root.position);
+          const speed = place(animal, animal.time + dt, player, applyPose);
+          animal.cow?.update(dt, speed, 0, applyPose);
           continue;
         }
         animal.reaction = Math.max(0, animal.reaction - dt);
