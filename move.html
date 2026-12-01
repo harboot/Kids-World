@@ -20,40 +20,44 @@
         Reset
       </button>
     </header>
-    <section class="studio" aria-labelledby="studio-title">
-      <div class="stage">
-        <div class="stage-label">
-          <h2 id="studio-title">Character viewport</h2>
-          <p><span class="status-dot" aria-hidden="true"></span><span id="status" role="status">Loading character…</span></p>
+    <div class="workspace">
+      <section class="studio" aria-labelledby="studio-title">
+        <div class="stage">
+          <div class="stage-label">
+            <h2 id="studio-title">Character viewport</h2>
+            <p><span class="status-dot" aria-hidden="true"></span><span id="status" role="status">Loading character…</span></p>
+          </div>
+          <div class="viewport" id="viewport"></div>
         </div>
-        <div class="viewport" id="viewport"></div>
-      </div>
-      <div class="studio-caption">
-        <p>Click character or press <kbd>SPACE</kbd> to perform action.</p>
-        <p class="orbit-help">Drag to orbit · Scroll or pinch to zoom</p>
-      </div>
-    </section>
-    <section class="prompt-panel" aria-labelledby="prompt-title">
-      <h2 id="prompt-title"><label for="prompt">AI prompt</label></h2>
-      <form id="generate-form" autocomplete="off">
-        <textarea id="prompt" rows="3" placeholder="Add a crown and create a salute animation." required disabled></textarea>
-        <div class="generate-controls">
-          <label class="token-field" id="token-field" hidden>
-            <span>Access token</span>
-            <input id="access-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="256">
-          </label>
-          <button id="generate" type="submit" disabled>Generate</button>
+        <div class="studio-caption">
+          <p>Click character or press <kbd>SPACE</kbd> to perform action.</p>
+          <p class="orbit-help">Drag to orbit · Scroll or pinch to zoom</p>
         </div>
-      </form>
-      <p id="config-notice" hidden></p>
-      <p id="generation-status" role="status" hidden></p>
-      <p id="feedback" aria-live="polite" hidden></p>
-    </section>
-    <section class="assets-panel" aria-labelledby="generated-title">
-      <h2 id="generated-title">Generated Assets</h2>
-      <p id="empty-assets">No generated assets yet.</p>
-      <ul id="generated-assets"></ul>
-    </section>
+      </section>
+      <div class="workspace-controls">
+        <section class="prompt-panel" aria-labelledby="prompt-title">
+          <h2 id="prompt-title"><label for="prompt">AI prompt</label></h2>
+          <form id="generate-form" autocomplete="off">
+            <textarea id="prompt" rows="3" placeholder="Add a crown and create a salute animation." required disabled></textarea>
+            <div class="generate-controls">
+              <label class="token-field" id="token-field" hidden>
+                <span>Access token</span>
+                <input id="access-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="256">
+              </label>
+              <button id="generate" type="submit" disabled>Generate</button>
+            </div>
+          </form>
+          <p id="config-notice" hidden></p>
+          <p id="generation-status" role="status" hidden></p>
+          <p id="feedback" aria-live="polite" hidden></p>
+        </section>
+        <section class="assets-panel" aria-labelledby="generated-title">
+          <h2 id="generated-title">Generated Assets</h2>
+          <p id="empty-assets">No generated assets yet.</p>
+          <ul id="generated-assets"></ul>
+        </section>
+      </div>
+    </div>
   </main>
 </body>
 </html>
