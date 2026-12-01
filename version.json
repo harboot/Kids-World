@@ -1,5 +1,5 @@
 {
-  "version": "3f95574134aeef585aa69e645c0b53fab4838cb7ca7a79a325508727585e3172",
+  "version": "6486b33184a80ca5314c0a3eabc929a5f7a434a5acdf38ec1e0319c8dceb1a04",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -1278,6 +1278,10 @@
     {
       "path": "./character-lab/samples/accessories/cowboy-hat.json",
       "revision": "0c3e49f8782128c264895cec81f0657e8cba8c05d9a2c4d9edeb0fc0873e33d8"
+    },
+    {
+      "path": "./character-lab/samples/accessories/saucepan.json",
+      "revision": "6a9fc8e33333374e62496ec55451a0cf9635c6d04464aa54a6a2e4486879cabf"
     },
     {
       "path": "./character-lab/samples/accessories/sword.json",
