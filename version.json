@@ -1,5 +1,5 @@
 {
-  "version": "b0feb1356d2b04c37da0f8577ab2fad0a6020aca47721143a38bee4988a96936",
+  "version": "ab7bb3e0f7e4e8695d72ea862f968afaaa2880206d19545dfacd63d96398e106",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -1265,7 +1265,7 @@
     },
     {
       "path": "./character-lab/headwear.js",
-      "revision": "90270d6648aafbf76fcf47b0b7061068c4b80d3001372dcbb32fec5627193cbf"
+      "revision": "d1570ce5dc2739e11f51f3b6a9b06aa6ae44f277b27e6b0d3bbf4e4ba016ffb7"
     },
     {
       "path": "./character-lab/lab.css",
