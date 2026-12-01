@@ -1,5 +1,5 @@
 {
-  "version": "a62ce85c81328c8874ecf2837e7b9f8cf2bc2b1a8dda1aa6e9198a476e156edf",
+  "version": "ce498b6eadf92a7396c10b027602edd8a78dc99b2e495c887b260758cd855ba1",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "fa3680d8a49ccb31a57aa153064eb3738e37654a18902fb1cfeb7de2c610bb02"
+      "revision": "aeca841f7d299e9810ba3df0c837f05ca9ed7e4c83c843ca26e059560e2e417c"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -151,7 +151,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-panorama.js",
-      "revision": "2e5c3be08f346fc73a89b85a0358809d987446b4efc87c4cc3a8baa2d05d9bbf"
+      "revision": "515d5ea3cdca486ddc6598e56f3d3bbfa3a83dbf49347b25899249c7feada611"
     },
     {
       "path": "./areas/flower-garden/garden-pond.js",
@@ -171,7 +171,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "d1b4dce89ad46701224aed69ac4c9851b5dd4bb3ec4cd1566947d978dd169f15"
+      "revision": "410cc40d1f3d571b8bfdd533ed26d111d8f3f3ea54d8a3d65d036d24637e4dcb"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -847,7 +847,7 @@
     },
     {
       "path": "./areas/waterfall-valley/outdoors.js",
-      "revision": "82fe99a259e330487ca9074a1d2edf0408ea595f85972c8d7a5537896ef4d08f"
+      "revision": "ecf9cd12554fbe7dc7eac060493615ccd5924c47a40c3a04ffb2d1a257fc001d"
     },
     {
       "path": "./areas/waterfall-valley/rail-route.js",
@@ -983,7 +983,7 @@
     },
     {
       "path": "./core/frame-meter.js",
-      "revision": "dd723504abb7e0f11491fe97ed21a5e77c35210bea21d053d2c5799672574eff"
+      "revision": "60be9025f820a82c91ea9855559cb5e7115616dcc5bc5dd7d56bffbd77324ccd"
     },
     {
       "path": "./core/game.js",
@@ -1102,6 +1102,10 @@
       "revision": "415ceed9b1b764b8b5ae008c08044c482b7277b24120f27e24361f8dc9fc4c87"
     },
     {
+      "path": "./core/object-distance.js",
+      "revision": "58a974dcd6a6d9fc02cc8ddea737dd8d7259e969f0c45464b598a59c2ea75d01"
+    },
+    {
       "path": "./core/player.js",
       "revision": "4b301e41778b0ecf32026fb32d151ec76d33bbf855965e8316ebbd784b4cd437"
     },
@@ -1115,7 +1119,7 @@
     },
     {
       "path": "./core/renderer.js",
-      "revision": "9c2e57433f782ac8e7f367b3078d2bd994b5f93fb45dfef2757026bd974f9730"
+      "revision": "184f001de0ab82a154298eb12711918ecb246663dc33e66257c330c1ec77108e"
     },
     {
       "path": "./core/scene-exporter.js",
