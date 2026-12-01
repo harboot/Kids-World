@@ -7,13 +7,13 @@ import { createInteractions, nearestInteraction } from '../core/interactions.js'
 import { createLevelProgress } from '../core/level-progress.js';
 import { PLAYER_RADIUS, walkElevation } from '../core/movement.js';
 import { createPlayer, EYE_HEIGHT } from '../core/player.js';
-import { FRONT, STAIR_Z, UPSTAIRS } from '../areas/wooden-house/layout.js';
+import { FRONT, STAIR_Z, UPSTAIRS, ENTRY_X, YARD } from '../areas/wooden-house/layout.js';
 import { areaURL, createWorldManager, resolveArea } from '../core/world-manager.js';
 
 const house = 'wooden-house';
 const labels = {
   mother: 'Greet Mom', dishes: 'Wash dishes', table: 'Set the dining table',
-  father: 'Whistle with Dad', bird: 'Feed the bird', painting: 'Straighten painting', tv: 'Turn off TV',
+  father: 'Whistle with Dad', 'water-flowers': 'Water the Flowers', painting: 'Straighten painting', tv: 'Turn off TV',
   wake: 'Gently wake the boy', bed: 'Make bed', toys: 'Put away toys', girl: 'Play dolls with the girl',
 };
 function missionProgress(completed = []) {
@@ -63,7 +63,6 @@ function missions(area) {
 const familySpots = {
   mother: [4.44, EYE_HEIGHT, -2.02],
   father: [-4.58, EYE_HEIGHT, -2.70],
-  bird: [-6.60, EYE_HEIGHT, -2.90],
   wake: [-6.52, UPSTAIRS + EYE_HEIGHT, -2.12],
   girl: [2.06, UPSTAIRS + EYE_HEIGHT, -2.15],
 };
@@ -137,10 +136,11 @@ test('the player starts inside and takes the front staircase to the decorated up
   assert.ok(camera.position.z < FRONT - 1);
   assert.equal(tasks.door, undefined);
   assert.equal(walkElevation(area, camera.position, 0, FRONT, 0, true), null);
-  const door = scene.getObjectByName('Wooden House front door');
-  assert.deepEqual(door.position.toArray(), [7.57, 3.36, 5.21]);
+  assert.equal(scene.getObjectByName('Wooden House front door'),undefined);
+  const door=scene.getObjectByName('Wooden House garden door');
+  assert.equal(door.position.y,0);
   assert.equal(area.getGroundHeight(3.3, FRONT - .21, 0), area.getGroundHeight(3.3, STAIR_Z, 0));
-  for (const name of ['Wooden House front door', 'Parents’ room decorative door', 'Toilet open door', 'Upstairs toilet',
+  for (const name of ['Wooden House garden door', 'Parents’ room decorative door', 'Toilet open door', 'Upstairs toilet',
     'Toilet WC', 'Toilet wash basin', 'Upstairs linen console', 'Upstairs reading bench']) {
     assert.ok(scene.getObjectByName(name), name);
   }
@@ -205,7 +205,7 @@ test('family missions count one approach while Mom, Dad and the girl react again
     assert.equal(cues.length, count + 1);
     worlds.update(.02, new THREE.Vector3(6.84, EYE_HEIGHT, 2.28));
     approachFamily(worlds, id);
-    assert.equal(cues.length, count + (['wake','bird'].includes(id) ? 1 : 2));
+    assert.equal(cues.length, count + (id==='wake' ? 1 : 2));
     worlds.update(1.7, new THREE.Vector3(x, y, z));
     assert.deepEqual(area.missionStatus.missions, missionProgress([id]));
     if (id === 'wake') assert.equal(tasks.bed.active, true);
@@ -358,7 +358,7 @@ test('all eleven tasks show one hint and can be completed in different orders', 
   const { worlds, getStorage, writes, completions, progress, cues, notifications } = fixture(['garden@3', `snow@${areas.snow.completionRevision}`]);
   for (const order of [
     Object.keys(labels),
-    ['toys', 'painting', 'tv', 'wake', 'bed', 'dishes', 'girl', 'table', 'bird', 'father', 'mother'],
+    ['toys', 'painting', 'tv', 'wake', 'bed', 'dishes', 'girl', 'table', 'water-flowers', 'father', 'mother'],
   ]) {
     const { area, scene } = worlds.active ?? await worlds.load(house);
     const tasks = missions(area);
@@ -506,24 +506,55 @@ test('Wooden House family uses canonical humanoids with fitted props and local p
 });
 
 
-test('bird feeding and waking the boy need proximity only, with no interaction prompt',async t=>{
+test('waking the boy remains automatic and the bird is not a separate mission',async t=>{
   const {worlds,cues}=fixture();t.after(worlds.unload);
   const {area}=await worlds.load(house);
-  for(const id of ['bird','wake']){
-    worlds.reset();
-    assert.equal(missions(area)[id],undefined);
-    const [x,y,z]=familySpots[id];
-    const before=cues.length;
-    worlds.update(.02,new THREE.Vector3(x,id==='bird'?UPSTAIRS+EYE_HEIGHT:EYE_HEIGHT,z));
-    worlds.update(1.5);
-    assert.equal(cues.length,before);
-    approachFamily(worlds,id);
-    worlds.update(1.5);
-    assert.deepEqual(area.missionStatus.missions,missionProgress([id]));
-    assert.equal(cues.length,before+1);
-    worlds.update(.02,new THREE.Vector3(6.84,EYE_HEIGHT,2.28));
-    approachFamily(worlds,id);worlds.update(1.5);
-    assert.equal(cues.length,before+1);
-    if(id==='wake')assert.ok(missions(area).bed.active);
-  }
+  assert.equal(missions(area).bird,undefined);
+  assert.equal(area.missionStatus.missions.some(m=>m.id==='bird'),false);
+  assert.equal(missions(area).wake,undefined);
+  const [x,,z]=familySpots.wake;
+  worlds.update(.02,new THREE.Vector3(x,EYE_HEIGHT,z));worlds.update(1.5);
+  assert.equal(cues.length,0);
+  approachFamily(worlds,'wake');worlds.update(1.5);
+  assert.deepEqual(area.missionStatus.missions,missionProgress(['wake']));
+  assert.ok(missions(area).bed.active);
+});
+
+test('garden door opens on approach and closes away from the player; yard stays fenced',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {area,scene,definition}=await worlds.load(house);
+  const door=scene.getObjectByName('Wooden House garden door');
+  const inside=new THREE.Vector3(ENTRY_X,EYE_HEIGHT,FRONT-1.2);
+  assert.equal(door.rotation.y,0);
+  assert.equal(walkElevation(area,inside,ENTRY_X,FRONT,0,true),null);
+  worlds.update(.65,inside);
+  assert.ok(door.rotation.y< -1.4);
+  for(let z=FRONT-1;z<=FRONT+1;z+=.1)assert.equal(walkElevation(area,{x:ENTRY_X,z:z-.1},ENTRY_X,z,0,true),0);
+  assert.ok(area.blocksGround(ENTRY_X,FRONT,PLAYER_RADIUS,UPSTAIRS));
+  worlds.update(.65,new THREE.Vector3(ENTRY_X,EYE_HEIGHT,FRONT+4));
+  assert.equal(door.rotation.y,0);
+  for(const [x,z] of [[YARD.left,0],[YARD.right,0],[0,YARD.back],[0,YARD.front]])assert.ok(area.blocksGround(x,z,PLAYER_RADIUS,0));
+  assert.ok(definition.width>20&&definition.depth>18);
+  worlds.reset();assert.equal(door.rotation.y,0);
+});
+
+test('flower watering is a manual garden mission and does not trigger on approach',async t=>{
+  const {worlds,cues}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const water=missions(area)['water-flowers'];
+  const position=new THREE.Vector3(water.x,EYE_HEIGHT,water.z-1.4);
+  worlds.update(.02,position);worlds.update(1.3);
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+  assert.equal(cues.length,0);
+  assert.ok(water.reachable(position));assert.equal(water.requiresView,false);
+  assert.equal(nearestInteraction(area.interactions,position,()=>false),water);
+  assert.equal(water.reachable(new THREE.Vector3(water.x,UPSTAIRS+EYE_HEIGHT,water.z)),false);
+  const drops=scene.getObjectByName('Flower watering droplets');
+  water.act();worlds.update(.4);
+  assert.ok(drops.visible);assert.equal(water.active,false);
+  worlds.update(1);
+  assert.ok(!drops.visible);
+  assert.deepEqual(area.missionStatus.missions,missionProgress(['water-flowers']));
+  water.act();assert.equal(cues.length,1);
+  worlds.reset();assert.equal(water.active,true);assert.equal(drops.visible,false);
 });

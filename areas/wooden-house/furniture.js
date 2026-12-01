@@ -333,12 +333,12 @@ export function buildFurniture(THREE, scene, builder) {
     plant(table, 0.143, 0.57, 0.341, 0.66);
     solid(tableX, tableZ, 0.83, 1.43, FURNITURE_HEIGHT);
 
-    const bench = group('Wooden bench', -4.26, 0, 4.73);
+    const bench = group('Wooden bench', -6.10, 0, 4.73);
     legs(bench, 0.62, 0.206, 0.47);
     part(bench, oak, 0, 0.52, 0, 1.65, 0.113, 0.58);
     for (const side of [-1, 1]) part(bench, honey, side * 0.65, 0.68, 0.225, 0.113, 0.48, 0.11);
     part(bench, oak, 0, 0.894, 0.237, 1.65, 0.182, 0.104);
-    solid(-4.26, 4.73, 1.65, 0.58, FURNITURE_HEIGHT);
+    solid(-6.10, 4.73, 1.65, 0.58, FURNITURE_HEIGHT);
     plant(tvStand, -0.96, 0.695, 0.038, 0.68);
 
     let time = 0;

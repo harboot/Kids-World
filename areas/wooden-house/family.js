@@ -83,8 +83,7 @@ export function buildFamily(scene, builder, {camera,viewmodel}={}) {
   }
   part(cage, oak, 0, 1.32, 0, .80, .043, .045);
   part(cage, cream, .26, 1.015, .19, .21, .075, .20, 'taper');
-  const seed = part(cage, gold, .26, 1.052, .19, .166, .037, .16, 'ball');
-  seed.visible = false;
+  part(cage, gold, .26, 1.052, .19, .166, .037, .16, 'ball');
   solid(cageX, cageZ, 1.22, 1.15, 2.28);
 
   const dad = person(builder, scene, 'Father playing with the bird', {
@@ -201,11 +200,6 @@ export function buildFamily(scene, builder, {camera,viewmodel}={}) {
         waving=moving?Math.min(1,t*8,(1-t)*8):0;
         singing=waving;
       }),
-    bird: task('bird', 'Feed the bird', 'Walk up to the birdcage beside Dad to feed the bird.', cageX, cageZ, 0, 1.52, 2.1, 1,
-      [cue(90, 96, .085, .12), cue(86, 94, .10, .11, .14), cue(92, 100, .13, .09, .36)], (t, moving) => {
-        seed.visible = t > .10;
-        singing = moving ? Math.sin(t * Math.PI) : 0;
-      }),
     wake: task('wake', 'Gently wake the boy', 'Use the staircase by the front wall and approach the sleeping boy in the blue bedroom.', -4.56, -3.38, UPSTAIRS, 1.02, 2.9, 1.10,
       [cue(61, 67, .22, .11), cue(72, 76, .24, .10, .34), cue(76, 81, .29, .10, .64)], t => {
         awake = t >= 1;
@@ -220,7 +214,7 @@ export function buildFamily(scene, builder, {camera,viewmodel}={}) {
         playing = moving ? Math.sin(t * Math.PI) : 0;
       }),
   };
-  for (const id of ['mother', 'father', 'bird', 'wake', 'girl']) tasks[id].automatic = true;
+  for (const id of ['mother', 'father', 'wake', 'girl']) tasks[id].automatic = true;
   for (const id of ['mother', 'father', 'girl']) tasks[id].replayOnApproach = true;
   tasks.wake.approach = player => player.z < -.80 && player.x < 0;
   tasks.girl.approach = player => player.z < -.80 && player.x > 0;

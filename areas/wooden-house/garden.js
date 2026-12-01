@@ -1,0 +1,127 @@
+import { ENTRY_X, ENTRY_WIDTH, ENTRY_HEIGHT, FRONT, YARD } from './layout.js';
+import { EYE_HEIGHT } from '../../core/player.js';
+import { colors } from './interior.js';
+
+export function buildGarden(THREE,scene,builder){
+  const {group,part,solid}=builder;
+  const yard=group('Fenced front garden',0,0,0);
+  part(yard,0x91b970,0,-.15,0,100,.28,100);
+  const mid=(YARD.front+YARD.back)/2;
+  // Picket fence is both visual and a hard playable boundary.
+  for(const [x,z,w,d] of [[0,YARD.front,28,.14],[0,YARD.back,28,.14],[YARD.left,mid,.14,25],[YARD.right,mid,.14,25]]){
+    const horizontal=w>d,n=Math.ceil(Math.max(w,d)/.48);
+    for(const y of [.35,.83])part(yard,0xe9dcc0,x,y,z,w,y===.35?.11:.13,d);
+    for(let i=0;i<=n;i++){
+      const t=i/n-.5;
+      part(yard,0xf1e4ca,x+(horizontal?t*w:0),.62,z+(horizontal?0:t*d),.13,1.24,.13);
+    }
+  }
+  // Front path joins the new threshold and leaves the flowerbed accessible.
+  part(yard,0xc6ad89,ENTRY_X,.013,(FRONT+YARD.front)/2,2.15,.045,YARD.front-FRONT-.25);
+  for(let i=0;i<8;i++)part(yard,0xddd0b7,ENTRY_X,.043,6.2+i*.99,1.84,.023,.76);
+  const tree=(x,z,scale=1)=>{
+    part(yard,0x806044,x,.83*scale,z,.27*scale,1.66*scale,.28*scale,'round');
+    for(const [dx,dy,dz] of [[0,2.0,0],[-.43,1.66,.1],[.4,1.7,-.14]])part(yard,0x68964f,x+dx*scale,dy*scale,z+dz*scale,1.48*scale,1.62*scale,1.41*scale,'facet');
+  };
+  for(const [x,z,s] of [[-11.8,10,1.1],[10.8,11,1.3],[-11,-3,.9],[11,-4,1.1],[-17,9,1.2],[17,11,1.3],[-17,-12,1.4],[14,-14,1.4]]){
+    tree(x,z,s);if(Math.abs(x)<14&&z>-10)solid(x,z,.36*s,.36*s,2*s);
+  }
+  for(const x of [-10,-8,-6,3,5,7,9])part(yard,0x739a58,x,.32,13.75,1.4,.66,.86,'facet');
+  // Neighborhood scenery is entirely beyond the fence and batched.
+  part(yard,0x9b9a96,0,-.003,18.4,85,.035,4.8);
+  for(let x=-38;x<=38;x+=5)part(yard,0xe4dfca,x,.021,18.4,2.5,.018,.10);
+  part(yard,0xc9c3b2,0,.016,15.7,85,.04,.85);
+  for(const [x,z,tint,roof] of [[-24,27,0xe4c2a4,0x9b6458],[-11,27,0xc2d5ce,0x727b91],[3,27,0xe4d4b0,0xb07a64],[17,27,0xd5b8be,0x8d6a77],[30,27,0xc8d7b5,0x687b6d],[-23,-2,0xdac5b0,0x986959],[23,-4,0xc9d9ce,0x758e83]]){
+    part(yard,tint,x,1.8,z,7.2,3.6,5.8);
+    for(const side of [-1,1]){
+      const r=part(yard,roof,x+side*1.84,4.42,z,4.25,.20,6.35);
+      r.rotation.z=-side*.42;
+      part(yard,0xb7dce3,x+side*2,1.94,z-2.94,1.1,1.25,.09);
+      part(yard,0xf2e5ce,x+side*2,1.94,z-3.0,.055,1.25,.035);
+    }
+    part(yard,0x957558,x,1.12,z-2.94,1.08,2.22,.12);
+    part(yard,0x9b7563,x+2.3,4.45,z+.8,.55,1.15,.59);
+  }
+
+  const x=1.1,z=10.4;
+  const bed=group('Front garden flowerbed',x,0,z,scene);
+  part(bed,0x8b6445,0,.10,0,2.35,.22,1.35);
+  for(const side of [-1,1]){
+    part(bed,0xc69b72,side*1.20,.16,0,.14,.32,1.50);
+    part(bed,0xc69b72,0,.16,side*.70,2.26,.32,.14);
+  }
+  solid(x,z,2.54,1.54,.33);
+  const blossoms=[];
+  for(let i=0;i<9;i++){
+    const px=(i%3-1)*.72,pz=(Math.floor(i/3)-1)*.37,h=.37+(i%3)*.09;
+    const plant=group('Garden flower '+(i+1),px,.22,pz,bed);
+    part(plant,0x508847,0,h/2,0,.037,h,.037,'round');
+    for(const side of [-1,1])part(plant,0x679b50,side*.10,h*.46,0,.23,.075,.11,'ball').rotation.z=side*.5;
+    const bloom=group('Flower bloom',0,h,0,plant);blossoms.push(bloom);
+    for(let p=0;p<5;p++){
+      const a=p*Math.PI*2/5;
+      part(bloom,[0xf08fa7,0xf2cf63,0xac91dc][i%3],Math.sin(a)*.105,0,Math.cos(a)*.105,.155,.075,.155,'ball');
+    }
+    part(bloom,0xf5cf55,0,.035,0,.13,.09,.13,'ball');
+  }
+  const can=group('Garden watering can',-1.02,.22,-.56,bed);
+  part(can,0x74a6b6,0,.20,0,.32,.35,.29,'round');
+  part(can,0x74a6b6,.22,.29,0,.39,.065,.065,'round').rotation.z=-Math.PI/2+.30;
+  part(can,0xc1d8db,.40,.35,0,.10,.12,.12,'ball');
+  part(can,0x457d92,0,.39,0,.23,.05,.18,'round');
+  const drops=group('Flower watering droplets',x,0,z,scene);
+  const dropMeshes=Array.from({length:18},(_,i)=>part(drops,0x91d8f3,0,0,0,.047,.105,.047,'ball',false));
+  drops.visible=false;
+  return {
+    id:'water-flowers',label:'Water the Flowers',actionLabel:'Water the Flowers',hint:'Go out through the front door and water the flowers in the garden.',
+    x,z,floor:0,anchorY:.72,radius:2.2,duration:1.1,outdoor:true,requiresView:false,
+    sound:[[74,{duration:.16,endPitch:82,level:.10}],[81,{duration:.23,endPitch:88,level:.10},.30]],
+    render(t,moving){
+      drops.visible=moving&&t>0&&t<1;
+      can.rotation.z=moving?-.40*Math.sin(t*Math.PI):0;
+      dropMeshes.forEach((drop,i)=>{
+        const p=(t*3+i/18)%1;
+        drop.position.set((i%6-2.5)*.36,.25+(1-p)*.98,(Math.floor(i/6)-1)*.34);
+      });
+      blossoms.forEach((b,i)=>{b.scale.setScalar(1+.13*t);b.rotation.z=moving?Math.sin(t*8+i)*.10:0;});
+    }
+  };
+}
+
+export function buildFrontDoor(scene,builder){
+  const {group,part}=builder;
+  const width=ENTRY_WIDTH-.12,height=ENTRY_HEIGHT-.08;
+  const hingeX=ENTRY_X-width/2;
+  const frame=group('Ground floor garden doorway',ENTRY_X,0,FRONT,scene);
+  for(const x of [-ENTRY_WIDTH/2,ENTRY_WIDTH/2])part(frame,colors.walnut,x,ENTRY_HEIGHT/2,0,.12,ENTRY_HEIGHT,.30);
+  part(frame,colors.walnut,0,ENTRY_HEIGHT,0,ENTRY_WIDTH+.12,.13,.30);
+  const hinge=group('Wooden House garden door',hingeX,0,FRONT,scene);
+  part(hinge,0x9f7956,width/2,height/2,0,width,height,.095);
+  for(const y of [.58,1.68]){
+    part(hinge,colors.oak,width/2,y,-.061,width-.25,.81,.029);
+    part(hinge,0x9f7956,width/2,y,-.080,width-.38,.69,.022);
+  }
+  for(const sign of [-1,1])part(hinge,colors.gold,width-.17,1.07,sign*.097,.12,.12,.11,'ball');
+  let angle=0;
+  function update(dt,player,still){
+    if(!player)return;
+    const near=Math.abs(player.y-EYE_HEIGHT)<.95&&Math.hypot(player.x-ENTRY_X,player.z-FRONT)<2.5;
+    const target=near?-Math.PI*.52:0;
+    const next=still?target:angle+Math.max(-dt*3.5,Math.min(dt*3.5,target-angle));
+    // Keep a player in the swept leaf safe when it swings outward.
+    if(!near||!touchesAt(player.x,player.z,.34,next)||Math.abs(player.y-EYE_HEIGHT)>.95)angle=next;
+    hinge.rotation.y=angle;
+  }
+  function touchesAt(x,z,radius,a){
+    const dx=x-hingeX,dz=z-FRONT,c=Math.cos(a),s=Math.sin(a);
+    const along=Math.max(0,Math.min(width,dx*c-dz*s));
+    return Math.hypot(dx-along*c,dz+along*s)<radius+.055;
+  }
+  return {
+    update,
+    blocks(x,z,radius,feet){
+      return feet<=ENTRY_HEIGHT&&feet>=-.1&&touchesAt(x,z,radius,angle);
+    },
+    reset(){angle=0;hinge.rotation.y=0;}
+  };
+}

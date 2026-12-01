@@ -5,6 +5,8 @@ export const UPSTAIRS = 3.36;
 export const SIDE = 8.65;
 export const BACK = -5.4;
 export const FRONT = 5.7;
+export const ENTRY_X=-3.52, ENTRY_WIDTH=1.86, ENTRY_HEIGHT=2.43;
+export const YARD={left:-14,right:14,back:-10,front:15};
 
 const STAIR_WIDTH = 2.04;
 // Align the wall edge of the treads with the face of the front baseboard.
@@ -92,6 +94,7 @@ export function buildUpperFloor({ group, part, solid }) {
 }
 
 export function houseGround(x, z, feet) {
+  if(Math.abs(x)>SIDE||z>FRONT||z<BACK)return 0;
   if (onStairs(x, z)) return (STAIR_START - x) / STAIR_LENGTH * UPSTAIRS;
   return feet >= UPSTAIRS - .14 ? UPSTAIRS : 0;
 }
