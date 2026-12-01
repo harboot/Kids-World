@@ -123,7 +123,6 @@ function mission(id, title, complete) {
 }
 
 function buildBanner(THREE, { architecture, group, part, beam, materials }) {
-  addWallBanners({ architecture, group, part, beam, materials });
   const mast = group('Royal banner mast', bannerSite.x, BALCONY_HEIGHT, bannerSite.z - 0.37, architecture);
   for (const x of [-0.87, 0.87]) {
     beam(mast, materials.blue, [x, 0.08, 0], [x, 2.3, 0], 0.11);
@@ -169,22 +168,6 @@ function buildBanner(THREE, { architecture, group, part, beam, materials }) {
     drape.rotation.x = still ? 0 : raised * Math.sin(waveTime * 1.45) * 0.045;
     lever.rotation.x = 0.42 - 0.94 * raised;
   };
-}
-
-function addWallBanners({ architecture, group, part, beam, materials }) {
-  for (const side of [-1, 1]) {
-    for (const z of [-7, 0, 7]) {
-      const banner = group('Wall royal banner', side * 13.28, 4.65, z, architecture);
-      banner.rotation.y = -side * Math.PI / 2;
-      beam(banner, materials.silver, [-0.89, 0.9, 0], [0.89, 0.9, 0], 0.085);
-      part(banner, 'box', materials.deep, 0, 0, 0, 1.49, 1.8, 0.064);
-      for (const x of [-0.69, 0.69]) {
-        part(banner, 'box', materials.pearl, x, -0.015, 0.045, 0.052, 1.72, 0.023);
-      }
-      part(banner, 'gem', materials.blue, 0, -0.9, 0, 0.745, 0.53, 0.052);
-      part(banner, 'gem', materials.silver, 0, 0.04, 0.067, 0.28, 0.4, 0.027);
-    }
-  }
 }
 
 function buildBell(THREE, { architecture, group, part, beam, ice, solid, materials }) {
