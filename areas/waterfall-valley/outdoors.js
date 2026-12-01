@@ -3,16 +3,16 @@ import { flyingFoxRoute } from './flying-fox.js';
 import { detailClearing } from './detail-sites.js';
 import { seededRandom } from '../../core/random.js';
 import {
-  CLIFF_Z, LOWER_X, LAKE_LEVEL, cliffRelief, faces, hikingTrail, westTrail, lakeDistance,
+  CLIFF_Z, LOWER_X, LAKE_LEVEL, cliffRelief, chunkedFaces, hikingTrail, westTrail, lakeDistance,
   mix, nearest, riverCenter, riverWidth, smooth,
 } from './landform.js';
 
 export function addLandforms(THREE, scene, terrain, bedrock, mine) {
   const random = seededRandom(166);
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-  const valley = faces(THREE, scene, 'Alpine slopes and river banks', material);
-  const crest = faces(THREE, scene, 'Snow peaks and granite ridges', material);
-  const cliff = faces(THREE, scene, 'Waterfall escarpment', material);
+  const valley = chunkedFaces(THREE, scene, 'Alpine slopes and river banks', material);
+  const crest = chunkedFaces(THREE, scene, 'Snow peaks and granite ridges', material);
+  const cliff = chunkedFaces(THREE, scene, 'Waterfall escarpment', material);
   const greens = [0x739d30, 0x82a633, 0x6d9638, 0x5b8a42, 0x8bae3b].map(hex => new THREE.Color(hex));
   const granite = [0x5e6575, 0x777481, 0x555c6d, 0x686675, 0x88818a].map(hex => new THREE.Color(hex));
   const snow = [0xf3faff, 0xd4e5f5, 0xe7f2ff].map(hex => new THREE.Color(hex));
@@ -169,17 +169,18 @@ export function addForest(THREE, scene, terrain, bedrock, bridges) {
     }
   }
 
-  function finish(name, batch, geometry, material, distance = 0) {
-    const groups = distance ? spatialBuckets(batch, entry => [entry.matrix.elements[12],entry.matrix.elements[14]]) : [batch.map((_,i)=>i)];
+  function finish(name, batch, geometry, material, distance = 0, spatial = Boolean(distance)) {
+    const groups = spatial ? spatialBuckets(batch, entry => [entry.matrix.elements[12],entry.matrix.elements[14]]) : [batch.map((_,i)=>i)];
     for (const [cell, indices] of groups.entries()) {
       if (!indices.length) continue;
       const mesh = new THREE.InstancedMesh(geometry, material, indices.length);
-      mesh.name = distance ? name + ' / cell ' + cell : name;
+      mesh.name = spatial ? name + ' / cell ' + cell : name;
       indices.forEach((source, i) => {
         const {matrix,color}=batch[source];
         mesh.setMatrixAt(i, matrix);
         mesh.setColorAt(i, color);
       });
+      mesh.computeBoundingSphere();
       scene.add(mesh);
       if (distance) registerDistanceBatch(scene, mesh, distance);
     }
@@ -190,9 +191,9 @@ export function addForest(THREE, scene, terrain, bedrock, bridges) {
   for (const batch of [rocks, bushes, grass]) {
     for (let i = batch.length - 1; i >= 0; i--) if (inClearing(batch[i])) batch.splice(i, 1);
   }
-  finish('Pine trunks', trunks, new THREE.CylinderGeometry(0.67, 1.15, 1, 5), facets);
-  finish('Pine crowns', tree, new THREE.CylinderGeometry(0.04, 1, 1, 7), facets);
-  finish('Granite boulders', rocks, stones, facets);
+  finish('Pine trunks', trunks, new THREE.CylinderGeometry(0.67, 1.15, 1, 5), facets, 0, true);
+  finish('Pine crowns', tree, new THREE.CylinderGeometry(0.04, 1, 1, 7), facets, 0, true);
+  finish('Granite boulders', rocks, stones, facets, 0, true);
   finish('Alpine undergrowth', bushes, stones, facets, 80);
   finish('Bunchgrasses', grass, new THREE.ConeGeometry(1, 1, 4), facets, 60);
   finish('Faceted clouds', clouds, new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: false }));

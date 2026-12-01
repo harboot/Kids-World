@@ -188,3 +188,29 @@ export function faces(THREE, scene, name, material) {
     },
   };
 }
+
+// Keep original vertices, winding and per-vertex colours. Assign whole triangles
+// to cells by centroid; actual mesh bounds include all vertices crossing a cell edge.
+// Unlike distance culling, this never removes geometry within the camera frustum.
+export function chunkedFaces(THREE, scene, name, material, cellSize = 32) {
+  const cells = new Map();
+  function triangle(a,b,c,color) {
+    if (a === b || b === c || c === a) return;
+    const x = Math.floor((a[0]+b[0]+c[0])/(3*cellSize));
+    const z = Math.floor((a[2]+b[2]+c[2])/(3*cellSize));
+    const key = x + ':' + z;
+    if (!cells.has(key)) cells.set(key, faces(THREE,scene,name+' / cell '+key,material));
+    cells.get(key).triangle(a,b,c,color);
+  }
+  return {
+    triangle,
+    quad(a,b,c,d,color) { triangle(a,b,c,color); triangle(a,c,d,color); },
+    finish() {
+      return [...cells.values()].map(cell => {
+        const mesh = cell.finish();
+        mesh.geometry.computeBoundingSphere();
+        return mesh;
+      });
+    },
+  };
+}
