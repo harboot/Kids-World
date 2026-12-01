@@ -8,7 +8,7 @@ const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 const mix=(a,b,t)=>a+(b-a)*t;
 const states=new WeakSet();
 function settings(name,input={}){
-  const def=NPC_ANIMATIONS[name];
+  const def=Object.hasOwn(NPC_ANIMATIONS,name)?NPC_ANIMATIONS[name]:null;
   if(!def)throw new Error('Unknown NPC animation '+name);
   const opts={speed:1,intensity:1,weight:1,blend:.18,duration:def.duration,loop:def.loop,side:['clap','push','pull','carry','dance'].includes(name)?'both':'right',...input};
   for(const k of ['speed','duration','blend','weight','intensity']){
@@ -33,7 +33,7 @@ export function createNpcAnimationController(character,{initial='idle',face=true
   const gait=createNpcWalk(character,walkOptions);
   const solve=createSagittalIK({upperLength:spec.dimensions.thighLength,lowerLength:spec.dimensions.shinLength,hipLimits:[-1.4,1],kneeLimits:[0,2.1],ankleLimits:[-.9,.85]});
   const angles=[0,0,0];
-  let phase=0,base=settings(initial),action=null,baseBlend=1,actionBlend=1,actionFade=.18,frozen=false,disposed=false;
+  let phase=0,moveWeight=0,base=settings(initial),action=null,baseBlend=1,actionBlend=1,actionFade=.18,frozen=false,disposed=false;
   if(base.def.layer!=='base')throw new Error('Initial animation must be a base pose.');
   const facial=face?createNpcFace(character,faceOptions):null;
   let faceState={expression:'neutral',talking:false,lookYaw:0,lookPitch:0};
@@ -64,7 +64,8 @@ export function createNpcAnimationController(character,{initial='idle',face=true
     const running=base.name==='run',stride=L*(running?1.3:.55),stance=running?.46:.74;
     if(!still)phase=(phase+distance/stride)%1;
     const moving=!still&&distance>1e-6;
-    const weight=moving?1:0;
+    moveWeight=still?0:mix(moveWeight,Number(moving),1-Math.exp(-dt*15));
+    const weight=moveWeight;
     const travel=stride*stance, reach=travel*.5*weight;
     const drop=L-Math.sqrt(Math.max(0,L*L-reach*reach))+(running?.025:.12)*L;
     desired[last]=-drop;
@@ -89,8 +90,9 @@ export function createNpcAnimationController(character,{initial='idle',face=true
     hips.position.x=hipRest[0];hips.position.z=hipRest[2];
   }
   function setBase(name,input={}){
+    if(disposed)throw new Error('NPC animation controller is disposed.');
     const next=settings(name,input);if(next.def.layer!=='base')throw new Error('Expected a base animation.');
-    baseFrom.set(basePose);baseBlend=0;base=next;phase=0;
+    baseFrom.set(basePose);baseBlend=0;base=next;phase=0;moveWeight=0;
     if(name==='walk'){resetJoints();gait.reset();apply();}
     return controller;
   }
@@ -98,6 +100,7 @@ export function createNpcAnimationController(character,{initial='idle',face=true
     actionFrom.set(actionPose);fromWeights.set(weights);actionBlend=0;actionFade=blend;action=next;
   }
   function play(name,input={}){
+    if(disposed)throw new Error('NPC animation controller is disposed.');
     if(name==='freeze'){frozen=true;return controller;}
     const next=settings(name,input);
     if(next.def.layer!=='action')return setBase(name,input);
@@ -110,7 +113,7 @@ export function createNpcAnimationController(character,{initial='idle',face=true
     if(!base.opts.loop&&base.time>=base.opts.duration){setBase('idle',{blend:base.opts.blend});}
     desired.fill(0);
     if(['walk','run','sneak'].includes(base.name))movingPose(distance,dt,still);
-    else sample(base,desired,null,still);
+    else {sample(base,desired,null,still);for(let i=0;i<n;i++)desired[i]*=base.opts.weight;}
     baseBlend=base.opts.blend===0?1:Math.min(1,baseBlend+dt/base.opts.blend);
     for(let i=0;i<n;i++)basePose[i]=mix(baseFrom[i],desired[i],smooth(baseBlend));
     if(action){
@@ -139,9 +142,9 @@ export function createNpcAnimationController(character,{initial='idle',face=true
     setBase,play,update,
     stop(blend=.18){if(!Number.isFinite(blend)||blend<0)throw new Error('Invalid stop blend.');transitionAction(null,blend);return controller;},
     freeze(){frozen=true;return controller;},unfreeze(){frozen=false;return controller;},
-    setFace(next={}){for(const k of ['lookYaw','lookPitch'])if(next[k]!==undefined&&!Number.isFinite(next[k]))throw new Error('Invalid look direction.');faceState={...faceState,...next};return controller;},
+    setFace(next={}){for(const k of ['lookYaw','lookPitch'])if(next[k]!==undefined&&!Number.isFinite(next[k]))throw new Error('Invalid look direction.');if(next.expression!==undefined&&!['neutral','smile','sad','angry','surprised'].includes(next.expression))throw new Error('Invalid face expression.');if(next.talking!==undefined&&typeof next.talking!=='boolean')throw new Error('Invalid talking state.');faceState={...faceState,...next};return controller;},
     get state(){return {base:base.name,action:action?.name??null,frozen};},
-    reset(){frozen=false;base=settings(initial);action=null;baseBlend=1;actionBlend=1;phase=0;basePose.fill(0);baseFrom.fill(0);actionPose.fill(0);actionFrom.fill(0);weights.fill(0);fromWeights.fill(0);resetJoints();gait.reset();facial?.reset();faceState={expression:'neutral',talking:false,lookYaw:0,lookPitch:0};update(0);},
+    reset(){frozen=false;base=settings(initial);action=null;baseBlend=1;actionBlend=1;phase=0;moveWeight=0;basePose.fill(0);baseFrom.fill(0);actionPose.fill(0);actionFrom.fill(0);weights.fill(0);fromWeights.fill(0);resetJoints();gait.reset();facial?.reset();faceState={expression:'neutral',talking:false,lookYaw:0,lookPitch:0};update(0);},
     dispose(){if(disposed)return;disposed=true;resetJoints();facial?.dispose();states.delete(character);},
   };
   states.add(character);update(0);return controller;

@@ -196,3 +196,36 @@ costume.dispose();
 ```
 
 The costume owns its new meshes/materials/geometries and equipment handles. Dispose it before disposing the character; failed creation rolls back its own changes. Only one costume per actor is allowed, and existing independently mounted fitted outfits/headwear should be removed first. It does not register new meshes in the original character mesh array or adapt animated instancing, collision, floor clearance, foot IK or navigation. Dress/cape deformation is deliberately lightweight and not collision-aware cloth simulation. Extreme poses may clip; verify actual NPC designs and area-level performance during selective adoption. No per-frame geometry or material creation. Existing area controllers, defaults, Lab UI and Plesk files remain unchanged.
+
+## Universal NPC animation (Phase 3)
+
+The optional `core/humanoid/animation-controller.js` coordinates the shared procedural library, independent base/action layers, and an optional facial layer. Existing area animations, `walk.js`, canonical rig and Phase 1 JSON playback remain unchanged. Do not run multiple controllers on the same joints. One controller per actor; dispose it before the actor. The area still owns the parent world transform, navigation, floor/seat/bed alignment, collision, held-prop IK, interaction timing and audio.
+
+| Layer | Names |
+| --- | --- |
+| Base / locomotion | idle, walk, run, jump, crouch, sneak |
+| Base / posture | sit, stand_up, sleep, wake_up, kneel |
+| Action / gestures | wave, salute, point, clap, talk, nod, shake_head |
+| Action / work | pickup, carry, push, pull, hammer, sweep, stir |
+| Action / reaction | cheer, surprised, scared, dance |
+| Control | freeze (hold current pose and pause both layers and face) |
+
+```js
+import { createNpcAnimationController } from '../core/humanoid/animation-controller.js';
+const animation = createNpcAnimationController(actor, { initial: 'idle', face: true });
+// Change base only when behavior changes, not every frame.
+animation.setBase('walk');
+animation.play('carry', { side: 'both', loop: true, blend: .25 });
+animation.setFace({ expression: 'smile', lookYaw: .3 });
+// After area movement, pass actual horizontal distance in rig-local meters.
+animation.update(dt, { distance, still: reducedMotion });
+costume?.update(); // if fitted cloth is used, update after the pose
+animation.stop(); // fade the action; walking continues
+animation.freeze(); // hold current pose; area must also stop world movement
+animation.unfreeze();
+animation.dispose();
+```
+
+`setBase(name, options)` switches locomotion/posture. `play(name, options)` runs an action or selects a base animation; `stop(blend)` fades the action out. `reset()` restores initial mode and facial defaults. `state` reports base, action and frozen status. Options: `duration` seconds, `speed`, `intensity` (0–2), `weight` (0–1), `blend` seconds, `loop` and `side` (left/right/both for applicable actions). Walk uses the existing distance-driven IK gait; run and sneak use separate distance-driven sagittal IK poses. Cadence depends on actual traveled distance, not clip speed/duration. Locomotion amplitude is governed by the gait rather than clip intensity/weight; pass `walkOptions` at construction for walking tuning. Non-looping base actions return to idle. Upper-body actions mask only their authored joints; full-body actions such as pickup/dance can intentionally override leg motion. Joint offsets are clamped to the canonical limits. No root translation/rotation is written by the controller. Jump is a pose cycle, not a physics trajectory. Sleep/wake_up use local reclining/rest/stretch poses and require the area to align the actor with a bed; sit/kneel require appropriate support and floor contact. Work gestures are generic starting motions, not target-aware grip IK. Inspect interaction contact and grounding during adoption.
+
+`animation-face.js` animates the standard builder's visible eyes, iris, brows and mouth with blinking, speech-like motion, smile/sad/angry/surprised expressions and gaze. `setFace({ lookYaw, lookPitch, talking, expression })` takes normalized local gaze offsets (-1 to 1); the controller also turns the head within limits. Sleeping closes eyes. Custom portraits may opt out via `face:false`; no external voice or lip-sync service. `still:true` suppresses cyclic motion and uses static approximations for reduced motion while elapsed action timers continue. Freeze holds the entire last pose. Neither the Lab UI/backend nor any existing area has been modified; visual fit, batch rendering and performance must be checked in Phase 4/5.
