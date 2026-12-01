@@ -2,6 +2,7 @@ import { createHumanoidCharacter } from '../../core/humanoid/character-builder.j
 
 const villainSite = { x: 16.93, y: 0, z: -2.12 };
 const releaseTime = 1.9;
+const curseCastTime = 1.45;
 const curseCue = [
   [57, { duration: 0.64, level: 0.16, wave: 'triangle', endPitch: 47 }],
   [65, { duration: 0.82, level: 0.10 }, 0.16],
@@ -15,8 +16,13 @@ const releaseCue = [
 ];
 
 export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMotion, playCue, notify }) {
-  buildDarkElsa(THREE, builder);
-  const origin = npcs.goodElsa.position.clone();
+  const darkElsa = buildDarkElsa(THREE, builder);
+  const goodElsa = npcs.goodElsa;
+  const origin = goodElsa.actor.position.clone();
+  const darkPose = spellJoints(darkElsa.joints);
+  const goodPose = spellJoints(goodElsa.joints);
+  const darkYaw = darkElsa.actor.rotation.y;
+  const { smoothstep } = THREE.MathUtils;
   const wave = builder.group('Elsa thawing light', origin.x, origin.y, origin.z);
   const waveMaterial = new THREE.MeshBasicMaterial({
     color: 0xa1f2ff, side: THREE.DoubleSide, transparent: true, opacity: 0,
@@ -45,6 +51,10 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
   let frozen = false;
   let darkness = 0;
   let thawElapsed = null;
+  let curseElapsed = null;
+  let approachYaw = darkYaw;
+  let curseYaw = darkYaw;
+  let thawYaw = 0;
 
   function poseSky() {
     sky.copy(daySky).lerp(nightSky, darkness);
@@ -61,6 +71,8 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
     act() {
       if (!this.active) return;
       frozen = true;
+      curseElapsed = 0;
+      curseYaw = approachYaw;
       npcs.setFrozen(true);
       if (reducedMotion()) {
         darkness = 1;
@@ -70,6 +82,12 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
       notify?.('Dark Elsa froze the castle! Find Elsa in the throne hall.');
     },
   };
+
+  function resetDarkPose() {
+    darkElsa.actor.rotation.y = darkYaw;
+    darkElsa.cape.rotation.x = 0;
+    for (const joint of Object.values(darkPose)) joint.rotation.set(0, 0, 0);
+  }
 
   function clearWave() {
     thawElapsed = null;
@@ -84,6 +102,17 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
     get hint() { return 'Approach Elsa in the throne hall to break the ice curse.'; },
     update(dt, player) {
       const still = reducedMotion();
+      if (player && !frozen) {
+        approachYaw = Math.atan2(player.x - villainSite.x, player.z - villainSite.z);
+      }
+      if (curseElapsed !== null) {
+        curseElapsed += dt;
+        if (curseElapsed >= curseCastTime) {
+          curseElapsed = null;
+          resetDarkPose();
+        }
+      }
+
       const target = frozen && thawElapsed === null ? 1 : 0;
       if (darkness !== target) {
         darkness = still ? target : darkness < target ? Math.min(target, darkness + dt) : Math.max(target, darkness - dt);
@@ -94,6 +123,7 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
           Math.hypot(player.x - origin.x, player.z - origin.z) < 2.5 &&
           Math.abs(player.y - origin.y - 1.68) < 0.95) {
         thawElapsed = 0;
+        thawYaw = Math.atan2(player.x - origin.x, player.z - origin.z);
         wave.visible = true;
         playCue(releaseCue);
       }
@@ -101,8 +131,9 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
       if (thawElapsed === null) return;
       thawElapsed += dt;
       const progress = Math.min(1, thawElapsed / releaseTime);
-      ring.scale.setScalar(still ? 2.55 : 0.6 + 41 * progress);
-      const shine = Math.sin(Math.PI * progress);
+      const spread = Math.max(0, (progress - 0.16) / 0.84);
+      ring.scale.setScalar(still ? 2.55 : 0.6 + 41 * spread);
+      const shine = Math.sin(Math.PI * spread);
       waveMaterial.opacity = shine * (still ? 0.33 : 0.64);
       glow.intensity = shine * 38;
       if (progress < 1) return;
@@ -114,14 +145,50 @@ export function buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMo
       poseSky();
       notify?.('Elsa broke the curse. The castle is warm again!');
     },
+    poseCast(still) {
+      if (curseElapsed !== null) {
+        const t = curseElapsed / curseCastTime;
+        const raise = still ? 0.72 : smoothstep(t, 0, 0.29) * (1 - smoothstep(t, 0.69, 1));
+        const sweep = still ? 0.34 : smoothstep(t, 0.26, 0.57) * (1 - smoothstep(t, 0.66, 1));
+        darkElsa.actor.rotation.y = curseYaw;
+        darkPose.chest.rotation.set(0.14 * sweep, -0.21 * raise + 0.4 * sweep, -0.09 * raise);
+        darkPose.head.rotation.x = -0.16 * raise + 0.13 * sweep;
+        darkPose.leftShoulder.rotation.set(-1.56 * raise + 0.29 * sweep, 0, 0.25 * raise + 0.48 * sweep);
+        darkPose.leftElbow.rotation.x = -1.12 * raise + 0.98 * sweep;
+        darkPose.rightShoulder.rotation.set(-0.57 * sweep, 0, -0.43 * raise);
+        darkPose.rightElbow.rotation.x = -0.63 * raise;
+        darkElsa.cape.rotation.x = -0.14 * sweep;
+      }
+
+      if (thawElapsed !== null) {
+        const t = thawElapsed / releaseTime;
+        const gather = still ? 0.45 : smoothstep(t, 0, 0.17) * (1 - smoothstep(t, 0.18, 0.45));
+        const open = still ? 0.70 : smoothstep(t, 0.18, 0.48) * (1 - smoothstep(t, 0.72, 1));
+        goodElsa.actor.rotation.y = thawYaw;
+        goodPose.chest.rotation.z = 0.09 * gather - 0.055 * open;
+        goodPose.head.rotation.set(0.16 * gather - 0.18 * open, 0, 0);
+        goodPose.leftShoulder.rotation.set(-0.72 * gather - 0.86 * open, 0, 0.18 * gather + 1.12 * open);
+        goodPose.rightShoulder.rotation.set(-0.72 * gather - 0.86 * open, 0, -0.18 * gather - 1.12 * open);
+        goodPose.leftElbow.rotation.x = -1.21 * gather - 0.15 * open;
+        goodPose.rightElbow.rotation.x = -1.21 * gather - 0.15 * open;
+      }
+    },
     reset() {
       frozen = false;
+      curseElapsed = null;
+      approachYaw = curseYaw = darkYaw;
+      resetDarkPose();
       npcs.setFrozen(false);
       darkness = 0;
       clearWave();
       poseSky();
     },
   };
+}
+
+function spellJoints(joints) {
+  return Object.fromEntries(['head', 'chest', 'leftShoulder', 'rightShoulder', 'leftElbow', 'rightElbow']
+    .map(name => [name, joints.get(name)]));
 }
 
 function buildDarkElsa(THREE, { group, part, ice, solid, materials }) {
@@ -173,4 +240,5 @@ function buildDarkElsa(THREE, { group, part, ice, solid, materials }) {
   }
 
   solid(villainSite.x, villainSite.z, 0.76, 0.69, 1.95);
+  return { actor, joints: character.joints, cape };
 }
