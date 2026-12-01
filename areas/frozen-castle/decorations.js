@@ -1,6 +1,8 @@
 import { snowflake } from './palace.js';
 
-export function buildDecorations(THREE, builder, reducedMotion) {
+export const thronePose = { x: 0, y: 3.73, z: -11.18, yaw: Math.PI };
+
+export function buildDecorations(THREE, builder, reducedMotion, onThroneChanged) {
   const { architecture, group, part, beam, solid, ice, materials } = builder;
   const { frost, pearl, blue, deep, glass, lilac, silver, light } = materials;
 
@@ -31,7 +33,7 @@ export function buildDecorations(THREE, builder, reducedMotion) {
     x: 0, z: -10.7, radius: 1.75, anchorY: 2.61, label: 'Sit on Ice Throne',
     reachable: player => player.z > -10.07 && Math.abs(player.x) < 1.65 && player.y >= 3,
     act({ sit }) {
-      sit({ x: 0, y: 3.73, z: -11.18, yaw: Math.PI }, 'Stand up', () => setThroneOccupied(false));
+      sit(thronePose, 'Stand up', () => setThroneOccupied(false));
       setThroneOccupied(true);
     },
   };
@@ -110,6 +112,7 @@ export function buildDecorations(THREE, builder, reducedMotion) {
   function setThroneOccupied(occupied) {
     throneOccupied = occupied;
     poseChandelier(0, reducedMotion());
+    onThroneChanged(occupied);
   }
 
   function resetChandelier() {

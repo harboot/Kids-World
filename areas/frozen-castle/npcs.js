@@ -1,5 +1,6 @@
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { palaceGround } from './palace.js';
+import { thronePose } from './decorations.js';
 
 const cast = [
   { name: 'Entrance guard', x: -2.65, z: 9, yaw: 0.25, role: 'guard', height: 1.91,
@@ -10,9 +11,11 @@ const cast = [
     preset: 'heavy', face: 'round', skin: '#d89d79', hair: '#584239', coat: '#735d8b', trim: '#e0c4d9' },
   { name: 'Terrace caretaker', x: 16.75, z: 7.3, yaw: -0.85, role: 'worker', height: 1.76,
     face: 'oval', skin: '#8d5c47', hair: '#352926', coat: '#356c6b', trim: '#bde2cd' },
-  { name: 'Elsa', x: -2.75, z: -10, yaw: 0.28, role: 'royal', height: 1.78,
+  { name: 'Terrace guard', x: -5.65, z: -18.05, yaw: -0.25, role: 'guard', height: 1.84,
+    face: 'oval', skin: '#9b6e56', hair: '#342b2e', coat: '#2b4c71', trim: '#bdddf2', bellGuard: true },
+  { name: 'Elsa', x: -1.20, z: -6.15, yaw: 0.28, role: 'royal', height: 1.78,
     preset: 'slim', face: 'oval', skin: '#f2c8b6', hair: '#f4e3b3', coat: '#64b8cf', trim: '#d6f5ff' },
-  { name: 'Anna', x: 2.85, z: -10.1, yaw: -0.3, role: 'royal', height: 1.68,
+  { name: 'Anna', x: 1.20, z: -6.15, yaw: -0.3, role: 'royal', height: 1.68,
     preset: 'slim', face: 'round', skin: '#efbb9a', hair: '#9b502f', coat: '#723d72', trim: '#f3b8bb' },
 ];
 
@@ -75,16 +78,37 @@ export function buildCastleNpcs(THREE, { group, part, beam, ice, solid, material
     }
 
     solid(x, z, 0.68, 0.61, person.position.y + height);
-    const shoulder = rig.joints.get('rightShoulder');
-    const elbow = rig.joints.get('rightElbow');
-    return (elapsed, still) => {
+    const rightShoulder = rig.joints.get('rightShoulder');
+    const rightElbow = rig.joints.get('rightElbow');
+    const leftShoulder = rig.joints.get('leftShoulder');
+    const leftElbow = rig.joints.get('leftElbow');
+    const facingThrone = Math.atan2(thronePose.x - x, thronePose.z - z);
+    return (elapsed, still, throneOccupied, bellRinging) => {
       const phase = elapsed * 1.2 + index * 1.73;
       const glance = still ? 0 : Math.sin(phase);
-      head.rotation.y = (royal ? 0.23 : 0.14) * glance;
-      head.rotation.x = 0.035 * glance;
-      shoulder.rotation.x = guard ? -0.11 : -0.22 - 0.08 * glance;
-      elbow.rotation.x = guard ? -0.16 : -0.35 - 0.19 * glance;
+      const dancing = royal && throneOccupied;
+      const salute = site.bellGuard && bellRinging;
+      const sway = dancing && !still ? Math.sin(elapsed * 4.6 + index * Math.PI) : 0;
+      const beat = dancing && !still ? Math.cos(elapsed * 4.6 + index * Math.PI) : 0;
+      person.rotation.y = dancing ? facingThrone : yaw;
+      head.rotation.y = dancing ? 0 : (royal ? 0.23 : 0.14) * glance;
+      head.rotation.x = dancing ? -0.08 + 0.06 * beat : 0.035 * glance;
+      hips.rotation.z = 0.045 * sway;
+      chest.rotation.z = 0.055 * sway;
+      if (dancing) {
+        rightShoulder.rotation.set(-0.62 - 0.42 * sway, 0, -0.42 - 0.16 * beat);
+        rightElbow.rotation.x = -0.68 + 0.24 * sway;
+        leftShoulder.rotation.set(-0.62 + 0.42 * sway, 0, 0.42 - 0.16 * beat);
+        leftElbow.rotation.x = -0.68 - 0.24 * sway;
+      } else {
+        rightShoulder.rotation.set(salute ? -1.18 : guard ? -0.11 : -0.22 - 0.08 * glance, 0, salute ? -0.32 : 0);
+        rightElbow.rotation.x = salute ? -1.46 : guard ? -0.16 : -0.35 - 0.19 * glance;
+        leftShoulder.rotation.set(0, 0, 0);
+        leftElbow.rotation.x = 0;
+      }
     };
   });
-  return (elapsed, still) => poses.forEach(pose => pose(elapsed, still));
+  return (elapsed, still, throneOccupied, bellRinging) => {
+    poses.forEach(pose => pose(elapsed, still, throneOccupied, bellRinging));
+  };
 }

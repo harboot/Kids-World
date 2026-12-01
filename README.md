@@ -100,7 +100,7 @@ Keep changes area-local, modular, child-friendly, and compatible with the existi
 | [Flower Garden](https://harboot.github.io/Kids-World/?area=garden) | 12 | Deliver apples, help garden animals, explore the pond, cave and balloon. |
 | [Wooden House](https://harboot.github.io/Kids-World/?area=wooden-house) | 11 | Help the family, tidy the rooms, wash dishes and put away toys. |
 | [Snow Basin](https://harboot.github.io/Kids-World/?area=snow) | 10 | Chop a pine, hit snowmen, slide, find Olaf's nose, feed Sven, climb Ice Tower, skate, warm the cabin, meet Marshmallow and wake the trolls. |
-| [Frozen Castle](https://harboot.github.io/Kids-World/?area=frozen-castle) | 3 | Activate ice crystals, build an ice staircase and play a melody. |
+| [Frozen Castle](https://harboot.github.io/Kids-World/?area=frozen-castle) | 6 | Activate two crystals, build the ice staircase, play a melody, sit on the throne, raise the banner and ring the terrace bell. |
 | [Arendelle Village](https://harboot.github.io/Kids-World/?area=arendelle-village) | 10 | Catch fish, return the lost reindeer, repair the clock tower, bake bread, sort fruit, send off the harbor boat, raise bridge flags, watch a puppet show, visit the butterfly meadow and climb the tower. |
 | [Princess Gallery](https://harboot.github.io/Kids-World/?area=princess-gallery) | 10 | Explore fairy-tale exhibits, meet characters and discover interactive scenes. |
 | [Military Base](https://harboot.github.io/Kids-World/?area=military-base) | 10 | Patrol, direct tank repair, delivery, radar, helicopter tour, driving checkpoints, night vision, CCTV, generator and barracks inspection. |

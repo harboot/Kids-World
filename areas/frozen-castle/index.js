@@ -5,6 +5,7 @@ import { blocksSummitEdge, buildSummit } from './summit.js';
 import { metadata } from './metadata.js';
 import { music } from './music.js';
 import { buildCastleNpcs } from './npcs.js';
+import { buildRoyalMissions } from './royal-missions.js';
 
 const ID = metadata.id;
 const completionCue = [
@@ -28,7 +29,6 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
   const builder = createPalaceBuilder(THREE, scene, obstacles);
   buildPalace(THREE, scene, builder, hud?.ownerDocument);
   buildSummit(THREE, scene, builder);
-  const { throneInteraction, droplets, aurora, poseChandelier, resetChandelier } = buildDecorations(THREE, builder, reducedMotion);
   const poseNpcs = buildCastleNpcs(THREE, builder);
 
   let released = false;
@@ -38,21 +38,31 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
 
   const isActive = () => !released && !signal?.aborted;
   const activity = createCastleActivities(THREE, builder, hud?.ownerDocument, {
-    playCue, reducedMotion, isActive,
-    onMissionComplete() {
-      if (!isComplete()) return;
-      if (!recorded && !isLevelComplete(ID)) completeLevel(ID);
-      recorded = true;
-      celebration = 2.4;
-      playCue(completionCue);
-      pose(0);
-      notify?.('Castle Magic Restored! Frozen Castle complete!');
-    },
+    playCue, reducedMotion, isActive, onMissionComplete,
   });
+  const royal = buildRoyalMissions(THREE, builder, {
+    playCue, reducedMotion, isActive, onMissionComplete,
+    stairsComplete: () => activity.missions.stairs,
+  });
+  const { throneInteraction, droplets, aurora, poseChandelier, resetChandelier } = buildDecorations(
+    THREE, builder, reducedMotion, royal.setThroneOccupied,
+  );
   builder.batchArchitecture();
 
-  const { missions } = activity;
-  const isComplete = () => missions.crystals && missions.stairs && missions.melody;
+  const missionStatus = {
+    missions: [...activity.missionStatus.missions, ...royal.missionStatus.missions],
+    get hint() { return activity.missionStatus.hint || royal.missionStatus.hint; },
+  };
+
+  function onMissionComplete() {
+    if (!missionStatus.missions.every(mission => mission.complete)) return;
+    if (!recorded && !isLevelComplete(ID)) completeLevel(ID);
+    recorded = true;
+    celebration = 2.4;
+    playCue(completionCue);
+    pose(0);
+    notify?.('Castle Magic Restored! Frozen Castle complete!');
+  }
   const throne = {
     ...throneInteraction,
     get active() { return isActive(); },
@@ -63,10 +73,10 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
     const still = reducedMotion();
     if (!still) elapsed += dt;
     poseChandelier(dt, still);
-    poseNpcs(elapsed, still);
+    poseNpcs(elapsed, still, royal.throneOccupied, royal.bellRinging);
     const shimmer = celebration > 0 ? (still ? 0.5 : (0.55 + 0.38 * Math.cos(celebration * 9)) * celebration / 2.4) : 0;
 
-    aurora.visible = missions.melody;
+    aurora.visible = activity.missions.melody;
     aurora.position.y = 7.8 + (still ? 0 : Math.sin(elapsed * 0.68) * 0.23);
     aurora.children[0].material.opacity = 0.32 + shimmer * 0.5 + (still ? 0 : Math.sin(elapsed * 1.4) * 0.075);
     droplets.children.forEach((droplet, i) => {
@@ -79,22 +89,24 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
     celebration = 0;
     resetChandelier();
     activity.reset();
+    royal.reset();
     pose(0);
   }
 
   return {
     obstacles,
-    interactions: [...activity.interactions, throne],
+    interactions: [...activity.interactions, throne, ...royal.interactions],
     blocksGround(x, z, radius, feet, from) {
       return blocksSummitEdge(x, z, radius) || activity.staircase.blocksGround(x, z, radius, feet, from);
     },
     getGroundHeight: activity.staircase.getGroundHeight,
-    get missionStatus() { return activity.missionStatus; },
+    missionStatus,
     reset,
     update(dt) {
       if (!isActive()) return;
       celebration = Math.max(0, celebration - dt);
       activity.update(dt);
+      royal.update(dt);
       pose(dt);
     },
     unload() {

@@ -52,7 +52,7 @@ test('every registered area provides a fresh mission status and releases its vis
     ['garden', [3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
     ['snow', [5, 3, 1, 1, 1, 1, 3, 1, 1, 1]],
     ['wooden-house', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
-    ['frozen-castle', [2, 1, 3]],
+    ['frozen-castle', [2, 1, 3, 1, 1, 1]],
     ['arendelle-village', [2, 1, 3, 4, 3, 1, 1, 1, 1, 1]],
     ['waterfall-valley', [1, 1, 1, 3, 1, 2, 1, 3, 3, 1]],
     ['secret-apartment', [2, 2, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
