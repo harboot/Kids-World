@@ -4,6 +4,7 @@ import { SHOPS } from './buildings.js';
 const oak = 0x74503a;
 const timber = 0xb68052;
 const tapCue = [[65, { duration: 0.12, level: 0.14 }]];
+const bakeDuration = 3;
 const successCue = [[72, { duration: 0.17, level: 0.15 }], [79, { duration: 0.28, level: 0.13 }, 0.11]];
 
 function shopInterior(shop, { width, depth, yaw }) {
@@ -29,7 +30,18 @@ function workbench({ box, solid }, shop, x, z, width = 1.25) {
   solid(shop, width, 0.86, 0.91, x, z);
 }
 
-export function createBakery({ kit, shops, isActive, notify, playCue, onComplete }) {
+function holdItem({ group, part, box }, name, viewmodel) {
+  const model = group(name, 0.12, -0.30, -0.91, 0, viewmodel);
+  model.layers.set(PLAYER_ONLY_LAYER);
+  const grip = { batch: model, rotation: [0, 0, 0.52] };
+  part(model, 'rock', 0xc8986d, 0.034, -0.13, 0.075, 0.093, 0.083, 0.071, grip);
+  part(model, 'rock', 0xd3a178, -0.051, -0.076, 0.067, 0.034, 0.068, 0.037, grip);
+  box(model, 0x537974, 0.091, -0.215, 0.147, 0.14, 0.18, 0.13, grip);
+  model.visible = false;
+  return model;
+}
+
+export function createBakery({ kit, shops, viewmodel, isActive, notify, playCue, onComplete }) {
   const { group, part, box, sign, solid } = kit;
   const shop = shops.bakery;
   const interior = shopInterior(shop, SHOPS.bakery);
@@ -58,64 +70,111 @@ export function createBakery({ kit, shops, isActive, notify, playCue, onComplete
   sign(shop, 'Oven', oven.x, 1.87, oven.z + 0.72, 0.74, 0.25);
   solid(shop, 1.74, 1.50, 2.12, oven.x, oven.z);
 
-  const makeLoaf = (name, x, y, z, color, decorated) => {
-    const loaf = group(name, x, y, z, 0, shop);
-    part(loaf, 'rock', color, 0, 0, 0, 0.29, 0.135, 0.16, { batch: loaf });
+  const door = group('Bakery oven door', oven.x, 0.99, oven.z + 0.826, 0, shop);
+  const doorBatch = { batch: door };
+  box(door, 0x553e34, 0, 0.255, 0, 1.035, 0.515, 0.075, doorBatch);
+  box(door, 0xa2694c, 0, 0.35, 0.057, 0.47, 0.076, 0.054, doorBatch);
+  for (const x of [-0.42, 0.42]) {
+    part(door, 'drum', 0xb48c61, x, 0.16, 0.044, 0.042, 0.024, 0.042,
+      { ...doorBatch, rotation: [Math.PI / 2, 0, 0] });
+  }
+
+  function loaf(model, color, decorated, scale) {
+    part(model, 'rock', color, 0, 0, 0, 0.29 * scale, 0.135 * scale, 0.16 * scale, { batch: model });
     if (decorated) {
-      for (const score of [-0.13, 0, 0.13]) {
-        box(loaf, 0xf4d8a5, score, 0.103, 0, 0.024, 0.026, 0.14,
-          { batch: loaf, rotation: [0, -0.38, 0] });
+      for (const x of [-0.13, 0, 0.13]) {
+        box(model, 0xf4d8a5, x * scale, 0.103 * scale, 0, 0.024 * scale, 0.026 * scale, 0.14 * scale,
+          { batch: model, rotation: [0, -0.38, 0] });
       }
     }
-    loaf.visible = false;
-    return loaf;
-  };
-  const dough = makeLoaf('Shaped dough', shape.x, 1.02, shape.z + 0.08, 0xe7c59a, false);
-  const decorated = makeLoaf('Decorated dough', decorate.x, 1.02, decorate.z + 0.11, 0xe9b780, true);
-  const baked = makeLoaf('Freshly baked bread', oven.x, 1.04, oven.z + 0.91, 0xc98539, true);
-  const shelf = Array.from({ length: 3 }, (_, i) =>
-    makeLoaf('Display loaf ' + (i + 1), display.x + (i % 2 - 0.5) * 0.57, 1.02,
-      display.z + (i < 2 ? -0.18 : 0.18), 0xc98539, true));
-  let stage = 0;
+  }
+
+  const held = [
+    ['Shaped dough', 0xe7c59a, false],
+    ['Decorated dough', 0xe9b780, true],
+    ['Freshly baked bread', 0xc98539, true],
+  ].map(([name, color, decorated]) => {
+    const model = holdItem(kit, name, viewmodel);
+    loaf(model, color, decorated, 0.59);
+    return model;
+  });
+  const shelf = Array.from({ length: 3 }, (_, i) => {
+    const model = group('Display loaf ' + (i + 1), display.x + (i % 2 - 0.5) * 0.57, 1.02,
+      display.z + (i < 2 ? -0.18 : 0.18), 0, shop);
+    loaf(model, 0xc98539, true, 1);
+    return model;
+  });
+
+  let stage = 'empty';
+  let bakingTime = 0;
   let displayed = 0;
   const steps = [
-    [shape, 'Shape Dough', 'Decorate the dough on the next table.'],
-    [decorate, 'Decorate Dough', 'Take the decorated dough to the oven.'],
-    [oven, 'Bake Bread', 'The bread is ready. Put it in the display.'],
-    [display, 'Put Bread on Display', 'One loaf is ready for the Bakery!'],
+    [shape, 'Shape Dough', 'empty', 'shaped', 'Take the dough to the decorating table.'],
+    [decorate, 'Decorate Dough', 'shaped', 'decorated', 'Take the decorated dough to the oven.'],
+    [oven, 'Bake Bread', 'decorated', 'baking', 'The bread is baking.'],
+    [display, 'Put Bread on Display', 'baked', 'empty', 'One loaf is ready for the Bakery!'],
   ];
-  function pose() {
-    dough.visible = stage === 1;
-    decorated.visible = stage === 2;
-    baked.visible = stage === 3;
-    shelf.forEach((loaf, i) => { loaf.visible = i < displayed; });
+  const hints = {
+    shaped: steps[0][4],
+    decorated: steps[1][4],
+    baking: 'Wait for the oven to finish baking.',
+    baked: 'The bread is ready. Put it in the display.',
+  };
+  const progress = { empty: 0, shaped: 1, decorated: 2, baking: 2, baked: 3 };
+
+  function pose(still = false) {
+    ['shaped', 'decorated', 'baked'].forEach((item, i) => {
+      held[i].visible = Boolean(viewmodel) && stage === item;
+    });
+    shelf.forEach((model, i) => { model.visible = i < displayed; });
+    const closed = stage === 'baking' ? (still ? 1 : Math.min(1, bakingTime * 4, (bakeDuration - bakingTime) * 4)) : 0;
+    door.rotation.x = Math.PI * 0.45 * (1 - closed);
   }
+
   return {
-    interactions: steps.map(([site, label, message], index) => ({
-      ...interior.station(site.x, site.z, 1.21, index === 2 ? 1.75 : 1.55), label, silent: true,
-      get active() { return isActive() && stage === index; },
+    interactions: steps.map(([site, label, before, after, message]) => ({
+      ...interior.station(site.x, site.z, 1.21, site === oven ? 1.75 : 1.55), label, silent: true,
+      get active() { return isActive() && stage === before; },
       act() {
         if (!this.active) return;
-        stage = (stage + 1) % steps.length;
-        const firstLoaf = stage === 0 && displayed === 0;
-        if (stage === 0) displayed = Math.min(displayed + 1, shelf.length);
+        stage = after;
+        if (after === 'baking') bakingTime = 0;
+        const firstLoaf = after === 'empty' && displayed === 0;
+        if (after === 'empty') displayed = Math.min(displayed + 1, shelf.length);
         pose();
-        playCue(stage === 0 || stage === 3 ? successCue : tapCue);
+        playCue(after === 'empty' ? successCue : tapCue);
         if (firstLoaf) onComplete(message);
         else notify(message);
       },
     })),
     mission: {
       id: 'bakery', title: 'Bake the Morning Bread', total: 4,
-      get current() { return displayed ? 4 : stage; },
+      get current() { return displayed ? 4 : progress[stage]; },
       get complete() { return displayed > 0; },
     },
-    get hint() { return stage ? steps[stage - 1][2] : ''; },
+    get carrying() { return stage === 'shaped' || stage === 'decorated' || stage === 'baked'; },
+    get hint() { return hints[stage] ?? ''; },
     reset() {
-      displayed = stage = 0;
-      pose();
+      displayed = bakingTime = 0;
+      stage = 'empty';
+      pose(true);
     },
-    update() {},
+    update(dt, player, elapsed, still, frameElapsed) {
+      if (stage !== 'empty' && player && !interior.contains(player)) {
+        stage = 'empty';
+        bakingTime = 0;
+        pose(still);
+        return;
+      }
+      if (stage !== 'baking') return;
+      bakingTime += frameElapsed;
+      if (bakingTime >= bakeDuration - 1e-9) {
+        stage = 'baked';
+        playCue(successCue);
+        notify(hints.baked);
+      }
+      pose(still);
+    },
   };
 }
 
@@ -154,14 +213,8 @@ export function createFruitMarket({ kit, shops, viewmodel, isActive, notify, pla
   const held = fruitTypes.map(({ name }, i) => {
     fruitModel(kit, shop, i, mix.x - 0.32 + i * 0.32, 1.12, mix.z - 0.11, 0.16);
     fruitModel(kit, shop, i, mix.x + 0.32 - i * 0.32, 1.12, mix.z + 0.17, 0.16);
-    const model = group('Held ' + name, 0.12, -0.30, -0.91, 0, viewmodel);
-    model.layers.set(PLAYER_ONLY_LAYER);
+    const model = holdItem(kit, 'Held ' + name, viewmodel);
     fruitModel(kit, model, i, 0, 0, 0, 0.142, model);
-    const grip = { batch: model, rotation: [0, 0, 0.52] };
-    part(model, 'rock', 0xc8986d, 0.034, -0.13, 0.075, 0.093, 0.083, 0.071, grip);
-    part(model, 'rock', 0xd3a178, -0.051, -0.076, 0.067, 0.034, 0.068, 0.037, grip);
-    box(model, 0x537974, 0.091, -0.215, 0.147, 0.14, 0.18, 0.13, grip);
-    model.visible = false;
     return model;
   });
   function releaseFruit() {

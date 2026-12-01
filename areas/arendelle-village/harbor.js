@@ -1,6 +1,7 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
 import { CITY_PIER, FISHING_PIER, QUAY, shorelineX } from './terrain.js';
 import { seededRandom } from '../../core/random.js';
+import { buildVillager } from './villager.js';
 
 export const SEA_LEVEL = -0.48;
 const CITY_SIGN = { x: 30.7, z: 17.25 };
@@ -101,9 +102,15 @@ export function buildHarbor(THREE, scene, kit) {
 
   const passenger = boats.find((boat, i) => sites[i].passenger);
   const home = passenger.position.clone();
+  const passengers = [
+    { x: -0.45, z: -0.72, name: 'Harbor passenger in blue', yaw: -0.22, coat: 0x486e87, hair: 0x583e33, skin: 0xb97e61, hairstyle: 'side_parted' },
+    { x: 0.42, z: 0.72, name: 'Harbor passenger in red', yaw: 0.17, coat: 0xaa554d, hair: 0x6f4a39, skin: 0xe4aa84, hairstyle: 'bun', height: 1.55 },
+  ].map(({ x, z, ...appearance }) =>
+    buildVillager(kit, { x, z }, () => 0, { ...appearance, role: 'passenger', parent: passenger, seatHeight: 0.2775 }));
   return { pose, passenger, home, tiedRope, coil, bell, bellSite };
 
   function pose(elapsed) {
+    if (passenger.visible) passengers.forEach((animate, i) => animate(elapsed + i * 0.8, elapsed === 0));
     ripples.position.x = (Math.cos(elapsed * 0.88) - 1) * 0.28;
     ripples.position.z = Math.sin(elapsed * 0.55) * 0.19;
     boats.forEach((boat, i) => {

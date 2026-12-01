@@ -9,10 +9,10 @@ const hex=color=>'#'+color.toString(16).padStart(6,'0');
 export function buildVillager(kit, site, ground, {
   name, yaw=0, coat, apron, hair, cap, basket=false, role='vendor',
   skin=0xd49771, height=1.66, preset='normal', face='oval', hairstyle='short',
-  facialHair='none', route=null
+  facialHair='none', route=null, parent, seatHeight
 }) {
   const {group,box,part}=kit;
-  const person=group(name,site.x,ground(site.x,site.z),site.z,yaw);
+  const person=group(name,site.x,ground(site.x,site.z),site.z,yaw,parent);
   const rig=createHumanoidCharacter({
     id:'village-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),
     body:{preset,height,headSize:1.15,handPose:basket?'grip':'relaxed'},
@@ -58,6 +58,18 @@ export function buildVillager(kit, site, ground, {
     part(carried,'bowl',0xaa774b,0,-.23,0,.148,.17,.121,batch);
     part(carried,'rock',0xde9d48,.035,-.165,.021,.048,.054,.045,batch);
     part(carried,'rock',0x9a5640,-.04,-.17,-.015,.047,.045,.047,batch);
+  }
+  if (seatHeight !== undefined) {
+    rig.root.position.y = seatHeight + 0.06 - hips.position.y;
+    for (const side of ['left', 'right']) {
+      rig.joints.get(side + 'Hip').rotation.x = -Math.PI / 2;
+      rig.joints.get(side + 'Knee').rotation.x = 1.54;
+      rig.joints.get(side + 'Shoulder').rotation.x = -0.24;
+      rig.joints.get(side + 'Elbow').rotation.x = -0.60;
+    }
+    return (elapsed, still) => {
+      head.rotation.y = still ? 0 : 0.17 * Math.sin(elapsed * 1.15);
+    };
   }
   const gait=createNpcWalk(rig,{strideScale:.9,armSwing:.84,torsoSway:.65});
   const arms=['right','left'].map(side=>({shoulder:rig.joints.get(side+'Shoulder'),elbow:rig.joints.get(side+'Elbow')}));

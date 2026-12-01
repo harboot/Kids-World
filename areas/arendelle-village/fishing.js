@@ -6,7 +6,7 @@ const pierSite = { x: 35.8, z: -5.08 };
 const sellerSite = { x: 18.0, z: -3.05 };
 const floatX = pierSite.x + 0.55;
 const floatZ = -9.15;
-const fishNeeded = 3;
+const fishNeeded = 2;
 const castDuration = 0.55;
 const biteDuration = 6;
 const biteCue = [[79, { duration: 0.2, level: 0.10 }], [86, { duration: 0.24, level: 0.11 }, 0.07]];
@@ -14,7 +14,7 @@ const catchCue = [[74, { duration: 0.2, level: 0.10 }], [83, { duration: 0.32, l
 const coinsCue = [[84, { duration: 0.17, level: 0.13 }], [91, { duration: 0.23, level: 0.10 }, 0.07],
   [96, { duration: 0.28, level: 0.07 }, 0.14]];
 
-export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive, notify, playCue, onComplete, isCarryingFruit = () => false }) {
+export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive, notify, playCue, onComplete, hasHeldItem = () => false }) {
   const { group, part, box, beam, sign } = kit;
   const rack = group('Fishing rod rack', rackSite.x, 0, rackSite.z);
   for (const x of [-0.39, 0.39]) {
@@ -68,6 +68,7 @@ export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive,
 
   let state = 'no rod';
   let count = 0;
+  let sold = false;
   let timer = 0;
   let celebration = 0;
   const isFishing = () => state === 'casting' || state === 'waiting' || state === 'bite';
@@ -88,7 +89,7 @@ export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive,
       rod.rotation.set(-1.04, 0, -0.19);
       rod.scale.setScalar(0.59);
     }
-    rod.visible = state !== 'sold' && (state !== 'ready' || !isCarryingFruit());
+    rod.visible = state !== 'ready' || !hasHeldItem();
     bobber.visible = line.visible = isFishing();
   }
 
@@ -142,7 +143,7 @@ export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive,
         state = 'ready';
         useRod();
         playCue(catchCue);
-        notify(count === fishNeeded ? 'Three fish caught!' : 'You caught a fish! Cast again when you’re ready.');
+        notify(count === fishNeeded ? 'Two fish caught! Take them to the Fish Shop.' : 'You caught a fish! Cast again when you’re ready.');
         return;
       }
       state = 'casting';
@@ -153,20 +154,24 @@ export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive,
     },
   }, {
     ...sellerSite, radius: 1.65, anchorY: 1.35,
-    get label() { return count === fishNeeded ? 'Sell 3 Fish' : 'Talk to Fish Seller'; },
-    get active() { return isActive() && state !== 'sold'; },
+    get label() { return count === fishNeeded ? 'Sell 2 Fish' : 'Talk to Fish Seller'; },
+    get active() { return isActive(); },
     act() {
       if (!this.active) return;
       if (count < fishNeeded) {
-        notify('Fish seller: Bring me three fish. There’s a rod on the fishing pier!');
+        notify('Fish seller: Bring me two fish. There’s a rod on the fishing pier!');
         return;
       }
-      state = 'sold';
+      count = 0;
+      const firstSale = !sold;
+      sold = true;
       celebration = 1.1;
       coins.visible = true;
       useRod();
       playCue(coinsCue);
-      onComplete('Fish seller: Thank you for the fresh fish!');
+      const message = 'Fish seller: Thank you for the fresh fish!';
+      if (firstSale) onComplete(message);
+      else notify(message);
     },
   }];
 
@@ -174,13 +179,14 @@ export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive,
     interactions,
     mission: {
       id: 'fishing', title: 'Catch and sell fish', total: fishNeeded,
-      get current() { return count; },
-      get complete() { return state === 'sold'; },
+      get current() { return sold ? fishNeeded : count; },
+      get complete() { return sold; },
     },
-    get hint() { return count === fishNeeded && state !== 'sold' ? 'Take your fish to the Fish Shop.' : ''; },
+    get hint() { return count === fishNeeded ? 'Take your fish to the Fish Shop.' : ''; },
     reset() {
       state = 'no rod';
       count = timer = celebration = 0;
+      sold = false;
       useRod();
       pose(0, true);
     },
@@ -207,7 +213,7 @@ export function createFishing({ THREE, scene, viewmodel, kit, terrain, isActive,
           }
         }
       }
-      if (state === 'ready') rod.visible = !isCarryingFruit();
+      if (state === 'ready') rod.visible = !hasHeldItem();
       celebration = Math.max(0, celebration - dt);
       pose(elapsed, still);
     },

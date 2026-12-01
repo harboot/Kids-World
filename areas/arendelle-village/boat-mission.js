@@ -1,5 +1,5 @@
 const tripDuration = 30;
-const dockingDuration = 7;
+const sailingTime = 9;
 const ropeCue = [[55, { duration: 0.19, level: 0.14 }]];
 const bellCue = [
   [76, { duration: 0.54, level: 0.20 }],
@@ -72,18 +72,18 @@ export function createBoatMission({ harbor, isActive, notify, playCue, onComplet
         dock();
         return;
       }
-      passenger.visible = !still;
-      if (still) {
+      const underway = tripDuration - remaining;
+      const returning = remaining <= sailingTime;
+      passenger.visible = !still && (underway < sailingTime || returning);
+      if (!passenger.visible) {
         bell.rotation.x = 0;
         return;
       }
-      const underway = tripDuration - remaining;
-      const distance = smooth(Math.min(1, underway / dockingDuration, remaining / dockingDuration));
+      const distance = smooth(Math.min(1, (returning ? remaining : underway) / sailingTime));
       bell.rotation.x = Math.sin(underway * 17) * Math.max(0, 0.54 - underway * 0.64);
-      passenger.position.x = home.x + distance * 17;
-      passenger.position.z = home.z + distance * 5;
-      const turn = smooth(Math.min(1, Math.max(0, (underway - 12) / 6)));
-      passenger.rotation.y = Math.sin(distance * Math.PI / 2) * (1.15 - 3 * turn);
+      passenger.position.x = home.x + distance * 46;
+      passenger.position.z = home.z + distance * 14;
+      passenger.rotation.y = Math.sin(distance * Math.PI / 2) * (returning ? -1.86 : 1.28);
     },
   };
 }

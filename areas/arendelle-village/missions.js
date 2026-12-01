@@ -1,3 +1,4 @@
+import { createBridgeSignals } from './bridge-signals.js';
 import { createBoatMission } from './boat-mission.js';
 import { createBakery, createFruitMarket } from './market-missions.js';
 import { createClockMission } from './clock-mission.js';
@@ -14,11 +15,12 @@ export function createVillageMissions(context, { id, isLevelComplete, completeLe
   const services = { ...context, onComplete };
   const clock = createClockMission(services);
   const fruit = createFruitMarket(services);
-  const fishing = createFishing({ ...services, isCarryingFruit: () => fruit.carrying });
   const bakery = createBakery(services);
+  const fishing = createFishing({ ...services, hasHeldItem: () => fruit.carrying || bakery.carrying });
+  const bridge = createBridgeSignals(services);
   const boat = createBoatMission(services);
   const reindeer = createReindeer(services);
-  const activities = [fishing, reindeer, clock, bakery, fruit, boat];
+  const activities = [fishing, reindeer, clock, bakery, fruit, boat, bridge];
   const missions = activities.map(activity => activity.mission);
 
   function onComplete(message) {
