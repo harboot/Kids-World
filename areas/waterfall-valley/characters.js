@@ -1,3 +1,4 @@
+import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { detailKit } from './detail-kit.js';
 import { clamp } from './landform.js';
 
@@ -93,15 +94,18 @@ export function addValleyCharacters({ THREE, scene, ground, deckHeight, reducedM
       parts.finish(true);
       return arm;
     });
-    return { root, head, body, arms, spec };
+    return { root, head, body, arms, spec, shouldPose: createAnimationDistanceGate(), wasVisible: false };
   }
 
-  function pose(player, still=false) {
+  function pose(player, still=false, dt=0) {
     for(const [i,model] of models.entries()){
       const { spec,root,head,body,arms }=model;
       const gap=player?Math.hypot(player.x-spec.x,player.z-spec.z):Infinity;
       root.visible=still || (gap<49 && (player.z>-27 || player.y>root.position.y+11));
+      const newlyVisible = root.visible && !model.wasVisible;
+      model.wasVisible = root.visible;
       if(!root.visible)continue;
+      if(!model.shouldPose(dt, player, root.position, still || newlyVisible))continue;
       const t=still?0:age+i*1.72;
       const looks=spec.hat==='ranger' && gap<8 && Math.abs(player.y-root.position.y)<3;
       const delta=looks?Math.atan2(player.x-spec.x,player.z-spec.z)-spec.yaw:Math.sin(t*.41)*.29;
@@ -122,8 +126,9 @@ export function addValleyCharacters({ THREE, scene, ground, deckHeight, reducedM
       if(reducedMotion())return;
       age+=dt;elapsed+=dt;
       if(elapsed<.048)return;
+      const poseDelta=elapsed;
       elapsed=0;
-      pose(player);
+      pose(player,false,poseDelta);
     },
   };
 }

@@ -1,3 +1,4 @@
+import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { createMilitaryHuman, mountHelmet, hex } from './humanoid.js';
 import { fence, lookout, repairTank } from './layout.js';
 import { ink } from './scenery.js';
@@ -74,7 +75,8 @@ export function buildSoldiers(kit, moving) {
     }
     mountHelmet(kit,moving,head,colors.helmet,role,1.68/1.82*1.04);
     if (!route && action !== 'sleep') groundShadow(npc, .143, -.11, .84, .68, .048);
-    poses.push(time => {
+    const shouldPose = createAnimationDistanceGate();
+    poses.push((time, viewer, dt) => {
       const phase = time * (action === 'march' ? 7.1 : 5.8) + index * (action === 'march' ? .055 : .48);
       let gait = action === 'march' ? .53 : 0;
       if (route) {
@@ -87,6 +89,9 @@ export function buildSoldiers(kit, moving) {
         npc.rotation.y = Math.atan2(endX - x, endZ - z) + turn;
         gait = Math.abs(direction) * .43;
       }
+      // Navigation above always advances; only decorative joint poses are throttled.
+      // The sleeper has a separate mission-owned pose and is never throttled.
+      if (action !== 'sleep' && !shouldPose(dt, viewer, npc.position, gestures.has(name))) return;
       core.position.y=.79+(action==='idle'?0:Math.abs(Math.sin(phase))*gait*.07);
       spine.position.y=.14+(action==='idle'?Math.sin(time*2.1+index)*.006:0);
       head.rotation.y = Math.sin(time * .9 + index * .72) * (action === 'idle' ? .16 : .04);
@@ -169,12 +174,12 @@ export function buildSoldiers(kit, moving) {
       gestures.set(name, { type, time: 0, duration: type === 'salute' ? Infinity : 1.12 });
     },
     reset() { gestures.clear(); wakeTime=-1; poseSleeper(0); },
-    update(time, dt) {
+    update(time, dt, viewer) {
       for (const [name, gesture] of gestures) {
         gesture.time = gesture.type === 'salute' ? Math.min(.30,gesture.time+dt) : gesture.time+dt;
         if (gesture.time >= gesture.duration) gestures.delete(name);
       }
-      for (const pose of poses) pose(time);
+      for (const pose of poses) pose(time, viewer, dt);
       poseSleeper(dt);
     },
   };
