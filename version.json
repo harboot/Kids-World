@@ -1,5 +1,5 @@
 {
-  "version": "13e39b58db59f5948abf71445f5d0bc777116ec2a2f2e0a712ffd2b04f02a4c9",
+  "version": "0ff15b4bad82562a01778282872fc73f02a0a5305b77bb1cc42e32a407813724",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "92fd5aeb9d01ba80142d6bd143423ecf3db51b920401b9a6f0704134a51514be"
+      "revision": "d56f379d3c14b94b2ee85d43134f37352bdbf8471b0f21c63f0744d82bfae473"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -27,7 +27,7 @@
     },
     {
       "path": "./areas/arendelle-village/butterfly-meadow.js",
-      "revision": "8807776be9bdd8d088f952a22037bdc469c389424e57fff6f3f6f1489d0bdd23"
+      "revision": "9b3dd43a672a707e3bb155bb4cb6a578aaa295dad4129e435bdf7509ef1f86fe"
     },
     {
       "path": "./areas/arendelle-village/clearance.js",
