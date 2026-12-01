@@ -13,13 +13,37 @@
   <main class="lab">
     <header class="masthead">
       <h1>AI Character Lab</h1>
-      <button id="reset" type="button" disabled>
+      <div class="header-actions">
+        <button id="settings" type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog" disabled>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>
+            <path d="m10 3-.6 2.5-2 .9-2.3-1-2 3.4 1.9 1.7v2.9l-1.9 1.7 2 3.4 2.3-1 2 .9L10 21h4l.6-2.6 2-.9 2.3 1 2-3.4-1.9-1.7v-2.9l1.9-1.7-2-3.4-2.3 1-2-.9L14 3Z"/>
+          </svg>
+        </button>
+        <button id="reset" type="button" disabled>
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
           <path d="M4 11a8 8 0 1 1 1.9 6.2M4 4v7h7" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        Reset
-      </button>
+          Reset
+        </button>
+      </div>
     </header>
+    <dialog id="settings-dialog" aria-labelledby="settings-title">
+      <form id="settings-form" autocomplete="off">
+        <h2 id="settings-title">Settings</h2>
+        <label class="token-field">
+          <span>Access token</span>
+          <input id="access-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="256">
+        </label>
+        <p class="settings-help">Saved in this browser only. Use your Character Lab access token, not an OpenAI API key.</p>
+        <p id="settings-feedback" role="status" hidden></p>
+        <div class="settings-actions">
+          <button id="clear-token" type="button">Clear token</button>
+          <button id="cancel-settings" type="button">Cancel</button>
+          <button id="save-token" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
     <div class="workspace">
       <section class="studio" aria-labelledby="studio-title">
         <div class="stage">
@@ -40,10 +64,6 @@
           <form id="generate-form" autocomplete="off">
             <textarea id="prompt" rows="3" placeholder="Add a crown and create a salute animation." required disabled></textarea>
             <div class="generate-controls">
-              <label class="token-field" id="token-field" hidden>
-                <span>Access token</span>
-                <input id="access-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="256">
-              </label>
               <button id="generate" type="submit" disabled>Generate</button>
             </div>
           </form>

@@ -197,3 +197,31 @@ textarea::placeholder { color: var(--muted); }
   .asset-row { grid-template-columns: minmax(0, 1fr); }
   .asset-controls { justify-content: flex-end; }
 }
+
+/* Character Lab settings */
+.header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+#settings { width: 42px; padding: 0; justify-content: center; }
+#settings-dialog {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: inherit;
+}
+#settings-dialog::backdrop { background: rgba(40, 40, 36, .45); }
+#settings-form { display: grid; gap: 14px; }
+#settings-title { font-size: 1.15rem; }
+#settings-dialog .token-field { width: 100%; }
+.settings-help, #settings-feedback { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+#clear-token { margin-right: auto; }
+#save-token { background: var(--accent); border-color: var(--accent); color: white; }
+#save-token:hover { background: #913c26; color: white; }
+@media (max-width: 400px) {
+  .masthead { gap: 8px; }
+  .header-actions { gap: 5px; }
+  .masthead h1 { font-size: clamp(1.45rem, 6vw, 2rem); }
+  #reset { padding: 8px 9px; }
+}

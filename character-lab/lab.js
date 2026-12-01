@@ -2,7 +2,7 @@ import { actionDuration, createAnimationPlayer } from './animation-engine.js';
 import { createCharacter } from './character.js';
 import { createAccessory } from './geometry-engine.js';
 import { createViewer } from './viewer.js';
-import { loadAiConfig } from './ai-config.js';
+import { loadAiConfig, loadAccessToken, persistAccessToken, validAccessToken } from './ai-config.js';
 import { createGenerationController, requestGeneration } from './ai-client.js';
 import { createAssetRegistry } from './asset-registry.js';
 
@@ -69,6 +69,55 @@ async function start() {
   const form = document.querySelector('#generate-form');
   const prompt = document.querySelector('#prompt');
   const token = document.querySelector('#access-token');
+  const settings = document.querySelector('#settings');
+  const settingsDialog = document.querySelector('#settings-dialog');
+  const settingsFeedback = document.querySelector('#settings-feedback');
+  let accessToken = '';
+  let persistenceWarning = '';
+
+  function showSettingsFeedback(message = '') {
+    settingsFeedback.textContent = message;
+    settingsFeedback.hidden = !message;
+  }
+
+  function openSettings() {
+    if (settingsDialog.open) return;
+    token.value = accessToken;
+    showSettingsFeedback(persistenceWarning);
+    settingsDialog.showModal();
+    token.focus();
+  }
+
+  settings.addEventListener('click', openSettings);
+  settingsDialog.addEventListener('close', () => { token.value = ''; });
+  document.querySelector('#cancel-settings').addEventListener('click', () => settingsDialog.close());
+  document.querySelector('#settings-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const value = token.value.trim();
+    if (!validAccessToken(value)) {
+      showSettingsFeedback('Enter an access token of 24–256 printable, non-space characters.');
+      return;
+    }
+    accessToken = value;
+    if (!persistAccessToken(value)) {
+      persistenceWarning = 'Browser storage is unavailable. The token will be used for this page only; any previously saved token may remain.';
+      showSettingsFeedback(persistenceWarning);
+      return;
+    }
+    persistenceWarning = '';
+    settingsDialog.close();
+  });
+  document.querySelector('#clear-token').addEventListener('click', () => {
+    accessToken = '';
+    token.value = '';
+    if (!persistAccessToken('')) {
+      persistenceWarning = 'Token cleared for this page, but the stored copy could not be removed. Clear this site’s browser data.';
+      showSettingsFeedback(persistenceWarning);
+      return;
+    }
+    persistenceWarning = '';
+    settingsDialog.close();
+  });
   const generate = document.querySelector('#generate');
   const generationStatus = document.querySelector('#generation-status');
   const notice = document.querySelector('#config-notice');
@@ -162,11 +211,16 @@ async function start() {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!generate.disabled) void controller.generate(prompt.value, token.value);
+    if (generate.disabled) return;
+    if (!accessToken) {
+      openSettings();
+      return;
+    }
+    void controller.generate(prompt.value, accessToken);
   });
 
   window.addEventListener('keydown', event => {
-    if (event.code !== 'Space' || event.repeat || event.defaultPrevented ||
+    if (settingsDialog.open || event.code !== 'Space' || event.repeat || event.defaultPrevented ||
       event.target.closest?.('input, textarea, select, button, [contenteditable]')) return;
     event.preventDefault();
     trigger();
@@ -189,8 +243,8 @@ async function start() {
     if (endpoint) {
       prompt.maxLength = limits.promptBytes;
       prompt.disabled = generate.disabled = false;
-      token.required = true;
-      document.querySelector('#token-field').hidden = false;
+      accessToken = loadAccessToken();
+      settings.disabled = false;
       return;
     }
     notice.textContent = 'Generation is unavailable until the API URL is configured.';
