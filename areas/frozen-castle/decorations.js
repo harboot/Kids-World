@@ -2,18 +2,11 @@ import { snowflake } from './palace.js';
 
 export const thronePose = { x: 0, y: 3.73, z: -11.18, yaw: Math.PI };
 
-export function buildDecorations(THREE, builder, reducedMotion, onThroneChanged) {
+export function buildDecorations(THREE, builder, reducedMotion, onThroneChanged, canInteract) {
   const { architecture, group, part, beam, solid, ice, materials } = builder;
   const { frost, pearl, blue, deep, glass, lilac, silver, light } = materials;
 
-  const crest = group('Winter crest relief', 0, 3.42, 13.62, architecture);
-  crest.rotation.y = Math.PI;
-  part(crest, 'drum', deep, 0, 0, 0, 1.80, .18, 1.80).rotation.x = Math.PI / 2;
-  part(crest, 'drum', glass, 0, 0, .125, 1.59, .13, 1.59).rotation.x = Math.PI / 2;
-  snowflake(builder, crest, light, 0, 0, .222, 1.16);
-  for (const side of [-1, 1]) {
-    part(crest, 'gem', lilac, side * 1.95, 0, .082, .23, .38, .13);
-  }
+  const wallOrnaments = buildWallOrnaments(THREE, builder, reducedMotion, canInteract);
 
   const throne = group('Ice Throne', 0, 1.6, -11.36, architecture);
   part(throne, 'drum', deep, 0, 0.14, 0, 2.37, 0.28, 1.45);
@@ -122,7 +115,86 @@ export function buildDecorations(THREE, builder, reducedMotion, onThroneChanged)
 
   const aurora = buildAurora(THREE, group);
   resetChandelier();
-  return { throneInteraction, droplets, aurora, poseChandelier, resetChandelier };
+  return { throneInteraction, droplets, aurora, poseChandelier, resetChandelier, wallOrnaments };
+}
+
+function buildWallOrnaments(THREE, builder, reducedMotion, canInteract) {
+  const { architecture, group, part, beam, ice, materials } = builder;
+  const { deep, glass, pearl } = materials;
+  const crestSite = { x: 0, y: 3.42, z: 13.62 };
+  const backing = group('Winter crest relief', crestSite.x, crestSite.y, crestSite.z, architecture);
+  const dial = group('Winter crest dial', crestSite.x, crestSite.y, crestSite.z);
+  backing.rotation.y = dial.rotation.y = Math.PI;
+  const ornamentLight = ice(0x629cc1, 0x74d9ff);
+  const dim = new THREE.Color(0x629cc1);
+  const bright = new THREE.Color(0xb0ecff);
+
+  part(backing, 'drum', deep, 0, 0, 0, 1.80, 0.18, 1.80).rotation.x = Math.PI / 2;
+  part(dial, 'drum', glass, 0, 0, 0.125, 1.59, 0.13, 1.59).rotation.x = Math.PI / 2;
+  snowflake(builder, dial, ornamentLight, 0, 0, 0.222, 1.16);
+  part(dial, 'gem', pearl, 0, 1.42, 0.234, 0.095, 0.14, 0.038);
+
+  for (const side of [-1, 1]) {
+    part(backing, 'gem', ornamentLight, side * 1.95, 0, 0.082, 0.23, 0.38, 0.13);
+    for (const [distance, height, size] of [[3.65, 3.42, 0.83], [6.14, 3.75, 0.73], [8.7, 3.42, 0.85]]) {
+      const medallion = group('Winter wall ornament', side * distance, height, crestSite.z, architecture);
+      medallion.rotation.y = Math.PI;
+      part(medallion, 'drum', deep, 0, 0, 0.035, size, 0.13, size).rotation.x = Math.PI / 2;
+      part(medallion, 'drum', glass, 0, 0, 0.118, size * 0.89, 0.085, size * 0.89).rotation.x = Math.PI / 2;
+      snowflake(builder, medallion, ornamentLight, 0, 0, 0.185, size * 0.68);
+      for (const edge of [-1, 1]) {
+        part(medallion, 'gem', ornamentLight, 0, edge * (size + 0.26), 0.103, 0.115, 0.18, 0.065);
+      }
+    }
+
+    for (const [inner, outer, height] of [[2.48, 9.86, 2.02], [2.48, 9.86, 4.95]]) {
+      beam(backing, pearl, [inner * side, height - crestSite.y, 0.025],
+        [outer * side, height - crestSite.y, 0.025], 0.045);
+      for (const distance of [2.55, 4.78, 7.42, 9.81]) {
+        part(backing, 'gem', ornamentLight, distance * side, height - crestSite.y, 0.078, 0.11, 0.13, 0.049);
+      }
+    }
+  }
+
+  let lit = false;
+  let travel = 0;
+
+  function pose() {
+    const eased = THREE.MathUtils.smoothstep(travel, 0, 1);
+    dial.rotation.z = eased * Math.PI / 2;
+    ornamentLight.color.copy(dim).lerp(bright, eased);
+    ornamentLight.emissiveIntensity = eased * 1.85;
+  }
+
+  pose();
+  return {
+    interaction: {
+      x: crestSite.x, z: crestSite.z, anchorY: crestSite.y, radius: 3.15, requiresView: true,
+      get label() { return lit ? 'Turn crest to switch lights off' : 'Turn crest to light the wall'; },
+      reachable: player => player.y < 2.65 && player.z < crestSite.z,
+      get active() { return canInteract(); },
+      act() {
+        if (!this.active) return;
+        lit = !lit;
+        if (reducedMotion()) {
+          travel = Number(lit);
+          pose();
+        }
+      },
+    },
+    update(dt) {
+      const target = Number(lit);
+      if (travel === target) return;
+      const step = dt / 0.62;
+      travel = reducedMotion() ? target : lit ? Math.min(target, travel + step) : Math.max(target, travel - step);
+      pose();
+    },
+    reset() {
+      lit = false;
+      travel = 0;
+      pose();
+    },
+  };
 }
 
 function buildAurora(THREE, group) {
