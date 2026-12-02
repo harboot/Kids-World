@@ -1,5 +1,5 @@
 {
-  "version": "d54cbd9bc575e1c57b6e49fc8ed9d9f2dd99ac405d8562577e41e9224452aa42",
+  "version": "bf6b0a0d7af2ee3d7f221a26e1554fab2c6de9059f75402313b18d920f13e415",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "ebd1f4fa1761d411463090602cb86a82704197c57621b5738b08e049f14a285e"
+      "revision": "48ecf8d367cd049f27e8e0ea83a7c86fceb42199916a4140b600c1ab67361c4e"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -963,11 +963,11 @@
     },
     {
       "path": "./areas/wooden-house/garden.js",
-      "revision": "fc571fed336b074222360c2767c1d7b8f1eedd887a2c7c8b6ac644c56356a43f"
+      "revision": "a60ad19ea6f93053aa303b9fa9f9eed6e9b6fb751aa9d5bcc56c5f34c2701a34"
     },
     {
       "path": "./areas/wooden-house/index.js",
-      "revision": "879861517dc9050f8d0282320031aa0b933cddd198f18c820ca6efb78d49c20b"
+      "revision": "d78cdfdba3cec55f3c07680eac93c2d8ed012d3f366911be74c61a07527b3df3"
     },
     {
       "path": "./areas/wooden-house/interior.js",
