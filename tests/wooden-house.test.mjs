@@ -707,3 +707,25 @@ test('garden puppy follows on approach, stays outside, walks home and can follow
   assert.equal(dog.userData.behavior,'home');
   assert.deepEqual(area.missionStatus.missions,missionProgress());
 });
+
+test('outdoor sky, sun and clouds animate without affecting missions or reduced motion',async t=>{
+  const {worlds,reduceMotion}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const cloud=scene.getObjectByName('Neighborhood floating cloud 1');
+  const sun=scene.getObjectByName('Neighborhood sun');
+  const sky=scene.getObjectByName('Neighborhood gradient sky');
+  const bird=scene.getObjectByName('Neighborhood flying bird 1');
+  assert.ok(cloud?.isInstancedMesh&&sun&&sky&&bird);
+  const start=cloud.position.clone(),birdStart=bird.position.clone();
+  const outdoor=new THREE.Vector3(-2,EYE_HEIGHT,9);
+  worlds.update(.1,outdoor);
+  assert.ok(!cloud.position.equals(start));
+  assert.ok(!bird.position.equals(birdStart));
+  const moved=cloud.position.clone();
+  worlds.update(.1,new THREE.Vector3(0,EYE_HEIGHT,0));
+  assert.ok(cloud.position.equals(moved),'pause outdoor decoration indoors');
+  reduceMotion();worlds.update(.1,outdoor);
+  assert.ok(cloud.position.equals(moved),'respect reduced motion');
+  area.reset();assert.ok(cloud.position.equals(start));
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+});

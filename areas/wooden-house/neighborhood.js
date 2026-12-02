@@ -1,3 +1,5 @@
+import { PLAYER_ONLY_LAYER } from '../../core/render-layers.js';
+
 // Purely decorative, static scenery. Every mesh is created through the
 // house builder, so the existing primitive/color instancing batches apply.
 export function buildNeighborhood(parent,{group,part}){
@@ -123,4 +125,110 @@ export function buildNeighborhood(parent,{group,part}){
   car(8.2,20.0,Math.PI/2,0xb98176);
   car(20.25,4,0,0xd4b66f);
   for(const [x,z] of [[-34,24],[-5,23.4],[11,23.4],[36,23.4],[-23,14],[23,14]])tree(street,x,z,1.2);
+}
+
+// Decorative atmosphere, excluded from the overhead/drone view and collisions.
+export function buildNeighborhoodAtmosphere(THREE,scene,{reducedMotion=()=>false}={}){
+  const root=new THREE.Group();
+  root.name='Wooden House outdoor atmosphere';
+  scene.add(root);
+  const playerOnly=mesh=>{mesh.layers.set(PLAYER_ONLY_LAYER);return mesh;};
+  scene.background=new THREE.Color(0xb9dcec);
+  // Warm horizon fading into clear blue overhead, with vertex colors.
+  const skyGeometry=new THREE.SphereGeometry(82,40,24);
+  const position=skyGeometry.attributes.position;
+  const colors=new Float32Array(position.count*3);
+  const horizon=new THREE.Color(0xffe8c7),lowBlue=new THREE.Color(0xc7e6ef),zenith=new THREE.Color(0x83bce6);
+  const tint=new THREE.Color();
+  for(let i=0;i<position.count;i++){
+    const y=position.getY(i)/82;
+    tint.copy(horizon).lerp(lowBlue,THREE.MathUtils.smoothstep(y,-.06,.22));
+    tint.lerp(zenith,THREE.MathUtils.smoothstep(y,.20,.92));
+    tint.toArray(colors,i*3);
+  }
+  skyGeometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  const sky=playerOnly(new THREE.Mesh(skyGeometry,new THREE.MeshBasicMaterial({
+    vertexColors:true,side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false
+  })));
+  sky.name='Neighborhood gradient sky';sky.renderOrder=-100;sky.frustumCulled=false;root.add(sky);
+  const sunPosition=new THREE.Vector3(-24,30,46);
+  const sun=playerOnly(new THREE.Mesh(new THREE.SphereGeometry(2.45,24,16),
+    new THREE.MeshBasicMaterial({color:0xfff1af,toneMapped:false,fog:false})));
+  sun.name='Neighborhood sun';sun.position.copy(sunPosition);root.add(sun);
+  // Procedural soft glow, no canvas or downloaded textures.
+  const size=64,data=new Uint8Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const r=Math.hypot((x+.5)/size*2-1,(y+.5)/size*2-1),i=(y*size+x)*4;
+    data[i]=255;data[i+1]=229;data[i+2]=164;
+    data[i+3]=Math.round(115*Math.pow(Math.max(0,1-r),2.2));
+  }
+  const glowMap=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
+  glowMap.colorSpace=THREE.SRGBColorSpace;glowMap.magFilter=THREE.LinearFilter;glowMap.minFilter=THREE.LinearFilter;
+  glowMap.needsUpdate=true;
+  const glow=playerOnly(new THREE.Sprite(new THREE.SpriteMaterial({
+    map:glowMap,transparent:true,depthWrite:false,fog:false,toneMapped:false
+  })));
+  glow.name='Neighborhood sun halo';glow.position.copy(sunPosition).multiplyScalar(1.035);
+  glow.scale.set(15,15,1);root.add(glow);
+  // Each cloud is a single instanced draw call with shared geometry/material.
+  const cloudGeo=new THREE.SphereGeometry(.5,12,8);
+  const cloudMat=new THREE.MeshBasicMaterial({color:0xffffff,fog:false,toneMapped:false});
+  const puff=[
+    [-1.65,-.10,.02,2.60,1.20,1.90,0xe3edf3],
+    [-.70,.28,.05,2.80,1.85,2.05,0xf8fbfc],
+    [.36,.60,-.15,3.00,2.25,2.20,0xfffdf8],
+    [1.55,.10,.03,2.70,1.60,2.05,0xf4f8fb],
+    [.65,-.33,.40,3.75,1.25,2.12,0xe6eff4],
+    [-.95,-.40,.34,2.50,1.00,1.85,0xdce9f0]
+  ];
+  const cloudSpecs=[
+    [-34,17,31,1.60,.20],[-7,22,37,1.55,1.85],[23,19,38,1.80,3.1],
+    [37,22,5,1.75,4.6],[-37,21,-8,1.60,2.4],[-12,25,-35,1.50,5.2],
+    [24,17,-29,1.40,.9]
+  ];
+  const dummy=new THREE.Object3D(),color=new THREE.Color();
+  const clouds=cloudSpecs.map(([x,y,z,scale,phase],i)=>{
+    const mesh=playerOnly(new THREE.InstancedMesh(cloudGeo,cloudMat,puff.length));
+    mesh.name='Neighborhood floating cloud '+(i+1);
+    puff.forEach(([px,py,pz,w,h,d,c],j)=>{
+      dummy.position.set(px,py,pz);dummy.scale.set(w,h,d);dummy.updateMatrix();
+      mesh.setMatrixAt(j,dummy.matrix);mesh.setColorAt(j,color.setHex(c));
+    });
+    mesh.computeBoundingSphere();mesh.scale.setScalar(scale);root.add(mesh);
+    return {mesh,x,y,z,phase};
+  });
+  const birds=[];
+  const birdMat=new THREE.MeshBasicMaterial({color:0x626f78,side:THREE.DoubleSide,toneMapped:false,fog:false});
+  const wingGeo=new THREE.BufferGeometry();
+  wingGeo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,.48,0,-.12,.17,0,.12],3));
+  wingGeo.computeVertexNormals();
+  for(let i=0;i<5;i++){
+    const bird=new THREE.Group();bird.name='Neighborhood flying bird '+(i+1);
+    const left=playerOnly(new THREE.Mesh(wingGeo,birdMat)),right=playerOnly(new THREE.Mesh(wingGeo,birdMat));
+    left.scale.x=-1;bird.add(left,right);root.add(bird);
+    birds.push({bird,left,right});
+  }
+  let elapsed=0;
+  function pose(t){
+    for(const {mesh,x,y,z,phase} of clouds){
+      mesh.position.set(x+Math.sin(t*.055+phase)*6,y+Math.sin(t*.037+phase)*.30,z+Math.cos(t*.040+phase)*2);
+    }
+    birds.forEach(({bird,left,right},i)=>{
+      const angle=t*.11-i*.055,spread=i*.72;
+      bird.position.set(-5+Math.sin(angle)*24+(i%2?spread:-spread),
+        12.8+i*.24+Math.sin(angle*2+i)*.25,24+Math.cos(angle)*8-i*.65);
+      bird.rotation.y=Math.atan2(Math.cos(angle)*24,-Math.sin(angle)*8);
+      const flap=Math.sin(t*5-i*.6)*.55;
+      left.rotation.z=-flap;right.rotation.z=flap;
+    });
+  }
+  pose(0);
+  return {
+    reset(){elapsed=0;pose(0);},
+    update(dt,player){
+      if(reducedMotion()||!Number.isFinite(dt)||dt<=0)return;
+      if(player&&Math.abs(player.x)<8.65&&player.z>-5.4&&player.z<5.7)return;
+      elapsed+=Math.min(dt,.15);pose(elapsed);
+    }
+  };
 }

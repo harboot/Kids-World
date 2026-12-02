@@ -7,6 +7,7 @@ import { buildFurniture } from './furniture.js';
 import { buildInterior, createHouseBuilder } from './interior.js';
 import { BACK, FRONT, SIDE, UPSTAIRS, YARD, outsideFrontGarden, buildUpperFloor, houseCeiling, houseGround, upstairsBlockers } from './layout.js';
 import { metadata } from './metadata.js';
+import { buildNeighborhoodAtmosphere } from './neighborhood.js';
 import { music } from './music.js';
 import { furnishUpperHall } from './upstairs-decor.js';
 
@@ -25,6 +26,7 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
   const upper = upstairsBlockers();
   const builder = createHouseBuilder(THREE, scene, obstacles, upper);
   buildInterior(THREE, scene, builder);
+  const atmosphere=buildNeighborhoodAtmosphere(THREE,scene,{reducedMotion});
   buildUpperFloor(builder);
   const door=buildFrontDoor(scene,builder);
   const flowers=buildGarden(THREE,scene,builder);
@@ -72,6 +74,7 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
       door.reset();
       treeHouse.reset();
       dogHouse.reset();
+      atmosphere.reset();
       activities.resets.forEach(reset=>reset());
       sparkles.hide();
     },
@@ -83,6 +86,7 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
       activities.updates.forEach(update=>update(dt,position));
       treeHouse.update(dt,position);
       dogHouse.update(dt,position);
+      atmosphere.update(dt,position);
     },
     unload() {
       dogHouse.reset();
