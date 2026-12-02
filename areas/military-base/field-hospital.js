@@ -74,7 +74,7 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={
   box(counter,blue,-.85,1.34,-.181,.47,.31,.022,[],true);
   box(counter,dark,.65,1.14,.0,.30,.055,.23);
   sign(counter,'RECEPTION',0,.66,.407,1.50,.27,{style:'medical'});
-  for(const zz of [1.55,3.30]){
+  for(const zz of [.15,3.15]){
     const seats=group('Hospital waiting bench',-5.12,0,zz,Math.PI/2,root);
     for(const xx of [-1.0,0,1.0]){
       box(seats,steel,xx,.24,0,.10,.48,.52);
