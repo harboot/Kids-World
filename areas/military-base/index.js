@@ -1,3 +1,5 @@
+import { createCollisionGrid } from '../../core/collision-grid.js';
+import { PLAYER_RADIUS } from '../../core/movement.js';
 import { buildBuildings } from './buildings.js';
 import { buildDecorations } from './decorations.js';
 import { buildHelicopter } from './helicopter.js';
@@ -53,6 +55,7 @@ export const militaryBase = {
     const lighting = createNightLighting({ kit, moving, props, missions, generator, tank: drivable, driving, jeep: drivableJeep, jeepDriving });
     kit.finish();
     moving.build();
+    const collisionGrid = createCollisionGrid(kit.obstacles, {cellSize:8, radius:Math.max(PLAYER_RADIUS, playerRadius ?? PLAYER_RADIUS)});
     lighting.update(metadata.spawn);
 
     let time = 0;
@@ -61,6 +64,7 @@ export const militaryBase = {
       getGroundHeight(x,z,feet) { return hangar.getGroundHeight(x,z,feet) ?? traversal.getGroundHeight(x,z,feet); },
       blocksGround(x,z,radius,feet,from) { return hangar.blocksGround(x,z,radius,feet,from) || traversal.blocksGround(x,z,radius,feet,from); },
       obstacles: kit.obstacles,
+      collisionGrid,
       droneView: { center: { x: 0, z: 2 }, width: 163, depth: 155 },
       interactions: [...missions.interactions, ...driving.interactions, ...jeepDriving.interactions, ...hangar.interactions],
       missionStatus: missions.missionStatus,
@@ -76,6 +80,7 @@ export const militaryBase = {
         soldiers.update(0, 0);
         lighting.update(metadata.spawn);
         moving.update();
+        collisionGrid.refreshDynamic();
       },
       update(dt, position) {
         if (!reducedMotion()) {
@@ -87,6 +92,7 @@ export const militaryBase = {
         soldiers.update(time, dt, missions.viewPosition ?? position);
         lighting.update(missions.viewPosition ?? position ?? camera?.position ?? metadata.spawn);
         moving.update();
+        collisionGrid.refreshDynamic();
       },
     };
   },
