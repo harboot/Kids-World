@@ -1,5 +1,5 @@
 {
-  "version": "a8005d6b1b99a9e96a7430995af990e19b75deb08093abb8bf9d72562fbde23e",
+  "version": "d403769f6c55ad91f75f0a454929b80432a71028a2757d5b85ffbd85d005331a",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "c350c1c0434dc324c938b0115b1940c182072bd6a846f4be2a3fa836843ffab5"
+      "revision": "ff4d803a6517753de27a9507c5e251633ed83414290e20292588ff24db2001a1"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -311,7 +311,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/masonry.js",
-      "revision": "6076248c81d2377f424fe658ee45c516e439fff02cac8733c408c59bbc102d56"
+      "revision": "c357e7426e1fb8762e7f7147d67994913e3d4eaf54a36e60fa2004428e855b80"
     },
     {
       "path": "./areas/kung-fu-hustle/metadata.js",
