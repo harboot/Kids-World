@@ -1,3 +1,4 @@
+import { spatialBuckets } from '../../core/object-distance.js';
 import { addGroup, paintCanvasTexture, rectangleBounds, SURFACE_GAP } from '../../core/geometry.js';
 import { PLAYER_RADIUS } from '../../core/movement.js';
 
@@ -256,9 +257,14 @@ export function createScenery(THREE, scene, document, playerRadius = PLAYER_RADI
   function finish() {
     for (const { kind, unlit, entries } of batches.values()) {
       const material = kind === 'shadow' ? (shadowInk ??= shadowMaterial()) : unlit === 'powered' ? poweredMaterial : unlit ? unlitMaterial : staticMaterial;
-      const mesh = new THREE.InstancedMesh(shape(kind), material, entries.length);
+      const cells = entries.length >= 64 && !material.transparent
+        ? spatialBuckets(entries, e => [e.world.elements[12], e.world.elements[14]])
+        : [entries.map((_,i)=>i)];
+      for (const [cell, indices] of cells.entries()) {
+      const mesh = new THREE.InstancedMesh(shape(kind), material, indices.length);
       mesh.name = unlit === 'powered' ? 'Powered building ' + kind + ' scenery' : 'Military Base ' + kind + ' scenery';
-      entries.forEach(({ tint, world }, index) => {
+      indices.forEach((source, index) => {
+        const {tint,world}=entries[source];
         mesh.setMatrixAt(index, world);
         mesh.setColorAt(index, color.setHex(tint));
       });
@@ -266,7 +272,9 @@ export function createScenery(THREE, scene, document, playerRadius = PLAYER_RADI
       mesh.castShadow = !unlit && kind !== 'shadow' && kind !== 'disk';
       // Decorative shadows have no coordinate surface in Drone View.
       if (kind === 'shadow') mesh.raycast = () => {};
+      if (cells.length > 1) mesh.name += ' / cell ' + cell;
       scene.add(mesh);
+      }
     }
     batches.clear();
     buildLabels();

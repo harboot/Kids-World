@@ -88,9 +88,9 @@ export function addPanorama(THREE, { scene, mesh, box, facet, matte, instances }
       }
     }
   }
-  instances(box, matte(0x836a48), trunks);
-  instances(facet, matte(0xffffff), broadleaf, broadleaf.map((_, i) => leaves[i % leaves.length]));
-  instances(cone, matte(0xffffff), conifers, conifers.map((_, i) => leaves[(i + 1) % leaves.length]));
+  instances(box, matte(0x836a48), trunks, null, false, 0, true);
+  instances(facet, matte(0xffffff), broadleaf, broadleaf.map((_, i) => leaves[i % leaves.length]), false, 0, true);
+  instances(cone, matte(0xffffff), conifers, conifers.map((_, i) => leaves[(i + 1) % leaves.length]), false, 0, true);
 
   const cloud = new THREE.MeshBasicMaterial({ color: 0xf3f8f7 });
   for (const [x, y, z, yaw] of [[-26, 17, -42, .26], [9, 23, -63, .5], [43, 18, -50, .17],

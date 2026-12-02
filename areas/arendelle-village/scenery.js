@@ -1,3 +1,4 @@
+import { spatialBuckets } from '../../core/object-distance.js';
 import { addGroup, paintCanvasTexture, rectangleBounds, SURFACE_GAP } from '../../core/geometry.js';
 
 // Shared unit meshes keep the village's static architecture and props in a few instance batches.
@@ -133,16 +134,24 @@ export function createScenery(THREE, scene, document, obstacles) {
       for (const { shape, shadow, entries } of parts.values()) {
         if (!geometry.has(shape)) geometry.set(shape, factories[shape]());
         const material = materials[shape] ?? matte;
-        const mesh = new THREE.InstancedMesh(geometry.get(shape), material, entries.length);
+        const cells = parent === scene && entries.length >= 64 && !material.transparent
+          ? spatialBuckets(entries, e => [e.matrix.elements[12], e.matrix.elements[14]])
+          : [entries.map((_,i)=>i)];
+        for (const [cell, indices] of cells.entries()) {
+        const mesh = new THREE.InstancedMesh(geometry.get(shape), material, indices.length);
         mesh.name = 'Village ' + shape + ' instances';
         mesh.castShadow = shadow;
         mesh.receiveShadow = true;
-        entries.forEach(({ ink, matrix }, i) => {
+        indices.forEach((source, i) => {
+          const {ink,matrix}=entries[source];
           mesh.setMatrixAt(i, matrix);
           mesh.setColorAt(i, color.setHex(ink));
         });
         mesh.layers.mask = parent.layers.mask;
+        mesh.computeBoundingSphere();
+        if (cells.length > 1) mesh.name += ' / cell ' + cell;
         parent.add(mesh);
+        }
       }
     }
     batches.clear();
