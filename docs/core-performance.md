@@ -121,4 +121,6 @@ The grid expands bounds by player radius and indexes every intersected cell. Que
 
 ## Current scope
 
-Phase 2 and Phase 3 are integrated selectively in existing areas. Phase 4 static and dynamic grids have been piloted in Princess Gallery; wider migration is a separate task. No universal LOD system or global occlusion engine is implied by this standard.
+Phases 2 and 3 are integrated selectively, and all ten existing areas use the Phase 4 collision grid where applicable. The [CORE performance baseline](performance-baseline.md) records each area’s integration, intentional exceptions, verified results and pending manual measurements.
+
+This standard covers Phases 2–4. Room occlusion remains an opt-in for enclosed exhibits with verified apertures and bounds.

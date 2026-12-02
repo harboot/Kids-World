@@ -52,7 +52,7 @@ Open `?area=garden&view=drone` (or use any registered area ID) and select **Play
 
 ### Frame-time overlay
 
-Open `?area=princess-gallery&view=fps` and select **Play**. The overlay updates about once per second with the P95 time between rendered frames over the last five seconds and its equivalent FPS. A P95 of 33.3 ms means that 95% of sampled frame intervals were at most 33.3 ms, equivalent to a cadence of about 30 FPS. Pausing, hiding the tab, or switching areas starts a fresh sample window when play resumes. The overlay also reports rendering and collision counters; see the [benchmark and validation checklist](docs/core-performance.md#validation-checklist-for-new-areas).
+Open `?area=princess-gallery&view=fps` and select **Play**. The overlay updates about once per second with the P95 time between rendered frames over the last five seconds and its equivalent FPS. A P95 of 33.3 ms means that 95% of sampled frame intervals were at most 33.3 ms, equivalent to a cadence of about 30 FPS. Pausing, hiding the tab, or switching areas starts a fresh sample window when play resumes. The overlay also reports rendering and collision counters. See the [performance baseline and manual checklist](docs/performance-baseline.md) for area coverage and measurement status.
 
 ## Publishing Updates
 
