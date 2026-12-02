@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { areas } from '../game.js';
 import { createReleaseCache } from '../pwa/cache.js';
 import { assetBase, sha256, validateManifest, versionFor } from '../pwa/release.js';
 
@@ -428,14 +429,15 @@ test('the worker shares a download and serves lazy area modules and versioned st
   assert.ok(loaders.includes(hiddenEntry));
   assert.ok(loaders.includes('./areas/kung-fu-hustle/index.js'));
   assert.ok(loaders.includes('./areas/waterfall-valley/index.js'));
-  assert.equal(loaders.length, 10);
+  assert.ok(loaders.includes('./areas/career-city/index.js'));
+  assert.equal(loaders.length, Object.keys(areas).length);
   for (const path of loaders.filter(path => path !== hiddenEntry)) {
     const module = await request(new URL(path, gameURL), 'cors');
     assert.equal(module.status, 200, path);
     assert.match(module.headers.get('Content-Type'), /javascript/);
     assert.equal(await module.text(), path);
   }
-  for (const path of ['./areas/kung-fu-hustle/coolie-model.js', './core/humanoid/rig.js',
+  for (const path of ['./areas/career-city/layout.js', './areas/kung-fu-hustle/coolie-model.js', './core/humanoid/rig.js',
     './core/humanoid/profile.js', './core/humanoid/pose.js', './core/humanoid/ik.js',
     './core/humanoid/character-builder.js', './core/humanoid/body.js', './core/humanoid/head.js',
     './core/humanoid/accessory.js', './core/humanoid/asset-validation.js', './core/humanoid/equipment.js',
