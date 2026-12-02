@@ -537,3 +537,38 @@ test('Tailor stands at east fabric shop, holds a Hung Gar guard nearby and relax
   frame(40,new THREE.Vector3(near.x,EYE_HEIGHT+3.25,near.z));
   assert.ok(Math.abs(torso.position.y-.99)<1e-6);
 });
+
+test('sheared courtyard batches retain visible wall and stair vertices at the frustum edge', async t => {
+  const { visit: { scene } } = await start(t);
+  scene.updateMatrixWorld(true);
+  const camera = new THREE.PerspectiveCamera(62, 16 / 9, .07, 115);
+  camera.position.set(-22.8, EYE_HEIGHT, 14.4);
+  camera.rotation.set(.6, -.367, 0, 'YXZ');
+  camera.updateMatrixWorld();
+  const projection = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  const frustum = new THREE.Frustum().setFromProjectionMatrix(projection);
+  const matrix = new THREE.Matrix4();
+  const point = new THREE.Vector3();
+  const names = new Set();
+  let visibleFlight = false;
+  scene.traverse(mesh => {
+    if (!mesh.isInstancedMesh || !['West wing wall', 'Stair flight'].includes(mesh.name)) return;
+    names.add(mesh.name);
+    assert.equal(mesh.frustumCulled, true);
+    const { center, radius } = mesh.boundingSphere;
+    const positions = mesh.geometry.getAttribute('position');
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix);
+      for (let j = 0; j < positions.count; j++) {
+        point.fromBufferAttribute(positions, j).applyMatrix4(matrix);
+        assert.ok(point.distanceTo(center) <= radius + 1e-6, `${mesh.name} vertex lies outside its bounds`);
+        if (mesh.name === 'Stair flight' && frustum.containsPoint(point.applyMatrix4(mesh.matrixWorld))) {
+          visibleFlight = true;
+          assert.ok(frustum.intersectsObject(mesh), 'visible stair geometry must survive frustum culling');
+        }
+      }
+    }
+  });
+  assert.deepEqual(names, new Set(['West wing wall', 'Stair flight']));
+  assert.ok(visibleFlight);
+});

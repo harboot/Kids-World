@@ -39,6 +39,7 @@ export function masonryKit(THREE, scene) {
   const color = new THREE.Color();
   const transform = new THREE.Object3D();
   const projection = new THREE.Matrix4();
+  let sheared = false;
 
   function place(geometry, paint, x, y, z, width, height, depth, yaw = 0, pitch = 0, roll = 0, shadow = true) {
     const key = geometry.id + ':' + shadow;
@@ -47,7 +48,7 @@ export function masonryKit(THREE, scene) {
     transform.rotation.set(pitch, yaw, roll, 'YXZ');
     transform.scale.set(width, height, depth);
     transform.updateMatrix();
-    parts.get(key).instances.push({ matrix: transform.matrix.clone().premultiply(projection), paint });
+    parts.get(key).instances.push({ matrix: transform.matrix.clone().premultiply(projection), paint, sheared });
   }
 
   function box(...args) { place(boxGeometry, ...args); }
@@ -127,7 +128,13 @@ export function masonryKit(THREE, scene) {
       const shear = side * wingSlope;
       projection.elements[8] = shear;
       projection.elements[12] = -gallery.court * shear;
-      try { draw(); } finally { projection.identity(); }
+      sheared = shear !== 0;
+      try {
+        draw();
+      } finally {
+        projection.identity();
+        sheared = false;
+      }
     },
     ground(hole) {
       if(hole)ground.holes=[new THREE.Path(hole.map(([x,z])=>new THREE.Vector2(x,z)))];
@@ -167,7 +174,14 @@ export function masonryKit(THREE, scene) {
           mesh.setMatrixAt(i, part.matrix);
           mesh.setColorAt(i, color.setHex(part.paint));
         });
-          mesh.computeBoundingSphere();
+          if (indices.some(index => instances[index].sheared)) {
+            // Three.js scales instance spheres by the longest matrix axis,
+            // which can underestimate bounds under shear. The box covers all corners.
+            mesh.computeBoundingBox();
+            mesh.boundingSphere = mesh.boundingBox.getBoundingSphere(new THREE.Sphere());
+          } else {
+            mesh.computeBoundingSphere();
+          }
           scene.add(mesh);
         }
       }
