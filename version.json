@@ -1,5 +1,5 @@
 {
-  "version": "85cae3802919d13529091987dd58c58e62979f57e80d2daff5f8763a617949f1",
+  "version": "69bf7109cb115474aa6627a958badfa595975347af6cfa4e3fb4d5e14ffcdbfc",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "25227402b77bfb00ba21b8010748dd411ce1891a2b41353b064977fc1063a625"
+      "revision": "483b9199313b3e3ec6d01a9489413f9c6b220e1d787fe3d77476b2b0b49e27ce"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -471,7 +471,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "881fbd7f5aedee767ab9b9c360d354a8251b42eb2facb1dd505a4960249202dd"
+      "revision": "7018d6174dfe114240ec91fdff5b020d8c4addeaeedf4c1d25b5c8abc8023aad"
     },
     {
       "path": "./areas/military-base/jeep.js",
@@ -543,7 +543,7 @@
     },
     {
       "path": "./areas/military-base/soldiers.js",
-      "revision": "f1ec24b8e0076745cf66c6478d307e44022f6bd083fa350405ddcb478a8102ad"
+      "revision": "2e324835fc885bbfeedd7ef63d8e976b2be6c00bc897997a8f496036cd42111f"
     },
     {
       "path": "./areas/military-base/supply-forklift.js",
