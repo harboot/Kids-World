@@ -16,6 +16,7 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
   const { group, groundShadow } = kit;
   const { add } = moving;
   const poses = [];
+  const actorSites=[];
   const gestures = new Map();
   // The model faces +Z, so its right shoulder is on local -X.
   const { THREE } = kit;
@@ -37,6 +38,7 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
     const skin = skinTones[index % skinTones.length];
     const colors = uniforms[role];
     const npc = group(name, x, elevation, z, yaw, parent);
+    if(parent===kit.scene)actorSites.push([x,z]);
     const rig=createMilitaryHuman(kit,moving,npc,{
       id:'military-'+index,body:{preset:role==='guard'?'muscular':'normal',height:1.68,
         shoulderWidth:.49,hipWidth:.218,armThickness:1.04,legThickness:1.03,headSize:1.04},
@@ -78,6 +80,32 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
     mountHelmet(kit,moving,head,colors.helmet,role,1.68/1.82*1.04);
     if (!route && action !== 'sleep') groundShadow(npc, .143, -.11, .84, .68, .048);
     if (route?.length > 2) moving.groundShadow(npc, .06, -.05, .84, .68, .048);
+    let bag;
+    if(action==='boxing'){
+      // Each soldier trains on their own freestanding padded bag.
+      const stand=group(name+' training bag stand',0,0,.79,0,npc);
+      kit.part(stand,'drum',0x3a4548,0,.085,0,.36,.17,.36);
+      kit.part(stand,'drum',0x77868a,0,.49,0,.07,.69,.07);
+      bag=group('Boxing bag swinging pad',0,.82,0,0,stand);
+      add(bag,'drum',0x824c3d,0,.40,0,.235,.75,.235);
+      add(bag,'drum',0x353f44,0,.09,0,.24,.07,.24);
+      add(bag,'drum',0x353f44,0,.75,0,.24,.07,.24);
+      kit.solid(stand,0,0,.55,.55,1.60);
+      for(const side of ['left','right']){
+        const hand=rig.joints.get(side+'Wrist')??rig.joints.get(side+'Hand');
+        if(hand)add(hand,'cap',0xa95341,0,-.065,0,.085,.10,.085);
+      }
+    }
+    if(action==='map'){
+      const map=group('Unfolded field map',0,.015,.415,0,chest);
+      map.rotation.x=-.12;
+      add(map,'box',0xe4d7aa,0,0,0,.51,.014,.34);
+      for(const xx of [-.16,0,.16])add(map,'box',0xa9ae84,xx,.010,0,.009,.006,.31);
+      for(const zz of [-.10,0,.10])add(map,'box',0xa9ae84,0,.010,zz,.48,.006,.009);
+      add(map,'box',0x51859a,-.10,.016,.015,.035,.006,.29,[0,.35,0]);
+      add(map,'box',0x9c7750,.07,.016,.04,.29,.006,.018,[0,-.5,0]);
+      add(map,'box',0x9d5143,.14,.021,-.06,.038,.006,.038);
+    }
     const shouldPose = createAnimationDistanceGate();
     const radius=.36;
     if(action!=='sleep')actors?.add(npc,radius,1.75);
@@ -121,6 +149,45 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
         legs[i].rotation.x=-swing*gait*.77;
         knees[i].rotation.x=Math.max(0,-swing)*gait*.65;
         ankles[i].rotation.x=-legs[i].rotation.x-knees[i].rotation.x;
+      }
+      // Non-mission activities use the same throttled rig update as patrols.
+      if(action==='boxing'){
+        const t=time*2.35+index*.97;
+        const punches=[Math.pow(Math.max(0,Math.sin(t)),5),Math.pow(Math.max(0,-Math.sin(t)),5)];
+        core.position.y=.775+Math.sin(t*2)*.012;
+        chest.rotation.y=(punches[0]-punches[1])*.12;
+        head.rotation.x=.045;
+        for(let i=0;i<2;i++){
+          const p=punches[i];
+          arms[i].rotation.set(-.70-.79*p,0,i===0?-.12:.12);
+          elbows[i].rotation.x=-1.70+1.62*p;
+          legs[i].rotation.x=i===0?-.08:.08;
+          knees[i].rotation.x=.13;
+          ankles[i].rotation.x=-legs[i].rotation.x-knees[i].rotation.x;
+        }
+        bag.rotation.x=(punches[0]+punches[1])*.11;
+        return;
+      }
+      if(action==='talk'){
+        const t=time*.87;
+        const speaking=Math.max(0,Math.sin(t+(index%2)*Math.PI));
+        head.rotation.x=Math.sin(time*2.3)*.06;
+        head.rotation.y=Math.sin(time*.8)*.09;
+        arms[0].rotation.x=-.20-.65*speaking;
+        elbows[0].rotation.x=-.30-.80*speaking;
+        arms[0].rotation.z=-.13-.14*speaking;
+        arms[1].rotation.x=-.10-.18*speaking;
+        elbows[1].rotation.x=-.25*speaking;
+        return;
+      }
+      if(action==='map'){
+        head.rotation.x=.38+Math.sin(time*.8)*.045;
+        head.rotation.y=Math.sin(time*.65)*.10;
+        for(let i=0;i<2;i++){
+          arms[i].rotation.set(-.70,0,i===0?-.035:.035);
+          elbows[i].rotation.x=-1.03;
+        }
+        return;
       }
       const gesture = gestures.get(name);
       if (gesture) {
@@ -202,6 +269,37 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
     person('Ambient soldier patrol '+(i+1), 'guard', x, z,
       Math.atan2(endX-x,endZ-z)+Math.PI/2, 'patrol', [endX,endZ,rate]);
   }
+  // Choose unobstructed sites near the training court and headquarters,
+  // leaving the existing mission paths and formation untouched.
+  function clearSite(x,z,r=.85){
+    if(actorSites.some(([a,b])=>Math.hypot(x-a,z-b)<r+.45))return false;
+    return !kit.obstacles.some(o=>{
+      if(o.dynamicCollision||o.height<=.18)return false;
+      const p=o.footprint;
+      if(!p)return x>=o.left-r&&x<=o.right+r&&z>=o.front-r&&z<=o.back+r;
+      const a=x-p.x,b=z-p.z,c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+      return Math.abs(a*c-b*s)<p.width/2+r&&Math.abs(a*s+b*c)<p.depth/2+r;
+    });
+  }
+  function chooseSite(candidates,r,accept=()=>true){
+    for(const [x,z] of candidates)if(clearSite(x,z,r)&&accept(x,z))return [x,z];
+    return null;
+  }
+  const trainingSites=[];
+  for(const z of [-43.7,-44.8,-42.6,-26.5,-25.1])for(const x of [-19.2,-16.5,-13.8,-11.1,-21.9])trainingSites.push([x,z]);
+  for(let i=0;i<3;i++){
+    const site=chooseSite(trainingSites,1.05,(x,z)=>clearSite(x,z+.79,.50));
+    if(site)person('Boxing practice soldier '+(i+1),'guard',...site,0,'boxing');
+  }
+  const socialSites=[[-21.6,14.5],[-23.7,13.8],[-19.2,15.5],[-24.6,7],[-6.5,13.8],[-5.5,16.5],[-36.2,13.5],[-35.8,16.1]];
+  const talk=chooseSite(socialSites,.85,(x,z)=>clearSite(x+1.35,z,.85));
+  if(talk){
+    const [x,z]=talk;
+    person('Conversation soldier 1','guard',x,z,Math.PI/2,'talk');
+    person('Conversation soldier 2','guard',x+1.35,z,-Math.PI/2,'talk');
+  }
+  const mapSite=chooseSite([[-7.2,11.8],[-21.2,8.6],[-22.5,16.1],...socialSites],.80);
+  if(mapSite)person('Field map reading soldier','guard',...mapSite,.25,'map');
   const sleeper={point:{x:localPoint.x,y:localPoint.y,z:localPoint.z},wake(){if(wakeTime<0)wakeTime=0;},get ready(){return wakeTime>=1.25;}};
   return {
     sleeper,

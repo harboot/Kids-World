@@ -12,6 +12,7 @@ import { buildSoldiers } from './soldiers.js';
 import { buildAmbientPatrols } from './ambient-patrols.js';
 import { createActorBarriers } from './actor-barriers.js';
 import { buildSupplyForklift } from './supply-forklift.js';
+import { buildPassingAircraft } from './passing-aircraft.js';
 import { buildTerrain } from './terrain.js';
 import { buildVehicles } from './vehicles.js';
 import { createTankDriving } from './tank-driving.js';
@@ -60,6 +61,7 @@ export const militaryBase = {
     });
     const lighting = createNightLighting({ kit, moving, props, missions, generator, tank: drivable, driving, jeep: drivableJeep, jeepDriving });
     const forklift = buildSupplyForklift(kit, moving, actors, actorRadius);
+    const passingAircraft = buildPassingAircraft(kit);
     actors.sync();
     kit.finish();
     moving.build();
@@ -87,6 +89,7 @@ export const militaryBase = {
         poseFlag(0);
         ambientPatrols.update(0);
         forklift.reset();
+        passingAircraft.update(0);
         soldiers.update(0, 0);
         actors.sync();
         lighting.update(metadata.spawn);
@@ -99,6 +102,7 @@ export const militaryBase = {
           poseFlag(time);
           ambientPatrols.update(time, position ?? camera?.position);
           forklift.update(dt, position ?? camera?.position);
+          passingAircraft.update(time);
         }
         hangar.update(dt, position);
         missions.update(dt, position);

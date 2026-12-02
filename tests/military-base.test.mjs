@@ -300,3 +300,32 @@ test('supply forklift transports a lumber pallet, yields to the player, and rese
   assert.deepEqual(forklift.position.toArray(),start.toArray());
   assert.deepEqual(pallet.position.toArray(),cargo.toArray());
 });
+
+test('passing transport remains above helicopter cruise altitude and cycles off-screen',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const aircraft=visit.scene.getObjectByName('Passing military aircraft');
+  assert.ok(aircraft&&!aircraft.visible);
+  visit.area.update(12,{x:0,y:1.68,z:0});
+  assert.ok(aircraft.visible&&aircraft.position.y>=64);
+  const x=aircraft.position.x;
+  visit.area.update(2,{x:0,y:1.68,z:0});
+  assert.ok(aircraft.position.x>x);
+  visit.area.update(22,{x:0,y:1.68,z:0});
+  assert.equal(aircraft.visible,false);
+  visit.area.reset();assert.equal(aircraft.visible,false);
+});
+test('ambient boxing, conversation and map NPCs are present and animated',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit;
+  const boxers=scene.children.filter(o=>o.name.startsWith('Boxing practice soldier '));
+  assert.equal(boxers.length,3);
+  assert.ok(scene.getObjectByName('Conversation soldier 1'));
+  assert.ok(scene.getObjectByName('Conversation soldier 2'));
+  assert.ok(scene.getObjectByName('Field map reading soldier')?.getObjectByName('Unfolded field map'));
+  const bag=boxers[0].getObjectByName('Boxing bag swinging pad');
+  const before=bag.rotation.x;
+  area.update(.42,boxers[0].position);
+  assert.notEqual(bag.rotation.x,before);
+  const {x,z}=boxers[0].position;
+  assert.equal(walkElevation(area,{x:x-1,z},x,z,0,true),null);
+});
