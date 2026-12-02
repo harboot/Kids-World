@@ -1,5 +1,5 @@
 {
-  "version": "06014c98190229c250fd11004432b2ec4c45101ca8e0bd9d238b00e8a83fc57b",
+  "version": "6d34eb86cdf61ff273026c7fda128c18f60fc3b3d14d51266483a55e1dbd47a9",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d927a52dfda4e2e328a56483673971b2f413247af972b84bed66efb98355b616"
+      "revision": "5dae7041d21dba41b902a4ac481fdebc939c38b6bb1438e7c33b26330b77cd4b"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -167,11 +167,11 @@
     },
     {
       "path": "./areas/flower-garden/garden-terrain.js",
-      "revision": "ed0302f016400290e046490325465c6de1dad77a42a2e9666f9dabc5dd4ad8ff"
+      "revision": "277071ee61b0b8eb6ed9b60fbdbc0c9ba4574c661bc59cc1efd5c47e6a2e3d82"
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "b997b240ae3af804177bdd81a2d7dd059c3338fbe1e74e50a16187e831225bb9"
+      "revision": "45617a9bd51bddfa82afaffcb76771335d10c2988e833e657ce1f8d8ff9e95fa"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -711,7 +711,7 @@
     },
     {
       "path": "./areas/snow-basin/index.js",
-      "revision": "f1c80ac536413cd3e76f92563bae63c9dd8eb79fc312a3e1f2080f4ce9f8da01"
+      "revision": "5d896b2684a26114194a6783be11515ad381e77f5be1bc8f32ad705dceb57cae"
     },
     {
       "path": "./areas/snow-basin/kristoff.js",
@@ -739,7 +739,7 @@
     },
     {
       "path": "./areas/snow-basin/scenery.js",
-      "revision": "92984f9b5c7310136957dc0bfe540fd973bd8b661e5d6b6e96ed875aea325028"
+      "revision": "85aa1da823cefdac724c8f7dffa82d885745d430456367457abfa73982c6d024"
     },
     {
       "path": "./areas/snow-basin/skating.js",
@@ -763,7 +763,7 @@
     },
     {
       "path": "./areas/snow-basin/terrain.js",
-      "revision": "00717357e6a3e982c4151a67a54a33cee2fbee50fce69f7068b270fb6b998f90"
+      "revision": "518b67ab8ed5e5efa47087549cb3b5b2c726373a702d0d2aa91d7e4acd419aac"
     },
     {
       "path": "./areas/snow-basin/trolls.js",
