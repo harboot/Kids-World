@@ -12,7 +12,7 @@ Keep area-specific models and behavior in their area. Group simple models or ani
 
 ## CORE performance standards for new areas
 
-Follow [CORE performance standards](docs/core-performance.md) for every new area and major redesign: Phase 2 cosmetic animation distance gates, Phase 3 spatial rendering and selective distance culling, and Phase 4 static/dynamic collision grids. Reuse shared helpers, integrate each applicable feature explicitly, and document justified exceptions. Preserve gameplay, visual quality and existing narrow-phase collision. Include the performance and regression checklist in area PRs; do not assume CORE features automatically apply to every area.
+Follow [CORE performance standards](docs/core-performance.md) for every new area and major redesign: Phase 2 cosmetic animation distance gates, Phase 3 spatial rendering and selective distance culling, and Phase 4 static/dynamic collision grids. Reuse shared helpers, integrate each applicable feature explicitly, and document justified exceptions. Preserve gameplay, visual quality and existing narrow-phase collision. Use the [performance baseline](docs/performance-baseline.md) to check existing integrations, verified results and pending measurements. Include the performance and regression checklist in area PRs, and update the baseline when integration status or verified measurements change.
 
 ## Testing and validation (best effort)
 

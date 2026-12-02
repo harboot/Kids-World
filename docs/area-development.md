@@ -7,7 +7,7 @@
 3. Use the metadata ID as the registry key in `game.js`. Read its metadata from `areaMetadata['<id>']` and declare `loadModule: () => import('./areas/<folder>/index.js')` with a literal path. Use `publicArea(metadata, folder, loadModule)` to register a public area and its thumbnail.
 4. Save the area thumbnail as a 480 × 270 JPEG of at most 25 KB (25,000 bytes), named after its folder, such as `areas/princess-gallery/princess-gallery.jpg`. Public areas require a thumbnail.
 5. Open `?area=<id>` locally and add `&view=drone` to inspect surfaces. Add regression tests for routing, reset, and mission completion.
-6. Apply the [CORE performance standards](core-performance.md): animation distance gates, spatial rendering/distance culling and static/dynamic collision partitioning. Benchmark and document exceptions.
+6. Apply the [CORE performance standards](core-performance.md) for animation distance gates, spatial rendering and distance culling, and static and dynamic collision partitioning. Use the [manual validation checklist](performance-baseline.md#manual-gameplay-and-performance-checklist) and record verified measurements and exceptions in the [performance baseline](performance-baseline.md).
 7. Regenerate the area statistics and PWA manifest, then validate the release.
 
 ```sh
