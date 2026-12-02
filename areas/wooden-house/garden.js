@@ -9,8 +9,13 @@ export function buildGarden(THREE,scene,builder){
   const yard=group('Fenced front garden',0,0,0);
   part(yard,0x91b970,0,-.15,0,100,.28,100);
   const mid=(YARD.front+YARD.back)/2;
-  // Picket fence is both visual and a hard playable boundary.
-  for(const [x,z,w,d] of [[0,YARD.front,28,.14],[0,YARD.back,28,.14],[YARD.left,mid,.14,25],[YARD.right,mid,.14,25]]){
+  // Split the front pickets around a real-looking closed garden gate, aligned
+  // with the front path. The existing yard boundary still prevents exit.
+  const gateWidth=2.24,gateLeft=ENTRY_X-gateWidth/2,gateRight=ENTRY_X+gateWidth/2;
+  const leftSpan=gateLeft-YARD.left,rightSpan=YARD.right-gateRight;
+  for(const [x,z,w,d] of [[YARD.left+leftSpan/2,YARD.front,leftSpan,.14],
+    [gateRight+rightSpan/2,YARD.front,rightSpan,.14],
+    [0,YARD.back,28,.14],[YARD.left,mid,.14,25],[YARD.right,mid,.14,25]]){
     const horizontal=w>d,n=Math.ceil(Math.max(w,d)/.48);
     for(const y of [.35,.83])part(yard,0xe9dcc0,x,y,z,w,y===.35?.11:.13,d);
     for(let i=0;i<=n;i++){
@@ -18,6 +23,41 @@ export function buildGarden(THREE,scene,builder){
       part(yard,0xf1e4ca,x+(horizontal?t*w:0),.62,z+(horizontal?0:t*d),.13,1.24,.13);
     }
   }
+  // A pair of substantial posts and two closed wooden leaves, with real
+  // gaps between pickets, diagonal braces, hinges and a central latch.
+  const gate=group('Closed front garden gate',ENTRY_X,0,YARD.front,yard);
+  const paint=0xf1e4ca,rail=0xe4d3b7,post=0xe9dbc3,metal=0x58656a;
+  const g=(parent,c,x,y,z,w,h,d,shape='box')=>part(parent,c,x,y,z,w,h,d,shape);
+  for(const side of [-1,1]){
+    const x=side*gateWidth/2;
+    g(gate,post,x,.76,0,.22,1.52,.23);
+    g(gate,rail,x,.095,0,.30,.19,.30);
+    g(gate,paint,x,1.53,0,.30,.085,.30);
+    g(gate,paint,x,1.61,0,.29,.14,.29,'peak');
+    const leafWidth=gateWidth/2-.15;
+    const leaf=group('Garden gate leaf',side*(leafWidth/2+.035),0,0,gate);
+    for(const y of [.29,.82])g(leaf,rail,0,y,.025,leafWidth,.105,.10);
+    for(let i=0;i<5;i++){
+      const px=(i-2)*leafWidth/5,h=1.18+.11*(1-Math.abs(i-2)/2);
+      g(leaf,paint,px,.10+h/2,0,.135,h,.095);
+      g(leaf,paint,px,.10+h+.045,0,.135,.09,.095,'peak');
+    }
+    // Diagonal brace on the garden-facing side, anchored at both rails.
+    const brace=g(leaf,rail,0,.55,-.079,Math.hypot(leafWidth-.12,.53),.085,.055);
+    brace.rotation.z=-side*Math.atan2(.53,leafWidth-.12);
+    for(const y of [.31,.83]){
+      g(gate,metal,x-side*.095,y,-.105,.24,.085,.045);
+      g(gate,metal,x-side*.18,y,-.135,.054,.054,.023,'ball');
+    }
+  }
+  // Central latch, handle and small lock detail face the garden.
+  g(gate,metal,0,.87,-.105,.24,.065,.055);
+  g(gate,metal,-.15,.87,-.14,.095,.15,.045);
+  g(gate,metal,.15,.87,-.14,.095,.15,.045);
+  g(gate,0xbaa276,.03,.76,-.155,.10,.13,.055);
+  g(gate,metal,.03,.835,-.155,.065,.065,.05,'round');
+  // Finish the path at the gate with a slightly raised stone threshold.
+  g(gate,0xc9c2ad,0,.025,-.19,2.16,.045,.48);
   // Front path joins the new threshold and leaves the flowerbed accessible.
   part(yard,0xc6ad89,ENTRY_X,.013,(FRONT+YARD.front)/2,2.15,.045,YARD.front-FRONT-.25);
   for(let i=0;i<8;i++)part(yard,0xddd0b7,ENTRY_X,.043,6.2+i*.99,1.84,.023,.76);
@@ -310,13 +350,8 @@ export function buildTreeHouse(THREE,scene,builder,{reducedMotion=()=>false}={})
   ];
   function blocks(x,z,r){return walls.some(([l,rr,f,b])=>nearRect(x,z,r,l,rr,f,b));}
   function ceiling(x,z){return within(x,z,CL,CR,A-.1,C+.1)?T-.09:undefined;}
-  const onDeck=p=>p&&isDeck(p.x,p.z)&&Math.abs(p.y-EYE_HEIGHT-H)<.65;
-  // Telescope stays as scenery; only the bench exposes an interaction.
-  const interactions=[
-    {label:'Sit in tree house',x:10.39,z:11.66,anchorY:H+.64,radius:1.25,requiresView:true,reachable:onDeck,
-      act({sit}={}){sit?.({x:10.23,y:H+1.20,z:11.66,yaw:-Math.PI/2},'Stand up');}}
-  ];
-  return {ground,blocks,ceiling,interactions,
+  // Bench and telescope are decorative; the tree house has no action prompts.
+  return {ground,blocks,ceiling,
     reset(){time=0;poseFlag(0);},
     update(dt,pos){
       if(!pos||Math.hypot(pos.x-11.5,pos.z-12)>18||reducedMotion())return;
