@@ -38,7 +38,7 @@ export function createArchitecture(THREE) {
     }
 
     function solid(x, z, w, d) {
-      solids.push(rectangleBounds(x, z, w, d));
+      solids.push({...rectangleBounds(x, z, w, d),staticCollision:true});
     }
 
     function block(color, x, y, z, w, h, d) {

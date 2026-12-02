@@ -1,3 +1,5 @@
+import { createCollisionGrid } from '../../core/collision-grid.js';
+import { PLAYER_RADIUS } from '../../core/movement.js';
 import { metadata } from './metadata.js';
 import { music } from './music.js';
 import { courtyardLayout } from './layout.js';
@@ -34,8 +36,10 @@ export default {
       cinematic.reset();courtyard.resetSounds();courtyard.coolie.reset();courtyard.sauce.reset();courtyard.donut.reset();
       courtyard.axeGang.reset();courtyard.harpists.reset();courtyard.fong.reset();courtyard.lipstick.reset();progress.reset();
     }
+    const collisionGrid=createCollisionGrid(layout.obstacles,{cellSize:8,radius:PLAYER_RADIUS});
     return {
       obstacles: layout.obstacles,
+      collisionGrid,
       jumpSpeed: 7.65,
       fallGravity: 36,
       interactions: [cinematic.trigger, courtyard.sauce.trigger, courtyard.donut.trigger, courtyard.axeGang.trigger, courtyard.harpists.trigger, courtyard.fong.trigger],

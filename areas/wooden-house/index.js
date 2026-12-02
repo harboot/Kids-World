@@ -1,3 +1,5 @@
+import { createCollisionGrid } from '../../core/collision-grid.js';
+import { PLAYER_RADIUS } from '../../core/movement.js';
 import { buildGarden, buildFrontDoor } from './garden.js';
 import { addCleaningSparkles, createCleaningMissions } from './cleaning.js';
 import { buildFamily } from './family.js';
@@ -48,8 +50,10 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
     },
   });
 
+  const collisionGrid=createCollisionGrid(obstacles,{cellSize:8,radius:PLAYER_RADIUS});
   return {
     obstacles,
+    collisionGrid,
     getGroundHeight: houseGround,
     getCeilingHeight: houseCeiling,
     blocksGround(x, z, radius = .34, feet = 0) {

@@ -152,13 +152,15 @@ export function courtyardLayout() {
   function solid(x, z, width, depth, height, side = 0) {
     const bounds = rectangleBounds(x, z, width, depth);
     if (!side) {
-      obstacles.push({ ...bounds, height });
+      obstacles.push({ ...bounds, height, staticCollision: true });
       return;
     }
     const { left, right, front, back } = bounds;
     const points = [[left, front], [right, front], [right, back], [left, back]]
       .map(([u, v]) => [wingX(side, u, v), v]);
     obstacles.push({
+      left:Math.min(...points.map(p=>p[0])), right:Math.max(...points.map(p=>p[0])),
+      front, back, staticCollision:true,
       height,
       touches(px, pz) {
         if (inside(bounds, wingX(-side, px, pz), pz)) return true;

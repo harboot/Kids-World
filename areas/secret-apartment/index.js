@@ -1,3 +1,5 @@
+import { createCollisionGrid } from '../../core/collision-grid.js';
+import { PLAYER_RADIUS } from '../../core/movement.js';
 import { overlaps } from '../../core/movement.js';
 import { buildBasement } from './basement.js';
 import { createApartmentCinematic } from './cinematic.js';
@@ -85,7 +87,11 @@ function loadApartment({ THREE, scene, camera, hud, signal, onCleanup, playCue =
     },
     enabled: () => !signal?.aborted && !mission.cinematic,
   });
-  for (const { b } of Object.values(zones)) b.finish();
+  for (const zone of Object.values(zones)) {
+    zone.b.finish();
+    zone.solidGrid=createCollisionGrid(zone.solids,{cellSize:8,radius:PLAYER_RADIUS});
+    zone.walkableGrid=createCollisionGrid(zone.walkables,{cellSize:8,radius:PLAYER_RADIUS});
+  }
 
   const missionStatus = {
     missions: mission.missionStatus.missions,
@@ -97,6 +103,7 @@ function loadApartment({ THREE, scene, camera, hud, signal, onCleanup, playCue =
   };
   return {
     get obstacles() { return zones[active].walkables; },
+    get collisionGrid() { return zones[active].walkableGrid; },
     interactions: [...elevator.interactions, ...basement.interactions, ...floor8.interactions, ...floor17.interactions],
     get missionStatus() { return missionStatus; },
     get droneView() {
@@ -115,7 +122,7 @@ function loadApartment({ THREE, scene, camera, hud, signal, onCleanup, playCue =
       const zone = zones[active];
       const localX = x - zone.x;
       return !inZone(active, localX, z, zone.doorZ) ||
-        zone.solids.some(solid => overlaps(solid, localX, z)) ||
+        zone.solidGrid.query(localX,z).some(solid => overlaps(solid, localX, z)) ||
         elevator.blocks(active, localX, z) || features[active].blocks(localX, z);
     },
     getGroundVelocity(x, z, feet) {

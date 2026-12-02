@@ -65,6 +65,7 @@ export function createHouseBuilder(THREE, scene, obstacles, upper) {
             batch.setMatrixAt(i, mesh.matrixWorld);
             batch.setColorAt(i, color.setHex(hex));
           });
+          batch.computeBoundingSphere();
           scene.add(batch);
         }
       }
@@ -78,7 +79,7 @@ export function createHouseBuilder(THREE, scene, obstacles, upper) {
       upper.add(x, z, width, depth, height, floor);
       return;
     }
-    obstacles.push({ ...rectangleBounds(x, z, width, depth), height });
+    obstacles.push({ ...rectangleBounds(x, z, width, depth), height, staticCollision:true });
   }
 
   return { group, part, solid, batchArchitecture };
