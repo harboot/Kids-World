@@ -1,5 +1,5 @@
 {
-  "version": "09dca761e883127b03b693144d47e7e4df083d6f7a2d46c0220a431572eba3e3",
+  "version": "55b9b35dcba577b3462e016e613ecc4b7905c854c6d9934e31e7296aae6db0c4",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "ef22165daaebea57ea407ae72dba5f1d581e749efe8525759bd4f5b6951875c2"
+      "revision": "e45bc6374596e0c95bce9e52079167e31deb154215f57f63b90d97292a98ffdc"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -187,7 +187,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-decor.js",
-      "revision": "9239618c310d55d8fc121e45e31002708e94912099a0842236917e232548a1a1"
+      "revision": "3b7fc9dec2592d2e306fbcaa7e582c1325894ddb175d004a084e4c3f7a3354b0"
     },
     {
       "path": "./areas/flower-garden/garden-environment.js",
@@ -219,11 +219,11 @@
     },
     {
       "path": "./areas/flower-garden/garden-terrain.js",
-      "revision": "d5af58389812c1041c41dccd2f3d5a859c948d1fdd752c46dc4c995129abeab6"
+      "revision": "c6eb384762949b03eed1861e52b957d8bd6ef13e88f3c2b3af91817f115957b5"
     },
     {
       "path": "./areas/flower-garden/garden-wildlife.js",
-      "revision": "3ba4011f8387a8b22ddba8d665eb509d5b42e2e53b3c9f7b5bc0e749f17d6617"
+      "revision": "42150a89909aca74c30b49a6e54fd2f3df0db4c141fe8c731c06bbc349e6a282"
     },
     {
       "path": "./areas/flower-garden/index.js",
