@@ -1,5 +1,5 @@
 {
-  "version": "28ee9b02eee3fd1c1f08d925113ecf149a974f006deb5f0125e93acef19bcb3a",
+  "version": "ceb3e8ed2b06544a84fc7fc9633cc70b5b46c0804f24533d1f040146ee32dd4e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "420901fcc075dd8b1cfd9876e97c0f77c46b34dba30697b2c1d02f24dee3f0e5"
+      "revision": "efd8dd2fd8c41c083a0d0e7a76a526684e06be1c29599addfbf3c46c368c551a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -27,7 +27,7 @@
     },
     {
       "path": "./areas/arendelle-village/butterfly-meadow.js",
-      "revision": "9b3dd43a672a707e3bb155bb4cb6a578aaa295dad4129e435bdf7509ef1f86fe"
+      "revision": "d7a6961b655cc8fad555e62899bf481db99c99ef4207d3b45b880ec7fc77fa8d"
     },
     {
       "path": "./areas/arendelle-village/clearance.js",
@@ -47,7 +47,7 @@
     },
     {
       "path": "./areas/arendelle-village/fountain.js",
-      "revision": "fe50864e88f43a40e18dc0e8fa146f29e48a887f8b3aa210956b948317265254"
+      "revision": "312a5b4f52889226d8ae30e84a244a3abbe8487d50804480ce5ff7c222b4a750"
     },
     {
       "path": "./areas/arendelle-village/harbor.js",
@@ -87,7 +87,7 @@
     },
     {
       "path": "./areas/arendelle-village/scenery.js",
-      "revision": "7cc41c6c864956e15ee5b0799afd4674711e95d3386fab1add633a1802ca54dd"
+      "revision": "34b2f063715f8726098b44b53af8cf3735d542cc3d057cd81fa8b8aaea56ffa1"
     },
     {
       "path": "./areas/arendelle-village/shop-displays.js",
@@ -103,7 +103,7 @@
     },
     {
       "path": "./areas/arendelle-village/terrain.js",
-      "revision": "73531735aced5c526bdd553485e6119c86b5eef990fbfaa346c5b43f916d4cc8"
+      "revision": "f3764595503396f2d921386cd1a92edd469adab389a93e65dc85cd6c6a0fd61b"
     },
     {
       "path": "./areas/arendelle-village/villager-routes.js",
@@ -1128,6 +1128,10 @@
     {
       "path": "./core/spatial-audio.js",
       "revision": "2976336697237be3003d9a1342b3c34eb7955a7102066947f622312980a20945"
+    },
+    {
+      "path": "./core/spatial-geometry.js",
+      "revision": "da7abbf8295aa388a8e78c8d87cff10a603ca72b5512fc2db581329b9ae74abb"
     },
     {
       "path": "./core/vehicle-driving.js",
