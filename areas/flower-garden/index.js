@@ -7,6 +7,7 @@ import { seededRandom } from '../../core/random.js';
 import { createAnimals } from './garden-animals.js';
 import { addBalloon } from './garden-balloon.js';
 import { addGardenBirds } from './garden-birds.js';
+import { addGardenWildlife } from './garden-wildlife.js';
 import { createGardenBatcher } from './garden-batches.js';
 import { addCabin } from './garden-cabin.js';
 import { addCave, CAVE_MOUTHS } from './garden-cave.js';
@@ -303,6 +304,8 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     feedFish: () => finishMission('fish'),
   });
 
+  const wildlife = addGardenWildlife(THREE, { scene, getTerrainHeight, reducedMotion, flowerBeds });
+
   const objectives = [
     { id: 'apples', title: 'Collect and deliver apples', total: orchard.appleTarget,
       get current() { return orchard.collectedApples; },
@@ -351,6 +354,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     update(dt, player) {
       animals.update(dt, player);
       birds.update(dt, player);
+      wildlife.update(dt, player);
       orchard.update(dt);
       pond.update(dt);
       rabbits.update(dt, player);
@@ -364,6 +368,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       completed.clear();
       animals.reset();
       birds.reset();
+      wildlife.reset();
       orchard.reset();
       pond.reset();
       rabbits.reset();
@@ -374,6 +379,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       for (const gate of gates) gate.reset();
     },
     unload() {
+      wildlife.unload();
       birds.unload();
       balloon.unload();
       cave.unload();
