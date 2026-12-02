@@ -9,6 +9,7 @@ import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js'
 import { metadata } from './metadata.js';
 import { addPark } from './park.js';
 import { addPublicSpaces } from './plazas.js';
+import { addPocketSpaces } from './pocket-spaces.js';
 import { addStreetscape } from './street-furniture.js';
 import { addCityLimits, addStreets, addTree } from './streets.js';
 
@@ -98,12 +99,13 @@ export default {
     for (const [index, lot] of infillLots.entries()) addInfill(localCity(lot), lot, index);
     addStreetscape(city, localCity);
     addDistrictDecor(city, localCity);
+    addPocketSpaces(localCity);
     const groves = [
       [-109, -82, 4.8], [-108, -63, 5.7], [-109, -28, 4.9], [-109, 16, 5.8], [-109, 58, 5.4],
       [-76, -105, 5.5], [-48, -106, 4.4], [-19, -107, 6.2], [16, -106, 4.8], [46, -106, 5.1], [77, -106, 5.8],
       [109, -78, 5.8], [109, -43, 4.9], [108, 3, 4.9], [109, 48, 5.8], [108, 82, 5.2],
       [-98, 107, 5.4], [-74, 105, 5.7], [-38, 108, 4.5], [-4, 106, 5.9], [27, 107, 4.9], [69, 105, 5.4], [100, 106, 5.7],
-      [-34, -58, 5], [-25, -56, 4.6], [19, -57, 4.1], [39, -53, 4.3], [55, -31, 4.3],
+      [-43, -54.5, 5], [-23.7, -55.3, 4.6], [19, -57, 4.1], [39, -53, 4.3], [55, -31, 4.3],
       [-64, 4, 4.4], [-36, 3, 3.8], [-22, 6, 4.2], [-87, 17, 4.4],
       [13.8, -6.9, 4.8], [-11, 20, 4.1], [57, 7, 4.8], [70, 19, 4.2],
       [68, 54, 4.3], [89, 57, 4.7], [-60, 69, 4.1],
