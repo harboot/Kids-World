@@ -7,7 +7,8 @@
 3. Use the metadata ID as the registry key in `game.js`. Read its metadata from `areaMetadata['<id>']` and declare `loadModule: () => import('./areas/<folder>/index.js')` with a literal path. Use `publicArea(metadata, folder, loadModule)` to register a public area and its thumbnail.
 4. Save the area thumbnail as a 480 × 270 JPEG of at most 25 KB (25,000 bytes), named after its folder, such as `areas/princess-gallery/princess-gallery.jpg`. Public areas require a thumbnail.
 5. Open `?area=<id>` locally and add `&view=drone` to inspect surfaces. Add regression tests for routing, reset, and mission completion.
-6. Regenerate the area statistics and PWA manifest, then validate the release.
+6. Apply the [CORE performance standards](core-performance.md): animation distance gates, spatial rendering/distance culling and static/dynamic collision partitioning. Benchmark and document exceptions.
+7. Regenerate the area statistics and PWA manifest, then validate the release.
 
 ```sh
 npm ci
@@ -46,6 +47,7 @@ Export the area's original score as `music` from its own `music.js` and pass tha
 
 ### Loaded visit
 
+- `collisionGrid` is the opt-in shared broad phase for player obstacles. Follow [the collision contract](core-performance.md#phase-4--collision-spatial-partitioning) when constructing and refreshing it.
 - `obstacles` is required and can be an empty array. An ordinary obstacle has `left`, `right`, `front`, `back`, and a top `height` in world units.
 - `missionStatus` is required. Return `{ missions, hint?, inventory? }` with an array of `{ id, title, current, total, complete }` rows. Use unique stable IDs, a positive integer total, and integer progress from zero to the total. `complete` is a separate boolean, so a full counter can still require a delivery or sale. Use one contextual hint and an optional array of inventory item names. An area without missions can return `{ missions: [] }`.
 - `interactions` is optional. Each item needs `x` and `z` in world space, a `label`, and `act(context)`. Optional fields include `active`, `radius`, `anchorY`, `requiresView`, `reachable(position)`, and `silent`. The action context provides `relocate(spawn)` and `sit(pose, standLabel)`.

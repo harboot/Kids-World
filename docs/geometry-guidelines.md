@@ -18,6 +18,8 @@ Check each model manually in the game view and at mobile size; do not add GitHub
 
 ## Detail and performance
 
+Follow the [CORE performance standards](core-performance.md) for spatial batching, conservative bounds, cosmetic animation culling and collision indexing. Preserve geometry quality; optimize measured area-level bottlenecks rather than imposing fixed triangle limits.
+
 Choose complexity by visual importance, interaction, and visibility. Simple models are appropriate for background objects; recognizable or interactive characters may use more detailed anatomy, clothing, and accessories. The following triangle ranges are examples for planning only. They are neither minimums nor maximums, and a model outside a range does not require simplification solely for that reason.
 
 | Model type | Illustrative triangle range |
