@@ -1,4 +1,5 @@
 import { marketSquare, meadow } from './layout.js';
+import { addBench, addCrate } from './props.js';
 import { addTree } from './streets.js';
 
 export function addPublicSpaces(city) {
@@ -38,15 +39,43 @@ function addMarketSquare({ part, sign, collide }, x, z) {
     }
     const [labelX, labelZ] = at(0, 1.53);
     sign(label, color, labelX, 2.84, labelZ, 2.56, 0.36, 384, 64, yaw);
-    for (let item = 0; item < 4; item++) {
-      const [px, pz] = at((item - 1.5) * 0.65, 0.28);
-      part('crown', [0xee7951, 0xd9b749, 0x95b96a, 0xc4769b][(index + item) % 4],
-        px, 1.22, pz, 0.54, 0.29, 0.49, { cutoff: 56 });
+    function displayPart(shape, tint, localX, y, localZ, width, height, depth, options) {
+      const [px, pz] = at(localX, localZ);
+      part(shape, tint, px, y, pz, width, height, depth, { ...options, yaw });
     }
+    for (const offset of [-0.95, 0.95]) {
+      addCrate(displayPart, offset, 1.14, 0.25, 1.37, 0.83);
+      for (let item = 0; item < 3; item++) {
+        const itemX = offset + (item - 1) * 0.32;
+        if (label === 'FLOWERS') {
+          displayPart('pole', 0x648f52, itemX, 1.5, 0.25, 0.043, 0.31, 0.043, { cutoff: 55 });
+          displayPart('crown', item % 2 ? 0xeab057 : 0xeb82a5, itemX, 1.65, 0.25, 0.28, 0.22, 0.28, { cutoff: 55 });
+        } else {
+          const colors = label === 'FRUIT' ? [0xe65a47, 0xf4bf55, 0x8bae59] : [0xe5af6c, 0x62a49b, 0xbd82a8];
+          displayPart(label === 'FRUIT' ? 'crown' : 'box', colors[(index + item) % 3], itemX,
+            1.53, 0.25, 0.25, 0.24, 0.27, { cutoff: 55 });
+        }
+      }
+    }
+    const [priceX, priceZ] = at(1.31, 1);
+    const priceLabel = ['FRUIT $2', 'STEMS $3', 'CRAFTS $4', 'JUICE $2', 'SNACKS $2'][index];
+    piece(0x3f6764, 1.31, 1.29, 0.95, 0.86, 0.27, 0.09);
+    sign(priceLabel, 0x3f6764, priceX, 1.29, priceZ, 0.78, 0.19, 256, 64, yaw);
     const cos = Math.abs(Math.cos(yaw));
     const sin = Math.abs(Math.sin(yaw));
     collide(x + dx, z + dz, 4.12 * cos + 2.05 * sin, 2.05 * cos + 4.12 * sin, 2.9);
   }
+
+  const tableX = x - 10.8, tableZ = z - 1.0;
+  part('box', 0xc49261, tableX, 0.89, tableZ, 1.13, 0.15, 3.3);
+  for (const side of [-1, 1]) {
+    part('box', 0x815d46, tableX + side * 0.88, 0.48, tableZ, 0.38, 0.14, 3.3);
+    for (const end of [-1, 1]) {
+      part('box', 0x496363, tableX + side * 0.38, 0.47, tableZ + end * 1.11, 0.14, 0.84, 0.18);
+      part('box', 0x496363, tableX + side * 0.88, 0.24, tableZ + end * 1.11, 0.12, 0.45, 0.18);
+    }
+  }
+  collide(tableX, tableZ, 2.14, 3.3, 0.97);
 }
 
 function addMeadow(city, x, z) {
@@ -69,7 +98,9 @@ function addMeadow(city, x, z) {
     }
     collide(x + dx, z + dz, 2.5, 0.74, 1.11);
   }
-  for (const [dx, dz] of [[-11, -4.7], [2.5, -6.7], [4.2, 5.7]]) {
+  addBench(city, x + 5.9, z + 7.6);
+  addBench(city, x - 9, z + 2.6);
+  for (const [dx, dz] of [[-11, -4.7], [2.5, -6.7], [4.2, 5.7], [7.3, -7.4], [-7.8, 7.6]]) {
     part('round', 0x72865c, x + dx, 0.077, z + dz, 4.3, 0.1, 1.7, { yaw: dx * 0.1 });
     for (let i = 0; i < 8; i++) {
       part('crown', [0xf5c45d, 0xed8aae, 0x9f91ca][i % 3], x + dx + (i - 3.5) * 0.43,

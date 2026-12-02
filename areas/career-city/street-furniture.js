@@ -1,10 +1,10 @@
 import { parkingLots } from './layout.js';
+import { addBench, addCart, addCrate, addPlanter } from './props.js';
 import { addCafeTable } from './shop-displays.js';
 
 const teal = 0x326b72;
 const cream = 0xffedcb;
 const navy = 0x2c414c;
-const terracotta = 0xc57854;
 const carColors = [0xd85450, 0x48a59d, 0xf2bc52, 0x607fcb, 0xd67c55, 0xebead7];
 
 export function addStreetscape(city, localCity) {
@@ -15,6 +15,7 @@ export function addStreetscape(city, localCity) {
   addPlayCourt(city, -60, -56);
   addPocketPlaza(city, 32, -61);
   addCommunityGarden(city, -30, 70);
+  addDistrictFurniture(city, localCity);
   for (const [x, z] of [[21.1, -28.9], [-17, 22.2], [51.9, 62.5]]) addHydrant(city, x, z);
   for (const [x, z] of [[15.1, 36.5], [-55.2, -28.9]]) addMailbox(city, x, z);
   for (const [x, z] of [[17.5, 17.2], [24.3, 18.6]]) addCafeTable(city, x, z, 0, 0xe9a35b);
@@ -35,6 +36,30 @@ export function addStreetscape(city, localCity) {
 
   addBikeRack(localCity({ x: -13, z: 11, yaw: Math.PI / 2 }));
   addBikeRack(localCity({ x: 69, z: 23, yaw: Math.PI }));
+}
+
+function addDistrictFurniture(city, localCity) {
+  const schoolSeat = localCity({ x: -50.6, z: -56.4, yaw: Math.PI / 2 });
+  addBench(schoolSeat, 0, 0);
+
+  for (const [x, z] of [[26.7, -65], [38.7, -57], [75.2, 12.4], [75.2, 18.3]]) {
+    addPlanter(city, x, z, { color: 0xb1a286 });
+  }
+  addBench(localCity({ x: 74.7, z: 15.4, yaw: Math.PI / 2 }), 0, 0);
+  addCart(localCity({ x: -9.9, z: 43.7, yaw: Math.PI }), 0, 0, { parcels: true });
+
+  const { part, collide } = city;
+  const x = -1.9, z = 80.5;
+  for (const y of [0.25, 0.98]) part('box', navy, x, y, z, 0.71, 0.11, 2.55);
+  for (const side of [-1, 1]) part('box', navy, x, 0.59, z + side * 1.23, 0.79, 1.16, 0.12);
+  for (const offset of [-0.71, 0, 0.71]) {
+    part('tire', 0x343e46, x, 0.59, z + offset, 0.64, 0.64, 1.8, { yaw: Math.PI / 2 });
+  }
+  collide(x, z, 0.79, 2.58, 1.17);
+  for (const offset of [-0.49, 0.49]) {
+    addCrate(part, -2.75, 0.12, 79.1 + offset, 0.78, 0.9, 0xa36f4e);
+  }
+  collide(-2.75, 79.1, 0.78, 1.88, 0.47);
 }
 
 function addParking(city, { bays, depth, curbDistance, occupied }, lotIndex) {
@@ -101,28 +126,11 @@ function addCar({ part, collide }, x, z, variant) {
   collide(x, z, width + 0.25, length + 0.17, 0.98 + cabinHeight);
 }
 
-function addBench({ part, collide }, x, z) {
-  part('box', 0xb78156, x, 0.57, z, 2.55, 0.15, 0.73);
-  part('box', 0xab714d, x, 0.88, z - 0.31, 2.55, 0.51, 0.13);
-  for (const side of [-1, 1]) {
-    part('box', navy, x + side * 0.97, 0.28, z, 0.16, 0.55, 0.59);
-  }
-  collide(x, z, 2.55, 0.75, 1.14);
-}
-
 function addBin({ part, collide }, x, z) {
   part('round', teal, x, 0.46, z, 0.56, 0.87, 0.56);
   part('round', navy, x, 0.9, z, 0.64, 0.12, 0.64);
   part('box', navy, x, 0.75, z + 0.287, 0.24, 0.14, 0.07);
   collide(x, z, 0.54, 0.54, 0.96);
-}
-
-function addPlanter({ part, collide }, x, z) {
-  part('box', terracotta, x, 0.25, z, 1.3, 0.5, 1.3);
-  part('box', 0x865d48, x, 0.5, z, 1.1, 0.08, 1.1);
-  part('crown', 0x629752, x, 0.83, z, 1.01, 0.85, 1.03, { yaw: x });
-  part('crown', 0xf1a56c, x + 0.26, 1.12, z - 0.17, 0.29, 0.26, 0.31, { cutoff: 55 });
-  collide(x, z, 1.25, 1.25, 0.54);
 }
 
 function addShelter(city) {

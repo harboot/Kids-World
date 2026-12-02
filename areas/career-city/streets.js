@@ -1,5 +1,5 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
-import { footpaths, roadRoutes, roadHalfWidth, sidewalkWidth, siteFootprint, sites, workplaceLots, parkingLots, infillLots, worldPoint } from './layout.js';
+import { footpaths, roadRoutes, roadHalfWidth, sidewalkWidth, siteFootprint, sites, workplaceLots, parkingLots, infillLots, walkingRoutes, worldPoint } from './layout.js';
 
 export const curb = 0.12;
 export const sidewalkHeight = 0.20;
@@ -222,6 +222,15 @@ export function addStreets(THREE, scene, city) {
     });
   }
 
+  function blocksPedestrianRoute(x, z) {
+    return walkingRoutes.some(({ points }) => points.slice(1).some(([bx, bz], index) => {
+      const [ax, az] = points[index];
+      const dx = bx - ax, dz = bz - az;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+      return Math.hypot(x - ax - t * dx, z - az - t * dz) < 1.08;
+    }));
+  }
+
   function crossing(x, z, yaw) {
     for (let stripe = -5; stripe <= 5; stripe += 2) {
       part('plane', paint, x + Math.cos(yaw) * stripe, marking, z - Math.sin(yaw) * stripe, 0.72, 2, 1, { yaw });
@@ -245,7 +254,7 @@ export function addStreets(THREE, scene, city) {
         const offset = side * (roadHalfWidth + sidewalkWidth - 0.38);
         const lampX = x + dx * meters - dz * offset;
         const lampZ = z + dz * meters + dx * offset;
-        if (occupiedByDriveway(lampX, lampZ)) continue;
+        if (occupiedByDriveway(lampX, lampZ) || blocksPedestrianRoute(lampX, lampZ)) continue;
         if (side < 0 || index % 3 === 0) addLamp(city, lampX, lampZ, Math.atan2(dz * side, -dx * side), sidewalkHeight);
         else if (!hidesShop(lampX, lampZ)) addTree(city, lampX, lampZ, 3.35 + (index % 4) * 0.35, index, sidewalkHeight);
       }
@@ -253,6 +262,7 @@ export function addStreets(THREE, scene, city) {
   }
   crossing(0, -20, Math.PI / 2);
   crossing(0, 28, Math.PI / 2);
+  crossing(43, 18.5, 0);
 }
 
 export function addCityLimits(city, limit) {

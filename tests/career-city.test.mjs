@@ -5,7 +5,7 @@ import { floorHeight, PLAYER_RADIUS, walkElevation } from '../core/movement.js';
 import { createWorldManager, resolveArea } from '../core/world-manager.js';
 import { areas } from '../game.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { infillLots, park, roadEdges } from '../areas/career-city/layout.js';
+import { infillLots, park, roadEdges, walkingRoutes } from '../areas/career-city/layout.js';
 import { sidewalkHeight } from '../areas/career-city/streets.js';
 
 test('Career City routes as a public area and resets to its City Park spawn', async t => {
@@ -73,4 +73,39 @@ test('Career City has a connected arterial network and preserves the collision b
 
   const limit = city.width / 2 - 2;
   assert.equal(walkElevation(world, { x: limit - 0.6, z: 0 }, limit, 0, 0, true), null);
+});
+
+test('signed routes keep a 1.5-unit corridor and the northeast parking entrance remains clear', async () => {
+  const { default: city } = await areas['career-city'].loadModule();
+  const world = city.load({ THREE, scene: new THREE.Scene() });
+  const edge = 0.75 - PLAYER_RADIUS;
+  for (const { label, points } of walkingRoutes) {
+    for (let i = 1; i < points.length; i++) {
+      const [startX, startZ] = points[i - 1];
+      const dx = points[i][0] - startX;
+      const dz = points[i][1] - startZ;
+      const length = Math.hypot(dx, dz);
+      const steps = Math.ceil(length / 0.2);
+      for (const offset of [-edge, 0, edge]) {
+        const x = startX + dz / length * offset;
+        const z = startZ - dx / length * offset;
+        let from = { x, z };
+        let feet = floorHeight(world, x, z, sidewalkHeight);
+        for (let step = 1; step <= steps; step++) {
+          const to = { x: x + dx * step / steps, z: z + dz * step / steps };
+          const elevation = walkElevation(world, from, to.x, to.z, feet, true);
+          assert.notEqual(elevation, null, `${label} at ${to.x.toFixed(2)}, ${to.z.toFixed(2)}`);
+          feet = floorHeight(world, to.x, to.z, elevation);
+          from = to;
+        }
+      }
+    }
+  }
+
+  for (const x of [75.9, 77, 78.1]) {
+    for (let z = -90; z <= -76; z += 0.25) {
+      const elevation = walkElevation(world, { x, z: z - 0.25 }, x, z, 0, true);
+      assert.ok(elevation !== null && elevation < sidewalkHeight, 'parking aisle stays unobstructed');
+    }
+  }
 });
