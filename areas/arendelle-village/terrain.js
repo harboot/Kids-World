@@ -1,3 +1,4 @@
+import { chunkStaticGeometry } from '../../core/spatial-geometry.js';
 import { SURFACE_GAP } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 
@@ -94,13 +95,17 @@ export function buildTerrain(THREE, scene, kit) {
   terrain.addGroup(0, grass.length, 0);
   terrain.addGroup(grass.length, stones.length, 1);
   const map = cobbles(THREE, kit);
-  const ground = new THREE.Mesh(terrain, [
+  const materials = [
     new THREE.MeshLambertMaterial({ vertexColors: true }),
     new THREE.MeshLambertMaterial({ map, color: map ? 0xf5e7d5 : 0xa69a82 }),
-  ]);
-  ground.name = 'Village terrain and cobblestone streets';
-  ground.receiveShadow = true;
-  scene.add(ground);
+  ];
+  for (const [cell, geometry] of chunkStaticGeometry(THREE,terrain,16).entries()) {
+    const ground = new THREE.Mesh(geometry, materials);
+    ground.name = 'Village terrain and cobblestone streets / cell '+cell;
+    ground.receiveShadow = true;
+    scene.add(ground);
+  }
+  terrain.dispose();
 
   buildShore(THREE, scene);
   const creek = kit.group('Mill creek', CREEK, 0, 21.75);
@@ -311,7 +316,13 @@ function buildHorizon(THREE, { group, part }) {
   ridges.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   ridges.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   ridges.computeVertexNormals();
-  vista.add(new THREE.Mesh(ridges, new THREE.MeshLambertMaterial({ vertexColors: true })));
+  const mountainMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+  for (const [cell,geometry] of chunkStaticGeometry(THREE,ridges).entries()) {
+    const mesh = new THREE.Mesh(geometry,mountainMaterial);
+    mesh.name = 'Fjord mountains / cell '+cell;
+    vista.add(mesh);
+  }
+  ridges.dispose();
 
   for (const [x, y, z, scale] of [[-45, 26, -60, 1], [10, 23, -62, 1.25], [47, 18, -49, 0.84],
     [66, 14, 15, 1.17], [-51, 16, 12, 0.9]]) {
