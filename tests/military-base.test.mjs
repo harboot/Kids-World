@@ -394,3 +394,27 @@ test('hospital glass doors open on approach and close when clear, with a walkabl
   assert.ok(root.getObjectByName('Hospital resting patient'));
   area.reset();assert.equal(left.position.x,-.805);
 });
+
+test('extra soldiers perform varied ambient activities and retain player collision',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit;
+  const extras=scene.children.filter(o=>o.name.startsWith('Extra '));
+  for(const name of ['Radio operator','Observation soldier','Dumbbell training soldier','Stretching soldier','Inventory soldier','Cleaning soldier']){
+    assert.equal(extras.filter(o=>o.name.startsWith('Extra '+name+' ')).length,2,name);
+  }
+  const radio=scene.getObjectByName('Extra Radio operator 1');
+  assert.ok(radio.getObjectByName('Handheld military radio'));
+  const cleaner=scene.getObjectByName('Extra Cleaning soldier 1');
+  const broom=cleaner.getObjectByName('Ground cleaning broom');
+  area.update(.4,cleaner.position);const angle=broom.rotation.z;
+  area.update(.4,cleaner.position);assert.notEqual(broom.rotation.z,angle);
+  const {x,z}=cleaner.position;
+  assert.equal(walkElevation(area,{x:x-1,z},x,z,0,true),null);
+  const jogger=scene.getObjectByName('Extra Jogging soldier 1');
+  if(jogger){
+    area.reset();const before=jogger.position.clone();
+    area.update(.8,{x:0,y:1.68,z:0});
+    assert.ok(jogger.position.distanceTo(before)>.1);
+    area.reset();assert.deepEqual(jogger.position.toArray(),before.toArray());
+  }
+});

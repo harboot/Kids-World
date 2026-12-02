@@ -4,6 +4,7 @@ import { fence, lookout, repairTank } from './layout.js';
 import { ink } from './scenery.js';
 import { selectPatrolSegment } from './ambient-patrols.js';
 import { playerBlocksMotion } from './actor-barriers.js';
+import { createRoadsidePlacement } from './roads.js';
 
 const uniforms = {
   guard: { jacket: 0x5c8e67, trousers: 0x516950, helmet: 0xa5aa65, vest: 0x41655b, patch: 0xe0b554 },
@@ -16,7 +17,7 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
   const { group, groundShadow } = kit;
   const { add } = moving;
   const poses = [];
-  const actorSites=[];
+  const actorSites=[],actorRoutes=[];
   const gestures = new Map();
   // The model faces +Z, so its right shoulder is on local -X.
   const { THREE } = kit;
@@ -38,7 +39,7 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
     const skin = skinTones[index % skinTones.length];
     const colors = uniforms[role];
     const npc = group(name, x, elevation, z, yaw, parent);
-    if(parent===kit.scene)actorSites.push([x,z]);
+    if(parent===kit.scene){actorSites.push([x,z]);if(route)actorRoutes.push([x,z,route[0],route[1]]);}
     const rig=createMilitaryHuman(kit,moving,npc,{
       id:'military-'+index,body:{preset:role==='guard'?'muscular':'normal',height:1.68,
         shoulderWidth:.49,hipWidth:.218,armThickness:1.04,legThickness:1.03,headSize:1.04},
@@ -106,6 +107,52 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
       add(map,'box',0x9c7750,.07,.016,.04,.29,.006,.018,[0,-.5,0]);
       add(map,'box',0x9d5143,.14,.021,-.06,.038,.006,.038);
     }
+    // Props attach to the same rig as the hand gestures; no independent meshes
+    // are allocated while animating.
+    const hand=side=>rig.joints.get(side+'Wrist')??rig.joints.get(side+'Hand')??rig.joints.get(side+'Elbow');
+    const held=(name,side)=>{
+      const joint=hand(side),fallback=joint===rig.joints.get(side+'Elbow');
+      return group(name,0,fallback?-.32:-.07,0,0,joint);
+    };
+    if(action==='radio'){
+      const radio=held('Handheld military radio','right');
+      add(radio,'box',0x25383d,0,0,.045,.12,.22,.095);
+      add(radio,'box',0x7b8e7d,0,.035,.096,.072,.045,.012);
+      add(radio,'box',0x33464b,0,.17,.045,.025,.17,.025);
+      add(radio,'box',0x78d8a5,.035,.065,.100,.021,.02,.012,[],true);
+    }
+    if(action==='binocular'){
+      const scope=group('Handheld observation binoculars',0,.025,.25,0,head);
+      for(const side of [-1,1]){
+        add(scope,'drum',0x344850,side*.073,0,.06,.064,.17,.064,[Math.PI/2,0,0]);
+        add(scope,'drum',0x79a6ae,side*.073,0,.15,.046,.015,.046,[Math.PI/2,0,0]);
+      }
+      add(scope,'box',0x4f686b,0,0,.055,.14,.07,.07);
+    }
+    if(action==='weights'){
+      for(const side of ['right','left']){
+        const weight=held('Exercise dumbbell',side);
+        add(weight,'drum',0x748689,0,0,0,.025,.30,.025,[0,0,Math.PI/2]);
+        for(const xx of [-.13,.13]){
+          add(weight,'octagon',0x34454a,xx,0,0,.095,.085,.095,[0,0,Math.PI/2]);
+        }
+      }
+    }
+    if(action==='clipboard'){
+      const board=group('Inventory checklist',0,.02,.38,0,chest);
+      board.rotation.x=-.25;
+      add(board,'box',0x986d49,0,0,0,.32,.028,.25);
+      add(board,'box',0xe8e6cd,0,.021,0,.28,.014,.22);
+      for(const zz of [-.06,0,.06])add(board,'box',0x83958a,0,.03,zz,.19,.006,.012);
+      add(board,'box',0x6f8386,0,.039,-.10,.13,.024,.045);
+    }
+    let broom;
+    if(action==='sweep'){
+      broom=group('Ground cleaning broom',0,0,.48,0,npc);
+      add(broom,'drum',0xb38b5c,0,.62,0,.025,1.15,.025);
+      add(broom,'box',0x936a42,0,.085,0,.33,.10,.13);
+      add(broom,'box',0xd5b16d,0,.034,0,.35,.068,.15);
+    }
     const shouldPose = createAnimationDistanceGate();
     const radius=.36;
     if(action!=='sleep')actors?.add(npc,radius,1.75);
@@ -129,9 +176,9 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
           const direction=Math.sin(routeTime*rate);
           const turn=route.length>2?Math.PI*(.5-.5*Math.tanh(direction*8)):(direction<0?Math.PI:0);
           npc.rotation.y=Math.atan2(endX-x,endZ-z)+turn;
-          gait=Math.abs(direction)*.43;
+          gait=Math.abs(direction)*(action==='jog'?.82:.43);
         }else gait=0;
-        phase=routeTime*5.8+index*.48;
+        phase=routeTime*(action==='jog'?10.5:5.8)+index*.48;
       } else if(action==='march' && playerBlocksMotion(player,x,z,x,z,radius+.18,elevation,1.75,playerRadius)) {
         gait=0;stopped=true;
       }
@@ -149,6 +196,67 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
         legs[i].rotation.x=-swing*gait*.77;
         knees[i].rotation.x=Math.max(0,-swing)*gait*.65;
         ankles[i].rotation.x=-legs[i].rotation.x-knees[i].rotation.x;
+      }
+      // Extra ambient actions, independent of mission-owned salute gestures.
+      const t=time*1.9+index*.91;
+      if(action==='radio'){
+        head.rotation.x=.10+Math.sin(t*.4)*.05;
+        head.rotation.y=Math.sin(t*.35)*.16;
+        arms[0].rotation.set(-.76,0,-.26);
+        elbows[0].rotation.x=-1.85;
+        arms[1].rotation.x=-.20-.18*Math.sin(t);
+        elbows[1].rotation.x=-.38;
+        return;
+      }
+      if(action==='binocular'){
+        head.rotation.y=Math.sin(t*.32)*.30;
+        head.rotation.x=-.10+Math.sin(t*.4)*.05;
+        for(let i=0;i<2;i++){
+          arms[i].rotation.set(-1.12,0,i===0?-.04:.04);
+          elbows[i].rotation.x=-1.67;
+        }
+        chest.rotation.y=head.rotation.y*.28;
+        return;
+      }
+      if(action==='weights'){
+        for(let i=0;i<2;i++){
+          arms[i].rotation.set(-.12,0,i===0?-.10:.10);
+          elbows[i].rotation.x=-.15-1.85*(.5+.5*Math.sin(t+i*Math.PI));
+        }
+        head.rotation.x=.08;core.position.y=.79+Math.sin(t)*.008;
+        return;
+      }
+      if(action==='stretch'){
+        const stretch=.5+.5*Math.sin(t*.55);
+        core.rotation.z=.10*Math.sin(t*.55);
+        for(let i=0;i<2;i++){
+          arms[i].rotation.set(-.15-.33*stretch,0,(i===0?-1:1)*(1.0+1.7*stretch));
+          elbows[i].rotation.x=-.14;
+        }
+        head.rotation.x=.04;
+        return;
+      }
+      if(action==='clipboard'){
+        head.rotation.x=.38+.06*Math.sin(t*.5);
+        arms[1].rotation.set(-.68,0,.04);elbows[1].rotation.x=-1.04;
+        arms[0].rotation.set(-.75+Math.sin(t*2)*.07,0,-.08);
+        elbows[0].rotation.x=-1.05+.09*Math.sin(t*2);
+        return;
+      }
+      if(action==='sweep'){
+        const sweep=Math.sin(t);
+        broom.rotation.set(-.26,0,sweep*.22);
+        broom.position.x=sweep*.13;
+        chest.rotation.y=sweep*.16;
+        head.rotation.x=.22;
+        arms[0].rotation.set(-.85,0,-.12+sweep*.09);elbows[0].rotation.x=-.65;
+        arms[1].rotation.set(-.50,0,.12+sweep*.09);elbows[1].rotation.x=-.72;
+        return;
+      }
+      if(action==='jog'){
+        core.position.y=.79+(stopped?0:Math.abs(Math.sin(phase))*gait*.12);
+        chest.rotation.x=stopped?0:.13;
+        for(const elbow of elbows)elbow.rotation.x=stopped?0:-1.02;
       }
       // Non-mission activities use the same throttled rig update as patrols.
       if(action==='boxing'){
@@ -300,9 +408,73 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
   }
   const mapSite=chooseSite([[-7.2,11.8],[-21.2,8.6],[-22.5,16.1],...socialSites],.80);
   if(mapSite)person('Field map reading soldier','guard',...mapSite,.25,'map');
+  // Run after lighting, forklift and other props have reserved their space.
+  // Use the actual apron/road meshes to avoid putting stationary people in traffic.
+  function populateExtraActivities(){
+    const roadside=createRoadsidePlacement(kit);
+    function routeDistance(x,z,[ax,az,bx,bz]){
+      const dx=bx-ax,dz=bz-az,len=dx*dx+dz*dz;
+      const t=len?Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/len)):0;
+      return Math.hypot(x-ax-dx*t,z-az-dz*t);
+    }
+    function free(x,z,r=1){
+      // Reserve helicopter/pads, supply forklift zone, lift and vehicle-test routes.
+      if(Math.hypot(x-21,z+35)<12||Math.hypot(x-5,z+43)<5||
+        Math.hypot(x-39,z+27)<5||Math.hypot(x+39.5,z+37)<14||
+        (x>36&&x<55&&z>8&&z<23))return false;
+      return clearSite(x,z,r)&&!actorRoutes.some(route=>routeDistance(x,z,route)<r+.9)
+        &&Boolean(roadside(x,z,0));
+    }
+    const grid=(xs,zs)=>zs.flatMap(z=>xs.map(x=>[x,z]));
+    const fitness=grid([-21,-18,-15,-12,-9,-6],[-45,-43,-41,-27,-25,14,16]);
+    const command=grid([-25,-22,-19,-9,-6,-3,0],[6,9,12,15]);
+    const logistics=grid([14,17,34,37,39,54],[9,12,15,17]);
+    const yard=grid([-55,-52,-49,-40,-37,-34],[-14,1,12,16,19,29,32,41]);
+    const south=grid([-23,-20,-17,-14,-11,-8,-5,15,18,21,24,27,30],[28,31,39,42,45]);
+    const air=grid([-5,-2,9,12,31,34,46,49,52],[-46,-40,-33,-23,-20]);
+    const all=[...fitness,...command,...logistics,...yard,...south,...air];
+    const tasks=[
+      ['Radio operator','guard','radio',command],
+      ['Radio operator','guard','radio',air],
+      ['Observation soldier','guard','binocular',air],
+      ['Observation soldier','guard','binocular',south],
+      ['Dumbbell training soldier','guard','weights',fitness],
+      ['Dumbbell training soldier','guard','weights',fitness],
+      ['Stretching soldier','guard','stretch',fitness],
+      ['Stretching soldier','guard','stretch',south],
+      ['Inventory soldier','crew','clipboard',logistics],
+      ['Inventory soldier','crew','clipboard',yard],
+      ['Cleaning soldier','crew','sweep',yard],
+      ['Cleaning soldier','crew','sweep',command],
+    ];
+    const counts=new Map();
+    for(const [name,role,action,preferred] of tasks){
+      const site=[...preferred,...all].find(([x,z])=>free(x,z,1.1));
+      if(!site)continue;
+      const n=(counts.get(name)??0)+1;counts.set(name,n);
+      person('Extra '+name+' '+n,role,...site,(n%2?0:Math.PI/2),action);
+    }
+    // Two joggers run short clear routes on the apron, not on the road.
+    const jogCandidates=[...south,...fitness,...yard];
+    for(let i=0;i<2;i++){
+      let chosen;
+      for(const [x,z] of jogCandidates){
+        for(const [dx,dz] of [[5,0],[-5,0],[0,5],[0,-5]]){
+          if(Array.from({length:11},(_,k)=>k/10).every(t=>free(x+dx*t,z+dz*t,.75))){
+            chosen=[x,z,x+dx,z+dz];break;
+          }
+        }
+        if(chosen)break;
+      }
+      if(!chosen)continue;
+      const [x,z,ex,ez]=chosen;
+      person('Extra Jogging soldier '+(i+1),'guard',x,z,Math.atan2(ex-x,ez-z),'jog',[ex,ez,1.03]);
+    }
+  }
   const sleeper={point:{x:localPoint.x,y:localPoint.y,z:localPoint.z},wake(){if(wakeTime<0)wakeTime=0;},get ready(){return wakeTime>=1.25;}};
   return {
     sleeper,
+    populateExtraActivities,
     cue(name, type) {
       gestures.set(name, { type, time: 0, duration: type === 'salute' ? Infinity : 1.12 });
     },
