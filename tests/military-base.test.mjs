@@ -447,3 +447,26 @@ test('hospital interior upgrades retain clear central aisle and medical mission'
   assert.equal(walkElevation(area,{x:c.x+.9,z:c.z},c.x,c.z,0,true),null);
   assert.ok(area.interactions.some(i=>i.label==='Deliver Supplies'));
 });
+
+test('HQ command room keeps the stair access, central aisle and solid workstations',async t=>{
+  const {worlds,visit,camera,spawn,walk}=await fixture();t.after(worlds.unload);
+  const {scene,area}=visit,hq=scene.getObjectByName('Central Headquarters');
+  const interior=hq.getObjectByName('Headquarters command interior');
+  assert.ok(interior);
+  assert.equal(interior.children.filter(o=>o.name.startsWith('HQ operator workstation ')).length,4);
+  assert.equal(interior.getObjectByName('Headquarters main video wall').children.filter(o=>o.name.startsWith('HQ video wall display ')).length,6);
+  for(let i=1;i<=8;i++)assert.ok(interior.getObjectByName('HQ operator position '+i));
+  for(const name of ['HQ tactical command table','HQ briefing table','HQ security reception','HQ communications server rack 1'])
+    assert.ok(interior.getObjectByName(name),name);
+  const at=(x,z)=>hq.localToWorld(new THREE.Vector3(x,0,z));
+  const outside=at(0,13);spawn(outside.x,outside.z);
+  for(const z of [8,5,0,-4,-7]){
+    const p=at(0,z);walk(p.x,p.z);
+    assert.ok(Math.abs(camera.position.y-EYE_HEIGHT-.68)<1e-6);
+  }
+  const desk=interior.getObjectByName('HQ operator workstation 1');
+  const p=desk.getWorldPosition(new THREE.Vector3());
+  assert.equal(walkElevation(area,{x:p.x,z:p.z+1},p.x,p.z,.68,true),null);
+  walk(outside.x,outside.z);
+  assert.equal(camera.position.y,EYE_HEIGHT);
+});

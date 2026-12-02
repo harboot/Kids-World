@@ -3,6 +3,7 @@ import { headquarters, motorPool, supplyDepot } from './layout.js';
 import { hazard } from './roads.js';
 import { ink } from './scenery.js';
 import { buildBarracks } from './barracks.js';
+import { buildHeadquartersInterior } from './headquarters-interior.js';
 
 export function window(kit, wall, x, y, z, width, height) {
   const { box } = kit;
@@ -53,13 +54,23 @@ function command(kit) {
   const face = depth / 2;
   const rear = 2.3;
   groundShadow(hq, 1.6, -1.18, 24.5, 23.8);
-  box(hq, 0xb5c7be, 0, 3.40, (rear - face) / 2, width, 6.8, rear + face);
-  solid(hq, 0, (rear - face) / 2, width, rear + face, 6.8);
+  // Keep the landmark tower, but hollow out the entire ground floor.
+  // Wall and ceiling geometry replace the former full-volume collision boxes.
+  box(hq, 0xb5c7be, 0, 5.62, (rear - face) / 2, width, 2.36, rear + face);
   box(hq, 0xa7c1b5, 0, 5.62, (face + rear) / 2, width, 2.36, face - rear);
+  box(hq, 0xb5c7be, 0, 2.22, -face+.18, width,4.44,.36);
+  solid(hq,0,-face+.18,width,.36,4.44);
+  for(const side of [-1,1]){
+    box(hq,0xb5c7be,side*(width/2-.18),2.22,0,.36,4.44,depth-.72);
+    solid(hq,side*(width/2-.18),0,.36,depth-.72,4.44);
+  }
+  // The interior and landing share the existing stair-top elevation (.68).
+  step(kit,hq,0,0,width-.025,depth-.025,.68,0xd8dfce);
   for (const side of [-1, 1]) {
-    box(hq, 0xcbd3bf, side * 7.28, 2.23, (face + rear) / 2, 5.44, 4.46, face - rear);
-    solid(hq, side * 7.28, (face + rear) / 2, 5.44, face - rear, 4.46);
-    box(hq, ink.footing, side * 7.28, .35, (face + rear) / 2, 5.50, .70, face - rear + .16);
+    // Keep the front wing façade without filling its now usable interior.
+    box(hq, 0xcbd3bf, side * 6.28, 2.23, face-.18, 7.44, 4.46, .36);
+    solid(hq, side * 6.28, face-.18, 7.44, .36, 4.46);
+    box(hq, ink.footing, side * 6.28, .35, face+.015, 7.44, .70, .055);
     box(hq, ink.teal, side * 7.32, 1.15, face + .033, 5.40, .48, .15);
     for (const k of [5.75, 8.4]) {
       window(kit, hq, side * k, 2.74, face, 1.7, 1.28);
@@ -113,21 +124,22 @@ function command(kit) {
   // Each riser stays below Core's step limit and the floor ends at the rear wall.
   for (const [i, dz] of [2.26, 1.57, .88].entries()) step(kit, hq, 0, face + dz, 6.4, .69, .17 * (i + 1), ink.pale);
   const landing = face + .535;
-  step(kit, hq, 0, (landing + rear) / 2, 9.03, landing - rear, .68, 0xd8dfce);
+  step(kit, hq, 0, (landing + face) / 2, 6.4, landing - face+.025, .68, 0xd8dfce);
   box(hq, 0x308b83, 0, 4.52, face + .82, 8.75, .48, 2.72);
   box(hq, ink.paleTeal, 0, 4.40, face + 2.195, 8.8, .16, .12);
   for (const side of [-1, 1]) {
-    box(hq, ink.glassLight, side * 3.78, 2.26, face - .25, 1.42, 2.48, .18);
-    box(hq, ink.dark, side * 3.10, 2.30, face - .255, .12, 2.98, .22);
-    solid(hq, side * 3.78, face - .25, 1.42, .24, 3.52);
+    box(hq, ink.glassLight, side * 3.78, 2.26, face + .045, 1.42, 2.48, .08);
+    box(hq, ink.dark, side * 2.54, 2.53, face-.12, .18, 3.70, .46);
+    solid(hq, side * 2.54, face-.12, .18, .46, 4.38);
     box(hq, ink.white, side * 2.42, 4.25, face + .83, .71, .07, .25, [], 'powered');
   }
-  box(hq, ink.footing, 0, 2.63, rear + .02, 8.96, 3.93, .15);
-  shutter(kit, hq, 0, 1.85, rear + .105, 1.60, 2.34, ink.teal);
-  sign(hq, 'OPERATIONS', 0, 3.59, rear + .14, 3.73, .58, { sub: 'STAFF ACCESS', style: 'gold' });
+  // Open central entrance: no door or invisible barrier across the aisle.
+  box(hq,ink.dark,0,4.13,face-.12,5.14,.48,.45);
+  sign(hq,'OPERATIONS',0,3.96,face+.13,3.73,.42,{style:'gold'});
   sign(hq, 'HEADQUARTERS', 0, 5.59, face + .15, 7.1, 1.52, { sub: 'GLACIER COMMAND' });
   part(hq, 'tip', ink.yellow, 0, 6.61, face + .34, .93, .48, .13, [0, 0, Math.PI]);
   box(hq, ink.yellow, 0, 6.76, face + .34, 1.72, .13, .13);
+  buildHeadquartersInterior(kit,hq);
 }
 
 function roundHall(kit, { name, x, z, width, depth, tint, yaw = 0, hangar = false, service = false, open = false }) {
