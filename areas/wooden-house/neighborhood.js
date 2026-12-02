@@ -1,5 +1,8 @@
 import { PLAYER_ONLY_LAYER } from '../../core/render-layers.js';
 import { FRONT, BACK, SIDE } from './layout.js';
+import { createFamilyPerson, createFamilyArmIK, groundSeatedFamilyPerson } from './family-humanoid.js';
+import { createNpcWalk } from '../../core/humanoid/walk.js';
+import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 
 // Purely decorative, static scenery. Every mesh is created through the
 // house builder, so the existing primitive/color instancing batches apply.
@@ -115,12 +118,34 @@ export function buildNeighborhood(parent,{group,part}){
 function makeNeighborhoodCar({group,part},parent,x,z,yaw,tint,moving=false){
     const p=group(moving?'Moving neighborhood car':'Parked neighborhood car',x,0,z,parent);p.rotation.y=yaw;
     const wheels=[];
-    part(p,tint,0,.51,0,1.43,.58,2.75,'box');
-    part(p,tint,0,.96,-.16,1.31,.51,1.46,'ball');
-    part(p,0x9cb8c7,0,1.03,.45,1.13,.39,.55,'ball');
-    part(p,0x9cb8c7,0,1.01,-.79,1.12,.33,.36,'ball');
+    // Sedan: solid beltline, sculpted hood/trunk, dark glazing and a flat roof.
+    const glass=0x557581,frame=0x354c53;
+    part(p,tint,0,.48,0,1.43,.48,2.75);
+    part(p,tint,0,.735,.91,1.36,.12,.82);
+    part(p,tint,0,.735,-1.03,1.36,.12,.60);
+    part(p,frame,0,.77,-.08,1.29,.08,1.50);
+    part(p,glass,0,1.027,-.12,1.15,.47,.91);
+    const roof=part(p,tint,0,1.302,-.12,1.27,.115,1.04);roof.name='Sedan cabin roof';
+    // Windshields slope inward from the beltline toward the roof.
+    for(const [end,bottom,top] of [[1,.66,.39],[-1,-.83,-.63]]){
+      const y0=.815,y1=1.245,len=Math.hypot(y1-y0,top-bottom);
+      const angle=Math.atan2(top-bottom,y1-y0);
+      const border=part(p,frame,0,(y0+y1)/2,(bottom+top)/2,1.26,len+.035,.065);
+      border.rotation.x=angle;
+      const pane=part(p,glass,0,(y0+y1)/2,(bottom+top)/2+end*.041,1.10,len-.07,.018);
+      pane.rotation.x=angle;
+      pane.name=end===1?'Sedan windshield':'Sedan rear window';
+    }
     for(const side of [-1,1]){
-      part(p,0x9cb8c7,side*.65,.98,-.16,.045,.31,1.05);
+      for(const z of [-.41,.12])part(p,glass,side*.607,1.023,z,.025,.385,.48);
+      for(const z of [-.65,-.145,.39])part(p,frame,side*.627,1.028,z,.04,.43,.052);
+      part(p,tint,side*.648,1.25,-.12,.07,.065,1.04);
+      part(p,tint,side*.70,.783,-.08,.064,.062,1.46);
+      part(p,frame,side*.720,.59,-.06,.018,.29,.018);
+      for(const z of [-.41,.12])part(p,0xc5c8bd,side*.731,.702,z-.18,.025,.041,.13);
+      part(p,tint,side*.772,.93,.47,.20,.13,.18);
+      part(p,frame,side*.856,.93,.45,.024,.09,.13);
+      part(p,0x50616a,side*.68,.24,0,.075,.085,1.14);
       for(const z of [-.83,.83]){
         if(moving){
           const wheel=group('Traffic wheel',side*.73,.30,z,p);wheels.push(wheel);
@@ -136,7 +161,11 @@ function makeNeighborhoodCar({group,part},parent,x,z,yaw,tint,moving=false){
       part(p,0xffedb8,side*.49,.55,1.39,.29,.14,.055);
       part(p,0xc5675a,side*.49,.55,-1.39,.29,.13,.055);
     }
-    for(const z of [-1.43,1.43])part(p,0xc0c4c1,0,.32,z,1.36,.10,.08);
+    for(const z of [-1.40,1.40])part(p,0xc0c4c1,0,.29,z,1.35,.10,.09);
+    part(p,frame,0,.48,1.382,.61,.18,.04);
+    for(let i=0;i<3;i++)part(p,0xb2bbb9,0,.425+i*.052,1.409,.54,.018,.017);
+    part(p,0xf3ecda,0,.47,-1.393,.31,.135,.022);
+    part(p,0x686f71,0,.47,-1.409,.20,.034,.008);
     return {root:p,wheels};
 }
 
@@ -352,5 +381,130 @@ export function buildNeighborhoodTraffic(THREE,scene,builder,{reducedMotion=()=>
     if(reducedMotion()||!Number.isFinite(dt)||dt<=0)return;
     if(player&&Math.abs(player.x)<SIDE&&player.z>BACK&&player.z<FRONT)return;
     elapsed+=Math.min(dt,.15);pose(elapsed);
+  }};
+}
+
+// Residents are scenery only, on the opposite side of the fence and road.
+export function buildNeighborhoodResidents(THREE,scene,builder,{reducedMotion=()=>false}={}){
+  const {group,part}=builder;
+  const root=group('Neighborhood residents',0,0,0,scene);
+  const skin=[0xd59d77,0xc48863,0xe3b58c,0xa96e52];
+  const create=(name,x,z,yaw,shirt,pants,idx,opts={})=>{
+    const actor=createFamilyPerson(builder,root,name,{x,y:.045,z,skin:skin[idx%4],hair:[0x61504a,0x684a35,0x3d302b,0x594338][idx%4],
+      shirt,pants,height:1.73,hairstyle:idx%2?'bun':'side_parted',...opts});
+    actor.root.rotation.y=yaw;
+    actor.gate=createAnimationDistanceGate();
+    return actor;
+  };
+  const reader=create('Neighbor reading newspaper',-8.75,23.55,Math.PI,0x73949b,0x777264,0,{facialHair:'mustache',height:1.76});
+  reader.legs.forEach((leg,i)=>{
+    leg.rotation.set(-Math.PI*.48,0,i?.06:-.06);
+    reader.knees[i].rotation.x=Math.PI*.48;
+    reader.ankles[i].rotation.x=0;
+  });
+  groundSeatedFamilyPerson(reader,.045);
+  const hip=reader.rig.joints.get('hips');
+  const hipPoint=reader.root.worldToLocal(hip.getWorldPosition(new THREE.Vector3()));
+  const chairY=Math.max(.28,reader.root.position.y+hipPoint.y-.09);
+  const chair=group('Neighbor porch reading chair',-8.75,0,23.66);
+  part(chair,0xad825b,0,chairY,0,.66,.105,.59);
+  part(chair,0x8c684e,0,chairY+.40,.29,.66,.75,.10);
+  for(const sx of [-1,1])for(const sz of [-1,1])part(chair,0x8c684e,sx*.25,chairY/2,sz*.23,.095,chairY,.095);
+  const paper=group('Open newspaper',0,hipPoint.y+.35,.38,reader.root);
+  paper.rotation.x=-.30;
+  for(const side of [-1,1]){
+    const page=group('Newspaper page',side*.145,0,0,paper);page.rotation.y=side*.07;
+    part(page,0xf2eee0,0,0,0,.285,.35,.018);
+    part(page,0x65727a,0,.131,.012,.235,.034,.007);
+    part(page,0xa4b0ad,-.066,.047,.012,.082,.092,.007);
+    for(let i=0;i<6;i++)part(page,0x87908f,i<3?.042:0,.078-i*.040,.012,i<3?.102:.22,.009,.007);
+  }
+  const readIK=[createFamilyArmIK(reader,0),createFamilyArmIK(reader,1)];
+  const local=new THREE.Vector3(),handQ=new THREE.Quaternion();
+  function readPose(t){
+    paper.rotation.x=-.30+.035*Math.sin(t*.85);
+    reader.head.rotation.x=.24+.05*Math.sin(t*1.2);
+    reader.head.rotation.y=.09*Math.sin(t*.7);
+    paper.updateWorldMatrix(true,false);
+    for(let i=0;i<2;i++){
+      local.set(i===0?-.265:.265,-.12,0);
+      paper.localToWorld(local);reader.root.worldToLocal(local);readIK[i](local,handQ);
+    }
+  }
+  const gardener=create('Neighbor watering flowers',5.10,23.60,Math.PI/2,0xbb8396,0x7a8b62,1);
+  const planter=group('Neighbor flower watering bed',6.12,0,23.64);
+  part(planter,0xb07e55,0,.18,0,1.06,.33,.82);
+  part(planter,0x70563e,0,.354,0,.93,.026,.70);
+  for(let i=0;i<5;i++){
+    const x=(i-2)*.17,z=(i%2-.5)*.25;
+    part(planter,0x548a52,x,.50,z,.035,.26,.035,'round');
+    part(planter,[0xe7bc66,0xe399a7,0xa9a0cf][i%3],x,.66,z,.15,.12,.15,'ball');
+  }
+  const can=group('Neighbor watering can',.22,.78,.38,gardener.root);
+  part(can,0x6f9fa9,0,0,0,.27,.29,.24,'round');
+  part(can,0x6f9fa9,0,.09,.20,.065,.07,.37).rotation.x=-.24;
+  part(can,0xc3d9d6,0,.13,.39,.11,.09,.09,'ball');
+  part(can,0x567b84,0,.16,-.04,.22,.055,.16,'round');
+  const waterIK=createFamilyArmIK(gardener,1);
+  const drops=group('Neighbor watering droplets',5.97,0,23.60,root);
+  const dropMeshes=Array.from({length:9},()=>part(drops,0x9bcfe7,0,0,0,.045,.105,.045,'ball',false));
+  function waterPose(t){
+    const tilt=.15+.32*(.5+.5*Math.sin(t*.9));
+    can.rotation.x=tilt;
+    gardener.head.rotation.x=.24;
+    waterIK(local.set(.22,.89,.36),handQ);
+    dropMeshes.forEach((m,i)=>{const q=(t*1.5+i/9)%1;
+      m.position.set(.12+q*.17,.91-q*.58,(i%3-1)*.075);});
+  }
+  const sweeper=create('Neighbor sweeping porch',15.15,23.55,Math.PI,0xd4a267,0x71818b,2);
+  const broom=group('Neighbor broom',.20,.70,.33,sweeper.root);
+  part(broom,0x99704c,0,.12,0,.043,1.22,.043,'round');
+  part(broom,0xc5a36e,0,-.52,0,.27,.22,.16);
+  for(let i=0;i<5;i++)part(broom,0xb58b58,(i-2)*.05,-.62,0,.025,.10,.14);
+  const sweepIK=createFamilyArmIK(sweeper,1);
+  function sweepPose(t){
+    const swing=Math.sin(t*2.0);
+    broom.position.x=.20+swing*.27;broom.rotation.z=-swing*.24;
+    sweeper.head.rotation.x=.18;sweepIK(local.set(broom.position.x,.88,.33),handQ);
+    sweeper.rig.joints.get('chest').rotation.y=.12*swing;
+  }
+  const talkA=create('Neighbor chatting A',-24.95,23.50,Math.PI/2,0x829d74,0x8d7769,3);
+  const talkB=create('Neighbor chatting B',-23.75,23.50,-Math.PI/2,0xbd8c74,0x688390,2,{hairstyle:'short'});
+  function talkPose(actor,t){
+    const q=Math.sin(t*1.9);
+    actor.head.rotation.x=.06*Math.sin(t*2.7);
+    actor.arms[0].rotation.set(-.48-.23*q,0,-.25);
+    actor.elbows[0].rotation.x=-.72-.15*Math.sin(t*2.2);
+  }
+  const walker=create('Neighbor walking on sidewalk',-3.8,21.51,Math.PI/2,0x8b8fc0,0x657e73,0,{hairstyle:'short'});
+  const walk=createNpcWalk(walker.rig,{strideScale:.92});
+  const actors=[reader,gardener,sweeper,talkA,talkB,walker];
+  const shadowGeo=new THREE.CircleGeometry(1,18).rotateX(-Math.PI/2);
+  const shadowMat=new THREE.MeshBasicMaterial({color:0x48584a,transparent:true,opacity:.20,depthWrite:false});
+  actors.forEach(a=>{
+    a.shadow=new THREE.Mesh(shadowGeo,shadowMat);
+    a.shadow.name=a.root.name+' contact shadow';a.shadow.scale.set(.31,1,.25);root.add(a.shadow);
+  });
+  let elapsed=0;
+  function shadows(){for(const a of actors)a.shadow.position.set(a.root.position.x,.081,a.root.position.z);}
+  function reset(){
+    elapsed=0;walker.root.position.x=-3.8;walker.root.rotation.y=Math.PI/2;walk.reset();
+    readPose(0);waterPose(0);sweepPose(0);talkPose(talkA,0);talkPose(talkB,1.8);shadows();
+  }
+  reset();
+  return {reset,update(dt,player){
+    if(reducedMotion()||!Number.isFinite(dt)||dt<=0)return;
+    if(player&&Math.abs(player.x)<SIDE&&player.z>BACK&&player.z<FRONT)return;
+    elapsed+=Math.min(dt,.15);
+    const oldX=walker.root.position.x,period=14,progress=(elapsed%period)/period;
+    walker.root.position.x=-3.8+6.6*(progress<.5?progress*2:2-progress*2);
+    walker.root.rotation.y=progress<.5?Math.PI/2:-Math.PI/2;
+    const distance=Math.abs(walker.root.position.x-oldX);
+    if(reader.gate(dt,player,reader.root.position))readPose(elapsed);
+    if(gardener.gate(dt,player,gardener.root.position))waterPose(elapsed);
+    if(sweeper.gate(dt,player,sweeper.root.position))sweepPose(elapsed);
+    if(talkA.gate(dt,player,talkA.root.position))talkPose(talkA,elapsed);
+    if(talkB.gate(dt,player,talkB.root.position))talkPose(talkB,elapsed+1.8);
+    walk.update(distance,dt);shadows();
   }};
 }
