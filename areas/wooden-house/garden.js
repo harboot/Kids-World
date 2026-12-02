@@ -33,7 +33,10 @@ export function buildGarden(THREE,scene,builder){
   // perimeter fence. No route around them or through gaps between pots.
   for(const side of [-1,1]){
     const start=SIDE-.08,end=YARD.right-.03,span=end-start;
-    const barrier=group(side<0?'West garden planter barrier':'East garden planter barrier',side*(start+end)/2,0,FRONT_GARDEN_EDGE,yard);
+    // Keep the east planters behind the stair approach. The side-yard
+    // boundary is still enforced by outsideFrontGarden, not by this pot.
+    const barrierZ=side>0?FRONT-.12:FRONT_GARDEN_EDGE;
+    const barrier=group(side<0?'West garden planter barrier':'East garden planter barrier',side*(start+end)/2,0,barrierZ,yard);
     part(barrier,0xa17b5c,0,.32,0,span,.64,.88);
     part(barrier,0xc89f79,0,.66,0,span+.035,.10,.94);
     part(barrier,0x796047,0,.72,0,span-.17,.025,.70);
@@ -47,7 +50,7 @@ export function buildGarden(THREE,scene,builder){
         part(barrier,side<0?0xeaa0b2:0xe9cf6c,px,1.52,.33,.20,.14,.20,'ball');
       }
     }
-    solid(side*(start+end)/2,FRONT_GARDEN_EDGE,span,.90,1.57);
+    solid(side*(start+end)/2,barrierZ,span,.90,1.57);
   }
   buildNeighborhood(yard,builder);
   buildPlayground(builder,yard);
@@ -138,7 +141,7 @@ export function buildFrontDoor(scene,builder){
 // A playable tree house replaces the small east lawn tree.
 export function buildTreeHouse(THREE,scene,builder,{reducedMotion=()=>false}={}){
   const {group,part}=builder;
-  const L=9.65,R=13.35,F=10.55,B=14.45,H=2.25,X=11.25,W=1.02,Z=7.05,D=F-Z;
+  const L=9.65,R=13.35,F=10.55,B=14.45,H=2.25,X=11.25,W=1.02,Z=7.45,D=F-Z;
   const A=10.78,C=12.55,T=H+2.36,CL=9.87,CR=13.02,G=.79;
   const root=group('Tree house architecture',0,0,0);
   const wood=[0xb47b4c,0xc78d55,0xd39b61,0xc18a55],dark=0x775039,trim=0xf0d4a0,green=0x578d82;
@@ -164,7 +167,9 @@ export function buildTreeHouse(THREE,scene,builder,{reducedMotion=()=>false}={})
   }
   p(dark,(L+R)/2,H-.19,(F+B)/2,R-L,.21,B-F);
   for(let i=0;i<14;i++){const w=(R-L)/14;p(wood[i%4],L+(i+.5)*w,H-.06,(F+B)/2,w-.012,.12,B-F-.018);}
-  // Real walkable staircase with a continuous grade below the movement limit.
+  // Real walkable staircase with a continuous 0.726 grade below the movement limit.
+  // Low stepping stones mark the clear entrance without adding collision.
+  for(let i=0;i<3;i++)p(0xd6c8a9,X+(i-1)*.57,.015,6.98,.49,.035,.43);
   for(let i=0;i<15;i++){
     const z=Z+(i+.5)*D/15,h=H*(i+.5)/15;
     p(wood[i%4],X,h-.065,z,W*2,.13,D/15+.014);

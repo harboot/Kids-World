@@ -624,6 +624,14 @@ test('tree house stairs are walkable, deck is protected and telescope and bench 
   const {area,scene}=await worlds.load(house);
   const x=11.25;
   let z=6.95,feet=0;
+  // Reach the stair from the house-side path, not just a synthetic spawn.
+  let approachX=7.4;
+  for(let i=1;i<=77;i++){
+    const nextX=7.4+i*.05;
+    assert.equal(walkElevation(area,{x:approachX,z},nextX,z,0,true),0,'clear approach at '+nextX);
+    approachX=nextX;
+  }
+  assert.ok(Math.abs(approachX-x)<1e-6);
   for(let i=1;i<=69;i++){
     const nextZ=6.95+i*.1;
     const next=walkElevation(area,{x,z},x,nextZ,feet,true);
