@@ -40,37 +40,37 @@ export function buildHeadquartersInterior(kit,hq){
   function monitor(parent,name,x,y,z,w,h,tint,mode){
     const n=group(name,x,y,z,0,parent);
     box(n,slate,0,0,0,w,h,.13);
-    box(n,screen,0,0,.076,w-.12,h-.12,.035,[],'powered');
+    box(n,screen,0,0,.076,w-.12,h-.12,.035,[],true);
     const ww=w-.24,hh=h-.24;
     if(mode==='radar'){
-      for(const r of [.17,.29,.42])part(n,'rotorRing',tint,0,0,.10,hh*r,.023,hh*r,[Math.PI/2,0,0],'powered');
-      box(n,tint,0,0,.115,ww*.86,.025,.016,[],'powered');
-      box(n,tint,0,0,.115,.022,hh*.84,.016,[],'powered');
-      for(const [a,b] of [[-.26,.18],[.16,-.22],[.31,.31]])box(n,amber,ww*a,hh*b,.12,.065,.065,.022,[],'powered');
+      for(const r of [.17,.29,.42])part(n,'rotorRing',tint,0,0,.10,hh*r,.023,hh*r,[Math.PI/2,0,0],true);
+      box(n,tint,0,0,.115,ww*.86,.025,.016,[],true);
+      box(n,tint,0,0,.115,.022,hh*.84,.016,[],true);
+      for(const [a,b] of [[-.26,.18],[.16,-.22],[.31,.31]])box(n,amber,ww*a,hh*b,.12,.065,.065,.022,[],true);
     }else if(mode==='map'){
       for(let i=-2;i<=2;i++){
-        box(n,0x416575,ww*i/5,0,.107,.018,hh*.85,.015,[],'powered');
-        box(n,0x416575,0,hh*i/5,.108,ww*.9,.018,.015,[],'powered');
+        box(n,0x416575,ww*i/5,0,.107,.018,hh*.85,.015,[],true);
+        box(n,0x416575,0,hh*i/5,.108,ww*.9,.018,.015,[],true);
       }
       for(const [a,b,c,d] of [[-.34,.25,-.10,.05],[-.10,.05,.16,.26],[.16,.26,.34,-.20],[-.28,-.25,.12,-.12]])
         beam(n,tint,[a*ww,b*hh,.12],[c*ww,d*hh,.12],.035);
-      for(const [a,b] of [[-.34,.25],[.16,.26],[.34,-.20]])box(n,amber,a*ww,b*hh,.132,.075,.075,.025,[],'powered');
+      for(const [a,b] of [[-.34,.25],[.16,.26],[.34,-.20]])box(n,amber,a*ww,b*hh,.132,.075,.075,.025,[],true);
     }else if(mode==='camera'){
       // Stylized live-looking base camera views, not extra render cameras.
-      box(n,0x526e78,0,-hh*.22,.105,ww*.93,hh*.40,.022,[],'powered');
+      box(n,0x526e78,0,-hh*.22,.105,ww*.93,hh*.40,.022,[],true);
       for(let i=0;i<4;i++){
         const a=(i-1.5)*ww*.22,ht=hh*(.22+(i%3)*.08);
-        box(n,0x75978f,a,-hh*.03+ht/2,.126,ww*.15,ht,.025,[],'powered');
+        box(n,0x75978f,a,-hh*.03+ht/2,.126,ww*.15,ht,.025,[],true);
       }
-      box(n,amber,-ww*.40,hh*.34,.14,.07,.07,.021,[],'powered');
+      box(n,amber,-ww*.40,hh*.34,.14,.07,.07,.021,[],true);
     }else{
       for(let i=0;i<6;i++){
         const yy=hh*(.34-i*.12);
-        box(n,tint,-ww*.18,yy,.108,ww*(.35+.06*(i%3)),.026,.02,[],'powered');
-        box(n,i%3===0?amber:0x537f88,ww*.33,yy,.108,ww*.17,.026,.02,[],'powered');
+        box(n,tint,-ww*.18,yy,.108,ww*(.35+.06*(i%3)),.026,.02,[],true);
+        box(n,i%3===0?amber:0x537f88,ww*.33,yy,.108,ww*.17,.026,.02,[],true);
       }
     }
-    box(n,green,w*.42,-h*.43,.101,.05,.035,.022,[],'powered');
+    box(n,green,w*.42,-h*.43,.101,.05,.035,.022,[],true);
     return n;
   }
   // The command wall spans the rear, leaving space in front for operators.
@@ -80,7 +80,7 @@ export function buildHeadquartersInterior(kit,hq){
   for(const [i,mode] of ['camera','radar','map','map','status','camera'].entries()){
     monitor(wallPanel,'HQ video wall display '+(i+1),(i-2.5)*2.59,1.97,.20,2.46,1.82,i%2?blue:green,mode);
     box(wallPanel,frame,(i-2.5)*2.59,.78,.19,2.46,.10,.08);
-    for(let j=0;j<3;j++)box(wallPanel,j===1?amber:green,(i-2.5)*2.59-.87+j*.18,.81,.25,.075,.04,.025,[],'powered');
+    for(let j=0;j<3;j++)box(wallPanel,j===1?amber:green,(i-2.5)*2.59-.87+j*.18,.81,.25,.075,.04,.025,[],true);
   }
   function chair(parent,x,z,yaw,name){
     const c=group(name,x,0,z,yaw,parent);
@@ -110,8 +110,8 @@ export function buildHeadquartersInterior(kit,hq){
         const laptop=group('HQ operator laptop '+seat,xx,.986,.25,0,d);
         box(laptop,slate,0,.015,0,.63,.03,.44);
         box(laptop,frame,0,.24,-.19,.63,.46,.055,[.15,0,0]);
-        box(laptop,screen,0,.24,-.153,.56,.39,.025,[.15,0,0],'powered');
-        for(let k=0;k<4;k++)box(laptop,green,-.10,.34-k*.065,-.123,.26,.022,.02,[],'powered');
+        box(laptop,screen,0,.24,-.153,.56,.39,.025,[.15,0,0],true);
+        for(let k=0;k<4;k++)box(laptop,green,-.10,.34-k*.065,-.123,.26,.022,.02,[],true);
         for(let k=0;k<4;k++)box(laptop,0x9daea8,0,.04,-.08+k*.06,.47,.016,.029);
       }else{
         for(const dx of [-.42,.42]){
@@ -127,7 +127,7 @@ export function buildHeadquartersInterior(kit,hq){
         group('HQ keyboard left '+seat,xx-.13,1.02,.39,0,d);
         group('HQ mouse '+seat,xx+.39,1.026,.39,0,d);
         box(d,slate,xx+.64,.35,-.33,.28,.66,.53);
-        box(d,green,xx+.64,.49,-.052,.04,.04,.02,[],'powered');
+        box(d,green,xx+.64,.49,-.052,.04,.04,.02,[],true);
       }
       const c=chair(d,xx,1.00,Math.PI,'HQ operator chair '+seat);
       group('HQ operator position '+seat,0,.52,0,0,c);
@@ -142,12 +142,12 @@ export function buildHeadquartersInterior(kit,hq){
   // Tactical map table on the west, briefing table on the east.
   const tactical=block('HQ tactical command table',-5.5,1.65,4.65,2.16,1.00,slate);
   box(tactical,deskTint,0,1.04,0,4.85,.10,2.33);
-  box(tactical,0x244b50,0,1.105,0,4.10,.035,1.78,[],'powered');
-  for(let i=-4;i<=4;i++)box(tactical,0x527a7c,i*.43,1.13,0,.025,.018,1.65,[],'powered');
-  for(let j=-2;j<=2;j++)box(tactical,0x527a7c,0,1.13,j*.30,3.92,.018,.025,[],'powered');
+  box(tactical,0x244b50,0,1.105,0,4.10,.035,1.78,[],true);
+  for(let i=-4;i<=4;i++)box(tactical,0x527a7c,i*.43,1.13,0,.025,.018,1.65,[],true);
+  for(let j=-2;j<=2;j++)box(tactical,0x527a7c,0,1.13,j*.30,3.92,.018,.025,[],true);
   for(const [x,z,w,d] of [[-1.2,-.35,.48,.40],[-.3,.36,.68,.33],[.65,-.4,.45,.58],[1.4,.25,.5,.44]]){
-    box(tactical,0x79b799,x,1.17,z,w,.07,d,[],'powered');
-    box(tactical,amber,x,1.23,z,.07,.06,.07,[],'powered');
+    box(tactical,0x79b799,x,1.17,z,w,.07,d,[],true);
+    box(tactical,amber,x,1.23,z,.07,.06,.07,[],true);
   }
   for(const [x,z] of [[-1.4,1.65],[1.4,1.65]])group('HQ command officer position',x,0,z,Math.PI,tactical);
   const briefing=block('HQ briefing table',5.55,1.45,3.95,1.40,.91,deskTint);
@@ -176,7 +176,7 @@ export function buildHeadquartersInterior(kit,hq){
     box(rack,frame,0,2.23,0,.95,.09,.85);
     for(let k=0;k<8;k++){
       box(rack,0x47636d,0,.30+k*.22,.40,.78,.16,.045);
-      for(let q=0;q<3;q++)box(rack,q===1?amber:green,-.30+q*.12,.30+k*.22,.432,.035,.035,.018,[],'powered');
+      for(let q=0;q<3;q++)box(rack,q===1?amber:green,-.30+q*.12,.30+k*.22,.432,.035,.035,.018,[],true);
       for(let q=0;q<4;q++)box(rack,slate,.09+q*.055,.30+k*.22,.434,.024,.08,.016);
     }
     solid(rack,0,0,.95,.85,2.27);
@@ -216,13 +216,13 @@ export function buildHeadquartersInterior(kit,hq){
   for(let i=1;i<=4;i++){
     const desk=root.getObjectByName('HQ operator workstation '+i);
     box(desk,0x243d45,0,1.07,-.31,.36,.21,.29);
-    for(let q=0;q<4;q++)box(desk,q%2?amber:green,-.12+q*.075,1.11,-.146,.025,.023,.012,[],'powered');
+    for(let q=0;q<4;q++)box(desk,q%2?amber:green,-.12+q*.075,1.11,-.146,.025,.023,.012,[],true);
     for(let k=0;k<3;k++)box(desk,white,0,.99+k*.016,.40,.30,.012,.20,[0,k*.06,0]);
     box(desk,slate,0,.99,-.03,.18,.04,.24);
   }
   const equipment=block('HQ backup power cabinet',8.70,4.25,.85,.64,.74,slate);
   box(equipment,0x768d87,0,.78,0,.91,.08,.70);
-  for(let k=0;k<3;k++)box(equipment,k===1?amber:green,-.20+k*.16,.58,-.331,.055,.04,.018,[],'powered');
+  for(let k=0;k<3;k++)box(equipment,k===1?amber:green,-.20+k*.16,.58,-.331,.055,.04,.018,[],true);
   // Small wall clock and storage cupboards near the entrance.
   const clock=group('HQ wall clock',-9.29,2.65,6.3,Math.PI/2,root);
   part(clock,'drum',slate,0,0,0,.31,.08,.31,[Math.PI/2,0,0]);

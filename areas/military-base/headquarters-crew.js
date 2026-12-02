@@ -51,7 +51,7 @@ function createDeskHandSolver(THREE,npc,joint){
     wrist.updateWorldMatrix(true,false);
   };
 }
-export function buildHeadquartersCrew(kit,moving,actors,generator,hologram){
+export function buildHeadquartersCrew(kit,moving,actors,hologram){
   const {THREE,group}=kit,{add}=moving;
   const root=kit.scene.getObjectByName('Headquarters command interior');
   const poses=[],effects=[];
@@ -148,7 +148,7 @@ export function buildHeadquartersCrew(kit,moving,actors,generator,hologram){
       }
       n.userData.watchingHologram=false;
       if(task==='pc'||task==='laptop'||task==='security'){
-        const typing=generator.powered;
+        const typing=true;
         const wave=typing?Math.sin(t*3):0;
         head.rotation.x=(task==='laptop'?.26:.13)+.03*Math.sin(t*.45);
         // Two-bone IK uses the actual key/mouse anchors in world space.
@@ -195,7 +195,7 @@ export function buildHeadquartersCrew(kit,moving,actors,generator,hologram){
   soldier('HQ server technician',root,7.24,6.55,Math.PI/2,'server');
 
   // Small moving overlays share the existing instanced batches. All are
-  // hidden when generator power is off, matching the original screens.
+  // Interior electronics are always powered; only animation cadence is culled.
   const radar=root.getObjectByName('HQ video wall display 2');
   const sweep=group('HQ radar scanning beam',0,0,.155,0,radar);
   add(sweep,'box',green,0,.30,0,.035,.60,.025,[],true);
@@ -255,8 +255,8 @@ export function buildHeadquartersCrew(kit,moving,actors,generator,hologram){
   let lastTick=-1,lastPower=null;
   function update(time,dt=0,viewer){
     for(const pose of poses)pose(time,dt,viewer);
-    const powered=Boolean(generator.powered),tick=Math.floor(time*12);
-    // Effects stay dormant outside the HQ vicinity except for power/reset.
+    const powered=true,tick=Math.floor(time*12);
+    // Distant effects hold their pose but remain visible.
     if(tick===lastTick&&powered===lastPower&&time!==0)return;
     if(viewer&&Math.hypot(viewer.x-center.x,viewer.z-center.z)>45&&powered===lastPower&&time!==0)return;
     lastTick=tick;lastPower=powered;

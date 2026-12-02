@@ -141,7 +141,7 @@ export function createMissions({
     context=briefing;briefing.current=1;
     if(!briefing.complete){playCue(confirmation);finish(briefing,'Holographic Briefing Complete!');}
   }
-  add(hologram.point,briefing,'Activate Hologram',()=>generator.powered&&!hologram.active,()=>{hologram.activate();finishBriefing();},1.55);
+  add(hologram.point,briefing,'Activate Hologram',()=>!hologram.active,()=>{hologram.activate();finishBriefing();},1.55);
   interactions.push(flight.board);
 
   function updateRadar(dt) {
@@ -226,7 +226,7 @@ export function createMissions({
       tank.pose(0);
     },
     update(dt, position) {
-      if(hologram.update(dt,position??camera.position,generator.powered,reducedMotion()))finishBriefing();
+      if(hologram.update(dt,position??camera.position,true,reducedMotion()))finishBriefing();
       updateTank(dt);
       if (inspecting && !inspection.complete && soldiers.sleeper.ready) { inspection.current=1; finish(inspection,'Barracks Inspection Complete!'); }
       updateRadar(dt);

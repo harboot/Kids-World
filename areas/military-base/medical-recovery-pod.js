@@ -3,7 +3,7 @@ import { createMilitaryHuman } from './humanoid.js';
 // Fictional medical pod, replacing one conventional examination bed.
 // No new gameplay action or light sources; opaque geometry is batched.
 const white=0xe5efeb,steel=0x829b9e,dark=0x2d4a56,teal=0x5b9a96,cyan=0x71efff,green=0x86efb9;
-export function buildMedicalRecoveryPod(kit,moving,parent,x,z,{hasPower=()=>false,reducedMotion=()=>false}={}){
+export function buildMedicalRecoveryPod(kit,moving,parent,x,z,{reducedMotion=()=>false}={}){
   const {THREE,group,box,part,beam,solid}=kit,{add}=moving;
   const pod=group('Medical Recovery Pod',x,0,z,0,parent);
   box(pod,dark,0,.19,0,1.38,.35,2.32);
@@ -92,7 +92,7 @@ export function buildMedicalRecoveryPod(kit,moving,parent,x,z,{hasPower=()=>fals
   scanPlane.name='Recovery pod translucent scan plane';scanner.add(scanPlane);
   let lastTick=-1,lastPower=null,lastReduced=null;
   function update(time=0){
-    const powered=Boolean(hasPower()),quiet=Boolean(reducedMotion()),t=quiet?0:time;
+    const powered=true,quiet=Boolean(reducedMotion()),t=quiet?0:time;
     const tick=Math.floor(t*15);
     if(tick===lastTick&&powered===lastPower&&quiet===lastReduced)return;
     lastTick=tick;lastPower=powered;lastReduced=quiet;
