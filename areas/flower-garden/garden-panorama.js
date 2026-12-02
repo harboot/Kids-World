@@ -1,6 +1,6 @@
 import { seededRandom } from '../../core/random.js';
 
-export function addPanorama(THREE, { scene, mesh, box, facet, matte, instances }) {
+export function addPanorama(THREE, { scene, mesh, box, facet, matte, instances, reducedMotion }) {
   addGardenRainbow(THREE, scene);
   const random = seededRandom(9037);
   const peaks = [
@@ -94,11 +94,26 @@ export function addPanorama(THREE, { scene, mesh, box, facet, matte, instances }
   instances(cone, matte(0xffffff), conifers, conifers.map((_, i) => leaves[(i + 1) % leaves.length]), false, 0, true);
 
   const cloud = new THREE.MeshBasicMaterial({ color: 0xf3f8f7 });
+  const clouds = [];
   for (const [x, y, z, yaw] of [[-26, 17, -42, .26], [9, 23, -63, .5], [43, 18, -50, .17],
     [-56, 16, 24, .33], [30, 25, 58, .25], [62, 16, 13, .55]]) {
-    mesh(facet, cloud, x, y, z, 5.8, 1.55, 2.15, scene).rotation.y = yaw;
-    mesh(facet, cloud, x + 2.65, y + .6, z + .28, 3.65, 1.85, 1.73, scene).rotation.y = yaw;
+    const group = new THREE.Group();
+    group.name = 'Floating panorama cloud';
+    group.position.set(x,y,z);
+    scene.add(group);
+    mesh(facet, cloud, 0, 0, 0, 5.8, 1.55, 2.15, group).rotation.y = yaw;
+    mesh(facet, cloud, 2.65, .6, .28, 3.65, 1.85, 1.73, group).rotation.y = yaw;
+    clouds.push({group,x,z});
   }
+  let elapsed=0;
+  function pose(){
+    const t=reducedMotion?.()?0:elapsed;
+    clouds.forEach(({group,x,z},i)=>{
+      group.position.x=x+7*Math.sin(t*.035+i*.62)-7*Math.sin(i*.62);
+      group.position.z=z+1.7*(Math.sin(t*.027+i)-Math.sin(i));
+    });
+  }
+  return {update(dt){if(Number.isFinite(dt)&&dt>0)elapsed+=dt;pose();},reset(){elapsed=0;pose();}};
 }
 
 /** One static, vertex-colored arch; not registered with distance batches. */
