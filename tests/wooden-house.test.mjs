@@ -591,3 +591,30 @@ test('the playable garden is restricted to the front of the house, including cor
   assert.equal(outsideFrontGarden(ENTRY_X,FRONT,PLAYER_RADIUS),false);
   assert.equal(outsideFrontGarden(1.1,9,PLAYER_RADIUS),false);
 });
+
+test('household extras toggle, replay, stay on their floor and reset without adding missions',async t=>{
+  const {worlds,cues}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const get=label=>area.interactions.find(item=>item.label===label);
+  const lamp=get('Turn off lamp'),fridge=get('Open fridge'),wardrobe=get('Open wardrobe'),piano=get('Play piano');
+  assert.ok(lamp&&fridge&&wardrobe&&piano);
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+  assert.equal(lamp.reachable({x:-7,y:UPSTAIRS+EYE_HEIGHT,z:3.55}),false);
+  const light=scene.getObjectByName('Living room floor lamp').children.find(o=>o.isPointLight);
+  assert.ok(light.intensity>0);lamp.act();assert.equal(light.intensity,0);lamp.act();assert.ok(light.intensity>0);
+  const hinge=scene.getObjectByName('Fridge door pivot');
+  const panel=scene.getObjectByName('Wardrobe left panel');
+  const water=scene.getObjectByName('Shower running water');
+  assert.equal(hinge.rotation.y,0);fridge.act();
+  worlds.update(.2,new THREE.Vector3(-.18,EYE_HEIGHT,-2.4));
+  assert.ok(hinge.rotation.y>0);
+  wardrobe.act();worlds.update(.2,new THREE.Vector3(1.7,UPSTAIRS+EYE_HEIGHT,-1.63));
+  assert.ok(panel.position.x>-.25);
+  const n=cues.length;piano.act();assert.equal(cues.length,n+1);assert.equal(piano.active,false);
+  for(let i=0;i<15;i++)worlds.update(.2,new THREE.Vector3(7,EYE_HEIGHT,-.68));
+  assert.equal(piano.active,true);
+  worlds.update(.1,new THREE.Vector3(7.8,UPSTAIRS+EYE_HEIGHT,-4.2));assert.equal(water.visible,true);
+  worlds.update(.1,new THREE.Vector3(7.8,EYE_HEIGHT,-4.2));assert.equal(water.visible,false);
+  area.reset();assert.equal(hinge.rotation.y,0);assert.equal(panel.position.x,-.25);assert.equal(water.visible,false);
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+});

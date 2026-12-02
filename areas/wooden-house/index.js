@@ -29,7 +29,8 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
   const door=buildFrontDoor(scene,builder);
   const flowers=buildGarden(THREE,scene,builder);
   furnishUpperHall(THREE, scene, builder);
-  const [bed, dishes, painting, tv, toys] = buildFurniture(THREE, scene, builder);
+  const activities={interactions:[],updates:[],resets:[],blockers:[],playCue,reducedMotion};
+  const [bed, dishes, painting, tv, toys] = buildFurniture(THREE, scene, builder, activities);
   const family = buildFamily(scene, builder,{camera,viewmodel});
   const { mother, table, father, wake, girl } = family.tasks;
   bed.ready = () => family.awake;
@@ -58,14 +59,16 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
     getCeilingHeight: houseCeiling,
     blocksGround(x, z, radius = .34, feet = 0) {
       return outsideFrontGarden(x,z,radius)||
-        door.blocks(x,z,radius,feet)||upper.blocks(x,z,feet)||cleaning.blocksGround(x,z,feet);
+        door.blocks(x,z,radius,feet)||upper.blocks(x,z,feet)||cleaning.blocksGround(x,z,feet)||
+        activities.blockers.some(block=>block(x,z,radius,feet));
     },
-    interactions: cleaning.interactions,
+    interactions: [...cleaning.interactions,...activities.interactions],
     get missionStatus() { return cleaning.missionStatus; },
     reset() {
       cleaning.reset();
       family.reset();
       door.reset();
+      activities.resets.forEach(reset=>reset());
       sparkles.hide();
     },
     update(dt, position) {
@@ -73,8 +76,10 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
       sparkles.update(dt, reducedMotion());
       cleaning.update(dt, position);
       family.update(dt, reducedMotion(),position);
+      activities.updates.forEach(update=>update(dt,position));
     },
     unload() {
+      activities.resets.forEach(reset=>reset());
       family.reset();
       cleaning.reset();
       sparkles.hide();
