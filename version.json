@@ -1,5 +1,5 @@
 {
-  "version": "8dcd4c68b2dc8b210d16362709fea5c92404b3545d744ddac7adafcdf325142f",
+  "version": "e4366fdfe24f74661fee6cfc91a6240833ce925751bdae8969a4e0d559208976",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "a33913798d7381c73b206fbf58e8eb2db5c07e7031a0f44dea34cee4f596e871"
+      "revision": "9af0a31ab56182795b1631182519f8be82678b419e6b8c1f2d112986e9a7c504"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -615,7 +615,7 @@
     },
     {
       "path": "./areas/princess-gallery/parts.js",
-      "revision": "3163fd50702bf1fc7166a343b7644c27097ad43f2677fe24cb0a13c89b307a47"
+      "revision": "c83a09fc043df055fa858a184ed39c086fc13c089d4a3b85ab4e1f3142f04af9"
     },
     {
       "path": "./areas/princess-gallery/preview-display.js",
