@@ -151,14 +151,31 @@ export function buildTreeHouse(THREE,scene,builder,{reducedMotion=()=>false}={})
     const mesh=p(c,m.x,m.y,m.z,w,delta.length(),w);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
   }
-  // Mature tree and timber supports, deck boards with visible seams.
-  p(0x80563b,13.02,2.5,11.12,.65,5,.67,'taper');
-  p(0x986744,12.98,.12,11.12,.99,.24,.94,'taper');
-  for(const [x,z] of [[12.55,10.78],[13.43,11.55],[12.70,11.70]])beam([13.02,.45,11.12],[x,.06,z],.17,0x80563b);
-  for(const [x,y,z] of [[12.35,5.28,10.85],[13.2,5.48,11.35],[13.48,5.02,10.35],[12.70,5.85,11.4]]){
-    beam([13.02,3.45,11.12],[x,y-.25,z],.20,0x80563b);
-    p(0x497b48,x,y,z,1.75,1.40,1.68,'facet');p(0x6c9e50,x-.22,y+.24,z+.08,1.23,1.12,1.27,'facet');
+  // Mature shade tree: broad trunk, flared roots, spreading limbs and a layered crown.
+  // The lower branches and foliage stay above the cabin roof and clear of the stairs.
+  p(0x80563b,13.12,3.65,11.12,1.02,7.30,1.04,'taper');
+  p(0x986744,13.12,.18,11.12,1.34,.36,1.27,'taper');
+  for(const [x,z] of [[12.55,10.72],[13.62,11.62],[12.78,11.80],[13.58,10.62]]){
+    beam([13.12,.57,11.12],[x,.08,z],.23,0x80563b);
   }
+  for(const [x,y,z,w] of [[11.12,6.25,10.80,.32],[13.95,6.45,10.15,.29],
+    [12.10,6.65,12.48,.29],[14.00,6.85,12.30,.25],[12.90,7.45,11.12,.27]]){
+    beam([13.12,4.90,11.12],[x,y,z],w,0x80563b);
+  }
+  // Larger overlapping low-poly foliage clusters create a continuous shady canopy.
+  for(const [x,y,z,w,h,d,c] of [
+    [11.25,6.45,10.62,2.65,1.75,2.45,0x477845],
+    [12.78,6.42,9.95,2.85,1.90,2.55,0x54864a],
+    [14.00,6.55,10.60,2.55,1.90,2.45,0x487c48],
+    [11.75,6.80,12.15,2.75,1.85,2.55,0x5f9250],
+    [13.52,6.95,12.40,2.85,2.10,2.60,0x54874a],
+    [10.78,7.25,11.35,2.00,1.60,2.00,0x6b9b55],
+    [12.15,7.55,10.20,2.50,1.85,2.35,0x679950],
+    [13.73,7.64,10.83,2.45,1.85,2.45,0x61964f],
+    [12.45,7.85,11.75,2.85,2.00,2.65,0x76a65a],
+    [13.92,7.50,12.07,1.95,1.65,1.95,0x6a9a53],
+    [12.70,8.20,10.95,2.10,1.50,2.00,0x80ae60]
+  ])p(c,x,y,z,w,h,d,'facet');
   for(const [x,z] of [[9.92,10.83],[9.92,14.16],[13.06,14.16]]){
     p(dark,x,H/2,z,.20,H,.20);p(0xa29a83,x,.085,z,.40,.17,.40);
   }
@@ -235,10 +252,34 @@ export function buildTreeHouse(THREE,scene,builder,{reducedMotion=()=>false}={})
   for(const z of [-.33,.34])p(dark,0,0,z,.24,.075,.24,'round',scope).rotation.x=Math.PI/2;
   p(0x799da8,0,0,.39,.18,.035,.18,'round',scope).rotation.x=Math.PI/2;
   p(0x383a38,0,0,-.39,.13,.055,.13,'round',scope).rotation.x=Math.PI/2;
-  const flag=group('Tree house fluttering flag',9.94,H+.94,13.84,scene);
-  p(dark,0,.64,0,.065,1.28,.065,'round',flag);p(0xe6b963,0,1.31,0,.12,.12,.12,'ball',flag);
-  const strips=Array.from({length:5},(_,i)=>p(i%2?0xd77b60:0xe58f68,.09+i*.14,1.04,0,.145,.36-i*.035,.027,'box',flag));
+  // The flagpole is bolted to the rear-left corner post, from deck to finial.
+  const flag=group('Tree house fluttering flag',L,H,B,scene);
+  p(dark,0,.075,0,.18,.15,.18);
+  p(dark,0,1.12,0,.080,2.24,.080,'round');
+  p(0xa58b62,0,.94,0,.13,.09,.13,'round');
+  p(0xe6b963,0,2.27,0,.13,.13,.13,'ball');
+  // One continuous cloth surface, with the first column permanently pinned into the pole.
+  const flagSegments=16,flagRows=4;
+  const flagGeometry=new THREE.PlaneGeometry(.88,.46,flagSegments,flagRows);
+  const cloth=new THREE.Mesh(flagGeometry,new THREE.MeshLambertMaterial({
+    color:0xd98260,side:THREE.DoubleSide
+  }));
+  cloth.name='Tree house continuous flag cloth';
+  cloth.position.set(.025,1.94,0);
+  cloth.frustumCulled=false;
+  flag.add(cloth);
+  const vertices=flagGeometry.attributes.position;
+  function poseFlag(t){
+    for(let row=0;row<=flagRows;row++)for(let col=0;col<=flagSegments;col++){
+      const u=col/flagSegments,v=row/flagRows,i=row*(flagSegments+1)+col;
+      const wave=u*.09*Math.sin(t*3.3-u*7.5+v*.4);
+      vertices.setXYZ(i,u*.88,(.5-v)*(.46-.06*u)-u*.018,wave);
+    }
+    vertices.needsUpdate=true;
+    flagGeometry.computeVertexNormals();
+  }
   let time=0;
+  poseFlag(0);
   const within=(x,z,l,r,f,b)=>x>=l&&x<=r&&z>=f&&z<=b;
   const isDeck=(x,z)=>within(x,z,L,R,F,B);
   const isStair=(x,z)=>within(x,z,X-W,X+W,Z,F);
@@ -252,33 +293,22 @@ export function buildTreeHouse(THREE,scene,builder,{reducedMotion=()=>false}={})
     [CL,X-G,A-.07,A+.07],[X+G,CR,A-.07,A+.07],
     [CL,X-G,C-.07,C+.07],[X+G,CR,C-.07,C+.07],
     [9.92,10.40,11.08,12.24],[12.47,12.86,11.40,12.04],
-    [tx-.22,tx+.22,tz-.22,tz+.22],[12.70,13.35,10.80,11.45]
+    [tx-.22,tx+.22,tz-.22,tz+.22],[12.55,13.65,10.56,11.70]
   ];
   function blocks(x,z,r){return walls.some(([l,rr,f,b])=>nearRect(x,z,r,l,rr,f,b));}
   function ceiling(x,z){return within(x,z,CL,CR,A-.1,C+.1)?T-.09:undefined;}
   const onDeck=p=>p&&isDeck(p.x,p.z)&&Math.abs(p.y-EYE_HEIGHT-H)<.65;
-  const view=new THREE.PerspectiveCamera(28,1,.07,100);
-  let release,yaw=0,lookPitch=-.08;
-  function aim(){
-    view.position.set(tx,lensY,tz+.49);
-    view.lookAt(tx+Math.sin(yaw)*Math.cos(lookPitch),lensY+Math.sin(lookPitch),tz+.49+Math.cos(yaw)*Math.cos(lookPitch));
-    view.updateMatrixWorld(true);
-  }
-  function stop(){const end=release;release=undefined;end?.();}
+  // Telescope stays as scenery; only the bench exposes an interaction.
   const interactions=[
     {label:'Sit in tree house',x:10.39,z:11.66,anchorY:H+.64,radius:1.25,requiresView:true,reachable:onDeck,
-      act({sit}={}){sit?.({x:10.23,y:H+1.20,z:11.66,yaw:-Math.PI/2},'Stand up');}},
-    {label:'Look through telescope',x:tx,z:tz,anchorY:lensY,radius:1.45,requiresView:true,reachable:onDeck,get active(){return !release;},
-      act({guideCamera}={}){
-        if(!guideCamera||release)return;yaw=0;lookPitch=-.08;aim();
-        release=guideCamera((dx,dy)=>{yaw=Math.max(-.75,Math.min(.75,yaw-dx));lookPitch=Math.max(-.34,Math.min(.28,lookPitch-dy));aim();},
-          {camera:view,fov:28,prompt:{label:'Exit telescope',silent:true,act:stop}});
-      }}
+      act({sit}={}){sit?.({x:10.23,y:H+1.20,z:11.66,yaw:-Math.PI/2},'Stand up');}}
   ];
   return {ground,blocks,ceiling,interactions,
-    reset(){stop();time=0;strips.forEach(m=>{m.position.z=0;m.rotation.y=0;});},
-    update(dt,pos){if(!pos||Math.hypot(pos.x-11.5,pos.z-12)>18||reducedMotion())return;time=(time+dt)%100;
-      strips.forEach((m,i)=>{m.position.z=Math.sin(time*2.8-i*.58)*(.026+i*.012);m.rotation.y=Math.cos(time*2.8-i*.58)*.18;});}
+    reset(){time=0;poseFlag(0);},
+    update(dt,pos){
+      if(!pos||Math.hypot(pos.x-11.5,pos.z-12)>18||reducedMotion())return;
+      time=(time+dt)%100;poseFlag(time);
+    }
   };
 }
 
