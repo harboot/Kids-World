@@ -10,6 +10,7 @@ export function createCityBatches(THREE, scene) {
   const geometries = {
     box: new THREE.BoxGeometry(),
     plane: new THREE.PlaneGeometry(),
+    tuft: createGrassTuft(THREE),
     round: new THREE.CylinderGeometry(0.5, 0.5, 1, 12),
     pole: new THREE.CylinderGeometry(0.5, 0.5, 1, 6),
     crown: new THREE.DodecahedronGeometry(0.5),
@@ -60,4 +61,19 @@ export function createCityBatches(THREE, scene) {
   }
 
   return { part, finish };
+}
+
+function createGrassTuft(THREE) {
+  const vertices = [];
+  for (const [angle, lean, height] of [[0.12, 0.44, 1], [2.31, 0.39, 0.7], [4.37, 0.41, 0.82]]) {
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const left = [-sin * 0.23, 0, cos * 0.23];
+    const right = [sin * 0.23, 0, -cos * 0.23];
+    const tip = [cos * lean, height, sin * lean];
+    vertices.push(...left, ...right, ...tip, ...right, ...left, ...tip);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.computeVertexNormals();
+  return geometry;
 }

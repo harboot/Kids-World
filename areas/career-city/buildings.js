@@ -1,6 +1,7 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
 import { siteFootprint } from './layout.js';
 import { addPlanter, addSignboard } from './props.js';
+import { addSolarPanels } from './roof-details.js';
 import { curb } from './streets.js';
 
 const wall = 0.45;
@@ -76,6 +77,7 @@ function landmark(city, site, x, z, roof, front) {
       city.sign('✉', trim, x + 7, top + 1.32, z + 0.74, 3.7, 2.2, 256, 160);
       break;
     case 'clock':
+      addSolarPanels(part, x - 6.2, roof, z + 1.5, 3);
       part('box', color, x, top + 1.42, z, 4.6, 2.9, 4.6);
       part('roof', trim, x, top + 3.55, z, 5.3, 1.55, 5.3);
       part('round', cream, x, top + 1.52, z + 2.36, 1.8, 0.2, 1.8, { pitch: Math.PI / 2 });
@@ -91,6 +93,7 @@ function landmark(city, site, x, z, roof, front) {
       break;
     }
     case 'tanks':
+      addSolarPanels(part, x - 4.7, roof, z - 4.35, 3);
       for (const offset of [-5, 0, 5]) {
         part('round', trim, x + offset, top + 1.02, z, 3.2, 2.1, 3.2);
         for (const y of [0.39, 1.57]) part('round', 0xacb5aa, x + offset, top + y, z, 3.26, 0.088, 3.26);

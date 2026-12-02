@@ -1,4 +1,6 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
+import { addWindowBox } from './landscape-details.js';
+import { addShopVent, addSolarPanels } from './roof-details.js';
 import { addShopDisplay } from './shop-displays.js';
 import { curb } from './streets.js';
 
@@ -125,7 +127,11 @@ function addHouse(city, width, depth, floors, body, trim, variant) {
     framedWindow(face(part, 0, -front, Math.PI), width * 0.2, y, Math.min(width * 0.29, 2.07), 1.22);
   }
   street('box', wood, width / 2 - 0.32, top / 2, 0.114, 0.075, top - 0.3, 0.075);
-  street('box', trim, width * 0.24, curb + 0.91, 0.19, Math.min(width * 0.31, 2.17), 0.21, 0.29);
+  if (variant % 3 !== 1) {
+    addWindowBox(part, width * 0.23, curb + 0.741, front + 0.23, Math.min(2.12, width * 0.28), variant);
+  } else {
+    street('box', trim, width * 0.24, curb + 0.91, 0.19, Math.min(width * 0.31, 2.17), 0.21, 0.29);
+  }
   for (const side of [-1, 1]) {
     part('crown', 0x668557, side * width * 0.39, curb + 0.42, front + 1.1,
       1.5, 0.78, 0.96, { cutoff: 62 });
@@ -161,6 +167,8 @@ function addStore(city, width, depth, body, trim, label, display) {
   addDoor(street, 0, curb, Math.min(1.49, width * 0.19), trim, true);
   part('box', 0x889293, -width * 0.24, roof + 0.24, -depth * 0.23, 1.08, 0.43, 0.69);
   part('box', dark, -width * 0.24, roof + 0.465, -depth * 0.23, 0.88, 0.058, 0.55);
+  addShopVent(part, width * 0.24, 2.34, -front - 0.085);
+  if (!display) addWindowBox(part, -width * 0.268, 0.67, front + 0.27, Math.min(2.49, width * 0.24), label.length);
   if (display) addShopDisplay(city, display, roof, front, width);
 }
 
@@ -207,6 +215,7 @@ function addTower(city, width, depth, floors, body, trim, apartments, variant) {
     part('round', dark, roofWidth * 0.23 + x, roof + 0.642, centerZ, 0.58, 0.068, 0.58);
   }
   if (floors >= 9) {
+    addSolarPanels(part, -roofWidth * 0.13, roof + 0.14, centerZ + roofDepth * 0.26);
     part('pole', dark, -roofWidth * 0.15, roof + 2.32, centerZ - roofDepth * 0.12, 0.08, 1.69, 0.08);
     part('pole', 0xa77559, -roofWidth * 0.15, roof + 3.18, centerZ - roofDepth * 0.12, 0.11, 0.18, 0.11);
   }
