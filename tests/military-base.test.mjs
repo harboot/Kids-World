@@ -470,3 +470,37 @@ test('HQ command room keeps the stair access, central aisle and solid workstatio
   walk(outside.x,outside.z);
   assert.equal(camera.position.y,EYE_HEIGHT);
 });
+
+test('HQ phase 3 crew uses seated operators and preserves the central aisle',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit,root=scene.getObjectByName('Headquarters command interior');
+  for(let i=1;i<=8;i++){
+    const chair=root.getObjectByName('HQ operator chair '+i);
+    assert.ok(chair.getObjectByName('HQ seated '+(i<=6?'PC operator ':'laptop operator ')+i));
+  }
+  for(const name of ['HQ commander','HQ operations officer','HQ security receptionist','HQ briefing officer','HQ server technician','HQ briefing attendee 1'])
+    assert.ok(root.getObjectByName(name),name);
+  const hq=scene.getObjectByName('Central Headquarters');
+  const at=z=>hq.localToWorld(new THREE.Vector3(0,.68,z));
+  for(let z=8;z>=-7;z-=.4){
+    const a=at(z+.2),b=at(z);
+    assert.equal(walkElevation(area,a,b.x,b.z,.68,true),.68);
+  }
+  const commander=root.getObjectByName('HQ commander'),p=commander.getWorldPosition(new THREE.Vector3());
+  assert.equal(walkElevation(area,{x:p.x-.9,z:p.z},p.x,p.z,.68,true),null);
+});
+test('HQ animated screens follow generator power and reset',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit;
+  const sweep=scene.getObjectByName('HQ radar scanning beam');
+  assert.equal(sweep.scale.x,0);
+  const generator=area.interactions.find(i=>i.label==='Start Generator');
+  generator.act();generator.act();
+  const root=scene.getObjectByName('Headquarters command interior');
+  const viewer=root.getWorldPosition(new THREE.Vector3());
+  viewer.y+=1.68;
+  area.update(.5,viewer);assert.equal(sweep.scale.x,1);
+  const angle=sweep.rotation.z;
+  area.update(.5,viewer);assert.notEqual(sweep.rotation.z,angle);
+  area.reset();assert.equal(sweep.scale.x,0);
+});

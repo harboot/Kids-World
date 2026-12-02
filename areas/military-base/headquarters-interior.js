@@ -1,5 +1,4 @@
-// Static Phase 2 room geometry. Furniture has named seat anchors for the
-// subsequent operator animation phase; no extra NPCs or missions yet.
+// Walkable HQ geometry with named operator and briefing seat anchors.
 export const headquartersFloor=.68;
 const pale=0xc4d1c6, wall=0x8ea6a0, slate=0x344e5a, frame=0x59747b,
   deskTint=0x5e8a83, green=0x74d2a2, blue=0x78b9e1, amber=0xe8b866,
@@ -124,7 +123,7 @@ export function buildHeadquartersInterior(kit,hq){
         box(d,slate,xx+.64,.35,-.33,.28,.66,.53);
         box(d,green,xx+.64,.49,-.052,.04,.04,.02,[],'powered');
       }
-      const c=chair(d,xx,1.24,Math.PI,'HQ operator chair '+seat);
+      const c=chair(d,xx,1.00,Math.PI,'HQ operator chair '+seat);
       group('HQ operator position '+seat,0,.52,0,0,c);
       part(d,'drum',white,xx-.64,1.05,.35,.065,.15,.065);
     }
@@ -158,11 +157,12 @@ export function buildHeadquartersInterior(kit,hq){
 
   const reception=block('HQ security reception',-5.8,6.55,3.38,.94,1.12,deskTint);
   box(reception,pale,0,1.15,0,3.52,.09,1.04);
-  monitor(reception,'HQ reception monitor',-.75,1.46,-.22,.60,.45,green,'status');
-  box(reception,slate,-.75,1.22,.20,.52,.05,.22);
+  const securityScreen=monitor(reception,'HQ reception monitor',-.75,1.46,.22,.60,.45,green,'status');
+  securityScreen.rotation.y=Math.PI;
+  box(reception,slate,-.75,1.22,-.20,.52,.05,.22);
   box(reception,white,.60,1.22,.15,.30,.035,.40);
   sign(reception,'SECURITY',0,.72,.49,1.7,.31,{style:'gold'});
-  chair(reception,0,-1.25,0,'HQ security chair');
+  chair(reception,-.75,-1.25,0,'HQ security chair');
 
   for(const [i,z] of [5.4,6.65,7.9].entries()){
     const rack=group('HQ communications server rack '+(i+1),8.76,0,z,-Math.PI/2,root);
