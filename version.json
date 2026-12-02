@@ -1,5 +1,5 @@
 {
-  "version": "d0877f11e4b444c51f1a9a7e67777f9db6e8d5f49006a9faf68abab8144d1500",
+  "version": "4ddfdd3dc42c32bfeccbc51c9e9da429d39712413ab85d13b17c1d227fd05e96",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "a1df518064f8bba6e586fb0c132d7665f541ed758a5f02edf2ff1008037291bb"
+      "revision": "0a1750c3c5ff073fcc5a2babe19f5ccbf5994a55fcecfeaf6b67a1e77fa4d690"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -471,7 +471,7 @@
     },
     {
       "path": "./areas/military-base/terrain.js",
-      "revision": "a12df6d57467e1d632e7975886b7ef126d1d08cab83195a6689db8d2906e4594"
+      "revision": "bf9aa9f44208e38f6c17075bf8ecd3f73e6a1db51986f7c97ad93ad3dde4a652"
     },
     {
       "path": "./areas/military-base/vehicles.js",
