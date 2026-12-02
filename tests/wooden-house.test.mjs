@@ -619,7 +619,7 @@ test('household extras toggle, replay, stay on their floor and reset without add
   assert.deepEqual(area.missionStatus.missions,missionProgress());
 });
 
-test('tree house stairs are walkable, deck is protected and telescope and bench remain optional',async t=>{
+test('tree house stairs are walkable, deck is protected and telescope is decorative',async t=>{
   const {worlds}=fixture();t.after(worlds.unload);
   const {area,scene}=await worlds.load(house);
   const x=11.25;
@@ -643,19 +643,23 @@ test('tree house stairs are walkable, deck is protected and telescope and bench 
   assert.ok(area.blocksGround(x,14.45,PLAYER_RADIUS,feet));
   const telescope=area.interactions.find(item=>item.label==='Look through telescope');
   const bench=area.interactions.find(item=>item.label==='Sit in tree house');
-  assert.ok(telescope&&bench);
-  assert.ok(!telescope.reachable({x:12.32,z:13.42,y:EYE_HEIGHT}));
-  assert.ok(telescope.reachable({x:11.25,z:13.45,y:feet+EYE_HEIGHT}));
-  let options,exited=false;
-  telescope.act({guideCamera(look,opts){options=opts;look(.2,0);return()=>{exited=true;};}});
-  assert.equal(options.fov,28);assert.equal(telescope.active,false);
-  options.prompt.act();assert.ok(exited);assert.ok(telescope.active);
+  assert.equal(telescope,undefined);
+  assert.ok(bench);
+  assert.ok(area.blocksGround(12.32,13.42,PLAYER_RADIUS,feet),'decorative telescope remains solid');
   let pose;
   bench.act({sit(p){pose=p;}});
   assert.ok(pose.y>feet);
   const flag=scene.getObjectByName('Tree house fluttering flag');
   assert.ok(flag);
+  assert.equal(flag.position.y,feet,'pole starts at deck floor');
+  const cloth=flag.getObjectByName('Tree house continuous flag cloth');
+  assert.ok(cloth);
+  const vertices=cloth.geometry.attributes.position;
+  const pinned=Array.from({length:5},(_,row)=>vertices.getZ(row*17));
+  const tip=vertices.getZ(16);
   worlds.update(.3,new THREE.Vector3(x,feet+EYE_HEIGHT,z));
+  assert.deepEqual(Array.from({length:5},(_,row)=>vertices.getZ(row*17)),pinned,'flag edge stays attached');
+  assert.notEqual(vertices.getZ(16),tip,'free edge flutters');
   assert.deepEqual(area.missionStatus.missions,missionProgress());
   for(let i=68;i>=0;i--){
     const nextZ=6.95+i*.1;
