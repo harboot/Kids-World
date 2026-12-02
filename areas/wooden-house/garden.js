@@ -276,3 +276,223 @@ export function buildTreeHouse(THREE,scene,builder,{reducedMotion=()=>false}={})
       strips.forEach((m,i)=>{m.position.z=Math.sin(time*2.8-i*.58)*(.026+i*.012);m.rotation.y=Math.cos(time*2.8-i*.58)*.18;});}
   };
 }
+
+// A small companion with local garden-only navigation and an explicit home state.
+export function buildDogHouse(THREE,scene,builder,{obstacles,treeHouse,reducedMotion=()=>false}){
+  const {group,part,solid}=builder;
+  const hx=1.25,hz=13.55,entryZ=12.05,homeZ=13.45;
+  const root=group('Garden dog house',hx,0,hz);
+  const wood=[0xc38b56,0xd29c63,0xb87a4b],trim=0xf0d5a3,dark=0x77513a,roof=0xa95449;
+  const p=(parent,c,x,y,z,w,h,d,shape='box',lit=true)=>part(parent,c,x,y,z,w,h,d,shape,lit);
+  // Open-front kennel, individual boards, framed doorway and gable shingles.
+  p(root,dark,0,.07,0,1.81,.14,1.77);
+  for(let i=0;i<8;i++)p(root,wood[i%3],(i-3.5)*.209,.15,0,.198,.04,1.65);
+  for(const side of [-1,1]){
+    for(let i=0;i<7;i++)p(root,wood[i%3],side*.84,.26+i*.158,0,.12,.15,1.64);
+    p(root,trim,side*.83,.74,-.85,.15,1.20,.15);
+    p(root,trim,side*.83,.74,.85,.15,1.20,.15);
+  }
+  for(let i=0;i<7;i++)p(root,wood[(i+1)%3],0,.26+i*.158,.80,1.60,.15,.12);
+  for(const side of [-1,1]){
+    for(let i=0;i<7;i++)p(root,wood[i%3],side*.65,.26+i*.158,-.80,.38,.15,.12);
+    p(root,trim,side*.47,.71,-.87,.095,1.12,.11);
+  }
+  p(root,trim,0,1.22,-.87,1.03,.11,.12);
+  p(root,wood[1],0,1.30,-.80,1.58,.13,.12);
+  const rw=1.02,rise=.55,ang=Math.atan2(rise,rw),length=Math.hypot(rw,rise);
+  for(const side of [-1,1]){
+    for(let i=0;i<5;i++){
+      const t=(i+.5)/5;
+      p(root,i%2?roof:0xb96955,side*rw*t,1.36+rise*(1-t),0,length/5+.026,.09,1.99).rotation.z=-side*ang;
+    }
+    p(root,trim,side*rw,1.35,0,.10,.11,2.03);
+  }
+  p(root,0x8d473c,0,1.95,0,.13,.12,2.03);
+  for(const z of [-.8,.8])for(let i=0;i<4;i++)p(root,wood[i%3],0,1.37+(i+.5)*rise/4,z,1.66*(1-i/4),rise/4-.008,.12);
+  // Bone-shaped sign, soft bedding and porch.
+  p(root,dark,0,1.41,-.89,.51,.22,.065);
+  p(root,trim,0,1.41,-.932,.25,.08,.04);
+  for(const x of [-.15,.15])for(const y of [1.36,1.46])p(root,trim,x,y,-.935,.11,.105,.045,'ball');
+  p(root,0x739b94,0,.205,.25,.94,.10,.93,'ball');
+  p(root,0x93b4a5,0,.258,.27,.80,.06,.77,'ball');
+  p(root,wood[0],0,.06,-1.03,1.16,.12,.55);
+  solid(hx,hz,1.83,1.80,2.0);
+  const bowls=group('Dog food water and ball',hx,0,hz);
+  function bowl(x,z,c,inside){
+    p(bowls,c,x,.065,z,.41,.13,.41,'taper');
+    p(bowls,inside,x,.138,z,.33,.028,.33,'round');
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6;
+      p(bowls,c,x+.182*Math.cos(a),.145,z+.182*Math.sin(a),.068,.082,.068,'ball');
+    }
+  }
+  bowl(-1.13,-.93,0xc87b57,0x795437);
+  for(let i=0;i<7;i++){const a=i*2.39996,r=i===0?0:.105;p(bowls,0xa87549,-1.13+Math.cos(a)*r,.172,-.93+Math.sin(a)*r,.065,.057,.061,'facet');}
+  bowl(1.12,-.93,0x619cae,0x8bd2e7);
+  p(bowls,0xc8eef4,1.09,.155,-.95,.14,.011,.025,'ball');
+  p(bowls,0xe3b448,1.12,.145,-1.60,.29,.29,.29,'ball');
+  p(bowls,0x628eaa,1.12,.145,-1.60,.295,.052,.292,'ball').rotation.z=.60;
+  // Friendly low-poly puppy, forward local +Z, articulated legs, ears and tail.
+  const dog=group('Garden puppy',hx,.18,homeZ,scene);
+  const tan=0xc68b51,cream=0xf5e1bd,brown=0x8d5835,ink=0x302823;
+  const body=group('Puppy body',0,0,0,dog);
+  p(body,tan,0,.38,-.06,.44,.42,.77,'ball');
+  p(body,cream,0,.35,.24,.39,.34,.25,'ball');
+  p(body,brown,.14,.48,-.18,.22,.20,.34,'ball');
+  const head=group('Puppy head',0,.53,.31,body);
+  p(head,tan,0,.10,.06,.46,.43,.42,'ball');
+  p(head,cream,0,.01,.29,.32,.23,.25,'ball');
+  p(head,ink,0,.07,.409,.13,.10,.08,'ball');
+  p(head,cream,0,.16,.264,.10,.23,.06,'ball');
+  for(const side of [-1,1]){
+    p(head,ink,side*.137,.16,.236,.060,.073,.042,'ball');
+    p(head,0xffffff,side*.137-.009,.18,.256,.019,.021,.013,'ball');
+  }
+  p(head,0x694135,0,-.065,.364,.13,.022,.04,'ball');
+  p(head,0xe0a197,0,-.102,.361,.076,.068,.045,'ball');
+  const ears=[];
+  for(const side of [-1,1]){
+    const ear=group('Puppy floppy ear',side*.20,.20,.025,head);
+    p(ear,brown,side*.045,-.12,-.015,.16,.32,.18,'ball');
+    ears.push({ear,side});
+  }
+  p(body,0x578d82,0,.47,.245,.30,.06,.30,'round').rotation.x=Math.PI/2;
+  p(body,0xe6bc63,0,.41,.407,.09,.09,.035,'ball');
+  const legs=[];
+  for(const side of [-1,1])for(const end of [-1,1]){
+    const joint=group('Puppy leg',side*.14,.31,end*.255-.035,body);
+    p(joint,tan,0,-.115,0,.13,.24,.13,'ball');
+    p(joint,cream,0,-.246,.035,.15,.115,.18,'ball');
+    legs.push({joint,phase:side===end?0:Math.PI});
+  }
+  const tail=group('Puppy wagging tail',0,.48,-.40,body);
+  p(tail,brown,0,.105,-.10,.11,.29,.11,'ball').rotation.x=-.68;
+  p(tail,cream,0,.22,-.19,.105,.14,.105,'ball').rotation.x=-.55;
+  const shadow=new THREE.Mesh(new THREE.CircleGeometry(1,18).rotateX(-Math.PI/2),
+    new THREE.MeshBasicMaterial({color:0x413624,transparent:true,opacity:.18,depthWrite:false}));
+  shadow.name='Puppy soft ground shadow';shadow.scale.set(.33,.54,1);scene.add(shadow);
+  // Garden nav grid is built once after all static obstacles are registered.
+  // No diagonal corner-cutting; clearance includes the dog's body radius.
+  const step=.32,minX=-13.42,maxX=13.42,minZ=6.38,maxZ=14.42,r=.32;
+  const nx=Math.floor((maxX-minX)/step)+1,nz=Math.floor((maxZ-minZ)/step)+1,total=nx*nz;
+  let nav;
+  const cellX=i=>minX+(i%nx)*step,cellZ=i=>minZ+Math.floor(i/nx)*step;
+  const rectHit=(x,z,o)=>Math.hypot(Math.max(0,o.left-x,x-o.right),Math.max(0,o.front-z,z-o.back))<r;
+  function safe(x,z){
+    if(x<minX||x>maxX||z<minZ||z>maxZ)return false;
+    if(treeHouse.ground(x,z)!==undefined||treeHouse.blocks(x,z,r,0))return false;
+    if(obstacles.some(o=>o.height>.09&&rectHit(x,z,o)))return false;
+    for(const bx of [-12.5,-.9,3.4])if(Math.abs(x-bx)<.95&&Math.abs(z-13.75)<.65)return false;
+    if(Math.hypot(x-(hx-1.13),z-(hz-.93))<.45||Math.hypot(x-(hx+1.12),z-(hz-.93))<.45)return false;
+    if(Math.hypot(x-(hx+1.12),z-(hz-1.60))<.35)return false;
+    return true;
+  }
+  function initNav(){
+    nav=new Uint8Array(total);
+    for(let i=0;i<total;i++)nav[i]=Number(safe(cellX(i),cellZ(i)));
+  }
+  function nearest(x,z){
+    let best=-1,d=Infinity;
+    for(let i=0;i<total;i++)if(nav[i]){
+      const dd=(cellX(i)-x)**2+(cellZ(i)-z)**2;if(dd<d){d=dd;best=i;}
+    }
+    return best;
+  }
+  function plan(x,z){
+    if(!nav)initNav();
+    const start=nearest(dog.position.x,dog.position.z),end=nearest(x,z);
+    if(start<0||end<0)return [];
+    const prev=new Int32Array(total);prev.fill(-1);prev[start]=start;
+    const queue=new Int32Array(total);let head=0,tail=1;queue[0]=start;
+    while(head<tail&&prev[end]<0){
+      const i=queue[head++],ix=i%nx,iz=Math.floor(i/nx);
+      for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+        if(ix+dx<0||ix+dx>=nx||iz+dz<0||iz+dz>=nz)continue;
+        const j=i+dx+dz*nx;
+        if(!nav[j]||prev[j]>=0||(dx&&dz&&(!nav[i+dx]||!nav[i+dz*nx])))continue;
+        prev[j]=i;queue[tail++]=j;
+      }
+    }
+    if(prev[end]<0)return [];
+    const route=[];for(let i=end;i!==start;i=prev[i])route.push([cellX(i),cellZ(i)]);
+    route.push([cellX(start),cellZ(start)]);route.reverse();
+    if(safe(x,z)&&Math.hypot(cellX(end)-x,cellZ(end)-z)<step)route.push([x,z]);
+    return route;
+  }
+  let state='home',route=[],replan=0,phase=0,elapsed=0,homeIntent=false;
+  const groundPlayer=p=>p&&Math.abs(p.y-EYE_HEIGHT)<.75&&p.z>FRONT&&p.z<YARD.front&&Math.abs(p.x)<YARD.right;
+  const inside=p=>p&&p.z<=FRONT;
+  function setState(next){state=next;dog.userData.behavior=next;route=[];replan=0;}
+  function reset(){
+    setState('home');homeIntent=false;phase=0;elapsed=0;
+    dog.position.set(hx,.18,homeZ);dog.rotation.y=Math.PI;
+    body.position.y=0;head.rotation.set(0,0,0);tail.rotation.set(0,0,0);
+    for(const {joint} of legs)joint.rotation.x=0;
+    for(const {ear,side} of ears)ear.rotation.z=side*.12;
+    shadow.visible=false;
+  }
+  function moveTo(x,z,dt,speed){
+    const dx=x-dog.position.x,dz=z-dog.position.z,d=Math.hypot(dx,dz);
+    if(d<.025){dog.position.x=x;dog.position.z=z;return true;}
+    const target=Math.atan2(dx,dz),turn=Math.atan2(Math.sin(target-dog.rotation.y),Math.cos(target-dog.rotation.y));
+    dog.rotation.y+=Math.max(-dt*10,Math.min(dt*10,turn));
+    const move=Math.min(d,speed*dt);dog.position.x+=dx/d*move;dog.position.z+=dz/d*move;
+    return move>=d-.001;
+  }
+  reset();
+  function update(dt,player){
+    if(!player)return;
+    dt=Math.min(Math.max(dt,0),.15);elapsed+=dt;
+    const outdoor=groundPlayer(player),distance=Math.hypot(player.x-dog.position.x,player.z-dog.position.z);
+    if(state==='home'&&outdoor&&distance<2.5){homeIntent=false;setState('leaving');}
+    if(inside(player)&&state!=='home')homeIntent=true;
+    let moving=false;
+    if(state==='leaving'){
+      moving=true;
+      if(moveTo(hx,entryZ,dt,1.65)){setState(homeIntent?'returning':'following');}
+    }else if(state==='following'||state==='returning'){
+      if(homeIntent&&state==='following')setState('returning');
+      const returning=state==='returning';
+      replan-=dt;
+      if(returning&&Math.hypot(dog.position.x-hx,dog.position.z-entryZ)<.08){setState('entering');}
+      else if(returning||outdoor){
+        const desired=returning?0:1.35;
+        if(returning||distance>desired+.25){
+          if(replan<=0||route.length===0){
+            const d=Math.max(.001,distance),tx=returning?hx:player.x+(dog.position.x-player.x)/d*desired,
+              tz=returning?entryZ:player.z+(dog.position.z-player.z)/d*desired;
+            route=plan(tx,tz);replan=.55;
+          }
+          let remaining=dt;
+          // Advance through a short route segment without cutting obstacle corners.
+          while(remaining>0&&route.length){
+            const [x,z]=route[0],d=Math.hypot(x-dog.position.x,z-dog.position.z),speed=returning?1.85:Math.min(3.2,1.7+distance*.22);
+            moving=moving||d>.025;
+            if(moveTo(x,z,remaining,speed)){route.shift();remaining-=d/speed;}else break;
+          }
+        }else route=[];
+      }else route=[];
+    }else if(state==='entering'){
+      moving=true;
+      if(moveTo(hx,homeZ,dt,1.55)){reset();}
+    }
+    // The kennel has a shallow raised floor. Keep paws on it when entering/leaving.
+    dog.position.y=.18*THREE.MathUtils.clamp((dog.position.z-12.45)/.40,0,1)*(Math.abs(dog.position.x-hx)<.44?1:0);
+    shadow.position.set(dog.position.x,.018,dog.position.z);
+    shadow.visible=state!=='home'&&dog.position.z<12.65;
+    const animate=!reducedMotion()&&distance<24;
+    if(animate){
+      phase+=dt*(moving?10:2.5);
+      body.position.y=moving?Math.abs(Math.sin(phase))*.024:Math.sin(elapsed*2.8)*.008;
+      head.rotation.x=moving?Math.sin(phase)*.045:Math.sin(elapsed*2)*.035;
+      head.rotation.y=!moving&&outdoor?THREE.MathUtils.clamp(Math.atan2(Math.sin(Math.atan2(player.x-dog.position.x,player.z-dog.position.z)-dog.rotation.y),Math.cos(Math.atan2(player.x-dog.position.x,player.z-dog.position.z)-dog.rotation.y)),-.5,.5):0;
+      tail.rotation.y=Math.sin(elapsed*(state==='home'?3:8))*.50;
+      for(const {joint,phase:offset} of legs)joint.rotation.x=moving?Math.sin(phase+offset)*.48:0;
+      for(const {ear,side} of ears)ear.rotation.z=side*(.12+(moving?Math.sin(phase)*.065:0));
+    }else{
+      body.position.y=0;head.rotation.set(0,0,0);tail.rotation.y=0;
+      for(const {joint} of legs)joint.rotation.x=0;
+    }
+  }
+  return {update,reset};
+}

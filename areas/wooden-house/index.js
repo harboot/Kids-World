@@ -1,6 +1,6 @@
 import { createCollisionGrid } from '../../core/collision-grid.js';
 import { PLAYER_RADIUS } from '../../core/movement.js';
-import { buildGarden, buildFrontDoor, buildTreeHouse } from './garden.js';
+import { buildGarden, buildFrontDoor, buildTreeHouse, buildDogHouse } from './garden.js';
 import { addCleaningSparkles, createCleaningMissions } from './cleaning.js';
 import { buildFamily } from './family.js';
 import { buildFurniture } from './furniture.js';
@@ -29,6 +29,7 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
   const door=buildFrontDoor(scene,builder);
   const flowers=buildGarden(THREE,scene,builder);
   const treeHouse=buildTreeHouse(THREE,scene,builder,{reducedMotion});
+  const dogHouse=buildDogHouse(THREE,scene,builder,{obstacles,treeHouse,reducedMotion});
   furnishUpperHall(THREE, scene, builder);
   const activities={interactions:[],updates:[],resets:[],blockers:[],playCue,reducedMotion};
   const [bed, dishes, painting, tv, toys] = buildFurniture(THREE, scene, builder, activities);
@@ -70,6 +71,7 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
       family.reset();
       door.reset();
       treeHouse.reset();
+      dogHouse.reset();
       activities.resets.forEach(reset=>reset());
       sparkles.hide();
     },
@@ -80,8 +82,10 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
       family.update(dt, reducedMotion(),position);
       activities.updates.forEach(update=>update(dt,position));
       treeHouse.update(dt,position);
+      dogHouse.update(dt,position);
     },
     unload() {
+      dogHouse.reset();
       treeHouse.reset();
       activities.resets.forEach(reset=>reset());
       family.reset();
