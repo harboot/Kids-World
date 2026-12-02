@@ -1,3 +1,4 @@
+import { chunkStaticGeometry } from '../../core/spatial-geometry.js';
 import { SURFACE_GAP } from '../../core/geometry.js';
 import { PALACE_WIDTH, PALACE_DEPTH } from './palace.js';
 import { SUMMIT_SIZE } from './metadata.js';
@@ -191,9 +192,15 @@ function addMountainRange(THREE, scene) {
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     geometry.computeVertexNormals();
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.name = name;
-    scene.add(mesh);
+    // Only the geographically dispersed mountain range benefits from partitioning.
+    // Keep the compact cliff together to avoid unnecessary draw calls.
+    const chunks = name === 'Snowy mountain range' ? chunkStaticGeometry(THREE,geometry,32) : [geometry];
+    for (const [i,chunk] of chunks.entries()) {
+      const mesh = new THREE.Mesh(chunk, material);
+      mesh.name = chunks.length > 1 ? name + ' / cell ' + i : name;
+      scene.add(mesh);
+    }
+    if (chunks[0] !== geometry) geometry.dispose();
     positions.length = 0;
     colors.length = 0;
   }
