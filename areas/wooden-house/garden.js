@@ -158,24 +158,33 @@ export function buildTreeHouse(THREE,scene,builder,{reducedMotion=()=>false}={})
   for(const [x,z] of [[12.55,10.72],[13.62,11.62],[12.78,11.80],[13.58,10.62]]){
     beam([13.12,.57,11.12],[x,.08,z],.23,0x80563b);
   }
-  for(const [x,y,z,w] of [[11.12,6.25,10.80,.32],[13.95,6.45,10.15,.29],
-    [12.10,6.65,12.48,.29],[14.00,6.85,12.30,.25],[12.90,7.45,11.12,.27]]){
-    beam([13.12,4.90,11.12],[x,y,z],w,0x80563b);
-  }
-  // Larger overlapping low-poly foliage clusters create a continuous shady canopy.
+  // Cherry-like spreading crown: outward-growing branches and rounded, layered foliage.
+  // Keep the broad crown above the roof and the balcony sight line.
+  for(const [x,y,z,w] of [
+    [10.65,6.35,10.10,.35],[9.45,6.85,10.95,.23],
+    [14.65,6.55,9.65,.31],[15.65,6.95,10.85,.22],
+    [11.10,6.65,13.15,.30],[13.45,6.80,13.70,.27],
+    [13.05,7.45,11.12,.27]
+  ])beam([13.12,4.90,11.12],[x,y,z],w,0x80563b);
+  // Flattened spherical lobes rather than angular cones; broad umbrella silhouette.
   for(const [x,y,z,w,h,d,c] of [
-    [11.25,6.45,10.62,2.65,1.75,2.45,0x477845],
-    [12.78,6.42,9.95,2.85,1.90,2.55,0x54864a],
-    [14.00,6.55,10.60,2.55,1.90,2.45,0x487c48],
-    [11.75,6.80,12.15,2.75,1.85,2.55,0x5f9250],
-    [13.52,6.95,12.40,2.85,2.10,2.60,0x54874a],
-    [10.78,7.25,11.35,2.00,1.60,2.00,0x6b9b55],
-    [12.15,7.55,10.20,2.50,1.85,2.35,0x679950],
-    [13.73,7.64,10.83,2.45,1.85,2.45,0x61964f],
-    [12.45,7.85,11.75,2.85,2.00,2.65,0x76a65a],
-    [13.92,7.50,12.07,1.95,1.65,1.95,0x6a9a53],
-    [12.70,8.20,10.95,2.10,1.50,2.00,0x80ae60]
-  ])p(c,x,y,z,w,h,d,'facet');
+    [9.65,6.75,10.75,3.15,1.75,2.75,0x487b43],
+    [11.20,6.65,9.45,3.20,1.80,2.85,0x50864a],
+    [13.10,6.68,9.25,3.30,1.90,2.90,0x568c4b],
+    [15.00,6.70,10.15,3.25,1.80,2.75,0x4d8147],
+    [15.45,6.95,11.65,2.95,1.75,2.80,0x5d904f],
+    [13.85,6.85,13.10,3.45,1.85,2.85,0x54884a],
+    [11.85,6.78,13.10,3.25,1.75,2.85,0x588e4c],
+    [10.15,6.85,12.25,3.10,1.70,2.65,0x52864a],
+    [10.10,7.40,10.50,2.60,1.45,2.40,0x6b9e53],
+    [11.65,7.65,9.85,2.85,1.60,2.55,0x73a456],
+    [13.65,7.70,9.95,3.00,1.65,2.60,0x6a9c53],
+    [15.00,7.50,11.20,2.60,1.50,2.45,0x659750],
+    [13.80,7.55,12.55,3.00,1.65,2.70,0x76a85a],
+    [11.65,7.55,12.30,2.90,1.65,2.70,0x70a457],
+    [12.65,8.05,11.20,3.30,1.75,2.95,0x80ae60],
+    [12.30,6.75,11.15,3.75,1.85,3.30,0x54894b]
+  ])p(c,x,y,z,w,h,d,'ball');
   for(const [x,z] of [[9.92,10.83],[9.92,14.16],[13.06,14.16]]){
     p(dark,x,H/2,z,.20,H,.20);p(0xa29a83,x,.085,z,.40,.17,.40);
   }
@@ -254,10 +263,14 @@ export function buildTreeHouse(THREE,scene,builder,{reducedMotion=()=>false}={})
   p(0x383a38,0,0,-.39,.13,.055,.13,'round',scope).rotation.x=Math.PI/2;
   // The flagpole is bolted to the rear-left corner post, from deck to finial.
   const flag=group('Tree house fluttering flag',L,H,B,scene);
-  p(dark,0,.075,0,.18,.15,.18);
-  p(dark,0,1.12,0,.080,2.24,.080,'round');
-  p(0xa58b62,0,.94,0,.13,.09,.13,'round');
-  p(0xe6b963,0,2.27,0,.13,.13,.13,'ball');
+  // p defaults to the static architecture root. Explicitly parent EVERY part
+  // to flag so local coordinates are transformed into the balcony location.
+  const poleBase=p(dark,0,.075,0,.18,.15,.18,'box',flag);
+  poleBase.name='Tree house flag pole base';
+  const pole=p(dark,0,1.12,0,.080,2.24,.080,'round',flag);
+  pole.name='Tree house flag pole';
+  p(0xa58b62,0,.94,0,.13,.09,.13,'round',flag);
+  p(0xe6b963,0,2.27,0,.13,.13,.13,'ball',flag);
   // One continuous cloth surface, with the first column permanently pinned into the pole.
   const flagSegments=16,flagRows=4;
   const flagGeometry=new THREE.PlaneGeometry(.88,.46,flagSegments,flagRows);

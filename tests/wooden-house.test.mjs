@@ -652,6 +652,14 @@ test('tree house stairs are walkable, deck is protected and telescope is decorat
   const flag=scene.getObjectByName('Tree house fluttering flag');
   assert.ok(flag);
   assert.equal(flag.position.y,feet,'pole starts at deck floor');
+  const pole=flag.getObjectByName('Tree house flag pole');
+  const base=flag.getObjectByName('Tree house flag pole base');
+  assert.ok(pole&&base,'pole and base must be children of the balcony flag group');
+  assert.equal(pole.parent,flag);
+  assert.equal(base.parent,flag);
+  const poleWorld=pole.getWorldPosition(new THREE.Vector3());
+  assert.ok(Math.abs(poleWorld.x-9.65)<1e-6&&Math.abs(poleWorld.z-14.45)<1e-6);
+  assert.ok(Math.abs(poleWorld.y-(feet+1.12))<1e-6);
   const cloth=flag.getObjectByName('Tree house continuous flag cloth');
   assert.ok(cloth);
   const vertices=cloth.geometry.attributes.position;
