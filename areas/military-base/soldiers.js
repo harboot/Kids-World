@@ -2,6 +2,7 @@ import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { createMilitaryHuman, mountHelmet, hex } from './humanoid.js';
 import { fence, lookout, repairTank } from './layout.js';
 import { ink } from './scenery.js';
+import { selectPatrolSegment } from './ambient-patrols.js';
 
 const uniforms = {
   guard: { jacket: 0x5c8e67, trousers: 0x516950, helmet: 0xa5aa65, vest: 0x41655b, patch: 0xe0b554 },
@@ -75,17 +76,18 @@ export function buildSoldiers(kit, moving) {
     }
     mountHelmet(kit,moving,head,colors.helmet,role,1.68/1.82*1.04);
     if (!route && action !== 'sleep') groundShadow(npc, .143, -.11, .84, .68, .048);
+    if (route?.length > 2) moving.groundShadow(npc, .06, -.05, .84, .68, .048);
     const shouldPose = createAnimationDistanceGate();
     poses.push((time, viewer, dt) => {
       const phase = time * (action === 'march' ? 7.1 : 5.8) + index * (action === 'march' ? .055 : .48);
       let gait = action === 'march' ? .53 : 0;
       if (route) {
-        const [endX, endZ] = route;
-        const progress = .5 - .5 * Math.cos(time * .31);
+        const [endX, endZ, rate = .31] = route;
+        const progress = .5 - .5 * Math.cos(time * rate);
         npc.position.x = x + (endX - x) * progress;
         npc.position.z = z + (endZ - z) * progress;
-        const direction = Math.sin(time * .31);
-        const turn = direction < 0 ? Math.PI : 0;
+        const direction = Math.sin(time * rate);
+        const turn = route.length > 2 ? Math.PI * (.5 - .5 * Math.tanh(direction * 8)) : (direction < 0 ? Math.PI : 0);
         npc.rotation.y = Math.atan2(endX - x, endZ - z) + turn;
         gait = Math.abs(direction) * .43;
       }
@@ -167,6 +169,22 @@ export function buildSoldiers(kit, moving) {
     if(wakeTime>=1) salutePose(arms,Math.min(1,(wakeTime-1)/.22));
   }
   poseSleeper(0);
+  // Additional background guards use separate road-side corridors, avoiding
+  // the formation, mission NPCs and helicopter pad. Keep original rig IDs.
+  const patrols = [
+    [[-60,25],[-60,39]], [[-54,-50],[-37,-50]],
+    [[-29,-49],[-15,-49]], [[59,-39],[59,-23]],
+    [[59,-13],[59,1]], [[58,24],[58,38]],
+    [[-25,49],[-10,49]], [[-26,20],[-10,20]],
+  ];
+  for (const [i, [start, end]] of patrols.entries()) {
+    const segment = selectPatrolSegment(kit.obstacles, start, end, .70);
+    if (!segment) continue;
+    const [[x,z],[endX,endZ]] = segment;
+    const rate = (2.15 + (i % 3) * .24) / Math.hypot(endX-x,endZ-z);
+    person('Ambient soldier patrol '+(i+1), 'guard', x, z,
+      Math.atan2(endX-x,endZ-z)+Math.PI/2, 'patrol', [endX,endZ,rate]);
+  }
   const sleeper={point:{x:localPoint.x,y:localPoint.y,z:localPoint.z},wake(){if(wakeTime<0)wakeTime=0;},get ready(){return wakeTime>=1.25;}};
   return {
     sleeper,
