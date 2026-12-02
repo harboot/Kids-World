@@ -1,3 +1,5 @@
+import { createCollisionGrid } from '../../core/collision-grid.js';
+import { PLAYER_RADIUS } from '../../core/movement.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { addBoat } from './boat.js';
 import { addCaverns } from './caverns.js';
@@ -20,29 +22,17 @@ import { addFootbridge, addRailway, createTimberKit } from './structures.js';
 import { addTrain } from './train.js';
 import { addWater } from './water.js';
 
-function collisionIndex(items) {
-  const cells = new Map();
-  const size = 4;
-  const key = (x, z) => x * 1000 + z;
-  for (const item of items) {
-    const { x, z, radius } = item;
-    for (let i = Math.floor((x - radius) / size); i <= Math.floor((x + radius) / size); i++) {
-      for (let j = Math.floor((z - radius) / size); j <= Math.floor((z + radius) / size); j++) {
-        const cell = key(i, j);
-        if (!cells.has(cell)) cells.set(cell, []);
-        cells.get(cell).push(item);
-      }
-    }
-  }
-  return (x, z, radius) => {
-    for (let i = Math.floor((x - radius) / size); i <= Math.floor((x + radius) / size); i++) {
-      for (let j = Math.floor((z - radius) / size); j <= Math.floor((z + radius) / size); j++) {
-        const items = cells.get(key(i, j));
-        if (items?.some(item => (item.x - x) ** 2 + (item.z - z) ** 2 < (item.radius + radius) ** 2)) return true;
-      }
-    }
-    return false;
-  };
+// Preserve the circular narrow phase and arbitrary caller radius (boat/player).
+// Larger-than-indexed queries conservatively use the original full list.
+export function collisionIndex(items, maxRadius = PLAYER_RADIUS) {
+  const entries = items.map(item => ({
+    item, staticCollision: true,
+    left: item.x-item.radius, right: item.x+item.radius,
+    front: item.z-item.radius, back: item.z+item.radius,
+  }));
+  const grid = createCollisionGrid(entries,{cellSize:8,radius:maxRadius});
+  return (x,z,radius) => (radius<=maxRadius?grid.query(x,z):entries)
+    .some(({item}) => (item.x-x)**2+(item.z-z)**2 < (item.radius+radius)**2);
 }
 
 export default {
@@ -97,7 +87,9 @@ export default {
     const outsideObstacles = collisionIndex(trees);
     const insideObstacles = collisionIndex([...outcrops, ...railroad.posts]);
     const waterObstacles = collisionIndex(waterRocks);
-    const world = { obstacles: railroad.platforms, getGroundHeight, getCeilingHeight, blocksGround };
+    for (const platform of railroad.platforms) platform.staticCollision = true;
+    const collisionGrid = createCollisionGrid(railroad.platforms,{cellSize:8,radius:PLAYER_RADIUS});
+    const world = { obstacles: railroad.platforms, collisionGrid, getGroundHeight, getCeilingHeight, blocksGround };
     const rideContext = { THREE, scene, camera, world, reducedMotion, notify };
     const trainStart = scene.children.length;
     const train = addTrain({ ...rideContext, mine });
