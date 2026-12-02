@@ -170,12 +170,12 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
   pen(-9.8, -0.9, -11.5, -2.1, 'cow', roofRed);
   pen(0.8, 9.4, -10.1, -2.1, 'chicken', roofBlue);
 
-  function instances(geometry, material, rows, colors, shadow = false, distance = 0) {
-    const groups = distance && !shadow ? spatialBuckets(rows, row => [row[0],row[2]]) : [rows.map((_,i)=>i)];
+  function instances(geometry, material, rows, colors, shadow = false, distance = 0, spatial = Boolean(distance)) {
+    const groups = spatial ? spatialBuckets(rows, row => [row[0],row[2]]) : [rows.map((_,i)=>i)];
     for (const [cell, indices] of groups.entries()) {
       if (!indices.length) continue;
       const batch = new THREE.InstancedMesh(geometry, material, indices.length);
-      if (distance) batch.name = 'Garden decorative cell ' + cell;
+      if (spatial) batch.name = 'Garden decorative cell ' + cell;
       indices.forEach((source, index) => {
         const [x,y,z,sx,sy,sz,angle=0,pitch=0]=rows[source];
         transform.position.set(x, y, z);
@@ -187,6 +187,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       });
       batch.castShadow = shadow;
       batch.receiveShadow = true;
+      batch.computeBoundingSphere();
       scene.add(batch);
       if (distance) registerDistanceBatch(scene, batch, distance);
     }
@@ -250,10 +251,10 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       }
     }
   }
-  instances(box, matte(0x4e823e), stems);
-  instances(facet, matte(0x6d9d4e), leaves);
-  instances(facet, matte(0xffffff), petals, petalColors);
-  instances(facet, matte(0xffc950), centers);
+  instances(box, matte(0x4e823e), stems, null, false, 0, true);
+  instances(facet, matte(0x6d9d4e), leaves, null, false, 0, true);
+  instances(facet, matte(0xffffff), petals, petalColors, false, 0, true);
+  instances(facet, matte(0xffc950), centers, null, false, 0, true);
 
   const granite = matte(0x939a81);
   const hillRocks = [[12.55, 9.6, 0.72, 0.52, 0.57], [19.95, 9.18, 0.86, 0.79, 0.74],

@@ -1,3 +1,4 @@
+import { spatialBuckets } from '../../core/object-distance.js';
 import { paintCanvasTexture } from '../../core/geometry.js';
 import { footprint, gallery, wingSlope } from './layout.js';
 
@@ -119,7 +120,9 @@ export function masonryKit(THREE, scene) {
         const mesh = new THREE.Mesh(geometry, label);
         mesh.rotation.y = side < 0 ? Math.PI : 0;
         mesh.position.set(x * side, y, z + side * .106);
+        mesh.computeBoundingSphere();
         scene.add(mesh);
+        }
       }
     },
     wing(side, draw) {
@@ -153,11 +156,16 @@ export function masonryKit(THREE, scene) {
     finish() {
       for (const { geometry, shadow, instances } of parts.values()) {
         const surface = labelMaterials.get(geometry) ?? (geometry.hasAttribute('color') ? vertexMaterial : material);
-        const mesh = new THREE.InstancedMesh(geometry, surface, instances.length);
+        const cells = scene.isScene && instances.length >= 64 && !surface.transparent
+          ? spatialBuckets(instances, e => [e.matrix.elements[12],e.matrix.elements[14]])
+          : [instances.map((_,i)=>i)];
+        for (const indices of cells) {
+        const mesh = new THREE.InstancedMesh(geometry, surface, indices.length);
         mesh.name = geometry.name;
         mesh.castShadow = shadow;
         mesh.receiveShadow = true;
-        instances.forEach((part, i) => {
+        indices.forEach((source, i) => {
+          const part=instances[source];
           mesh.setMatrixAt(i, part.matrix);
           mesh.setColorAt(i, color.setHex(part.paint));
         });

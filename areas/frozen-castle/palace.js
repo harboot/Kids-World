@@ -1,3 +1,4 @@
+import { spatialBuckets } from '../../core/object-distance.js';
 import { addGroup, addMesh, rectangleBounds, SURFACE_GAP } from '../../core/geometry.js';
 import { PLAYER_ONLY_LAYER } from '../../core/render-layers.js';
 
@@ -55,7 +56,7 @@ export function createPalaceBuilder(THREE, scene, obstacles) {
     obstacles.push({ ...rectangleBounds(x, z, width, depth), height });
   }
 
-  function batchParts(source, target) {
+  function batchParts(source, target, spatial = false) {
     source.updateMatrixWorld(true);
     const builds = new Map();
     source.traverse(mesh => {
@@ -66,18 +67,24 @@ export function createPalaceBuilder(THREE, scene, obstacles) {
     });
     for (const meshes of builds.values()) {
       const { geometry, material } = meshes[0];
-      const batch = new THREE.InstancedMesh(geometry, material, meshes.length);
+      const cells = spatial && meshes.length >= 64 && !material.transparent
+        ? spatialBuckets(meshes, mesh => [mesh.matrixWorld.elements[12],mesh.matrixWorld.elements[14]])
+        : [meshes.map((_,i)=>i)];
+      for (const indices of cells) {
+      const batch = new THREE.InstancedMesh(geometry, material, indices.length);
       batch.layers.mask = meshes[0].layers.mask;
-      meshes.forEach((mesh, i) => batch.setMatrixAt(i, mesh.matrixWorld));
+      indices.forEach((source, i) => batch.setMatrixAt(i, meshes[source].matrixWorld));
       batch.instanceMatrix.needsUpdate = true;
+      batch.computeBoundingSphere();
       target.add(batch);
+      }
     }
     source.clear();
   }
 
   return {
     architecture, ice, materials, group, part, beam, solid, batchParts,
-    batchArchitecture() { batchParts(architecture, scene); },
+    batchArchitecture() { batchParts(architecture, scene, true); },
   };
 }
 
