@@ -201,10 +201,14 @@ export function createNightLighting({ kit, moving, props, missions, generator, t
   source(generatorSite.x,2.7,generatorSite.z+4.5,{name:'Generator entrance',color:warm,range:8,intensity:55,priority:5,radius:4.8});
   const ceilingPosition = new THREE.Vector3();
   scene.traverse(node => {
-    if (!['Barracks ceiling fixture','Hospital ceiling fixture','Headquarters ceiling fixture'].includes(node.name)) return;
+    if (!['Barracks ceiling fixture','Hospital ceiling fixture','Headquarters ceiling fixture','HQ emergency ceiling fixture'].includes(node.name)) return;
     node.getWorldPosition(ceilingPosition);
+    if(node.name==='HQ emergency ceiling fixture'){
+      source(ceilingPosition.x,ceilingPosition.y-.25,ceilingPosition.z,{name:'HQ emergency lighting',color:0xffe6bc,range:10,intensity:45,priority:4,pool:false,requiresPower:false,active:()=>!generator.powered});
+      return;
+    }
     source(ceilingPosition.x, ceilingPosition.y - .36, ceilingPosition.z,
-      { name: node.name === 'Headquarters ceiling fixture' ? 'HQ interior' : node.name === 'Hospital ceiling fixture' ? 'Hospital interior' : 'Barracks interior', color: node.name === 'Barracks ceiling fixture' ? 0xffe1b1 : cool, range: 9, intensity: node.name === 'Headquarters ceiling fixture' ? 42 : 28, priority: 3, pool: false });
+      { name: node.name === 'Headquarters ceiling fixture' ? 'HQ interior' : node.name === 'Hospital ceiling fixture' ? 'Hospital interior' : 'Barracks interior', color: node.name === 'Barracks ceiling fixture' ? 0xffe1b1 : cool, range: 9, intensity: node.name === 'Headquarters ceiling fixture' ? 62 : 28, priority: 3, pool: false });
   });
   for(const dx of [-3.05,3.05]){
     const {x,z,yaw}=robotMaintenanceSite;

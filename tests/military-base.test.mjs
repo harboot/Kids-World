@@ -20,13 +20,14 @@ async function fixture(reducedMotion) {
   const player = createPlayer(THREE, camera);
   const step = new THREE.Vector2();
   function spawn(x, z) { player.reset({ x, z }, worlds.active.area); }
-  function walk(x, z) {
+  function walk(x, z, advanceArea=false) {
     for (let i = 0; i < 1500; i++) {
       step.set(x - camera.position.x, z - camera.position.z);
       if (step.length() < .095) {
         player.stop();
         return;
       }
+      if(advanceArea)visit.area.update(1/60,camera.position);
       player.move(1 / 60, step.normalize(), worlds.active);
     }
     assert.fail(`Could not walk to ${x}, ${z} from ${camera.position.x.toFixed(2)}, ${camera.position.z.toFixed(2)}`);
@@ -46,7 +47,7 @@ test('the South Gate leads to a walkable HQ lobby and the physical stairs work i
   t.after(worlds.unload);
   assert.equal(camera.position.y, EYE_HEIGHT);
   const { x, z, yaw } = headquarters;
-  const lobby = distance => walk(x + Math.sin(yaw) * distance, z + Math.cos(yaw) * distance);
+  const lobby = distance => walk(x + Math.sin(yaw) * distance, z + Math.cos(yaw) * distance,true);
   walk(0, 17.35);
   lobby(18);
   lobby(5.0);
@@ -461,13 +462,13 @@ test('HQ command room keeps the stair access, central aisle and solid workstatio
   const at=(x,z)=>hq.localToWorld(new THREE.Vector3(x,0,z));
   const outside=at(0,13);spawn(outside.x,outside.z);
   for(const z of [8,5,0,-4,-7]){
-    const p=at(0,z);walk(p.x,p.z);
+    const p=at(0,z);walk(p.x,p.z,true);
     assert.ok(Math.abs(camera.position.y-EYE_HEIGHT-.68)<1e-6);
   }
   const desk=interior.getObjectByName('HQ operator workstation 1');
   const p=desk.getWorldPosition(new THREE.Vector3());
   assert.equal(walkElevation(area,{x:p.x,z:p.z+1},p.x,p.z,.68,true),null);
-  walk(outside.x,outside.z);
+  walk(outside.x,outside.z,true);
   assert.equal(camera.position.y,EYE_HEIGHT);
 });
 
@@ -503,4 +504,30 @@ test('HQ animated screens follow generator power and reset',async t=>{
   const angle=sweep.rotation.z;
   area.update(.5,viewer);assert.notEqual(sweep.rotation.z,angle);
   area.reset();assert.equal(sweep.scale.x,0);
+});
+
+test('HQ armored doors slide open on approach without generator and keep the threshold clear',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit,hq=scene.getObjectByName('Central Headquarters');
+  const left=hq.getObjectByName('HQ steel door left');
+  const point=z=>hq.localToWorld(new THREE.Vector3(0,.68+EYE_HEIGHT,z));
+  const front=point(10),threshold=point(9.02),inside=point(3);
+  assert.equal(left.position.x,-1.28);
+  assert.equal(walkElevation(area,front,threshold.x,threshold.z,.68,true),null);
+  area.update(1,front);
+  assert.ok(left.position.x<-3.8);
+  assert.equal(walkElevation(area,front,threshold.x,threshold.z,.68,true),.68);
+  area.update(2,threshold);assert.ok(left.position.x<-3.8);
+  area.update(2,inside);assert.equal(left.position.x,-1.28);
+  area.reset();assert.equal(left.position.x,-1.28);
+});
+test('HQ seated operators reach real keyboard anchors',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit,root=scene.getObjectByName('Headquarters command interior');
+  const operator=root.getObjectByName('HQ seated PC operator 1');
+  const key=root.getObjectByName('HQ keyboard left 1');
+  area.update(.25,operator.getWorldPosition(new THREE.Vector3()));
+  const wrist=operator.getObjectByName('leftWrist');
+  const fingertip=wrist.localToWorld(new THREE.Vector3(0,-.085,.005));
+  assert.ok(fingertip.distanceTo(key.getWorldPosition(new THREE.Vector3()))<.14);
 });
