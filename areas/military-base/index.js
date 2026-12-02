@@ -28,6 +28,7 @@ import { createJeepDriving } from './jeep.js';
 import { buildTankCourse } from './tank-course.js';
 import { buildObservationProps } from './observation-props.js';
 import { buildGenerator } from './generator.js';
+import { buildEnergyReactor } from './energy-reactor.js';
 import { buildRobotHangar } from './robot-hangar.js';
 import { metadata } from './metadata.js';
 import { music } from './music.js';
@@ -79,6 +80,7 @@ export const militaryBase = {
     const lighting = createNightLighting({ kit, moving, props, missions, generator, tank: drivable, driving, jeep: drivableJeep, jeepDriving });
     const forklift = buildSupplyForklift(kit, moving, actors, actorRadius);
     const passingAircraft = buildPassingAircraft(kit);
+    const energyReactor=buildEnergyReactor(kit,moving,generator);
     soldiers.addJoggers();
     actors.sync();
     kit.finish();
@@ -114,6 +116,7 @@ export const militaryBase = {
         fieldHospital.reset();
         headquartersCrew.update(0);
         headquartersDoor.reset();
+        energyReactor.update(0,reducedMotion());
         soldiers.update(0, 0);
         actors.sync();
         lighting.update(metadata.spawn);
@@ -137,6 +140,7 @@ export const militaryBase = {
         fieldHospital.update(time,dt,position ?? camera?.position,missions.viewPosition ?? position);
         headquartersCrew.update(time,dt,missions.viewPosition ?? position ?? camera?.position);
         headquartersDoor.update(dt,position ?? camera?.position);
+        energyReactor.update(time,reducedMotion());
         actors.sync();
         lighting.update(missions.viewPosition ?? position ?? camera?.position ?? metadata.spawn);
         moving.update();
