@@ -10,6 +10,10 @@ All new humanoid NPCs should use the [Universal Humanoid Character Builder and U
 
 Keep area-specific models and behavior in their area. Group simple models or animals with shared behavior in one module. Give complex models a dedicated module when their responsibilities justify it. Move logic into shared code only when multiple areas actually use it.
 
+## CORE performance standards for new areas
+
+Follow [CORE performance standards](docs/core-performance.md) for every new area and major redesign: Phase 2 cosmetic animation distance gates, Phase 3 spatial rendering and selective distance culling, and Phase 4 static/dynamic collision grids. Reuse shared helpers, integrate each applicable feature explicitly, and document justified exceptions. Preserve gameplay, visual quality and existing narrow-phase collision. Include the performance and regression checklist in area PRs; do not assume CORE features automatically apply to every area.
+
 ## Testing and validation (best effort)
 
 Run relevant tests and validation when the environment supports them, preferably `node --test`, `node scripts/generate-area-stats.mjs --check` for area changes, and `node scripts/generate-pwa-manifest.mjs --check` after release generation. Visual smoke tests are recommended for character changes. Local testing and validation are not mandatory prerequisites for merging. If unavailable, report which checks were skipped and why; never claim unrun checks passed. Fix known regressions where practical. GitHub-enforced checks and permissions still apply.
