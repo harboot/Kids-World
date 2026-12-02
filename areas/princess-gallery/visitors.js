@@ -287,9 +287,11 @@ function buildStroller(THREE, group, parts, palette) {
   };
 }
 
-function occupant(obstacles, radius, offset) {
+function occupant(obstacles, radius, offset, moving) {
   const collision = {
     height: 1.89,
+    staticCollision: !moving,
+    dynamicCollision: moving,
     touches(x, z) { return (x - this.x) ** 2 + (z - this.z) ** 2 < (radius + PLAYER_RADIUS) ** 2; },
   };
   obstacles.push(collision);
@@ -329,10 +331,10 @@ export function buildGalleryPeople({ THREE, parent, parts, obstacles, vendors, t
     const scale = style === 'child' ? .64 : 1;
     const group = addGroup(THREE, visitors, name, x, 0, z, yaw);
     group.scale.setScalar(scale);
-    const bodies = style === 'ticket' ? [] : [occupant(obstacles, style === 'child' ? .42 : .54, 0)];
+    const bodies = style === 'ticket' ? [] : [occupant(obstacles, style === 'child' ? .42 : .54, 0, Boolean(route))];
     const pose = buildPerson(THREE, group, parts, palette, style, color, skin, hair, satchel, index);
     const stroller = style === 'parent' ? buildStroller(THREE, group, parts, palette) : null;
-    if (stroller) bodies.push(occupant(obstacles, .72, 1.12));
+    if (stroller) bodies.push(occupant(obstacles, .72, 1.12, Boolean(route)));
     const guest = { site, group, pose, stroller, bodies, phase: index * 1.17, stepDistance: 0, distance: 0, pendingDistance: 0, pendingDt: 0, shouldPose: createAnimationDistanceGate() };
     if (route) routes[route].members.push(guest);
     return guest;
