@@ -123,6 +123,116 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={
   const cart=furniture('Medical trolley',2.30,-3.35,.76,.50,.82,steel);
   box(cart,white,0,.86,0,.82,.06,.55);
   for(const xx of [-.23,0,.23])box(cart,xx?blue:0xdac292,xx,.97,0,.12,.17,.12);
+  // Keep the center aisle and automatic door threshold completely clear.
+  // Markings are above the existing floor surface, not coplanar with it.
+  const floorMark=0x9cbfb4;
+  for(const side of [-1,1]){
+    box(root,floorMark,side*1.40,.058,.05,.055,.008,7.8);
+    for(const z of [-3.95,-.93])box(root,floorMark,side*4.6,.058,z,3.35,.008,.045);
+    box(root,floorMark,side*2.94,.058,-2.44,.045,.008,3.02);
+  }
+  const entranceMat=group('Hospital entrance mat',0,0,3.72,0,root);
+  box(entranceMat,0x658a88,0,.065,0,2.12,.025,.88);
+  for(let i=-4;i<=4;i++)box(entranceMat,0x83aaa4,i*.21,.081,0,.026,.007,.78);
+
+  // Partially drawn privacy curtains on ceiling tracks. The inner side of
+  // each bed remains open for the doctor and for player movement.
+  for(const side of [-1,1]){
+    const curtain=group('Hospital privacy curtain '+(side<0?'west':'east'),side*5.08,0,-1.20,0,root);
+    box(curtain,steel,0,2.99,0,2.70,.065,.075);
+    const panelX=side*.80;
+    for(let i=0;i<10;i++){
+      const xx=panelX+(i-4.5)*.095;
+      box(curtain,i%2?0x9cc9ca:0x82b4b8,xx,1.76,(i%2?1:-1)*.027,.103,2.16,.075);
+      part(curtain,'drum',steel,xx,2.89,0,.026,.14,.026);
+    }
+    box(curtain,0xc8dfd7,panelX,.68,0,.98,.05,.085);
+    solid(curtain,panelX,0,.98,.13,2.85);
+  }
+  // Oxygen bottles and hoses near the rear wall, outside the exam aisle.
+  for(const side of [-1,1]){
+    const oxygen=group('Hospital oxygen cylinder',side*5.92,0,-4.15,0,root);
+    part(oxygen,'drum',steel,0,.07,0,.20,.12,.20);
+    part(oxygen,'drum',0x7aa68d,0,.56,0,.155,.90,.155);
+    part(oxygen,'dome',0x7aa68d,0,1.02,0,.155,.12,.155);
+    part(oxygen,'drum',steel,0,1.14,0,.047,.13,.047);
+    box(oxygen,steel,0,1.22,0,.24,.055,.055);
+    part(oxygen,'drum',white,.14,1.17,.035,.07,.035,.07,[Math.PI/2,0,0]);
+    kit.beam(oxygen,0x435f59,[.06,1.12,.08],[.22,.91,.14],.025);
+    kit.beam(oxygen,0x435f59,[.22,.91,.14],[.19,.58,.13],.025);
+    box(oxygen,white,0,.67,.157,.16,.24,.024);
+    solid(oxygen,0,0,.43,.43,1.28);
+  }
+
+  // Wheelchair parked beside the reception end of the waiting area.
+  const wheelchair=group('Hospital wheelchair',-3.67,0,3.84,Math.PI/2,root);
+  for(const side of [-1,1]){
+    part(wheelchair,'drum',dark,side*.34,.34,-.10,.29,.075,.29,[0,0,Math.PI/2]);
+    part(wheelchair,'drum',steel,side*.389,.34,-.10,.235,.022,.235,[0,0,Math.PI/2]);
+    part(wheelchair,'drum',dark,side*.405,.34,-.10,.055,.035,.055,[0,0,Math.PI/2]);
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      kit.beam(wheelchair,steel,[side*.409,.34,-.10],[side*.409,.34+Math.cos(a)*.22,-.10+Math.sin(a)*.22],.018);
+    }
+    part(wheelchair,'drum',dark,side*.26,.12,.34,.095,.06,.095,[0,0,Math.PI/2]);
+    kit.beam(wheelchair,steel,[side*.27,.18,.28],[side*.27,.72,-.22],.045);
+    kit.beam(wheelchair,steel,[side*.27,.70,-.23],[side*.27,1.03,-.23],.045);
+    box(wheelchair,dark,side*.29,.72,.025,.065,.065,.43);
+    box(wheelchair,dark,side*.16,.16,.48,.22,.045,.25);
+    box(wheelchair,dark,side*.27,1.03,-.31,.06,.06,.18);
+  }
+  box(wheelchair,teal,0,.53,0,.52,.09,.52);
+  box(wheelchair,teal,0,.79,-.24,.53,.42,.075);
+  solid(wheelchair,0,.04,.84,1.03,1.06);
+
+  const sink=group('Hospital handwashing station',2.46,0,-4.34,0,root);
+  box(sink,white,0,.45,0,.88,.90,.56);
+  box(sink,steel,0,.93,0,.98,.10,.64);
+  box(sink,0xc5dad9,0,.993,.015,.72,.028,.42);
+  box(sink,steel,0,1.04,-.20,.045,.14,.045);
+  box(sink,steel,0,1.115,-.12,.045,.045,.20);
+  box(sink,white,.35,1.09,-.20,.13,.23,.12);
+  solid(sink,0,0,.98,.64,1.23);
+  for(const [x,z] of [[-2.15,-4.35],[5.98,3.78]]){
+    const bin=group('Hospital medical waste bin',x,0,z,0,root);
+    box(bin,0xd8b951,0,.31,0,.40,.62,.40);
+    box(bin,dark,0,.65,0,.44,.07,.44);
+    box(bin,white,0,.37,.205,.24,.19,.015);
+    box(bin,0xb8784c,0,.37,.217,.055,.12,.014);
+    box(bin,0xb8784c,0,.37,.221,.12,.055,.014);
+    solid(bin,0,0,.44,.44,.70);
+  }
+  const shelf=group('Hospital pharmacy supplies shelf',-2.55,0,-4.51,0,root);
+  for(const side of [-1,1])box(shelf,steel,side*.45,.97,0,.08,1.94,.38);
+  for(const yy of [.28,.80,1.32,1.85]){
+    box(shelf,teal,0,yy,0,.96,.055,.40);
+    for(let i=0;i<4;i++){
+      const xx=(i-1.5)*.205;
+      if(i%2){
+        part(shelf,'drum',i===1?0xb6d1c5:0xc69e72,xx,yy+.13,0,.065,.19,.065);
+        part(shelf,'drum',white,xx,yy+.24,0,.07,.035,.07);
+      }else{
+        box(shelf,i?0xa5c8d7:0xe3dfc7,xx,yy+.13,0,.16,.20,.15);
+        box(shelf,teal,xx,yy+.13,.08,.10,.045,.012);
+      }
+    }
+  }
+  solid(shelf,0,0,.98,.44,2.12);
+  const firstAid=group('Hospital first aid wall cabinet',-4.1,0,-4.76,0,root);
+  box(firstAid,white,0,1.70,0,.82,.62,.16);
+  box(firstAid,0x54a77b,0,1.70,.09,.13,.40,.025);
+  box(firstAid,0x54a77b,0,1.70,.115,.40,.13,.025);
+  sign(root,'PHARMACY',0,2.62,-4.76,2.0,.31,{style:'medical'});
+  sign(root,'EXAMINATION',-4.45,2.65,-4.76,2.4,.31,{style:'medical'});
+  sign(root,'OBSERVATION',4.45,2.65,-4.76,2.4,.31,{style:'medical'});
+  sign(root,'WAITING AREA',-4.85,2.35,4.76,2.0,.31,{yaw:Math.PI,style:'medical'});
+  // Papers and supplies on the existing counter and trolley.
+  for(let i=0;i<3;i++){
+    box(counter,0xe9e9dd,.25+i*.035,1.13+i*.015,.21,.26,.018,.19,[0,.08*i,0]);
+    box(cart,0xb1c6c3,-.23+i*.23,.90,.17,.13,.065,.09);
+  }
+  box(counter,0xd4c5a1,1.05,1.16,-.18,.28,.08,.19);
+  part(counter,'drum',white,1.16,1.22,.17,.065,.12,.065);
   // Interior light meshes share the generator-powered material and local pool.
   for(const xx of [-4,0,4])for(const zz of [-2.5,2.2]){
     const lamp=group('Hospital ceiling fixture',xx,3.05,zz,0,root);
@@ -131,19 +241,20 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={
   }
   function human(name,x,z,yaw,task){
     const n=group(name,x,.055,z,yaw,root);
-    const isNurse=task==='reception';
+    const isNurse=task==='reception'||task==='pharmacy';
+    const isPatient=task==='waiting';
     const rig=createMilitaryHuman(kit,moving,n,{
       id:name.toLowerCase().replaceAll(' ','-'),body:{preset:'normal',height:1.68},
       skin:{color:isNurse?'#ae7956':'#d3a173'},face:{preset:'oval',expression:'neutral'},
       hair:{style:'buzz_cut',color:'#302b29'},
-      clothing:{top:{style:'long_sleeve_shirt',color:isNurse?'#76afa9':'#eaf1ed'},bottom:{style:'trousers',color:'#587a83'},footwear:{style:'boots',color:'#475d62'}}
+      clothing:{top:{style:'long_sleeve_shirt',color:isPatient?'#b2cbd2':isNurse?'#76afa9':'#eaf1ed'},bottom:{style:'trousers',color:'#587a83'},footwear:{style:'boots',color:'#475d62'}}
     },{
       dimensions:{upperArmLength:.25,forearmLength:.30,thighLength:.335,shinLength:.334},
       joints:{hips:{position:[0,.79,0]},spine:{position:[0,.14,0]},chest:{position:[0,.17,0]},neck:{position:[0,.238,0]},head:{position:[0,.092,.014]},leftHip:{position:[.109,-.023,0]},rightHip:{position:[-.109,-.023,0]},leftShoulder:{position:[.245,.13,0]},rightShoulder:{position:[-.245,.13,0]}}
     });
     const joint=id=>rig.joints.get(id),chest=joint('chest');
-    add(chest,'box',0x5a9991,.10,.16,.14,.095,.105,.025);
-    if(!isNurse){
+    if(!isPatient)add(chest,'box',0x5a9991,.10,.16,.14,.095,.105,.025);
+    if(!isNurse&&!isPatient){
       for(const side of [-1,1])add(chest,'box',dark,side*.10,.15,.15,.025,.19,.025);
       add(chest,'drum',steel,.10,.065,.174,.045,.025,.045,[Math.PI/2,0,0]);
     }
@@ -152,11 +263,32 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={
     add(clip,'box',steel,0,0,0,.31,.04,.24);
     add(clip,'box',white,0,.026,0,.27,.013,.20);
     for(const zz of [-.055,0,.055])add(clip,'box',blue,0,.035,zz,.17,.005,.009);
-    actors?.add(n,.36,1.75);
+    if(isPatient)clip.scale.setScalar(0);
+    actors?.add(n,.36,isPatient?1.38:1.75);
     const gate=createAnimationDistanceGate(),world=new THREE.Vector3();n.getWorldPosition(world);
     poses.push((time,dt,viewer)=>{
       if(!gate(dt,viewer,world))return;
       const t=time*1.8+x*.4;
+      if(isPatient){
+        // Hips rest on the existing bench; feet stay on the floor.
+        joint('hips').position.y=.60;
+        for(const side of ['left','right']){
+          joint(side+'Hip').rotation.x=-Math.PI/2;
+          joint(side+'Knee').rotation.x=Math.PI/2;
+          joint(side+'Ankle').rotation.x=0;
+          joint(side+'Shoulder').rotation.x=-.15;
+          joint(side+'Elbow').rotation.x=-.55;
+        }
+        joint('head').rotation.set(.06,Math.sin(t*.30)*.22,0);
+        return;
+      }
+      if(task==='pharmacy'){
+        joint('head').rotation.set(.22+Math.sin(t*.65)*.12,Math.sin(t*.4)*.10,0);
+        joint('leftShoulder').rotation.set(-.70,0,.04);joint('leftElbow').rotation.x=-1.05;
+        joint('rightShoulder').rotation.set(-.85+Math.sin(t)*.22,0,-.10);
+        joint('rightElbow').rotation.x=-.75+Math.sin(t)*.22;
+        return;
+      }
       joint('head').rotation.set(.18+.13*Math.sin(t*.6),Math.sin(t*.4)*.13,0);
       joint('leftShoulder').rotation.set(-.70,0,.04);joint('leftElbow').rotation.x=-1.06;
       joint('rightShoulder').rotation.set(-.73+Math.sin(t)*.14,0,-.06);
@@ -166,6 +298,8 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={
   human('Hospital doctor examining patient',-3.35,-2.58,-Math.PI/2,'exam');
   human('Hospital doctor reviewing chart',3.18,-1.48,Math.PI/2,'chart');
   human('Hospital reception nurse',4.55,1.18,0,'reception');
+  human('Hospital pharmacy nurse',.95,-3.10,Math.PI,'pharmacy');
+  human('Hospital waiting patient',-5.12,2.15,Math.PI/2,'waiting');
   // Patient resting on bed, a fully clothed static shared-rig character.
   const patient=group('Hospital resting patient',0,1.01,.66,0,patientBed);
   patient.rotation.x=-Math.PI/2;

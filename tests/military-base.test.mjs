@@ -431,3 +431,19 @@ test('ambient joggers stay on pedestrian aprons and reset their routes',async t=
   }
   area.reset();for(const [i,jogger] of joggers.entries())assert.deepEqual(jogger.position.toArray(),before[i].toArray());
 });
+
+test('hospital interior upgrades retain clear central aisle and medical mission',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit,root=scene.getObjectByName('Field Hospital');
+  for(const name of ['Hospital privacy curtain west','Hospital privacy curtain east','Hospital wheelchair','Hospital oxygen cylinder','Hospital handwashing station','Hospital pharmacy supplies shelf','Hospital waiting patient','Hospital pharmacy nurse'])
+    assert.ok(root.getObjectByName(name),name);
+  const p=(x,z)=>root.localToWorld(new THREE.Vector3(x,1.68,z));
+  for(let z=3.4;z>=-2.4;z-=.4){
+    const a=p(0,z+.2),b=p(0,z);
+    assert.equal(walkElevation(area,a,b.x,b.z,0,true),0,'center aisle at '+z);
+  }
+  const chair=root.getObjectByName('Hospital wheelchair');
+  const c=chair.getWorldPosition(new THREE.Vector3());
+  assert.equal(walkElevation(area,{x:c.x+.9,z:c.z},c.x,c.z,0,true),null);
+  assert.ok(area.interactions.some(i=>i.label==='Deliver Supplies'));
+});
