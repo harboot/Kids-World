@@ -1,4 +1,5 @@
 import { playerBlocksMotion } from './actor-barriers.js';
+import { sampleDockingFlight } from './drone-docking.js';
 
 // Ambient actors only: no mission hooks or controls.
 // All geometry uses the existing animated instance batches.
@@ -47,7 +48,7 @@ export function selectPatrolSegment(obstacles, start, end, clearance=.75) {
   return best;
 }
 
-export function buildAmbientPatrols(kit,moving,actors,playerRadius) {
+export function buildAmbientPatrols(kit,moving,actors,playerRadius,docking) {
   const {group}=kit, {add}=moving;
   const drones=[], robots=[];
   const dark=0x253843, silver=0xb7c5ca, green=0x627d70, blue=0x397cba;
@@ -76,7 +77,9 @@ export function buildAmbientPatrols(kit,moving,actors,playerRadius) {
       rotors.push(rotor);
       add(root,'box',x<0?0xff604d:0x79f4b0,px,-.035,pz,.13,.07,.13,[],true);
     }
-    drones.push({root,rotors,zone});
+    const drone={root,rotors,zone,index:i,pose:{},clock:0};
+    if(docking)actors?.add(root,1.02,.48,()=>root.position.y<2.0);
+    drones.push(drone);
   }
   const routes=[
     [[-57,-20],[-38,-20]],
@@ -117,7 +120,24 @@ export function buildAmbientPatrols(kit,moving,actors,playerRadius) {
   function update(time,player){
     const elapsed=time===0?0:Math.max(0,time-lastTime);
     lastTime=time;
-    for(const {root,rotors,zone} of drones){
+    for(const drone of drones){
+      const {root,rotors,zone,index,pose}=drone;
+      if(docking){
+        if(time===0)drone.clock=0;
+        const pad=docking.pads[index];
+        const next=drone.clock+elapsed;
+        sampleDockingFlight(next,pad,index,pose);
+        // A person standing on the landing pad pauses descent at a safe
+        // height. The drone continues after the pad is clear.
+        const occupied=player&&Math.hypot(player.x-pad.x,player.z-pad.z)<2.0;
+        if(time!==0&&occupied&&pose.state==='landing'&&pose.y<2.7){
+          sampleDockingFlight(drone.clock,pad,index,pose);
+        }else drone.clock=next;
+        root.position.set(pose.x,pose.y,pose.z);root.rotation.set(0,pose.yaw,0);
+        root.userData.dockingState=pose.state;
+        for(const [i,rotor] of rotors.entries())rotor.rotation.y=drone.clock*24*pose.rotor*(i%2?1:-1);
+        docking.update(index,pose.state,time);continue;
+      }
       const [x,z,rx,rz,y,speed,phase]=zone;
       const a=time*speed+phase;
       root.position.set(x+Math.cos(a)*rx,y+Math.sin(a*2)*.38,z+Math.sin(a)*rz);

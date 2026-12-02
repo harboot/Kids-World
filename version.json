@@ -1,13 +1,13 @@
 {
-  "version": "98fad6ff3bc9b56ace02ef31675f6e7ab2086633f6d25a7fc0207992db7f342d",
+  "version": "bf5d96fb093d42030a1fac23c05fac8583a289dbaa9cb6fda8a8f57ab3fed582",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "730be830a3198623a91f9cb62e9a6e6c2483fa4878b123c212c3b6366551c52f"
+      "revision": "9b2e88d9936412a1981dd46a77b9e72bcb20eab023de9860afcaeae1da36b76a"
     },
     {
       "path": "./area-stats.json",
-      "revision": "bdfb95d6acb39ddcceba0a5998c2a95b3c9df0d4e5b19db7975386ff2142e79e"
+      "revision": "b28b30a848444a43ff350808119093d36199d76c8af000d6536aaea3cbd56cbe"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -443,7 +443,7 @@
     },
     {
       "path": "./areas/military-base/ambient-patrols.js",
-      "revision": "2a640527093ed6c48ecbf4bb64f533d0aeb93ab11b135ce7bd40b6f8b97bb3f9"
+      "revision": "0000ff72976efbf83fa134e3d98530236047c425a424d6457c93bd492d95416c"
     },
     {
       "path": "./areas/military-base/barracks.js",
@@ -462,6 +462,10 @@
       "revision": "50ea8817ade5805fe3513d7c04a1e91d5613e9d77b211bc33f80db5285381753"
     },
     {
+      "path": "./areas/military-base/drone-docking.js",
+      "revision": "bb709a12f40df719df46c396cbad61709ebf31df6b7358b978a1bb82f84f8617"
+    },
+    {
       "path": "./areas/military-base/exterior-utilities.js",
       "revision": "b33868ea90b8cc8696ff32d1811c1001172caeff0d2b771f1cef5835245a7670"
     },
@@ -475,11 +479,15 @@
     },
     {
       "path": "./areas/military-base/headquarters-crew.js",
-      "revision": "c360a9f43fd2f2a9938e441de8199715ebaa7e0a661f0f54b8038ec885dbcba1"
+      "revision": "48927f581c0f0fc1245a59786ca1a822e65580a4d8d7dc46c70752b447bc7e67"
     },
     {
       "path": "./areas/military-base/headquarters-door.js",
       "revision": "192240b11a1408e4b9b6bb6a6b3f5ec39fec7b0730a61b35cd63eb523ac2c202"
+    },
+    {
+      "path": "./areas/military-base/headquarters-hologram.js",
+      "revision": "734945caa36ce00cf528ba25645498530c2074d202da14d7101cf3d720537021"
     },
     {
       "path": "./areas/military-base/headquarters-interior.js",
@@ -503,7 +511,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "d8f325c1ade3aa50ff5754ecb3d176fa46d63c35bbca3105f6736a7ea2ea57e9"
+      "revision": "922002511937884df9d9fef9ec25c04f2c68c97f2297b02cd94bf42a50621953"
     },
     {
       "path": "./areas/military-base/jeep.js",
@@ -519,7 +527,7 @@
     },
     {
       "path": "./areas/military-base/metadata.js",
-      "revision": "e559aa47050404879df0b59e045bae096fc9297e97a08a3b4915ce8ccb12af3f"
+      "revision": "73d07c133f3751a25ad4a6bbf74f0d97602e6fd038dd515bbbbecbc9bc5fbff4"
     },
     {
       "path": "./areas/military-base/military-base.jpg",
@@ -531,7 +539,7 @@
     },
     {
       "path": "./areas/military-base/missions.js",
-      "revision": "65f3df752554fd137fabec899b6b169a7dfd16f4472ea0c647a1f06fd3f4603f"
+      "revision": "467e8c9baa0a1e85edfb37cc9f974e01943b420d5a9232a15ccf1865db1679a6"
     },
     {
       "path": "./areas/military-base/music.js",

@@ -15,7 +15,7 @@ function objective(id, title, total) {
 
 export function createMissions({
   THREE, camera, props, radarHeads, tank, helicopter, soldiers, reducedMotion, playCue, notify,
-  completeLevel, isLevelComplete, course, driving, jeepDriving, observation, generator,
+  completeLevel, isLevelComplete, course, driving, jeepDriving, observation, generator, hologram,
 }) {
   const { security, supplies, delivered, hospitalDrop, station, screen, scan } = props;
   const patrol = objective('security-patrol', 'Security Patrol', 3);
@@ -28,7 +28,8 @@ export function createMissions({
   const cctv = objective('cctv-monitoring', 'CCTV Monitoring', observation.cameras.length);
   const power = objective('restore-power', 'Restore Power', 1);
   const inspection = objective('barracks-inspection', 'Barracks Inspection', 1);
-  const missions = [patrol, repair, supply, radar, ride, drivingTest, night, cctv, power, inspection];
+  const briefing=objective('holographic-briefing','Holographic Briefing',1);
+  const missions = [patrol, repair, supply, radar, ride, drivingTest, night, cctv, power, inspection, briefing];
   const inventory = [];
   const activated = new Set();
   const removedSupplies = new Set();
@@ -136,6 +137,11 @@ export function createMissions({
     playCue(engineCue);
     finish(power, 'Restore Power Complete!');
   }, 1.35);
+  function finishBriefing(){
+    context=briefing;briefing.current=1;
+    if(!briefing.complete){playCue(confirmation);finish(briefing,'Holographic Briefing Complete!');}
+  }
+  add(hologram.point,briefing,'Activate Hologram',()=>generator.powered&&!hologram.active,()=>{hologram.activate();finishBriefing();},1.55);
   interactions.push(flight.board);
 
   function updateRadar(dt) {
@@ -189,6 +195,7 @@ export function createMissions({
     if (next === cctv) return 'Enter North Post and review the five CCTV views.';
     if (next === power) return 'Enter the Generator building and restore power to the base.';
     if (next === inspection) return 'Enter Barracks 01 and wake the sleeping soldier.';
+    if (next === briefing) return generator.powered?'Approach the tactical command table inside Headquarters.':'Restore generator power, then enter Headquarters.';
     return 'Board at the helicopter’s right passenger door for a sightseeing flight.';
   }
 
@@ -208,6 +215,7 @@ export function createMissions({
       for (const object of supplies) object.prop.scale.setScalar(1);
       for (const object of delivered) object.scale.setScalar(0);
       generator.setPowered(false);
+      hologram.reset();
       radarHeads.dish.rotation.y = radarStart;
       course.show(0);
       carriedSupply = repairing = inspecting = false;
@@ -218,6 +226,7 @@ export function createMissions({
       tank.pose(0);
     },
     update(dt, position) {
+      if(hologram.update(dt,position??camera.position,generator.powered,reducedMotion()))finishBriefing();
       updateTank(dt);
       if (inspecting && !inspection.complete && soldiers.sleeper.ready) { inspection.current=1; finish(inspection,'Barracks Inspection Complete!'); }
       updateRadar(dt);

@@ -10,6 +10,7 @@ import { buildRoads } from './roads.js';
 import { createScenery } from './scenery.js';
 import { buildSoldiers } from './soldiers.js';
 import { buildAmbientPatrols } from './ambient-patrols.js';
+import { buildDroneDocking } from './drone-docking.js';
 import { createActorBarriers } from './actor-barriers.js';
 import { buildSupplyForklift } from './supply-forklift.js';
 import { buildPassingAircraft } from './passing-aircraft.js';
@@ -17,6 +18,7 @@ import { buildRobotMaintenance } from './robot-maintenance.js';
 import { buildTitanWorkers } from './titan-workers.js';
 import { buildFieldHospital } from './field-hospital.js';
 import { buildHeadquartersCrew } from './headquarters-crew.js';
+import { buildHeadquartersHologram } from './headquarters-hologram.js';
 import { buildHeadquartersDoor } from './headquarters-door.js';
 import { buildExteriorUtilities } from './exterior-utilities.js';
 import { buildTerrain } from './terrain.js';
@@ -53,7 +55,8 @@ export const militaryBase = {
     const robotMaintenance = buildRobotMaintenance(kit, moving, actors);
     const hangar = buildRobotHangar(kit, moving, { camera, reducedMotion, carryPlayer, notify });
     const titanWorkers = buildTitanWorkers(kit, moving, actors);
-    const headquartersCrew = buildHeadquartersCrew(kit,moving,actors,generator);
+    const hologram=buildHeadquartersHologram(kit);
+    const headquartersCrew = buildHeadquartersCrew(kit,moving,actors,generator,hologram);
     const traversal = buildPerimeter(kit);
     const { repair: tank, drivable, drivableJeep } = buildVehicles(kit, moving);
     const vehicleOptions = { THREE, camera, obstacles: kit.obstacles, traversal,
@@ -66,11 +69,12 @@ export const militaryBase = {
     const { radarHeads, poseFlag } = buildDecorations(kit, moving, document);
     const props = buildMissionProps(kit, moving);
     buildExteriorUtilities(kit);
+    const docking=buildDroneDocking(kit,moving);
     const soldiers = buildSoldiers(kit, moving, actors, actorRadius);
-    const ambientPatrols = buildAmbientPatrols(kit, moving, actors, actorRadius);
+    const ambientPatrols = buildAmbientPatrols(kit, moving, actors, actorRadius,docking);
     const missions = createMissions({
       THREE, camera, props, radarHeads, tank, helicopter, soldiers, reducedMotion, playCue, notify,
-      completeLevel, isLevelComplete, course, driving, jeepDriving, observation, generator,
+      completeLevel, isLevelComplete, course, driving, jeepDriving, observation, generator, hologram,
     });
     const lighting = createNightLighting({ kit, moving, props, missions, generator, tank: drivable, driving, jeep: drivableJeep, jeepDriving });
     const forklift = buildSupplyForklift(kit, moving, actors, actorRadius);

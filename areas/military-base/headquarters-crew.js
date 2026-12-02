@@ -51,7 +51,7 @@ function createDeskHandSolver(THREE,npc,joint){
     wrist.updateWorldMatrix(true,false);
   };
 }
-export function buildHeadquartersCrew(kit,moving,actors,generator){
+export function buildHeadquartersCrew(kit,moving,actors,generator,hologram){
   const {THREE,group}=kit,{add}=moving;
   const root=kit.scene.getObjectByName('Headquarters command interior');
   const poses=[],effects=[];
@@ -99,6 +99,8 @@ export function buildHeadquartersCrew(kit,moving,actors,generator){
     actors?.add(n,.34,seated?1.42:1.75);
     const center=new THREE.Vector3();n.getWorldPosition(center);
     const gate=createAnimationDistanceGate();
+    const gaze=new THREE.Vector3(),localGaze=new THREE.Vector3();
+    let wasWatching=false;
     const seatNo=Number(name.split(' ').at(-1));
     const rightTarget=root.getObjectByName(task==='security'?'HQ security keyboard right':'HQ keyboard right '+seatNo);
     const leftTarget=root.getObjectByName(task==='security'?'HQ security keyboard left':'HQ keyboard left '+seatNo);
@@ -106,7 +108,10 @@ export function buildHeadquartersCrew(kit,moving,actors,generator){
     const reach=createDeskHandSolver(THREE,n,j);
     function arm(k,x,z,e){arms[k].rotation.set(x,0,z);elbows[k].rotation.set(e,0,0);}
     poses.push((time,dt,viewer)=>{
-      if(!gate(dt,viewer,center))return;
+      const watching=Boolean(hologram?.active);
+      if(!gate(dt,viewer,center,watching!==wasWatching))return;
+      wasWatching=watching;
+      n.rotation.y=yaw;hips.rotation.y=0;
       const t=time*2.8+i*.87;
       hips.position.set(0,seated?.60:.79,0);
       chest.rotation.set(seated?.09:0,0,0);
@@ -117,7 +122,31 @@ export function buildHeadquartersCrew(kit,moving,actors,generator){
         j(side+'Knee').rotation.x=seated?1.13:0;
         j(side+'Ankle').rotation.x=0;
         arm(k,-.08,k?.08:-.08,-.10);
+        j(side+'Wrist').rotation.set(0,0,0);
       }
+      if(watching){
+        // Keep chairs and NPC world positions unchanged, so the aisle remains
+        // navigable. Standing staff turn their body; seated staff twist torso
+        // and head toward the projection and stop their work animations.
+        hologram.target.getWorldPosition(gaze);
+        localGaze.copy(gaze);n.worldToLocal(localGaze);
+        const bearing=Math.atan2(localGaze.x,localGaze.z);
+        if(!seated)n.rotation.y=yaw+bearing;
+        else{
+          hips.rotation.y=THREE.MathUtils.clamp(bearing*.20,-.54,.54);
+          chest.rotation.y=THREE.MathUtils.clamp(bearing*.35,-.95,.95);
+        }
+        localGaze.copy(gaze);head.parent.worldToLocal(localGaze);
+        localGaze.sub(head.position);
+        head.rotation.order='YXZ';
+        head.rotation.y=THREE.MathUtils.clamp(Math.atan2(localGaze.x,localGaze.z),-1.65,1.65);
+        head.rotation.x=-Math.atan2(localGaze.y,Math.hypot(localGaze.x,localGaze.z));
+        if(seated){arm(0,-.32,-.07,-.48);arm(1,-.32,.07,-.48);}
+        else if(task==='command'){arm(0,-.58,-.20,-.55);arm(1,-.36,.12,-.65);}
+        n.userData.watchingHologram=true;
+        return;
+      }
+      n.userData.watchingHologram=false;
       if(task==='pc'||task==='laptop'||task==='security'){
         const typing=generator.powered;
         const wave=typing?Math.sin(t*3):0;
