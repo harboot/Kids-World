@@ -1,5 +1,5 @@
 {
-  "version": "333530c278efadde80680f98c624042358b515a4cef65f85666d38ddcdfa5415",
+  "version": "4cc1fb73ec44a1a92942783de7d0e298cd304359522e109905e9cf1d1c70f072",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "170432c479a82599ae336d51e8751a760cd39e2bfa5384e65c152b461f0d8fff"
+      "revision": "b6680d5c390e08b2e164b3c9d8bd5dd0a8cab2b487b8bf07cfd6355000017d9e"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -115,11 +115,11 @@
     },
     {
       "path": "./areas/career-city/batches.js",
-      "revision": "286d4afd596fea2c7e331e848cc1050d3fa6c36597d72f40a5a102001c369221"
+      "revision": "420bf513f8457174d36b183c4bd0359f64cdc62df385aeaa8ebfb9936a40cb51"
     },
     {
       "path": "./areas/career-city/buildings.js",
-      "revision": "fbb390c302dd91ce0eca2d80cf6937a0f6eb0d7db6b06515bd4726024db6d8d5"
+      "revision": "d7d11c5483f55e85d32bff736cb4e3fc393d96a00ce91a65488fc64c94ab0fcf"
     },
     {
       "path": "./areas/career-city/career-city.jpg",
@@ -131,7 +131,7 @@
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "96126dd57b817afcd0101dff808db331113737687ca54cdd8730feea1997d596"
+      "revision": "1179a53954e714e1000599ded028f56781b7b3edd79f8757b89e8785c30783e3"
     },
     {
       "path": "./areas/career-city/metadata.js",
@@ -146,12 +146,16 @@
       "revision": "fc74731fb202e927d9d2c504b2938b2e8a5cfcd3eb065cc7a9ad483de4b0bf35"
     },
     {
+      "path": "./areas/career-city/shop-displays.js",
+      "revision": "4b63b4aa723dbd3cc87700ef74346deaf677997b04b3c8f94f992f96e2cc2de0"
+    },
+    {
       "path": "./areas/career-city/street-furniture.js",
-      "revision": "0c21eb1463502e2cda1450f1d356c15e3b401340191af23a071d81af96d1c544"
+      "revision": "78129546322a5432364b36f33f1f8838145770b280feedb480083927c8e8399f"
     },
     {
       "path": "./areas/career-city/streets.js",
-      "revision": "7b9d1851f064b7e8786a3b769c0d395d0c088a64de8f3d565a1f9f8874546174"
+      "revision": "5880a3f231f18ce916c3e6a325f88749bf9367d814b15e962cab259a02f6aa9a"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",

@@ -1,29 +1,15 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
+import { siteFootprint } from './layout.js';
+import { addShopDisplay } from './shop-displays.js';
 import { curb } from './streets.js';
 
 const wall = 0.45;
-const doorWidth = 2.2;
 const glass = 0x5696ad;
 const cream = 0xffebca;
 const paving = 0xaeb5b4;
 const gardenBed = 0x668557;
 const floorPaint = curb + 2 * SURFACE_GAP.detail;
 const white = 0xfff2dc;
-
-export function siteFootprint(site, x, z) {
-  const front = z - 3.8 + site.depth / 2;
-  const back = front - site.depth;
-  const left = x - site.width / 2;
-  const right = x + site.width / 2;
-  const bayWidth = 5.1;
-  const openings = Array.from({ length: site.bays }, (_, index) => ({
-    x: left + 1 + bayWidth / 2 + index * (bayWidth + 0.85),
-    width: bayWidth,
-    height: 4.1,
-  }));
-  openings.push({ x: right - 2.25, width: doorWidth, height: 2.85 });
-  return { left, right, front, back, openings };
-}
 
 function addWindow(part, x, y, z, width, height) {
   part('box', cream, x, y, z, width + 0.16, height + 0.16, 0.1);
@@ -173,10 +159,43 @@ export function addSite(city, site, x, z) {
     }
     collide(x + 3.5, front + 5.5, 1.96, 2.7, curb + 0.81);
   }
-  landmark(city, site, x, middle, roof + 0.56, front);
+  const top = site.upperStory ? addUpperStory(city, site, x, middle, roof + 0.56) : roof + 0.56;
+  landmark(city, site, x, middle, top, front);
+  if (site.feature === 'shield') {
+    for (const offset of [-3.7, 0.4, 4.5]) {
+      addWindow(part, x + offset, 2.75, front + 0.045, 2.75, 2.1);
+      part('box', trim, x + offset, 1.61, front + 0.13, 3.06, 0.13, 0.3);
+    }
+    part('box', trim, x + 8.7, 3.32, front + 0.32, 3.45, 0.2, 0.78);
+  }
 }
 
-export function addInfill(city, { kind, width, depth, floors, label }, variant) {
+function addUpperStory({ part }, site, x, z, base) {
+  const width = site.width - 2.4;
+  const depth = site.depth - 1.9;
+  const height = 3.55;
+  const face = z + depth / 2;
+  const top = base + height;
+  const color = site.feature === 'tower' ? 0xf1aa81 : 0xb3c8e0;
+
+  part('box', color, x, base + height / 2, z, width, height, depth);
+  part('box', site.trim, x, base + 0.25, face + 0.07, width + 0.25, 0.28, 0.17);
+  for (const offset of [-7.1, -3.6, 0, 3.6, 7.1]) {
+    addWindow(part, x + offset, base + 1.93, face + 0.04, 2.4, 1.62);
+    part('box', site.trim, x + offset, base + 1.08, face + 0.13, 2.72, 0.14, 0.29);
+  }
+  for (const side of [-1, 1]) {
+    for (const offset of [-3.2, 3.2]) {
+      part('box', cream, x + side * (width / 2 + 0.033), base + 1.93, z + offset, 0.09, 1.71, 2.65);
+      part('box', glass, x + side * (width / 2 + 0.091), base + 1.93, z + offset, 0.043, 1.48, 2.39);
+    }
+  }
+  part('box', site.trim, x, top + 0.13, z, width + 0.55, 0.29, depth + 0.6);
+  part('box', cream, x, top + 0.29, z, width - 0.43, 0.14, depth - 0.43);
+  return top + 0.36;
+}
+
+export function addInfill(city, { kind, width, depth, floors, label, display }, variant) {
   const { part, collide } = city;
   const colors = [0xffbe86, 0xf38d8c, 0x9cb9dd, 0xf5d283, 0xb0c58b, 0xb9a9d6, 0xe5a684];
   const roofs = [0xa65362, 0x436e80, 0x7a596e, 0x427c7b, 0xb7744f];
@@ -252,6 +271,7 @@ export function addInfill(city, { kind, width, depth, floors, label }, variant) 
       part('box', cream, width * 0.25, curb + 0.83 + floorHeight * floor, front + 0.47, width * 0.41, 0.17, 0.9);
     }
   }
+  if (display) addShopDisplay(city, display, top + 0.44, front, width);
   if (label) {
     const stripWidth = (width + 0.18) / 8;
     city.sign(label, trim, 0, top - 0.69, front + 0.12, width - 0.38, 1.04);

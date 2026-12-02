@@ -1,7 +1,9 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
-import { footpaths, roadRoutes, roadHalfWidth, sidewalkWidth, sites, workplaceLots } from './layout.js';
+import { footpaths, roadRoutes, roadHalfWidth, sidewalkWidth, siteFootprint, sites, workplaceLots, parkingLots, infillLots, worldPoint } from './layout.js';
 
 export const curb = 0.12;
+export const sidewalkHeight = 0.20;
+const drivewayHeight = 0.065;
 const sidewalk = 0xd8d2bb;
 const asphalt = 0x505f70;
 const paint = 0xfff4d7;
@@ -22,18 +24,18 @@ export function addTree(city, x, z, size, variant, base = 0) {
   collide(x, z, trunk, trunk, base + height);
 }
 
-function addLamp({ part, collide }, x, z, yaw) {
+function addLamp({ part, collide }, x, z, yaw, base) {
   const armX = Math.sin(yaw);
   const armZ = Math.cos(yaw);
-  part('pole', pole, x, 2.42, z, 0.19, 4.6, 0.19);
-  part('box', pole, x, 0.27, z, 0.39, 0.3, 0.39);
-  part('box', pole, x + armX * 0.51, 4.66, z + armZ * 0.51, 0.15, 0.13, 1.15, { yaw });
-  part('box', 0xffeba1, x + armX * 1.01, 4.56, z + armZ * 1.01, 0.45, 0.17, 0.67, { yaw });
-  part('box', pole, x + armX * 1.01, 4.69, z + armZ * 1.01, 0.55, 0.12, 0.75, { yaw });
-  collide(x, z, 0.38, 0.38, 4.72);
+  part('pole', pole, x, base + 2.42, z, 0.19, 4.6, 0.19);
+  part('box', pole, x, base + 0.27, z, 0.39, 0.3, 0.39);
+  part('box', pole, x + armX * 0.51, base + 4.66, z + armZ * 0.51, 0.15, 0.13, 1.15, { yaw });
+  part('box', 0xffeba1, x + armX * 1.01, base + 4.56, z + armZ * 1.01, 0.45, 0.17, 0.67, { yaw });
+  part('box', pole, x + armX * 1.01, base + 4.69, z + armZ * 1.01, 0.55, 0.12, 0.75, { yaw });
+  collide(x, z, 0.38, 0.38, base + 4.72);
 }
 
-function paveNetwork(THREE, scene, routes, halfWidth, walkWidth, height, color) {
+function paveNetwork(THREE, scene, city, routes, halfWidth, walkWidth, height, color, driveways = []) {
   const nodes = new Map();
   const edges = [];
   const positions = [];
@@ -75,12 +77,43 @@ function paveNetwork(THREE, scene, routes, halfWidth, walkWidth, height, color) 
     }
   }
 
+  function edgeWall(points, index, top, bottom) {
+    const signedArea = points.reduce((area, [x, z], i) => {
+      const [nx, nz] = points[(i + 1) % points.length];
+      return area + x * nz - z * nx;
+    }, 0);
+    const edge = [points[index], points[(index + 1) % points.length]];
+    const [[x, z], [nx, nz]] = signedArea > 0 ? edge.reverse() : edge;
+    tint.set(0xc0b599);
+    positions.push(x, bottom, z, nx, bottom, nz, x, top, z, x, top, z, nx, bottom, nz, nx, top, nz);
+    for (let vertex = 0; vertex < 6; vertex++) colors.push(tint.r, tint.g, tint.b);
+  }
+
+  function walkSurface(points, top) {
+    polygon(points, top, sidewalk);
+    edgeWall(points, 1, top, 0);
+    edgeWall(points, 3, top, 0);
+    const xs = points.map(point => point[0]), zs = points.map(point => point[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
+    city.collide((minX + maxX) / 2, (minZ + maxZ) / 2, maxX - minX, maxZ - minZ, top, (x, z, radius) => {
+      let inside = false;
+      for (const [i, [ax, az]] of points.entries()) {
+        const [bx, bz] = points[(i + 1) % points.length];
+        const dx = bx - ax, dz = bz - az;
+        if ((az > z) !== (bz > z) && x < ax + (z - az) * dx / dz) inside = !inside;
+        const along = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+        if ((x - ax - along * dx) ** 2 + (z - az - along * dz) ** 2 < radius * radius) return true;
+      }
+      return inside;
+    });
+  }
+
   // A junction and its adjoining strips share portal vertices. Each strip
   // ends far enough from the vertex for its portal to clear the neighboring arm.
-  function portal(direction, lateral) {
+  function portal(direction, lateral, along = direction.start.inset) {
     const { start, dx, dz } = direction;
     const [x, z] = start.point;
-    return [x + dx * start.inset - dz * lateral, z + dz * start.inset + dx * lateral];
+    return [x + dx * along - dz * lateral, z + dz * along + dx * lateral];
   }
 
   const outerWidth = halfWidth + walkWidth;
@@ -95,8 +128,8 @@ function paveNetwork(THREE, scene, routes, halfWidth, walkWidth, height, color) 
     if (!walkWidth) continue;
     for (const [i, direction] of directions.entries()) {
       const next = directions[(i + 1) % directions.length];
-      polygon([portal(direction, halfWidth), portal(direction, outerWidth),
-        portal(next, -outerWidth), portal(next, -halfWidth)], height + 0.045, sidewalk);
+      walkSurface([portal(direction, halfWidth), portal(direction, outerWidth),
+        portal(next, -outerWidth), portal(next, -halfWidth)], sidewalkHeight);
     }
   }
 
@@ -108,8 +141,30 @@ function paveNetwork(THREE, scene, routes, halfWidth, walkWidth, height, color) 
       portal(end, -halfWidth), portal(start, halfWidth)], height, color);
     if (!walkWidth) continue;
     for (const side of [-1, 1]) {
-      polygon([portal(start, side * halfWidth), portal(start, side * outerWidth),
-        portal(end, -side * outerWidth), portal(end, -side * halfWidth)], height + 0.045, sidewalk);
+      const first = start.start.inset;
+      const last = start.length - end.start.inset;
+      const [originX, originZ] = start.start.point;
+      const { dx, dz } = start;
+      const cuts = driveways.flatMap(({ x, z, width, yaw }) => {
+        const across = (z - originZ) * dx - (x - originX) * dz;
+        const along = (x - originX) * dx + (z - originZ) * dz;
+        const facing = (Math.sin(yaw) * dz - Math.cos(yaw) * dx) * side;
+        if (facing < 0.9 || Math.abs(across - side * halfWidth) > 0.3 ||
+          along - width / 2 <= first || along + width / 2 >= last) return [];
+        return [[along - width / 2, along + width / 2]];
+      }).sort((a, b) => a[0] - b[0]);
+      let cursor = first;
+      for (const [from, to] of [...cuts, [last, last]]) {
+        const high = [portal(start, side * halfWidth, cursor), portal(start, side * outerWidth, cursor),
+          portal(start, side * outerWidth, from), portal(start, side * halfWidth, from)];
+        walkSurface(high, sidewalkHeight);
+        if (cursor !== first) edgeWall(high, 0, sidewalkHeight, drivewayHeight);
+        if (to === last) break;
+        edgeWall(high, 2, sidewalkHeight, drivewayHeight);
+        walkSurface([portal(start, side * halfWidth, from), portal(start, side * outerWidth, from),
+          portal(start, side * outerWidth, to), portal(start, side * halfWidth, to)], drivewayHeight);
+        cursor = to;
+      }
     }
   }
 
@@ -124,12 +179,40 @@ function paveNetwork(THREE, scene, routes, halfWidth, walkWidth, height, color) 
 }
 
 export function addStreets(THREE, scene, city) {
-  const edges = paveNetwork(THREE, scene, roadRoutes, roadHalfWidth, sidewalkWidth, 0, asphalt);
-  paveNetwork(THREE, scene, footpaths, 1.15, 0, 0.063, 0xe9ce9a);
+  const driveways = [
+    ...workplaceLots.map(lot => {
+      const { openings } = siteFootprint(sites[lot.id]);
+      const first = openings[0], last = openings.at(-2);
+      const left = first.x - first.width / 2;
+      const right = last.x + last.width / 2;
+      const [x, z] = worldPoint(lot, (left + right) / 2, 14);
+      return { x, z, yaw: lot.yaw, width: right - left + 1.3 };
+    }),
+    ...parkingLots.map(lot => {
+      const [x, z] = worldPoint(lot, 0, lot.curbDistance);
+      return { x, z, yaw: lot.yaw, width: 6.2 };
+    }),
+  ];
+  const edges = paveNetwork(THREE, scene, city, roadRoutes, roadHalfWidth, sidewalkWidth, 0, asphalt, driveways);
+  paveNetwork(THREE, scene, city, footpaths, 1.15, 0, 0.063, 0xe9ce9a);
   const { part } = city;
   const marking = SURFACE_GAP.trim;
+  const landmarkShops = infillLots.filter(lot => lot.display);
+
+  function hidesShop(x, z) {
+    return landmarkShops.some(lot => {
+      const dx = x - lot.x, dz = z - lot.z;
+      const across = dx * Math.cos(lot.yaw) - dz * Math.sin(lot.yaw);
+      const forward = dx * Math.sin(lot.yaw) + dz * Math.cos(lot.yaw);
+      return Math.abs(across) < lot.width / 2 + 1.2 && forward > lot.depth / 2 && forward < lot.depth / 2 + 12;
+    });
+  }
 
   function occupiedByDriveway(x, z) {
+    if (parkingLots.some(lot => {
+      const [x0, z0] = worldPoint(lot, 0, lot.curbDistance);
+      return Math.hypot(x - x0, z - z0) < 3.8;
+    })) return true;
     return workplaceLots.some(lot => {
       const dx = x - lot.x;
       const dz = z - lot.z;
@@ -163,8 +246,8 @@ export function addStreets(THREE, scene, city) {
         const lampX = x + dx * meters - dz * offset;
         const lampZ = z + dz * meters + dx * offset;
         if (occupiedByDriveway(lampX, lampZ)) continue;
-        if (side < 0 || index % 3 === 0) addLamp(city, lampX, lampZ, Math.atan2(dz * side, -dx * side));
-        else addTree(city, lampX, lampZ, 3.35 + (index % 4) * 0.35, index, 0.045);
+        if (side < 0 || index % 3 === 0) addLamp(city, lampX, lampZ, Math.atan2(dz * side, -dx * side), sidewalkHeight);
+        else if (!hidesShop(lampX, lampZ)) addTree(city, lampX, lampZ, 3.35 + (index % 4) * 0.35, index, sidewalkHeight);
       }
     }
   }

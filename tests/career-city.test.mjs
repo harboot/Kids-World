@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createPlayer } from '../core/player.js';
-import { PLAYER_RADIUS, walkElevation } from '../core/movement.js';
+import { floorHeight, PLAYER_RADIUS, walkElevation } from '../core/movement.js';
 import { createWorldManager, resolveArea } from '../core/world-manager.js';
 import { areas } from '../game.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { infillLots, park, roadEdges } from '../areas/career-city/layout.js';
+import { sidewalkHeight } from '../areas/career-city/streets.js';
 
 test('Career City routes as a public area and resets to its City Park spawn', async t => {
   const camera = new THREE.PerspectiveCamera();
@@ -62,6 +63,13 @@ test('Career City has a connected arterial network and preserves the collision b
     assert.ok(ray.intersectObject(street, false).length, 'the street surface covers its centerline');
     assert.equal(walkElevation(world, { x, z }, x, z, 0, true), 0);
   }
+
+  const curb = { x: 54, z: -87 };
+  const apron = { x: 77, z: -87 };
+  assert.equal(walkElevation(world, { x: curb.x, z: -89 }, curb.x, curb.z, 0, true), sidewalkHeight);
+  const apronHeight = walkElevation(world, { x: apron.x, z: -89 }, apron.x, apron.z, 0, true);
+  assert.ok(apronHeight > 0 && apronHeight < sidewalkHeight, 'driveway crossing is lower than the sidewalk');
+  assert.equal(floorHeight(world, curb.x, -89, sidewalkHeight), 0, 'stepping off the curb returns to road level');
 
   const limit = city.width / 2 - 2;
   assert.equal(walkElevation(world, { x: limit - 0.6, z: 0 }, limit, 0, 0, true), null);

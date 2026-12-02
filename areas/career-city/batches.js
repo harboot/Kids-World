@@ -8,6 +8,8 @@ export function createCityBatches(THREE, scene) {
     round: new THREE.CylinderGeometry(0.5, 0.5, 1, 12),
     pole: new THREE.CylinderGeometry(0.5, 0.5, 1, 6),
     crown: new THREE.DodecahedronGeometry(0.5),
+    tire: new THREE.TorusGeometry(0.44, 0.06, 6, 20),
+    donut: new THREE.TorusGeometry(0.69, 0.31, 10, 24),
     cabin: new THREE.CylinderGeometry(0.51, Math.SQRT1_2, 1, 4, 1, false, Math.PI / 4),
     roof: new THREE.CylinderGeometry(0, Math.SQRT1_2, 1, 4, 1, false, Math.PI / 4),
     gable: new THREE.CylinderGeometry(0.5, 0.5, 1, 3, 1, false, Math.PI / 2)
@@ -18,11 +20,11 @@ export function createCityBatches(THREE, scene) {
   const transform = new THREE.Object3D();
   const tint = new THREE.Color();
 
-  function part(shape, color, x, y, z, width, height, depth, { yaw = 0, pitch = 0, cutoff = 0 } = {}) {
+  function part(shape, color, x, y, z, width, height, depth, { yaw = 0, pitch = 0, roll = 0, cutoff = 0 } = {}) {
     const key = shape + ':' + cutoff;
     if (!groups.has(key)) groups.set(key, { shape, cutoff, entries: [] });
     transform.position.set(x, y, z);
-    transform.rotation.set(shape === 'plane' ? -Math.PI / 2 : pitch, yaw, 0, 'YXZ');
+    transform.rotation.set(shape === 'plane' ? -Math.PI / 2 : pitch, yaw, roll, 'YXZ');
     transform.scale.set(width, height, depth);
     transform.updateMatrix();
     groups.get(key).entries.push({ x, z, color, matrix: transform.matrix.clone() });
