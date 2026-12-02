@@ -1,5 +1,5 @@
 {
-  "version": "4a7f5b3c188f9fef37e9bd628987395d1ddcb8e86c979fb44575536f94d88031",
+  "version": "6e7878e2d504694f66f84511860843665b7da899e96493e902216cc27219ce39",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "ed4357aa13048cbf2315c966022b632671cb72b3b74c17c1df08dcabbe49633a"
+      "revision": "7e9fb5c064c069e466d08fcfdda371e3cb4110725080f14e791714bdf40460d0"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -170,6 +170,10 @@
       "revision": "03e58b6eddb778c157164bcc5979d3d17b0b734de0390df0207c9c0fb9164375"
     },
     {
+      "path": "./areas/flower-garden/garden-birds.js",
+      "revision": "d7af6d67df02b60da119352d89377e98b28863a7b3e32cdc299c3315944f994b"
+    },
+    {
       "path": "./areas/flower-garden/garden-cabin-interior.js",
       "revision": "d8a4a1f8dcccf0ea88e6f4fb83fd64266ce6931ae552c3986ef541e9cb6f1967"
     },
@@ -187,11 +191,11 @@
     },
     {
       "path": "./areas/flower-garden/garden-orchard.js",
-      "revision": "6b4528644e48ff96dfec13eef6237358aa81814849d941ffce616f5cb6773720"
+      "revision": "e1831eaf50f940c1c6ad24eab3c839d95a71b036234e4c20a5ef6c4d762d3f5f"
     },
     {
       "path": "./areas/flower-garden/garden-panorama.js",
-      "revision": "6785d691048a6c8df5a0af24cf382bfd9c8ebd7af605f852005f355538d94e4c"
+      "revision": "2b842373fa6fcea0eb7c3531dfd0ab020ac29fc9da7c9e8ffc3685c9bee16bbd"
     },
     {
       "path": "./areas/flower-garden/garden-pond.js",
@@ -211,7 +215,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "45617a9bd51bddfa82afaffcb76771335d10c2988e833e657ce1f8d8ff9e95fa"
+      "revision": "db6283299977316eca11825fd0596a0c51a1f90f59120497d0aa05bb27706a6c"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
