@@ -24,3 +24,19 @@ test('debug counts broad-phase candidates and actual overlap calls',()=>{
  assert.equal(stats.collisionChecks,1);
  beginCollisionFrame(world,false);assert.deepEqual(readCollisionMetrics(world),{});
 });
+
+test('dynamic membership follows boundary crossing, invalid bounds and reset',()=>{
+ const moving={...box(0,0),staticCollision:false,dynamicCollision:true};
+ const obstacles=[box(-8,0),moving,box(16,0)];
+ const grid=createCollisionGrid(obstacles);
+ assert.equal(grid.dynamicIndexed,1);
+ for(const x of [8.1,-16.2,0]){
+  Object.assign(moving,{left:x-.5,right:x+.5});grid.refreshDynamic();
+  assert.ok(grid.query(x,0).includes(moving));
+  assert.ok(!grid.query(80,0).includes(moving));
+  const plain={obstacles},indexed={obstacles,collisionGrid:grid};
+  for(let p=-20;p<=20;p+=.25)assert.equal(walkElevation(indexed,{x:p,z:0},p,0,0,true),walkElevation(plain,{x:p,z:0},p,0,0,true));
+ }
+ moving.left=NaN;grid.refreshDynamic();assert.equal(grid.dynamicIndexed,0);assert.ok(grid.query(80,0).includes(moving));
+ moving.left=-.5;grid.refreshDynamic();assert.equal(grid.dynamicIndexed,1);
+});

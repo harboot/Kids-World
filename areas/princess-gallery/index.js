@@ -27,6 +27,7 @@ export const princessGallery = {
         mission.complete = false;
       }
       people.reset();
+      collisionGrid.refreshDynamic();
       carts.reset();
       lift.reset();
       for (const visit of exhibitVisits) visit.reset?.();
@@ -35,9 +36,10 @@ export const princessGallery = {
     const { exhibitVisits, ceiling, walkway, lift, people, carts } = buildGallery(THREE, scene, document, obstacles, {
       viewmodel, camera, playCue, reducedMotion, isPlayerGrounded, isActive, carryPlayer,
     });
+    const collisionGrid=createCollisionGrid(obstacles,{cellSize:8,radius:PLAYER_RADIUS});
     return {
       obstacles,
-      collisionGrid: createCollisionGrid(obstacles,{cellSize:8,radius:PLAYER_RADIUS}),
+      collisionGrid,
       interactions: [...lift.interactions, ...carts.interactions, ...exhibitVisits.flatMap(visit => visit.interactions ?? [])],
       missionStatus: { missions, hint },
       getCeilingHeight: (x, z) => lift.getCeilingHeight(x, z) ?? ceiling - 0.4,
@@ -59,6 +61,7 @@ export const princessGallery = {
         const still = reducedMotion();
         lift.update(dt, player);
         people.update(dt, still, player);
+        collisionGrid.refreshDynamic();
         carts.update(dt, still);
         for (const visit of exhibitVisits) {
           const interacted = visit.update(dt, player, grounded, still, elapsed);
