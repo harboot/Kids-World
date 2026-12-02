@@ -4,7 +4,7 @@ const pale=0xc4d1c6, wall=0x8ea6a0, slate=0x344e5a, frame=0x59747b,
   deskTint=0x5e8a83, green=0x74d2a2, blue=0x78b9e1, amber=0xe8b866,
   screen=0x1d3949, white=0xe7e4cf;
 export function buildHeadquartersInterior(kit,hq){
-  const {group,box,part,solid,sign,beam}=kit;
+  const {group,box,part,solid,beam}=kit;
   const root=group('Headquarters command interior',0,headquartersFloor,0,0,hq);
   // Overhead surfaces and trim remain purely decorative; the structural
   // collision walls are built in buildings.js.
@@ -82,7 +82,6 @@ export function buildHeadquartersInterior(kit,hq){
     box(wallPanel,frame,(i-2.5)*2.59,.78,.19,2.46,.10,.08);
     for(let j=0;j<3;j++)box(wallPanel,j===1?amber:green,(i-2.5)*2.59-.87+j*.18,.81,.25,.075,.04,.025,[],'powered');
   }
-  sign(wallPanel,'COMMAND OPERATIONS',0,3.19,.19,5.9,.32,{style:'gold'});
   function chair(parent,x,z,yaw,name){
     const c=group(name,x,0,z,yaw,parent);
     part(c,'drum',slate,0,.09,0,.32,.08,.32);
@@ -106,7 +105,9 @@ export function buildHeadquartersInterior(kit,hq){
     for(const [i,xx] of [-1.1,1.1].entries()){
       const seat=index*2-1+i;
       if(mode==='laptop'){
-        const laptop=group('HQ operator laptop '+seat,xx,.986,-.04,0,d);
+        group('HQ keyboard right '+seat,xx+.13,1.045,.32,0,d);
+        group('HQ keyboard left '+seat,xx-.13,1.045,.32,0,d);
+        const laptop=group('HQ operator laptop '+seat,xx,.986,.25,0,d);
         box(laptop,slate,0,.015,0,.63,.03,.44);
         box(laptop,frame,0,.24,-.19,.63,.46,.055,[.15,0,0]);
         box(laptop,screen,0,.24,-.153,.56,.39,.025,[.15,0,0],'powered');
@@ -117,9 +118,14 @@ export function buildHeadquartersInterior(kit,hq){
           monitor(d,'HQ workstation monitor '+seat,xx+dx,1.35,-.35,.75,.55,dx<0?green:blue,dx<0?'status':'map');
           box(d,frame,xx+dx,1.02,-.35,.065,.20,.08);
         }
-        box(d,slate,xx,.99,.21,.57,.06,.23);
-        for(let k=0;k<4;k++)box(d,0x879d9a,xx,1.027,.135+k*.047,.46,.012,.017);
-        box(d,slate,xx+.43,.99,.22,.12,.055,.19);
+        box(d,slate,xx,.982,.39,.57,.045,.23);
+        for(let k=0;k<4;k++)for(let q=0;q<12;q++)
+          box(d,0x879d9a,xx+(q-5.5)*.039,1.011,.309+k*.047,.033,.014,.036);
+        box(d,0x415d62,xx+.39,.961,.39,.23,.009,.28);
+        part(d,'cap',slate,xx+.39,.99,.39,.068,.036,.105);
+        group('HQ keyboard right '+seat,xx+.13,1.02,.39,0,d);
+        group('HQ keyboard left '+seat,xx-.13,1.02,.39,0,d);
+        group('HQ mouse '+seat,xx+.39,1.026,.39,0,d);
         box(d,slate,xx+.64,.35,-.33,.28,.66,.53);
         box(d,green,xx+.64,.49,-.052,.04,.04,.02,[],'powered');
       }
@@ -127,7 +133,6 @@ export function buildHeadquartersInterior(kit,hq){
       group('HQ operator position '+seat,0,.52,0,0,c);
       part(d,'drum',white,xx-.64,1.05,.35,.065,.15,.065);
     }
-    sign(d,mode==='laptop'?'COMMUNICATIONS':'OPERATIONS',0,.68,.57,1.55,.20,{style:'gold'});
   }
   station(-5.25,-5.55,1,'pc');
   station(5.25,-5.55,2,'pc');
@@ -153,16 +158,17 @@ export function buildHeadquartersInterior(kit,hq){
   }
   const board=group('HQ briefing display',9.28,0,1.65,-Math.PI/2,root);
   monitor(board,'HQ briefing presentation screen',0,2.03,0,3.95,1.88,blue,'map');
-  sign(board,'BRIEFING',0,3.16,.12,1.6,.29,{style:'gold'});
 
   const reception=block('HQ security reception',-5.8,6.55,3.38,.94,1.12,deskTint);
   box(reception,pale,0,1.15,0,3.52,.09,1.04);
   const securityScreen=monitor(reception,'HQ reception monitor',-.75,1.46,.22,.60,.45,green,'status');
   securityScreen.rotation.y=Math.PI;
-  box(reception,slate,-.75,1.22,-.20,.52,.05,.22);
+  box(reception,slate,-.75,1.22,-.35,.52,.045,.22);
+  for(let k=0;k<4;k++)for(let q=0;q<10;q++)box(reception,0x8fa5a0,-.75+(q-4.5)*.044,1.25,-.42+k*.046,.037,.013,.035);
+  group('HQ security keyboard right',-.88,1.26,-.35,0,reception);
+  group('HQ security keyboard left',-.62,1.26,-.35,0,reception);
   box(reception,white,.60,1.22,.15,.30,.035,.40);
-  sign(reception,'SECURITY',0,.72,.49,1.7,.31,{style:'gold'});
-  chair(reception,-.75,-1.25,0,'HQ security chair');
+  chair(reception,-.75,-.91,0,'HQ security chair');
 
   for(const [i,z] of [5.4,6.65,7.9].entries()){
     const rack=group('HQ communications server rack '+(i+1),8.76,0,z,-Math.PI/2,root);
@@ -175,8 +181,48 @@ export function buildHeadquartersInterior(kit,hq){
     }
     solid(rack,0,0,.95,.85,2.27);
   }
-  sign(root,'COMMUNICATIONS',9.30,2.80,6.62,2.50,.33,{yaw:-Math.PI/2,style:'gold'});
-  sign(root,'COMMAND ROOM',0,3.06,-.70,3.0,.38,{style:'gold'});
+  // Architectural details in place of text: acoustic wall panels, ducts,
+  // cable trays, recessed strips, equipment and framed graphic insignia.
+  for(const side of [-1,1]){
+    for(const z of [-7,-4.3,-1.6,1.1,3.8,6.5]){
+      const panel=group('HQ acoustic wall panel',side*9.54,0,z,side<0?Math.PI/2:-Math.PI/2,root);
+      box(panel,0x607b7c,0,1.80,0,1.82,1.82,.075);
+      for(let i=0;i<9;i++)box(panel,0x415c63,(i-4)*.18,1.80,.052,.045,1.65,.025);
+      box(panel,0x92a9a1,0,2.74,.045,1.84,.07,.04);
+    }
+    box(root,0x50676b,side*8.3,3.22,-.3,.34,.30,16.6);
+    for(const z of [-7,-3,1,5,8]){
+      box(root,0x798f8c,side*8.3,3.18,z,.43,.39,.09);
+      box(root,slate,side*8.3,3.04,z,.56,.085,.62);
+      for(let k=0;k<5;k++)box(root,frame,side*8.3+(k-2)*.09,2.989,z,.045,.022,.49);
+    }
+    box(root,0x557276,side*1.62,3.39,0,.12,.08,17.0);
+    box(root,0x82aeb0,side*1.62,3.33,0,.055,.035,16.7,[],'powered');
+  }
+  for(const [x,z] of [[-4.6,-5.4],[4.6,-5.4],[-4.6,3.4],[4.6,6.9]]){
+    const backup=group('HQ emergency ceiling fixture',x,3.44,z,0,root);
+    box(backup,slate,0,0,0,1.06,.12,.34);
+    box(backup,0xe4d9b1,0,-.075,0,.91,.035,.25,[],true);
+  }
+  for(const side of [-1,1]){
+    const crest=group('HQ geometric wall insignia',side*5.0,0,9.19,Math.PI,root);
+    box(crest,slate,0,2.18,0,1.42,1.15,.06);
+    part(crest,'octagon',0x8aa79e,0,2.19,.054,.46,.048,.46,[Math.PI/2,0,0]);
+    part(crest,'tip',0xe6c477,0,2.19,.09,.65,.60,.04);
+    box(crest,0xe6c477,0,1.98,.12,.60,.055,.03);
+  }
+  // Low-profile tabletop items are attached to the furniture and keep the
+  // hand targets and walking routes unobstructed.
+  for(let i=1;i<=4;i++){
+    const desk=root.getObjectByName('HQ operator workstation '+i);
+    box(desk,0x243d45,0,1.07,-.31,.36,.21,.29);
+    for(let q=0;q<4;q++)box(desk,q%2?amber:green,-.12+q*.075,1.11,-.146,.025,.023,.012,[],'powered');
+    for(let k=0;k<3;k++)box(desk,white,0,.99+k*.016,.40,.30,.012,.20,[0,k*.06,0]);
+    box(desk,slate,0,.99,-.03,.18,.04,.24);
+  }
+  const equipment=block('HQ backup power cabinet',8.70,4.25,.85,.64,.74,slate);
+  box(equipment,0x768d87,0,.78,0,.91,.08,.70);
+  for(let k=0;k<3;k++)box(equipment,k===1?amber:green,-.20+k*.16,.58,-.331,.055,.04,.018,[],'powered');
   // Small wall clock and storage cupboards near the entrance.
   const clock=group('HQ wall clock',-9.29,2.65,6.3,Math.PI/2,root);
   part(clock,'drum',slate,0,0,0,.31,.08,.31,[Math.PI/2,0,0]);

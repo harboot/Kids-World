@@ -6,6 +6,51 @@ const profile={
   dimensions:{upperArmLength:.25,forearmLength:.30,thighLength:.335,shinLength:.334},
   joints:{hips:{position:[0,.79,0]},spine:{position:[0,.14,0]},chest:{position:[0,.17,0]},neck:{position:[0,.238,0]},head:{position:[0,.092,.014]},leftHip:{position:[.109,-.023,0]},rightHip:{position:[-.109,-.023,0]},leftShoulder:{position:[.245,.13,0]},rightShoulder:{position:[-.245,.13,0]}}
 };
+// Analytic two-bone reach in world space, using the actual rig bone lengths.
+// The pole keeps elbows down and slightly out; wrist aims fingers at the keys.
+function createDeskHandSolver(THREE,npc,joint){
+  const v=()=>new THREE.Vector3(),q=()=>new THREE.Quaternion();
+  const shoulderPos=v(),wristPos=v(),axis=v(),pole=v(),elbowPos=v(),dir=v();
+  const forward=v(),sideAxis=v(),handY=v(),handZ=v(),handX=v(),upper=v(),lower=v();
+  const rootQ=q(),parentQ=q(),worldQ=q(),basis=new THREE.Matrix4();
+  const down=new THREE.Vector3(0,-1,0);
+  function aim(node,worldDir){
+    node.parent.getWorldQuaternion(parentQ);
+    dir.copy(worldDir).normalize().applyQuaternion(parentQ.invert());
+    node.quaternion.setFromUnitVectors(down,dir);
+    node.updateWorldMatrix(true,false);
+  }
+  return (k,target,lift=0)=>{
+    if(!target)return;
+    const side=k?'left':'right',shoulder=joint(side+'Shoulder'),elbow=joint(side+'Elbow'),wrist=joint(side+'Wrist');
+    npc.getWorldQuaternion(rootQ);
+    forward.set(0,0,1).applyQuaternion(rootQ);
+    sideAxis.set(1,0,0).applyQuaternion(rootQ);
+    target.getWorldPosition(wristPos);
+    // The hand mesh extends about .10 along local -Y from the wrist.
+    wristPos.addScaledVector(forward,-.070);wristPos.y+=.046+lift;
+    shoulder.getWorldPosition(shoulderPos);
+    axis.subVectors(wristPos,shoulderPos);
+    const a=elbow.position.length(),b=wrist.position.length();
+    const length=THREE.MathUtils.clamp(axis.length(),Math.abs(a-b)+.001,a+b-.001);
+    axis.normalize();
+    wristPos.copy(shoulderPos).addScaledVector(axis,length);
+    const along=(a*a+length*length-b*b)/(2*length);
+    pole.set(0,-1,0).addScaledVector(sideAxis,k?.16:-.16);
+    pole.addScaledVector(axis,-pole.dot(axis)).normalize();
+    elbowPos.copy(shoulderPos).addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)));
+    upper.subVectors(elbowPos,shoulderPos);
+    lower.subVectors(wristPos,elbowPos);
+    aim(shoulder,upper);aim(elbow,lower);
+    handX.copy(sideAxis);handY.copy(forward).negate();handY.y=.32;handY.normalize();
+    handZ.crossVectors(handX,handY).normalize();
+    handX.crossVectors(handY,handZ).normalize();
+    basis.makeBasis(handX,handY,handZ);worldQ.setFromRotationMatrix(basis);
+    wrist.parent.getWorldQuaternion(parentQ);
+    wrist.quaternion.copy(parentQ.invert().multiply(worldQ));
+    wrist.updateWorldMatrix(true,false);
+  };
+}
 export function buildHeadquartersCrew(kit,moving,actors,generator){
   const {THREE,group}=kit,{add}=moving;
   const root=kit.scene.getObjectByName('Headquarters command interior');
@@ -54,6 +99,11 @@ export function buildHeadquartersCrew(kit,moving,actors,generator){
     actors?.add(n,.34,seated?1.42:1.75);
     const center=new THREE.Vector3();n.getWorldPosition(center);
     const gate=createAnimationDistanceGate();
+    const seatNo=Number(name.split(' ').at(-1));
+    const rightTarget=root.getObjectByName(task==='security'?'HQ security keyboard right':'HQ keyboard right '+seatNo);
+    const leftTarget=root.getObjectByName(task==='security'?'HQ security keyboard left':'HQ keyboard left '+seatNo);
+    const mouseTarget=root.getObjectByName('HQ mouse '+seatNo);
+    const reach=createDeskHandSolver(THREE,n,j);
     function arm(k,x,z,e){arms[k].rotation.set(x,0,z);elbows[k].rotation.set(e,0,0);}
     poses.push((time,dt,viewer)=>{
       if(!gate(dt,viewer,center))return;
@@ -72,20 +122,15 @@ export function buildHeadquartersCrew(kit,moving,actors,generator){
         const typing=generator.powered;
         const wave=typing?Math.sin(t*3):0;
         head.rotation.x=(task==='laptop'?.26:.13)+.03*Math.sin(t*.45);
-        if(task==='security'){
-          arm(0,-1.20,-.07,-.42+.07*wave);
-          arm(1,-1.18,.07,-.49-.07*wave);
-        }else{
-          arm(0,-1.17+.045*wave,-.065,-.49-.07*wave);
-          arm(1,-1.17-.045*wave,.065,-.49+.07*wave);
-          if(task==='pc'&&Math.sin(t*.20)>.65){
-            arm(0,-1.14,-.29,-.47);
-            head.rotation.y=-.16;
-          }
-        }
+        // Two-bone IK uses the actual key/mouse anchors in world space.
+        // Small typing pulses lift the hand, rather than swinging the arm.
+        const mouse=task==='pc'&&mouseTarget&&Math.sin(t*.20)>.65;
+        reach(0,mouse?mouseTarget:rightTarget,mouse?.006:.012*Math.max(0,wave));
+        reach(1,leftTarget,.012*Math.max(0,-wave));
+        if(mouse)head.rotation.y=-.16;
       }else if(task==='radio'){
         arm(0,-.88,-.20,-1.54);
-        arm(1,-.65,.08,-.89+.09*Math.sin(t));
+        reach(1,leftTarget,.009*Math.max(0,Math.sin(t*2)));
         head.rotation.y=.13*Math.sin(t*.35);
       }else if(task==='command'||task==='server'){
         head.rotation.x=.26+.05*Math.sin(t*.5);
@@ -106,9 +151,9 @@ export function buildHeadquartersCrew(kit,moving,actors,generator){
   }
   for(let i=1;i<=8;i++){
     const chair=root.getObjectByName('HQ operator chair '+i);
-    soldier('HQ seated '+(i<=6?'PC operator ':'laptop operator ')+i,chair,0,.10,0,i===8?'radio':i<=6?'pc':'laptop',true);
+    soldier('HQ seated '+(i<=6?'PC operator ':'laptop operator ')+i,chair,0,.18,0,i===8?'radio':i<=6?'pc':'laptop',true);
   }
-  soldier('HQ security receptionist',root.getObjectByName('HQ security chair'),0,.08,0,'security',true);
+  soldier('HQ security receptionist',root.getObjectByName('HQ security chair'),0,.12,0,'security',true);
   const tactical=root.getObjectByName('HQ tactical command table');
   soldier('HQ commander',tactical,-1.35,1.77,Math.PI,'command');
   soldier('HQ operations officer',tactical,1.35,1.77,Math.PI,'command');
@@ -170,6 +215,12 @@ export function buildHeadquartersCrew(kit,moving,actors,generator){
   effects.push((time,power)=>{
     marker.scale.setScalar(power?1:0);
     marker.position.x=Math.sin(time*.43)*1.62;marker.position.z=Math.cos(time*.31)*.54;
+  });
+  const mapPulse=group('HQ tactical pulse ring',0,1.295,0,0,map);
+  add(mapPulse,'rotorRing',blue,0,0,0,.26,.016,.26,[],true);
+  effects.push((time,power)=>{
+    mapPulse.position.x=marker.position.x;mapPulse.position.z=marker.position.z;
+    mapPulse.scale.setScalar(power?.7+.4*Math.sin(time*2):0);
   });
   const center=root.getWorldPosition(new THREE.Vector3());
   let lastTick=-1,lastPower=null;
