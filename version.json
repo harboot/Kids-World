@@ -1,5 +1,5 @@
 {
-  "version": "bf6b0a0d7af2ee3d7f221a26e1554fab2c6de9059f75402313b18d920f13e415",
+  "version": "333530c278efadde80680f98c624042358b515a4cef65f85666d38ddcdfa5415",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "48ecf8d367cd049f27e8e0ea83a7c86fceb42199916a4140b600c1ab67361c4e"
+      "revision": "170432c479a82599ae336d51e8751a760cd39e2bfa5384e65c152b461f0d8fff"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -418,6 +418,10 @@
       "revision": "2c645bb9e6c5a12018e17b535f7a9baf6ad8d53219cac8c38536e8ee0c458d79"
     },
     {
+      "path": "./areas/military-base/ambient-patrols.js",
+      "revision": "c3a176f8d0ac7613ee6114a98b5aae76c7b36604a5c6048325db44840b400769"
+    },
+    {
       "path": "./areas/military-base/barracks.js",
       "revision": "a559a093c9ff661919a42ffe34b37ecdbe360efe5d1d7d2f9c6511953a7d973d"
     },
@@ -455,7 +459,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "ce517252361032ab5a0345e45b199cbcfb975b5e144af403da7f261c5a7ae845"
+      "revision": "5bf8ef73591816639fafcdfd299d9905b5df3c0a45d4e7e6f0858938f7b215bd"
     },
     {
       "path": "./areas/military-base/jeep.js",
@@ -515,7 +519,7 @@
     },
     {
       "path": "./areas/military-base/soldiers.js",
-      "revision": "93842fbe81cd06bbebd09072f58a5f0734837793d337033ab6fc87c1eb5d2855"
+      "revision": "0f520f3d01254fc8a202e55820acdf155cbd298f57c12f88402da02129826c0f"
     },
     {
       "path": "./areas/military-base/tank-course.js",
