@@ -1,6 +1,6 @@
 import { createCollisionGrid } from '../../core/collision-grid.js';
 import { PLAYER_RADIUS } from '../../core/movement.js';
-import { buildGarden, buildFrontDoor } from './garden.js';
+import { buildGarden, buildFrontDoor, buildTreeHouse } from './garden.js';
 import { addCleaningSparkles, createCleaningMissions } from './cleaning.js';
 import { buildFamily } from './family.js';
 import { buildFurniture } from './furniture.js';
@@ -28,6 +28,7 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
   buildUpperFloor(builder);
   const door=buildFrontDoor(scene,builder);
   const flowers=buildGarden(THREE,scene,builder);
+  const treeHouse=buildTreeHouse(THREE,scene,builder,{reducedMotion});
   furnishUpperHall(THREE, scene, builder);
   const activities={interactions:[],updates:[],resets:[],blockers:[],playCue,reducedMotion};
   const [bed, dishes, painting, tv, toys] = buildFurniture(THREE, scene, builder, activities);
@@ -55,19 +56,20 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
   return {
     obstacles,
     collisionGrid,
-    getGroundHeight: houseGround,
-    getCeilingHeight: houseCeiling,
+    getGroundHeight(x,z,feet){return treeHouse.ground(x,z)??houseGround(x,z,feet);},
+    getCeilingHeight(x,z,feet){return treeHouse.ceiling(x,z)??houseCeiling(x,z,feet);},
     blocksGround(x, z, radius = .34, feet = 0) {
       return outsideFrontGarden(x,z,radius)||
         door.blocks(x,z,radius,feet)||upper.blocks(x,z,feet)||cleaning.blocksGround(x,z,feet)||
-        activities.blockers.some(block=>block(x,z,radius,feet));
+        treeHouse.blocks(x,z,radius,feet)||activities.blockers.some(block=>block(x,z,radius,feet));
     },
-    interactions: [...cleaning.interactions,...activities.interactions],
+    interactions: [...cleaning.interactions,...activities.interactions,...treeHouse.interactions],
     get missionStatus() { return cleaning.missionStatus; },
     reset() {
       cleaning.reset();
       family.reset();
       door.reset();
+      treeHouse.reset();
       activities.resets.forEach(reset=>reset());
       sparkles.hide();
     },
@@ -77,8 +79,10 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
       cleaning.update(dt, position);
       family.update(dt, reducedMotion(),position);
       activities.updates.forEach(update=>update(dt,position));
+      treeHouse.update(dt,position);
     },
     unload() {
+      treeHouse.reset();
       activities.resets.forEach(reset=>reset());
       family.reset();
       cleaning.reset();
