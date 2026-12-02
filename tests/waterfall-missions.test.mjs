@@ -184,15 +184,22 @@ test('mine power and an indefinite campfire night are independent and reset per 
   const workshop=f.model('Mine workshop industrial lamps').material.color;
   const tunnel=f.model('Mine tunnel industrial lamps').material.color;
   const dark=station.clone();
-  const floor = f.model('Faceted cavern floors').geometry;
-  const positions = floor.getAttribute('position');
-  const colors = floor.getAttribute('color');
-  const sample = predicate => Array.from({ length: positions.count }, (_, i) => i)
-    .find(i => predicate(positions.getZ(i)));
+  const floors = f.scene.children.filter(node => node.name.startsWith('Faceted cavern floors / cell '));
+  assert.ok(floors.length > 1);
+  function sample(predicate) {
+    for (const { geometry } of floors) {
+      const positions = geometry.getAttribute('position');
+      const colors = geometry.getAttribute('color');
+      for (let i = 0; i < positions.count; i++) {
+        if (predicate(positions.getZ(i))) return () => colors.getX(i);
+      }
+    }
+    assert.fail('Expected cavern floor vertex was missing');
+  }
   const deep = sample(z => z < -58);
   const mouth = sample(z => z === -22);
-  const deepDark = colors.getX(deep);
-  const mouthDaylight = colors.getX(mouth);
+  const deepDark = deep();
+  const mouthDaylight = mouth();
   f.landmark('mine-power-control-panel');
   f.act('Start Generator');
   f.tick(0.65);
@@ -200,8 +207,8 @@ test('mine power and an indefinite campfire night are independent and reset per 
   f.tick(1.1);
   assert.ok(!station.equals(dark) && !workshop.equals(dark) && !tunnel.equals(dark));
   assert.equal(f.row('restore-mine-power').complete,true);
-  assert.ok(colors.getX(deep) > deepDark * 4);
-  assert.equal(colors.getX(mouth), mouthDaylight);
+  assert.ok(deep() > deepDark * 4);
+  assert.equal(mouth(), mouthDaylight);
   const lit=station.clone();
   f.landmark('campfire');
   f.act('Light Campfire');

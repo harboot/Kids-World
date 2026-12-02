@@ -37,7 +37,12 @@ test('both characters use one factory and preserve the canonical contract across
   assert.equal(labRig, createRig);
   const lab = createCharacter();
   const porter = coolie().rig;
-  assert.deepEqual(lab.spec, canonical);
+  const labHips = lab.spec.joints.find(joint => joint.id === 'hips');
+  assert.ok(Math.abs(labHips.position[1] - .849) < 1e-6, 'Lab hips sit at barefoot height');
+  const labProfile = structuredClone(canonical);
+  labProfile.id = 'character-base';
+  labProfile.joints.find(joint => joint.id === 'hips').position[1] = labHips.position[1];
+  assert.deepEqual(lab.spec, labProfile);
   assert.equal(porter.spec.version, canonical.version);
   assert.deepEqual(porter.spec.coordinates, canonical.coordinates);
   assert.equal(porter.joints.size, 18);
@@ -68,7 +73,7 @@ test('both characters use one factory and preserve the canonical contract across
   broad.dimensions.height = 10;
   assert.equal(rig.sockets.get('head').position.y, .25);
   assert.deepEqual(createHumanoidProfile(), canonical);
-  assert.deepEqual(lab.spec, canonical);
+  assert.deepEqual(lab.spec, labProfile);
   assert.throws(() => createHumanoidProfile({ joints: { head: { parent: 'root' } } }), /Invalid humanoid transform/);
   assert.throws(() => createHumanoidProfile({ sockets: { hat: { position: [0, 1, 0] } } }), /Unknown humanoid transform/);
 });

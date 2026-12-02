@@ -548,8 +548,10 @@ test('Aurora’s bed and rose are solid with a clear approach from the gallery e
   assert.ok(mattress.max.y > 1.05 && mattress.max.y < 1.20);
   const leftFoot = character.getObjectByName('Aurora left leg');
   const rightFoot = character.getObjectByName('Aurora right leg');
-  assert.ok(leftFoot.position.x < 0 && rightFoot.position.x > 0);
-  assert.notEqual(leftFoot.position.z, rightFoot.position.z);
+  const left = character.worldToLocal(leftFoot.getWorldPosition(new THREE.Vector3()));
+  const right = character.worldToLocal(rightFoot.getWorldPosition(new THREE.Vector3()));
+  assert.ok(left.x < 0 && right.x > 0);
+  assert.notEqual(left.z, right.z);
   for (const foot of [leftFoot, rightFoot]) {
     const bounds = new THREE.Box3().setFromObject(foot, true);
     assert.ok(bounds.min.y >= mattress.max.y && bounds.min.y <= mattress.max.y + .03,
@@ -2061,12 +2063,12 @@ test('ordinary gallery visitors use clean shared clothes without legacy chest an
   const {worlds}=fixture();t.after(worlds.unload);
   const {scene}=await worlds.load(ID);
   const crowd=scene.getObjectByName('Gallery visitors and guards');
-  for(const name of ['Woodland family parent with jacket','Lobby ticket queue adult','Adventure Wing visitor','Adventure Wing stroller parent']){
+  for(const name of ['Woodland family parent with jacket','Adventure Wing visitor','Adventure Wing stroller parent']){
     const costume=crowd.getObjectByName(name).getObjectByName('Visitor local costume');
     assert.ok(costume,name);
     assert.equal(costume.children.length,0,name+' has no redundant costume overlay');
   }
-  for(const name of ['Woodland family parent with dress','Lobby guard','Royal Wing visitor with satchel','Ticket officer']){
+  for(const name of ['Woodland family parent with dress','Lobby guard','Royal Wing visitor with satchel','Lobby ticket queue adult','Ticket officer']){
     const costume=crowd.getObjectByName(name).getObjectByName('Visitor local costume');
     assert.ok(costume.children.some(mesh=>mesh.isMesh),name+' retains role-specific clothing or accessories');
   }

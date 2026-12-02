@@ -25,19 +25,26 @@ function floor(character, side = 'left') {
     .map(([mesh, vertex]) => point.copy(vertex).applyMatrix4(mesh.matrixWorld).y));
 }
 
-test('the Lab adapter preserves the original profile, apparel, palette and footwear geometry', t => {
+test('the shared default retains its canonical profile and the Lab grounds its barefoot base', t => {
   const lab = createCharacter();
   t.after(lab.dispose);
   const shared = create(t);
   const canonical = read('character-lab/humanoid.json');
-  assert.deepEqual(lab.spec, canonical);
   assert.deepEqual(shared.spec, canonical);
-  assert.equal(lab.config.hair.style, 'side_parted');
-  assert.equal(part(lab,'chest','jacket').material.color.getHex(), 0xc25135);
-  assert.equal(part(lab,'head','face').material.color.getHex(), 0xb87852);
-  assert.equal(part(lab,'head','eyebrow').material.color.getHex(), 0x2b2429);
-  assert.equal(part(lab,'leftAnkle','sole').geometry.attributes.position.count, 40);
-  near(lab.footClearance, .106);
+  assert.equal(part(shared,'chest','jacket').material.color.getHex(), 0xc25135);
+  assert.equal(part(shared,'leftAnkle','sole').geometry.attributes.position.count, 40);
+  near(shared.footClearance, .106);
+  near(floor(shared), 0);
+  for (const character of [lab, shared]) {
+    assert.equal(character.config.hair.style, 'side_parted');
+    assert.equal(part(character,'head','face').material.color.getHex(), 0xb87852);
+    assert.equal(part(character,'head','eyebrow').material.color.getHex(), 0x2b2429);
+  }
+  assert.equal(lab.spec.id, 'character-base');
+  assert.equal(lab.config.clothing.top.style, 'bare');
+  assert.equal(part(lab,'leftHip','underwear leg').material.color.getHex(), 0x414650);
+  assert.equal(part(lab,'leftAnkle','bare foot').geometry.attributes.position.count, 40);
+  near(lab.footClearance, .045);
   near(floor(lab), 0);
 });
 

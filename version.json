@@ -1,5 +1,5 @@
 {
-  "version": "ee67a08b65ce82f2a09e5f04d6b3e6c0cddd2600e2f14b1951aceae6563d2300",
+  "version": "a8005d6b1b99a9e96a7430995af990e19b75deb08093abb8bf9d72562fbde23e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "62e2faf5d5a21d64d0ae35ff3154256386a8d9891a7e7bce4867287ccbfa18b2"
+      "revision": "c350c1c0434dc324c938b0115b1940c182072bd6a846f4be2a3fa836843ffab5"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -1111,7 +1111,7 @@
     },
     {
       "path": "./core/object-distance.js",
-      "revision": "58a974dcd6a6d9fc02cc8ddea737dd8d7259e969f0c45464b598a59c2ea75d01"
+      "revision": "6294a0ec6cba3966f38160ff15ba01d69530cf5e16cac451968ec64b44c5ee66"
     },
     {
       "path": "./core/player.js",

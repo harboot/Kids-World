@@ -13,7 +13,12 @@ serveGeneration(static function (array $config, array $payload): string {
         'timeout' => $config['timeout'],
         'payload' => $payload,
     ]) . "\n", FILE_APPEND | LOCK_EX);
-    $input = json_decode($payload['input'][0]['content'][0]['text'], false, 64, JSON_THROW_ON_ERROR);
+    $text = $payload['input'][0]['content'][0]['text'];
+    $prefix = "Return a valid JSON object only.\n\n";
+    if (!str_starts_with($text, $prefix)) {
+        throw new \RuntimeException('Unexpected provider input format.');
+    }
+    $input = json_decode(substr($text, strlen($prefix)), false, 64, JSON_THROW_ON_ERROR);
     if ($input->instruction === 'provider timeout') {
         throw new ApiError(504, 'Generation timed out.');
     }

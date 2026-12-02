@@ -317,6 +317,12 @@ test('each chop deepens the same trunk mesh and restart restores the starter not
   worlds.unload();
 });
 
+function terrainChunks(scene) {
+  const chunks = scene.children.filter(node => node.name.startsWith('Snow Basin terrain / cell '));
+  assert.ok(chunks.length > 1);
+  return chunks;
+}
+
 test('the expanded basin connects the original spawn to each zone and climbs the marked trail', async () => {
   const { worlds, visit } = await buildWorld();
   const { area, scene } = visit;
@@ -361,12 +367,13 @@ test('the expanded basin connects the original spawn to each zone and climbs the
   }
 
   scene.updateMatrixWorld(true);
-  const mesh = scene.getObjectByName('Snow Basin terrain');
+  const meshes = terrainChunks(scene);
   const ray = new THREE.Raycaster();
   const down = new THREE.Vector3(0, -1, 0);
   for (const [x, z] of [[12.92, -25.4], [8.43, -26.71], [2.42, -24.55], [-5.61, -18.37], [23.2, 7.3]]) {
     ray.set(new THREE.Vector3(x, 20, z), down);
-    const [surface] = ray.intersectObject(mesh);
+    const [surface] = ray.intersectObjects(meshes);
+    assert.ok(surface, `missing snow surface at ${x}, ${z}`);
     assert.ok(Math.abs(surface.point.y - area.getGroundHeight(x, z)) < 1e-5);
   }
   worlds.unload();
@@ -469,17 +476,22 @@ test('Sven, Olaf and Kristoff react on approach and can greet again after the pl
 test('unload disposes the new terrain, ice slide and character resources before a clean revisit', async () => {
   const { worlds, visit } = await buildWorld();
   const { scene } = visit;
-  const terrain = scene.getObjectByName('Snow Basin terrain');
+  const terrain = terrainChunks(scene);
   const slide = scene.getObjectByName('Ice Mountain slide').children[0];
   const olaf = scene.getObjectByName('Olaf body').children.find(node => node.isInstancedMesh);
-  const resources = [terrain.geometry, ...terrain.material, slide.geometry, slide.material, olaf, olaf.geometry];
+  const resources = new Set([
+    ...terrain.flatMap(mesh => [mesh.geometry, ...mesh.material]),
+    slide.geometry, slide.material, olaf, olaf.geometry,
+  ]);
   const disposed = new Set();
   for (const resource of resources) resource.addEventListener('dispose', () => disposed.add(resource));
   await worlds.load('garden');
   assert.equal(scene.children.length, 0);
-  assert.equal(disposed.size, resources.length);
+  assert.deepEqual(disposed, resources);
   const again = await worlds.load('snow');
-  assert.notEqual(again.scene.getObjectByName('Snow Basin terrain').geometry, terrain.geometry);
+  const nextTerrain = terrainChunks(again.scene);
+  assert.equal(nextTerrain.length, terrain.length);
+  assert.ok(nextTerrain.every(mesh => !resources.has(mesh.geometry)));
   assert.ok(again.scene.getObjectByName('Olaf').visible);
   assertProgress(again.area);
   worlds.unload();
@@ -856,8 +868,10 @@ test('the frozen lake is lower than snow, has walkable banks, and carries moment
   t.after(game.worlds.unload);
   const { visit, avatar, camera } = game;
   const { area, scene } = visit;
-  const lake = scene.getObjectByName('Snow Basin terrain');
-  assert.ok(lake.geometry.groups.find(group => group.materialIndex === 1).count > 250);
+  const iceIndices = terrainChunks(scene).flatMap(mesh => mesh.geometry.groups)
+    .filter(group => group.materialIndex === 1)
+    .reduce((count, group) => count + group.count, 0);
+  assert.ok(iceIndices > 250);
   assert.equal(area.getGroundHeight(-4, -7), LAKE_LEVEL);
   assert.equal(area.getGroundHeight(0, 9.4), 0);
   let z = 9.4;
@@ -1156,12 +1170,16 @@ test('Kristoff uses the canonical humanoid chain with fitted winter clothing and
   assert.equal(actor.getObjectByName('Kristoff fur collar').parent,joints.get('chest'));
   const start=actor.position.clone();
   const elbow=joints.get('leftElbow'),wrist=joints.get('leftWrist');
+  const restingElbow = elbow.rotation.x, restingWrist = wrist.rotation.z;
+  assert.equal(Math.abs(restingElbow), 0);
+  assert.equal(Math.abs(restingWrist), 0);
   game.stand({x:start.x,z:start.z-4.1});game.frame(.2);game.frame(.2);
   assert.ok(elbow.rotation.x<-.1);
   assert.ok(Math.abs(wrist.rotation.z)>.01);
   assert.ok(actor.position.equals(start));
   worlds.reset();
-  assert.equal(elbow.rotation.x,0);assert.equal(wrist.rotation.z,0);
+  assert.equal(elbow.rotation.x, restingElbow);
+  assert.equal(wrist.rotation.z, restingWrist);
   assert.ok(actor.position.equals(start));
   for(const name of ['Sven','Olaf'])assert.equal(visit.scene.getObjectByName(name).userData.humanoidRigVersion,undefined);
 });

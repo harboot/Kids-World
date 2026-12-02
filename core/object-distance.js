@@ -39,7 +39,7 @@ export function withDistanceCulling(scene, viewer, render, stats) {
       if (!mesh.visible || mesh.castShadow) continue;
       // Nearest point of the bounding sphere, rather than its origin.
       // Hysteresis: restore slightly before the original cutoff.
-      const limit = bounds.radius + distance - (entry.culled ? 4 : 0);
+      const limit = bounds.radius + Math.max(0, distance - (entry.culled ? 4 : 0));
       entry.culled = bounds.center.distanceToSquared(viewer) > limit*limit;
       if (entry.culled) {
         hidden.push(mesh);
