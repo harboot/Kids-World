@@ -28,24 +28,47 @@ export function createParts(THREE) {
   function batch(source, target, spatialSize = 0) {
     source.updateMatrixWorld(true);
     const buckets = new Map();
+    const colored = new Set();
     source.traverse(mesh => {
       if (!mesh.isMesh) return;
-      const key = [mesh.geometry.id, mesh.material.id, mesh.layers.mask].join('/');
+      // Only consolidate plain opaque Lambert materials whose sole varying
+      // property is color. Other surfaces retain their original material.
+      const m = mesh.material;
+      const plain = m.isMeshLambertMaterial && !m.transparent && m.opacity===1 &&
+        !m.map && !m.lightMap && !m.aoMap && !m.emissiveMap && !m.envMap &&
+        !m.alphaMap && !m.vertexColors && m.emissive.getHex()===0 &&
+        m.side===THREE.FrontSide && m.depthWrite && m.depthTest &&
+        m.toneMapped && !m.wireframe && !m.alphaTest && !m.polygonOffset &&
+        !m.clippingPlanes && !m.stencilWrite && m.colorWrite &&
+        m.blending===THREE.NormalBlending && m.visible && !m.flatShading &&
+        !mesh.geometry.getAttribute('color');
+      const key = [mesh.geometry.id, plain?'plain-color':m.id, mesh.layers.mask,
+        mesh.castShadow,mesh.receiveShadow,mesh.renderOrder].join('/');
+      if(plain) colored.add(key);
       if (!buckets.has(key)) buckets.set(key, []);
       buckets.get(key).push(mesh);
     });
-    for (const meshes of buckets.values()) {
+    for (const [key, meshes] of buckets) {
       const first = meshes[0];
+      const useColor=colored.has(key)&&meshes.some(mesh=>!mesh.material.color.equals(first.material.color));
+      const surface=useColor?first.material.clone():first.material;
+      if(useColor)surface.color.setHex(0xffffff);
       // Explicit static callers only. Keep moving pivots and transparent
       // batches intact, including their original blending order.
       const cells = spatialSize && meshes.length >= 32 && !first.material.transparent
         ? spatialBuckets(meshes, mesh => [mesh.matrixWorld.elements[12], mesh.matrixWorld.elements[14]], spatialSize)
         : [meshes.map((_, i) => i)];
       for (const [cell, indices] of cells.entries()) {
-        const instances = new THREE.InstancedMesh(first.geometry, first.material, indices.length);
+        const instances = new THREE.InstancedMesh(first.geometry, surface, indices.length);
         instances.layers.mask = first.layers.mask;
         if (cells.length > 1) instances.name = target.name + ' static cell ' + cell;
-        indices.forEach((sourceIndex, i) => instances.setMatrixAt(i, meshes[sourceIndex].matrixWorld));
+        instances.castShadow=first.castShadow;
+        instances.receiveShadow=first.receiveShadow;
+        instances.renderOrder=first.renderOrder;
+        indices.forEach((sourceIndex,i)=>{
+          instances.setMatrixAt(i,meshes[sourceIndex].matrixWorld);
+          if(useColor)instances.setColorAt(i,meshes[sourceIndex].material.color);
+        });
         instances.instanceMatrix.needsUpdate = true;
         instances.computeBoundingSphere();
         target.add(instances);
