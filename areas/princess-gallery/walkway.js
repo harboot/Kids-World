@@ -263,7 +263,7 @@ export function buildWalkway({ THREE, document, parent, parts, exhibits, ceiling
 
   for (const staircase of walkwayStairs) buildStaircase(staircase);
   components.traverse(object => { if (object.isMesh) object.layers.set(PLAYER_ONLY_LAYER); });
-  batch(components, walkway);
+  batch(components, walkway, 16);
   addGeometry('Suspended glass bridge floor', glassFaces, glass);
   addGeometry('Glass guard panels', glassRails, railGlass);
 

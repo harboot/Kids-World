@@ -211,7 +211,7 @@ export function buildRapunzel({ THREE, document, bay, exhibit, parts, obstacles,
 
   circle(tower.x, tower.z, tower.radius, 13.3);
   const rapunzel = buildTower(THREE, bay, components, parts, tower);
-  batch(components, bay);
+  batch(components, bay, 12);
 
   const greetingAudio = entryCue(playCue, galleryCues.rapunzel,
     cueSource(worldX(platform.x,platform.z), worldZ(platform.x,platform.z), EYE_HEIGHT+top));

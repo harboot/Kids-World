@@ -81,7 +81,7 @@ export function buildMulanGarden({ THREE, room, outline, parts, colors, obstacle
     addRoundSolid(obstacles, ...toWorld(tx, tz), .39, h);
   }
   const grove = addGroup(THREE, room, 'Sakura grove');
-  batch(treeParts, grove);
+  batch(treeParts, grove, 12);
 
   const pondX = 5.67, pondZ = 1.34;
   const pond = addGroup(THREE, room, 'Lotus pond', pondX, 0, pondZ);

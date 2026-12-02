@@ -1,3 +1,4 @@
+import { spatialBuckets } from '../../core/object-distance.js';
 import { addMesh, paintCanvasTexture, rectangleBounds } from '../../core/geometry.js';
 import { PLAYER_RADIUS } from '../../core/movement.js';
 
@@ -24,7 +25,7 @@ export function createParts(THREE) {
   }
 
   // Each room owns its batches, so the renderer can cull rooms independently.
-  function batch(source, target) {
+  function batch(source, target, spatialSize = 0) {
     source.updateMatrixWorld(true);
     const buckets = new Map();
     source.traverse(mesh => {
@@ -35,12 +36,20 @@ export function createParts(THREE) {
     });
     for (const meshes of buckets.values()) {
       const first = meshes[0];
-      const instances = new THREE.InstancedMesh(first.geometry, first.material, meshes.length);
-      instances.layers.mask = first.layers.mask;
-      meshes.forEach((mesh, i) => instances.setMatrixAt(i, mesh.matrixWorld));
-      instances.instanceMatrix.needsUpdate = true;
-      instances.computeBoundingSphere();
-      target.add(instances);
+      // Explicit static callers only. Keep moving pivots and transparent
+      // batches intact, including their original blending order.
+      const cells = spatialSize && meshes.length >= 32 && !first.material.transparent
+        ? spatialBuckets(meshes, mesh => [mesh.matrixWorld.elements[12], mesh.matrixWorld.elements[14]], spatialSize)
+        : [meshes.map((_, i) => i)];
+      for (const [cell, indices] of cells.entries()) {
+        const instances = new THREE.InstancedMesh(first.geometry, first.material, indices.length);
+        instances.layers.mask = first.layers.mask;
+        if (cells.length > 1) instances.name = target.name + ' static cell ' + cell;
+        indices.forEach((sourceIndex, i) => instances.setMatrixAt(i, meshes[sourceIndex].matrixWorld));
+        instances.instanceMatrix.needsUpdate = true;
+        instances.computeBoundingSphere();
+        target.add(instances);
+      }
     }
     source.clear();
   }

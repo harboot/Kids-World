@@ -219,7 +219,7 @@ export function buildCoralReef({ THREE, room, parts, exhibit, obstacles, palette
     star.rotation.set(-Math.PI / 2, 0, yaw);
     part(details, 'sphere', coral[0], x, .041, z, scale * .24, .077, scale * .24);
   }
-  batch(details, reef);
+  batch(details, reef, 12);
 }
 
 export function buildReefFish({ THREE, room, parts }) {
