@@ -1,5 +1,5 @@
 {
-  "version": "ccc16b7fb9af913465007feef0139286c14148441e6af4ad585e99234e5a2e1c",
+  "version": "d0877f11e4b444c51f1a9a7e67777f9db6e8d5f49006a9faf68abab8144d1500",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "350e31b50805b12aa0b479ca1afc7d7abf924e78670758b6ec6b5d6af209bb6f"
+      "revision": "a1df518064f8bba6e586fb0c132d7665f541ed758a5f02edf2ff1008037291bb"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -399,7 +399,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "39cc3ffaed1f50afd3ae1a40795a73e86ff102b628d411d2ff8d95b53ce271b9"
+      "revision": "ce517252361032ab5a0345e45b199cbcfb975b5e144af403da7f261c5a7ae845"
     },
     {
       "path": "./areas/military-base/jeep.js",
@@ -455,7 +455,7 @@
     },
     {
       "path": "./areas/military-base/scenery.js",
-      "revision": "dde3dd6dcf3b22ac059d4e85a01f9e1bed742a3463960c99cbd00d11750a9511"
+      "revision": "f269b117dae6a9b52e7426c2cc8af01679220231d49d7d6af1b80368e20bc325"
     },
     {
       "path": "./areas/military-base/soldiers.js",
