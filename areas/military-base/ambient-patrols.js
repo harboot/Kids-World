@@ -130,7 +130,7 @@ export function buildAmbientPatrols(kit,moving,actors,playerRadius,docking) {
         // A person standing on the landing pad pauses descent at a safe
         // height. The drone continues after the pad is clear.
         const occupied=player&&Math.hypot(player.x-pad.x,player.z-pad.z)<2.0;
-        if(time!==0&&occupied&&pose.state==='landing'&&pose.y<2.7){
+        if(time!==0&&occupied&&(pose.state==='landing'||pose.state==='charging')&&pose.y<2.7&&root.position.y>=2.7){
           sampleDockingFlight(drone.clock,pad,index,pose);
         }else drone.clock=next;
         root.position.set(pose.x,pose.y,pose.z);root.rotation.set(0,pose.yaw,0);

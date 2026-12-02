@@ -558,8 +558,11 @@ test('four ambient drones visit charging pads without moving fixed CCTV cameras'
   assert.ok(station);
   const drones=scene.children.filter(o=>o.name.startsWith('Ambient patrol drone '));
   const cameras=Array.from({length:5},(_,i)=>scene.getObjectByName('CCTV camera '+(i+1)));
-  const before=cameras.map(o=>o.position.toArray()),charged=new Set(),flew=new Set();
-  for(let t=0;t<56;t++){
+  const fixed=Array.from({length:5},(_,i)=>scene.getObjectByName('Stationary CCTV drone '+(i+1)));
+  assert.ok(fixed.every(Boolean));
+  const fixedBefore=fixed.map(o=>o.position.toArray());
+  const before=cameras.map(o=>o.position.toArray()),charged=new Set(),flew=new Set(),ranges=[0,0,0,0];
+  for(let t=0;t<140;t++){
     area.update(1,{x:0,y:1.68,z:65});
     for(const [i,d] of drones.entries()){
       assert.ok(d.position.y<28);
@@ -568,11 +571,20 @@ test('four ambient drones visit charging pads without moving fixed CCTV cameras'
         assert.ok(Math.hypot(d.position.x-pad.x,d.position.z-pad.z)<.001);
         charged.add(i);
       }
-      if(d.userData.dockingState==='patrol')flew.add(i);
+      if(d.userData.dockingState==='patrol'){
+        flew.add(i);
+        const pad=station.getObjectByName('Drone charging pad '+(i+1)).getWorldPosition(new THREE.Vector3());
+        ranges[i]=Math.max(ranges[i],Math.hypot(d.position.x-pad.x,d.position.z-pad.z));
+        assert.ok(Math.hypot(d.position.x-21,d.position.z+35)>12,'helicopter takeoff clearance');
+        assert.ok(d.position.x<-54||d.position.x>-25||d.position.z<-49||d.position.z>-24,'Titan gantry clearance');
+      }
     }
   }
   assert.equal(charged.size,4);assert.equal(flew.size,4);
   assert.deepEqual(cameras.map(o=>o.position.toArray()),before);
+  assert.deepEqual(fixed.map(o=>o.position.toArray()),fixedBefore);
+  assert.ok(ranges.every(r=>r>30),'all patrol circuits leave the docking district');
+  area.reset();assert.deepEqual(fixed.map(o=>o.position.toArray()),fixedBefore);
 });
 
 test('automated assembly and Titan service arms follow power and reset',async t=>{

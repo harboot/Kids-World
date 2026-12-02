@@ -2,19 +2,47 @@ import { createRoadsidePlacement } from './roads.js';
 import { helipad, surveyPads } from './layout.js';
 export const dockOffsets=[[-1.7,-1.7],[1.7,-1.7],[-1.7,1.7],[1.7,1.7]];
 const smooth=t=>t*t*(3-2*t);
-export const dockingPeriod=54;
+// Four extended survey circuits. All routes return to their own pad.
+// Fly south of the Titan before turning north via its western clearance
+// corridor; the northern traverse is outside the helipad takeoff column.
+const circuits=[
+  [[-55,22],[-55,47],[-17,47],[-17,22]],
+  [[52,20],[52,-16],[39,-16],[39,8],[14,20]],
+  [[-18,18],[-18,-53],[3,-53],[3,-18],[-5,18]],
+  [[-59,24],[-59,-54],[54,-54],[54,24]],
+];
+const approachZ=[22,20,18,24];
+const plans=new WeakMap();
+export const dockingPeriod=118; // maximum circuit, including charging
+export function buildPatrolPlan(pad,index){
+  const z=approachZ[index],start=[pad.x,pad.z],gate=[pad.x,z];
+  const points=[start,gate,...circuits[index],gate,start];
+  const segments=[];let length=0;
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(l<.001)continue;
+    segments.push({a,b,l,start:length,yaw:Math.atan2(b[0]-a[0],b[1]-a[1])});length+=l;
+  }
+  const patrolSeconds=Math.max(35,length/5.2);
+  return {segments,length,patrolSeconds,period:5+patrolSeconds+5+14};
+}
 export function sampleDockingFlight(time,pad,index,out={}){
-  const t=((time+8+index*6)%dockingPeriod+dockingPeriod)%dockingPeriod;
-  const h=19+index*2.1,r=4.3+index*.32,side=index%2?1:-1;
-  let x=pad.x,z=pad.z,y=.64,yaw=0,rotor=0,state='charging';
-  if(t<5){y+= (h-.64)*smooth(t/5);rotor=Math.min(1,t*2);state='takeoff';}
-  else if(t<35){
-    const a=(t-5)/30*Math.PI*2;
-    x+=side*r*(1-Math.cos(a));z+=r*Math.sin(a);
-    y=h;yaw=Math.atan2(side*Math.sin(a),Math.cos(a));
-    rotor=1;state='patrol';
-  }else if(t<40){
-    y=h+(.64-h)*smooth((t-35)/5);rotor=Math.min(1,(40-t)*2);state='landing';
+  let plan=plans.get(pad);
+  if(!plan||plan.index!==index){plan={...buildPatrolPlan(pad,index),index};plans.set(pad,plan);}
+  const {segments,length,patrolSeconds,period}=plan;
+  const t=((time+8+index*6)%period+period)%period;
+  const h=18+index*3;
+  let x=pad.x,z=pad.z,y=.64,yaw=segments[0].yaw,rotor=0,state='charging';
+  if(t<5){y+=(h-.64)*smooth(t/5);rotor=Math.min(1,t*2);state='takeoff';}
+  else if(t<5+patrolSeconds){
+    const distance=(t-5)/patrolSeconds*length;
+    const seg=segments.find(s=>distance<s.start+s.l)??segments.at(-1);
+    const u=Math.max(0,Math.min(1,(distance-seg.start)/seg.l));
+    x=seg.a[0]+(seg.b[0]-seg.a[0])*u;z=seg.a[1]+(seg.b[1]-seg.a[1])*u;
+    y=h;yaw=seg.yaw;rotor=1;state='patrol';
+  }else if(t<10+patrolSeconds){
+    const u=(t-5-patrolSeconds)/5;
+    y=h+(.64-h)*smooth(u);yaw=segments.at(-1).yaw;rotor=Math.min(1,(1-u)*10);state='landing';
   }
   Object.assign(out,{x,y,z,yaw,rotor,state});return out;
 }

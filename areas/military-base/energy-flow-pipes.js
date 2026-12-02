@@ -1,7 +1,7 @@
 import { districtBlocks } from './roads.js';
 
 // Visible fictional power network. Cylindrical conduits are raised only
-// beside roads; road crossings use shallow recessed-style covers.
+// beside roads; entrances use low-profile channels and road crossings stay buried.
 // No physics bodies or new point lights. Transparent sleeves share one batch.
 export function buildEnergyFlowPipes(kit,moving,building){
   const {THREE,scene,group,box,part,beam}=kit,{add}=moving;
@@ -49,6 +49,22 @@ export function buildEnergyFlowPipes(kit,moving,building){
     });
   }
   const safe=(x,z)=>!buried(x,z)&&!roadAt(x,z)&&!roadAt(x+.24,z)&&!roadAt(x-.24,z)&&!roadAt(x,z+.24)&&!roadAt(x,z-.24);
+  // In local building space, +Z is the front entrance. A broad apron
+  // rather than only the door opening is flattened for pedestrian access.
+  const frontNames=new Set(['Central Headquarters','Field Hospital','Barracks 01','Barracks 02','Robot Maintenance Station','Motor Pool Garage','Supply Depot','Equipment Stores','Helicopter Hangar','Radar Control Station']);
+  const frontages=buildings.filter(e=>frontNames.has(e.name)).map(e=>{
+    const pos=e.node.getWorldPosition(new THREE.Vector3()),yaw=e.node.rotation.y;
+    return {x:pos.x,z:pos.z,w:e.width,d:e.depth,c:Math.cos(yaw),s:Math.sin(yaw)};
+  });
+  function flatAt(x,z){
+    // The whole frontage of both barracks shares one flat utility strip.
+    if(x>=-42&&x<=-34.5&&z>=-16&&z<=15.5)return true;
+    return frontages.some(p=>{
+      const dx=x-p.x,dz=z-p.z,lx=dx*p.c-dz*p.s,lz=dx*p.s+dz*p.c;
+      return Math.abs(lx)<=p.w/2+.75&&lz>=p.d/2-.20&&lz<=p.d/2+7;
+    });
+  }
+  const flatY=.064;
   // Keep a shared orthogonal network on the inboard side of the curbs.
   // Each district has a single entry; connections crossing asphalt are
   // underground and are never rendered as surface marks or pulses.
@@ -115,7 +131,13 @@ export function buildEnergyFlowPipes(kit,moving,building){
     const len=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
     if(len<.03)return;
     const mid=a.map((x,i)=>(x+b[i])/2);
-    {
+    if(mode==='flat'){
+      const yaw=Math.atan2(b[0]-a[0],b[2]-a[2]);
+      // The cover is only a few millimetres above curb paint; no raised
+      // supports, collars or transparent cylindrical sleeve at entrances.
+      box(root,dark,mid[0],.051,mid[2],.32,.008,len,[0,yaw,0]);
+      box(root,teal,mid[0],.057,mid[2],.18,.005,len,[0,yaw,0],'powered');
+    }else{
       // Dark, narrow internal core with a transparent blue outer sleeve.
       beam(root,dark,a,b,.068,.068,'drum');
       tube(a,b,.145);
@@ -133,7 +155,8 @@ export function buildEnergyFlowPipes(kit,moving,building){
     const count=Math.max(1,Math.ceil(len/4.3)),pulses=[];
     for(let i=0;i<count;i++){
       const node=group('Energy flow pulse',...a,0,root);
-      {
+      if(mode==='flat')add(node,'box',cyan,0,0,0,.16,.005,.48,[],true);
+      else{
         add(node,'drum',0x40b7e4,0,0,0,.083,.66,.083,[Math.PI/2,0,0],true);
         add(node,'drum',0xd5ffff,0,0,0,.105,.20,.105,[Math.PI/2,0,0],true);
       }
@@ -169,15 +192,20 @@ export function buildEnergyFlowPipes(kit,moving,building){
     const len=length(a,b),n=Math.ceil(len/.25);
     if(n<1)return;
     const point=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-    let start=-1;
-    for(let i=0;i<=n;i++){
-      const clear=i<n&&[point(i/n),point((i+.5)/n),point((i+1)/n)].every(p=>safe(...p));
-      if(clear&&start<0)start=i;
-      if(!clear&&start>=0){
-        const f=point(start/n),g=point(i/n);
-        segment([f[0],.205,f[1]],[g[0],.205,g[1]],'pipe',offset+len*start/n);
-        start=-1;
+    function classify(i){
+      if(i>=n)return 'buried';
+      const probes=[point(i/n),point((i+.5)/n),point((i+1)/n)];
+      if(!probes.every(p=>safe(...p)))return 'buried';
+      return probes.some(p=>flatAt(...p))?'flat':'pipe';
+    }
+    let start=0,mode=classify(0);
+    for(let i=1;i<=n;i++){
+      const next=classify(i);if(next===mode)continue;
+      if(mode!=='buried'){
+        const f=point(start/n),g=point(i/n),y=mode==='flat'?flatY:.205;
+        segment([f[0],y,f[1]],[g[0],y,g[1]],mode,offset+len*start/n);
       }
+      start=i;mode=next;
     }
   }
   // Continuous descending feed from the rooftop reactor.
@@ -193,10 +221,11 @@ export function buildEnergyFlowPipes(kit,moving,building){
   function junction(p){
     const key=p.join(',');if(junctions.has(key)||!safe(...p))return;
     const n=group('Energy distribution junction',p[0],0,p[1],0,root);
-    part(n,'octagon',dark,0,.12,0,.32,.20,.32);
-    part(n,'drum',steel,0,.26,0,.27,.09,.27);
-    const led=group('Energy junction indicator',0,.32,0,0,n);
-    add(led,'drum',cyan,0,0,0,.18,.032,.18,[],true);
+    const flat=flatAt(...p);
+    part(n,'octagon',dark,0,flat?.051:.12,0,.32,flat?.008:.20,.32);
+    part(n,'drum',steel,0,flat?.057:.26,0,.27,flat?.005:.09,.27);
+    const led=group('Energy junction indicator',0,flat?.063:.32,0,0,n);
+    add(led,'drum',cyan,0,0,0,.18,flat?.005:.032,.18,[],true);
     junctions.set(key,led);
   }
   const lamps=[];
@@ -240,8 +269,11 @@ export function buildEnergyFlowPipes(kit,moving,building){
       segment([outside[0],.75,outside[1]],[riser[0],.75,riser[1]],'wall',offset+.545);
       segment([riser[0],.75,riser[1]],[riser[0],.78,riser[1]],'wall',offset+1.435);
     }else{
-      segment([outside[0],.205,outside[1]],[riser[0],.205,riser[1]],'wall',offset);
-      segment([riser[0],.205,riser[1]],[riser[0],.62,riser[1]],'wall',offset+.24);
+      // Keep the short final horizontal connection flat as well; the
+      // vertical pipe rises only directly against the exterior panel.
+      const flat=flatAt(...outside),y=flat?flatY:.205;
+      segment([outside[0],y,outside[1]],[riser[0],y,riser[1]],flat?'flat':'wall',offset);
+      segment([riser[0],y,riser[1]],[riser[0],.62,riser[1]],'wall',offset+.24);
     }
   }
   // Output panel on the generator rear wall, distinct from receiving panels.
@@ -255,7 +287,7 @@ export function buildEnergyFlowPipes(kit,moving,building){
   const outputFeed=building.localToWorld(new THREE.Vector3(0,.62,-4.22));
   segment(outputFeed.toArray(),outputPipe.toArray(),'wall',feedLength-.415);
   drawRoutes();
-  root.userData.visibleGroundSpans=spans.filter(s=>s.mode==='pipe').map(({a,b})=>({a,b}));
+  root.userData.visibleGroundSpans=spans.filter(s=>s.mode==='pipe'||s.mode==='flat').map(({a,b,mode})=>({a,b,mode}));
   if(sleeves.length){
     const shell=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,10,1,true),
       new THREE.MeshBasicMaterial({color:0x62b8d6,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide}),sleeves.length);

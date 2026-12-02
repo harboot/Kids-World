@@ -67,8 +67,9 @@ export function buildNorthPost(kit) {
   return room;
 }
 
-export function buildObservationProps(kit) {
+export function buildObservationProps(kit,moving) {
   const { group, box, part, beam, sign } = kit;
+  const rotors=[];
   const {x,y,z} = binocularPoint;
   const mount=group('Night vision binoculars',x,y,z,-1.95);
   box(mount,ink.dark,0,.07,0,.52,.14,.52);
@@ -81,10 +82,28 @@ export function buildObservationProps(kit) {
     part(mount,'drum',ink.rubber,s*.18,1.28,-.13,.108,.12,.108,[Math.PI/2,0,0]);
   }
   box(mount,0x63baff,0,1.34,-.015,.08,.055,.12,[],true);
-  // Orient the physical housing along the same optical axis as the live view.
+  // Mount a stationary quadcopter above each existing camera housing. Its
+  // optical axis and live viewpoint are untouched. Only the rotor blades spin.
   cctvViews.forEach(({eye,target},i)=>{
     const [ex,ey,ez]=eye;
     const yaw=Math.atan2(target[0]-ex,target[2]-ez);
+    const drone=group('Stationary CCTV drone '+(i+1),ex,ey+.72,ez,yaw);
+    box(drone,ink.dark,0,0,0,.84,.25,.68);
+    box(drone,0x69877e,0,.15,0,.64,.12,.48);
+    box(drone,ink.steel,0,-.23,-.08,.24,.27,.25);
+    // Narrow suspension connects the independently pitched camera to the body.
+    box(drone,ink.dark,0,-.49,-.10,.13,.29,.13);
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      const px=sx*.72,pz=sz*.61;
+      beam(drone,0x647e77,[sx*.25,.025,sz*.18],[px,.025,pz],.115,.115);
+      part(drone,'drum',ink.steel,px,.10,pz,.145,.17,.145);
+      part(drone,'rotorRing',ink.dark,px,.20,pz,.43,.15,.43);
+      const rotor=group('CCTV drone rotor',px,.20,pz,0,drone);
+      moving.add(rotor,'box',0xb7c5ca,0,0,0,.72,.032,.082);
+      moving.add(rotor,'box',0xb7c5ca,0,.034,0,.082,.032,.72);
+      rotors.push({rotor,dir:sx*sz});
+      box(drone,sx<0?0xff6654:0x7cf5b0,px,-.04,pz,.11,.065,.11,[],true);
+    }
     const cam=group('CCTV camera '+(i+1),ex,ey,ez,yaw);
     cam.rotation.order='YXZ';
     cam.rotation.x=Math.atan2(ey-target[1],Math.hypot(target[0]-ex,target[2]-ez));
@@ -94,5 +113,7 @@ export function buildObservationProps(kit) {
     part(cam,'drum',ink.glassLight,0,0,.274,.067,.026,.067,[Math.PI/2,0,0]);
     box(cam,0xff7761,.11,-.04,.276,.028,.028,.018,[],true);
   });
-  return { binocular:binocularPoint, console:{x:northPost.x,z:northPost.z-.72,y:northPost.floor}, cameras:cctvViews };
+  function update(time){for(const {rotor,dir} of rotors)rotor.rotation.y=time*24*dir;}
+  update(0);
+  return { binocular:binocularPoint, console:{x:northPost.x,z:northPost.z-.72,y:northPost.floor}, cameras:cctvViews, update };
 }

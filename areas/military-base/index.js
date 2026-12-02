@@ -67,7 +67,7 @@ export const militaryBase = {
     const driving = createTankDriving({ ...vehicleOptions, model: drivable, canBoard: () => !jeepDriving.active });
     const jeepDriving = createJeepDriving({ ...vehicleOptions, model: drivableJeep, canBoard: () => !driving.active });
     const course = buildTankCourse(kit);
-    const observation = buildObservationProps(kit);
+    const observation = buildObservationProps(kit,moving);
     const helicopter = buildHelicopter(kit, moving, document);
     const { radarHeads, poseFlag } = buildDecorations(kit, moving, document);
     const props = buildMissionProps(kit, moving);
@@ -110,6 +110,7 @@ export const militaryBase = {
         soldiers.reset();
         poseFlag(0);
         ambientPatrols.update(0);
+        observation.update(0);
         forklift.reset();
         passingAircraft.update(0);
         nightSky.update(0);
@@ -131,6 +132,7 @@ export const militaryBase = {
           time += dt;
           poseFlag(time);
           ambientPatrols.update(time, position ?? camera?.position);
+          observation.update(time);
           forklift.update(dt, position ?? camera?.position);
           passingAircraft.update(time);
           nightSky.update(time);
