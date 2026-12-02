@@ -648,7 +648,7 @@ export function buildSnowWhite({ THREE, document, bay, exhibit, parts, obstacles
   part(cue, 'box', gold, 0, 1.44, 0, 3.24, .79, .12);
   addGallerySign(THREE, document, cue, ['Welcome to the Woodland'], 0, 1.44, .06 + SURFACE_GAP.detail, 3.13, .67);
   round(-5.85, 11.65, .15, 1.78);
-  batch(components, bay);
+  batch(components, bay, 12);
 
   const palette = {
     skin: matte(0xf0b99d), blush: matte(0xd9827f), dark: matte(0x352e3c), white: matte(0xffedcf),

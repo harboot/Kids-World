@@ -191,7 +191,7 @@ function buildBookcases({ THREE, room, parts, exhibit, obstacles, palette }) {
     part(details, 'box', gold, x + Math.sign(x) * -.13, 11.79, -.61, .39, .094, 14.36);
     part(details, 'box', ivory, x, 14.72, -.67, .49, .38, 14.37);
   }
-  batch(details, cases);
+  batch(details, cases, 12);
 }
 
 function buildBookStairs({ THREE, room, parts, exhibit, obstacles, palette }) {

@@ -296,7 +296,7 @@ export function buildGallery(THREE, scene, document, obstacles, services) {
   }
 
   buildAtrium({ THREE, document, shell, parts, colors, obstacles, ceiling });
-  batch(components, shell);
+  batch(components, shell, 24);
 
   const exhibitVisits = [];
   for (const exhibit of exhibits) {

@@ -461,7 +461,7 @@ export function buildAuroraRoom({ THREE, document, room, parts, exhibit, outline
   ceiling.rotation.x = Math.PI / 2;
   ceiling.layers.set(PLAYER_ONLY_LAYER);
   buildChandelier(THREE, details, parts, ceilingY, palette);
-  batch(details, room);
+  batch(details, room, 12);
   buildBedroomFurniture(THREE, room, parts, exhibit, obstacles, palette);
   return buildRoyalBed(THREE, room, parts, exhibit, obstacles, palette, cloth);
 }

@@ -330,6 +330,6 @@ export function buildScenicEdges({ THREE, parent, parts, obstacles }) {
       const size = (theme === 'grove' ? 6.9 : 3.6) + random() * 2;
       pine(model, (random() - .5) * span * 1.5, 0, (random() - .5) * 3.8, size, j * .68);
     }
-    batch(model, vista);
+    batch(model, vista, 24);
   }
 }
