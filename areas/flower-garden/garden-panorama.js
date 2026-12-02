@@ -1,6 +1,7 @@
 import { seededRandom } from '../../core/random.js';
 
 export function addPanorama(THREE, { scene, mesh, box, facet, matte, instances }) {
+  addGardenRainbow(THREE, scene);
   const random = seededRandom(9037);
   const peaks = [
     [-66, -37, 18, 17, 20], [-51, -62, 22, 24, 19], [-25, -67, 22, 14, 18],
@@ -98,4 +99,38 @@ export function addPanorama(THREE, { scene, mesh, box, facet, matte, instances }
     mesh(facet, cloud, x, y, z, 5.8, 1.55, 2.15, scene).rotation.y = yaw;
     mesh(facet, cloud, x + 2.65, y + .6, z + .28, 3.65, 1.85, 1.73, scene).rotation.y = yaw;
   }
+}
+
+/** One static, vertex-colored arch; not registered with distance batches. */
+export function addGardenRainbow(THREE, scene) {
+  const palette = [0xf58d92, 0xffb16e, 0xffe17a, 0xa4d98c, 0x8ed8ed, 0x999ee7, 0xcf9be8];
+  const positions = [], colors = [], indices = [];
+  const segments = 72, outerRadius = 26, bandWidth = .68;
+  for (let band = 0; band < palette.length; band++) {
+    const color = new THREE.Color(palette[band]);
+    const outer = outerRadius - band * bandWidth, inner = outer - bandWidth;
+    const start = positions.length / 3;
+    for (let i = 0; i <= segments; i++) {
+      const a = Math.PI * i / segments;
+      for (const radius of [outer, inner]) {
+        positions.push(Math.cos(a) * radius, Math.sin(a) * radius, 0);
+        colors.push(color.r, color.g, color.b);
+      }
+      if (i < segments) {
+        const k = start + i * 2;
+        indices.push(k, k+1, k+2, k+1, k+3, k+2);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeBoundingSphere();
+  const material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false });
+  const arch = new THREE.Mesh(geometry, material);
+  arch.name = 'Giant seven-color rainbow';
+  arch.position.set(0, 2, -49);
+  scene.add(arch);
+  return arch;
 }

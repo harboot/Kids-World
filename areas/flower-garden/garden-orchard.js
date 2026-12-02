@@ -1,4 +1,5 @@
 import { EYE_HEIGHT } from '../../core/player.js';
+import { addGardenBirdNest } from './garden-birds.js';
 
 const APPLES_TO_DELIVER = 3;
 
@@ -42,6 +43,8 @@ export function addOrchard(THREE, { scene, viewmodel, mesh, box, facet, matte, o
   ].entries()) {
     mesh(facet, greens[index % greens.length], x, y, z, sx, sy, sz, canopy, true).rotation.y = index;
   }
+
+  addGardenBirdNest(THREE, { tree, mesh, box, facet, matte });
 
   const appleShape = new THREE.IcosahedronGeometry(0.13, 1);
   function makeApple(parent, index) {

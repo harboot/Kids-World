@@ -6,6 +6,7 @@ import { EYE_HEIGHT } from '../../core/player.js';
 import { seededRandom } from '../../core/random.js';
 import { createAnimals } from './garden-animals.js';
 import { addBalloon } from './garden-balloon.js';
+import { addGardenBirds } from './garden-birds.js';
 import { createGardenBatcher } from './garden-batches.js';
 import { addCabin } from './garden-cabin.js';
 import { addCave, CAVE_MOUTHS } from './garden-cave.js';
@@ -32,6 +33,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
   const { width, depth } = flowerGarden;
   const obstacles = [];
   const gates = [];
+  const birdShelters = [];
   const gateWidth = 1.64;
   const gateHeight = 1.2;
   const terrain = createTerrain(width, depth);
@@ -170,6 +172,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     fence(right - wing / 2, back, wing, true);
     gate(center, back, kind);
     addShelter(THREE, { scene, mesh, box, facet, matte, collision, obstacles, batchParts }, kind, center, front + 1.13, roof);
+    birdShelters.push({ kind, x: center, z: front + 1.13, y: 2.313 });
   }
 
   pen(-9.8, -0.9, -11.5, -2.1, 'cow', roofRed);
@@ -281,6 +284,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
 
   const visualKit = { scene, mesh, box, facet, matte, instances, batchParts, reducedMotion, signal, playCue, finishMission };
   addPanorama(THREE, visualKit);
+  const birds = addGardenBirds(THREE, { scene, shelters: birdShelters, reducedMotion });
   const cave = addCave(THREE, visualKit);
   const balloon = addBalloon(THREE, { ...visualKit, camera });
   const monkey = addMonkey(THREE, visualKit);
@@ -346,6 +350,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     interactions: [...orchard.interactions, ...rabbits.interactions, pond.feedingSpot, cabin.door, cabin.bench, balloon.ride],
     update(dt, player) {
       animals.update(dt, player);
+      birds.update(dt, player);
       orchard.update(dt);
       pond.update(dt);
       rabbits.update(dt, player);
@@ -358,6 +363,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     reset() {
       completed.clear();
       animals.reset();
+      birds.reset();
       orchard.reset();
       pond.reset();
       rabbits.reset();
@@ -368,6 +374,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       for (const gate of gates) gate.reset();
     },
     unload() {
+      birds.unload();
       balloon.unload();
       cave.unload();
     },
