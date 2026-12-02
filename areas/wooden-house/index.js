@@ -69,7 +69,7 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
         door.blocks(x,z,radius,feet)||upper.blocks(x,z,feet)||cleaning.blocksGround(x,z,feet)||
         treeHouse.blocks(x,z,radius,feet)||activities.blockers.some(block=>block(x,z,radius,feet));
     },
-    interactions: [...cleaning.interactions,...activities.interactions,...treeHouse.interactions],
+    interactions: [...cleaning.interactions,...activities.interactions],
     get missionStatus() { return cleaning.missionStatus; },
     reset() {
       cleaning.reset();

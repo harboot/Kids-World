@@ -619,7 +619,7 @@ test('household extras toggle, replay, stay on their floor and reset without add
   assert.deepEqual(area.missionStatus.missions,missionProgress());
 });
 
-test('tree house stairs are walkable, deck is protected and telescope is decorative',async t=>{
+test('tree house stairs are walkable, deck is protected and furnishings are decorative',async t=>{
   const {worlds}=fixture();t.after(worlds.unload);
   const {area,scene}=await worlds.load(house);
   const x=11.25;
@@ -644,11 +644,9 @@ test('tree house stairs are walkable, deck is protected and telescope is decorat
   const telescope=area.interactions.find(item=>item.label==='Look through telescope');
   const bench=area.interactions.find(item=>item.label==='Sit in tree house');
   assert.equal(telescope,undefined);
-  assert.ok(bench);
+  assert.equal(bench,undefined);
   assert.ok(area.blocksGround(12.32,13.42,PLAYER_RADIUS,feet),'decorative telescope remains solid');
-  let pose;
-  bench.act({sit(p){pose=p;}});
-  assert.ok(pose.y>feet);
+  assert.ok(area.blocksGround(10.16,11.66,PLAYER_RADIUS,feet),'decorative bench remains solid');
   const flag=scene.getObjectByName('Tree house fluttering flag');
   assert.ok(flag);
   assert.equal(flag.position.y,feet,'pole starts at deck floor');
@@ -778,4 +776,15 @@ test('neighborhood sedan has solid framed glazing and residents have decorative 
   assert.equal(actors[5].position.x,moved);
   area.reset();assert.equal(actors[5].position.x,x);
   assert.deepEqual(area.missionStatus.missions,missionProgress());
+});
+
+test('front garden gate remains closed at the end of the entrance path',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {area}=await worlds.load(house);
+  for(const x of [ENTRY_X-.8,ENTRY_X,ENTRY_X+.8]){
+    assert.equal(area.blocksGround(x,YARD.front-1,PLAYER_RADIUS,0),false);
+    assert.equal(area.blocksGround(x,YARD.front,PLAYER_RADIUS,0),true);
+    assert.equal(area.blocksGround(x,YARD.front+.1,PLAYER_RADIUS,2),true);
+  }
+  assert.ok(!area.interactions.some(item=>/garden gate|sit in tree house/i.test(item.label??'')));
 });
