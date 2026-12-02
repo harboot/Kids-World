@@ -672,3 +672,20 @@ test('all four lookout towers have a guard and roof searchlight, with clear bino
     ray.set(new THREE.Vector3(x,3,z),down);assert.ok(ray.intersectObject(road,false).length,'widened street at '+x+','+z);
   }
 });
+
+test('Supply Depot loading dock opens into furnished walkable warehouse',async t=>{
+  const {worlds,visit,camera,spawn,walk}=await fixture();t.after(worlds.unload);
+  const root=visit.scene.getObjectByName('Supply Depot garage interior');
+  assert.ok(root);
+  for(let i=1;i<=4;i++)assert.ok(root.getObjectByName('Supply Depot storage rack '+i));
+  assert.ok(root.getObjectByName('Supply Depot packing workbench'));
+  spawn(supplyDepot.x+4,supplyDepot.z+8.65);
+  walk(supplyDepot.x,supplyDepot.z+8);
+  walk(supplyDepot.x,supplyDepot.z+4);
+  walk(supplyDepot.x,supplyDepot.z);
+  assert.ok(Math.abs(camera.position.y-EYE_HEIGHT-.475)<1e-6);
+  const at=(x,z)=>({x:supplyDepot.x+x,z:supplyDepot.z+z});
+  const shelf=at(-1.9,-5);
+  assert.equal(walkElevation(visit.area,at(-1.9,-3.4),shelf.x,shelf.z,.475,true),null);
+  assert.ok(visit.scene.getObjectByName('Always-on interior light / Supply Depot'));
+});

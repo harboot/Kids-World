@@ -4,6 +4,7 @@ import { hazard } from './roads.js';
 import { ink } from './scenery.js';
 import { buildBarracks } from './barracks.js';
 import { buildHeadquartersInterior } from './headquarters-interior.js';
+import { buildSupplyDepotInterior } from './supply-depot-interior.js';
 
 export function window(kit, wall, x, y, z, width, height) {
   const { box } = kit;
@@ -211,9 +212,29 @@ function utilityHall(kit, { x, z, width, depth, name, tint, yaw = 0, logistics =
   const hall = group(name, x, 0, z, yaw);
   kit.groundShadow(hall, .5, -.75, width + 3.6, depth + 4.8);
   const front = depth / 2;
-  box(hall, tint, 0, 2.24, 0, width, 4.48, depth);
-  box(hall, ink.footing, 0, .39, .04, width + .16, .78, depth + .08);
-  solid(hall, 0, 0, width, depth, 5.75);
+  if(logistics){
+    const thickness=.30,opening=9.2;
+    // Solid walls only, not a full-volume building collider. Match the
+    // existing loading platform's .475 elevation exactly.
+    step(kit,hall,0,0,width,depth,.475,0xa9b4aa);
+    box(hall,tint,0,2.4775,-front+thickness/2,width,4.005,thickness);
+    solid(hall,0,-front+thickness/2,width,thickness,4.48);
+    for(const side of [-1,1]){
+      const wallX=side*(width/2-thickness/2);
+      box(hall,tint,wallX,2.4775,0,thickness,4.005,depth-2*thickness);
+      solid(hall,wallX,0,thickness,depth-2*thickness,4.48);
+      const wing=(width-opening)/2,x=side*(opening+wing)/2;
+      box(hall,tint,x,2.4775,front-thickness/2,wing,4.005,thickness);
+      solid(hall,x,front-thickness/2,wing,thickness,4.48);
+      box(hall,ink.footing,wallX,.64,0,.035,.33,depth-.6);
+    }
+    box(hall,tint,0,4.16,front-.15,opening,.64,.30);
+    box(hall,ink.roof,0,4.405,0,width-.30,.15,depth-.30);
+  }else{
+    box(hall, tint, 0, 2.24, 0, width, 4.48, depth);
+    box(hall, ink.footing, 0, .39, .04, width + .16, .78, depth + .08);
+    solid(hall, 0, 0, width, depth, 5.75);
+  }
   part(hall, 'crown', ink.roof, 0, 4.47, 0, width + 1.04, 1.23, depth + 1.08);
   box(hall, ink.moss, 0, 5.7, 0, (width + 1.04) * .69, .17, depth + 1.12);
   for (const side of [-1, 1]) {
@@ -230,11 +251,20 @@ function utilityHall(kit, { x, z, width, depth, name, tint, yaw = 0, logistics =
     const wall = group(name + ' side', side * width / 2, 0, 0, side * Math.PI / 2, hall);
     for (let k = -front + 1.8; k < front - 1; k += 3.15) window(kit, wall, k, 2.78, 0, 1.81, 1.08);
   }
-  shutter(kit, hall, 0, logistics ? 2.09 : 1.83, front, 5.25, 3.32);
+  if(logistics){
+    // Raised roller shutter and guide rails leave the loading bay open.
+    box(hall,ink.dark,0,3.84,front+.08,9.4,.26,.31);
+    box(hall,ink.steel,0,3.60,front+.14,9.2,.18,.19);
+    for(const s of [-1,1]){
+      box(hall,ink.steel,s*4.69,2.10,front+.03,.16,3.25,.23);
+      box(hall,ink.yellow,s*4.54,1.17,front+.12,.105,1.18,.085);
+    }
+  }else shutter(kit, hall, 0, 1.83, front, 5.25, 3.32);
   sign(hall, name.toUpperCase(), 0, 4.05, front + .15, width * .61, .73);
   box(hall, ink.teal, 0, 3.54, front + 1.27, width * .82, .17, 2.26);
   for (const side of [-1, 1]) box(hall, ink.white, side * width * .25, 3.431, front + 1.62, .82, .045, .20, [], 'powered');
   if (logistics) {
+    buildSupplyDepotInterior(kit,hall);
     step(kit, hall, 0, front + 1.14, 11.7, 2.26, .475, ink.footing);
     step(kit, hall, 4.0, front + 2.57, 2.85, .60, .315, ink.concrete);
     step(kit, hall, 4.0, front + 3.16, 2.85, .58, .155, ink.pale);

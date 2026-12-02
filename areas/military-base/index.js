@@ -148,7 +148,7 @@ export const militaryBase = {
         energyReactor.update(time,reducedMotion());
         automatedArms.update(dt,missions.viewPosition ?? position ?? camera?.position,reducedMotion());
         actors.sync();
-        lighting.update(missions.viewPosition ?? position ?? camera?.position ?? metadata.spawn);
+        lighting.update(missions.viewPosition ?? position ?? camera?.position ?? metadata.spawn,time);
         moving.update();
         collisionGrid.refreshDynamic();
       },
