@@ -1,5 +1,5 @@
 {
-  "version": "4815b90026716ce8b0ae91b4dd7b792fbcdba8697b3da14d9ac61ee207fbdf1a",
+  "version": "dd84f05c09d79cd7da66abd5f5c7991e8fc2ba4839e0eb94298d37fa367cc4a3",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "8353bfe488bfacad02caea64edaf4839255613949d0fa51c0dd17ea86c621501"
+      "revision": "826433964e6875935701914e5ad953434cd4c4de0c0df67486025bae00d0102c"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -551,7 +551,7 @@
     },
     {
       "path": "./areas/princess-gallery/gallery.js",
-      "revision": "e86a0ffc5cd21aa3c4c120def1dddeedc4a1448525122f9715ea9c74861addd2"
+      "revision": "f4608b039e768da9526ab1dc210fcf30a512cd19035b183fd6dd88be18c6b6d9"
     },
     {
       "path": "./areas/princess-gallery/hanging-decor.js",
@@ -983,7 +983,7 @@
     },
     {
       "path": "./core/frame-meter.js",
-      "revision": "71e71a757496cfda78f21672430b5f29b6b05c0dab95af6f52b230b7b5fee2dc"
+      "revision": "ad2e7f0b26e65829c36f110c47c0b6734b36dd467de9003805b3839b95ba8629"
     },
     {
       "path": "./core/game.js",
@@ -1119,11 +1119,11 @@
     },
     {
       "path": "./core/renderer.js",
-      "revision": "0dd755b15dceace5a6f312527fc03c8cdb81bc5f96b9b30c127c840eb8719f1b"
+      "revision": "c6ba35fd3c772032a2d43f34fb42a284c8e0e3e4e6580d40ea193fc1a5f4919b"
     },
     {
       "path": "./core/room-occlusion.js",
-      "revision": "ef0e57de8652d225199e5eb996701f899fdc61eccc4c12e9546347d9a3d4adc5"
+      "revision": "aaacac541089e3a97634ca0d17b0c0cdf4f691901132aa0d7a64df684f72a8b5"
     },
     {
       "path": "./core/scene-exporter.js",
