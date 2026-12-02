@@ -13,15 +13,25 @@ export function sheepPose(i,t,ground,out){
   out.x=(i?15:8.5)+1.05*Math.cos(a);out.z=(i?23.8:23.2)+1.25*Math.sin(a);
   out.y=ground(out.x,out.z);out.yaw=Math.atan2(-1.05*Math.sin(a),1.25*Math.cos(a));return out;
 }
+// World-space terrain normal from the same sampled mesh used for collision.
+export function sheepSurfaceNormal(x,z,ground,out){
+  const e=.28;
+  const dx=(ground(x+e,z)-ground(x-e,z))/(2*e);
+  const dz=(ground(x,z+e)-ground(x,z-e))/(2*e);
+  const n=Math.hypot(dx,1,dz);
+  out.x=-dx/n;out.y=1/n;out.z=-dz/n;return out;
+}
 export function squirrelPose(t,ground,out){
   const p=t%16;let a,r,h;
   if(p<6){a=p/6*TAU;r=1.5;h=0;}
   else if(p<8){a=0;r=1.5-.99*ease((p-6)/2);h=0;}
-  else if(p<11){a=(p-8)*1.4;r=.51;h=1.85*ease((p-8)/3);}
-  else if(p<14){a=(14-p)*1.4;r=.51;h=1.85*ease((14-p)/3);}
+  else if(p<11){a=(p-8)*1.4;h=1.85*ease((p-8)/3);r=.51-.13*h/1.85;}
+  else if(p<14){a=(14-p)*1.4;h=1.85*ease((14-p)/3);r=.51-.13*h/1.85;}
   else {a=0;r=.51+.99*ease((p-14)/2);h=0;}
   out.x=11.2+r*Math.cos(a);out.z=8.25+r*Math.sin(a);out.y=ground(out.x,out.z)+h;
   out.climb=p>=8&&p<14;
+  out.climbBlend=out.climb?ease(Math.min(1,(p-8)*4,(14-p)*4)):0;
+  out.descending=p>=11&&p<14;
   out.yaw=out.climb?Math.atan2(-Math.cos(a),-Math.sin(a)):p<6?-a:p<8?-Math.PI/2:Math.PI/2;
   return out;
 }
@@ -139,12 +149,22 @@ export function addGardenWildlife(THREE,{scene,getTerrainHeight:ground,reducedMo
       [0xc5df80,s*.105,.265,.14,.065,.065,.065],[0x302924,s*.105,.275,.194,.025,.029,.018]])
   ]);
   const squirrel=group('Apple tree squirrel');
-  model(squirrel,'squirrel-body',[
+  const squirrelBody=group('Squirrel animated body',squirrel);
+  model(squirrelBody,'squirrel-body',[
     [0xb76f39,0,.16,0,.13,.15,.24],[0xe6b67f,0,.14,.14,.105,.11,.15],[0xb76f39,0,.26,.19,.12,.13,.11],[0xe6b67f,0,.22,.27,.08,.06,.065],
-    ...[-1,1].flatMap(s=>[[0x96562d,s*.075,.39,.17,.038,.075,.038,'facet'],[0x302924,s*.09,.29,.25,.023,.025,.021],
-      [0xb76f39,s*.10,.035,.12,.055,.05,.09],[0xb76f39,s*.10,.035,-.13,.065,.055,.09]])
+    ...[-1,1].flatMap(s=>[[0x96562d,s*.075,.39,.17,.038,.075,.038,'facet'],[0x302924,s*.09,.29,.25,.023,.025,.021]])
   ]);
-  const tail=group('Bushy squirrel tail',squirrel);tail.position.set(0,.17,-.19);
+  const squirrelLegs=[];
+  for(const side of [-1,1])for(const front of [true,false]){
+    const leg=group(front?'Squirrel foreleg':'Squirrel hindleg',squirrelBody);
+    leg.position.set(side*.095,front?.14:.13,front?.14:-.13);
+    model(leg,front?'squirrel-foreleg':'squirrel-hindleg',[
+      [0xb76f39,0,-.054,0,front?.042:.063,.069,.049],
+      [0x96562d,0,-.103,.031,.049,.031,.071]
+    ]);
+    squirrelLegs.push({leg,side,front});
+  }
+  const tail=group('Bushy squirrel tail',squirrelBody);tail.position.set(0,.17,-.19);
   model(tail,'squirrel-tail',[[0xa96232,0,.17,-.10,.14,.25,.14,'round',-.35],[0xc37e40,0,.35,-.08,.13,.20,.13,'round',.25]]);
   const sheep=[];
   for(let i=0;i<2;i++){
@@ -164,6 +184,25 @@ export function addGardenWildlife(THREE,{scene,getTerrainHeight:ground,reducedMo
     sheep.push({g,head,legs,gate:createAnimationDistanceGate(),p:{}});
   }
   const frogGate=createAnimationDistanceGate(),squirrelGate=createAnimationDistanceGate(),sp={};
+  const normal=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),basis=new THREE.Matrix4();
+  const foot=new THREE.Vector3(),orientation=new THREE.Quaternion();
+  function alignSheep(s,p){
+    sheepSurfaceNormal(p.x,p.z,ground,normal);
+    forward.set(Math.sin(p.yaw),0,Math.cos(p.yaw));
+    forward.addScaledVector(normal,-forward.dot(normal)).normalize();
+    right.crossVectors(normal,forward).normalize();
+    basis.makeBasis(right,normal,forward);
+    s.g.quaternion.setFromRotationMatrix(basis);
+    s.g.position.set(p.x,p.y,p.z);
+    // Adapt each hip vertically to the small residual between the slope plane
+    // and the actual sampled hoof contact. Keep the correction bounded.
+    for(const leg of s.legs){
+      orientation.copy(s.g.quaternion);
+      foot.set(leg.position.x,0,leg.position.z).applyQuaternion(orientation).add(s.g.position);
+      const correction=(ground(foot.x,foot.z)-foot.y)/normal.y;
+      leg.position.y=.43+Math.max(-.12,Math.min(.12,correction));
+    }
+  }
   let elapsed=0,disposed=false,lastStill=null;
   function pose(dt,player,force=false){
     const still=Boolean(reducedMotion?.()),t=still?0:elapsed;
@@ -178,11 +217,24 @@ export function addGardenWildlife(THREE,{scene,getTerrainHeight:ground,reducedMo
     frog.position.set(fx+(tx-fx)*f,POND.waterY+.043+Math.sin(Math.PI*f)*.48,fz+(tz-fz)*f);
     frog.rotation.y=Math.atan2(tx-fx,tz-fz);
     if(force||(!still&&frogGate(dt,player,frog.position)))frog.scale.set(1,1+.12*Math.sin(t*3)*(1-Math.sin(Math.PI*f)),1);
-    squirrelPose(t,ground,sp);squirrel.position.set(sp.x,sp.y,sp.z);squirrel.rotation.y=sp.yaw;
-    if(force||(!still&&squirrelGate(dt,player,squirrel.position))){squirrel.rotation.x=sp.climb?-.95:0;tail.rotation.x=still?0:Math.sin(t*5)*.25;}
+    squirrelPose(t,ground,sp);squirrel.position.set(sp.x,sp.y,sp.z);
+    squirrel.rotation.set(-Math.PI*.48*sp.climbBlend,sp.yaw,0,'YXZ');
+    if(force||(!still&&squirrelGate(dt,player,squirrel.position))){
+      const stride=t*(sp.climb?11:17)*(sp.descending?-1:1);
+      const power=still?0:1;
+      squirrelBody.position.y=power*(sp.climb?.008:.028)*Math.sin(stride*2)**2;
+      squirrelBody.rotation.x=power*(sp.climb?.035:.12)*Math.sin(stride);
+      for(const {leg,side,front} of squirrelLegs){
+        const phase=stride+(side===1?Math.PI:0)+(front?0:Math.PI);
+        leg.rotation.x=power*Math.sin(phase)*(sp.climb?.74:.85);
+        leg.rotation.z=power*side*(sp.climb?.26+.15*Math.cos(phase):.08);
+      }
+      tail.rotation.x=power*Math.sin(stride*.5)*.32;
+      tail.rotation.z=power*Math.sin(stride*.35)*.18;
+    }
     sheep.forEach((s,i)=>{
       const period=t%18,walk=Math.floor(t/18)*10+Math.min(period,10);
-      const p=sheepPose(i,walk,ground,s.p);s.g.position.set(p.x,p.y,p.z);s.g.rotation.y=p.yaw;
+      const p=sheepPose(i,walk,ground,s.p);alignSheep(s,p);
       if(force||(!still&&s.gate(dt,player,s.g.position))){
         const graze=period>=10;s.head.rotation.x=graze?.85+.1*Math.sin(t*3):0;
         s.legs.forEach((leg,j)=>leg.rotation.x=graze||still?0:Math.sin(t*6+(j===0||j===3?0:Math.PI))*.32);
