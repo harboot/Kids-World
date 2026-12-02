@@ -129,7 +129,7 @@ test('fences, closed buildings and parked vehicles use Core collision', async t 
   const { area } = visit;
   const blocked = (x, z) => walkElevation(area, camera.position, x, z, 0, true) === null;
   for (const [x, z] of [[fence.east, 40], [-fence.gate, fence.south + 4], [0, fence.approach],
-    [hospital.x, hospital.z], [repairTank.x, repairTank.z],
+    [hospital.x + Math.cos(-.14)*6.85, hospital.z-Math.sin(-.14)*6.85], [repairTank.x, repairTank.z],
     [-5.65, 41.6], [helipad.x, helipad.z], [30.15, 9.1]]) {
     assert.ok(blocked(x, z), `expected a collision at ${x}, ${z}`);
   }
@@ -372,4 +372,25 @@ test('Titan maintenance crew works on ground and catwalk, with bounded welding e
   area.update(.25,{x:70,y:1.68,z:70});
   assert.equal(sparks.visible,false);
   area.reset();assert.equal(sparks.visible,false);
+});
+
+test('hospital glass doors open on approach and close when clear, with a walkable interior',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit,root=scene.getObjectByName('Field Hospital');
+  const left=root.getObjectByName('Hospital glass door left');
+  assert.ok(left.getObjectByName('Transparent hospital door glass').material.transparent);
+  const point=(x,z)=>root.localToWorld(new THREE.Vector3(x,1.68,z));
+  const outside=point(0,6.0),threshold=point(0,4.77),inside=point(0,0);
+  assert.equal(walkElevation(area,outside,threshold.x,threshold.z,0,true),null);
+  area.update(1,outside);
+  assert.ok(left.position.x<-2.4);
+  assert.equal(walkElevation(area,outside,threshold.x,threshold.z,0,true),0);
+  assert.equal(walkElevation(area,threshold,inside.x,inside.z,0,true),0);
+  area.update(1,threshold);assert.ok(left.position.x<-2.4);
+  area.update(1,inside);assert.equal(left.position.x,-.805);
+  assert.ok(root.getObjectByName('Hospital doctor examining patient'));
+  assert.ok(root.getObjectByName('Hospital doctor reviewing chart'));
+  assert.ok(root.getObjectByName('Hospital reception nurse'));
+  assert.ok(root.getObjectByName('Hospital resting patient'));
+  area.reset();assert.equal(left.position.x,-.805);
 });

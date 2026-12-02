@@ -15,6 +15,7 @@ import { buildSupplyForklift } from './supply-forklift.js';
 import { buildPassingAircraft } from './passing-aircraft.js';
 import { buildRobotMaintenance } from './robot-maintenance.js';
 import { buildTitanWorkers } from './titan-workers.js';
+import { buildFieldHospital } from './field-hospital.js';
 import { buildTerrain } from './terrain.js';
 import { buildVehicles } from './vehicles.js';
 import { createTankDriving } from './tank-driving.js';
@@ -42,6 +43,7 @@ export const militaryBase = {
     buildTerrain(kit);
     buildRoads(kit);
     buildBuildings(kit);
+    const fieldHospital = buildFieldHospital(kit, moving, actors, {reducedMotion});
     const robotMaintenance = buildRobotMaintenance(kit, moving, actors);
     const hangar = buildRobotHangar(kit, moving, { camera, reducedMotion, carryPlayer, notify });
     const titanWorkers = buildTitanWorkers(kit, moving, actors);
@@ -97,6 +99,7 @@ export const militaryBase = {
         nightSky.update(0);
         robotMaintenance.update(0);
         titanWorkers.update(0);
+        fieldHospital.reset();
         soldiers.update(0, 0);
         actors.sync();
         lighting.update(metadata.spawn);
@@ -117,6 +120,7 @@ export const militaryBase = {
         soldiers.update(time, dt, missions.viewPosition ?? position, position ?? camera?.position);
         robotMaintenance.update(time, dt, missions.viewPosition ?? position);
         titanWorkers.update(time, dt, missions.viewPosition ?? position ?? camera?.position, reducedMotion());
+        fieldHospital.update(time,dt,position ?? camera?.position,missions.viewPosition ?? position);
         actors.sync();
         lighting.update(missions.viewPosition ?? position ?? camera?.position ?? metadata.spawn);
         moving.update();
