@@ -1,5 +1,5 @@
 {
-  "version": "c4fee3be3ee9eb6ca27cc2ffe45eaadff0aa928cbd11c792a07990af4e6b1c7d",
+  "version": "c84120784be7bb2f5b39d890405debcb564d6ad6119dd837ed706e16a069cd28",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "da6b8b09a3dfee06befd2ff2cccea02fa9b29fde81cf222e31aa18aa454ec857"
+      "revision": "b35c47e244f293cff09896cc7f7bfda6da3b7392868e7f67a2eebb539c1667d7"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -454,8 +454,12 @@
       "revision": "5848724969aa5f1a9adc3084dd15d0ffa526d6606ae4b801ab43c4ac8b619eef"
     },
     {
+      "path": "./areas/military-base/headquarters-crew.js",
+      "revision": "140a5c4e42048ecfddf1ffa4e402694d7bb1f83eab533b48e2d39e8391ab971c"
+    },
+    {
       "path": "./areas/military-base/headquarters-interior.js",
-      "revision": "a63cb4d6e8258f2b5de9ed94d9047bb3ce75f3cb10b88b43960c037dbffe6c23"
+      "revision": "5bba8a4538179f4cc8c28ef9c44b0873262b0ecd72b3d31a10aa4db8a8e97621"
     },
     {
       "path": "./areas/military-base/helicopter-cabin.js",
@@ -475,7 +479,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "7018d6174dfe114240ec91fdff5b020d8c4addeaeedf4c1d25b5c8abc8023aad"
+      "revision": "3f6dddbeb91ffab8ac224c8277d72975934e0fa5fd7753c80cd3d0d647af6044"
     },
     {
       "path": "./areas/military-base/jeep.js",
