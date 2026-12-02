@@ -1,5 +1,5 @@
 {
-  "version": "6eec4e504ddb06daa49f439d3590ba7aa49d48ceada56184dbce9de0c367caa7",
+  "version": "2d592c71be77035360eab4396e6997d68f3ebf92724cdc62dc859338e9d5720e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "35abd6e6c131018f2ded6f338afa6303433213914c358d6f925620a9fb168c63"
+      "revision": "b2436382e61ac82699c83928dc5194fde762dca56ff6546f2892620e34215ab6"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -567,7 +567,7 @@
     },
     {
       "path": "./areas/princess-gallery/index.js",
-      "revision": "3c762f7e7eb27ff5f8054bdcd3e5c948d088620f340b4713bb46d6ec7b5ce086"
+      "revision": "749e9cd5cbee53084b6809d159a59100cb2bfe3b9b386c577895d2e13f35e422"
     },
     {
       "path": "./areas/princess-gallery/interaction-audio.js",
@@ -679,7 +679,7 @@
     },
     {
       "path": "./areas/princess-gallery/visitors.js",
-      "revision": "1bae9ffb8ce9bd7d605ff7e0712707440d198e7a6474011ad4659f49d63944db"
+      "revision": "5e391a1b6aa66289a4b690d4781bcff15131d181077746d1093ec1414b4acae5"
     },
     {
       "path": "./areas/princess-gallery/walkway-lift.js",
@@ -975,7 +975,7 @@
     },
     {
       "path": "./core/collision-grid.js",
-      "revision": "bd5c1d25b6ed778a6d5e896e7a40f8d6b73bd95aee84a90702568f278228b04d"
+      "revision": "3f39e8668b7f4eb8fd1c9b8b7804dd9f882def86f0f232d43d4b7492f7fec5f0"
     },
     {
       "path": "./core/controls.js",
@@ -991,7 +991,7 @@
     },
     {
       "path": "./core/frame-meter.js",
-      "revision": "92f77c3aba06c14d4c5d3734e4ca9f4aad5426d01b9334af83f5d0c252af709f"
+      "revision": "04d4395cd318d35effe75a1d87f22381e3ea6cf0194ff384e7f88a6394c8df05"
     },
     {
       "path": "./core/game.js",
