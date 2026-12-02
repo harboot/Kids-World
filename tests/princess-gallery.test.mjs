@@ -2072,6 +2072,13 @@ test('ordinary gallery visitors use clean shared clothes without legacy chest an
     const costume=crowd.getObjectByName(name).getObjectByName('Visitor local costume');
     assert.ok(costume.children.some(mesh=>mesh.isMesh),name+' retains role-specific clothing or accessories');
   }
+  const queueCostume = crowd.getObjectByName('Lobby ticket queue adult').getObjectByName('Visitor local costume');
+  const satchelCostume = crowd.getObjectByName('Royal Wing visitor with satchel').getObjectByName('Visitor local costume');
+  assert.equal(queueCostume.children.length, 1);
+  for (const attribute of ['position', 'color']) {
+    assert.deepEqual(queueCostume.children[0].geometry.getAttribute(attribute).array,
+      satchelCostume.children[0].geometry.getAttribute(attribute).array, 'the queue adult only adds the satchel');
+  }
   assert.ok(crowd.getObjectByName('Gallery janitor').getObjectByName('Janitor mop'));
 });
 
