@@ -87,7 +87,7 @@ const infill = [
   ['apartments', 30, -4, east, 13, 8, 6],
   ['rowhouse', 30, 10, east, 8, 6, 2],
   ['offices', 65, -3, north, 16, 10, 10],
-  ['shops', 82, 4, east, 11, 8, 1, 'BIKE SHOP'],
+  ['shops', 82, 4, east, 11, 8, 1, 'BIKE SHOP', 'bicycle'],
   ['apartments', 81, 15, 0, 13, 9, 7],
   ['rowhouse', 63, 15, 0, 12, 9, 2],
   // South courtyards and meadow frontage
@@ -97,7 +97,7 @@ const infill = [
   ['rowhouse', -69, 46, north, 9, 10, 2],
   ['apartments', -55, 49, north, 12, 11, 3],
   ['house', -63, 58, west, 5, 5.4],
-  ['shops', -16, 47, north, 10, 10, 1, 'PANTRY'],
+  ['shops', -16, 47, north, 10, 10, 1, 'DONUT SHOP', 'donut'],
   ['shops', 22, 47, north, 11, 10, 1, 'GROCERY'],
   ['apartments', 58, 46, north, 13, 12, 6],
   ['offices', 81, 46, north, 17, 12, 9],
@@ -105,8 +105,8 @@ const infill = [
   ['shops', 55, 75, east, 12, 7, 1, 'GARDEN SUPPLY'],
   ['house', 30, 56, east, 7, 7],
 ];
-export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1, label]) =>
-  ({ kind, x, z, yaw, width, depth, floors, label }));
+export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1, label, display]) =>
+  ({ kind, x, z, yaw, width, depth, floors, label, display }));
 
 export const footpaths = [
   [[-90, -59], [-85, -59], [-85, -53], [-70, -53], [-70, -62], [-54, -62], [-54, -66], [-50, -66]],
@@ -132,9 +132,9 @@ export function worldPoint({ x, z, yaw }, localX, localZ) {
 
 // Width, depth and entry clearance are shared by the shell and its collision walls.
 export const sites = {
-  'fire-station': { name: 'Fire Station', color: 0xdf5047, trim: 0xffbd74, width: 23, depth: 15, height: 7, bays: 3, feature: 'tower' },
+  'fire-station': { name: 'Fire Station', color: 0xdf5047, trim: 0xffbd74, width: 23, depth: 15, height: 7, bays: 3, feature: 'tower', upperStory: true },
   hospital: { name: 'Hospital', color: 0xeef2e9, trim: 0x31b6a7, width: 24, depth: 15, height: 7.8, bays: 2, feature: 'cross' },
-  'police-station': { name: 'Police Station', color: 0x638fd8, trim: 0x243e73, width: 23, depth: 14, height: 7.4, bays: 2, feature: 'shield' },
+  'police-station': { name: 'Police Station', color: 0x638fd8, trim: 0x243e73, width: 23, depth: 14, height: 7.4, bays: 1, bayWidth: 3.9, bayHeight: 3.25, feature: 'shield', upperStory: true },
   'construction-site': { name: 'Construction Site', color: 0xeeb85a, trim: 0x984b3e, width: 23, depth: 14, height: 6.4, bays: 2, feature: 'crane' },
   'auto-workshop': { name: 'Auto Workshop', color: 0x4ba8b7, trim: 0x27535c, width: 23, depth: 15, height: 6.7, bays: 3, feature: 'sawtooth' },
   restaurant: { name: 'Restaurant', color: 0xf39765, trim: 0xb52d57, width: 22, depth: 14, height: 6.8, bays: 1, feature: 'awning' },
@@ -144,3 +144,18 @@ export const sites = {
   'city-services': { name: 'City Services', color: 0x7caf89, trim: 0x375e52, width: 23, depth: 15, height: 7, bays: 3, feature: 'tanks' },
   bank: { name: 'Bank', color: 0xe9d3af, trim: 0x4d8879, width: 23, depth: 14, height: 7.8, bays: 1, feature: 'portico' },
 };
+
+export function siteFootprint(site, x = 0, z = 0) {
+  const front = z - 3.8 + site.depth / 2;
+  const back = front - site.depth;
+  const left = x - site.width / 2;
+  const right = x + site.width / 2;
+  const bayWidth = site.bayWidth ?? 5.1;
+  const openings = Array.from({ length: site.bays }, (_, index) => ({
+    x: left + 1 + bayWidth / 2 + index * (bayWidth + 0.85),
+    width: bayWidth,
+    height: site.bayHeight ?? 4.1,
+  }));
+  openings.push({ x: right - 2.25, width: 2.2, height: 2.85 });
+  return { left, right, front, back, openings };
+}

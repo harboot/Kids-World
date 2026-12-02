@@ -1,4 +1,5 @@
 import { parkingLots } from './layout.js';
+import { addCafeTable } from './shop-displays.js';
 
 const teal = 0x326b72;
 const cream = 0xffedcb;
@@ -14,6 +15,14 @@ export function addStreetscape(city, localCity) {
   addPlayCourt(city, -60, -56);
   addPocketPlaza(city, 32, -61);
   addCommunityGarden(city, -30, 70);
+  for (const [x, z] of [[21.1, -28.9], [-17, 22.2], [51.9, 62.5]]) addHydrant(city, x, z);
+  for (const [x, z] of [[15.1, 36.5], [-55.2, -28.9]]) addMailbox(city, x, z);
+  for (const [x, z] of [[17.5, 17.2], [24.3, 18.6]]) addCafeTable(city, x, z, 0, 0xe9a35b);
+  for (const [x, z, yaw, label] of [
+    [2.6, 19.15, 0, 'CITY PARK'],
+    [47.3, 20.1, Math.PI / 2, 'MARKET STREET'],
+  ]) addBanner(localCity({ x, z, yaw }), label);
+  addNewspaperStand(localCity({ x: -10.2, z: 38.65, yaw: Math.PI }));
 
   for (const [x, z, yaw] of [[-55.5, 8, Math.PI / 2], [-12, -2, Math.PI / 2], [57, 65, Math.PI / 2], [73, 23, Math.PI]]) {
     const furniture = localCity({ x, z, yaw });
@@ -189,4 +198,49 @@ function addCommunityGarden({ part, collide }, x, z) {
       collide(bedX, bedZ, 1.9, 2.85, 0.58);
     }
   }
+}
+
+function addHydrant({ part, collide }, x, z) {
+  const red = 0xd65347;
+  part('round', red, x, 0.46, z, 0.49, 0.84, 0.49);
+  part('round', 0xf3a76d, x, 0.91, z, 0.56, 0.16, 0.56);
+  part('box', red, x, 0.52, z, 0.87, 0.23, 0.23);
+  for (const side of [-1, 1]) {
+    part('pole', cream, x + side * 0.43, 0.52, z, 0.23, 0.13, 0.23,
+      { yaw: Math.PI / 2, pitch: Math.PI / 2 });
+  }
+  collide(x, z, 0.98, 0.5, 0.99);
+}
+
+function addMailbox({ part, collide }, x, z) {
+  const blue = 0x456cb9;
+  part('box', blue, x, 0.77, z, 0.82, 1.13, 0.7);
+  part('roof', blue, x, 1.38, z, 0.84, 0.24, 0.73);
+  part('box', cream, x, 1.06, z + 0.37, 0.62, 0.22, 0.08);
+  part('box', navy, x, 1.06, z + 0.418, 0.43, 0.065, 0.03);
+  for (const side of [-1, 1]) {
+    part('box', navy, x + side * 0.27, 0.12, z, 0.14, 0.24, 0.61);
+  }
+  collide(x, z, 0.82, 0.7, 1.5);
+}
+
+function addBanner({ part, collide, sign }, label) {
+  part('pole', navy, 0, 1.89, 0, 0.15, 3.78, 0.15);
+  part('box', teal, 0.83, 3.1, 0, 1.68, 0.64, 0.13);
+  part('box', cream, 0.83, 2.73, 0, 1.57, 0.13, 0.12);
+  sign(label, teal, 0.83, 3.1, 0.081, 1.56, 0.54, 384, 128);
+  collide(0, 0, 0.15, 0.15, 3.78);
+}
+
+function addNewspaperStand({ part, collide, sign }) {
+  part('box', 0xb86c4d, 0, 0.62, 0, 2.49, 1.22, 1.1);
+  part('box', cream, 0, 1.25, 0, 2.65, 0.14, 1.29);
+  part('box', 0x9a6251, 0, 1.83, -0.43, 2.44, 1.15, 0.13);
+  part('box', teal, 0, 2.45, 0, 2.66, 0.23, 1.45);
+  sign('NEWS', teal, 0, 2.45, 0.75, 1.46, 0.2, 320, 64);
+  for (const x of [-0.73, 0, 0.73]) {
+    part('box', cream, x, 1.36, 0.25, 0.48, 0.09, 0.48);
+    part('box', 0xd89a62, x, 1.413, 0.15, 0.35, 0.018, 0.16, { cutoff: 55 });
+  }
+  collide(0, 0, 2.49, 1.1, 2.57);
 }
