@@ -120,9 +120,7 @@ export function masonryKit(THREE, scene) {
         const mesh = new THREE.Mesh(geometry, label);
         mesh.rotation.y = side < 0 ? Math.PI : 0;
         mesh.position.set(x * side, y, z + side * .106);
-        mesh.computeBoundingSphere();
         scene.add(mesh);
-        }
       }
     },
     wing(side, draw) {
@@ -169,7 +167,9 @@ export function masonryKit(THREE, scene) {
           mesh.setMatrixAt(i, part.matrix);
           mesh.setColorAt(i, color.setHex(part.paint));
         });
-        scene.add(mesh);
+          mesh.computeBoundingSphere();
+          scene.add(mesh);
+        }
       }
     },
   };
