@@ -1,3 +1,5 @@
+import { createCollisionGrid } from '../../core/collision-grid.js';
+import { PLAYER_RADIUS } from '../../core/movement.js';
 import { addClearanceOutline, clearanceMaterial } from './clearance.js';
 import { buildBuildings } from './buildings.js';
 import { decorateVillage } from './decorations.js';
@@ -55,10 +57,22 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
   const poseBystanders = buildBystanders(kit, terrain.getGroundHeight, {obstacles, blocksGround:terrain.blocksGround});
   const interactions = [fountain.interaction, ...missions.interactions];
   kit.finish();
+  const collisionGrid = createCollisionGrid(obstacles, {cellSize:8, radius:PLAYER_RADIUS});
   const villageColliders = scene.children.filter(actor => actor.userData.villageColliderHeight);
+  // Keep NPC blocking separate from the height-based obstacle solver: NPCs
+  // must not become walkable surfaces and players must be able to escape overlap.
+  const actors = villageColliders.map(actor => ({
+    actor, dynamicCollision: true,
+    get left() { return actor.position.x - .27; },
+    get right() { return actor.position.x + .27; },
+    get front() { return actor.position.z - .27; },
+    get back() { return actor.position.z + .27; },
+  }));
+  const actorGrid = createCollisionGrid(actors, {cellSize:8, radius:PLAYER_RADIUS});
   function blocksVillager(x, z, radius, feet, from) {
     const reach = (radius + 0.27) ** 2;
-    return villageColliders.some(actor => {
+    const candidates = radius <= PLAYER_RADIUS ? actorGrid.query(x,z) : actors;
+    return candidates.some(({actor}) => {
       const { x: ax, y: base, z: az } = actor.position;
       if (feet >= base + actor.userData.villageColliderHeight || feet + 1.47 <= base) return false;
       const target = (x - ax) ** 2 + (z - az) ** 2;
@@ -78,6 +92,7 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
       return Boolean(from && (lookout.blocks(x, z, radius, feet, from) || balcony.blocks(x, z, radius, feet, from)));
     },
     obstacles,
+    collisionGrid,
     interactions,
     get missionStatus() { return missions.missionStatus; },
     reset() {
@@ -86,6 +101,7 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
       poseBystanders(0, true, 0, undefined, true);
       fountain.reset();
       missions.reset();
+      actorGrid.refreshDynamic();
     },
     update(dt, player, frameElapsed = dt) {
       if (!isActive()) return;
@@ -95,6 +111,7 @@ function loadVillage({ THREE, scene, viewmodel, hud, signal, touch, reducedMotio
       poseBystanders(elapsed, still, dt, player);
       fountain.update(elapsed, still);
       missions.update(dt, player, elapsed, still, frameElapsed);
+      actorGrid.refreshDynamic();
     },
   };
 }
