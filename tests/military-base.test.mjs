@@ -632,3 +632,12 @@ test('hospital has one waiting bench, divided treatment bays and always-on recov
   assert.equal(walkElevation(area,from,center.x,center.z,0,true),null);
   area.reset();assert.equal(scan.visible,true);
 });
+
+test('rectangular district blocks preserve the outer loop and central streets',async t=>{
+  const {worlds,visit}=await fixture();t.after(worlds.unload);
+  const road=visit.scene.getObjectByName('Road network around the district islands');
+  const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0);
+  for(const [x,z] of [[-61,0],[61,0],[0,-52],[-40,49],[8,0],[-31,0],[-12,22],[34,21],[0,67]]){
+    ray.set(new THREE.Vector3(x,3,z),down);assert.ok(ray.intersectObject(road,false).length,'street at '+x+','+z);
+  }
+});
