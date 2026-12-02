@@ -1,4 +1,4 @@
-import { spatialBuckets } from '../../core/object-distance.js';
+import { chunkStaticGeometry } from '../../core/spatial-geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { fence } from './layout.js';
 
@@ -63,26 +63,9 @@ export function buildTerrain(kit) {
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-  const triangles = Array.from({length:points.count/3}, (_,i)=>i*3);
-  const cells = spatialBuckets(triangles, i=>[
-    (points.getX(i)+points.getX(i+1)+points.getX(i+2))/3,
-    (points.getZ(i)+points.getZ(i+1)+points.getZ(i+2))/3,
-  ]);
-  for (const [cell, indices] of cells.entries()) {
-    const chunk = new THREE.BufferGeometry();
-    // Copy entire triangles, including normals and UVs; no resampling or seams.
-    for (const [name, attribute] of Object.entries(geometry.attributes)) {
-      const array = new attribute.array.constructor(indices.length*3*attribute.itemSize);
-      let offset=0;
-      for (const i of indices) {
-        const start=i*attribute.itemSize;
-        array.set(attribute.array.subarray(start,start+3*attribute.itemSize),offset);
-        offset+=3*attribute.itemSize;
-      }
-      chunk.setAttribute(name,new THREE.BufferAttribute(array,attribute.itemSize,attribute.normalized));
-    }
-    chunk.computeBoundingSphere();
-    const landscape = new THREE.Mesh(chunk,material);
+  // CORE helper resolves bucket member indices to complete source triangles.
+  for (const [cell, chunk] of chunkStaticGeometry(THREE, geometry, 32).entries()) {
+    const landscape = new THREE.Mesh(chunk, material);
     landscape.name = 'Moonlit desert dunes and sandstone hills / cell '+cell;
     landscape.receiveShadow = true;
     scene.add(landscape);
