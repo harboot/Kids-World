@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
+import { registerRoomOcclusion, withRoomOcclusion } from '../core/room-occlusion.js';
+test('portal visibility, near-room safety and render-only restoration',()=>{
+ const scene=new THREE.Scene(),room=new THREE.Group(),content=new THREE.Group();
+ scene.add(room);room.add(content);
+ const camera=new THREE.PerspectiveCamera(60,1,.1,115);
+ camera.position.set(0,2,30);camera.lookAt(0,2,0);
+ registerRoomOcclusion(THREE,scene,room,[content],[{min:[-3,0,9],max:[3,7,11]}],{width:20,depth:20,height:20});
+ const stats={};
+ withRoomOcclusion(scene,camera,()=>assert.equal(content.visible,true),stats);
+ camera.lookAt(0,2,60);
+ withRoomOcclusion(scene,camera,()=>assert.equal(content.visible,false),stats);
+ assert.equal(content.visible,true);assert.equal(stats.culled,1);
+ camera.position.set(0,2,0);camera.lookAt(0,2,30);
+ withRoomOcclusion(scene,camera,()=>assert.equal(content.visible,true),stats);
+ camera.position.set(0,2,30);camera.lookAt(0,2,60);
+ assert.throws(()=>withRoomOcclusion(scene,camera,()=>{throw Error('render');},stats));
+ assert.equal(content.visible,true);
+});

@@ -1,3 +1,4 @@
+import { registerRoomOcclusion } from '../../core/room-occlusion.js';
 import { buildTicketPost } from './ticket-post.js';
 import { addGroup, paintCanvasTexture, SURFACE_GAP } from '../../core/geometry.js';
 import { PLAYER_ONLY_LAYER } from '../../core/render-layers.js';
@@ -374,7 +375,28 @@ export function buildGallery(THREE, scene, document, obstacles, services) {
     const context = { THREE, document, bay, exhibit, parts, obstacles, interiorFace, outline,
       reducedMotion: services.reducedMotion, camera: services.camera, isActive: services.isActive,
       isPlayerGrounded: services.isPlayerGrounded, playCue: services.playCue };
+    const existing = new Set(bay.children);
     const visit = build ? build(context) : buildPreviewDisplay({ ...context, palette: { gold, ivory, plum } });
+    if (fullWalls) {
+      // Only exhibit content, never shell walls, entrance or facade.
+      const interior = bay.children.filter(child => !existing.has(child));
+      // Keep shadow-casting content untouched (cached shadow maps).
+      const safe = interior.filter(child => {
+        let casts = false;
+        child.traverse(object => { if (object.castShadow) casts = true; });
+        return !casts;
+      });
+      const half = entrance / 2 + .6;
+      const portals = [
+        { min: [-half,-.5,front-1], max:[half,7.1,front+1] },
+        { min: [-half,WALKWAY_HEIGHT-.8,front-1], max:[half,WALKWAY_HEIGHT+3.8,front+1] },
+        // Open roof: conservatively include the entire top as a possible aperture.
+        { min: [-bounds.width/2-1,bounds.height-.5,-front-1],
+          max:[bounds.width/2+1,bounds.height+.5,front+1] },
+      ];
+      // Rapunzel has a roof, but retaining the top aperture is intentionally conservative.
+      registerRoomOcclusion(THREE,scene,bay,safe,portals,bounds);
+    }
     exhibitVisits.push({ id, ...visit });
   }
   buildScenicEdges({ THREE, parent: shell, parts, obstacles });
