@@ -170,7 +170,7 @@ test('interior lights remain on at a distance before and after generator activat
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
   const area=militaryBase.load({THREE,scene,camera});
   const lights=[];scene.traverse(o=>{if(o.name.startsWith('Always-on interior light / '))lights.push(o);});
-  assert.equal(lights.length,10);
+  assert.equal(lights.length,11);
   const intensities=lights.map(o=>o.intensity);
   assert.ok(lights.every(o=>o.isPointLight&&o.intensity>0&&!o.castShadow));
   area.update(.1,{x:65,y:1.68,z:55});
@@ -278,5 +278,31 @@ test('flat energy junctions and raised-to-flat adapters use separate levels',()=
   assert.ok(network.getObjectByName('Energy pipe flat transition'));
   assert.equal(new Set(joints.map(o=>o.position.toArray().join(','))).size,joints.length);
   assert.ok(joints.every(o=>o.getObjectByName('Energy junction indicator').position.y>.09));
+  area.unload();
+});
+
+test('roof searchlights are elevated and sweep with aligned beams, then reset',()=>{
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
+  const area=militaryBase.load({THREE,scene,camera,reducedMotion:()=>false});
+  const names=['West lookout','Northwest lookout','Northeast lookout','South lookout'];
+  const initial=names.map(name=>{
+    const head=scene.getObjectByName(name+' roof searchlight');
+    assert.ok(head.parent.name.endsWith('searchlight mast'));
+    assert.ok(head.getWorldPosition(new THREE.Vector3()).y>9.5);
+    return head.rotation.y;
+  });
+  area.update(2,{x:0,y:1.68,z:0});
+  for(const [i,name] of names.entries()){
+    const mount=scene.getObjectByName(name+' roof searchlight');
+    const head=mount.getObjectByName('Searchlight tilted housing');
+    const beam=scene.getObjectByName(name+' searchlight beam');
+    assert.notEqual(mount.rotation.y,initial[i]);
+    const lens=head.localToWorld(new THREE.Vector3(0,0,.54));
+    const tip=beam.localToWorld(new THREE.Vector3(0,.5,0));
+    assert.ok(lens.distanceTo(tip)<1e-5);
+    assert.ok(Math.abs(beam.localToWorld(new THREE.Vector3(0,-.5,0)).y-.12)<1e-5);
+  }
+  area.reset();
+  for(const [i,name] of names.entries())assert.equal(scene.getObjectByName(name+' roof searchlight').rotation.y,initial[i]);
   area.unload();
 });

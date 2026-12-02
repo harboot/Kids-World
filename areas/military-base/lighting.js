@@ -196,33 +196,62 @@ export function createNightLighting({ kit, moving, props, missions, generator, t
     switchedFixtures.push({lit,item});
     if(directions)kit.sign(pole,directions[0],0,3.14,.13,1.78,.38,{sub:directions[1]});
   }
-  // Roof-mounted watchtower searchlights. The fixed beam is a cheap
-  // transparent cone, while ground wash and nearby illumination reuse the
-  // existing four-light pool. No shadow maps or extra dynamic lights.
-  for(const name of ['West lookout','Northwest lookout','Northeast lookout','South lookout']){
+  // Raised mast and independent animated pan/tilt assembly. Beam and
+  // pool center are derived from the actual lens axis (not separate angles).
+  const searchlights=[];
+  const searchlightBeamGeometry=new THREE.ConeGeometry(1,1,14,1,true);
+  const searchlightBeamMaterial=new THREE.MeshBasicMaterial({
+    color:0xffe6ad,transparent:true,opacity:.075,depthWrite:false,
+    side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false});
+  for(const [i,name] of ['West lookout','Northwest lookout','Northeast lookout','South lookout'].entries()){
     const tower=scene.getObjectByName(name);
     if(!tower)continue;
     const heading=Math.atan2(-tower.position.x,-tower.position.z);
-    const mount=group(name+' roof searchlight',0,8.07,0,heading,tower);
-    box(mount,0x30454c,0,.08,0,.82,.16,.76);
-    kit.part(mount,'drum',0x6e8587,0,.24,0,.31,.22,.31);
+    const mast=group(name+' searchlight mast',0,7.79,0,0,tower);
+    box(mast,0x30454c,0,.09,0,.90,.18,.82);
+    kit.part(mast,'drum',0x70888a,0,1.02,0,.16,1.92,.16);
+    for(const y of [.26,1.65,1.98])kit.part(mast,'drum',0x526b72,0,y,0,.23,.13,.23);
+    for(const side of [-1,1]){
+      kit.beam(mast,0x526b72,[side*.34,.19,0],[0,.82,0],.075);
+      kit.beam(mast,0x526b72,[0,.19,side*.32],[0,.82,0],.075);
+    }
+    const mount=group(name+' roof searchlight',0,2.07,0,heading,mast);
+    moving.box(mount,0x30454c,0,.08,0,.82,.16,.76);
+    moving.add(mount,'drum',0x6e8587,0,.24,0,.31,.22,.31);
     const head=group('Searchlight tilted housing',0,.47,0,0,mount);
-    head.rotation.x=.37;
-    kit.part(head,'drum',0x526b72,0,0,0,.32,.74,.32,[Math.PI/2,0,0]);
-    kit.part(head,'drum',0x263a43,0,0,.40,.36,.14,.36,[Math.PI/2,0,0]);
-    kit.part(head,'drum',0xfff0c4,0,0,.49,.29,.035,.29,[Math.PI/2,0,0],true);
-    for(const s of [-1,1])box(mount,0x586d70,s*.39,.40,0,.11,.57,.16);
-    const start=head.localToWorld(new THREE.Vector3(0,0,.54));
-    const end=new THREE.Vector3(start.x+Math.sin(heading)*20,.12,start.z+Math.cos(heading)*20);
-    const axis=new THREE.Vector3().subVectors(start,end);
-    const mesh=new THREE.Mesh(new THREE.ConeGeometry(3.6,axis.length(),14,1,true),
-      new THREE.MeshBasicMaterial({color:0xffe6ad,transparent:true,opacity:.07,depthWrite:false,
-        side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));
-    mesh.name=name+' searchlight beam';mesh.position.copy(start).add(end).multiplyScalar(.5);
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axis.normalize());
-    mesh.raycast=()=>{};scene.add(mesh);
-    source(end.x,2.6,end.z,{name:name+' searchlight',color:0xffe6ad,radius:4.2,range:13,intensity:68,priority:2,requiresPower:false});
+    moving.add(head,'drum',0x526b72,0,0,0,.32,.74,.32,[Math.PI/2,0,0]);
+    moving.add(head,'drum',0x263a43,0,0,.40,.36,.14,.36,[Math.PI/2,0,0]);
+    moving.add(head,'drum',0xfff0c4,0,0,.49,.29,.035,.29,[Math.PI/2,0,0],true);
+    for(const side of [-1,1])moving.box(mount,0x586d70,side*.39,.40,0,.11,.57,.16);
+    const mesh=new THREE.Mesh(searchlightBeamGeometry,searchlightBeamMaterial);
+    mesh.name=name+' searchlight beam';mesh.raycast=()=>{};scene.add(mesh);
+    const item=source(tower.position.x,2.6,tower.position.z,{
+      name:name+' searchlight',color:0xffe6ad,radius:4.2,range:13,intensity:68,priority:2,requiresPower:false});
+    searchlights.push({mount,head,mesh,item,heading,phase:i*1.71,rate:.19+i*.012});
   }
+  const beamStart=new THREE.Vector3(),beamDirection=new THREE.Vector3(),beamEnd=new THREE.Vector3(),beamAxis=new THREE.Vector3();
+  const beamUp=new THREE.Vector3(0,1,0),beamRotation=new THREE.Quaternion();
+  let searchlightTick=null;
+  function updateSearchlights(time){
+    const tick=Math.floor(time*20);
+    if(searchlightTick===tick)return;
+    searchlightTick=tick;
+    for(const {mount,head,mesh,item,heading,phase,rate} of searchlights){
+      mount.rotation.y=heading+.67*Math.sin(time*rate+phase);
+      head.rotation.x=.43+.065*Math.sin(time*rate*.72+phase);
+      head.updateWorldMatrix(true,false);
+      beamStart.set(0,0,.54).applyMatrix4(head.matrixWorld);
+      beamDirection.set(0,0,1).transformDirection(head.matrixWorld);
+      const length=(.12-beamStart.y)/beamDirection.y;
+      beamEnd.copy(beamStart).addScaledVector(beamDirection,length);
+      beamAxis.copy(beamDirection).negate();
+      mesh.position.copy(beamStart).add(beamEnd).multiplyScalar(.5);
+      mesh.quaternion.copy(beamRotation.setFromUnitVectors(beamUp,beamAxis));
+      mesh.scale.set(length*.15,length,length*.15);
+      item.x=beamEnd.x;item.z=beamEnd.z;
+    }
+  }
+  updateSearchlights(0);
   // Persistent interior lights are attached to their building, never selected
   // by player distance or generator state. A small fixed number of shadow-free
   // lights covers rooms instead of allocating one light per ceiling fixture.
@@ -238,6 +267,7 @@ export function createNightLighting({ kit, moving, props, missions, generator, t
   roomLight('Central Headquarters',0,3.65,-4.2,cool,80,14);
   roomLight('Central Headquarters',0,3.65,4.6,cool,80,14);
   roomLight('Field Hospital',0,2.85,-.5,cool,62,12);
+  roomLight('Supply Depot',0,3.95,-.4,warm,95,16);
   roomLight('Barracks 01',0,2.60,0,warm,52,11);
   roomLight('Barracks 02',0,2.60,0,warm,52,11);
   roomLight('Generator building',0,2.70,0,warm,38,8);
@@ -315,15 +345,16 @@ export function createNightLighting({ kit, moving, props, missions, generator, t
   glow.setColorAt(pools.length, color.setHex(0xffe6be));
   const headlamp = { x: 0, y: 2, z: 0, color: 0xffe9c4, range: scoutHeadlights.range, intensity: scoutHeadlights.intensity, name: 'Scout headlights' };
   const candidates = [];
-  function update(position) {
+  function update(position,time=0) {
+    updateSearchlights(time);
     const px = position?.x ?? 0, py = position?.y ?? 1.68, pz = position?.z ?? 0;
     kit.setBuildingPower(generator.powered);
     let dirty = false;
     for (const {lit,item} of switchedFixtures) lit.scale.setScalar(item.active()?1:0);
     pools.forEach((pool, i) => {
       const enabled = pool.item.active();
-      if (pool.active === enabled) return;
-      pool.active = enabled;
+      if (pool.active === enabled && pool.x === pool.item.x && pool.z === pool.item.z) return;
+      pool.active = enabled;pool.x=pool.item.x;pool.z=pool.item.z;
       writePool(i, pool.item.x, pool.floor, pool.item.z, pool.radius, pool.radius, 0, enabled);
       dirty = true;
     });
