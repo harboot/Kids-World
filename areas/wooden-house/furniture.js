@@ -451,5 +451,192 @@ export function buildFurniture(THREE, scene, builder) {
     };
   }
 
+
+  // Static Phase 1 details share the architecture batches; no per-frame work.
+  function interiorDetails() {
+    const root = group('Cozy family interior details', 0, 0, 0);
+    const at = (name,x,y,z,yaw=0) => {
+      const g=group(name,x,y,z,root); g.rotation.y=yaw; return g;
+    };
+    const block=(g,c,x,y,z,w,h,d,shape='box')=>part(g,c,x,y,z,w,h,d,shape);
+    const shelf=(g,w,d,y)=>block(g,oak,0,y,0,w,.08,d);
+    function photo(x,y,z,yaw,w=.58,h=.46,people=2){
+      const g=at('Framed family portrait',x,y,z,yaw);
+      block(g,walnut,0,0,0,w,h,.055);
+      block(g,linen,0,0,.037,w-.08,h-.08,.021);
+      for(let i=0;i<people;i++){
+        const px=(i-(people-1)/2)*(w-.13)/people, s= i>1?.76:1;
+        block(g,[teal,rose,blue,gold][i%4],px,-.075,.059,.12*s,.15*s,.023,'ball');
+        block(g,0xd99a71,px,.05*s,.067,.095*s,.105*s,.027,'ball');
+        block(g,walnut,px,.087*s,.081,.099*s,.048*s,.027,'ball');
+      }
+      return g;
+    }
+    function bottle(g,x,y,z,c,h=.24){
+      block(g,c,x,y+h/2,z,.13,h,.13,'round');
+      block(g,linen,x,y+h*.45,z,.137,.075,.137,'round');
+      block(g,walnut,x,y+h+.022,z,.10,.044,.10,'round');
+    }
+    function fruit(g,x,y,z,c,s=.14){
+      block(g,c,x,y+s*.5,z,s,s,s,'ball');
+      block(g,leaf,x+.025,y+s,z,.068,.027,.035,'ball').rotation.z=.45;
+    }
+    function bowl(g,x,y,z){
+      block(g,cream,x,y+.06,z,.38,.12,.38,'taper');
+      for(const [dx,dz,c] of [[-.10,-.06,rose],[.09,-.05,gold],[0,.10,leaf]])fruit(g,x+dx,y+.11,z+dz,c,.145);
+    }
+    function smallLamp(g,x,y,z){
+      block(g,walnut,x,y+.035,z,.25,.07,.25,'round');
+      block(g,gold,x,y+.23,z,.052,.34,.052,'round');
+      block(g,cream,x,y+.45,z,.34,.23,.34,'taper').rotation.z=Math.PI;
+    }
+    // Living room: tabletop props remain within the original collision footprint.
+    const coffee=at('Coffee table reading accessories',-3.49,.575,2.32);
+    block(coffee,rose,-.20,.022,-.03,.25,.044,.30).rotation.y=-.18;
+    block(coffee,linen,-.20,.048,-.03,.23,.014,.27).rotation.y=-.18;
+    block(coffee,ink,.20,.027,-.19,.12,.054,.27);
+    for(let i=0;i<4;i++)block(coffee,i===0?rose:0xaeb9bd,.20,.057,-.27+i*.047,.052,.014,.025);
+    block(coffee,plum,-.22,.051,.34,.19,.102,.18,'round');
+    block(coffee,linen,-.22,.104,.34,.14,.018,.14,'round');
+    const lamp=at('Living room floor lamp',-7.98,0,3.55);
+    block(lamp,walnut,0,.055,0,.46,.11,.46,'round');
+    block(lamp,gold,0,.87,0,.064,1.63,.064,'round');
+    block(lamp,cream,0,1.78,0,.55,.35,.55,'taper').rotation.z=Math.PI;
+    solid(-7.98,3.55,.55,.55,1.96);
+    photo(-7.4,1.88,5.43,Math.PI,.68,.55,4);
+    photo(-5.85,1.92,5.43,Math.PI,.52,.42,2);
+    const throwBlanket=at('Folded sofa throw',-2.07,0,1.65,-Math.PI/2);
+    block(throwBlanket,cream,-1.03,.861,.04,.27,.045,.68);
+    block(throwBlanket,cream,-1.16,.64,.05,.04,.39,.66);
+    for(let i=0;i<4;i++)block(throwBlanket,rose,-1.185,.58,.05+(i-1.5)*.14,.02,.27,.032);
+    // Entry bench doubles as a shoe rack, without adding another floor obstacle.
+    const entry=at('Entry shoes and umbrella hooks',-6.10,0,4.73);
+    for(let i=0;i<4;i++){
+      const x=(i-1.5)*.29;
+      block(entry,i<2?plum:teal,x,.11,0,.20,.16,.31,'ball');
+      block(entry,cream,x,.046,.025,.20,.055,.33,'ball');
+    }
+    const hooks=at('Entry wall hooks and umbrella',-5.20,1.28,5.43,Math.PI);
+    block(hooks,oak,0,.25,0,.52,.13,.075);
+    for(const x of [-.17,.17])block(hooks,gold,x,.23,.075,.055,.10,.10);
+    block(hooks,blue,-.17,-.14,.10,.18,.61,.18,'taper').rotation.z=.12;
+    block(hooks,walnut,-.17,.22,.10,.055,.18,.055,'round');
+    block(hooks,rose,.17,.13,.12,.24,.10,.22,'ball');
+    // Kitchen prep station uses an unused section of rear wall, away from sink/stove animations.
+    const prep=at('Kitchen breakfast and preparation counter',6.85,0,-4.67);
+    block(prep,sage,0,.46,0,1.63,.92,.83);
+    for(const x of [-.40,.40]){
+      block(prep,mint,x,.45,.43,.73,.68,.042);
+      block(prep,walnut,x,.68,.47,.20,.045,.05);
+    }
+    block(prep,linen,0,.965,0,1.70,.09,.91);
+    solid(6.85,-4.67,1.70,.93,1.44);
+    block(prep,honey,-.47,1.036,.08,.49,.052,.32);
+    for(let i=0;i<3;i++)block(prep,0xe0ad68,-.48+i*.10,1.12,.08,.09,.13,.22,'ball');
+    block(prep,0xb6c8c9,.14,1.16,.06,.39,.29,.29,'ball');
+    for(const x of [.055,.225])block(prep,ink,x,1.304,.06,.055,.015,.19);
+    block(prep,cream,.59,1.18,-.12,.18,.33,.18);
+    block(prep,blue,.59,1.37,-.12,.14,.055,.14);
+    bowl(prep,.52,1.01,.24);
+    const spices=at('Kitchen spice shelf',6.72,1.68,-5.05);
+    shelf(spices,1.48,.36,0);
+    for(let i=0;i<5;i++)bottle(spices,(i-2)*.25,.04,0,[rose,gold,leaf,honey,cream][i],.19+i%2*.045);
+    const rail=at('Hanging kitchen utensils',6.8,1.36,-5.13);
+    block(rail,walnut,0,0,0,1.2,.045,.065);
+    for(let i=0;i<3;i++){
+      const x=(i-1)*.31;
+      block(rail,honey,x,-.17,.045,.047,.28,.045);
+      block(rail,0xa2babc,x,-.35,.048,.13,.17,.045,'ball');
+    }
+    // Dining table decorations sit in the central runner, clear of four moving plates.
+    const dining=at('Dining table fruit and flowers',3.08,1.002,2.28);
+    bowl(dining,0,0,-.32);
+    block(dining,teal,0,.135,.31,.20,.27,.20,'taper');
+    for(let i=0;i<3;i++){
+      const x=(i-1)*.07;
+      block(dining,leaf,x,.35,.31,.025,.28,.025,'round');
+      block(dining,i===1?gold:rose,x,.50+i%2*.05,.31,.13,.12,.13,'ball');
+    }
+    // Boy's room: study desk against the west wall, not on the mission rug.
+    const study=at('Blue bedroom study desk and toys',-8.02,UPSTAIRS,-3.70,Math.PI/2);
+    block(study,oak,0,.76,0,1.48,.10,.66);
+    for(const x of [-.64,.64])for(const z of [-.25,.25])block(study,walnut,x,.38,z,.09,.76,.09);
+    block(study,blue,.40,.61,0,.46,.23,.55);
+    block(study,gold,.40,.61,.29,.16,.04,.05);
+    solid(-8.02,-3.70,.70,1.48,UPSTAIRS+1.46,UPSTAIRS);
+    smallLamp(study,-.49,.81,-.12);
+    block(study,blue,.02,1.02,-.06,.36,.36,.36,'ball');
+    for(const [x,y,z,w,h] of [[-.05,1.05,.09,.15,.10],[.09,.96,.10,.12,.13],[.07,1.12,-.17,.13,.10]])
+      block(study,leaf,x,y,z,w,h,.065,'ball');
+    block(study,walnut,.02,.84,-.06,.26,.065,.26,'round');
+    block(study,linen,.44,.832,.12,.33,.044,.25);
+    block(study,rose,.45,.866,.12,.035,.028,.19);
+    const toysShelf=at('Blue bedroom rocket and robot display',-8.39,UPSTAIRS+1.66,-3.70,Math.PI/2);
+    shelf(toysShelf,1.42,.34,0);
+    block(toysShelf,cream,-.40,.20,0,.16,.32,.16,'round');
+    block(toysShelf,rose,-.40,.43,0,.16,.16,.16,'peak');
+    block(toysShelf,blue,-.40,.25,.084,.08,.08,.028,'ball');
+    for(const x of [-.50,-.30])block(toysShelf,rose,x,.10,0,.08,.15,.12,'peak');
+    block(toysShelf,mint,.09,.15,0,.22,.22,.15);
+    block(toysShelf,blue,.09,.34,0,.19,.16,.15);
+    for(const x of [.045,.135])block(toysShelf,ink,x,.35,.085,.035,.035,.02,'ball');
+    for(const x of [-.055,.235])block(toysShelf,gold,x,.16,0,.06,.15,.07);
+    block(toysShelf,rose,.48,.13,0,.32,.075,.10);
+    block(toysShelf,cream,.48,.14,0,.08,.045,.30);
+    block(toysShelf,blue,.48,.20,-.12,.065,.10,.07);
+    // Girl's room: compact vanity and wardrobe stay away from the dolls and doorway.
+    const vanity=at('Rose bedroom vanity and music box',5.62,UPSTAIRS,-1.43,-Math.PI/2);
+    block(vanity,oak,0,.76,0,1.10,.10,.46);
+    for(const x of [-.46,.46])for(const z of [-.17,.17])block(vanity,walnut,x,.38,z,.075,.76,.075);
+    block(vanity,rose,0,.64,0,.92,.19,.40);
+    block(vanity,gold,0,.64,.22,.14,.04,.045);
+    block(vanity,plum,0,1.32,-.16,.63,.76,.075,'ball');
+    block(vanity,0xb9d7df,0,1.32,-.11,.52,.65,.04,'ball');
+    block(vanity,plum,-.33,.90,.05,.26,.18,.21);
+    block(vanity,gold,-.33,1.00,.05,.27,.035,.22);
+    bottle(vanity,.34,.81,.04,rose,.18);
+    solid(5.62,-1.43,.50,1.10,UPSTAIRS+1.75,UPSTAIRS);
+    const wardrobe=at('Rose bedroom clothes cupboard',.43,UPSTAIRS,-1.63,Math.PI/2);
+    block(wardrobe,plum,0,.97,0,1.06,1.94,.56);
+    for(const x of [-.25,.25]){
+      block(wardrobe,rose,x,.96,.29,.48,1.76,.045);
+      block(wardrobe,gold,x*.22,1.0,.33,.06,.12,.045);
+    }
+    block(wardrobe,oak,0,1.97,0,1.12,.08,.60);
+    solid(.43,-1.63,.60,1.12,UPSTAIRS+2.01,UPSTAIRS);
+    const rabbit=at('Stuffed bunny on dollhouse',.94,UPSTAIRS,-4.74);
+    block(rabbit,cream,.34,.86,.08,.17,.20,.15,'ball');
+    block(rabbit,cream,.34,1.02,.08,.17,.16,.15,'ball');
+    for(const x of [.29,.39]){
+      block(rabbit,cream,x,1.15,.08,.065,.19,.055,'ball');
+      block(rabbit,rose,x,1.15,.115,.034,.12,.017,'ball');
+      block(rabbit,ink,x,1.04,.15,.025,.03,.02,'ball');
+    }
+    // Upper hall and stairs: shallow wall-mounted frames leave all walkways unchanged.
+    for(const [x,y,w] of [[-5.15,1.86,.68],[-3.95,2.12,.55],[-2.85,1.80,.72],[-1.65,2.10,.50]])
+      photo(x,UPSTAIRS+y,5.43,Math.PI,w,.45,3);
+    for(const x of [5.75,4.35,2.95,1.55]){
+      const stairY=(6.3-x)/6*UPSTAIRS;
+      photo(x,stairY+1.75,5.43,Math.PI,.48,.40,2);
+    }
+    // Bathroom: accessories hug the existing sink/wall and no shower enclosure narrows the room.
+    const bath=at('Toilet toiletries and towel',7.375,UPSTAIRS,-3);
+    block(bath,oak,.97,1.15,.02,.38,.055,.29);
+    block(bath,teal,.97,1.25,.02,.13,.15,.13,'round');
+    for(const [x,c] of [[.93,rose],[1.01,blue]]){
+      block(bath,c,x,1.40,.02,.032,.21,.032);
+      block(bath,cream,x,1.51,.02,.042,.065,.04);
+    }
+    block(bath,cream,.97,1.20,.13,.13,.06,.09,'ball');
+    block(bath,0x8a9c9e,-1.09,1.43,-.95,.08,.06,.48);
+    block(bath,blue,-1.035,1.19,-.95,.065,.43,.38);
+    block(bath,linen,-1.00,1.02,-.95,.022,.055,.38);
+    const shower=at('Compact bathroom shower fittings',8.34,UPSTAIRS,-5.02);
+    block(shower,0xa2babc,0,1.82,0,.055,.76,.055,'round');
+    block(shower,0xa2babc,0,2.22,.12,.055,.055,.28);
+    block(shower,0xa2babc,0,2.16,.25,.22,.065,.22,'round');
+  }
+
+  interiorDetails();
   return [bedroom(), kitchen(), painting(), livingRoom(), playCorner()];
 }
