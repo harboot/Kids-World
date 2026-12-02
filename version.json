@@ -1,5 +1,5 @@
 {
-  "version": "efa803a07e1479d70ffccff85d5f05a493a70af87d54695531738b53bb1bafde",
+  "version": "98fad6ff3bc9b56ace02ef31675f6e7ab2086633f6d25a7fc0207992db7f342d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "f4ee8b25420def5f5bb6f8ddece88a7826683376931cd8385a037febb90d7daa"
+      "revision": "bdfb95d6acb39ddcceba0a5998c2a95b3c9df0d4e5b19db7975386ff2142e79e"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -131,7 +131,7 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "0c9c7086a1e10e363cfe7386d6bc02972a6c9bab7878a8185d2ddadfb99d2648"
+      "revision": "5b0ebbb85662856cd438158c428c9d91366084eea47825493b093ca7fd73b6e0"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -152,6 +152,10 @@
     {
       "path": "./areas/career-city/plazas.js",
       "revision": "ba70ee1dfe01bc985208d97cf44ac490d666148737ddc96206f6eacfc6571024"
+    },
+    {
+      "path": "./areas/career-city/pocket-spaces.js",
+      "revision": "80e432b72de9288a425954bf4187ad1b7969d9935b343d10766fdb8a5f594cb4"
     },
     {
       "path": "./areas/career-city/props.js",
