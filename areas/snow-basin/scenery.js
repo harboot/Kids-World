@@ -50,7 +50,7 @@ export function addWinterScenery({ THREE, scene, touch, width, depth, ground, do
   }
 
   function block(x, z, sx, sz, height) {
-    obstacles.push({ ...rectangleBounds(x, z, sx, sz), height });
+    obstacles.push({ ...rectangleBounds(x, z, sx, sz), height, staticCollision: true });
   }
 
   // The distant snowfield joins the horizon to the edge of the playable basin.

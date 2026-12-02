@@ -1,3 +1,4 @@
+import { chunkStaticGeometry } from '../../core/spatial-geometry.js';
 export const HILL = { x: 16.6, z: 13.7, radiusX: 6.2, radiusZ: 8.8, height: 2.55 };
 export const BACK_HILL = { x: 11.25, z: 23.45, radiusX: 11.15, radiusZ: 5.55, height: 5.15 };
 export const POND = { x: -14, z: 13.5, radiusX: 5.65, radiusZ: 6.65, waterY: -0.14 };
@@ -94,9 +95,14 @@ export function drawTerrain(THREE, scene, terrain) {
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  const ground = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }));
-  ground.receiveShadow = true;
-  scene.add(ground);
+  const material=new THREE.MeshLambertMaterial({vertexColors:true});
+  for(const [cell,chunk] of chunkStaticGeometry(THREE,geometry,16).entries()){
+    const ground=new THREE.Mesh(chunk,material);
+    ground.name='Flower Garden terrain / cell '+cell;
+    ground.receiveShadow=true;
+    scene.add(ground);
+  }
+  geometry.dispose();
 }
 
 export function addHillPath(THREE, { scene, getTerrainHeight, instances, matte }) {
