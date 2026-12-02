@@ -349,3 +349,27 @@ test('robot maintenance station replaces the old workshop and includes animated 
   assert.equal(walkElevation(area,{x:center.x-1,z:center.z},center.x,center.z,0,true),null);
   area.reset();assert.equal(tool.rotation.y,previous);
 });
+
+test('Titan maintenance crew works on ground and catwalk, with bounded welding effects',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit;
+  const hangar=scene.getObjectByName('Robot Hangar'),deck=hangar.getObjectByName('Robot inspection catwalk');
+  const names=['Titan left leg welder','Titan right leg welder','Titan ground inspector'];
+  for(const name of names)assert.ok(hangar.getObjectByName(name));
+  const bridge=deck.getObjectByName('Titan upper bridge inspector');
+  assert.ok(bridge&&deck.getObjectByName('Titan upper bridge technician'));
+  const world=new THREE.Vector3();bridge.getWorldPosition(world);
+  assert.equal(world.y,hangarSite.deck);
+  assert.equal(walkElevation(area,{x:world.x-.9,z:world.z},world.x,world.z,hangarSite.deck,true),null);
+  assert.equal(area.getGroundHeight(hangarSite.x,hangarSite.z+4.25,hangarSite.deck),hangarSite.deck);
+  const sparks=hangar.getObjectByName('Titan welding sparks');
+  assert.ok(sparks.isLineSegments&&!sparks.visible);
+  const welder=hangar.getObjectByName('Titan left leg welder');
+  welder.getWorldPosition(world);world.y+=1.68;
+  area.update(.25,world);
+  assert.ok(sparks.visible);
+  assert.equal(sparks.geometry.getAttribute('position').count,72);
+  area.update(.25,{x:70,y:1.68,z:70});
+  assert.equal(sparks.visible,false);
+  area.reset();assert.equal(sparks.visible,false);
+});

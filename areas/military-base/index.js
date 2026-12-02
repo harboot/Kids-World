@@ -14,6 +14,7 @@ import { createActorBarriers } from './actor-barriers.js';
 import { buildSupplyForklift } from './supply-forklift.js';
 import { buildPassingAircraft } from './passing-aircraft.js';
 import { buildRobotMaintenance } from './robot-maintenance.js';
+import { buildTitanWorkers } from './titan-workers.js';
 import { buildTerrain } from './terrain.js';
 import { buildVehicles } from './vehicles.js';
 import { createTankDriving } from './tank-driving.js';
@@ -43,6 +44,7 @@ export const militaryBase = {
     buildBuildings(kit);
     const robotMaintenance = buildRobotMaintenance(kit, moving, actors);
     const hangar = buildRobotHangar(kit, moving, { camera, reducedMotion, carryPlayer, notify });
+    const titanWorkers = buildTitanWorkers(kit, moving, actors);
     const generator = buildGenerator(kit, moving);
     const traversal = buildPerimeter(kit);
     const { repair: tank, drivable, drivableJeep } = buildVehicles(kit, moving);
@@ -94,6 +96,7 @@ export const militaryBase = {
         passingAircraft.update(0);
         nightSky.update(0);
         robotMaintenance.update(0);
+        titanWorkers.update(0);
         soldiers.update(0, 0);
         actors.sync();
         lighting.update(metadata.spawn);
@@ -113,6 +116,7 @@ export const militaryBase = {
         missions.update(dt, position);
         soldiers.update(time, dt, missions.viewPosition ?? position, position ?? camera?.position);
         robotMaintenance.update(time, dt, missions.viewPosition ?? position);
+        titanWorkers.update(time, dt, missions.viewPosition ?? position ?? camera?.position, reducedMotion());
         actors.sync();
         lighting.update(missions.viewPosition ?? position ?? camera?.position ?? metadata.spawn);
         moving.update();
