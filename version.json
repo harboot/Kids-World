@@ -1,5 +1,5 @@
 {
-  "version": "69bf7109cb115474aa6627a958badfa595975347af6cfa4e3fb4d5e14ffcdbfc",
+  "version": "ead6271d748ada64c3809b75542726a91564287bef1166b1847972a40d13814e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "483b9199313b3e3ec6d01a9489413f9c6b220e1d787fe3d77476b2b0b49e27ce"
+      "revision": "548f4f50acab216fa24e5d29539251db0a2564207d0a70ed18195137c27fd65b"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -447,7 +447,7 @@
     },
     {
       "path": "./areas/military-base/field-hospital.js",
-      "revision": "6f9090c20ab9a779366653ca986d1f0f47c6dae9e85a70538f627aab71070023"
+      "revision": "70e3944f2942526baca2e3bf7bdf11535a68754bf1088ea87f12438f0701a0de"
     },
     {
       "path": "./areas/military-base/generator.js",
