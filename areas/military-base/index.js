@@ -68,6 +68,7 @@ export const militaryBase = {
     const lighting = createNightLighting({ kit, moving, props, missions, generator, tank: drivable, driving, jeep: drivableJeep, jeepDriving });
     const forklift = buildSupplyForklift(kit, moving, actors, actorRadius);
     const passingAircraft = buildPassingAircraft(kit);
+    soldiers.addJoggers();
     actors.sync();
     kit.finish();
     moving.build();
