@@ -252,20 +252,30 @@ test('interrupted, missing, opaque or mismatched files leave the previous ready 
   }
 });
 
-test('a stalled download can time out and retry without publishing a partial release', async () => {
+test('a stalled download can time out and retry without publishing a partial release', { timeout: 10_000 }, async t => {
   const storage = new MemoryStorage();
   const release = await fixture();
+  const started = Promise.withResolvers();
   let stall = true;
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const cache = createReleaseCache({
     scope, storage, downloadTimeout: 300,
     async fetchAsset(url, { signal }) {
       if (stall && url.endsWith('/game.js')) {
-        return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+        return new Promise((_, reject) => {
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+          started.resolve(signal);
+        });
       }
       return new Response(release.payloads.get(url));
     },
   });
-  await assert.rejects(cache.install(release.manifest, null, () => {}), /timed out/);
+  const timedOut = assert.rejects(cache.install(release.manifest, null, () => {}), /timed out/);
+  const signal = await started.promise;
+  t.mock.timers.tick(299);
+  assert.equal(signal.aborted, false);
+  t.mock.timers.tick(1);
+  await timedOut;
   assert.deepEqual(await storage.keys(), []);
   stall = false;
   const ready = await cache.install(release.manifest, null, () => {});
