@@ -1,5 +1,5 @@
 {
-  "version": "4855af2a04863013eaede0183af8e5b70f0d0b9ae8d081d5acd4d616a3430c37",
+  "version": "09dca761e883127b03b693144d47e7e4df083d6f7a2d46c0220a431572eba3e3",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d85b7a6e30213f4c07f9aa762ebaa89c12a45e1e1522353c8dd846de9ca3b113"
+      "revision": "ef22165daaebea57ea407ae72dba5f1d581e749efe8525759bd4f5b6951875c2"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -187,7 +187,11 @@
     },
     {
       "path": "./areas/flower-garden/garden-decor.js",
-      "revision": "6ac38bd0b759771e2b34a6ce2c6153cc709f3e4dd25c626fdccf8ee1a061cb57"
+      "revision": "9239618c310d55d8fc121e45e31002708e94912099a0842236917e232548a1a1"
+    },
+    {
+      "path": "./areas/flower-garden/garden-environment.js",
+      "revision": "248424cb8011a7f7ce416ba236f5330626c5a607ba23d2d516775d9bac5509c4"
     },
     {
       "path": "./areas/flower-garden/garden-monkey.js",
@@ -199,11 +203,11 @@
     },
     {
       "path": "./areas/flower-garden/garden-panorama.js",
-      "revision": "2b842373fa6fcea0eb7c3531dfd0ab020ac29fc9da7c9e8ffc3685c9bee16bbd"
+      "revision": "c16fb3be78f8aba31a0f9c6b61bfd69feccfcb74ae245231449041a47d1b6930"
     },
     {
       "path": "./areas/flower-garden/garden-pond.js",
-      "revision": "2559bb9c63f71f6d26d69264b816a5a825e864de363191b0d853396c171525a3"
+      "revision": "4f4ddf7d78241b1798c74d43e564355d98ab9891b64598ab3f2ecd165b3812e1"
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
@@ -215,15 +219,15 @@
     },
     {
       "path": "./areas/flower-garden/garden-terrain.js",
-      "revision": "277071ee61b0b8eb6ed9b60fbdbc0c9ba4574c661bc59cc1efd5c47e6a2e3d82"
+      "revision": "d5af58389812c1041c41dccd2f3d5a859c948d1fdd752c46dc4c995129abeab6"
     },
     {
       "path": "./areas/flower-garden/garden-wildlife.js",
-      "revision": "0338e67518f35b26084ecc7d3f7d4162ce00a6f3f3c455e37aa0b4224ef1bf98"
+      "revision": "3ba4011f8387a8b22ddba8d665eb509d5b42e2e53b3c9f7b5bc0e749f17d6617"
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "13eda087227736c8c5ca7e2aa38c9e5d814aa7cee85f89cd9cfb85f3e190ef1a"
+      "revision": "1bd87ce75892660e84a087061c0da0010d0898fe91f1e6143c131b52e0bb9df8"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
