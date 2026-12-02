@@ -31,3 +31,28 @@ test('rear view excludes front portal and restores on exception',()=>{
  assert.throws(()=>withRoomOcclusion(scene,camera,()=>{assert.equal(center.visible,false);throw Error('render');}));
  assert.equal(center.visible,true);assert.equal(side.visible,true);
 });
+
+test('coarse room rejection survives fine mesh bounds exclusions',()=>{
+ const scene=new THREE.Scene(),room=new THREE.Group(),root=new THREE.Group();
+ scene.add(room);room.add(root);
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial());
+ mesh.castShadow=true;root.add(mesh);
+ const camera=new THREE.PerspectiveCamera(60,1,.1,115);
+ camera.position.set(0,2,30);camera.lookAt(0,2,60);
+ registerRoomOcclusion(THREE,scene,room,[root],[{min:[-3,0,9],max:[3,7,11]}],{width:20,depth:20,height:20},{allowShadowCasters:true});
+ const stats={};
+ withRoomOcclusion(scene,camera,()=>assert.equal(root.visible,false),stats);
+ assert.equal(root.visible,true);assert.equal(stats.culled,1);assert.equal(stats.meshes,1);
+});
+test('shadow flags can be included in a scene without shadow lights',()=>{
+ const scene=new THREE.Scene(),room=new THREE.Group(),root=new THREE.Group();
+ scene.add(room);room.add(root);
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial());
+ mesh.castShadow=true;mesh.position.set(8,2,6);root.add(mesh);
+ const camera=new THREE.PerspectiveCamera(80,1,.1,115);
+ camera.position.set(0,2,30);camera.lookAt(0,2,0);
+ registerRoomOcclusion(THREE,scene,room,[root],[{min:[-2,0,9],max:[2,7,11]}],{width:20,depth:20,height:20},{allowShadowCasters:true});
+ const stats={};
+ withRoomOcclusion(scene,camera,()=>assert.equal(mesh.visible,false),stats);
+ assert.equal(mesh.visible,true);assert.equal(stats.meshes,1);
+});

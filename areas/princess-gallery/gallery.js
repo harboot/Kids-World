@@ -381,11 +381,16 @@ export function buildGallery(THREE, scene, document, obstacles, services) {
       // Only exhibit content, never shell walls, entrance or facade.
       const interior = bay.children.filter(child => !existing.has(child));
       // Keep shadow-casting content untouched (cached shadow maps).
-      const safe = interior.filter(child => {
+      // Gallery's hemisphere and directional lights do not cast shadows.
+      // A humanoid castShadow flag alone must not exclude its entire exhibit.
+      // If a shadow light is introduced later, revert to the safe root filter.
+      let shadowLight = false;
+      scene.traverse(object => { if (object.isLight && object.castShadow) shadowLight = true; });
+      const safe = shadowLight ? interior.filter(child => {
         let casts = false;
         child.traverse(object => { if (object.castShadow) casts = true; });
         return !casts;
-      });
+      }) : interior;
       const half = entrance / 2 + .6;
       const portals = [
         { min: [-half,-.5,front-.8], max:[half,7.1,front+.8] },
@@ -395,7 +400,7 @@ export function buildGallery(THREE, scene, document, obstacles, services) {
           max:[bounds.width/2+1,bounds.height+.5,front+1] },
       ];
       // Rapunzel has a roof, but retaining the top aperture is intentionally conservative.
-      registerRoomOcclusion(THREE,scene,bay,safe,portals,bounds);
+      registerRoomOcclusion(THREE,scene,bay,safe,portals,bounds,{allowShadowCasters:!shadowLight});
     }
     exhibitVisits.push({ id, ...visit });
   }
