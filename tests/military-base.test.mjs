@@ -551,3 +551,26 @@ test('major military buildings have exterior utility details',async t=>{
     assert.ok(building?.getObjectByName('Exterior utility details'),name);
   }
 });
+
+test('four ambient drones visit charging pads without moving fixed CCTV cameras',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit,station=scene.getObjectByName('Drone Docking Station');
+  assert.ok(station);
+  const drones=scene.children.filter(o=>o.name.startsWith('Ambient patrol drone '));
+  const cameras=Array.from({length:5},(_,i)=>scene.getObjectByName('CCTV camera '+(i+1)));
+  const before=cameras.map(o=>o.position.toArray()),charged=new Set(),flew=new Set();
+  for(let t=0;t<56;t++){
+    area.update(1,{x:0,y:1.68,z:65});
+    for(const [i,d] of drones.entries()){
+      assert.ok(d.position.y<28);
+      if(d.userData.dockingState==='charging'){
+        const pad=station.getObjectByName('Drone charging pad '+(i+1)).getWorldPosition(new THREE.Vector3());
+        assert.ok(Math.hypot(d.position.x-pad.x,d.position.z-pad.z)<.001);
+        charged.add(i);
+      }
+      if(d.userData.dockingState==='patrol')flew.add(i);
+    }
+  }
+  assert.equal(charged.size,4);assert.equal(flew.size,4);
+  assert.deepEqual(cameras.map(o=>o.position.toArray()),before);
+});
