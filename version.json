@@ -1,5 +1,5 @@
 {
-  "version": "ceb3e8ed2b06544a84fc7fc9633cc70b5b46c0804f24533d1f040146ee32dd4e",
+  "version": "73bb63286088ae98c043c7e7948cebe4b3d769e77b17bbb0f34c3c0c66f0dcb8",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "efd8dd2fd8c41c083a0d0e7a76a526684e06be1c29599addfbf3c46c368c551a"
+      "revision": "7e725431f0dd5fd7aecfa2ac4eb8da1cdf29b6f7afdc0a638b64a150c6e16a2a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -479,7 +479,7 @@
     },
     {
       "path": "./areas/princess-gallery/ariel-reef.js",
-      "revision": "49e671759318a14c4a4d5a9d57022bee99cf6a79f1673401819e283f70ae8394"
+      "revision": "8eb53a4dd1d2821106dc431761c1903baa14cea8b89ee74be3c267d54bc04279"
     },
     {
       "path": "./areas/princess-gallery/ariel-treasure.js",
@@ -503,7 +503,7 @@
     },
     {
       "path": "./areas/princess-gallery/aurora-room.js",
-      "revision": "c8fb6912c24b098dbaf9110bd9389a1849d940df5d4e8579cc732a57ca3eb040"
+      "revision": "8bf06d5c2d4c7bf9c66735581c5a2a84756a0c9837f2fa6b2d7dbddf008378d4"
     },
     {
       "path": "./areas/princess-gallery/aurora.js",
@@ -515,7 +515,7 @@
     },
     {
       "path": "./areas/princess-gallery/belle-library.js",
-      "revision": "0fbb2abdb7eb406f3f3e1d36bf4c213390d1e617419a4dd8134739e224db9b04"
+      "revision": "fb8875659c46449eac77e356a362a2a2bc9f6dac6a31bbd378820347abbbe6da"
     },
     {
       "path": "./areas/princess-gallery/belle-tea.js",
@@ -551,7 +551,7 @@
     },
     {
       "path": "./areas/princess-gallery/gallery.js",
-      "revision": "aa5d70241950209d5f1daae75da3170d21c96f8fc3ba4405409258f90724812e"
+      "revision": "74f6661100f85f2020d87f18eafbe23a857c115b0b067bc581a55fa2fef42b9d"
     },
     {
       "path": "./areas/princess-gallery/hanging-decor.js",
@@ -603,7 +603,7 @@
     },
     {
       "path": "./areas/princess-gallery/mulan-garden.js",
-      "revision": "b1bf70cd61bffd66f89f7c820f940b1c90c8b8c0f903c63c2c3aad6bf023fad5"
+      "revision": "e961030c2af662e8cbf56d5e4aff07c5636bb8878c3060d550e96778ddf6cbab"
     },
     {
       "path": "./areas/princess-gallery/mulan.js",
@@ -615,7 +615,7 @@
     },
     {
       "path": "./areas/princess-gallery/parts.js",
-      "revision": "a8680ad31f43f3772dca0de34337a8fdfe1075ddd6f71e72856a9704b359a715"
+      "revision": "3163fd50702bf1fc7166a343b7644c27097ad43f2677fe24cb0a13c89b307a47"
     },
     {
       "path": "./areas/princess-gallery/preview-display.js",
@@ -643,11 +643,11 @@
     },
     {
       "path": "./areas/princess-gallery/rapunzel.js",
-      "revision": "f87f0271b1bedf7834b54b6b5bf71a0f06ac5b7727a02c455f6d58c170e06c23"
+      "revision": "1ea747abaa9cd800a486069efa134f537bb8fe74c98b814f150c14d5c8d87a87"
     },
     {
       "path": "./areas/princess-gallery/scenic-perimeter.js",
-      "revision": "0e73820e8b16caab4aa0a626cc1075c6bb70218a361c8173c0cb3f8cca6ae6d3"
+      "revision": "f90bf6d9df6649d8e5ee66971924446e57698fb6f60ae32c9eb90ddb84c7006d"
     },
     {
       "path": "./areas/princess-gallery/snacks.js",
@@ -655,7 +655,7 @@
     },
     {
       "path": "./areas/princess-gallery/snow-white.js",
-      "revision": "5eee50ecccf1fd23055180716dccc25f49ff3b0d476e7d6d93c63f1fecfd17a0"
+      "revision": "882080ec34a7ffedeaa0c06d367ead7ce9296a769de9e1eeaa55a17787d3c28f"
     },
     {
       "path": "./areas/princess-gallery/stroll-routes.js",
@@ -683,7 +683,7 @@
     },
     {
       "path": "./areas/princess-gallery/walkway.js",
-      "revision": "d2b0ebbf3fb1339fadf4bc87ada7b05f5dc70e93a3470c8d8d29e61bc9061264"
+      "revision": "c451fc92ac4af453337d6fedc54162e8fdcaf5b9b91e1ee1bb7ff274878710ee"
     },
     {
       "path": "./areas/secret-apartment/secret-apartment.jpg",
