@@ -138,7 +138,7 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={
   // Partially drawn privacy curtains on ceiling tracks. The inner side of
   // each bed remains open for the doctor and for player movement.
   for(const side of [-1,1]){
-    const curtain=group('Hospital privacy curtain '+(side<0?'west':'east'),side*5.08,0,-1.20,0,root);
+    const curtain=group('Hospital privacy curtain '+(side<0?'west':'east'),side*5.08,0,-1.43,0,root);
     box(curtain,steel,0,2.99,0,2.70,.065,.075);
     const panelX=side*.80;
     for(let i=0;i<10;i++){
@@ -193,7 +193,7 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={
   box(sink,steel,0,1.115,-.12,.045,.045,.20);
   box(sink,white,.35,1.09,-.20,.13,.23,.12);
   solid(sink,0,0,.98,.64,1.23);
-  for(const [x,z] of [[-2.15,-4.35],[5.98,3.78]]){
+  for(const [x,z] of [[-1.71,-4.35],[5.98,3.78]]){
     const bin=group('Hospital medical waste bin',x,0,z,0,root);
     box(bin,0xd8b951,0,.31,0,.40,.62,.40);
     box(bin,dark,0,.65,0,.44,.07,.44);
