@@ -1,3 +1,6 @@
+import { createCollisionGrid } from '../../core/collision-grid.js';
+import { PLAYER_RADIUS } from '../../core/movement.js';
+import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { createCastleActivities } from './activities.js';
 import { buildDecorations } from './decorations.js';
 import { buildPalace, createPalaceBuilder } from './palace.js';
@@ -56,6 +59,8 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
   );
   curse = buildIceCurse(THREE, scene, builder, npcs, { isActive, reducedMotion, playCue, notify });
   builder.batchArchitecture();
+  const collisionGrid = createCollisionGrid(obstacles, {cellSize:8, radius:PLAYER_RADIUS});
+  const poseDroplets = createAnimationDistanceGate();
 
   const missionStatus = {
     missions: [...activity.missionStatus.missions, ...royal.missionStatus.missions],
@@ -89,7 +94,7 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
     aurora.visible = activity.missions.melody;
     aurora.position.y = 7.8 + (still ? 0 : Math.sin(elapsed * 0.68) * 0.23);
     aurora.children[0].material.opacity = 0.32 + shimmer * 0.5 + (still ? 0 : Math.sin(elapsed * 1.4) * 0.075);
-    droplets.children.forEach((droplet, i) => {
+    if (poseDroplets(dt, player, droplets.position, still)) droplets.children.forEach((droplet, i) => {
       droplet.position.y = 1.12 + (still ? 0 : Math.sin(elapsed * 1.8 + i * 0.68) * 0.18);
     });
   }
@@ -109,6 +114,7 @@ function loadCastle({ THREE, scene, hud, signal, playCue = () => {}, reducedMoti
 
   return {
     obstacles,
+    collisionGrid,
     interactions: [...activity.interactions, throne, ...royal.interactions, snowTerrace.interaction, npcs.interaction, curse.interaction, wallOrnaments.interaction],
     blocksGround(x, z, radius, feet, from) {
       return blocksSummitEdge(x, z, radius) || activity.staircase.blocksGround(x, z, radius, feet, from);

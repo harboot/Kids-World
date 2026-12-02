@@ -53,7 +53,7 @@ export function createPalaceBuilder(THREE, scene, obstacles) {
   }
 
   function solid(x, z, width, depth, height) {
-    obstacles.push({ ...rectangleBounds(x, z, width, depth), height });
+    obstacles.push({ ...rectangleBounds(x, z, width, depth), height, staticCollision: true });
   }
 
   function batchParts(source, target, spatial = false) {
@@ -61,18 +61,21 @@ export function createPalaceBuilder(THREE, scene, obstacles) {
     const builds = new Map();
     source.traverse(mesh => {
       if (!mesh.isMesh) return;
-      const key = mesh.geometry.id + ':' + mesh.material.id + ':' + mesh.layers.mask;
+      const key = [mesh.geometry.id, mesh.material.id, mesh.layers.mask, mesh.castShadow, mesh.receiveShadow, mesh.renderOrder].join(':');
       if (!builds.has(key)) builds.set(key, []);
       builds.get(key).push(mesh);
     });
     for (const meshes of builds.values()) {
       const { geometry, material } = meshes[0];
-      const cells = spatial && meshes.length >= 64 && !material.transparent
-        ? spatialBuckets(meshes, mesh => [mesh.matrixWorld.elements[12],mesh.matrixWorld.elements[14]])
+      const cells = spatial && meshes.length >= 32 && !material.transparent
+        ? spatialBuckets(meshes, mesh => [mesh.matrixWorld.elements[12],mesh.matrixWorld.elements[14]], meshes.length >= 256 ? 16 : 32)
         : [meshes.map((_,i)=>i)];
       for (const indices of cells) {
       const batch = new THREE.InstancedMesh(geometry, material, indices.length);
       batch.layers.mask = meshes[0].layers.mask;
+      batch.castShadow = meshes[0].castShadow;
+      batch.receiveShadow = meshes[0].receiveShadow;
+      batch.renderOrder = meshes[0].renderOrder;
       indices.forEach((source, i) => batch.setMatrixAt(i, meshes[source].matrixWorld));
       batch.instanceMatrix.needsUpdate = true;
       batch.computeBoundingSphere();

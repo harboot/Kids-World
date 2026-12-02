@@ -123,10 +123,13 @@ export function buildCastleNpcs(THREE, builder, services) {
     const facingThrone = Math.atan2(thronePose.x - x, thronePose.z - z);
     const shouldPose = createAnimationDistanceGate();
     let wasFrozen = false;
+    let wasSaluting = false;
     return (elapsed, still, throneOccupied, bellRinging, player, dt) => {
       if (frozen && person !== goodElsa?.actor) { wasFrozen = true; return; }
-      const force = wasFrozen || still || royal || site.bellGuard;
+      const saluting = Boolean(site.bellGuard && bellRinging);
+      const force = wasFrozen || still || royal || saluting || wasSaluting;
       wasFrozen = false;
+      wasSaluting = saluting;
       if (!shouldPose(dt, player, person.position, force)) return;
       const phase = elapsed * 1.2 + index * 1.73;
       const glance = still ? 0 : Math.sin(phase);
