@@ -656,3 +656,34 @@ test('tree house stairs are walkable, deck is protected and telescope and bench 
   }
   assert.ok(Math.abs(feet)<1e-6);
 });
+
+test('garden puppy follows on approach, stays outside, walks home and can follow again',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const dog=scene.getObjectByName('Garden puppy');
+  assert.ok(dog);
+  assert.equal(dog.userData.behavior,'home');
+  assert.equal(dog.position.x,1.25);
+  assert.equal(dog.position.z,13.45);
+  const near=new THREE.Vector3(1.25,EYE_HEIGHT,11.45);
+  const far=new THREE.Vector3(-1.0,EYE_HEIGHT,8.1);
+  for(let i=0;i<30;i++)worlds.update(.1,near);
+  assert.equal(dog.userData.behavior,'following');
+  for(let i=0;i<100;i++)worlds.update(.1,far);
+  assert.equal(dog.userData.behavior,'following');
+  assert.ok(Math.hypot(dog.position.x-far.x,dog.position.z-far.z)<2.2);
+  const indoor=new THREE.Vector3(ENTRY_X,EYE_HEIGHT,FRONT-.5);
+  worlds.update(.1,indoor);
+  assert.equal(dog.userData.behavior,'returning');
+  for(let i=0;i<150;i++){
+    worlds.update(.1,indoor);
+    assert.ok(dog.position.z>FRONT&&Math.abs(dog.position.x)<YARD.right);
+  }
+  assert.equal(dog.userData.behavior,'home');
+  assert.equal(dog.position.z,13.45);
+  worlds.update(.1,near);
+  assert.equal(dog.userData.behavior,'leaving');
+  area.reset();
+  assert.equal(dog.userData.behavior,'home');
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+});
