@@ -97,6 +97,7 @@ export function createButterflyMeadow({ THREE, scene, kit, terrain, isActive, no
       }
     });
     swarm.instanceMatrix.needsUpdate = true;
+    swarm.computeBoundingSphere();
   }
 
   return {

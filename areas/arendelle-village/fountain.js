@@ -47,7 +47,8 @@ export function buildFountain(THREE, kit, mark, isActive) {
   const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 5),
     new THREE.MeshBasicMaterial({ toneMapped: false }), paths.length * perPath);
   drops.name = 'Fountain droplets';
-  drops.frustumCulled = false;
+  // All paths are inside this conservative local envelope, including drop size.
+  drops.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 2, 0), 4.5);
   fountain.add(drops);
   const transform = new THREE.Object3D();
   const color = new THREE.Color();

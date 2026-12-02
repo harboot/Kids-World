@@ -134,8 +134,8 @@ export function createScenery(THREE, scene, document, obstacles) {
       for (const { shape, shadow, entries } of parts.values()) {
         if (!geometry.has(shape)) geometry.set(shape, factories[shape]());
         const material = materials[shape] ?? matte;
-        const cells = parent === scene && entries.length >= 64 && !material.transparent
-          ? spatialBuckets(entries, e => [e.matrix.elements[12], e.matrix.elements[14]])
+        const cells = parent === scene && entries.length >= 32 && !material.transparent
+          ? spatialBuckets(entries, e => [e.matrix.elements[12], e.matrix.elements[14]], entries.length >= 256 ? 16 : 32)
           : [entries.map((_,i)=>i)];
         for (const [cell, indices] of cells.entries()) {
         const mesh = new THREE.InstancedMesh(geometry.get(shape), material, indices.length);
