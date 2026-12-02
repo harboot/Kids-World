@@ -1,3 +1,4 @@
+import { collisionCandidates, countCollisionCheck } from './collision-grid.js';
 export const PLAYER_RADIUS = 0.34;
 const STEP_HEIGHT = 0.225;
 const MAX_GRADE = 0.76;
@@ -29,8 +30,11 @@ export function walkElevation(world, from, x, z, feet, grounded) {
   const base = followsGround ? nextGround : feet;
   if (world.animals?.blocks(x, z, base)) return null;
   let next = base;
-  for (const obstacle of world.obstacles) {
-    if (obstacle.height > next && overlaps(obstacle, x, z)) next = obstacle.height;
+  for (const obstacle of collisionCandidates(world,x,z)) {
+    if (obstacle.height > next) {
+      countCollisionCheck(world);
+      if(overlaps(obstacle,x,z)) next=obstacle.height;
+    }
   }
   if (next > base && (!grounded || next - base > STEP_HEIGHT)) return null;
   return next;
@@ -39,8 +43,11 @@ export function walkElevation(world, from, x, z, feet, grounded) {
 export function floorHeight(world, x, z, feet) {
   let floor = (world.getGroundHeight ?? FLAT_GROUND)(x, z, feet);
   floor = Math.max(floor, world.animals?.surface(x, z, feet) ?? -Infinity);
-  for (const obstacle of world.obstacles) {
-    if (obstacle.height <= feet && obstacle.height > floor && overlaps(obstacle, x, z)) floor = obstacle.height;
+  for (const obstacle of collisionCandidates(world,x,z)) {
+    if (obstacle.height <= feet && obstacle.height > floor) {
+      countCollisionCheck(world);
+      if(overlaps(obstacle,x,z)) floor=obstacle.height;
+    }
   }
   return floor;
 }

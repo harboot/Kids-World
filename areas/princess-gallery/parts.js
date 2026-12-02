@@ -136,6 +136,7 @@ export function addSolid(obstacles, x, z, width, depth, height, yaw = 0) {
     ...rectangleBounds(x, z, Math.abs(cos) * width + Math.abs(sin) * depth,
       Math.abs(sin) * width + Math.abs(cos) * depth),
     height,
+    staticCollision: true,
   };
   if (yaw) {
     solid.touches = (px, pz) => {
@@ -151,7 +152,7 @@ export function addSolid(obstacles, x, z, width, depth, height, yaw = 0) {
 
 export function addRoundSolid(obstacles, x, z, radius, height) {
   obstacles.push({
-    ...rectangleBounds(x, z, radius * 2, radius * 2), height,
+    ...rectangleBounds(x, z, radius * 2, radius * 2), height, staticCollision: true,
     touches: (px, pz) => (px - x) ** 2 + (pz - z) ** 2 < (radius + PLAYER_RADIUS) ** 2,
   });
 }

@@ -1,3 +1,5 @@
+import { createCollisionGrid } from '../../core/collision-grid.js';
+import { PLAYER_RADIUS } from '../../core/movement.js';
 import { exhibits } from './exhibits.js';
 import { buildGallery } from './gallery.js';
 import { metadata } from './metadata.js';
@@ -35,6 +37,7 @@ export const princessGallery = {
     });
     return {
       obstacles,
+      collisionGrid: createCollisionGrid(obstacles,{cellSize:8,radius:PLAYER_RADIUS}),
       interactions: [...lift.interactions, ...carts.interactions, ...exhibitVisits.flatMap(visit => visit.interactions ?? [])],
       missionStatus: { missions, hint },
       getCeilingHeight: (x, z) => lift.getCeilingHeight(x, z) ?? ceiling - 0.4,

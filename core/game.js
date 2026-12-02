@@ -1,3 +1,4 @@
+import { beginCollisionFrame, readCollisionMetrics } from './collision-grid.js';
 import { renderAreaList } from './area-picker.js';
 import { hasArea, isPublicArea, validateAreaRegistry } from './area-registry.js';
 import { createAudio } from './audio.js';
@@ -675,6 +676,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     if (terminal || suspended || document.hidden || visit?.state !== 'active') return;
     try {
       const activePlayer = playerInput();
+      beginCollisionFrame(visit.area, Boolean(route?.fps && activePlayer));
       if (activePlayer) {
         const elapsed = previousFrame === null ? 0 : Math.min(0.25, Math.max(0, (stamp - previousFrame) / 1000));
         const dt = Math.min(elapsed, 0.05);
@@ -701,7 +703,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
         guidedCamera.updateProjectionMatrix();
       }
       const rendered = view.render(visit.scene, activePlayer, drone?.camera ?? guidedCamera);
-      if (rendered && route?.fps) frameMeter.sample(stamp, view.readMetrics, visit.scene);
+      if (rendered && route?.fps) frameMeter.sample(stamp, () => ({...view.readMetrics(), ...readCollisionMetrics(visit.area)}), visit.scene);
       if (playerInput()) scheduleFrame();
     } catch (error) {
       console.error(error);
