@@ -2,6 +2,11 @@ import { registerDistanceBatch, spatialBuckets } from '../../core/object-distanc
 const cellSize = 40;
 
 export function createCityBatches(THREE, scene) {
+  const shedProfile = new THREE.Shape();
+  shedProfile.moveTo(-0.5, 0);
+  shedProfile.lineTo(0.5, 0);
+  shedProfile.lineTo(0.5, 1);
+  shedProfile.closePath();
   const geometries = {
     box: new THREE.BoxGeometry(),
     plane: new THREE.PlaneGeometry(),
@@ -12,6 +17,7 @@ export function createCityBatches(THREE, scene) {
     donut: new THREE.TorusGeometry(0.69, 0.31, 10, 24),
     cabin: new THREE.CylinderGeometry(0.51, Math.SQRT1_2, 1, 4, 1, false, Math.PI / 4),
     roof: new THREE.CylinderGeometry(0, Math.SQRT1_2, 1, 4, 1, false, Math.PI / 4),
+    shed: new THREE.ExtrudeGeometry(shedProfile, { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5),
     gable: new THREE.CylinderGeometry(0.5, 0.5, 1, 3, 1, false, Math.PI / 2)
       .rotateZ(Math.PI / 2).translate(0, 0.25, 0).scale(1, 4 / 3, 2 / Math.sqrt(3)).rotateY(Math.PI / 2),
   };
@@ -20,11 +26,11 @@ export function createCityBatches(THREE, scene) {
   const transform = new THREE.Object3D();
   const tint = new THREE.Color();
 
-  function part(shape, color, x, y, z, width, height, depth, { yaw = 0, pitch = 0, roll = 0, cutoff = 0 } = {}) {
+  function part(shape, color, x, y, z, width, height, depth, { yaw = 0, pitch = shape === 'plane' ? -Math.PI / 2 : 0, roll = 0, cutoff = 0 } = {}) {
     const key = shape + ':' + cutoff;
     if (!groups.has(key)) groups.set(key, { shape, cutoff, entries: [] });
     transform.position.set(x, y, z);
-    transform.rotation.set(shape === 'plane' ? -Math.PI / 2 : pitch, yaw, roll, 'YXZ');
+    transform.rotation.set(pitch, yaw, roll, 'YXZ');
     transform.scale.set(width, height, depth);
     transform.updateMatrix();
     groups.get(key).entries.push({ x, z, color, matrix: transform.matrix.clone() });

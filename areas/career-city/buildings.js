@@ -1,16 +1,15 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
 import { siteFootprint } from './layout.js';
 import { addPlanter, addSignboard } from './props.js';
-import { addShopDisplay } from './shop-displays.js';
 import { curb } from './streets.js';
 
 const wall = 0.45;
 const glass = 0x5696ad;
 const cream = 0xffebca;
 const paving = 0xaeb5b4;
-const gardenBed = 0x668557;
 const floorPaint = curb + 2 * SURFACE_GAP.detail;
 const white = 0xfff2dc;
+const slateMetal = 0x697d80;
 
 function addWindow(part, x, y, z, width, height) {
   part('box', cream, x, y, z, width + 0.16, height + 0.16, 0.1);
@@ -47,10 +46,24 @@ function landmark(city, site, x, z, roof, front) {
       part('box', 0xeaa74a, x - 3.6, top + 8.15, z - 2.5, 13.1, 0.5, 0.68);
       part('box', 0x755a4a, x + 2, top + 6.2, z - 2.5, 0.07, 3.8, 0.07);
       part('box', trim, x + 2, top + 4.2, z - 2.5, 0.53, 0.48, 0.38);
+      for (const dx of [-1.1, 4.3, 9.7]) {
+        for (const dz of [-4, 3.85]) {
+          part('box', 0xb4a491, x + dx, top + 1.15, z + dz, 0.36, 2.38, 0.36);
+          part('box', 0xa56d50, x + dx, top + 2.3, z + dz, 0.56, 0.17, 0.59);
+        }
+        part('box', 0x8d7563, x + dx, top + 2.43, z - 0.08, 0.28, 0.25, 8.27);
+      }
+      for (const dz of [-4, 3.85]) part('box', 0x8d7563, x + 4.3, top + 2.58, z + dz, 11.2, 0.25, 0.31);
+      part('box', 0xc8b79d, x + 6.86, top + 2.77, z - 0.08, 5.8, 0.19, 8.24);
       break;
     case 'sawtooth':
-      for (const offset of [-6, 0, 6]) {
-        part('gable', trim, x + offset, top - 0.06, z, 5.8, 2.1, 10, { yaw: Math.PI / 2 });
+      for (const offset of [-6.1, 0, 6.1]) {
+        part('shed', trim, x + offset, top - 0.045, z, 5.68, 2.15, 10.85);
+        part('box', 0x8ca8ac, x + offset + 2.859, top + 1.23, z, 0.055, 1.16, 8.93);
+        for (const mullion of [-3.25, -1.09, 1.09, 3.25]) {
+          part('box', cream, x + offset + 2.897, top + 1.23, z + mullion, 0.055, 1.12, 0.10);
+        }
+        part('box', 0xaeab95, x + offset + 2.825, top + 2.088, z, 0.195, 0.12, 11.04);
       }
       break;
     case 'awning':
@@ -80,15 +93,22 @@ function landmark(city, site, x, z, roof, front) {
     case 'tanks':
       for (const offset of [-5, 0, 5]) {
         part('round', trim, x + offset, top + 1.02, z, 3.2, 2.1, 3.2);
-        part('round', cream, x + offset, top + 1.67, z, 3.28, 0.2, 3.28);
+        for (const y of [0.39, 1.57]) part('round', 0xacb5aa, x + offset, top + y, z, 3.26, 0.088, 3.26);
+        part('round', cream, x + offset, top + 2.09, z, 3.29, 0.16, 3.29);
+        part('round', slateMetal, x + offset, top + 2.22, z, 0.65, 0.25, 0.65);
+        part('box', slateMetal, x + offset, top + 0.59, z + 1.91, 0.18, 1.09, 0.18);
       }
+      part('box', slateMetal, x, top + 0.95, z + 2.02, 10.43, 0.19, 0.19);
       break;
     case 'portico':
-      part('gable', trim, x, top - 0.08, front - 1.05, 13.3, 2.7, 2.3);
-      part('box', cream, x, 4.92, fascia + 0.52, 8.5, 0.22, 1.58);
-      for (const offset of [-3.3, -0.6, 2.1]) {
-        part('round', cream, x + offset, curb + 2.4, fascia + 0.62, 0.68, 4.8, 0.68);
-        city.collide(x + offset, fascia + 0.62, 0.66, 0.66, 4.8 + curb);
+      part('box', cream, x + 6.15, 4.54, front + 1.18, 10.39, 0.32, 2.8);
+      part('gable', trim, x + 6.15, 4.69, front + 1.12, 10.62, 1.37, 3.01);
+      for (const offset of [1.52, 5.43, 10.86]) {
+        const column = x + offset;
+        part('box', 0xc2af90, column, curb + 0.17, front + 2.24, 0.73, 0.34, 0.73);
+        part('round', cream, column, curb + 2.19, front + 2.24, 0.53, 4.05, 0.53);
+        part('box', cream, column, 4.32, front + 2.24, 0.67, 0.23, 0.67);
+        city.collide(column, front + 2.24, 0.73, 0.73, 4.44);
       }
       break;
   }
@@ -129,6 +149,11 @@ export function addSite(city, site, x, z) {
     const span = edge - spanStart;
     part('box', color, spanStart + span / 2, wallMid, front - wall / 2, span, height, wall);
     collide(spanStart + span / 2, front - wall / 2, span, wall, roof);
+    part('box', 0xb8ad98, spanStart + span / 2, curb + 0.21, front + 0.035, span, 0.42, 0.075);
+    for (const side of [-1, 1]) {
+      part('box', trim, entry.x + side * (entry.width / 2 + 0.063), curb + entry.height / 2, front + 0.071,
+        0.126, entry.height, 0.15);
+    }
     part('box', color, entry.x, curb + (height + entry.height) / 2, front - wall / 2,
       entry.width, height - entry.height, wall);
     part('box', trim, entry.x, curb + entry.height + 0.13, front + 0.08, entry.width + 0.09, 0.24, 0.2);
@@ -137,6 +162,7 @@ export function addSite(city, site, x, z) {
   const endSpan = right - wall - spanStart;
   part('box', color, spanStart + endSpan / 2, wallMid, front - wall / 2, endSpan, height, wall);
   collide(spanStart + endSpan / 2, front - wall / 2, endSpan, wall, roof);
+  part('box', 0xb8ad98, spanStart + endSpan / 2, curb + 0.21, front + 0.035, endSpan, 0.42, 0.075);
 
   part('box', trim, x, roof + 0.24, middle, width + 0.7, 0.48, depth + 0.62);
   part('box', cream, x, roof + 0.5, middle, width - 0.9, 0.12, depth - 0.9);
@@ -171,8 +197,19 @@ export function addSite(city, site, x, z) {
     addEntryCanopy(part, doorX, front, trim);
     sign('34  •  LOBBY', trim, doorX, 3.49, front + 1.67, 2.15, 0.24, 384, 62);
   }
-  if (site.feature === 'cross') addEntryCanopy(part, openings.at(-1).x, front, trim);
-  if (site.feature === 'portico') addPlanter(city, right + 0.05, front + 1.9, { color: 0xb2a58d });
+  if (site.feature === 'cross') {
+    const doorX = openings.at(-1).x;
+    addEntryCanopy(part, doorX, front, trim);
+    sign('PATIENT ENTRANCE', trim, doorX, 3.47, front + 1.67, 2.11, 0.22, 384, 62);
+    for (const offset of [2.65, 5.98]) {
+      addWindow(part, x + offset, curb + 1.9, front + 0.034, 2.64, 1.9);
+      part('box', trim, x + offset, curb + 2.87, front + 0.11, 2.84, 0.13, 0.24);
+    }
+  }
+  if (site.feature === 'portico') {
+    for (const offset of [0.1, 4.8]) addWindow(part, x + offset, curb + 2.08, front + 0.039, 2.58, 2.55);
+  }
+  if (site.feature === 'portico') addPlanter(city, right + 0.43, front + 1.9, { color: 0xb2a58d });
   if (site.feature === 'clock') {
     addSignboard(city, 'SCHOOL NOTICE', x + 4.85, front + 6.3,
       { base: curb, width: 2.1, color: 0x995b52 });
@@ -238,90 +275,4 @@ function addUpperStory({ part }, site, x, z, base) {
   part('box', site.trim, x, top + 0.13, z, width + 0.55, 0.29, depth + 0.6);
   part('box', cream, x, top + 0.29, z, width - 0.43, 0.14, depth - 0.43);
   return top + 0.36;
-}
-
-export function addInfill(city, { kind, width, depth, floors, label, display }, variant) {
-  const { part, collide } = city;
-  const colors = [0xffbe86, 0xf38d8c, 0x9cb9dd, 0xf5d283, 0xb0c58b, 0xb9a9d6, 0xe5a684];
-  const roofs = [0xa65362, 0x436e80, 0x7a596e, 0x427c7b, 0xb7744f];
-  const residential = kind === 'house' || kind === 'rowhouse';
-  const floorHeight = residential ? 2.95 : 3.3;
-  const height = floorHeight * floors + (label ? 1.5 : 0.4);
-  const front = depth / 2;
-  const top = curb + height;
-  const body = kind === 'offices' ? [0x769caf, 0x97b4b8, 0xa2a4c6][variant % 3] : colors[variant % colors.length];
-  const trim = roofs[variant % roofs.length];
-
-  part('box', 0xd0c4a6, 0, curb / 2, 0.6, width + 0.5, curb, depth + 1.6);
-  part('plane', 0xe5d9bf, 0, floorPaint, front + 2.05, label ? width + 0.4 : 2.3, 4.1, 1);
-  part('box', body, 0, curb + height / 2, 0, width, height, depth);
-  collide(0, 0, width, depth, top);
-
-  if (residential) {
-    const roofHeight = 2 + (variant % 3) * 0.48;
-    if (variant % 3 === 0) {
-      part('roof', trim, 0, top + roofHeight / 2 - 0.04, 0, width + 0.65, roofHeight, depth + 0.65);
-    } else {
-      part('gable', trim, 0, top - 0.04, 0, width + 0.65, roofHeight, depth + 0.65);
-    }
-    part('box', trim, width * 0.21, top + 0.9, -depth * 0.23, 0.7, 1.95, 0.75);
-    for (const side of [-1, 1]) {
-      part('crown', gardenBed, side * width * 0.39, curb + 0.42, front + 1.1,
-        1.5, 0.78, 0.96, { cutoff: 62 });
-    }
-  } else {
-    part('box', trim, 0, top + 0.19, 0, width + 0.42, 0.38, depth + 0.42);
-    part('box', label ? trim : 0xc5c3a7, 0, top + 0.39, 0, width - 0.38, 0.1, depth - 0.38);
-    if (floors >= 6) {
-      const terrace = variant % 3 === 0;
-      const setback = terrace ? 0.74 : 0.58;
-      part('box', body, -width * 0.07, top + 1.54, 0, width * setback, 2.25, depth * 0.66);
-      part('box', glass, -width * 0.07, top + 1.68, depth * 0.335, width * setback * 0.88, 1.28, 0.13);
-      part('box', trim, -width * 0.07, top + 2.79, 0, width * setback + 0.46, 0.27, depth * 0.66 + 0.49);
-      part('box', terrace ? 0x8aa366 : 0xb5b7a6, -width * 0.1, top + 3.04, 0, width * setback * 0.94, 0.28, depth * 0.66);
-      if (floors >= 9) {
-        const crownHeight = terrace ? 2.1 : 1.4;
-        part('box', body, -width * 0.14, top + 3.16 + crownHeight / 2, -depth * 0.12,
-          width * (terrace ? 0.43 : 0.29), crownHeight, depth * 0.35);
-        part('box', trim, -width * 0.14, top + 3.16 + crownHeight, -depth * 0.12, width * 0.48, 0.18, depth * 0.39);
-      }
-      part('box', trim, 0, height / 2 + curb, front + 0.095, width * 0.18, height - 0.63, 0.15);
-      part('box', trim, 0, height / 2 + curb, -front - 0.095, width * 0.18, height - 0.63, 0.15);
-    } else if (!label) {
-      part('box', trim, -width * 0.2, top + 0.9, -depth * 0.2, width * 0.28, 0.95, depth * 0.32);
-      part('box', 0xe4d4b8, -width * 0.2, top + 1.4, -depth * 0.2, width * 0.31, 0.12, depth * 0.35);
-    }
-  }
-
-  const doorX = residential ? -width * 0.23 : 0;
-  part('box', trim, doorX, curb + 1.15, front + 0.08, 1.55, 2.3, 0.16);
-  part('box', 0xffd28b, doorX + 0.48, curb + 1.04, front + 0.185, 0.1, 0.15, 0.08);
-  for (let floor = 0; floor < floors; floor++) {
-    for (const side of [-1, 1]) {
-      if (residential && floor === 0 && side < 0) continue;
-      const windowY = curb + 1.7 + floorHeight * floor;
-      addWindow(part, side * width * 0.25, windowY, front + 0.04,
-        width * (residential ? 0.23 : 0.31), label ? 2.25 : 1.45);
-      if (floors >= 6) {
-        part('box', glass, side * width * 0.25, windowY, -front - 0.042, width * 0.33, 1.45, 0.11);
-      }
-    }
-    if (floor > 0) {
-      for (const side of [-1, 1]) {
-        part('box', glass, side * (width / 2 + 0.05), curb + 1.7 + floorHeight * floor, 0,
-          0.12, 1.4, depth * 0.69);
-      }
-    }
-    if (kind === 'apartments') {
-      part('box', cream, width * 0.25, curb + 0.83 + floorHeight * floor, front + 0.47, width * 0.41, 0.17, 0.9);
-    }
-  }
-  if (display) addShopDisplay(city, display, top + 0.44, front, width);
-  if (label) {
-    const stripWidth = (width + 0.18) / 8;
-    city.sign(label, trim, 0, top - 0.69, front + 0.12, width - 0.38, 1.04);
-    for (let strip = 0; strip < 8; strip++) {
-      part('box', strip % 2 ? cream : trim, (strip - 3.5) * stripWidth, 3.15, front + 0.58, stripWidth, 0.21, 1.55);
-    }
-  }
 }
