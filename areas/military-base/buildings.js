@@ -350,7 +350,7 @@ export function buildBuildings(kit) {
   tankGarage(kit);
   buildBarracks(kit, { name: 'Barracks 01', x: -45.8, z: -8.2, width: 10.8, depth: 14, tint: 0x73ac73, yaw: 1.49 });
   buildBarracks(kit, { name: 'Barracks 02', x: -44.6, z: 7.15, width: 10.45, depth: 15, tint: 0x60ad92, yaw: 1.45 });
-  utilityHall(kit, { name: 'Maintenance', x: -44, z: 25, width: 14.6, depth: 11.2, tint: 0x84aa91, yaw: -.12 });
+  // The former Maintenance footprint is now built by robot-maintenance.js.
   utilityHall(kit, { name: 'Equipment Stores', x: -48.7, z: 39, width: 12.4, depth: 7.3, tint: 0xacbb9b, yaw: 1.56 });
   roundHall(kit, { name: 'Helicopter Hangar', x: 43, z: -44.9, width: 22.8, depth: 8, tint: 0x71b5a0, hangar: true });
   airControl(kit);

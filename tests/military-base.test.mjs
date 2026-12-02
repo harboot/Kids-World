@@ -329,3 +329,23 @@ test('ambient boxing, conversation and map NPCs are present and animated',async 
   const {x,z}=boxers[0].position;
   assert.equal(walkElevation(area,{x:x-1,z},x,z,0,true),null);
 });
+
+test('robot maintenance station replaces the old workshop and includes animated repair soldiers',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit;
+  const station=scene.getObjectByName('Robot Maintenance Station');
+  assert.ok(station);
+  assert.equal(scene.getObjectByName('Maintenance'),undefined);
+  const tech=station.getObjectByName('Robot repair soldier 1');
+  assert.ok(tech&&station.getObjectByName('Robot repair soldier 2'));
+  assert.ok(station.getObjectByName('Robot under repair 1'));
+  assert.ok(station.getObjectByName('Robot under repair 2'));
+  assert.equal(station.children.filter(o=>o.name==='Robot component storage rack').length,2);
+  const tool=tech.getObjectByName('Robot repair spanner');
+  const previous=tool.rotation.y,center=new THREE.Vector3();
+  tech.getWorldPosition(center);
+  area.update(.6,center);
+  assert.notEqual(tool.rotation.y,previous);
+  assert.equal(walkElevation(area,{x:center.x-1,z:center.z},center.x,center.z,0,true),null);
+  area.reset();assert.equal(tool.rotation.y,previous);
+});

@@ -147,3 +147,21 @@ test('global building power controls windows and local lights, road and red/blue
   assert.equal(activeAt(x,z),false);assert.equal(mission.current,0);
   area.unload();
 });
+
+test('night stars twinkle independently, keep their positions and respect reset and reduced motion',()=>{
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
+  let quiet=false;
+  const area=militaryBase.load({THREE,scene,camera,reducedMotion:()=>quiet});
+  const stars=scene.getObjectByName('Night stars');
+  const colors=stars.geometry.getAttribute('color'),position=stars.geometry.getAttribute('position');
+  const initial=Array.from(colors.array),positions=Array.from(position.array);
+  area.update(1,camera.position);
+  const changed=Array.from(colors.array);
+  assert.notDeepEqual(changed,initial);
+  assert.notEqual(changed[0]/initial[0],changed[3]/initial[3]);
+  assert.deepEqual(Array.from(position.array),positions);
+  quiet=true;area.update(2,camera.position);
+  assert.deepEqual(Array.from(colors.array),changed);
+  area.reset();assert.deepEqual(Array.from(colors.array),initial);
+  area.unload();
+});

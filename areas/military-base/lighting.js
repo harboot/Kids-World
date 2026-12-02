@@ -1,6 +1,7 @@
 import { fence, headquarters, helipad, hospital, motorPool, repairTank, supplyDepot, radarControl, generatorSite } from './layout.js';
 
 import { createRoadsidePlacement } from './roads.js';
+import { robotMaintenanceSite } from './robot-maintenance.js';
 import { buildFloodlight } from './perimeter.js';
 
 export const maxLocalLights = 4;
@@ -78,6 +79,31 @@ export function setNightEnvironment(THREE, scene, touch) {
   const sky = new THREE.Points(stars, new THREE.PointsMaterial({ vertexColors: true, size: 1.8, sizeAttenuation: false, fog: false, toneMapped: false }));
   sky.name = 'Night stars';
   anchorSky(sky, -1000);
+  // Keep one Points draw call. Only update its existing color buffer at 12 Hz.
+  // Independent deterministic phases prevent synchronized flashing.
+  const colorAttribute=stars.getAttribute('color');
+  const baseColors=colorAttribute.array.slice();
+  colorAttribute.setUsage(THREE.DynamicDrawUsage);
+  const phases=new Float32Array(starCount), rates=new Float32Array(starCount), depths=new Float32Array(starCount);
+  for(let i=0;i<starCount;i++){
+    phases[i]=random()*Math.PI*2;
+    rates[i]=.75+random()*1.65;
+    depths[i]=.12+random()*.36;
+  }
+  let lastTick=-1;
+  function update(time){
+    const tick=Math.floor(Math.max(0,time)*12);
+    if(tick===lastTick)return;
+    lastTick=tick;
+    const t=tick/12,values=colorAttribute.array;
+    for(let i=0;i<starCount;i++){
+      const factor=tick===0?1:1-depths[i]*(.5+.5*Math.sin(t*rates[i]+phases[i]));
+      for(let k=0;k<3;k++)values[i*3+k]=baseColors[i*3+k]*factor;
+    }
+    colorAttribute.needsUpdate=true;
+  }
+  update(0);
+  return {update};
 }
 
 function moonTexture(THREE) {
@@ -180,6 +206,11 @@ export function createNightLighting({ kit, moving, props, missions, generator, t
     source(ceilingPosition.x, ceilingPosition.y - .36, ceilingPosition.z,
       { name: 'Barracks interior', color: 0xffe1b1, range: 8, intensity: 28, priority: 3, pool: false });
   });
+  for(const dx of [-3.05,3.05]){
+    const {x,z,yaw}=robotMaintenanceSite;
+    source(x+Math.cos(yaw)*dx-Math.sin(yaw)*2.2,3.65,z-Math.sin(yaw)*dx-Math.cos(yaw)*2.2,
+      {name:'Robot maintenance work light',color:cool,range:8,intensity:36,priority:3,pool:false});
+  }
   const post = scene.getObjectByName('North Post CCTV room');
   if (post) source(post.position.x, 2.3, post.position.z, { name: 'CCTV room', color: cool, range: 6, intensity: 23, priority: 4, pool: false });
   // Bright entrances and work areas. No per-fixture real light allocations.
