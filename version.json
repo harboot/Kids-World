@@ -1,5 +1,5 @@
 {
-  "version": "a51976a38d186eea4ed41057a040391e00b21e21fa3c22784d0a5eac0b92670f",
+  "version": "6396fd77c40e9132da06a86b70d4268923b01424d8b1bde8497202bffbbf6d89",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "fbdd12abccc4cfa0857e774241ceb99b5182fef7b9e56a357c7716c5264b00e6"
+      "revision": "56e0ffff2330d20e1c12a8e11661e65075922ff46f0a98aa9f8e167d7c085425"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -470,6 +470,10 @@
       "revision": "bb709a12f40df719df46c396cbad61709ebf31df6b7358b978a1bb82f84f8617"
     },
     {
+      "path": "./areas/military-base/energy-reactor.js",
+      "revision": "658d234e7e34e6dc4bba2ce99f432b31cee083db1b60f0a5493d96826d53ff5c"
+    },
+    {
       "path": "./areas/military-base/exterior-utilities.js",
       "revision": "b33868ea90b8cc8696ff32d1811c1001172caeff0d2b771f1cef5835245a7670"
     },
@@ -515,7 +519,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "922002511937884df9d9fef9ec25c04f2c68c97f2297b02cd94bf42a50621953"
+      "revision": "e3869c6251cb049637ecbced2b07b803c8a116436e49795bad796d5399f98bea"
     },
     {
       "path": "./areas/military-base/jeep.js",
