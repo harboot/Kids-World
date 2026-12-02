@@ -5,6 +5,21 @@ import { seededRandom } from '../../core/random.js';
 export const WINDMILL_SITE={x:4.3,z:25.5};
 export const SWING_SITE={x:-4.9,z:16.4,treeX:-7.3,pivot:3.45,rope:2.78};
 export const PICNIC_SITE={x:-6.2,z:23.9};
+export function inwardYaw(x,z){return Math.atan2(-x,-z);}
+// Seeded, irregular clumps with a minimum stem spacing, independent of other props.
+export function sunflowerLayout(){
+  const random=seededRandom(38051), plants=[];
+  const clusters=[[17.6,-9.2,1.5,1.25],[20,-7.5,1.3,1.5],[17.7,-5.1,1.35,1.1]];
+  for(let attempt=0;attempt<4000&&plants.length<30;attempt++){
+    const [cx,cz,rx,rz]=clusters[attempt%clusters.length];
+    const a=random()*Math.PI*2,d=Math.sqrt(random());
+    const x=cx+Math.cos(a)*rx*d,z=cz+Math.sin(a)*rz*d;
+    if(plants.some(p=>Math.hypot(p.x-x,p.z-z)<.46))continue;
+    const h=.78+random()*1.28,r=.15+random()*.19;
+    plants.push({x,z,h,r,yaw:inwardYaw(x,z)+(random()-.5)*1.05});
+  }
+  return plants;
+}
 export function swingPose(angle,out){
   out.y=SWING_SITE.pivot-SWING_SITE.rope*Math.cos(angle);
   out.z=-SWING_SITE.rope*Math.sin(angle);
@@ -34,6 +49,7 @@ export function addGardenDecor(THREE,{scene,camera,mesh,box,facet,matte,batchPar
   // Hilltop wooden windmill: the foundation extends down into the slope.
   const {x:wx,z:wz}=WINDMILL_SITE,wy=ground(wx,wz);
   const mill=group('Large wooden windmill',wx,wy,wz);
+  mill.rotation.y=inwardYaw(wx,wz);
   part(mill,0x8c8779,0,-.37,0,1.35,1.15,1.35,cylinder,true);
   part(mill,0xd8b47b,0,1.65,0,1.05,3.3,1.05,taper,true);
   for(let i=0;i<10;i++){
@@ -74,6 +90,7 @@ export function addGardenDecor(THREE,{scene,camera,mesh,box,facet,matte,batchPar
   pins.forEach(([x,z],i)=>{
     const y=ground(x,z),h=.82+(i%3)*.15;
     const post=group('Colorful garden pinwheel '+(i+1),x,y,z);
+    post.rotation.y=inwardYaw(x,z);
     part(post,0xa27b4b,0,h/2,0,.035,h,.035,cylinder);
     const spin=group('Pinwheel rotor',0,h,.045,post);
     for(let j=0;j<4;j++){
@@ -86,17 +103,20 @@ export function addGardenDecor(THREE,{scene,camera,mesh,box,facet,matte,batchPar
 
   // Sunflowers face the central garden. Instance the four geometry types.
   const stems=[],leaves=[],centers=[],petals=[];
-  for(let i=0;i<30;i++){
-    const x=17.0+(i%6)*.64+(random()-.5)*.15,z=-9.3+Math.floor(i/6)*.66+(random()-.5)*.14;
-    const y=ground(x,z),h=1.15+random()*.58,r=.22+random()*.05;
-    stems.push([x,y+h/2,z,.032,h,.032,0,0,x,y,z]);
-    leaves.push([x-.13,y+h*.47,z,.21,.045,.10,-.25,.12,x,y,z],[x+.13,y+h*.68,z,.21,.045,.10,.35,-.1,x,y,z]);
-    centers.push([x,y+h,z+.045,r*.79,r*.79,.075,0,0,x,y,z]);
+  for(const {x,z,h,r,yaw} of sunflowerLayout()){
+    const y=ground(x,z),c=Math.cos(yaw),s=Math.sin(yaw),size=r/.23;
+    stems.push([x,y+h/2,z,.026*size,h,.026*size,0,0,x,y,z]);
+    for(const [side,height] of [[-1,.47],[1,.68]]){
+      leaves.push([x+side*.13*size*c,y+h*height,z-side*.13*size*s,.21*size,.045,.10*size,yaw+side*.3,side*.12,x,y,z]);
+    }
+    centers.push([x+s*.045,y+h,z+c*.045,r*.79,r*.79,.075*size,yaw,0,x,y,z]);
     for(let j=0;j<10;j++){
-      const a=j*TAU/10;
-      petals.push([x+Math.cos(a)*r,y+h+Math.sin(a)*r,z,.10,.12,.043,0,0,x,y,z]);
+      const a=j*TAU/10,dx=Math.cos(a)*r;
+      petals.push([x+dx*c,y+h+Math.sin(a)*r,z-dx*s,.10*size,.12*size,.043*size,yaw,0,x,y,z]);
     }
   }
+  // Preserve the previous random stream for mushroom sizes.
+  for(let i=0;i<120;i++)random();
   instances(cylinder,color(0x648b42),stems,null,false,0,true,true);
   instances(facet,color(0x7fa64a),leaves,null,false,0,true,true);
   instances(round,color(0x78512e),centers,null,false,0,true,true);

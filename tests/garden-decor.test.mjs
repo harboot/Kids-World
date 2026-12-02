@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
-import {addGardenDecor,SWING_SITE,swingPose,WINDMILL_SITE,PICNIC_SITE} from '../areas/flower-garden/garden-decor.js';
+import {addGardenDecor,SWING_SITE,swingPose,WINDMILL_SITE,PICNIC_SITE,inwardYaw,sunflowerLayout} from '../areas/flower-garden/garden-decor.js';
 import {createTerrain,pondDistance} from '../areas/flower-garden/garden-terrain.js';
 import {createGardenBatcher} from '../areas/flower-garden/garden-batches.js';
 import {rectangleBounds} from '../core/geometry.js';
@@ -28,4 +28,13 @@ test('swing camera mounts, moves, stops and can be mounted again',()=>{
   prompt.act();for(let i=0;i<20;i++)decor.update(.1,null);assert.equal(ended,1);assert.equal(decor.swing.active,true);
   decor.swing.act({guideCamera});reduced=true;decor.update(.5,null);assert.deepEqual(rideCamera.position.toArray(),start.toArray());
   decor.reset();assert.equal(ended,2);assert.equal(decor.swing.active,true);
+});
+
+test('windmill faces inward and sunflowers use irregular deterministic clumps',()=>{
+  const yaw=inwardYaw(WINDMILL_SITE.x,WINDMILL_SITE.z);
+  assert.ok(Math.sin(yaw)*-WINDMILL_SITE.x+Math.cos(yaw)*-WINDMILL_SITE.z>0);
+  const plants=sunflowerLayout();
+  assert.equal(plants.length,30);assert.deepEqual(plants,sunflowerLayout());
+  assert.ok(Math.max(...plants.map(p=>p.h))-Math.min(...plants.map(p=>p.h))>1);
+  for(let i=0;i<plants.length;i++)for(let j=0;j<i;j++)assert.ok(Math.hypot(plants[i].x-plants[j].x,plants[i].z-plants[j].z)>=.46);
 });
