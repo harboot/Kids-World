@@ -13,6 +13,7 @@ import { buildAmbientPatrols } from './ambient-patrols.js';
 import { createActorBarriers } from './actor-barriers.js';
 import { buildSupplyForklift } from './supply-forklift.js';
 import { buildPassingAircraft } from './passing-aircraft.js';
+import { buildRobotMaintenance } from './robot-maintenance.js';
 import { buildTerrain } from './terrain.js';
 import { buildVehicles } from './vehicles.js';
 import { createTankDriving } from './tank-driving.js';
@@ -30,7 +31,7 @@ export const militaryBase = {
   music,
   load({ THREE, scene, camera, hud, playerRadius, touch, reducedMotion = () => false,
     carryPlayer = () => {}, playCue = () => {}, notify = () => {}, completeLevel = () => {}, isLevelComplete = () => false }) {
-    setNightEnvironment(THREE, scene, touch);
+    const nightSky = setNightEnvironment(THREE, scene, touch);
 
     const document = hud?.ownerDocument;
     const kit = createScenery(THREE, scene, document, playerRadius);
@@ -40,6 +41,7 @@ export const militaryBase = {
     buildTerrain(kit);
     buildRoads(kit);
     buildBuildings(kit);
+    const robotMaintenance = buildRobotMaintenance(kit, moving, actors);
     const hangar = buildRobotHangar(kit, moving, { camera, reducedMotion, carryPlayer, notify });
     const generator = buildGenerator(kit, moving);
     const traversal = buildPerimeter(kit);
@@ -90,6 +92,8 @@ export const militaryBase = {
         ambientPatrols.update(0);
         forklift.reset();
         passingAircraft.update(0);
+        nightSky.update(0);
+        robotMaintenance.update(0);
         soldiers.update(0, 0);
         actors.sync();
         lighting.update(metadata.spawn);
@@ -103,10 +107,12 @@ export const militaryBase = {
           ambientPatrols.update(time, position ?? camera?.position);
           forklift.update(dt, position ?? camera?.position);
           passingAircraft.update(time);
+          nightSky.update(time);
         }
         hangar.update(dt, position);
         missions.update(dt, position);
         soldiers.update(time, dt, missions.viewPosition ?? position, position ?? camera?.position);
+        robotMaintenance.update(time, dt, missions.viewPosition ?? position);
         actors.sync();
         lighting.update(missions.viewPosition ?? position ?? camera?.position ?? metadata.spawn);
         moving.update();
