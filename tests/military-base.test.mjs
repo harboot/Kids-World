@@ -394,3 +394,23 @@ test('hospital glass doors open on approach and close when clear, with a walkabl
   assert.ok(root.getObjectByName('Hospital resting patient'));
   area.reset();assert.equal(left.position.x,-.805);
 });
+
+test('ambient duty soldiers have varied activities and collision outside traffic lanes',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit;
+  const workers=scene.children.filter(o=>o.name.startsWith('Ambient duty '));
+  assert.ok(workers.length>=8);
+  const road=scene.getObjectByName('Road network around the district islands');
+  const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0);
+  for(const worker of workers){
+    const {x,z}=worker.position;
+    ray.set(new THREE.Vector3(x,12,z),down);
+    assert.equal(ray.intersectObject(road,false).length,0);
+    assert.equal(walkElevation(area,{x:x-1,z},x,z,0,true),null);
+  }
+  const worker=workers.find(o=>o.getObjectByName('Training dumbbell'))??workers.find(o=>o.getObjectByName('Inspection clipboard'))??workers[0];
+  const head=worker.getObjectByName('head'),before=head.rotation.toArray();
+  const arm=worker.getObjectByName('rightShoulder'),armBefore=arm.rotation.toArray();
+  area.update(.7,worker.position);
+  assert.ok(JSON.stringify(head.rotation.toArray())!==JSON.stringify(before)||JSON.stringify(arm.rotation.toArray())!==JSON.stringify(armBefore));
+});
