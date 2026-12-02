@@ -315,27 +315,42 @@ export function createScenery(THREE, scene, document, playerRadius = PLAYER_RADI
       local.updateMatrix();
       parts.get(key).entries.push({ node, local: local.matrix, tint });
     }
+    const activeBatches = [];
     function update() {
       scene.updateMatrixWorld();
-      for (const { mesh, entries } of [...parts.values(),...customShapes.values()]) {
+      for (const { mesh, entries } of activeBatches) {
         entries.forEach(({ node, local }, index) => {
           mesh.setMatrixAt(index, matrix.multiplyMatrices(node.matrixWorld, local));
         });
         mesh.instanceMatrix.needsUpdate = true;
+        // Instance matrices change when actors move or change pose. Refit the
+        // actual sphere so distant actors cannot keep a whole batch visible.
+        mesh.computeBoundingSphere();
       }
     }
     function build() {
+      scene.updateMatrixWorld(true);
       for (const partsOfKind of [...parts.values(),...customShapes.values()]) {
         const { kind, unlit, entries } = partsOfKind;
         const material = kind === 'shadow' ? (shadowInk ??= shadowMaterial()) : unlit ? unlitMaterial : staticMaterial;
-        const mesh = new THREE.InstancedMesh(partsOfKind.geometry ?? shape(kind), material, entries.length);
+        // Initial spatial membership is stable; moving actors may cross cells.
+        // Refit bounds on every update, so crossing never clips an actor.
+        const cells = material.transparent ? [entries.map((_,i)=>i)] : spatialBuckets(entries, ({node,local}) => {
+          matrix.multiplyMatrices(node.matrixWorld, local);
+          return [matrix.elements[12], matrix.elements[14]];
+        });
+        for (const [cell, indices] of cells.entries()) {
+        if (!indices.length) continue;
+        const members = indices.map(i=>entries[i]);
+        const mesh = new THREE.InstancedMesh(partsOfKind.geometry ?? shape(kind), material, members.length);
         mesh.name = 'Military Base animated ' + kind;
         if (kind === 'shadow') mesh.raycast = () => {};
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-        mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 130);
-        entries.forEach(({ tint }, index) => mesh.setColorAt(index, color.setHex(tint)));
-        partsOfKind.mesh = mesh;
+        if (cells.length > 1) mesh.name += ' / cell ' + cell;
+        members.forEach(({ tint }, index) => mesh.setColorAt(index, color.setHex(tint)));
+        activeBatches.push({mesh,entries:members});
         scene.add(mesh);
+        }
       }
       update();
     }
