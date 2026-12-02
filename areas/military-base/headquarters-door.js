@@ -1,6 +1,5 @@
-// Thick opaque, motor-driven security leaves; mechanical operation is
-// independent of the generator so the player never becomes trapped.
-export function buildHeadquartersDoor(kit,moving,{reducedMotion=()=>false}={}){
+// Thick opaque, motor-driven security leaves require generator power.
+export function buildHeadquartersDoor(kit,moving,{reducedMotion=()=>false,hasPower=()=>false,notify=()=>{}}={}){
   const {THREE,group,box}=kit,{add}=moving;
   const root=kit.scene.getObjectByName('Central Headquarters');
   const entrance=group('HQ armored automatic entrance',0,.68,9.02,0,root);
@@ -30,7 +29,7 @@ export function buildHeadquartersDoor(kit,moving,{reducedMotion=()=>false}={}){
   const green=group('HQ door open indicator',0,3.47,.25,0,entrance);
   add(red,'box',0xd57e54,0,0,0,.26,.07,.05,[],true);
   add(green,'box',0x83dfa7,0,0,0,.26,.07,.05,[],true);
-  let open=0,hold=0;
+  let open=0,hold=0,warned=false;
   const local=new THREE.Vector3();
   function pose(){
     for(const {side,leaf,sync} of leaves){leaf.position.x=side*(1.28+2.60*open);sync();}
@@ -41,12 +40,16 @@ export function buildHeadquartersDoor(kit,moving,{reducedMotion=()=>false}={}){
     local.set(player.x,player.y??2.36,player.z);entrance.worldToLocal(local);
     const near=Math.abs(local.x)<3.0&&Math.abs(local.z)<3.7&&local.y<3.5;
     const threshold=Math.abs(local.x)<5.2&&Math.abs(local.z)<.85&&local.y<3.5;
+    const powered=hasPower();
+    if(!powered&&near&&!warned){notify('Headquarters door locked. Start the generator first.');warned=true;}
+    if(!near||powered)warned=false;
+    if(!powered){hold=0;if(open===0||!threshold){open=0;pose();}return;}
     if(near||threshold)hold=.65;
     else hold=Math.max(0,hold-dt);
     const goal=hold>0?1:0;
     const step=reducedMotion()?1:Math.max(0,dt)*1.45;
     open+=Math.sign(goal-open)*Math.min(Math.abs(goal-open),step);pose();
   }
-  function reset(){open=0;hold=0;pose();}
+  function reset(){open=0;hold=0;warned=false;pose();}
   reset();return {update,reset};
 }

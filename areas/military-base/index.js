@@ -18,6 +18,7 @@ import { buildTitanWorkers } from './titan-workers.js';
 import { buildFieldHospital } from './field-hospital.js';
 import { buildHeadquartersCrew } from './headquarters-crew.js';
 import { buildHeadquartersDoor } from './headquarters-door.js';
+import { buildExteriorUtilities } from './exterior-utilities.js';
 import { buildTerrain } from './terrain.js';
 import { buildVehicles } from './vehicles.js';
 import { createTankDriving } from './tank-driving.js';
@@ -45,12 +46,13 @@ export const militaryBase = {
     buildTerrain(kit);
     buildRoads(kit);
     buildBuildings(kit);
-    const headquartersDoor=buildHeadquartersDoor(kit,moving,{reducedMotion});
-    const fieldHospital = buildFieldHospital(kit, moving, actors, {reducedMotion});
+    const generator = buildGenerator(kit, moving);
+    const hasPower=()=>generator.powered;
+    const headquartersDoor=buildHeadquartersDoor(kit,moving,{reducedMotion,hasPower,notify});
+    const fieldHospital = buildFieldHospital(kit, moving, actors, {reducedMotion,hasPower,notify});
     const robotMaintenance = buildRobotMaintenance(kit, moving, actors);
     const hangar = buildRobotHangar(kit, moving, { camera, reducedMotion, carryPlayer, notify });
     const titanWorkers = buildTitanWorkers(kit, moving, actors);
-    const generator = buildGenerator(kit, moving);
     const headquartersCrew = buildHeadquartersCrew(kit,moving,actors,generator);
     const traversal = buildPerimeter(kit);
     const { repair: tank, drivable, drivableJeep } = buildVehicles(kit, moving);
@@ -63,6 +65,7 @@ export const militaryBase = {
     const helicopter = buildHelicopter(kit, moving, document);
     const { radarHeads, poseFlag } = buildDecorations(kit, moving, document);
     const props = buildMissionProps(kit, moving);
+    buildExteriorUtilities(kit);
     const soldiers = buildSoldiers(kit, moving, actors, actorRadius);
     const ambientPatrols = buildAmbientPatrols(kit, moving, actors, actorRadius);
     const missions = createMissions({

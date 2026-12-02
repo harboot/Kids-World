@@ -27,7 +27,7 @@ export function buildRobotMaintenance(kit,moving,actors){
   kit.sign(root,'ROBOT MAINTENANCE',0,4.00,5.59,9.1,.63,{sub:'SERVICE & COMPONENTS'});
   for(const xx of [-4,0,4]){
     box(root,steel,xx,4.31,-.9,.25,.15,1.35);
-    box(root,0xe4eddb,xx,4.21,-.9,.16,.045,1.15,[],'powered');
+    box(root,0xe4eddb,xx,4.21,-.9,.16,.045,1.15,[],true);
   }
   for(const xx of [-5.8,5.8])for(let zz=-4.5;zz<5;zz+=.70)
     box(root,yellow,xx,.080,zz,.10,.014,.38,[0,.45,0]);

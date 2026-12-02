@@ -9,12 +9,12 @@ import { walkElevation } from '../core/movement.js';
 import { createPlayer, EYE_HEIGHT } from '../core/player.js';
 import { createWorldManager } from '../core/world-manager.js';
 
-async function fixture(reducedMotion) {
+async function fixture(reducedMotion, notify) {
   const camera = new THREE.PerspectiveCamera();
   const worlds = createWorldManager(THREE, {
     areas,
     camera,
-    services: { reducedMotion },
+    services: { reducedMotion, notify },
   });
   const visit = await worlds.load('military-base');
   const player = createPlayer(THREE, camera);
@@ -43,8 +43,9 @@ async function fixture(reducedMotion) {
 }
 
 test('the South Gate leads to a walkable HQ lobby and the physical stairs work in both directions', async t => {
-  const { worlds, camera, walk } = await fixture();
+  const { worlds, visit, camera, walk } = await fixture();
   t.after(worlds.unload);
+  visit.area.interactions.find(i=>i.label==='Start Generator').act();
   assert.equal(camera.position.y, EYE_HEIGHT);
   const { x, z, yaw } = headquarters;
   const lobby = distance => walk(x + Math.sin(yaw) * distance, z + Math.cos(yaw) * distance,true);
@@ -375,14 +376,19 @@ test('Titan maintenance crew works on ground and catwalk, with bounded welding e
   area.reset();assert.equal(sparks.visible,false);
 });
 
-test('hospital glass doors open on approach and close when clear, with a walkable interior',async t=>{
-  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+test('hospital glass doors require generator power and close when clear',async t=>{
+  const messages=[];
+  const {worlds,visit}=await fixture(()=>false,m=>messages.push(m));t.after(worlds.unload);
   const {scene,area}=visit,root=scene.getObjectByName('Field Hospital');
   const left=root.getObjectByName('Hospital glass door left');
   assert.ok(left.getObjectByName('Transparent hospital door glass').material.transparent);
   const point=(x,z)=>root.localToWorld(new THREE.Vector3(x,1.68,z));
   const outside=point(0,6.0),threshold=point(0,4.77),inside=point(0,0);
   assert.equal(walkElevation(area,outside,threshold.x,threshold.z,0,true),null);
+  area.update(1,outside);area.update(1,outside);
+  assert.equal(left.position.x,-.805);
+  assert.equal(messages.filter(m=>m.includes('Hospital door locked')).length,1);
+  area.interactions.find(i=>i.label==='Start Generator').act();
   area.update(1,outside);
   assert.ok(left.position.x<-2.4);
   assert.equal(walkElevation(area,outside,threshold.x,threshold.z,0,true),0);
@@ -460,6 +466,7 @@ test('HQ command room keeps the stair access, central aisle and solid workstatio
   for(const name of ['HQ tactical command table','HQ briefing table','HQ security reception','HQ communications server rack 1'])
     assert.ok(interior.getObjectByName(name),name);
   const at=(x,z)=>hq.localToWorld(new THREE.Vector3(x,0,z));
+  area.interactions.find(i=>i.label==='Start Generator').act();
   const outside=at(0,13);spawn(outside.x,outside.z);
   for(const z of [8,5,0,-4,-7]){
     const p=at(0,z);walk(p.x,p.z,true);
@@ -506,14 +513,19 @@ test('HQ animated screens follow generator power and reset',async t=>{
   area.reset();assert.equal(sweep.scale.x,0);
 });
 
-test('HQ armored doors slide open on approach without generator and keep the threshold clear',async t=>{
-  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+test('HQ armored doors require generator power and keep threshold clear',async t=>{
+  const messages=[];
+  const {worlds,visit}=await fixture(()=>false,m=>messages.push(m));t.after(worlds.unload);
   const {scene,area}=visit,hq=scene.getObjectByName('Central Headquarters');
   const left=hq.getObjectByName('HQ steel door left');
   const point=z=>hq.localToWorld(new THREE.Vector3(0,.68+EYE_HEIGHT,z));
   const front=point(10),threshold=point(9.02),inside=point(3);
   assert.equal(left.position.x,-1.28);
   assert.equal(walkElevation(area,front,threshold.x,threshold.z,.68,true),null);
+  area.update(1,front);area.update(1,front);
+  assert.equal(left.position.x,-1.28);
+  assert.equal(messages.filter(m=>m.includes('Headquarters door locked')).length,1);
+  area.interactions.find(i=>i.label==='Start Generator').act();
   area.update(1,front);
   assert.ok(left.position.x<-3.8);
   assert.equal(walkElevation(area,front,threshold.x,threshold.z,.68,true),.68);
@@ -530,4 +542,12 @@ test('HQ seated operators reach real keyboard anchors',async t=>{
   const wrist=operator.getObjectByName('leftWrist');
   const fingertip=wrist.localToWorld(new THREE.Vector3(0,-.085,.005));
   assert.ok(fingertip.distanceTo(key.getWorldPosition(new THREE.Vector3()))<.14);
+});
+
+test('major military buildings have exterior utility details',async t=>{
+  const {worlds,visit}=await fixture();t.after(worlds.unload);
+  for(const name of ['Central Headquarters','Field Hospital','Barracks 01','Barracks 02','Equipment Stores','Helicopter Hangar','Supply Depot','Motor Pool Garage','Air Traffic Control','Robot Maintenance Station','Generator building','North Post CCTV room','Radar Control Station','Robot Hangar']){
+    const building=visit.scene.getObjectByName(name);
+    assert.ok(building?.getObjectByName('Exterior utility details'),name);
+  }
 });

@@ -1,7 +1,6 @@
 import { fence, headquarters, helipad, hospital, motorPool, repairTank, supplyDepot, radarControl, generatorSite } from './layout.js';
 
 import { createRoadsidePlacement } from './roads.js';
-import { robotMaintenanceSite } from './robot-maintenance.js';
 import { buildFloodlight } from './perimeter.js';
 
 export const maxLocalLights = 4;
@@ -197,26 +196,30 @@ export function createNightLighting({ kit, moving, props, missions, generator, t
     switchedFixtures.push({lit,item});
     if(directions)kit.sign(pole,directions[0],0,3.14,.13,1.78,.38,{sub:directions[1]});
   }
-  source(generatorSite.x,2.7,generatorSite.z,{name:'Generator interior',color:warm,range:6,intensity:38,priority:8,pool:false});
-  source(generatorSite.x,2.7,generatorSite.z+4.5,{name:'Generator entrance',color:warm,range:8,intensity:55,priority:5,radius:4.8});
-  const ceilingPosition = new THREE.Vector3();
-  scene.traverse(node => {
-    if (!['Barracks ceiling fixture','Hospital ceiling fixture','Headquarters ceiling fixture','HQ emergency ceiling fixture'].includes(node.name)) return;
-    node.getWorldPosition(ceilingPosition);
-    if(node.name==='HQ emergency ceiling fixture'){
-      source(ceilingPosition.x,ceilingPosition.y-.25,ceilingPosition.z,{name:'HQ emergency lighting',color:0xffe6bc,range:10,intensity:45,priority:4,pool:false,requiresPower:false,active:()=>!generator.powered});
-      return;
-    }
-    source(ceilingPosition.x, ceilingPosition.y - .36, ceilingPosition.z,
-      { name: node.name === 'Headquarters ceiling fixture' ? 'HQ interior' : node.name === 'Hospital ceiling fixture' ? 'Hospital interior' : 'Barracks interior', color: node.name === 'Barracks ceiling fixture' ? 0xffe1b1 : cool, range: 9, intensity: node.name === 'Headquarters ceiling fixture' ? 62 : 28, priority: 3, pool: false });
-  });
-  for(const dx of [-3.05,3.05]){
-    const {x,z,yaw}=robotMaintenanceSite;
-    source(x+Math.cos(yaw)*dx-Math.sin(yaw)*2.2,3.65,z-Math.sin(yaw)*dx-Math.cos(yaw)*2.2,
-      {name:'Robot maintenance work light',color:cool,range:8,intensity:36,priority:3,pool:false});
+  // Persistent interior lights are attached to their building, never selected
+  // by player distance or generator state. A small fixed number of shadow-free
+  // lights covers rooms instead of allocating one light per ceiling fixture.
+  const permanent=[];
+  function roomLight(name,x,y,z,color,intensity,range){
+    const room=scene.getObjectByName(name);
+    if(!room)return;
+    const light=new THREE.PointLight(color,intensity,range,2);
+    light.name='Always-on interior light / '+name;
+    light.castShadow=false;light.position.set(x,y,z);room.add(light);
+    permanent.push(light);
   }
-  const post = scene.getObjectByName('North Post CCTV room');
-  if (post) source(post.position.x, 2.3, post.position.z, { name: 'CCTV room', color: cool, range: 6, intensity: 23, priority: 4, pool: false });
+  roomLight('Central Headquarters',0,3.65,-4.2,cool,80,14);
+  roomLight('Central Headquarters',0,3.65,4.6,cool,80,14);
+  roomLight('Field Hospital',0,2.85,-.5,cool,62,12);
+  roomLight('Barracks 01',0,2.60,0,warm,52,11);
+  roomLight('Barracks 02',0,2.60,0,warm,52,11);
+  roomLight('Generator building',0,2.70,0,warm,38,8);
+  roomLight('Robot Maintenance Station',0,3.65,-1.4,cool,65,11);
+  roomLight('North Post CCTV room',0,2.30,0,cool,26,6);
+  roomLight('Motor Pool Garage',11,4.50,4.3,cool,55,10);
+  // The Titan gantry is open-air; one fixture illuminates its work area.
+  roomLight('Robot Hangar',0,7.5,3.6,warm,90,14);
+  source(generatorSite.x,2.7,generatorSite.z+4.5,{name:'Generator entrance',color:warm,range:8,intensity:55,priority:5,radius:4.8});
   // Bright entrances and work areas. No per-fixture real light allocations.
   for (const [x, z, y, color, name, radius] of [
     [-3.4, fence.south, 3.4, warm, 'South gate', 6],
@@ -328,5 +331,5 @@ export function createNightLighting({ kit, moving, props, missions, generator, t
       light.intensity = item.intensity;
     });
   }
-  return { update, local, glow, sources };
+  return { update, local, permanent, glow, sources };
 }

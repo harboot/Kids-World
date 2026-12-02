@@ -87,6 +87,6 @@ export function buildBarracks(kit, { name, x, z, width, depth, tint, yaw }) {
   for (const zz of [-3.45,3.45]) {
     const fixture = group('Barracks ceiling fixture', 0, roofY - .12, zz, 0, hall);
     box(fixture, ink.dark, 0, .035, 0, 1.53, .13, .26);
-    box(fixture, 0xffe4b5, 0, -.05, 0, 1.38, .06, .20, [], 'powered');
+    box(fixture, 0xffe4b5, 0, -.05, 0, 1.38, .06, .20, [], true);
   }
 }

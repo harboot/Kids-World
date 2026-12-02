@@ -11,7 +11,7 @@ test('night area retains one cached moon shadow and a fixed shadow-free local li
   area.reset();
   assert.equal(scene.background.getHex(), 0x142840);
   const lights = []; scene.traverse(node => { if (node.isLight) lights.push(node); });
-  const local = lights.filter(node => node.isPointLight);
+  const local = lights.filter(node => node.isPointLight&&node.name.startsWith('Night local light '));
   assert.equal(local.length, maxLocalLights);
   assert.ok(local.every(light => !light.castShadow));
   assert.equal(lights.filter(light => light.castShadow).length, 1);
@@ -141,7 +141,7 @@ test('global building power controls windows and local lights, road and red/blue
   prompt.act();prompt.act();move(x,z);
   assert.equal(indicators.scale.x,1);
   assert.ok(powered.every(o=>o.material.color.getHex()===0xffffff));
-  assert.ok(activeAt(x,z));assert.equal(mission.current,1);assert.equal(mission.complete,true);
+  assert.ok(scene.getObjectByName('Generator building').children.some(o=>o.isPointLight&&o.intensity>0));assert.equal(mission.current,1);assert.equal(mission.complete,true);
   assert.equal(prompt.active,false);assert.equal(lights.length,maxLocalLights);
   area.reset();move(x,z);assert.equal(indicators.scale.x,0);assert.ok(isOff());
   assert.equal(activeAt(x,z),false);assert.equal(mission.current,0);
@@ -163,5 +163,21 @@ test('night stars twinkle independently, keep their positions and respect reset 
   quiet=true;area.update(2,camera.position);
   assert.deepEqual(Array.from(colors.array),changed);
   area.reset();assert.deepEqual(Array.from(colors.array),initial);
+  area.unload();
+});
+
+test('interior lights remain on at a distance before and after generator activation',()=>{
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
+  const area=militaryBase.load({THREE,scene,camera});
+  const lights=[];scene.traverse(o=>{if(o.name.startsWith('Always-on interior light / '))lights.push(o);});
+  assert.equal(lights.length,10);
+  const intensities=lights.map(o=>o.intensity);
+  assert.ok(lights.every(o=>o.isPointLight&&o.intensity>0&&!o.castShadow));
+  area.update(.1,{x:65,y:1.68,z:55});
+  assert.deepEqual(lights.map(o=>o.intensity),intensities);
+  area.interactions.find(i=>i.label==='Start Generator').act();
+  area.update(.1,{x:-65,y:1.68,z:-55});
+  assert.deepEqual(lights.map(o=>o.intensity),intensities);
+  area.reset();assert.deepEqual(lights.map(o=>o.intensity),intensities);
   area.unload();
 });

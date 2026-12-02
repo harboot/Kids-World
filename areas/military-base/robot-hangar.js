@@ -128,7 +128,7 @@ export function buildRobotHangar(kit,moving,{camera,reducedMotion=()=>false,carr
     box(frame,dark,0,27.9,s*5.95,18,.24,.28);
     for(const x of [-7,0,7]){
       box(frame,dark,x,27.62,s*5.95,.96,.36,.65);
-      box(frame,0xffdfa4,x,27.39,s*5.95,.82,.08,.52,[],'powered');
+      box(frame,0xffdfa4,x,27.39,s*5.95,.82,.08,.52,[],true);
     }
   }
   const deck=group('Robot inspection catwalk',0,H,0,0,root);
