@@ -1,5 +1,5 @@
 {
-  "version": "6d34eb86cdf61ff273026c7fda128c18f60fc3b3d14d51266483a55e1dbd47a9",
+  "version": "ee67a08b65ce82f2a09e5f04d6b3e6c0cddd2600e2f14b1951aceae6563d2300",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5dae7041d21dba41b902a4ac481fdebc939c38b6bb1438e7c33b26330b77cd4b"
+      "revision": "62e2faf5d5a21d64d0ae35ff3154256386a8d9891a7e7bce4867287ccbfa18b2"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -291,7 +291,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/index.js",
-      "revision": "3aebfe6e13073d1331708dd66acb77037a45715382d6cff26280c7775cedbd47"
+      "revision": "f23e190797d54601933a1e71d03a59d3f39e2522367bdc0c06f2210fe0b5409f"
     },
     {
       "path": "./areas/kung-fu-hustle/kung-fu-hustle.jpg",
@@ -299,7 +299,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/layout.js",
-      "revision": "db171d0380e8b89395b71f1e726689fb8d58071932ea5a18c3564b8e0ce286aa"
+      "revision": "d3d9e7be727b0bd9c66e3b75086b3adc1b4c4643e341a62a88fddf9dd84d88aa"
     },
     {
       "path": "./areas/kung-fu-hustle/lipstick-girl.js",
@@ -911,11 +911,11 @@
     },
     {
       "path": "./areas/wooden-house/index.js",
-      "revision": "ce3f3a5125463f70c4fe5b775ff7855a24884c726dc6b479362f13d9d3d257d8"
+      "revision": "6bcc4cf3e4aee98b1d326234f50b86c6743db883644ad8a99f1d13167334ad8a"
     },
     {
       "path": "./areas/wooden-house/interior.js",
-      "revision": "484fe0e17361180cdf9c19f8041512135d77e54ad72f1ef6c4b6836bf0b603b7"
+      "revision": "d2f9936acaf532313ba8b09642b6332dd4e4c99d22fc86785fa061f8994af15f"
     },
     {
       "path": "./areas/wooden-house/layout.js",
@@ -1245,15 +1245,15 @@
     },
     {
       "path": "./areas/secret-apartment/geometry.js",
-      "revision": "0578607812d5280966abfee0c09dcd75388bdb6cc5cdcc81f55eaf28c150c260"
+      "revision": "93a97976b1f3e2d09660fda716854dae24e6c28e220d90463930c0171105003a"
     },
     {
       "path": "./areas/secret-apartment/gym.js",
-      "revision": "c6a1ac256c276f9e141b0986a64747352b2da1c9e1c5a177f566cfd41f86609e"
+      "revision": "e824751e567da4c1374c637b456baab9bb79ba4cdf0b69ebd1b27f047a7a4cd4"
     },
     {
       "path": "./areas/secret-apartment/index.js",
-      "revision": "4b0f8a842c0ad26808086499cfece8ff3c61987cd89f2fe64bf7bd41f15ce2d2"
+      "revision": "fcfde41c3290bf65add0e2dc02442d33565c47c440b2bd3fe05dc1cf5579beda"
     },
     {
       "path": "./areas/secret-apartment/metadata.js",
