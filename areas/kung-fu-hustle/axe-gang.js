@@ -1,3 +1,4 @@
+import { batchRigidJointParts } from './rigid-batching.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createCourtyardArm, createCourtyardLeg } from './courtyard-arm.js';
 import { danceMusic } from './performance-audio.js';
@@ -48,6 +49,7 @@ export function buildAxeGang(THREE, scene, layout, sound=()=>{}, playCue=()=>{})
     },{profile:{dimensions:{upperArmLength:.29,forearmLength:.30,thighLength:.41,shinLength:.40},joints:{
       hips:{position:[0,.93,0]},spine:{position:[0,.15,0]},chest:{position:[0,.18,0]},neck:{position:[0,.18,0]},head:{position:[0,.09,0]}
     }}});root.add(rig.root);
+    batchRigidJointParts(THREE,rig);
     const torso=rig.joints.get('hips'),head=rig.joints.get('head'),chest=rig.joints.get('chest');
     part(chest,'Suit lapels and tie',(b,o)=>{
       b(shirt,0,.075,.146,.12,.16,.022);
