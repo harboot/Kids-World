@@ -1,5 +1,5 @@
 {
-  "version": "dd139635d561a35e8969897e4c68169e014da744fea52266f01fb8aaa34eaf4a",
+  "version": "71b9e296ee50d624e9e1e20f8086c980d540d81eed71df734e0f27416fa41e01",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "2ebe955886b93cf8cb15df6ac0dc09d032c699cb3cacb84876b14c00468cb1ed"
+      "revision": "73760568070bb487fbb83c5fb6d0b725a525ffcbdf8e49e5e3de3fa44eb86e77"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -483,7 +483,7 @@
     },
     {
       "path": "./areas/military-base/energy-flow-pipes.js",
-      "revision": "1116e4ab6cb31b035cf2d3d84c280386526f02f32ae9473735a9fc5a84f878ee"
+      "revision": "2b86a0699de5b5b145a349e4a96997dabe39d9eb536820b1384ba75c778d7a04"
     },
     {
       "path": "./areas/military-base/energy-reactor.js",
@@ -547,7 +547,7 @@
     },
     {
       "path": "./areas/military-base/lighting.js",
-      "revision": "8549abd9d8fe87d2bb2702c1c4b85076ecfd30aadc96a9e50c95472d4bdf6107"
+      "revision": "25519e61ded5cc8d265ed5eb9ab7e3770fde33b1d5f59dae4e86b15001895e5c"
     },
     {
       "path": "./areas/military-base/medical-recovery-pod.js",
@@ -591,7 +591,7 @@
     },
     {
       "path": "./areas/military-base/roads.js",
-      "revision": "4fa5d50c1cbcf7635a93e17457faa7c8e254ed80a5498aac564703d13e3d075c"
+      "revision": "998dc1053764bf873a756192450003eaa0bcf28a061e760557dceb166f604b5f"
     },
     {
       "path": "./areas/military-base/robot-hangar.js",
@@ -611,7 +611,7 @@
     },
     {
       "path": "./areas/military-base/soldiers.js",
-      "revision": "2e324835fc885bbfeedd7ef63d8e976b2be6c00bc897997a8f496036cd42111f"
+      "revision": "77b5090c33c8f3602599b8500399e59e29533366a478264f5ea6ca4d7d429bc3"
     },
     {
       "path": "./areas/military-base/supply-forklift.js",
