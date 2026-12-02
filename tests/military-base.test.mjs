@@ -574,3 +574,35 @@ test('four ambient drones visit charging pads without moving fixed CCTV cameras'
   assert.equal(charged.size,4);assert.equal(flew.size,4);
   assert.deepEqual(cameras.map(o=>o.position.toArray()),before);
 });
+
+test('automated assembly and Titan service arms follow power and reset',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit;
+  const assembly=scene.getObjectByName('Assembly robotic arm');
+  const left=scene.getObjectByName('Titan left service robotic arm');
+  const right=scene.getObjectByName('Titan right service robotic arm');
+  const component=scene.getObjectByName('Robot assembly component');
+  assert.ok(assembly&&left&&right&&component);
+  const initial=component.position.clone(),elbow=assembly.getObjectByName('Robotic forearm link');
+  const parked=elbow.position.clone(),viewer=assembly.getWorldPosition(new THREE.Vector3());
+  area.update(2,viewer);assert.deepEqual(elbow.position.toArray(),parked.toArray());
+  area.interactions.find(i=>i.label==='Start Generator').act();
+  area.update(2.5,viewer);
+  assert.equal(assembly.userData.active,true);
+  assert.equal(assembly.userData.holdingComponent,true);
+  assert.ok(component.position.y>initial.y+.2);
+  assert.notDeepEqual(elbow.position.toArray(),parked.toArray());
+  const tip=assembly.getObjectByName('Robotic tool tip').getWorldPosition(new THREE.Vector3());
+  assert.ok(component.getWorldPosition(new THREE.Vector3()).distanceTo(tip)<1e-6);
+  area.update(2.1,viewer);
+  assert.equal(assembly.userData.holdingComponent,false);
+  assert.ok(component.position.x>0);
+  for(const arm of [left,right]){
+    assert.equal(arm.userData.active,true);
+    const p=arm.getObjectByName('Robotic tool tip').getWorldPosition(new THREE.Vector3());
+    assert.ok(p.y>17&&p.z<-39);
+  }
+  area.reset();assert.equal(assembly.userData.active,false);
+  assert.deepEqual(component.position.toArray(),initial.toArray());
+  assert.deepEqual(elbow.position.toArray(),parked.toArray());
+});
