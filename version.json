@@ -1,5 +1,5 @@
 {
-  "version": "55b9b35dcba577b3462e016e613ecc4b7905c854c6d9934e31e7296aae6db0c4",
+  "version": "acfa3849fd65f2560acc88c7d79145ee73189554137bf0ee369b47dacfd7cb01",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "e45bc6374596e0c95bce9e52079167e31deb154215f57f63b90d97292a98ffdc"
+      "revision": "6324a36262e17945d8369ae74a06593368c0eaf56aae1d7d1046df4d0cf73f78"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -187,7 +187,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-decor.js",
-      "revision": "3b7fc9dec2592d2e306fbcaa7e582c1325894ddb175d004a084e4c3f7a3354b0"
+      "revision": "9081d21ee01f2f5093ac595b6f84bf0ff51d07d6b7ddda0e082e05b8ce756425"
     },
     {
       "path": "./areas/flower-garden/garden-environment.js",
