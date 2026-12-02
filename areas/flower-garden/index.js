@@ -6,6 +6,10 @@ import { EYE_HEIGHT } from '../../core/player.js';
 import { seededRandom } from '../../core/random.js';
 import { createAnimals } from './garden-animals.js';
 import { addBalloon } from './garden-balloon.js';
+import { addGardenBirds } from './garden-birds.js';
+import { addGardenWildlife } from './garden-wildlife.js';
+import { addGardenDecor } from './garden-decor.js';
+import { createGardenWind, addPondAtmosphere } from './garden-environment.js';
 import { createGardenBatcher } from './garden-batches.js';
 import { addCabin } from './garden-cabin.js';
 import { addCave, CAVE_MOUTHS } from './garden-cave.js';
@@ -32,6 +36,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
   const { width, depth } = flowerGarden;
   const obstacles = [];
   const gates = [];
+  const birdShelters = [];
   const gateWidth = 1.64;
   const gateHeight = 1.2;
   const terrain = createTerrain(width, depth);
@@ -50,6 +55,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
   const roofBlue = matte(0x6692a2);
   const transform = new THREE.Object3D();
   const batchParts = createGardenBatcher(THREE);
+  const wind = createGardenWind(THREE, getTerrainHeight, reducedMotion);
 
   scene.background = new THREE.Color(0xb2d9e3);
   scene.fog = new THREE.Fog(0xb2d9e3, 42, 113);
@@ -170,16 +176,18 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     fence(right - wing / 2, back, wing, true);
     gate(center, back, kind);
     addShelter(THREE, { scene, mesh, box, facet, matte, collision, obstacles, batchParts }, kind, center, front + 1.13, roof);
+    birdShelters.push({ kind, x: center, z: front + 1.13, y: 2.313 });
   }
 
   pen(-9.8, -0.9, -11.5, -2.1, 'cow', roofRed);
   pen(0.8, 9.4, -10.1, -2.1, 'chicken', roofBlue);
 
-  function instances(geometry, material, rows, colors, shadow = false, distance = 0, spatial = Boolean(distance)) {
+  function instances(geometry, material, rows, colors, shadow = false, distance = 0, spatial = Boolean(distance), sways = false) {
     const groups = spatial ? spatialBuckets(rows, row => [row[0],row[2]]) : [rows.map((_,i)=>i)];
     for (const [cell, indices] of groups.entries()) {
       if (!indices.length) continue;
-      const batch = new THREE.InstancedMesh(geometry, material, indices.length);
+      const batchGeometry = sways ? wind.geometry(geometry, material, indices.map(i => rows[i])) : geometry;
+      const batch = new THREE.InstancedMesh(batchGeometry, material, indices.length);
       if (spatial) batch.name = 'Garden decorative cell ' + cell;
       indices.forEach((source, index) => {
         const [x,y,z,sx,sy,sz,angle=0,pitch=0]=rows[source];
@@ -193,6 +201,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       batch.castShadow = shadow;
       batch.receiveShadow = true;
       batch.computeBoundingSphere();
+      if (sways) batch.boundingSphere.radius += .35;
       scene.add(batch);
       if (distance) registerDistanceBatch(scene, batch, distance);
     }
@@ -245,21 +254,21 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       const y = getTerrainHeight(x, z);
       const h = 0.28 + random() * 0.38;
       const bloom = 0.085 + random() * 0.065;
-      stems.push([x, y + h / 2, z, 0.034, h, 0.034]);
-      leaves.push([x + 0.07, y + h * 0.43, z, 0.13, 0.033, 0.061, angle]);
-      centers.push([x, y + h + 0.038, z, bloom * 0.57, 0.059, bloom * 0.57]);
+      stems.push([x, y + h / 2, z, 0.034, h, 0.034, 0, 0, x, y, z]);
+      leaves.push([x + 0.07, y + h * 0.43, z, 0.13, 0.033, 0.061, angle, 0, x, y, z]);
+      centers.push([x, y + h + 0.038, z, bloom * 0.57, 0.059, bloom * 0.57, 0, 0, x, y, z]);
       for (let p = 0; p < 5; p++) {
         const ray = angle + p * Math.PI * 2 / 5;
         petals.push([x + Math.cos(ray) * bloom * 0.77, y + h, z + Math.sin(ray) * bloom * 0.77,
-          bloom * 0.81, 0.041, bloom * 0.55, -ray]);
+          bloom * 0.81, 0.041, bloom * 0.55, -ray, 0, x, y, z]);
         petalColors.push(flowerColors[color + (i % 4 === 0 ? 3 : 0)]);
       }
     }
   }
-  instances(box, matte(0x4e823e), stems, null, false, 0, true);
-  instances(facet, matte(0x6d9d4e), leaves, null, false, 0, true);
-  instances(facet, matte(0xffffff), petals, petalColors, false, 0, true);
-  instances(facet, matte(0xffc950), centers, null, false, 0, true);
+  instances(box, matte(0x4e823e), stems, null, false, 0, true, true);
+  instances(facet, matte(0x6d9d4e), leaves, null, false, 0, true, true);
+  instances(facet, matte(0xffffff), petals, petalColors, false, 0, true, true);
+  instances(facet, matte(0xffc950), centers, null, false, 0, true, true);
 
   const granite = matte(0x939a81);
   const hillRocks = [[12.55, 9.6, 0.72, 0.52, 0.57], [19.95, 9.18, 0.86, 0.79, 0.74],
@@ -280,7 +289,8 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
   }
 
   const visualKit = { scene, mesh, box, facet, matte, instances, batchParts, reducedMotion, signal, playCue, finishMission };
-  addPanorama(THREE, visualKit);
+  const panorama = addPanorama(THREE, visualKit);
+  const birds = addGardenBirds(THREE, { scene, shelters: birdShelters, reducedMotion });
   const cave = addCave(THREE, visualKit);
   const balloon = addBalloon(THREE, { ...visualKit, camera });
   const monkey = addMonkey(THREE, visualKit);
@@ -298,6 +308,12 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     ...visualKit, obstacles, getTerrainHeight, playerRadius,
     feedFish: () => finishMission('fish'),
   });
+
+  const wildlife = addGardenWildlife(THREE, { scene, getTerrainHeight, reducedMotion, flowerBeds });
+
+  const atmosphere = addPondAtmosphere(THREE, { scene, getTerrainHeight, reducedMotion, waterActors: wildlife.waterActors });
+
+  const decor = addGardenDecor(THREE, { ...visualKit, camera, getTerrainHeight, obstacles, collision });
 
   const objectives = [
     { id: 'apples', title: 'Collect and deliver apples', total: orchard.appleTarget,
@@ -343,9 +359,15 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     },
     getCeilingHeight(x, z) { return Math.min(cave.ceiling(x, z), cabin.ceiling(x, z)); },
     animals,
-    interactions: [...orchard.interactions, ...rabbits.interactions, pond.feedingSpot, cabin.door, cabin.bench, balloon.ride],
+    interactions: [...orchard.interactions, ...rabbits.interactions, pond.feedingSpot, cabin.door, cabin.bench, balloon.ride, decor.swing],
     update(dt, player) {
       animals.update(dt, player);
+      birds.update(dt, player);
+      wildlife.update(dt, player);
+      panorama.update(dt);
+      wind.update(dt);
+      atmosphere.update(dt, player);
+      decor.update(dt, player);
       orchard.update(dt);
       pond.update(dt);
       rabbits.update(dt, player);
@@ -358,6 +380,12 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     reset() {
       completed.clear();
       animals.reset();
+      birds.reset();
+      wildlife.reset();
+      panorama.reset();
+      wind.reset();
+      atmosphere.reset();
+      decor.reset();
       orchard.reset();
       pond.reset();
       rabbits.reset();
@@ -368,6 +396,10 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       for (const gate of gates) gate.reset();
     },
     unload() {
+      atmosphere.unload();
+      decor.unload();
+      wildlife.unload();
+      birds.unload();
       balloon.unload();
       cave.unload();
     },

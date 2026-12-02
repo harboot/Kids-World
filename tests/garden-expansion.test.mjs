@@ -384,9 +384,10 @@ test('the furnished single-storey house is walkable under its closed roof', asyn
   assert.equal(area.getCeilingHeight(door.x, -15.5), Infinity);
 });
 
-test('the monkey reveals itself headfirst on approach and the back hill remains taller', async t => {
+test('the monkey reveals itself headfirst on approach and the back hill is gently lowered', async t => {
   const { area, scene, relocate, advance, cues } = await fixture(t);
-  assert.ok(area.getGroundHeight(BACK_HILL.x, BACK_HILL.z) > HILL.height * 1.8);
+  assert.ok(area.getGroundHeight(BACK_HILL.x, BACK_HILL.z) > HILL.height);
+  assert.ok(area.getGroundHeight(BACK_HILL.x, BACK_HILL.z) <= 2.9);
   const tail = scene.getObjectByName('Swaying monkey tail');
   const monkey = scene.getObjectByName('Upside-down monkey');
   const oldAngle = tail.rotation.z;

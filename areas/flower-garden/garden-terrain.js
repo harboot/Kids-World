@@ -1,6 +1,6 @@
 import { chunkStaticGeometry } from '../../core/spatial-geometry.js';
 export const HILL = { x: 16.6, z: 13.7, radiusX: 6.2, radiusZ: 8.8, height: 2.55 };
-export const BACK_HILL = { x: 11.25, z: 23.45, radiusX: 11.15, radiusZ: 5.55, height: 5.15 };
+export const BACK_HILL = { x: 11.25, z: 23.45, radiusX: 11.15, radiusZ: 5.55, height: 2.9 };
 export const POND = { x: -14, z: 13.5, radiusX: 5.65, radiusZ: 6.65, waterY: -0.14 };
 
 export function shoreRadius(angle) {
@@ -156,5 +156,5 @@ export function addHillPath(THREE, { scene, getTerrainHeight, instances, matte }
   blades.computeVertexNormals();
   const grass = matte(0x668a43);
   grass.side = THREE.DoubleSide;
-  instances(blades, grass, tufts);
+  instances(blades, grass, tufts, null, false, 0, true, true);
 }

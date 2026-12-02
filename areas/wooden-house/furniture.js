@@ -1,6 +1,7 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
 import { colors, rug } from './interior.js';
-import { SIDE, UPSTAIRS } from './layout.js';
+import { SIDE, UPSTAIRS, FRONT, BACK } from './layout.js';
+import { EYE_HEIGHT } from '../../core/player.js';
 
 const { cream, linen, honey, walnut, oak, gold, rose, brick, mint, sage, teal, blue, plum, ink, leaf } = colors;
 // Keep indoor jumps in the aisles so the camera stays below the ceiling.
@@ -18,7 +19,17 @@ function move(object, from, to, progress, arc = 0) {
   object.rotation.y = (from[3] ?? 0) * (1 - t) + (to[3] ?? 0) * t;
 }
 
-export function buildFurniture(THREE, scene, builder) {
+export function buildFurniture(THREE, scene, builder, activities) {
+  const { interactions, updates, resets, blockers, playCue, reducedMotion } = activities;
+  const sameFloor = (p,floor) => p && Math.abs(p.y-EYE_HEIGHT-floor)<.65;
+  function action(label,x,z,floor,y,radius,act,extra=()=>true) {
+    const item={label,x,z,anchorY:floor+y,radius,requiresView:true,silent:true,
+      reachable:p=>sameFloor(p,floor)&&Math.abs(p.x)<SIDE&&p.z>BACK&&p.z<FRONT&&extra(p),act};
+    interactions.push(item);
+    return item;
+  }
+  const clickSound=()=>playCue([[65,{duration:.06,level:.07,wave:'triangle'}]]);
+  const easeToward=(v,t,dt)=>reducedMotion()?t:v+Math.max(-dt*3,Math.min(dt*3,t-v));
   const { group, part, solid } = builder;
 
   function legs(parent, x, z, height, tint = walnut) {
@@ -167,13 +178,57 @@ export function buildFurniture(THREE, scene, builder) {
     solid(x + 2.18, z, 1.12, 0.985, FURNITURE_HEIGHT);
 
     const fridge = group('Fridge', -.18, 0, -4.61);
-    part(fridge, plum, 0, 1.03, 0, 1.04, 2.06, 1.09);
-    part(fridge, 0xd8a6a2, 0, 0.67, 0.566, 1, 1.21, 0.09);
-    part(fridge, 0xe0b1ae, 0, 1.668, 0.566, 1, 0.746, 0.09);
-    for (const y of [1.04, 1.54]) part(fridge, linen, -0.349, y, 0.63, 0.065, 0.256, 0.08);
-    part(fridge, cream, 0.185, 1.688, 0.617, 0.23, 0.26, 0.025).rotation.z = -0.17;
-    part(fridge, teal, 0.16, 1.797, 0.64, 0.083, 0.066, 0.029, 'ball');
-    solid(-.18, -4.61, 1.04, 1.22, 2.06);
+    // Open-front cabinet, batched shell and shelves, separate animated door pivots.
+    part(fridge, plum, 0, 1.03, -.49, 1.04, 2.06, .11);
+    for(const x of [-.475,.475])part(fridge,plum,x,1.03,0,.09,2.06,.98);
+    for(const y of [.05,1.29,2.01])part(fridge,plum,0,y,0,.87,.10,.98);
+    part(fridge,0xe8eeee,0,1.03,-.421,.86,1.86,.035);
+    for(const y of [.48,.91,1.62])part(fridge,0xbdd5d8,0,y,0,.86,.045,.87);
+    for(const [x,y,z,c] of [[-.24,.10,.06,rose],[.04,.10,.04,gold],[.26,.10,.05,leaf]]){
+      part(fridge,c,x,y+.10,z,.19,.20,.19,'ball');
+      part(fridge,leaf,x,y+.208,z,.068,.035,.045,'ball');
+    }
+    for(const [x,y,c] of [[-.23,.505,cream],[.04,.505,blue],[.25,.505,rose],[-.20,.935,mint],[.12,.935,cream]]){
+      part(fridge,c,x,y+.135,.02,.15,.27,.15);
+      part(fridge,linen,x,y+.285,.02,.11,.04,.11);
+    }
+    for(let i=0;i<3;i++)part(fridge,0xd2e6e9,(i-1)*.23,1.71,-.05,.19,.14,.23);
+    const doorRoot=group('Refrigerator door hinges',-.18,0,-4.61,scene);
+    const hinges=[];
+    for(const [cy,h,c] of [[.67,1.21,0xd8a6a2],[1.668,.746,0xe0b1ae]]){
+      const hinge=group('Fridge door pivot',.50,cy,.53,doorRoot);
+      part(hinge,c,-.50,0,.036,1,h,.09);
+      part(hinge,0xf0e9de,-.50,0,-.03,.91,h-.09,.042);
+      part(hinge,linen,-.849,cy<1? .37:-.128,.10,.065,.256,.08);
+      if(cy>1){
+        part(hinge,cream,-.315,.02,.096,.23,.26,.025).rotation.z=-.17;
+        part(hinge,teal,-.34,.13,.116,.083,.066,.029,'ball');
+      }
+      hinges.push(hinge);
+    }
+    solid(-.18,-4.61,1.04,1.12,2.06);
+    let fridgeOpen=false,fridgeAngle=0;
+    function doorHits(x,z,r,angle) {
+      const dx=x-.32,dz=z-(-4.08),vx=-Math.cos(angle),vz=Math.sin(angle);
+      const along=Math.max(0,Math.min(1,dx*vx+dz*vz));
+      return Math.hypot(dx-vx*along,dz-vz*along)<r+.075;
+    }
+    const fridgeAction=action('Open fridge',-.18,-4.00,0,1.15,2.05,()=>{
+      fridgeOpen=!fridgeOpen;fridgeAction.label=fridgeOpen?'Close fridge':'Open fridge';clickSound();
+    },p=>p.z>-4.06);
+    blockers.push((x,z,r,feet)=>feet<2.08&&feet>-.1&&doorHits(x,z,r,fridgeAngle));
+    updates.push((dt,p)=>{
+      const next=easeToward(fridgeAngle,fridgeOpen?1.42:0,dt);
+      if(next===fridgeAngle)return;
+      // Do not swing a door through the player, including reduced-motion snaps.
+      const steps=Math.max(1,Math.ceil(Math.abs(next-fridgeAngle)/.08));
+      for(let i=1;i<=steps;i++){
+        const angle=fridgeAngle+(next-fridgeAngle)*i/steps;
+        if(sameFloor(p,0)&&doorHits(p.x,p.z,.34,angle))return;
+      }
+      fridgeAngle=next;hinges.forEach(h=>h.rotation.y=next);
+    });
+    resets.push(()=>{fridgeOpen=false;fridgeAngle=0;fridgeAction.label='Open fridge';hinges.forEach(h=>h.rotation.y=0);});
 
     for (const cx of [-1.33, 1.4, 2.43]) {
       part(kitchen, oak, cx, 2.41, -0.493, 0.99, 0.68, 0.43);
@@ -451,5 +506,271 @@ export function buildFurniture(THREE, scene, builder) {
     };
   }
 
+
+  // Static Phase 1 details share the architecture batches; no per-frame work.
+  function interiorDetails() {
+    const root = group('Cozy family interior details', 0, 0, 0);
+    const at = (name,x,y,z,yaw=0) => {
+      const g=group(name,x,y,z,root); g.rotation.y=yaw; return g;
+    };
+    const block=(g,c,x,y,z,w,h,d,shape='box')=>part(g,c,x,y,z,w,h,d,shape);
+    const shelf=(g,w,d,y)=>block(g,oak,0,y,0,w,.08,d);
+    function photo(x,y,z,yaw,w=.58,h=.46,people=2){
+      // Inner wall face is FRONT-.095; seat the rear of the frame against it.
+      const g=at('Framed family portrait',x,y,FRONT-.124,yaw);
+      block(g,walnut,0,0,0,w,h,.055);
+      block(g,linen,0,0,.037,w-.08,h-.08,.021);
+      for(let i=0;i<people;i++){
+        const px=(i-(people-1)/2)*(w-.13)/people, s= i>1?.76:1;
+        block(g,[teal,rose,blue,gold][i%4],px,-.075,.059,.12*s,.15*s,.023,'ball');
+        block(g,0xd99a71,px,.05*s,.067,.095*s,.105*s,.027,'ball');
+        block(g,walnut,px,.087*s,.081,.099*s,.048*s,.027,'ball');
+      }
+      return g;
+    }
+    function bottle(g,x,y,z,c,h=.24){
+      block(g,c,x,y+h/2,z,.13,h,.13,'round');
+      block(g,linen,x,y+h*.45,z,.137,.075,.137,'round');
+      block(g,walnut,x,y+h+.022,z,.10,.044,.10,'round');
+    }
+    function fruit(g,x,y,z,c,s=.14){
+      block(g,c,x,y+s*.5,z,s,s,s,'ball');
+      block(g,leaf,x+.025,y+s,z,.068,.027,.035,'ball').rotation.z=.45;
+    }
+    function bowl(g,x,y,z){
+      block(g,cream,x,y+.06,z,.38,.12,.38,'taper');
+      for(const [dx,dz,c] of [[-.10,-.06,rose],[.09,-.05,gold],[0,.10,leaf]])fruit(g,x+dx,y+.11,z+dz,c,.145);
+    }
+    function smallLamp(g,x,y,z){
+      block(g,walnut,x,y+.035,z,.25,.07,.25,'round');
+      block(g,gold,x,y+.23,z,.052,.34,.052,'round');
+      block(g,cream,x,y+.45,z,.34,.23,.34,'taper').rotation.z=Math.PI;
+    }
+    // Living room: tabletop props remain within the original collision footprint.
+    const coffee=at('Coffee table reading accessories',-3.49,.575,2.32);
+    block(coffee,rose,-.20,.022,-.03,.25,.044,.30).rotation.y=-.18;
+    block(coffee,linen,-.20,.048,-.03,.23,.014,.27).rotation.y=-.18;
+    block(coffee,ink,.20,.027,-.19,.12,.054,.27);
+    for(let i=0;i<4;i++)block(coffee,i===0?rose:0xaeb9bd,.20,.057,-.27+i*.047,.052,.014,.025);
+    block(coffee,plum,-.22,.051,.34,.19,.102,.18,'round');
+    block(coffee,linen,-.22,.104,.34,.14,.018,.14,'round');
+    const lamp=group('Living room floor lamp',-7.98,0,3.55,scene);
+    block(lamp,walnut,0,.055,0,.46,.11,.46,'round');
+    block(lamp,gold,0,.87,0,.064,1.63,.064,'round');
+    block(lamp,cream,0,1.78,0,.55,.35,.55,'taper').rotation.z=Math.PI;
+    solid(-7.98,3.55,.55,.55,1.96);
+    const bulb=part(lamp,0xffe6a0,0,1.62,0,.24,.14,.24,'ball',false);
+    const light=new THREE.PointLight(0xffcf87,2.8,5,2);
+    light.position.y=1.58; lamp.add(light);
+    let lampOn=true;
+    const lampAction=action('Turn off lamp',-7.98,3.55,0,1.56,1.9,()=>{
+      lampOn=!lampOn;applyLamp();clickSound();
+    });
+    function applyLamp(){bulb.visible=lampOn;light.intensity=lampOn?2.8:0;lampAction.label=lampOn?'Turn off lamp':'Turn on lamp';}
+    resets.push(()=>{lampOn=true;applyLamp();});
+    photo(-7.4,1.88,5.43,Math.PI,.68,.55,4);
+    photo(-5.85,1.92,5.43,Math.PI,.52,.42,2);
+    const throwBlanket=at('Folded sofa throw',-2.07,0,1.65,-Math.PI/2);
+    block(throwBlanket,cream,-1.03,.861,.04,.27,.045,.68);
+    block(throwBlanket,cream,-1.16,.64,.05,.04,.39,.66);
+    for(let i=0;i<4;i++)block(throwBlanket,rose,-1.185,.58,.05+(i-1.5)*.14,.02,.27,.032);
+    // Entry bench doubles as a shoe rack, without adding another floor obstacle.
+    const entry=at('Entry shoes and umbrella hooks',-6.10,0,4.73);
+    for(let i=0;i<4;i++){
+      const x=(i-1.5)*.29;
+      block(entry,i<2?plum:teal,x,.11,0,.20,.16,.31,'ball');
+      block(entry,cream,x,.046,.025,.20,.055,.33,'ball');
+    }
+    const hooks=at('Entry wall hooks and umbrella',-5.20,1.28,5.43,Math.PI);
+    block(hooks,oak,0,.25,0,.52,.13,.075);
+    for(const x of [-.17,.17])block(hooks,gold,x,.23,.075,.055,.10,.10);
+    block(hooks,blue,-.17,-.14,.10,.18,.61,.18,'taper').rotation.z=.12;
+    block(hooks,walnut,-.17,.22,.10,.055,.18,.055,'round');
+    block(hooks,rose,.17,.13,.12,.24,.10,.22,'ball');
+    // Kitchen prep station uses an unused section of rear wall, away from sink/stove animations.
+    const prep=at('Kitchen breakfast and preparation counter',6.85,0,-4.67);
+    block(prep,sage,0,.46,0,1.63,.92,.83);
+    for(const x of [-.40,.40]){
+      block(prep,mint,x,.45,.43,.73,.68,.042);
+      block(prep,walnut,x,.68,.47,.20,.045,.05);
+    }
+    block(prep,linen,0,.965,0,1.70,.09,.91);
+    solid(6.85,-4.67,1.70,.93,1.44);
+    block(prep,honey,-.47,1.036,.08,.49,.052,.32);
+    for(let i=0;i<3;i++)block(prep,0xe0ad68,-.48+i*.10,1.12,.08,.09,.13,.22,'ball');
+    block(prep,0xb6c8c9,.14,1.16,.06,.39,.29,.29,'ball');
+    for(const x of [.055,.225])block(prep,ink,x,1.304,.06,.055,.015,.19);
+    block(prep,cream,.59,1.18,-.12,.18,.33,.18);
+    block(prep,blue,.59,1.37,-.12,.14,.055,.14);
+    bowl(prep,.52,1.01,.24);
+    const spices=at('Kitchen spice shelf',6.72,1.68,-5.05);
+    shelf(spices,1.48,.36,0);
+    for(let i=0;i<5;i++)bottle(spices,(i-2)*.25,.04,0,[rose,gold,leaf,honey,cream][i],.19+i%2*.045);
+    const rail=at('Hanging kitchen utensils',6.8,1.36,-5.13);
+    block(rail,walnut,0,0,0,1.2,.045,.065);
+    for(let i=0;i<3;i++){
+      const x=(i-1)*.31;
+      block(rail,honey,x,-.17,.045,.047,.28,.045);
+      block(rail,0xa2babc,x,-.35,.048,.13,.17,.045,'ball');
+    }
+    // Dining table decorations sit in the central runner, clear of four moving plates.
+    const dining=at('Dining table fruit and flowers',3.08,1.002,2.28);
+    bowl(dining,0,0,-.32);
+    block(dining,teal,0,.135,.31,.20,.27,.20,'taper');
+    for(let i=0;i<3;i++){
+      const x=(i-1)*.07;
+      block(dining,leaf,x,.35,.31,.025,.28,.025,'round');
+      block(dining,i===1?gold:rose,x,.50+i%2*.05,.31,.13,.12,.13,'ball');
+    }
+    // Boy's room: study desk against the west wall, not on the mission rug.
+    const study=at('Blue bedroom study desk and toys',-8.02,UPSTAIRS,-3.70,Math.PI/2);
+    block(study,oak,0,.76,0,1.48,.10,.66);
+    for(const x of [-.64,.64])for(const z of [-.25,.25])block(study,walnut,x,.38,z,.09,.76,.09);
+    block(study,blue,.40,.61,0,.46,.23,.55);
+    block(study,gold,.40,.61,.29,.16,.04,.05);
+    solid(-8.02,-3.70,.70,1.48,UPSTAIRS+1.46,UPSTAIRS);
+    smallLamp(study,-.49,.81,-.12);
+    block(study,blue,.02,1.02,-.06,.36,.36,.36,'ball');
+    for(const [x,y,z,w,h] of [[-.05,1.05,.09,.15,.10],[.09,.96,.10,.12,.13],[.07,1.12,-.17,.13,.10]])
+      block(study,leaf,x,y,z,w,h,.065,'ball');
+    block(study,walnut,.02,.84,-.06,.26,.065,.26,'round');
+    block(study,linen,.44,.832,.12,.33,.044,.25);
+    block(study,rose,.45,.866,.12,.035,.028,.19);
+    const toysShelf=at('Blue bedroom rocket and robot display',-8.39,UPSTAIRS+1.66,-3.70,Math.PI/2);
+    shelf(toysShelf,1.42,.34,0);
+    block(toysShelf,cream,-.40,.20,0,.16,.32,.16,'round');
+    block(toysShelf,rose,-.40,.43,0,.16,.16,.16,'peak');
+    block(toysShelf,blue,-.40,.25,.084,.08,.08,.028,'ball');
+    for(const x of [-.50,-.30])block(toysShelf,rose,x,.10,0,.08,.15,.12,'peak');
+    block(toysShelf,mint,.09,.15,0,.22,.22,.15);
+    block(toysShelf,blue,.09,.34,0,.19,.16,.15);
+    for(const x of [.045,.135])block(toysShelf,ink,x,.35,.085,.035,.035,.02,'ball');
+    for(const x of [-.055,.235])block(toysShelf,gold,x,.16,0,.06,.15,.07);
+    block(toysShelf,rose,.48,.13,0,.32,.075,.10);
+    block(toysShelf,cream,.48,.14,0,.08,.045,.30);
+    block(toysShelf,blue,.48,.20,-.12,.065,.10,.07);
+    // Girl's room: compact vanity and wardrobe stay away from the dolls and doorway.
+    const vanity=at('Rose bedroom vanity and music box',5.62,UPSTAIRS,-1.43,-Math.PI/2);
+    block(vanity,oak,0,.76,0,1.10,.10,.46);
+    for(const x of [-.46,.46])for(const z of [-.17,.17])block(vanity,walnut,x,.38,z,.075,.76,.075);
+    block(vanity,rose,0,.64,0,.92,.19,.40);
+    block(vanity,gold,0,.64,.22,.14,.04,.045);
+    block(vanity,plum,0,1.32,-.16,.63,.76,.075,'ball');
+    block(vanity,0xb9d7df,0,1.32,-.11,.52,.65,.04,'ball');
+    block(vanity,plum,-.33,.90,.05,.26,.18,.21);
+    block(vanity,gold,-.33,1.00,.05,.27,.035,.22);
+    bottle(vanity,.34,.81,.04,rose,.18);
+    solid(5.62,-1.43,.50,1.10,UPSTAIRS+1.75,UPSTAIRS);
+    const wardrobe=at('Rose bedroom clothes cupboard',.43,UPSTAIRS,-1.63,Math.PI/2);
+    // Hollow wardrobe with sliding panels: no door sweep across the narrow bedroom.
+    block(wardrobe,plum,0,.97,-.25,1.06,1.94,.06);
+    for(const x of [-.50,.50])block(wardrobe,plum,x,.97,0,.06,1.94,.56);
+    for(const y of [.05,.48,1.94])block(wardrobe,oak,0,y,0,1.02,.08,.56);
+    block(wardrobe,walnut,0,1.70,0,.94,.046,.046,'round').rotation.z=Math.PI/2;
+    for(let i=0;i<4;i++){
+      const x=(i-1.5)*.205,c=[rose,blue,gold,mint][i];
+      block(wardrobe,walnut,x,1.62,0,.15,.025,.06);
+      block(wardrobe,c,x,1.37,0,.16,.42,.15);
+      for(const side of [-1,1])block(wardrobe,c,x+side*.085,1.49,0,.08,.17,.14).rotation.z=side*.35;
+    }
+    for(let i=0;i<3;i++)block(wardrobe,[linen,blue,rose][i],-.24,.55+i*.075,0,.34,.07,.32);
+    block(wardrobe,honey,.25,.23,0,.36,.28,.34);
+    const sliding=group('Wardrobe sliding doors',.43,UPSTAIRS,-1.63,scene);sliding.rotation.y=Math.PI/2;
+    const leftPanel=group('Wardrobe left panel',-.25,.97,.30,sliding);
+    const rightPanel=group('Wardrobe right panel',.25,.97,.36,sliding);
+    for(const [panel,side] of [[leftPanel,-1],[rightPanel,1]]){
+      block(panel,rose,0,0,0,.49,1.77,.045);
+      block(panel,gold,-side*.16,.04,.045,.06,.12,.045);
+    }
+    solid(.43,-1.63,.72,1.12,UPSTAIRS+2.01,UPSTAIRS);
+    let wardrobeOpen=false;
+    const wardrobeAction=action('Open wardrobe',.78,-1.63,UPSTAIRS,1.0,1.65,()=>{
+      wardrobeOpen=!wardrobeOpen;wardrobeAction.label=wardrobeOpen?'Close wardrobe':'Open wardrobe';clickSound();
+    },p=>p.x>.78&&p.x<6.1&&p.z<-.65);
+    updates.push(dt=>{leftPanel.position.x=easeToward(leftPanel.position.x,wardrobeOpen?.245:-.25,dt);});
+    resets.push(()=>{wardrobeOpen=false;leftPanel.position.x=-.25;wardrobeAction.label='Open wardrobe';});
+    const rabbit=at('Stuffed bunny on dollhouse',.94,UPSTAIRS,-4.74);
+    block(rabbit,cream,.34,.86,.08,.17,.20,.15,'ball');
+    block(rabbit,cream,.34,1.02,.08,.17,.16,.15,'ball');
+    for(const x of [.29,.39]){
+      block(rabbit,cream,x,1.15,.08,.065,.19,.055,'ball');
+      block(rabbit,rose,x,1.15,.115,.034,.12,.017,'ball');
+      block(rabbit,ink,x,1.04,.15,.025,.03,.02,'ball');
+    }
+    // Upper hall and stairs: shallow wall-mounted frames leave all walkways unchanged.
+    for(const [x,y,w] of [[-5.15,1.86,.68],[-3.95,2.12,.55],[-2.85,1.80,.72],[-1.65,2.10,.50]])
+      photo(x,UPSTAIRS+y,5.43,Math.PI,w,.45,3);
+    for(const x of [5.75,4.35,2.95,1.55]){
+      const stairY=(6.3-x)/6*UPSTAIRS;
+      photo(x,stairY+1.75,5.43,Math.PI,.48,.40,2);
+    }
+    // Bathroom: accessories hug the existing sink/wall and no shower enclosure narrows the room.
+    const bath=at('Toilet toiletries and towel',7.375,UPSTAIRS,-3);
+    block(bath,oak,.97,1.15,.02,.38,.055,.29);
+    block(bath,teal,.97,1.25,.02,.13,.15,.13,'round');
+    for(const [x,c] of [[.93,rose],[1.01,blue]]){
+      block(bath,c,x,1.40,.02,.032,.21,.032);
+      block(bath,cream,x,1.51,.02,.042,.065,.04);
+    }
+    block(bath,cream,.97,1.20,.13,.13,.06,.09,'ball');
+    block(bath,0x8a9c9e,-1.09,1.43,-.95,.08,.06,.48);
+    block(bath,blue,-1.035,1.19,-.95,.065,.43,.38);
+    block(bath,linen,-1.00,1.02,-.95,.022,.055,.38);
+    const shower=at('Compact bathroom shower fittings',8.48,UPSTAIRS,-4.66,-Math.PI/2);
+    block(shower,0xa2babc,0,1.82,0,.055,.76,.055,'round');
+    block(shower,0xa2babc,0,2.22,.18,.055,.055,.38);
+    block(shower,0xa2babc,0,2.16,.35,.25,.065,.25,'round');
+    block(shower,0x76929c,0,1.16,.035,.16,.16,.07,'ball');
+    const spray=new THREE.InstancedMesh(new THREE.SphereGeometry(.5,6,4),
+      new THREE.MeshBasicMaterial({color:0xa3dff5,toneMapped:false}),24);
+    spray.name='Shower running water';spray.frustumCulled=false;spray.visible=false;scene.add(spray);
+    const drop=new THREE.Object3D();let showerTime=0;
+    updates.push((dt,p)=>{
+      const near=sameFloor(p,UPSTAIRS)&&p.x>6.15&&p.x<8.6&&p.z<-.72&&p.z>-5.3&&Math.hypot(p.x-8.13,p.z+4.66)<1.05;
+      spray.visible=!!near;if(!near)return;
+      if(!reducedMotion())showerTime=(showerTime+dt)%10;
+      for(let i=0;i<24;i++){
+        const t=(showerTime*1.45+i/24)%1,angle=i*2.39996,r=.07+t*.17;
+        drop.position.set(8.13+Math.cos(angle)*r,UPSTAIRS+2.11-t*2.02,-4.66+Math.sin(angle)*r);
+        drop.scale.set(.027,.12,.027);drop.updateMatrix();spray.setMatrixAt(i,drop.matrix);
+      }
+      spray.instanceMatrix.needsUpdate=true;
+    });
+    resets.push(()=>{spray.visible=false;showerTime=0;});
+    // Compact upright piano, against the east wall downstairs.
+    const piano=at('Upright wooden piano',7.98,0,-.68,-Math.PI/2);
+    block(piano,walnut,0,.76,-.12,1.67,1.52,.45);
+    block(piano,oak,0,1.55,-.12,1.75,.09,.49);
+    block(piano,honey,0,.94,.19,1.74,.16,.56);
+    block(piano,walnut,0,.49,.10,1.52,.12,.22);
+    for(const x of [-.72,.72])block(piano,walnut,x,.43,.35,.12,.86,.14);
+    for(const x of [-.10,.10])block(piano,gold,x,.10,.20,.09,.07,.22);
+    block(piano,oak,0,1.24,.13,.58,.10,.12);
+    block(piano,linen,0,1.34,.145,.43,.24,.025);
+    for(let i=0;i<4;i++)block(piano,ink,0,1.26+i*.043,.163,.32,.012,.012);
+    solid(7.98,-.68,.85,1.76,1.62);
+    const keyboard=group('Piano animated keys',7.98,0,-.68,scene);keyboard.rotation.y=-Math.PI/2;
+    const keys=Array.from({length:7},(_,i)=>block(keyboard,linen,(i-3)*.225,1.05,.27,.207,.065,.37));
+    for(const i of [0,1,3,4,5])block(keyboard,ink,(i-2.5)*.225,1.095,.15,.105,.085,.20);
+    const pitches=[60,62,64,65,67,69,71], melody=[0,2,4,3,1,5,4,0];
+    let pianoTime=-1;
+    const pianoAction=action('Play piano',7.60,-.68,0,1.05,1.85,()=>{
+      if(pianoTime>=0)return;
+      playCue(melody.map((k,i)=>[pitches[k],{duration:.25,level:.12,wave:'triangle'},i*.28]));
+      pianoTime=0;
+    },p=>p.x<7.60);
+    Object.defineProperty(pianoAction,'active',{get:()=>pianoTime<0});
+    updates.push(dt=>{
+      if(pianoTime<0)return;
+      pianoTime+=dt;
+      const i=Math.floor(pianoTime/.28),down=i<melody.length&&!reducedMotion()&&pianoTime% .28<.19?melody[i]:-1;
+      keys.forEach((k,j)=>k.position.y=1.05-(j===down?.036:0));
+      if(i>=melody.length)pianoTime=-1;
+    });
+    resets.push(()=>{pianoTime=-1;keys.forEach(k=>k.position.y=1.05);});
+
+  }
+
+  interiorDetails();
   return [bedroom(), kitchen(), painting(), livingRoom(), playCorner()];
 }

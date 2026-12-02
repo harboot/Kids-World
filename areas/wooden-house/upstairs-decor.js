@@ -124,11 +124,24 @@ function buildToilet(builder,scene){
   part(toilet,0xa4b9bc,.18,1.13,-.32,.09,.045,.065,'round');
   obstacle(-.22,-1.60,.72,1.03,1.15);
   const sink=group('Toilet wash basin',.92,0,-.46,room);
-  part(sink,ceramic,0,.43,0,.31,.82,.40,'taper');
-  part(sink,white,-.04,.85,0,.57,.15,.65,'ball');
-  part(sink,0x87a5b0,-.08,.925,0,.39,.030,.43,'ball');
-  part(sink,0x8a9c9e,.16,.995,0,.06,.18,.07,'round');
-  part(sink,0x8a9c9e,.08,1.065,0,.21,.05,.055);
+  // Wall-facing pedestal with an actual recessed rectangular bowl, not a solid sphere.
+  part(sink,ceramic,.04,.42,0,.27,.78,.32,'taper');
+  part(sink,white,.04,.065,0,.38,.11,.43,'ball');
+  part(sink,ceramic,-.025,.79,0,.52,.095,.61);
+  part(sink,0xdce8e9,-.045,.848,0,.42,.025,.49);
+  for(const side of [-1,1]){
+    part(sink,white,-.04+side*.235,.92,0,.09,.17,.61).rotation.z=side*-.16;
+    part(sink,white,-.04,.92,side*.275,.43,.17,.085).rotation.x=side*.16;
+    part(sink,white,-.04+side*.265,1.005,0,.065,.045,.63);
+    part(sink,white,-.04,1.005,side*.292,.47,.045,.065);
+  }
+  part(sink,0x809aa0,-.09,.864,0,.10,.018,.10,'round');
+  part(sink,0x596e76,-.09,.875,0,.05,.009,.05,'round');
+  part(sink,white,.245,.975,0,.085,.095,.59);
+  part(sink,0x9baeb2,.205,1.08,0,.075,.20,.075,'round');
+  part(sink,0x9baeb2,.095,1.17,0,.29,.065,.065);
+  part(sink,0x9baeb2,-.04,1.13,0,.065,.11,.065,'round');
+  part(sink,0x8a9c9e,.205,1.10,.105,.047,.045,.14);
   obstacle(.91,-.46,.59,.68,1.15);
   part(room,colors.walnut,1.155,1.61,-.46,.036,.76,.63);
   part(room,0xb8dce0,1.13,1.61,-.46,.022,.66,.53);

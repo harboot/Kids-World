@@ -169,19 +169,31 @@ export function buildInterior(THREE, scene, { group, part, solid }) {
   solid((rightDoor+SIDE)/2,FRONT,SIDE-rightDoor,.22,HEIGHT);
   solid(ENTRY_X,FRONT,ENTRY_WIDTH,.22,HEIGHT,UPSTAIRS);
 
-  function window(parent, x, y, width, curtain) {
+  function window(parent, x, y, width, curtain, exterior=false) {
     const floor = y >= UPSTAIRS ? UPSTAIRS : 0;
     const frame = group('Window', x, Math.min(y, floor + 1.92), .17, parent);
     part(frame, walnut, 0, 0, 0, width + 0.2, 1.5, 0.135);
-    part(frame, 0xb6dfe7, 0, 0, 0.074, width, 1.3, 0.026, 'box', false);
-    part(frame, 0xffe5a6, width * 0.26, 0.33, 0.095, 0.26, 0.26, 0.023, 'ball', false);
-    for (const [px, py, span, tint] of [
-      [-0.23, -0.375, 0.79, 0x9fbd91], [0.26, -0.429, 0.48, 0x89ab81], [0, -0.55, 0.97, 0x71986b],
-    ]) {
-      part(frame, tint, width * px, py, 0.1 - py * 0.03, width * span, 0.28, 0.02, 'ball', false);
-    }
-    for (const [px, py] of [[-0.34, 0.31], [-0.11, 0.47], [0.03, 0.25]]) {
-      part(frame, 0xe8f5f1, width * px, py, 0.096, 0.29, 0.09, 0.017, 'ball', false);
+    if(exterior){
+      // Stylized tinted glazing: no painted hills, clouds or sun outside.
+      // Separate panes and thin diagonal glints avoid coplanar surfaces.
+      part(frame,0x3f626b,0,0,.074,width,1.30,.026,'box',false);
+      for(const sx of [-1,1])for(const sy of [-1,1]){
+        const px=sx*(width/4+.008),py=sy*.327;
+        part(frame,sy>0?0x86aab5:0x70929e,px,py,.095,width/2-.055,.605,.018);
+        part(frame,0xbcd5d9,px-.075,py+.055,.110,.052,.35,.008,'box',false).rotation.z=-.57;
+        part(frame,0xa5c1c8,px+.019,py+.095,.111,.026,.20,.008,'box',false).rotation.z=-.57;
+      }
+    }else{
+      part(frame, 0xb6dfe7, 0, 0, 0.074, width, 1.3, 0.026, 'box', false);
+      part(frame, 0xffe5a6, width * 0.26, 0.33, 0.095, 0.26, 0.26, 0.023, 'ball', false);
+      for (const [px, py, span, tint] of [
+        [-0.23, -0.375, 0.79, 0x9fbd91], [0.26, -0.429, 0.48, 0x89ab81], [0, -0.55, 0.97, 0x71986b],
+      ]) {
+        part(frame, tint, width * px, py, 0.1 - py * 0.03, width * span, 0.28, 0.02, 'ball', false);
+      }
+      for (const [px, py] of [[-0.34, 0.31], [-0.11, 0.47], [0.03, 0.25]]) {
+        part(frame, 0xe8f5f1, width * px, py, 0.096, 0.29, 0.09, 0.017, 'ball', false);
+      }
     }
     part(frame, linen, 0, 0, 0.127, width, 0.06, 0.06);
     part(frame, linen, 0, 0, 0.127, 0.065, 1.32, 0.06);
@@ -207,7 +219,7 @@ export function buildInterior(THREE, scene, { group, part, solid }) {
   window(left, -1.47, UPSTAIRS + 1.89, 1.76, colors.blue);
   const facade = group('Exterior window frames', 0, 0, FRONT);
   for (const [x, floor, tint] of [[4.35, 0, rose], [-4.35, UPSTAIRS, colors.blue], [4.35, UPSTAIRS, rose]]) {
-    window(facade, x, floor + 2.03, 1.72);
+    window(facade, x, floor + 2.03, 1.72, undefined, true);
     for (const side of [-1, 1]) {
       part(facade, tint, x + side * 1.19, floor + 2.03, .23, .43, 1.38, .13);
     }

@@ -1,5 +1,5 @@
 {
-  "version": "af060493c8cb70a93f105b9866bd348e769aeaa6bc7516680c28db5fc36cf0d1",
+  "version": "4cc1fb73ec44a1a92942783de7d0e298cd304359522e109905e9cf1d1c70f072",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d6b0c486ef16c80a2398ea6ce5312e9dcc7aa1ee913ea8301fbd2d65867d5710"
+      "revision": "b6680d5c390e08b2e164b3c9d8bd5dd0a8cab2b487b8bf07cfd6355000017d9e"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -174,6 +174,10 @@
       "revision": "03e58b6eddb778c157164bcc5979d3d17b0b734de0390df0207c9c0fb9164375"
     },
     {
+      "path": "./areas/flower-garden/garden-birds.js",
+      "revision": "d7af6d67df02b60da119352d89377e98b28863a7b3e32cdc299c3315944f994b"
+    },
+    {
       "path": "./areas/flower-garden/garden-cabin-interior.js",
       "revision": "d8a4a1f8dcccf0ea88e6f4fb83fd64266ce6931ae552c3986ef541e9cb6f1967"
     },
@@ -186,20 +190,28 @@
       "revision": "73ab1a04ce6d6626af8e75aec54ea11a967f51eb994abadd40497755661e4ce4"
     },
     {
+      "path": "./areas/flower-garden/garden-decor.js",
+      "revision": "9081d21ee01f2f5093ac595b6f84bf0ff51d07d6b7ddda0e082e05b8ce756425"
+    },
+    {
+      "path": "./areas/flower-garden/garden-environment.js",
+      "revision": "248424cb8011a7f7ce416ba236f5330626c5a607ba23d2d516775d9bac5509c4"
+    },
+    {
       "path": "./areas/flower-garden/garden-monkey.js",
       "revision": "7514a775c4e409c1ffd7df1928e09c2c3a86b4456d6e6020dcd9cea895ad0eea"
     },
     {
       "path": "./areas/flower-garden/garden-orchard.js",
-      "revision": "6b4528644e48ff96dfec13eef6237358aa81814849d941ffce616f5cb6773720"
+      "revision": "e1831eaf50f940c1c6ad24eab3c839d95a71b036234e4c20a5ef6c4d762d3f5f"
     },
     {
       "path": "./areas/flower-garden/garden-panorama.js",
-      "revision": "6785d691048a6c8df5a0af24cf382bfd9c8ebd7af605f852005f355538d94e4c"
+      "revision": "c16fb3be78f8aba31a0f9c6b61bfd69feccfcb74ae245231449041a47d1b6930"
     },
     {
       "path": "./areas/flower-garden/garden-pond.js",
-      "revision": "2559bb9c63f71f6d26d69264b816a5a825e864de363191b0d853396c171525a3"
+      "revision": "4f4ddf7d78241b1798c74d43e564355d98ab9891b64598ab3f2ecd165b3812e1"
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
@@ -211,11 +223,15 @@
     },
     {
       "path": "./areas/flower-garden/garden-terrain.js",
-      "revision": "277071ee61b0b8eb6ed9b60fbdbc0c9ba4574c661bc59cc1efd5c47e6a2e3d82"
+      "revision": "c6eb384762949b03eed1861e52b957d8bd6ef13e88f3c2b3af91817f115957b5"
+    },
+    {
+      "path": "./areas/flower-garden/garden-wildlife.js",
+      "revision": "42150a89909aca74c30b49a6e54fd2f3df0db4c141fe8c731c06bbc349e6a282"
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "45617a9bd51bddfa82afaffcb76771335d10c2988e833e657ce1f8d8ff9e95fa"
+      "revision": "1bd87ce75892660e84a087061c0da0010d0898fe91f1e6143c131b52e0bb9df8"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -406,6 +422,10 @@
       "revision": "2c645bb9e6c5a12018e17b535f7a9baf6ad8d53219cac8c38536e8ee0c458d79"
     },
     {
+      "path": "./areas/military-base/ambient-patrols.js",
+      "revision": "c3a176f8d0ac7613ee6114a98b5aae76c7b36604a5c6048325db44840b400769"
+    },
+    {
       "path": "./areas/military-base/barracks.js",
       "revision": "a559a093c9ff661919a42ffe34b37ecdbe360efe5d1d7d2f9c6511953a7d973d"
     },
@@ -443,7 +463,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "ce517252361032ab5a0345e45b199cbcfb975b5e144af403da7f261c5a7ae845"
+      "revision": "5bf8ef73591816639fafcdfd299d9905b5df3c0a45d4e7e6f0858938f7b215bd"
     },
     {
       "path": "./areas/military-base/jeep.js",
@@ -503,7 +523,7 @@
     },
     {
       "path": "./areas/military-base/soldiers.js",
-      "revision": "93842fbe81cd06bbebd09072f58a5f0734837793d337033ab6fc87c1eb5d2855"
+      "revision": "0f520f3d01254fc8a202e55820acdf155cbd298f57c12f88402da02129826c0f"
     },
     {
       "path": "./areas/military-base/tank-course.js",
@@ -947,19 +967,19 @@
     },
     {
       "path": "./areas/wooden-house/furniture.js",
-      "revision": "70f69c933576c9f0c1ce75fc06a5d38b0095ed33e016e6661f7e3cbc2ab2657f"
+      "revision": "79e81874ff4ab97f9ecea75db77e4d374db721965850e44e64045fa5c460a8ba"
     },
     {
       "path": "./areas/wooden-house/garden.js",
-      "revision": "055c5552ad20d185f070784eb140b27d03cbe7e884f40a00ae6e2f6cb415e381"
+      "revision": "a60ad19ea6f93053aa303b9fa9f9eed6e9b6fb751aa9d5bcc56c5f34c2701a34"
     },
     {
       "path": "./areas/wooden-house/index.js",
-      "revision": "6bcc4cf3e4aee98b1d326234f50b86c6743db883644ad8a99f1d13167334ad8a"
+      "revision": "d78cdfdba3cec55f3c07680eac93c2d8ed012d3f366911be74c61a07527b3df3"
     },
     {
       "path": "./areas/wooden-house/interior.js",
-      "revision": "d2f9936acaf532313ba8b09642b6332dd4e4c99d22fc86785fa061f8994af15f"
+      "revision": "ad3fa5184bc3faba83d7af26259783ae89ae5f8fc0f8f3a0458d30a64a6d431c"
     },
     {
       "path": "./areas/wooden-house/layout.js",
@@ -975,7 +995,7 @@
     },
     {
       "path": "./areas/wooden-house/neighborhood.js",
-      "revision": "f967d87cc235a4cdd4f7fd1357c3d0957bd48007e29dec522d06bfe6c577a3a7"
+      "revision": "508bfd2b361be8a6d64db153bc89bc252f1f79ffd97ea82e4de862ccc92f98fa"
     },
     {
       "path": "./areas/wooden-house/playground.js",
@@ -983,7 +1003,7 @@
     },
     {
       "path": "./areas/wooden-house/upstairs-decor.js",
-      "revision": "324b1be688cac05685f87ae0e65478a1e07d59d4b3a56396b4c7589edb246a69"
+      "revision": "1a5eca45bd71473813f98e370ef547d6745a26c9469ee21a5978f6a43d27b365"
     },
     {
       "path": "./areas/wooden-house/wooden-house.jpg",

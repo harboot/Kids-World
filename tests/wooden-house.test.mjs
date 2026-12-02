@@ -591,3 +591,200 @@ test('the playable garden is restricted to the front of the house, including cor
   assert.equal(outsideFrontGarden(ENTRY_X,FRONT,PLAYER_RADIUS),false);
   assert.equal(outsideFrontGarden(1.1,9,PLAYER_RADIUS),false);
 });
+
+test('household extras toggle, replay, stay on their floor and reset without adding missions',async t=>{
+  const {worlds,cues}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const get=label=>area.interactions.find(item=>item.label===label);
+  const lamp=get('Turn off lamp'),fridge=get('Open fridge'),wardrobe=get('Open wardrobe'),piano=get('Play piano');
+  assert.ok(lamp&&fridge&&wardrobe&&piano);
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+  assert.equal(lamp.reachable({x:-7,y:UPSTAIRS+EYE_HEIGHT,z:3.55}),false);
+  const light=scene.getObjectByName('Living room floor lamp').children.find(o=>o.isPointLight);
+  assert.ok(light.intensity>0);lamp.act();assert.equal(light.intensity,0);lamp.act();assert.ok(light.intensity>0);
+  const hinge=scene.getObjectByName('Fridge door pivot');
+  const panel=scene.getObjectByName('Wardrobe left panel');
+  const water=scene.getObjectByName('Shower running water');
+  assert.equal(hinge.rotation.y,0);fridge.act();
+  worlds.update(.2,new THREE.Vector3(-.18,EYE_HEIGHT,-2.4));
+  assert.ok(hinge.rotation.y>0);
+  wardrobe.act();worlds.update(.2,new THREE.Vector3(1.7,UPSTAIRS+EYE_HEIGHT,-1.63));
+  assert.ok(panel.position.x>-.25);
+  const n=cues.length;piano.act();assert.equal(cues.length,n+1);assert.equal(piano.active,false);
+  for(let i=0;i<15;i++)worlds.update(.2,new THREE.Vector3(7,EYE_HEIGHT,-.68));
+  assert.equal(piano.active,true);
+  worlds.update(.1,new THREE.Vector3(7.8,UPSTAIRS+EYE_HEIGHT,-4.2));assert.equal(water.visible,true);
+  worlds.update(.1,new THREE.Vector3(7.8,EYE_HEIGHT,-4.2));assert.equal(water.visible,false);
+  area.reset();assert.equal(hinge.rotation.y,0);assert.equal(panel.position.x,-.25);assert.equal(water.visible,false);
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+});
+
+test('tree house stairs are walkable, deck is protected and furnishings are decorative',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const x=11.25;
+  let z=6.95,feet=0;
+  // Reach the stair from the house-side path, not just a synthetic spawn.
+  let approachX=7.4;
+  for(let i=1;i<=77;i++){
+    const nextX=7.4+i*.05;
+    assert.equal(walkElevation(area,{x:approachX,z},nextX,z,0,true),0,'clear approach at '+nextX);
+    approachX=nextX;
+  }
+  assert.ok(Math.abs(approachX-x)<1e-6);
+  for(let i=1;i<=69;i++){
+    const nextZ=6.95+i*.1;
+    const next=walkElevation(area,{x,z},x,nextZ,feet,true);
+    assert.notEqual(next,null,'climb at '+nextZ);
+    z=nextZ;feet=next;
+  }
+  assert.ok(Math.abs(feet-2.25)<1e-6);
+  assert.ok(area.blocksGround(9.65,13.2,PLAYER_RADIUS,feet));
+  assert.ok(area.blocksGround(x,14.45,PLAYER_RADIUS,feet));
+  const telescope=area.interactions.find(item=>item.label==='Look through telescope');
+  const bench=area.interactions.find(item=>item.label==='Sit in tree house');
+  assert.equal(telescope,undefined);
+  assert.equal(bench,undefined);
+  assert.ok(area.blocksGround(12.32,13.42,PLAYER_RADIUS,feet),'decorative telescope remains solid');
+  assert.ok(area.blocksGround(10.16,11.66,PLAYER_RADIUS,feet),'decorative bench remains solid');
+  const flag=scene.getObjectByName('Tree house fluttering flag');
+  assert.ok(flag);
+  assert.equal(flag.position.y,feet,'pole starts at deck floor');
+  const pole=flag.getObjectByName('Tree house flag pole');
+  const base=flag.getObjectByName('Tree house flag pole base');
+  assert.ok(pole&&base,'pole and base must be children of the balcony flag group');
+  assert.equal(pole.parent,flag);
+  assert.equal(base.parent,flag);
+  const poleWorld=pole.getWorldPosition(new THREE.Vector3());
+  assert.ok(Math.abs(poleWorld.x-9.65)<1e-6&&Math.abs(poleWorld.z-14.45)<1e-6);
+  assert.ok(Math.abs(poleWorld.y-(feet+1.12))<1e-6);
+  const cloth=flag.getObjectByName('Tree house continuous flag cloth');
+  assert.ok(cloth);
+  const vertices=cloth.geometry.attributes.position;
+  const pinned=Array.from({length:5},(_,row)=>vertices.getZ(row*17));
+  const tip=vertices.getZ(16);
+  worlds.update(.3,new THREE.Vector3(x,feet+EYE_HEIGHT,z));
+  assert.deepEqual(Array.from({length:5},(_,row)=>vertices.getZ(row*17)),pinned,'flag edge stays attached');
+  assert.notEqual(vertices.getZ(16),tip,'free edge flutters');
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+  for(let i=68;i>=0;i--){
+    const nextZ=6.95+i*.1;
+    const next=walkElevation(area,{x,z},x,nextZ,feet,true);
+    assert.notEqual(next,null,'descend at '+nextZ);z=nextZ;feet=next;
+  }
+  assert.ok(Math.abs(feet)<1e-6);
+});
+
+test('garden puppy follows on approach, stays outside, walks home and can follow again',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const dog=scene.getObjectByName('Garden puppy');
+  assert.ok(dog);
+  assert.equal(dog.userData.behavior,'home');
+  assert.equal(dog.position.x,1.25);
+  assert.equal(dog.position.z,13.45);
+  const near=new THREE.Vector3(1.25,EYE_HEIGHT,11.45);
+  const far=new THREE.Vector3(-1.0,EYE_HEIGHT,8.1);
+  for(let i=0;i<30;i++)worlds.update(.1,near);
+  assert.equal(dog.userData.behavior,'following');
+  for(let i=0;i<100;i++)worlds.update(.1,far);
+  assert.equal(dog.userData.behavior,'following');
+  assert.ok(Math.hypot(dog.position.x-far.x,dog.position.z-far.z)<2.2);
+  const indoor=new THREE.Vector3(ENTRY_X,EYE_HEIGHT,FRONT-.5);
+  worlds.update(.1,indoor);
+  assert.equal(dog.userData.behavior,'returning');
+  for(let i=0;i<150;i++){
+    worlds.update(.1,indoor);
+    assert.ok(dog.position.z>FRONT&&Math.abs(dog.position.x)<YARD.right);
+  }
+  assert.equal(dog.userData.behavior,'home');
+  assert.equal(dog.position.z,13.45);
+  worlds.update(.1,near);
+  assert.equal(dog.userData.behavior,'leaving');
+  area.reset();
+  assert.equal(dog.userData.behavior,'home');
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+});
+
+test('outdoor sky, sun and clouds animate without affecting missions or reduced motion',async t=>{
+  const {worlds,reduceMotion}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const cloud=scene.getObjectByName('Neighborhood floating cloud 1');
+  const sun=scene.getObjectByName('Neighborhood sun');
+  const sky=scene.getObjectByName('Neighborhood gradient sky');
+  const bird=scene.getObjectByName('Neighborhood flying bird 1');
+  assert.ok(cloud?.isInstancedMesh&&sun&&sky&&bird);
+  const start=cloud.position.clone(),birdStart=bird.position.clone();
+  const outdoor=new THREE.Vector3(-2,EYE_HEIGHT,9);
+  worlds.update(.1,outdoor);
+  assert.ok(!cloud.position.equals(start));
+  assert.ok(!bird.position.equals(birdStart));
+  const moved=cloud.position.clone();
+  worlds.update(.1,new THREE.Vector3(0,EYE_HEIGHT,0));
+  assert.ok(cloud.position.equals(moved),'pause outdoor decoration indoors');
+  reduceMotion();worlds.update(.1,outdoor);
+  assert.ok(cloud.position.equals(moved),'respect reduced motion');
+  area.reset();assert.ok(cloud.position.equals(start));
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+});
+
+test('aligned recessed planters, outdoor shadows and passing traffic remain decorative',async t=>{
+  const {worlds,reduceMotion}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const pots=area.obstacles.filter(o=>Math.abs(o.height-1.57)<1e-6&&o.right-o.left>5&&o.back-o.front>.89);
+  assert.equal(pots.length,2);
+  for(const p of pots)assert.ok(Math.abs((p.front+p.back)/2-(FRONT-.72))<1e-6);
+  assert.ok(area.blocksGround(11,FRONT+.30,PLAYER_RADIUS,0),'side boundary remains blocked');
+  const car=scene.getObjectByName('Neighborhood passing car 1');
+  const car2=scene.getObjectByName('Neighborhood passing car 2');
+  const shadow=scene.getObjectByName('Passing car contact shadow 1');
+  const ground=scene.getObjectByName('Neighborhood projected ground shadows');
+  assert.ok(car&&car2&&shadow&&ground?.material.map?.isDataTexture);
+  const start=car.position.x, outdoor=new THREE.Vector3(0,EYE_HEIGHT,10);
+  worlds.update(.1,outdoor);
+  assert.ok(car.position.x>start);
+  assert.equal(car.position.z,17.42);
+  assert.equal(shadow.position.x,car.position.x);
+  assert.ok(Math.abs(car.position.x-car2.position.x)>30);
+  const moved=car.position.x;
+  reduceMotion();worlds.update(.1,outdoor);
+  assert.equal(car.position.x,moved);
+  area.reset();assert.equal(car.position.x,start);
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+});
+
+test('neighborhood sedan has solid framed glazing and residents have decorative routines',async t=>{
+  const {worlds,reduceMotion}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const car=scene.getObjectByName('Neighborhood passing car 1');
+  assert.ok(car.getObjectByName('Sedan cabin roof'));
+  assert.ok(car.getObjectByName('Sedan windshield'));
+  assert.ok(car.getObjectByName('Sedan rear window'));
+  const names=['Neighbor reading newspaper','Neighbor watering flowers','Neighbor sweeping porch',
+    'Neighbor chatting A','Neighbor chatting B','Neighbor walking on sidewalk'];
+  const actors=names.map(n=>scene.getObjectByName(n));
+  assert.ok(actors.every(a=>a?.userData.humanoidRigVersion&&a.position.z>YARD.front));
+  const paper=scene.getObjectByName('Open newspaper'),broom=scene.getObjectByName('Neighbor broom');
+  assert.ok(paper&&broom);
+  const x=actors[5].position.x,angle=paper.rotation.x;
+  const outside=new THREE.Vector3(0,EYE_HEIGHT,13);
+  for(let i=0;i<10;i++)worlds.update(.1,outside);
+  assert.notEqual(actors[5].position.x,x);
+  assert.notEqual(paper.rotation.x,angle);
+  const moved=actors[5].position.x;
+  reduceMotion();worlds.update(.1,outside);
+  assert.equal(actors[5].position.x,moved);
+  area.reset();assert.equal(actors[5].position.x,x);
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+});
+
+test('front garden gate remains closed at the end of the entrance path',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {area}=await worlds.load(house);
+  for(const x of [ENTRY_X-.8,ENTRY_X,ENTRY_X+.8]){
+    assert.equal(area.blocksGround(x,YARD.front-1,PLAYER_RADIUS,0),false);
+    assert.equal(area.blocksGround(x,YARD.front,PLAYER_RADIUS,0),true);
+    assert.equal(area.blocksGround(x,YARD.front+.1,PLAYER_RADIUS,2),true);
+  }
+  assert.ok(!area.interactions.some(item=>/garden gate|sit in tree house/i.test(item.label??'')));
+});

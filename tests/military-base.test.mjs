@@ -241,3 +241,28 @@ test('every street and perimeter lamp sits clear of the actual asphalt', async t
     assert.equal(ray.intersectObject(road,false).length,0,'asphalt under '+pole.position.toArray());
   }
 });
+
+test('ambient patrol actors move, reset and respect reduced motion', async t => {
+  const { worlds, visit } = await fixture(() => false);
+  t.after(worlds.unload);
+  const { scene, area }=visit;
+  const drones=scene.children.filter(o=>o.name.startsWith('Ambient patrol drone '));
+  const robots=scene.children.filter(o=>o.name.startsWith('Ambient astromech patrol '));
+  const guards=scene.children.filter(o=>o.name.startsWith('Ambient soldier patrol '));
+  assert.equal(drones.length,4);
+  assert.ok(robots.length>=2);
+  assert.ok(guards.length>=6);
+  const actors=[...drones,...robots,...guards];
+  const snapshot=()=>actors.map(o=>o.position.toArray());
+  const initial=snapshot();
+  area.update(3,{x:0,y:1.7,z:0});
+  snapshot().forEach((position,i)=>assert.notDeepEqual(position,initial[i]));
+  area.reset();
+  assert.deepEqual(snapshot(),initial);
+  const quiet=await fixture(()=>true);
+  t.after(quiet.worlds.unload);
+  const drone=quiet.visit.scene.getObjectByName('Ambient patrol drone 1');
+  const before=drone.position.toArray();
+  quiet.visit.area.update(3,{x:0,y:1.7,z:0});
+  assert.deepEqual(drone.position.toArray(),before);
+});
