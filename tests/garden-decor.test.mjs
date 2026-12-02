@@ -38,3 +38,16 @@ test('windmill faces inward and sunflowers use irregular deterministic clumps',(
   assert.ok(Math.max(...plants.map(p=>p.h))-Math.min(...plants.map(p=>p.h))>1);
   for(let i=0;i<plants.length;i++)for(let j=0;j<i;j++)assert.ok(Math.hypot(plants[i].x-plants[j].x,plants[i].z-plants[j].z)>=.46);
 });
+
+test('sunflowers extend to both cave approaches while keeping entrances clear',()=>{
+  const plants=sunflowerLayout();
+  assert.ok(plants.some(p=>p.x>18&&p.z<-24.9));
+  assert.ok(plants.some(p=>p.x<0&&p.z<-24.65));
+  assert.ok(plants.some(p=>p.x>16&&p.z>-7));
+  assert.ok(plants.some(p=>p.x>18&&p.z<-12&&p.z>-17));
+  for(const p of plants){
+    assert.ok(Math.abs(p.x)<22&&Math.abs(p.z)<28);
+    assert.ok(!(p.x<.44&&Math.abs(p.z+23.05)<1.6));
+    assert.ok(!(p.x>17.7&&Math.abs(p.z+23.56)<1.6));
+  }
+});

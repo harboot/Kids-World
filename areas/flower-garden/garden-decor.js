@@ -9,11 +9,23 @@ export function inwardYaw(x,z){return Math.atan2(-x,-z);}
 // Seeded, irregular clumps with a minimum stem spacing, independent of other props.
 export function sunflowerLayout(){
   const random=seededRandom(38051), plants=[];
-  const clusters=[[17.6,-9.2,1.5,1.25],[20,-7.5,1.3,1.5],[17.7,-5.1,1.35,1.1]];
+  // Spread from the eastern garden to both cave approaches. Each ellipse
+  // stays outside the rock shell, animal pens and the cave entrance corridor.
+  const clusters=[
+    [18.4,-4.5,2.0,1.7],
+    [19.3,-9.3,1.9,2.0],
+    [20.0,-14.0,1.5,2.1],
+    [20.2,-20.3,1.4,1.15],
+    [20.2,-26.2,1.4,.8],
+    [-3.2,-20.0,1.7,1.0],
+    [-3.0,-25.8,1.6,1.0]
+  ];
   for(let attempt=0;attempt<4000&&plants.length<30;attempt++){
     const [cx,cz,rx,rz]=clusters[attempt%clusters.length];
     const a=random()*Math.PI*2,d=Math.sqrt(random());
     const x=cx+Math.cos(a)*rx*d,z=cz+Math.sin(a)*rz*d;
+    // Keep both entrance walkways (and their player clearance) flower-free.
+    if((x<.44&&Math.abs(z+23.05)<1.6)||(x>17.7&&Math.abs(z+23.56)<1.6))continue;
     if(plants.some(p=>Math.hypot(p.x-x,p.z-z)<.46))continue;
     const h=.78+random()*1.28,r=.15+random()*.19;
     plants.push({x,z,h,r,yaw:inwardYaw(x,z)+(random()-.5)*1.05});
