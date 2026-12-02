@@ -10,10 +10,10 @@ const paintY = roadY + SURFACE_GAP.detail;
 // Export the exact bounds so utilities can follow the same curb geometry.
 export const districtBlocks=Object.freeze([
   {id:'titan',minX:-58,maxX:-23,minZ:-48,maxZ:-25},
-  {id:'air',minX:-10,maxX:58,minZ:-49,maxZ:-17},
+  {id:'air',minX:-10,maxX:58,minZ:-49,maxZ:-24},
   {id:'west',minX:-58,maxX:-35,minZ:-16,maxZ:45},
   {id:'command',minX:-27,maxX:3,minZ:-16,maxZ:18},
-  {id:'medical',minX:13,maxX:58,minZ:-13,maxZ:17},
+  {id:'medical',minX:13,maxX:58,minZ:-14,maxZ:17},
   {id:'power',minX:-26,maxX:3,minZ:26,maxZ:46},
   {id:'motor',minX:13,maxX:58,minZ:25,maxZ:46},
 ]);
@@ -124,9 +124,10 @@ export function buildRoads(kit) {
   for(const points of [
     [[-61.5,-51],[-61.5,49]],[[61.5,-51],[61.5,49]],
     [[-59,-51],[59,-51]], [[-59,49],[-7,49]], [[7,49],[59,49]],
-    [[0,70],[0,54]], [[8,46],[8,27]], [[8,17],[8,-12]],
+    [[0,70],[0,54]], [[8,46],[8,27]], [[8,17],[8,-14]],
     [[-31,-13],[-31,18]], [[-31,26],[-31,45]],
     [[-60,-20.5],[-34,-20.5]], [[-28,-20.5],[-13,-20.5]],
+    [[-8,-20],[5,-20]], [[12,-19],[57,-19]],
     [[-27,22],[-4,22]], [[14,21],[57,21]],
   ])lane(kit,road,points,2);
   // Right-angle connection from the south gate into the central spine.

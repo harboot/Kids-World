@@ -196,6 +196,33 @@ export function createNightLighting({ kit, moving, props, missions, generator, t
     switchedFixtures.push({lit,item});
     if(directions)kit.sign(pole,directions[0],0,3.14,.13,1.78,.38,{sub:directions[1]});
   }
+  // Roof-mounted watchtower searchlights. The fixed beam is a cheap
+  // transparent cone, while ground wash and nearby illumination reuse the
+  // existing four-light pool. No shadow maps or extra dynamic lights.
+  for(const name of ['West lookout','Northwest lookout','Northeast lookout','South lookout']){
+    const tower=scene.getObjectByName(name);
+    if(!tower)continue;
+    const heading=Math.atan2(-tower.position.x,-tower.position.z);
+    const mount=group(name+' roof searchlight',0,8.07,0,heading,tower);
+    box(mount,0x30454c,0,.08,0,.82,.16,.76);
+    kit.part(mount,'drum',0x6e8587,0,.24,0,.31,.22,.31);
+    const head=group('Searchlight tilted housing',0,.47,0,0,mount);
+    head.rotation.x=.37;
+    kit.part(head,'drum',0x526b72,0,0,0,.32,.74,.32,[Math.PI/2,0,0]);
+    kit.part(head,'drum',0x263a43,0,0,.40,.36,.14,.36,[Math.PI/2,0,0]);
+    kit.part(head,'drum',0xfff0c4,0,0,.49,.29,.035,.29,[Math.PI/2,0,0],true);
+    for(const s of [-1,1])box(mount,0x586d70,s*.39,.40,0,.11,.57,.16);
+    const start=head.localToWorld(new THREE.Vector3(0,0,.54));
+    const end=new THREE.Vector3(start.x+Math.sin(heading)*20,.12,start.z+Math.cos(heading)*20);
+    const axis=new THREE.Vector3().subVectors(start,end);
+    const mesh=new THREE.Mesh(new THREE.ConeGeometry(3.6,axis.length(),14,1,true),
+      new THREE.MeshBasicMaterial({color:0xffe6ad,transparent:true,opacity:.07,depthWrite:false,
+        side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false}));
+    mesh.name=name+' searchlight beam';mesh.position.copy(start).add(end).multiplyScalar(.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),axis.normalize());
+    mesh.raycast=()=>{};scene.add(mesh);
+    source(end.x,2.6,end.z,{name:name+' searchlight',color:0xffe6ad,radius:4.2,range:13,intensity:68,priority:2,requiresPower:false});
+  }
   // Persistent interior lights are attached to their building, never selected
   // by player distance or generator state. A small fixed number of shadow-free
   // lights covers rooms instead of allocating one light per ceiling fixture.

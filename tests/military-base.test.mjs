@@ -653,3 +653,22 @@ test('rectangular district blocks preserve the outer loop and central streets',a
     ray.set(new THREE.Vector3(x,3,z),down);assert.ok(ray.intersectObject(road,false).length,'street at '+x+','+z);
   }
 });
+
+test('all four lookout towers have a guard and roof searchlight, with clear binocular corner',async t=>{
+  const {worlds,visit}=await fixture();t.after(worlds.unload);
+  const {scene}=visit;
+  for(const name of ['West lookout','Northwest lookout','Northeast lookout','South lookout']){
+    assert.ok(scene.getObjectByName(name+' roof searchlight'));
+    assert.ok(scene.getObjectByName(name+' searchlight beam'));
+    const guard=scene.getObjectByName(name==='South lookout'?'Lookout checkpoint guard':name+' tower guard');
+    assert.ok(guard);assert.equal(guard.position.y,lookout.height);
+  }
+  const guard=scene.getObjectByName('Lookout checkpoint guard');
+  const binocular=scene.getObjectByName('Night vision binoculars').getWorldPosition(new THREE.Vector3());
+  assert.ok(Math.hypot(guard.position.x-binocular.x,guard.position.z-binocular.z)>3);
+  const road=scene.getObjectByName('Road network around the district islands');
+  const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0);
+  for(const [x,z] of [[0,-23],[0,-17],[35,-23],[35,-15]]){
+    ray.set(new THREE.Vector3(x,3,z),down);assert.ok(ray.intersectObject(road,false).length,'widened street at '+x+','+z);
+  }
+});
