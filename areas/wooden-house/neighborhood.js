@@ -1,4 +1,5 @@
 import { PLAYER_ONLY_LAYER } from '../../core/render-layers.js';
+import { FRONT, BACK, SIDE } from './layout.js';
 
 // Purely decorative, static scenery. Every mesh is created through the
 // house builder, so the existing primitive/color instancing batches apply.
@@ -104,8 +105,16 @@ export function buildNeighborhood(parent,{group,part}){
     [27,9,Math.PI/2,0xe0bfc0,0x997274,0xf1e1d5,0]
   ];
   designs.forEach(([x,z,yaw,tint,roof,accent,style],index)=>house({x,z,yaw,tint,roof,accent,style,index:index+1}));
-  function car(x,z,yaw,tint){
-    const p=group('Parked neighborhood car',x,0,z,street);p.rotation.y=yaw;
+  const car=(x,z,yaw,tint)=>makeNeighborhoodCar({group,part},street,x,z,yaw,tint);
+  car(-12.4,20.0,Math.PI/2,0x709aaf);
+  car(8.2,20.0,Math.PI/2,0xb98176);
+  car(20.25,4,0,0xd4b66f);
+  for(const [x,z] of [[-34,24],[-5,23.4],[11,23.4],[36,23.4],[-23,14],[23,14]])tree(street,x,z,1.2);
+}
+
+function makeNeighborhoodCar({group,part},parent,x,z,yaw,tint,moving=false){
+    const p=group(moving?'Moving neighborhood car':'Parked neighborhood car',x,0,z,parent);p.rotation.y=yaw;
+    const wheels=[];
     part(p,tint,0,.51,0,1.43,.58,2.75,'box');
     part(p,tint,0,.96,-.16,1.31,.51,1.46,'ball');
     part(p,0x9cb8c7,0,1.03,.45,1.13,.39,.55,'ball');
@@ -113,18 +122,22 @@ export function buildNeighborhood(parent,{group,part}){
     for(const side of [-1,1]){
       part(p,0x9cb8c7,side*.65,.98,-.16,.045,.31,1.05);
       for(const z of [-.83,.83]){
-        part(p,0x414950,side*.73,.30,z,.49,.21,.49,'round').rotation.z=Math.PI/2;
-        part(p,0xc3c7c4,side*.845,.30,z,.26,.045,.26,'round').rotation.z=Math.PI/2;
+        if(moving){
+          const wheel=group('Traffic wheel',side*.73,.30,z,p);wheels.push(wheel);
+          part(wheel,0x414950,0,0,0,.49,.21,.49,'round').rotation.z=Math.PI/2;
+          part(wheel,0xc3c7c4,side*.115,0,0,.26,.045,.26,'round').rotation.z=Math.PI/2;
+          part(wheel,0x727f84,side*.144,0,0,.014,.23,.037);
+          part(wheel,0x727f84,side*.144,0,0,.014,.037,.23);
+        }else{
+          part(p,0x414950,side*.73,.30,z,.49,.21,.49,'round').rotation.z=Math.PI/2;
+          part(p,0xc3c7c4,side*.845,.30,z,.26,.045,.26,'round').rotation.z=Math.PI/2;
+        }
       }
       part(p,0xffedb8,side*.49,.55,1.39,.29,.14,.055);
       part(p,0xc5675a,side*.49,.55,-1.39,.29,.13,.055);
     }
     for(const z of [-1.43,1.43])part(p,0xc0c4c1,0,.32,z,1.36,.10,.08);
-  }
-  car(-12.4,20.0,Math.PI/2,0x709aaf);
-  car(8.2,20.0,Math.PI/2,0xb98176);
-  car(20.25,4,0,0xd4b66f);
-  for(const [x,z] of [[-34,24],[-5,23.4],[11,23.4],[36,23.4],[-23,14],[23,14]])tree(street,x,z,1.2);
+    return {root:p,wheels};
 }
 
 // Decorative atmosphere, excluded from the overhead/drone view and collisions.
@@ -231,4 +244,113 @@ export function buildNeighborhoodAtmosphere(THREE,scene,{reducedMotion=()=>false
       elapsed+=Math.min(dt,.15);pose(elapsed);
     }
   };
+}
+
+// One precomputed ground-shadow texture for the outdoor scenery, independent of
+// the renderer's shadow-map refresh. The approximate silhouettes are projected
+// in the opposite direction to the sun (-24,30,46).
+export function buildOutdoorShadows(THREE,scene){
+  const minX=-45,maxX=45,minZ=-32,maxZ=40,res=384;
+  const shapes=[];
+  function box(x,z,w,d,h,alpha=.29,soft=.38){
+    const dx=.8*h,dz=-1.5333*h;
+    shapes.push({kind:'box',x:x+dx*.5,z:z+dz*.5,hx:w/2,hz:d/2,dx,dz,alpha,soft});
+  }
+  function crown(x,z,w,d,h,alpha=.31){
+    shapes.push({kind:'ellipse',x:x+.8*h,z:z-1.5333*h,hx:w/2,hz:d/2,alpha,soft:.32});
+  }
+  // House, two identical planters, garden bed, kennel, tree house and playground.
+  box(0,(FRONT+BACK)/2,SIDE*2,FRONT-BACK,6.6,.34,.46);
+  for(const x of [-11.27,11.27])box(x,FRONT-.72,5.4,.88,1.5,.29,.24);
+  box(6.5,10.5,5.34,2.88,.42,.22,.20);
+  box(1.25,13.55,1.84,1.8,1.8,.32,.26);
+  box(11.5,12.5,3.7,3.9,2.25,.33,.27);
+  box(11.44,11.67,3.3,1.8,5.25,.34,.38);
+  box(13.12,11.12,.86,.86,6.4,.28,.22);
+  // Rounded, overlapping shade patches approximate the spreading cherry canopy.
+  for(const [x,z,w,d,h] of [[10.1,10.6,3.4,3.0,6.7],[12.2,10.3,3.6,3.2,7.1],
+    [14.8,10.7,3.9,3.1,6.9],[12.5,13.0,4.1,3.2,6.9]])crown(x,z,w,d,h,.30);
+  box(11.25,9,1.95,3.05,1.15,.24,.22);
+  box(-10.8,9.65,.9,2.3,1.7,.26,.22);
+  box(-7.4,8.77,2.86,.6,2.2,.21,.25);
+  box(-7.7,12.1,2.65,.58,.7,.23,.18);
+  for(const [x,z,h] of [[-11.8,10,2.1],[-11,-3,1.8],[11,-4,2.2],[-17,9,2.4],[17,11,2.6],[-17,-12,2.8],[14,-14,2.8],
+    [-34,24,2.4],[-5,23.4,2.4],[11,23.4,2.4],[36,23.4,2.4],[-23,14,2.4],[23,14,2.4]])crown(x,z,h*.95,h*.90,h,.28);
+  for(const [x,z,w,d,h] of [[-24,27.6,7.1,5.5,4.7],[-11,27.6,7.1,5.5,6.0],[3,27.6,7.1,5.5,4.7],[17,27.6,7.1,5.5,4.7],[30,27.6,7.1,5.5,6.0],
+    [-27,-4,5.5,7.1,4.7],[27,-4,5.5,7.1,6.0],[-27,9,5.5,7.1,6.0],[27,9,5.5,7.1,4.7]])box(x,z,w,d,h,.28,.38);
+  for(const [x,z,w,d] of [[0,15,28,.14],[0,-10,28,.14],[-14,2.5,.14,25],[14,2.5,.14,25]])box(x,z,w,d,.95,.18,.16);
+  for(const [x,z,w,d] of [[-12.4,20,2.85,1.45],[8.2,20,2.85,1.45],[20.25,4,1.45,2.85]])box(x,z,w,d,.72,.24,.18);
+  const data=new Uint8Array(res*res*4);
+  for(let row=0;row<res;row++)for(let col=0;col<res;col++){
+    const x=minX+(col+.5)/res*(maxX-minX);
+    // Plane rotated -PI/2 maps positive texture V toward negative world Z.
+    const z=maxZ-(row+.5)/res*(maxZ-minZ);
+    let opacity=0;
+    if(!(Math.abs(x)<SIDE+.18&&z>BACK-.18&&z<FRONT+.18)){
+      for(const sh of shapes){
+        let dist;
+        if(sh.kind==='ellipse')dist=(Math.hypot((x-sh.x)/sh.hx,(z-sh.z)/sh.hz)-1)*Math.min(sh.hx,sh.hz);
+        else{
+          // Sample the footprint swept along the horizontal sun projection.
+          const qx=x-sh.x,qz=z-sh.z;
+          const t=Math.max(-.5,Math.min(.5,(qx*sh.dx+qz*sh.dz)/(sh.dx*sh.dx+sh.dz*sh.dz)));
+          const rx=Math.abs(qx-sh.dx*t)-sh.hx,rz=Math.abs(qz-sh.dz*t)-sh.hz;
+          dist=Math.hypot(Math.max(0,rx),Math.max(0,rz))+Math.min(0,Math.max(rx,rz));
+        }
+        const coverage=1-THREE.MathUtils.smoothstep(dist,-sh.soft,sh.soft);
+        opacity=Math.max(opacity,coverage*sh.alpha);
+      }
+    }
+    const i=(row*res+col)*4;
+    data[i]=54;data[i+1]=65;data[i+2]=52;data[i+3]=Math.round(opacity*255);
+  }
+  const map=new THREE.DataTexture(data,res,res,THREE.RGBAFormat);
+  map.colorSpace=THREE.SRGBColorSpace;map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearFilter;map.needsUpdate=true;
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(maxX-minX,maxZ-minZ),new THREE.MeshBasicMaterial({
+    map,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1
+  }));
+  shadow.name='Neighborhood projected ground shadows';
+  shadow.rotation.x=-Math.PI/2;shadow.position.set((minX+maxX)/2,.066,(minZ+maxZ)/2);
+  scene.add(shadow);
+  return shadow;
+}
+
+// Slow one-way residential traffic in the near lane. Parked cars occupy the
+// opposite lane; moving cars never approach the playable garden or each other.
+export function buildNeighborhoodTraffic(THREE,scene,builder,{reducedMotion=()=>false}={}){
+  const root=builder.group('Neighborhood traffic',0,0,0,scene);
+  const lane=17.42,start=-41,end=41,span=end-start,speed=3.1;
+  const textureSize=32,rgba=new Uint8Array(textureSize*textureSize*4);
+  for(let y=0;y<textureSize;y++)for(let x=0;x<textureSize;x++){
+    const i=(y*textureSize+x)*4,r=Math.hypot((x+.5)/textureSize*2-1,(y+.5)/textureSize*2-1);
+    rgba[i]=42;rgba[i+1]=49;rgba[i+2]=47;rgba[i+3]=Math.round(91*Math.pow(Math.max(0,1-r),.65));
+  }
+  const map=new THREE.DataTexture(rgba,textureSize,textureSize,THREE.RGBAFormat);
+  map.colorSpace=THREE.SRGBColorSpace;map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearFilter;map.needsUpdate=true;
+  const geo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),mat=new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false});
+  const cars=[[-28,0x729db9],[13,0xd9a064]].map(([x,tint],i)=>{
+    const car=makeNeighborhoodCar(builder,root,x,lane,Math.PI/2,tint,true);
+    car.root.name='Neighborhood passing car '+(i+1);
+    const shadow=new THREE.Mesh(geo,mat);
+    shadow.name='Passing car contact shadow '+(i+1);shadow.scale.set(3.6,1,2.05);root.add(shadow);
+    return {...car,shadow,x};
+  });
+  let elapsed=0;
+  function pose(t){
+    cars.forEach(({root:car,wheels,shadow,x})=>{
+      const next=start+((x-start+t*speed)%span);
+      car.position.x=next;
+      wheels.forEach(w=>{w.rotation.x=t*speed/.245;});
+      // Hide only in the end margins, beyond the modeled street's useful view.
+      car.visible=next>start+1.5&&next<end-1.5;
+      shadow.visible=car.visible;
+      shadow.position.set(next,.072,lane);
+    });
+  }
+  pose(0);
+  return {reset(){elapsed=0;pose(0);},update(dt,player){
+    if(reducedMotion()||!Number.isFinite(dt)||dt<=0)return;
+    if(player&&Math.abs(player.x)<SIDE&&player.z>BACK&&player.z<FRONT)return;
+    elapsed+=Math.min(dt,.15);pose(elapsed);
+  }};
 }

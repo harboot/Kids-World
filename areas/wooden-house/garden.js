@@ -33,9 +33,9 @@ export function buildGarden(THREE,scene,builder){
   // perimeter fence. No route around them or through gaps between pots.
   for(const side of [-1,1]){
     const start=SIDE-.08,end=YARD.right-.03,span=end-start;
-    // Keep the east planters behind the stair approach. The side-yard
-    // boundary is still enforced by outsideFrontGarden, not by this pot.
-    const barrierZ=side>0?FRONT-.12:FRONT_GARDEN_EDGE;
+    // Both long planters sit on the same line behind the house facade.
+    // The side-yard boundary is still enforced by outsideFrontGarden.
+    const barrierZ=FRONT-.72;
     const barrier=group(side<0?'West garden planter barrier':'East garden planter barrier',side*(start+end)/2,0,barrierZ,yard);
     part(barrier,0xa17b5c,0,.32,0,span,.64,.88);
     part(barrier,0xc89f79,0,.66,0,span+.035,.10,.94);
