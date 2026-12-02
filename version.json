@@ -1,5 +1,5 @@
 {
-  "version": "4cc1fb73ec44a1a92942783de7d0e298cd304359522e109905e9cf1d1c70f072",
+  "version": "bb57cefd310dd085bdbced8f784e0e201def812435338bcc9132bdba73d37ad3",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b6680d5c390e08b2e164b3c9d8bd5dd0a8cab2b487b8bf07cfd6355000017d9e"
+      "revision": "e8268dccfd82a0bab57c544be2eda87de054122d2aa163460a0838759a1615cd"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -422,8 +422,12 @@
       "revision": "2c645bb9e6c5a12018e17b535f7a9baf6ad8d53219cac8c38536e8ee0c458d79"
     },
     {
+      "path": "./areas/military-base/actor-barriers.js",
+      "revision": "7575df9fb2004a1ba99af91eafef3b3b010b9f23a29f80efba62cc43b81c745e"
+    },
+    {
       "path": "./areas/military-base/ambient-patrols.js",
-      "revision": "c3a176f8d0ac7613ee6114a98b5aae76c7b36604a5c6048325db44840b400769"
+      "revision": "2a640527093ed6c48ecbf4bb64f533d0aeb93ab11b135ce7bd40b6f8b97bb3f9"
     },
     {
       "path": "./areas/military-base/barracks.js",
@@ -463,7 +467,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "5bf8ef73591816639fafcdfd299d9905b5df3c0a45d4e7e6f0858938f7b215bd"
+      "revision": "c4f782ef31b9aed88003fe1d2df51449a0de848f7058e7613f2ab431f5dbdcf2"
     },
     {
       "path": "./areas/military-base/jeep.js",
@@ -523,7 +527,11 @@
     },
     {
       "path": "./areas/military-base/soldiers.js",
-      "revision": "0f520f3d01254fc8a202e55820acdf155cbd298f57c12f88402da02129826c0f"
+      "revision": "a03dca723f7268afd224437b9618814d8ec80e03441c0b44c03cc06f35871c23"
+    },
+    {
+      "path": "./areas/military-base/supply-forklift.js",
+      "revision": "25591cf572f308a7d6f2a5393c542eeca44af3a171569a25896e2ca4d71f56b8"
     },
     {
       "path": "./areas/military-base/tank-course.js",
