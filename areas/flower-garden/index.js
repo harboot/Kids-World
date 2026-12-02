@@ -1,3 +1,5 @@
+import { createCollisionGrid } from '../../core/collision-grid.js';
+import { PLAYER_RADIUS } from '../../core/movement.js';
 import { spatialBuckets, registerDistanceBatch } from '../../core/object-distance.js';
 import { addMesh, rectangleBounds } from '../../core/geometry.js';
 import { EYE_HEIGHT } from '../../core/player.js';
@@ -69,7 +71,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
   }
 
   function collision(x, z, sx, sz, height) {
-    return { ...rectangleBounds(x, z, sx, sz), height };
+    return { ...rectangleBounds(x, z, sx, sz), height, staticCollision: true };
   }
 
   mesh(box, grass, 0, -0.54, 0, 216, 0.1, 216);
@@ -132,7 +134,10 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       const edgeZ = Math.max(0, Math.abs(localZ) - 0.085);
       return edgeX * edgeX + edgeZ * edgeZ < playerRadius * playerRadius;
     }
-    obstacles.push({ height: gateHeight, touches: (x, z) => touches(x, z, leaf.rotation.y) });
+    // A fixed broad-phase envelope covers every possible hinge angle.
+    // Exact rotating leaf collision remains in touches().
+    obstacles.push({ ...rectangleBounds(leaf.position.x,leaf.position.z,2*(span+.085),2*(span+.085)),
+      staticCollision:true, height:gateHeight, touches:(x,z)=>touches(x,z,leaf.rotation.y) });
     gates.push({
       update(dt, player) {
         const near = player && Math.abs(player.y - EYE_HEIGHT) < 1.1 &&
@@ -324,8 +329,10 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     get inventory() { return rabbits.hasCarrots ? ['Carrots'] : []; },
     get hint() { return objectives.find(({ id }) => !completed.has(id))?.hint ?? ''; },
   };
+  const collisionGrid=createCollisionGrid(obstacles,{cellSize:8,radius:Math.max(PLAYER_RADIUS,playerRadius)});
   return {
     obstacles,
+    collisionGrid,
     get missionStatus() { return missionStatus; },
     getGroundHeight(x, z) {
       return Math.max(getTerrainHeight(x, z), bridgeDeckHeight(x, z));

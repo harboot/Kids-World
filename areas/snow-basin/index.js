@@ -1,3 +1,5 @@
+import { createCollisionGrid } from '../../core/collision-grid.js';
+import { PLAYER_RADIUS } from '../../core/movement.js';
 import { CHOPS, CHOP_COOLDOWN, FALL_DURATION, SNOWMAN_COUNT, THROWING_POSITION, createSnowActivity, snowMissionsComplete } from './activity.js';
 import { addAxe, addIceSculpture, addChopTree, addSnowPlay, showSnowmen } from './props.js';
 import { createTrollGathering } from './trolls.js';
@@ -334,8 +336,10 @@ function loadSnow({ THREE, scene, camera, viewmodel, touch, signal, onCleanup, h
       return 'Climb the large flat rock in the northeast clearing to wake the trolls.';
     },
   };
+  const collisionGrid = createCollisionGrid(obstacles,{cellSize:8,radius:Math.max(PLAYER_RADIUS,playerRadius)});
   return {
     obstacles,
+    collisionGrid,
     getGroundHeight: (x, z, feet) => Math.max(ground(x, z), tower.surface(x, z, feet) ?? -Infinity, trolls.surface(x, z) ?? -Infinity, fallenTreeSurface(x,z) ?? -Infinity),
     getGroundTraction: skating.getGroundTraction,
     blocksGround(x, z, radius, feet, from) {

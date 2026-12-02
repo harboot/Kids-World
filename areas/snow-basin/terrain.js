@@ -1,3 +1,4 @@
+import { chunkStaticGeometry } from '../../core/spatial-geometry.js';
 export const SUMMIT_HEIGHT = 8.1;
 export const LAKE_LEVEL = Math.fround(-0.38);
 export const ICE_HILLS = [
@@ -111,13 +112,17 @@ export function addSnowTerrain(THREE, scene, width, depth) {
   geometry.addGroup(0, land.length, 0);
   geometry.addGroup(land.length, ice.length, 1);
   geometry.computeVertexNormals();
-  const ground = new THREE.Mesh(geometry, [
+  const materials = [
     new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }),
     new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 34, specular: 0x7ea9b9 }),
-  ]);
-  ground.name = 'Snow Basin terrain';
-  ground.receiveShadow = true;
-  scene.add(ground);
+  ];
+  for(const [cell,chunk] of chunkStaticGeometry(THREE,geometry,16).entries()){
+    const ground=new THREE.Mesh(chunk,materials);
+    ground.name='Snow Basin terrain / cell '+cell;
+    ground.receiveShadow=true;
+    scene.add(ground);
+  }
+  geometry.dispose();
 
   function sample(x, z, grade = false) {
     const gridX = Math.min(cols, Math.max(0, (x - xMin) / 2));
