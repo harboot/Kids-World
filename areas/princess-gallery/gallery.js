@@ -388,10 +388,10 @@ export function buildGallery(THREE, scene, document, obstacles, services) {
       });
       const half = entrance / 2 + .6;
       const portals = [
-        { min: [-half,-.5,front-1], max:[half,7.1,front+1] },
+        { min: [-half,-.5,front-.8], max:[half,7.1,front+.8] },
         { min: [-half,WALKWAY_HEIGHT-.8,front-1], max:[half,WALKWAY_HEIGHT+3.8,front+1] },
         // Open roof: conservatively include the entire top as a possible aperture.
-        { min: [-bounds.width/2-1,bounds.height-.5,-front-1],
+        { kind: 'roof', min: [-bounds.width/2-1,bounds.height-.5,-front-1],
           max:[bounds.width/2+1,bounds.height+.5,front+1] },
       ];
       // Rapunzel has a roof, but retaining the top aperture is intentionally conservative.

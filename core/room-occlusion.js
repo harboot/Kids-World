@@ -1,46 +1,87 @@
-// Scene-local, render-only visibility for explicitly enclosed exhibits.
+// Conservative portal clipping for explicitly enclosed rooms. Render-only.
 const rooms = new WeakMap();
-
 export function registerRoomOcclusion(THREE, scene, room, objects, portals, bounds) {
-  room.updateWorldMatrix(true, false);
-  const matrix = room.matrixWorld.clone();
-  const inverse = matrix.clone().invert();
-  const boxes = portals.map(p => new THREE.Box3(
-    new THREE.Vector3(...p.min), new THREE.Vector3(...p.max)).applyMatrix4(matrix));
-  if (!rooms.has(scene)) rooms.set(scene, { entries: [], frustum: new THREE.Frustum(),
-    projection: new THREE.Matrix4(), eye: new THREE.Vector3(), local: new THREE.Vector3() });
-  rooms.get(scene).entries.push({objects, boxes, inverse, bounds});
+  room.updateWorldMatrix(true,true);
+  const matrix=room.matrixWorld.clone(), inverse=matrix.clone().invert();
+  const apertures=portals.map(p=>{
+    const [x0,y0,z0]=p.min,[x1,y1,z1]=p.max;
+    const roof=p.kind==='roof', z=(z0+z1)/2, y=(y0+y1)/2;
+    const corners=(roof?[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]]:
+      [[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]]).map(v=>new THREE.Vector3(...v).applyMatrix4(matrix));
+    return {kind:roof?'roof':'front', corners, center:corners.reduce((a,b)=>a.add(b),new THREE.Vector3()).multiplyScalar(.25),
+      box:new THREE.Box3(new THREE.Vector3(...p.min),new THREE.Vector3(...p.max)).applyMatrix4(matrix),
+      planes:Array.from({length:4},()=>new THREE.Plane()), z, y};
+  });
+  const meshes=[];
+  for(const root of objects)root.traverse(object=>{
+    if(object.isMesh && !object.castShadow && !object.isSkinnedMesh &&
+       !object.isBatchedMesh && !object.morphTargetInfluences && object.frustumCulled)meshes.push(object);
+  });
+  if(!rooms.has(scene)) rooms.set(scene,{entries:[],frustum:new THREE.Frustum(),projection:new THREE.Matrix4(),
+    eye:new THREE.Vector3(),local:new THREE.Vector3(),sphere:new THREE.Sphere(),localSphere:new THREE.Sphere()});
+  rooms.get(scene).entries.push({objects,meshes,apertures,inverse,bounds});
 }
-
-export function roomMayBeVisible(entry, local, frustum) {
-  const {bounds, boxes} = entry;
-  // Keep interior near the whole footprint and when above walls (open roofs).
-  if (local.y >= bounds.height - 1 ||
-      (Math.abs(local.x) <= bounds.width/2+2 && Math.abs(local.z) <= bounds.depth/2+2)) return true;
-  return boxes.some(box => frustum.intersectsBox(box));
+function nearRoom(entry,eye) {
+  const b=entry.bounds;
+  return eye.y>=b.height-.75 || (Math.abs(eye.x)<=b.width/2+2 && Math.abs(eye.z)<=b.depth/2+2);
 }
-
-export function withRoomOcclusion(scene, camera, render, stats) {
+function activePortals(entry,eye,frustum) {
+  return entry.apertures.filter(p=>(p.kind==='roof'?eye.y>=p.y-.75:eye.z>=p.z-.75)&&frustum.intersectsBox(p.box));
+}
+function prepareCone(portal,eye) {
+  for(let i=0;i<4;i++){
+    const plane=portal.planes[i].setFromCoplanarPoints(eye,portal.corners[i],portal.corners[(i+1)%4]);
+    if(plane.normal.lengthSq()<.5)return false;
+    if(plane.distanceToPoint(portal.center)<0)plane.negate();
+  }
+  return true;
+}
+function meshSphere(mesh,state,entry) {
+  // Dynamic instancing can have stale bounds; keep it visible unless explicitly
+  // static (default usage). Ordinary animated meshes use current world matrices.
+  if(mesh.isInstancedMesh && mesh.instanceMatrix.usage!==35044)return false;
+  if(mesh.isInstancedMesh){if(!mesh.boundingSphere)mesh.computeBoundingSphere();}
+  else if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere();
+  const source=mesh.isInstancedMesh?mesh.boundingSphere:mesh.geometry.boundingSphere;
+  if(!source||!Number.isFinite(source.radius))return false;
+  state.sphere.copy(source).applyMatrix4(mesh.matrixWorld);
+  state.localSphere.copy(state.sphere).applyMatrix4(entry.inverse);
+  const {center:c,radius:r}=state.localSphere,b=entry.bounds;
+  // Do not cull geometry protruding outside the room envelope.
+  return Number.isFinite(r)&&Math.abs(c.x)+r<=b.width/2+.5&&Math.abs(c.z)+r<=b.depth/2+.5&&
+    c.y-r>=-.75&&c.y+r<=b.height+.25;
+}
+export function withRoomOcclusion(scene,camera,render,stats) {
   const state=rooms.get(scene);
-  if (stats) { stats.total=state?.entries.length ?? 0; stats.culled=0; }
-  if (!state || !camera?.isPerspectiveCamera) return render();
+  if(stats){stats.total=state?.entries.length??0;stats.culled=0;stats.meshes=0;}
+  if(!state||!camera?.isPerspectiveCamera)return render();
   camera.updateWorldMatrix(true,false);
   state.eye.setFromMatrixPosition(camera.matrixWorld);
   state.projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   state.frustum.setFromProjectionMatrix(state.projection);
   const hidden=[];
-  try {
-    for (const entry of state.entries) {
+  try{
+    // World matrices must reflect the latest gameplay poses before clipping.
+    scene.updateMatrixWorld();
+    for(const entry of state.entries){
       state.local.copy(state.eye).applyMatrix4(entry.inverse);
-      if (roomMayBeVisible(entry,state.local,state.frustum)) continue;
-      for (const object of entry.objects) {
-        if (!object.visible) continue;
-        hidden.push(object); object.visible=false;
+      if(nearRoom(entry,state.local))continue;
+      const portals=activePortals(entry,state.local,state.frustum);
+      if(portals.some(p=>!prepareCone(p,state.eye)))continue;
+      let removed=0,remaining=0;
+      for(const mesh of entry.meshes){
+        if(!mesh.visible)continue;
+        // Avoid work for meshes already outside the native camera frustum.
+        if(!meshSphere(mesh,state,entry)){remaining++;continue;}
+        const sphere=state.sphere;
+        if(!state.frustum.intersectsSphere(sphere))continue;
+        if(portals.some(p=>p.planes.every(plane=>plane.distanceToPoint(sphere.center)>=-sphere.radius-.15))){
+          remaining++;continue;
+        }
+        hidden.push(mesh);mesh.visible=false;removed++;
       }
-      if(stats) stats.culled++;
+      if(stats){stats.meshes+=removed;if(!remaining&&removed)stats.culled++;}
     }
     return render();
-  } finally {
-    for(const object of hidden) object.visible=true;
-  }
+  }finally{for(const mesh of hidden)mesh.visible=true;}
 }

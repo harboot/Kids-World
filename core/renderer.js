@@ -85,7 +85,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
       return { triangles: render.triangles, calls: render.calls,
         geometries: memory.geometries, textures: memory.textures, far: camera.far,
         distanceTotal: distanceStats.total, distanceCulled: distanceStats.culled,
-        roomTotal: roomStats.total, roomCulled: roomStats.culled };
+        roomTotal: roomStats.total, roomCulled: roomStats.culled, roomMeshes: roomStats.meshes ?? 0 };
     },
     invalidate,
     sceneChanged() {
