@@ -45,6 +45,7 @@ export function buildGym(THREE, architecture, { b, walkables, x: offset }, reduc
     ...rectangleBounds(x, TREADMILL.z, 1.17, 2.43),
     height: TREADMILL.height,
   }));
+  for(const deck of decks) deck.staticCollision=true;
   walkables.push(...decks);
   for (const [i, x] of [TREADMILL.x, 14.41, 16.43].entries()) {
     const z = TREADMILL.z;
