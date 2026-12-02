@@ -1,5 +1,5 @@
 {
-  "version": "4ddfdd3dc42c32bfeccbc51c9e9da429d39712413ab85d13b17c1d227fd05e96",
+  "version": "06014c98190229c250fd11004432b2ec4c45101ca8e0bd9d238b00e8a83fc57b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "0a1750c3c5ff073fcc5a2babe19f5ccbf5994a55fcecfeaf6b67a1e77fa4d690"
+      "revision": "d927a52dfda4e2e328a56483673971b2f413247af972b84bed66efb98355b616"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -807,7 +807,7 @@
     },
     {
       "path": "./areas/waterfall-valley/index.js",
-      "revision": "fe6ce6a646e0471814511ac786b31e80f558e16c67753cd6ed7400c8685a0c0b"
+      "revision": "aaf7802f9917c009668930fdbaa2c0989610563a906f07279335156d16397c87"
     },
     {
       "path": "./areas/waterfall-valley/landform.js",
