@@ -231,7 +231,7 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
   person('Workshop technician', 'crew', -42.0, 33.2, -.81);
   person('Robot hangar technician', 'crew', -29.1, -28.3, -.61);
   person('Garage checkpoint guard', 'guard', 51.78, 40.3, -.45);
-  person('Lookout checkpoint guard', 'guard', lookout.x - 1.24, lookout.z - 1.51, .18, 'idle', null, lookout.height);
+  person('Lookout checkpoint guard', 'guard', lookout.x + 1.65, lookout.z + 1.58, Math.PI/2, 'idle', null, lookout.height);
   person('Tank mechanic', 'crew', repairTank.x + 3.03, repairTank.z + .35, -Math.PI / 2);
   person('Flight line ground crew', 'crew', 41.0, -22.05, -1.75);
   person('Field medic', 'medic', 23.1, 4.64, .28);
@@ -370,6 +370,9 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
       const [x,z,ex,ez]=route;
       person('Ambient jogger '+(i+1),'guard',x,z,Math.atan2(ex-x,ez-z),'jog',[ex,ez,1.03]);
     }
+  }
+  for(const [name,x,z,yaw] of [['West lookout',-65,55,-Math.PI/2],['Northwest lookout',-65,-58,Math.PI],['Northeast lookout',65,-58,Math.PI/2]]){
+    person(name+' tower guard','guard',x,z,yaw,'radio',null,lookout.height);
   }
   const sleeper={point:{x:localPoint.x,y:localPoint.y,z:localPoint.z},wake(){if(wakeTime<0)wakeTime=0;},get ready(){return wakeTime>=1.25;}};
   return {

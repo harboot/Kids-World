@@ -268,3 +268,15 @@ test('energy conduits at barracks entrances are low profile while other sections
   }
   area.unload();
 });
+
+test('flat energy junctions and raised-to-flat adapters use separate levels',()=>{
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
+  const area=militaryBase.load({THREE,scene,camera});
+  const network=scene.getObjectByName('Reactor power distribution');
+  const joints=network.children.filter(o=>o.name==='Energy distribution junction'&&o.userData.flat);
+  assert.ok(joints.length>0);
+  assert.ok(network.getObjectByName('Energy pipe flat transition'));
+  assert.equal(new Set(joints.map(o=>o.position.toArray().join(','))).size,joints.length);
+  assert.ok(joints.every(o=>o.getObjectByName('Energy junction indicator').position.y>.09));
+  area.unload();
+});

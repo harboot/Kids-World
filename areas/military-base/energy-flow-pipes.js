@@ -58,13 +58,15 @@ export function buildEnergyFlowPipes(kit,moving,building){
   });
   function flatAt(x,z){
     // The whole frontage of both barracks shares one flat utility strip.
-    if(x>=-42&&x<=-34.5&&z>=-16&&z<=15.5)return true;
+    if(x>=-42&&x<=-34.5&&z>=-16&&z<=44)return true;
     return frontages.some(p=>{
       const dx=x-p.x,dz=z-p.z,lx=dx*p.c-dz*p.s,lz=dx*p.s+dz*p.c;
       return Math.abs(lx)<=p.w/2+.75&&lz>=p.d/2-.20&&lz<=p.d/2+7;
     });
   }
-  const flatY=.064;
+  const flatY=.071;
+  const groundEnds=new Map(),jointSites=new Map();
+  const pointKey=(x,z)=>x.toFixed(3)+','+z.toFixed(3);
   // Keep a shared orthogonal network on the inboard side of the curbs.
   // Each district has a single entry; connections crossing asphalt are
   // underground and are never rendered as surface marks or pulses.
@@ -131,12 +133,13 @@ export function buildEnergyFlowPipes(kit,moving,building){
     const len=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
     if(len<.03)return;
     const mid=a.map((x,i)=>(x+b[i])/2);
+    // Orthogonal runs share a distinct height for each axis, avoiding
+    // coplanar top and side faces at intersections even before joint covers.
+    const flatBias=Math.abs(b[0]-a[0])>Math.abs(b[2]-a[2])?0:.004;
     if(mode==='flat'){
       const yaw=Math.atan2(b[0]-a[0],b[2]-a[2]);
-      // The cover is only a few millimetres above curb paint; no raised
-      // supports, collars or transparent cylindrical sleeve at entrances.
-      box(root,dark,mid[0],.051,mid[2],.32,.008,len,[0,yaw,0]);
-      box(root,teal,mid[0],.057,mid[2],.18,.005,len,[0,yaw,0],'powered');
+      box(root,dark,mid[0],.054+flatBias,mid[2],.32,.008,len,[0,yaw,0]);
+      box(root,teal,mid[0],.063+flatBias,mid[2],.18,.006,len,[0,yaw,0],'powered');
     }else{
       // Dark, narrow internal core with a transparent blue outer sleeve.
       beam(root,dark,a,b,.068,.068,'drum');
@@ -163,7 +166,12 @@ export function buildEnergyFlowPipes(kit,moving,building){
       node.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize());
       pulses.push(node);
     }
-    spans.push({a,b,len,offset,mode,pulses});
+    spans.push({a,b,len,offset,mode,pulses,flatBias});
+    if(mode==='pipe'||mode==='flat')for(const [end,other] of [[a,b],[b,a]]){
+      const key=pointKey(end[0],end[2]);
+      if(!groundEnds.has(key))groundEnds.set(key,[]);
+      groundEnds.get(key).push({end,other,mode});
+    }
   }
   // Split shared, overlapping orthogonal routes at every endpoint before
   // batching. This eliminates duplicate sleeves, supports and glow pulses.
@@ -218,15 +226,59 @@ export function buildEnergyFlowPipes(kit,moving,building){
     segment(feed[i-1],feed[i],'wall',feedLength);
     feedLength+=new THREE.Vector3(...feed[i-1]).distanceTo(new THREE.Vector3(...feed[i]));
   }
-  function junction(p){
-    const key=p.join(',');if(junctions.has(key)||!safe(...p))return;
-    const n=group('Energy distribution junction',p[0],0,p[1],0,root);
-    const flat=flatAt(...p);
-    part(n,'octagon',dark,0,flat?.051:.12,0,.32,flat?.008:.20,.32);
-    part(n,'drum',steel,0,flat?.057:.26,0,.27,flat?.005:.09,.27);
-    const led=group('Energy junction indicator',0,flat?.063:.32,0,0,n);
-    add(led,'drum',cyan,0,0,0,.18,flat?.005:.032,.18,[],true);
-    junctions.set(key,led);
+  // Defer junction meshes until all ground spans are known. A single
+  // joint per coordinate replaces the previous overlapping disks/strips.
+  function junction(p){if(safe(...p))jointSites.set(pointKey(...p),p);}
+  function buildJoints(){
+    for(const [key,ends] of groundEnds){
+      const {end}=ends[0];
+      const [x,,z]=end;
+      if(ends.length>1)jointSites.set(key,[x,z]);
+    }
+    for(const [key,[x,z]] of jointSites){
+      if(!safe(x,z))continue;
+      const ends=groundEnds.get(key)??[];
+      // Include runs that cross this junction in their interior (T junction).
+      const adjoining=spans.filter(s=>{
+        if(s.mode!=='flat'&&s.mode!=='pipe')return false;
+        const dx=s.b[0]-s.a[0],dz=s.b[2]-s.a[2],l=dx*dx+dz*dz;
+        const t=l?Math.max(0,Math.min(1,((x-s.a[0])*dx+(z-s.a[2])*dz)/l)):0;
+        return Math.hypot(x-s.a[0]-t*dx,z-s.a[2]-t*dz)<.025;
+      });
+      const hasFlat=adjoining.some(s=>s.mode==='flat'),hasRaised=adjoining.some(s=>s.mode==='pipe');
+      const flat=flatAt(x,z)||hasFlat;
+      const n=group('Energy distribution junction',x,0,z,0,root);
+      n.userData.flat=flat;
+      if(flat){
+        // All plate faces sit above the strip and glow pulse faces.
+        part(n,'octagon',dark,0,.077,0,.28,.012,.28);
+        part(n,'drum',steel,0,.089,0,.225,.008,.225);
+        const led=group('Energy junction indicator',0,.100,0,0,n);
+        add(led,'drum',cyan,0,0,0,.125,.006,.125,[],true);
+        junctions.set(key,led);
+        if(hasFlat&&hasRaised){
+          const adapter=group('Energy pipe flat transition',0,0,0,0,n);
+          // Beveled metallic reducer bridges the raised core down to the
+          // flat service channel. Extend only toward the raised pipe.
+          for(const {end,other,mode} of ends){
+            if(mode!=='pipe')continue;
+            const dx=other[0]-end[0],dz=other[2]-end[2],l=Math.hypot(dx,dz);
+            if(l<.03)continue;
+            const reach=Math.min(.34,l*.6),px=dx/l*reach,pz=dz/l*reach;
+            beam(adapter,steel,[0,.09,0],[px,.205,pz],.19,.12);
+            beam(adapter,dark,[0,.107,0],[px,.205,pz],.08,.065);
+            part(adapter,'drum',steel,px,.205,pz,.155,.10,.155,
+              [Math.PI/2,Math.atan2(px,pz),0]);
+          }
+        }
+      }else{
+        part(n,'octagon',dark,0,.115,0,.29,.17,.29);
+        part(n,'drum',steel,0,.207,0,.23,.095,.23);
+        const led=group('Energy junction indicator',0,.269,0,0,n);
+        add(led,'drum',cyan,0,0,0,.14,.018,.14,[],true);
+        junctions.set(key,led);
+      }
+    }
   }
   const lamps=[];
   const distances={power:path([origin,entries.power],feedLength)};
@@ -274,6 +326,11 @@ export function buildEnergyFlowPipes(kit,moving,building){
       const flat=flatAt(...outside),y=flat?flatY:.205;
       segment([outside[0],y,outside[1]],[riser[0],y,riser[1]],flat?'flat':'wall',offset);
       segment([riser[0],y,riser[1]],[riser[0],.62,riser[1]],'wall',offset+.24);
+      if(flat){
+        const foot=group('Energy panel ground elbow',riser[0],0,riser[1],0,root);
+        part(foot,'octagon',dark,0,.061,0,.195,.025,.195);
+        part(foot,'drum',steel,0,.108,0,.162,.078,.162);
+      }
     }
   }
   // Output panel on the generator rear wall, distinct from receiving panels.
@@ -287,6 +344,7 @@ export function buildEnergyFlowPipes(kit,moving,building){
   const outputFeed=building.localToWorld(new THREE.Vector3(0,.62,-4.22));
   segment(outputFeed.toArray(),outputPipe.toArray(),'wall',feedLength-.415);
   drawRoutes();
+  buildJoints();
   root.userData.visibleGroundSpans=spans.filter(s=>s.mode==='pipe'||s.mode==='flat').map(({a,b,mode})=>({a,b,mode}));
   if(sleeves.length){
     const shell=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,10,1,true),
@@ -301,11 +359,11 @@ export function buildEnergyFlowPipes(kit,moving,building){
     for(const lamp of lamps)lamp.scale.setScalar(powered?1:0);
     for(const led of junctions.values())led.scale.setScalar(powered?1:0);
     for(const span of spans){
-      const {a,b,len,offset,pulses}=span,spacing=len/pulses.length;
+      const {a,b,len,offset,pulses,mode,flatBias}=span,spacing=len/pulses.length;
       for(const [i,node] of pulses.entries()){
         if(!powered){node.scale.setScalar(0);continue;}
         const d=((time*4.6-offset+i*spacing)%len+len)%len,u=d/len;
-        node.position.set(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u);
+        node.position.set(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u+(mode==='flat'?flatBias:0),a[2]+(b[2]-a[2])*u);
         // Shrink near ends so pulses don't protrude beyond the pipe.
         const edge=Math.min(1,d/.34,(len-d)/.34);
         node.scale.set(1,1,Math.max(.001,edge));

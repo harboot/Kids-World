@@ -468,7 +468,8 @@ test('all Military Base human NPCs use independent canonical rigs and batched sh
   const {scene,node,advance}=await missionFixture(t);
   const rigs=[];const batches=[];
   scene.traverse(o=>{if(o.userData.militaryHumanoid)rigs.push(o);if(o.isInstancedMesh&&o.name.startsWith('Military Base animated humanoid '))batches.push(o);});
-  assert.equal(rigs.length,24);
+  assert.ok(rigs.length>=27);
+  for(const name of ['West lookout','Northwest lookout','Northeast lookout'])assert.ok(node(name+' tower guard'));
   assert.ok(batches.length>0);
   assert.ok(batches.some(mesh=>mesh.count>=24),'common geometry is instanced across characters');
   for(const root of rigs){
