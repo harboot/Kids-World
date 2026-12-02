@@ -115,7 +115,10 @@ export function addSite(city, site, x, z) {
   const roof = curb + height;
   const wallMid = curb + height / 2;
 
-  part('plane', paving, x, floorPaint, (front + z + 14) / 2, width, z + 14 - front, 1);
+  const driveEnd = z + 14;
+  part('box', paving, x, curb / 2, (back + driveEnd) / 2, width, curb, driveEnd - back);
+  collide(x, (back + driveEnd) / 2, width, driveEnd - back, curb);
+  part('plane', paving, x, floorPaint, (front + driveEnd) / 2, width, driveEnd - front, 1);
   part('plane', 0x99a29f, x, floorPaint, middle, width, depth, 1);
   for (const bay of openings.slice(0, -1)) {
     for (const edge of [-1, 1]) {
@@ -173,59 +176,87 @@ export function addSite(city, site, x, z) {
   landmark(city, site, x, middle, roof + 0.56, front);
 }
 
-export function addInfill(city, kind, x, z, variant) {
+export function addInfill(city, { kind, width, depth, floors, label }, variant) {
   const { part, collide } = city;
-  const colors = [0xffbe86, 0xf38d8c, 0x9cb9dd, 0xf5d283, 0xb0c58b, 0xb9a9d6];
-  const roofs = [0xa65362, 0x436e80, 0x7a596e, 0x427c7b];
-  const offsets = kind === 'houses' ? [-6, 6] : [0];
+  const colors = [0xffbe86, 0xf38d8c, 0x9cb9dd, 0xf5d283, 0xb0c58b, 0xb9a9d6, 0xe5a684];
+  const roofs = [0xa65362, 0x436e80, 0x7a596e, 0x427c7b, 0xb7744f];
+  const residential = kind === 'house' || kind === 'rowhouse';
+  const floorHeight = residential ? 2.95 : 3.3;
+  const height = floorHeight * floors + (label ? 1.5 : 0.4);
+  const front = depth / 2;
+  const top = curb + height;
+  const body = kind === 'offices' ? [0x769caf, 0x97b4b8, 0xa2a4c6][variant % 3] : colors[variant % colors.length];
+  const trim = roofs[variant % roofs.length];
 
-  for (const [index, offset] of offsets.entries()) {
-    const number = variant + index;
-    const width = kind === 'houses' ? 9 : 22;
-    const depth = kind === 'houses' ? 10.5 : 15;
-    const floors = { houses: 1, shops: 1, apartments: 3, offices: 4 }[kind];
-    const height = 3.4 * floors + (kind === 'shops' ? 1.5 : 0.25);
-    const body = kind === 'offices' ? 0x769caf : colors[number % colors.length];
-    const trim = roofs[number % roofs.length];
-    const cx = x + offset;
-    const cz = z - 2.4;
-    const front = cz + depth / 2;
-    const top = curb + height;
+  part('box', 0xd0c4a6, 0, curb / 2, 0.6, width + 0.5, curb, depth + 1.6);
+  part('plane', 0xe5d9bf, 0, floorPaint, front + 2.05, label ? width + 0.4 : 2.3, 4.1, 1);
+  part('box', body, 0, curb + height / 2, 0, width, height, depth);
+  collide(0, 0, width, depth, top);
 
-    part('plane', 0xe5d9bf, cx, floorPaint, (front + z + 11.5) / 2, kind === 'houses' ? 2.4 : width,
-      z + 11.5 - front, 1);
-    part('box', body, cx, curb + height / 2, cz, width, height, depth);
-    collide(cx, cz, width, depth, top);
-    if (kind === 'houses') part('gable', trim, cx, top - 0.05, cz, width + 0.65, 2.8, depth + 0.65);
-    else part('box', trim, cx, top + 0.2, cz, width + 0.35, 0.4, depth + 0.35);
-
-    const doorX = cx + (kind === 'houses' ? -1.8 : 0);
-    part('box', trim, doorX, curb + 1.15, front + 0.08, 1.6, 2.3, 0.16);
-    part('box', 0xffd28b, doorX + 0.48, curb + 1.04, front + 0.185, 0.1, 0.15, 0.08);
-    for (let floor = 0; floor < floors; floor++) {
-      for (const side of [-1, 1]) {
-        if (kind === 'houses' && side < 0) continue;
-        addWindow(part, cx + side * width * 0.235, curb + 1.8 + 3.4 * floor,
-          front + 0.04, kind === 'houses' ? 2.1 : 5.5, floor === 0 && kind === 'shops' ? 2.35 : 1.52);
+  if (residential) {
+    const roofHeight = 2 + (variant % 3) * 0.48;
+    if (variant % 3 === 0) {
+      part('roof', trim, 0, top + roofHeight / 2 - 0.04, 0, width + 0.65, roofHeight, depth + 0.65);
+    } else {
+      part('gable', trim, 0, top - 0.04, 0, width + 0.65, roofHeight, depth + 0.65);
+    }
+    part('box', trim, width * 0.21, top + 0.9, -depth * 0.23, 0.7, 1.95, 0.75);
+    for (const side of [-1, 1]) {
+      part('crown', gardenBed, side * width * 0.39, curb + 0.42, front + 1.1,
+        1.5, 0.78, 0.96, { cutoff: 62 });
+    }
+  } else {
+    part('box', trim, 0, top + 0.19, 0, width + 0.42, 0.38, depth + 0.42);
+    part('box', label ? trim : 0xc5c3a7, 0, top + 0.39, 0, width - 0.38, 0.1, depth - 0.38);
+    if (floors >= 6) {
+      const terrace = variant % 3 === 0;
+      const setback = terrace ? 0.74 : 0.58;
+      part('box', body, -width * 0.07, top + 1.54, 0, width * setback, 2.25, depth * 0.66);
+      part('box', glass, -width * 0.07, top + 1.68, depth * 0.335, width * setback * 0.88, 1.28, 0.13);
+      part('box', trim, -width * 0.07, top + 2.79, 0, width * setback + 0.46, 0.27, depth * 0.66 + 0.49);
+      part('box', terrace ? 0x8aa366 : 0xb5b7a6, -width * 0.1, top + 3.04, 0, width * setback * 0.94, 0.28, depth * 0.66);
+      if (floors >= 9) {
+        const crownHeight = terrace ? 2.1 : 1.4;
+        part('box', body, -width * 0.14, top + 3.16 + crownHeight / 2, -depth * 0.12,
+          width * (terrace ? 0.43 : 0.29), crownHeight, depth * 0.35);
+        part('box', trim, -width * 0.14, top + 3.16 + crownHeight, -depth * 0.12, width * 0.48, 0.18, depth * 0.39);
       }
-      if (floor > 0) {
-        for (const side of [-1, 1]) {
-          part('box', glass, cx + side * (width / 2 + 0.055), curb + 1.8 + 3.4 * floor, cz,
-            0.14, 1.5, depth * 0.72);
-        }
+      part('box', trim, 0, height / 2 + curb, front + 0.095, width * 0.18, height - 0.63, 0.15);
+      part('box', trim, 0, height / 2 + curb, -front - 0.095, width * 0.18, height - 0.63, 0.15);
+    } else if (!label) {
+      part('box', trim, -width * 0.2, top + 0.9, -depth * 0.2, width * 0.28, 0.95, depth * 0.32);
+      part('box', 0xe4d4b8, -width * 0.2, top + 1.4, -depth * 0.2, width * 0.31, 0.12, depth * 0.35);
+    }
+  }
+
+  const doorX = residential ? -width * 0.23 : 0;
+  part('box', trim, doorX, curb + 1.15, front + 0.08, 1.55, 2.3, 0.16);
+  part('box', 0xffd28b, doorX + 0.48, curb + 1.04, front + 0.185, 0.1, 0.15, 0.08);
+  for (let floor = 0; floor < floors; floor++) {
+    for (const side of [-1, 1]) {
+      if (residential && floor === 0 && side < 0) continue;
+      const windowY = curb + 1.7 + floorHeight * floor;
+      addWindow(part, side * width * 0.25, windowY, front + 0.04,
+        width * (residential ? 0.23 : 0.31), label ? 2.25 : 1.45);
+      if (floors >= 6) {
+        part('box', glass, side * width * 0.25, windowY, -front - 0.042, width * 0.33, 1.45, 0.11);
       }
     }
-    if (kind === 'shops') {
-      city.sign(variant % 2 ? 'BOOKS  •  TOYS' : 'MARKET  •  BAKERY', trim, cx, top - 0.66, front + 0.21, width - 1, 1.16);
-      for (let strip = 0; strip < 12; strip++) {
-        part('box', strip % 2 ? cream : trim, cx + (strip - 5.5) * 1.73, 3.27, front + 0.58, 1.73, 0.2, 1.55);
+    if (floor > 0) {
+      for (const side of [-1, 1]) {
+        part('box', glass, side * (width / 2 + 0.05), curb + 1.7 + floorHeight * floor, 0,
+          0.12, 1.4, depth * 0.69);
       }
     }
-    if (kind === 'houses') {
-      part('box', trim, cx + 2.6, top + 1.07, cz - 2.8, 0.7, 1.92, 0.75);
-      for (const side of [-1, 1]) {
-        part('crown', gardenBed, cx + side * 3.2, curb + 0.42, z + 5.1, 1.6, 0.86, 0.96, { cutoff: 62 });
-      }
+    if (kind === 'apartments') {
+      part('box', cream, width * 0.25, curb + 0.83 + floorHeight * floor, front + 0.47, width * 0.41, 0.17, 0.9);
+    }
+  }
+  if (label) {
+    const stripWidth = (width + 0.18) / 8;
+    city.sign(label, trim, 0, top - 0.69, front + 0.12, width - 0.38, 1.04);
+    for (let strip = 0; strip < 8; strip++) {
+      part('box', strip % 2 ? cream : trim, (strip - 3.5) * stripWidth, 3.15, front + 0.58, stripWidth, 0.21, 1.55);
     }
   }
 }

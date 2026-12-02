@@ -1,7 +1,5 @@
 import { registerDistanceBatch, spatialBuckets } from '../../core/object-distance.js';
-import { avenues } from './layout.js';
-
-const blockPitch = avenues[1] - avenues[0];
+const cellSize = 40;
 
 export function createCityBatches(THREE, scene) {
   const geometries = {
@@ -31,9 +29,9 @@ export function createCityBatches(THREE, scene) {
 
   function finish() {
     for (const { shape, cutoff, entries } of groups.values()) {
-      // Align dense batches with the street grid so one block stays together.
+      // Keep dense groups spatial so distant buildings can be frustum-culled.
       // Decorative batches stay spatial even when their instance count is small.
-      const buckets = cutoff || entries.length > 32 ? spatialBuckets(entries, ({ x, z }) => [x - avenues[0], z - avenues[0]], blockPitch) :
+      const buckets = cutoff || entries.length > 32 ? spatialBuckets(entries, ({ x, z }) => [x + cellSize / 2, z + cellSize / 2], cellSize) :
         [entries.map((_, index) => index)];
       for (const bucket of buckets) {
         const mesh = new THREE.InstancedMesh(geometries[shape], material, bucket.length);

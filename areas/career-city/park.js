@@ -1,5 +1,5 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
-import { blocks, sites } from './layout.js';
+import { infillLots, marketSquare, meadow, park, roadRoutes, sites, workplaceLots } from './layout.js';
 import { addTree, curb } from './streets.js';
 
 const parkGreen = 0x2c6770;
@@ -9,11 +9,13 @@ const path = 0xeed5a4;
 export function addPark(city, x, z) {
   const { part, collide, sign, board } = city;
   const floor = curb + 2 * SURFACE_GAP.detail;
+  part('round', 0xa7c87c, x, curb / 2, z, 28, curb, 28);
+  collide(x, z, 28, 28, curb, (px, pz, radius) => Math.hypot(px - x, pz - z) < 13.6 + radius);
   part('plane', path, x, floor, z, 6.4, 27, 1);
   for (const side of [-1, 1]) {
     part('plane', path, x + side * 8.35, floor, z, 10.3, 5, 1);
     for (const corner of [-1, 1]) {
-      addTree(city, x + side * 8.8, z + corner * 8.4, 4.8, side + corner + 2);
+      addTree(city, x + side * 8.8, z + corner * 8.4, 4.8, side + corner + 2, curb);
       part('box', 0x8f664b, x + side * 6.3, 0.54, z + corner * 3.8, 2.3, 0.15, 0.77);
       part('box', 0x966c50, x + side * 6.3, 0.88, z + corner * 4.13, 2.3, 0.53, 0.15);
       for (const end of [-1, 1]) {
@@ -60,23 +62,68 @@ function paintDirectory(ink, width, height) {
   ink.fillStyle = '#214652';
   ink.fillRect(0, 0, width, height);
   ink.fillStyle = '#fff3d3';
-  ink.font = 'bold 63px sans-serif';
-  ink.fillText('Career City', 43, 79);
-  ink.font = 'bold 29px sans-serif';
+  ink.font = 'bold 59px sans-serif';
+  ink.fillText('Career City', 43, 72);
+  ink.font = 'bold 26px sans-serif';
   ink.textAlign = 'right';
-  ink.fillText('↑ NORTH', width - 46, 73);
-  const labels = { park: 'CITY PARK • YOU ARE HERE', offices: 'Offices', apartments: 'Apartments', shops: 'Shops', houses: 'Homes' };
+  ink.fillText('↑ NORTH', width - 44, 69);
+  ink.fillStyle = '#b1cb8f';
+  ink.fillRect(43, 99, 530, 514);
+
+  const screen = (x, z) => [308 + x * 2.26, 355 + z * 2.26];
+  ink.lineCap = 'round';
+  ink.lineJoin = 'round';
+  ink.lineWidth = 20;
+  ink.strokeStyle = '#596977';
+  for (const route of roadRoutes) {
+    ink.beginPath();
+    route.forEach(([x, z], index) => index === 0 ? ink.moveTo(...screen(x, z)) : ink.lineTo(...screen(x, z)));
+    ink.stroke();
+  }
+  ink.fillStyle = '#748e69';
+  for (const { x, z, yaw, width: w, depth } of infillLots) {
+    ink.save();
+    ink.translate(...screen(x, z));
+    ink.rotate(-yaw);
+    ink.fillRect(-w, -depth, w * 2, depth * 2);
+    ink.restore();
+  }
   ink.textAlign = 'center';
-  for (const [row, line] of blocks.entries()) {
-    for (const [column, id] of line.entries()) {
-      const x = 44 + column * 214;
-      const y = 108 + row * 94;
-      const site = sites[id];
-      ink.fillStyle = site ? '#' + site.color.toString(16).padStart(6, '0') : id === 'park' ? '#bce18d' : '#c8d8cf';
-      ink.fillRect(x, y, 203, 82);
-      ink.fillStyle = '#183342';
-      ink.font = id === 'park' ? 'bold 18px sans-serif' : 'bold 23px sans-serif';
-      ink.fillText(site?.name ?? labels[id], x + 101.5, y + 49, 192);
+  ink.font = 'bold 19px sans-serif';
+  for (const [place, label, color] of [[marketSquare, 'MARKET', '#f4cf9c'], [meadow, 'MEADOW', '#c8e4a1']]) {
+    const [px, pz] = screen(place.x, place.z);
+    ink.fillStyle = color;
+    ink.fillRect(px - 42, pz - 13, 84, 26);
+    ink.fillStyle = '#153847';
+    ink.fillText(label, px, pz + 7);
+  }
+  ink.fillStyle = '#367664';
+  ink.beginPath();
+  ink.arc(...screen(park.x, park.z), 30, 0, 2 * Math.PI);
+  ink.fill();
+  ink.fillStyle = '#fff3d3';
+  ink.textAlign = 'center';
+  ink.font = 'bold 18px sans-serif';
+  const [parkX, parkZ] = screen(park.x, park.z);
+  ink.fillText('HERE', parkX, parkZ + 6);
+
+  for (const [index, { id, x, z }] of workplaceLots.entries()) {
+    const [cx, cz] = screen(x, z);
+    const labelY = 120 + index * 44;
+    ink.fillStyle = '#' + sites[id].color.toString(16).padStart(6, '0');
+    for (const [badgeX, badgeZ] of [[cx, cz], [627, labelY]]) {
+      ink.beginPath();
+      ink.arc(badgeX, badgeZ, 16, 0, 2 * Math.PI);
+      ink.fill();
+      ink.fillStyle = '#153847';
+      ink.font = 'bold 19px sans-serif';
+      ink.textAlign = 'center';
+      ink.fillText(String(index + 1), badgeX, badgeZ + 7);
+      ink.fillStyle = '#' + sites[id].color.toString(16).padStart(6, '0');
     }
+    ink.fillStyle = '#fff3d3';
+    ink.font = 'bold 27px sans-serif';
+    ink.textAlign = 'left';
+    ink.fillText(sites[id].name, 653, labelY + 9);
   }
 }

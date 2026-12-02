@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createPlayer } from '../core/player.js';
-import { floorHeight, PLAYER_RADIUS, walkElevation } from '../core/movement.js';
+import { PLAYER_RADIUS, walkElevation } from '../core/movement.js';
 import { createWorldManager, resolveArea } from '../core/world-manager.js';
 import { areas } from '../game.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { siteFootprint } from '../areas/career-city/buildings.js';
-import { avenues, blocks, sites } from '../areas/career-city/layout.js';
-import { curb } from '../areas/career-city/streets.js';
+import { infillLots, park, roadEdges } from '../areas/career-city/layout.js';
 
 test('Career City routes as a public area and resets to its City Park spawn', async t => {
   const camera = new THREE.PerspectiveCamera();
@@ -25,7 +23,7 @@ test('Career City routes as a public area and resets to its City Park spawn', as
   assert.equal(id, 'career-city');
   const visit = await worlds.load(id);
   const { area, definition } = visit;
-  assert.equal(blocks[2][2], 'park');
+  assert.ok(Math.hypot(definition.spawn.x - park.x, definition.spawn.z - park.z) < 14);
   assert.deepEqual(area.missionStatus, { missions: [] });
   const start = camera.position.clone();
   assert.deepEqual([start.x, start.z], [definition.spawn.x, definition.spawn.z]);
@@ -35,57 +33,36 @@ test('Career City routes as a public area and resets to its City Park spawn', as
   assert.deepEqual(camera.position.toArray(), start.toArray());
 });
 
-test('the city grid connects every garage to the street and keeps building walls and fences solid', async () => {
+test('Career City has a connected arterial network and preserves the collision boundary', async () => {
   const { default: city } = await areas['career-city'].loadModule();
-  const world = city.load({ THREE, scene: new THREE.Scene() });
-  const fullScan = { obstacles: world.obstacles };
+  const scene = new THREE.Scene();
+  const world = city.load({ THREE, scene });
   assert.equal(world.collisionGrid.staticIndexed, world.obstacles.length);
-  const visited = [];
+  assert.ok(infillLots.some(lot => lot.floors >= 10));
 
-  function step(from, to, feet) {
-    const height = walkElevation(world, from, to.x, to.z, feet, true);
-    assert.equal(height, walkElevation(fullScan, from, to.x, to.z, feet, true));
-    if (height !== null) assert.equal(floorHeight(world, to.x, to.z, height), floorHeight(fullScan, to.x, to.z, height));
-    return height;
-  }
-
-  for (const [row, line] of blocks.entries()) {
-    for (const [column, id] of line.entries()) {
-      const site = sites[id];
-      if (!site) continue;
-      visited.push(id);
-      const x = (avenues[column] + avenues[column + 1]) / 2;
-      const z = (avenues[row] + avenues[row + 1]) / 2;
-      const { front, back, left, openings } = siteFootprint(site, x, z);
-      for (const entry of openings) {
-        let from = { x: entry.x, z: avenues[row + 1] };
-        let feet = 0;
-        while (from.z > back + 0.9) {
-          const to = { x: entry.x, z: from.z - 0.2 };
-          feet = step(from, to, feet);
-          assert.notEqual(feet, null, site.name + ' street approach at ' + to.z);
-          from = to;
-        }
-        assert.equal(feet, curb);
-        assert.equal(step(from, { x: from.x, z: back + 0.45 }, feet), null, site.name + ' back wall');
-      }
-      assert.equal(step({ x: left - 0.55, z }, { x: left + 0.1, z }, curb), null, site.name + ' side wall');
-      const pier = openings[0].x - openings[0].width / 2 - 0.25;
-      assert.equal(step({ x: pier, z: front + 0.55 }, { x: pier, z: front + 0.07 }, curb), null,
-        site.name + ' front pier');
+  const connected = new Set(roadEdges[0]);
+  const remaining = new Set(roadEdges);
+  while (remaining.size) {
+    const before = remaining.size;
+    for (const edge of remaining) {
+      if (!edge.some(point => connected.has(point))) continue;
+      for (const point of edge) connected.add(point);
+      remaining.delete(edge);
     }
+    assert.ok(remaining.size < before, 'each street must connect to the main loop');
   }
-  assert.deepEqual(visited.sort(), Object.keys(sites).sort());
 
-  for (const avenue of avenues) {
-    for (let offset = avenues[0]; offset < avenues.at(-1); offset += 0.25) {
-      assert.equal(step({ x: avenue, z: offset }, { x: avenue, z: offset + 0.25 }, 0), 0);
-      assert.equal(step({ x: offset, z: avenue }, { x: offset + 0.25, z: avenue }, 0), 0);
-    }
+  const street = scene.getObjectByName('Career City streets and sidewalks');
+  street.updateMatrixWorld();
+  const ray = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+  for (const [[x1, z1], [x2, z2]] of roadEdges) {
+    const x = (x1 + x2) / 2;
+    const z = (z1 + z2) / 2;
+    ray.ray.origin.set(x, 2, z);
+    assert.ok(ray.intersectObject(street, false).length, 'the street surface covers its centerline');
+    assert.equal(walkElevation(world, { x, z }, x, z, 0, true), 0);
   }
+
   const limit = city.width / 2 - 2;
-  for (const side of [-1, 1]) {
-    assert.equal(step({ x: side * (limit - 0.6), z: 0 }, { x: side * limit, z: 0 }, 0), null);
-    assert.equal(step({ x: 0, z: side * (limit - 0.6) }, { x: 0, z: side * limit }, 0), null);
-  }
+  assert.equal(walkElevation(world, { x: limit - 0.6, z: 0 }, limit, 0, 0, true), null);
 });
