@@ -6,22 +6,23 @@ const apronY = SURFACE_GAP.detail;
 const roadY = apronY + SURFACE_GAP.trim;
 const paintY = roadY + SURFACE_GAP.detail;
 
-const roadEdge = [
-  [-64, -54], [59, -54], [65, -46], [65, 39], [56, 50],
-  [13, 52], [5, 56], [5, fence.approach], [-5, fence.approach], [-5, 56],
-  [-13, 52], [-59, 52], [-65, 45],
+// Seven orthogonal blocks, retaining every existing facility and its access.
+// Export the exact bounds so utilities can follow the same curb geometry.
+export const districtBlocks=Object.freeze([
+  {id:'titan',minX:-58,maxX:-23,minZ:-48,maxZ:-25},
+  {id:'air',minX:-10,maxX:58,minZ:-49,maxZ:-17},
+  {id:'west',minX:-58,maxX:-35,minZ:-16,maxZ:45},
+  {id:'command',minX:-27,maxX:3,minZ:-16,maxZ:18},
+  {id:'medical',minX:13,maxX:58,minZ:-13,maxZ:17},
+  {id:'power',minX:-26,maxX:3,minZ:26,maxZ:46},
+  {id:'motor',minX:13,maxX:58,minZ:25,maxZ:46},
+]);
+const roadEdge=[
+  [-65,-54],[65,-54],[65,52],[5,52],[5,fence.approach],
+  [-5,fence.approach],[-5,52],[-65,52],
 ];
-
-// The aprons form a single paved compound, with the dark road weaving around them.
-const islands = [
-  [[-56, -47], [-25, -48], [-14, -41], [-15, -29], [-26, -25], [-55, -26], [-58, -32]],
-  [[-8, -47], [17, -49], [55.5, -49], [58, -45], [57, -24], [47, -17], [16, -17], [-1, -22], [-9, -33]],
-  [[-57, -15], [-36, -17], [-31, -3], [-32, 15], [-30, 29], [-34, 44], [-54, 45], [-58, 40]],
-  [[-27, -13.5], [-5.9, -16.4], [2.75, -7.3], [4.45, 10.6], [-1.9, 18.15], [-22.7, 17.5], [-28.1, 11.3]],
-  [[13, -12], [43, -13], [55, -16], [58, -8], [57, 14], [49, 18], [16, 16], [11, 10]],
-  [[-23, 26], [-12, 24], [2, 29], [2, 44], [-3, 47], [-24, 45], [-27, 39]],
-  [[15, 25], [30, 24], [53, 23], [56, 28], [53, 46], [15, 46], [11, 41]],
-];
+const islands=districtBlocks.map(({minX,maxX,minZ,maxZ})=>
+  [[minX,minZ],[maxX,minZ],[maxX,maxZ],[minX,maxZ]]);
 
 export function stripe(kit, node, x, z, w, d, tint = ink.white, yaw = 0, y = paintY) {
   kit.box(node, tint, x, y - .003, z, w, .006, d, [0, yaw, 0]);
@@ -109,26 +110,29 @@ export function buildRoads(kit) {
   const { THREE, group, box, groundShadow, solid } = kit;
   const pavement = [[-68.5, -61.5], [68.5, -61.5], [68.5, 59.8], [7, 59.8],
     [7, fence.approach], [-7, fence.approach], [-7, 59.8], [-68.5, 59.8]];
-  paving(kit, 'Ivory compound apron', plan(THREE, pavement, [], 1.8), 0xe1d2b3, apronY);
-  paving(kit, 'Road network around the district islands', plan(THREE, roadEdge, islands, 3.15), ink.asphalt, roadY);
+  paving(kit, 'Ivory compound apron', plan(THREE, pavement, [], .65), 0xe1d2b3, apronY);
+  paving(kit, 'Road network around the district islands', plan(THREE, roadEdge, islands, .85), ink.asphalt, roadY);
   const curbs = islands.map(island => {
     const cx = island.reduce((sum, [x]) => sum + x, 0) / island.length;
     const cz = island.reduce((sum, [, z]) => sum + z, 0) / island.length;
     const inset = island.map(([x, z]) => [cx + (x - cx) * .955, cz + (z - cz) * .955]);
-    return plan(THREE, island, [inset], 3.15);
+    return plan(THREE, island, [inset], .85);
   });
   paving(kit, 'District curbs', curbs, 0xf4e8ce, paintY);
 
   const road = group('Street markings');
-  for (const points of [
-    [[0, 70], [0, 56], [5, 48], [7, 40], [6, 30], [9, 23], [9, 14], [8, 3], [7, -9], [5, -16]],
-    [[-60, -21], [-48, -22], [-35, -21], [-26, -21], [-17, -20], [-6, -17], [7, -17]],
-    [[-57, 48], [-32, 48], [-9, 50], [3, 50]],
-    [[14, 49], [30, 48], [52, 48], [61, 41], [61, 17], [62, -5], [61, -28], [62, -43]],
-    [[-60, 41], [-61, 21], [-61, -6], [-61, -24], [-62, -44]],
-    [[-52, -51], [-30, -52], [-11, -52], [12, -52], [34, -52], [52, -52]],
-    [[-27, 23], [-11, 21.1], [3, 21.5]], [[14, 21], [37, 20.7], [55, 19.3]],
-  ]) lane(kit, road, points);
+  // Straight center lines, stopped before each intersection.
+  for(const points of [
+    [[-61.5,-51],[-61.5,49]],[[61.5,-51],[61.5,49]],
+    [[-59,-51],[59,-51]], [[-59,49],[-7,49]], [[7,49],[59,49]],
+    [[0,70],[0,54]], [[8,46],[8,27]], [[8,17],[8,-12]],
+    [[-31,-13],[-31,18]], [[-31,26],[-31,45]],
+    [[-60,-20.5],[-34,-20.5]], [[-28,-20.5],[-13,-20.5]],
+    [[-27,22],[-4,22]], [[14,21],[57,21]],
+  ])lane(kit,road,points,2);
+  // Right-angle connection from the south gate into the central spine.
+  lane(kit,road,[[0,53],[0,50]],1.2);
+  lane(kit,road,[[2,49],[6,49]],1.2);
 
   const plaza = group('Headquarters courtyard markings', headquarters.x, 0, headquarters.z, headquarters.yaw);
   for (const side of [-1, 1]) {
@@ -144,8 +148,8 @@ export function buildRoads(kit) {
     }
   }
   for (let i = 0; i < 6; i++) {
-    stripe(kit, road, 5.45 + i * .91, 17.4, .56, 1.75);
-    stripe(kit, road, 5.05 + i * .91, 28.7, .56, 1.75);
+    stripe(kit, road, 5.45 + i * .91, 19.4, .56, 1.75);
+    stripe(kit, road, 5.45 + i * .91, 25.4, .56, 1.75);
   }
 
   for (const [x, z, w, d, count] of [

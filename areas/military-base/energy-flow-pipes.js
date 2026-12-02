@@ -1,3 +1,5 @@
+import { districtBlocks } from './roads.js';
+
 // Visible fictional power network. Cylindrical conduits are raised only
 // beside roads; road crossings use shallow recessed-style covers.
 // No physics bodies or new point lights. Transparent sleeves share one batch.
@@ -5,30 +7,30 @@ export function buildEnergyFlowPipes(kit,moving,building){
   const {THREE,scene,group,box,part,beam}=kit,{add}=moving;
   const root=group('Reactor power distribution',0,0,0);
   const dark=0x293e49,steel=0x78939a,teal=0x408fa5,cyan=0x67e8ff;
-  const sleeves=[],spans=[],junctions=new Map(),used=new Map();
-  const origin=[building.position.x,building.position.z-4.22],hub=[building.position.x,22];
-  const east=[7.5,22],north=[7.5,-4],west=[-30.8,22],south=[8.4,31];
+  const sleeves=[],spans=[],junctions=new Map();
+  const origin=[building.position.x,building.position.z-4.22];
+  const blocks=new Map(districtBlocks.map(b=>[b.id,{...b,minX:b.minX+.65,maxX:b.maxX-.65,minZ:b.minZ+.65,maxZ:b.maxZ-.65}]));
+  // Explicit external mounting points on solid wall faces. Local +Z is
+  // the entrance on the barracks; offset well outside the doorway.
   const endpoints=[
-    {name:'Central Headquarters',local:[10.20,0,0],way:[east,north]},
-    {name:'Field Hospital',local:[-7.19,0,0],way:[east,north,[7.5,-3.5]]},
-    {name:'Motor Pool Garage',local:[-17.20,0,0],way:[east,south]},
-    {name:'Robot Maintenance Station',local:[7.51,0,0],way:[west,[-30.8,25]]},
-    {name:'Barracks 01',local:[0,0,-7.20],way:[west,[-30.8,-8.2]]},
-    {name:'Barracks 02',local:[0,0,-7.70],way:[west,[-30.8,7.15]]},
-    {name:'Supply Depot',local:[-8.70,0,0],way:[east,north,[7.5,1],[35,1]]},
-    {name:'Radar Control Station',local:[2.99,0,0],way:[east,north,[7.5,-34.8]]},
-    {name:'Robot Hangar',local:[11.90,0,-5.95],way:[west,[-30.8,-8.2],[-27.6,-37]]},
+    {name:'Central Headquarters',district:'command',local:[10.20,0,-2.6],yaw:Math.PI/2,width:20,depth:19,edge:'east'},
+    {name:'Field Hospital',district:'medical',local:[-7.19,0,-2.6],yaw:-Math.PI/2,width:14,depth:10.2,edge:'west'},
+    {name:'Motor Pool Garage',district:'motor',local:[-17.20,0,-2.1],yaw:-Math.PI/2,width:34,depth:14.7,edge:'west'},
+    {name:'Robot Maintenance Station',district:'west',local:[7.51,0,2.7],yaw:Math.PI/2,width:14.6,depth:11.2,edge:'east'},
+    {name:'Barracks 01',district:'west',local:[3.35,0,7.20],yaw:0,width:10.8,depth:14,edge:'east'},
+    {name:'Barracks 02',district:'west',local:[3.35,0,7.70],yaw:0,width:10.45,depth:15,edge:'east'},
+    {name:'Supply Depot',district:'medical',local:[8.70,0,-2.9],yaw:Math.PI/2,width:17,depth:13,edge:'east'},
+    {name:'Radar Control Station',district:'air',local:[2.99,0,-.90],yaw:Math.PI/2,width:5.65,depth:4.73,edge:'south'},
+    {name:'Robot Hangar',district:'titan',local:[11.90,0,-5.95],yaw:Math.PI/2,width:23.2,depth:17.3,edge:'east'},
+    {name:'Equipment Stores',district:'west',local:[3.9,0,3.85],yaw:0,width:12.4,depth:7.3,edge:'east'},
+    {name:'Helicopter Hangar',district:'air',local:[11.58,0,-1.25],yaw:Math.PI/2,width:22.8,depth:8,edge:'east'},
+    {name:'Air Traffic Control',district:'air',local:[2.25,0,-.7],yaw:Math.PI/2,width:4.15,depth:3.95,edge:'east'},
   ];
-  // Explicit shared backbone, avoiding duplicate overlapping route meshes.
-  // The eastern northbound trunk has an intermediate supply junction.
-  endpoints[0].way=[east,[7.5,1],north];
-  endpoints[1].way=[east,[7.5,1],[7.5,-3.5]];
-  endpoints[0].way=[east,[7.5,1],[7.5,-3.5],north];
-  endpoints[5].way=[west,[-30.8,7.15]];
-  endpoints[4].way=[west,[-30.8,7.15],[-30.8,-8.2]];
-  endpoints[6].way=[east,[7.5,1],[35,1]];
-  endpoints[7].way=[east,[7.5,1],[7.5,-3.5],north,[7.5,-34.8]];
-  endpoints[8].way=[west,[-30.8,7.15],[-30.8,-8.2],[-27.6,-37]];
+  const buildings=endpoints.map(e=>({...e,node:scene.getObjectByName(e.name)})).filter(e=>e.node);
+  const footprints=[...buildings.map(e=>({node:e.node,w:e.width,d:e.depth})),{node:building,w:7.6,d:7.6}]
+    .map(({node,w,d})=>{const pos=node.getWorldPosition(new THREE.Vector3()),yaw=node.rotation.y;return {x:pos.x,z:pos.z,w,d,c:Math.cos(yaw),s:Math.sin(yaw)};});
+  // Entire floorplans are excluded, including open doors, non-solid floors
+  // and empty interiors. Other static obstacles are also kept clear.
   const road=scene.getObjectByName('Road network around the district islands');
   const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),probe=new THREE.Vector3();
   road?.updateWorldMatrix(true,false);
@@ -37,13 +39,68 @@ export function buildEnergyFlowPipes(kit,moving,building){
     probe.set(x,3,z);ray.set(probe,down);return ray.intersectObject(road,false).length>0;
   }
   function buried(x,z){
+    if(footprints.some(p=>{const dx=x-p.x,dz=z-p.z;return Math.abs(dx*p.c-dz*p.s)<p.w/2+.19&&Math.abs(dx*p.s+dz*p.c)<p.d/2+.19;}))return true;
     return kit.obstacles.some(o=>{
       if(o.dynamicCollision||o.height<=.18)return false;
       const p=o.footprint;
-      if(!p)return x>o.left-.18&&x<o.right+.18&&z>o.front-.18&&z<o.back+.18;
+      if(!p)return x>o.left-.19&&x<o.right+.19&&z>o.front-.19&&z<o.back+.19;
       const dx=x-p.x,dz=z-p.z,c=Math.cos(p.yaw),s=Math.sin(p.yaw);
-      return Math.abs(dx*c-dz*s)<p.width/2+.18&&Math.abs(dx*s+dz*c)<p.depth/2+.18;
+      return Math.abs(dx*c-dz*s)<p.width/2+.19&&Math.abs(dx*s+dz*c)<p.depth/2+.19;
     });
+  }
+  const safe=(x,z)=>!buried(x,z)&&!roadAt(x,z)&&!roadAt(x+.24,z)&&!roadAt(x-.24,z)&&!roadAt(x,z+.24)&&!roadAt(x,z-.24);
+  // Keep a shared orthogonal network on the inboard side of the curbs.
+  // Each district has a single entry; connections crossing asphalt are
+  // underground and are never rendered as surface marks or pulses.
+  const c=Object.fromEntries([...blocks].map(([id,b])=>[id,b]));
+  const entries={
+    power:[origin[0],c.power.minZ],
+    command:[-12,c.command.maxZ],
+    west:[c.west.maxX,34],
+    motor:[c.motor.minX,34],
+    medical:[c.medical.minX,1],
+    air:[-6,c.air.maxZ],
+    titan:[-40,c.titan.maxZ],
+  };
+  const links=[
+    ['power','command',[-12,c.power.minZ],entries.command],
+    ['power','west',[c.power.minX,34],entries.west],
+    ['power','motor',[c.power.maxX,34],entries.motor],
+    ['command','medical',[c.command.maxX,1],entries.medical],
+    ['command','air',[-6,c.command.minZ],entries.air],
+    ['west','titan',[-40,c.west.minZ],entries.titan],
+  ];
+  const routes=[];
+  function project(b,p,edge){
+    const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+    if(edge==='east'||edge==='west')return [edge==='east'?b.maxX:b.minX,clamp(p[1],b.minZ,b.maxZ)];
+    return [clamp(p[0],b.minX,b.maxX),edge==='north'?b.minZ:b.maxZ];
+  }
+  // Perimeter parameterization, clockwise from northwest.
+  function perimeter(b,p){
+    const w=b.maxX-b.minX,h=b.maxZ-b.minZ;
+    if(Math.abs(p[1]-b.minZ)<.001)return p[0]-b.minX;
+    if(Math.abs(p[0]-b.maxX)<.001)return w+p[1]-b.minZ;
+    if(Math.abs(p[1]-b.maxZ)<.001)return w+h+b.maxX-p[0];
+    return 2*w+h+b.maxZ-p[1];
+  }
+  function around(b,a,end){
+    const w=b.maxX-b.minX,h=b.maxZ-b.minZ,total=2*(w+h),s=perimeter(b,a),e=perimeter(b,end);
+    const forward=(e-s+total)%total;
+    if(forward<.001)return [a,end];
+    const dir=forward<=total/2?1:-1,len=dir===1?forward:total-forward;
+    const corners=[[0,[b.minX,b.minZ]],[w,[b.maxX,b.minZ]],[w+h,[b.maxX,b.maxZ]],[2*w+h,[b.minX,b.maxZ]]];
+    const middle=corners.map(([v,p])=>({p,d:((v-s)*dir+total)%total})).filter(v=>v.d>.001&&v.d<len-.001).sort((a,b)=>a.d-b.d);
+    return [a,...middle.map(v=>v.p),end];
+  }
+  function length(a,b){return Math.hypot(b[0]-a[0],b[1]-a[1]);}
+  function path(points,offset){
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],l=length(a,b);
+      if(l>.001)routes.push({a,b,offset});
+      offset+=l;
+    }
+    return offset;
   }
   const temp=new THREE.Object3D(),up=new THREE.Vector3(0,1,0),direction=new THREE.Vector3();
   function tube(a,b,r){
@@ -58,11 +115,7 @@ export function buildEnergyFlowPipes(kit,moving,building){
     const len=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
     if(len<.03)return;
     const mid=a.map((x,i)=>(x+b[i])/2);
-    if(mode==='road'){
-      const yaw=Math.atan2(b[0]-a[0],b[2]-a[2]);
-      box(root,dark,mid[0],.065,mid[2],.38,.042,len,[0,yaw,0]);
-      box(root,teal,mid[0],.090,mid[2],.18,.018,len,[0,yaw,0],'powered');
-    }else{
+    {
       // Dark, narrow internal core with a transparent blue outer sleeve.
       beam(root,dark,a,b,.068,.068,'drum');
       tube(a,b,.145);
@@ -80,8 +133,7 @@ export function buildEnergyFlowPipes(kit,moving,building){
     const count=Math.max(1,Math.ceil(len/4.3)),pulses=[];
     for(let i=0;i<count;i++){
       const node=group('Energy flow pulse',...a,0,root);
-      if(mode==='road')add(node,'box',cyan,0,0,0,.17,.018,.55,[],true);
-      else{
+      {
         add(node,'drum',0x40b7e4,0,0,0,.083,.66,.083,[Math.PI/2,0,0],true);
         add(node,'drum',0xd5ffff,0,0,0,.105,.20,.105,[Math.PI/2,0,0],true);
       }
@@ -90,30 +142,43 @@ export function buildEnergyFlowPipes(kit,moving,building){
     }
     spans.push({a,b,len,offset,mode,pulses});
   }
-  function run(a,b,offset){
-    const key=[a.join(','),b.join(',')].sort().join('|');
-    const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    if(len<.001||used.has(key))return len;
-    used.set(key,true);
-    const n=Math.ceil(len/.65);
-    const point=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-    function classify(i){
-      if(i>=n)return 'end';
-      const probes=[point(i/n),point((i+.5)/n),point((i+1)/n)];
-      if(probes.some(p=>buried(...p)))return 'buried';
-      // Test both sides of the pipe footprint, not just its center.
-      return probes.some(([x,z])=>roadAt(x,z)||roadAt(x+.18,z)||roadAt(x-.18,z)||roadAt(x,z+.18)||roadAt(x,z-.18))?'road':'pipe';
+  // Split shared, overlapping orthogonal routes at every endpoint before
+  // batching. This eliminates duplicate sleeves, supports and glow pulses.
+  function drawRoutes(){
+    const lines=new Map();
+    for(const route of routes){
+      const {a,b}=route,vertical=Math.abs(a[0]-b[0])<.001,horizontal=Math.abs(a[1]-b[1])<.001;
+      if(!vertical&&!horizontal){drawSafe(a,b,route.offset);continue;}
+      const fixed=vertical?a[0]:a[1],key=(vertical?'v':'h')+fixed.toFixed(4);
+      if(!lines.has(key))lines.set(key,{vertical,fixed,routes:[]});
+      lines.get(key).routes.push(route);
     }
-    let start=0,mode=classify(0);
-    for(let i=1;i<=n;i++){
-      const next=classify(i);if(next===mode)continue;
-      if(mode==='pipe'||mode==='road'){
-        const f=point(start/n),g=point(i/n),y=mode==='pipe'?.205:.113;
-        segment([f[0],y,f[1]],[g[0],y,g[1]],mode,offset+len*start/n);
+    for(const {vertical,fixed,routes:items} of lines.values()){
+      const axis=vertical?1:0,values=[...new Set(items.flatMap(r=>[r.a[axis],r.b[axis]]))].sort((a,b)=>a-b);
+      for(let i=1;i<values.length;i++){
+        const lo=values[i-1],hi=values[i],mid=(lo+hi)/2;
+        const covering=items.filter(r=>mid>=Math.min(r.a[axis],r.b[axis])&&mid<=Math.max(r.a[axis],r.b[axis]));
+        if(!covering.length)continue;
+        covering.sort((a,b)=>a.offset+Math.abs(mid-a.a[axis])-b.offset-Math.abs(mid-b.a[axis]));
+        const r=covering[0],forward=r.b[axis]>r.a[axis],p=forward?lo:hi,q=forward?hi:lo;
+        drawSafe(vertical?[fixed,p]:[p,fixed],vertical?[fixed,q]:[q,fixed],r.offset+Math.abs(p-r.a[axis]));
       }
-      start=i;mode=next;
     }
-    return len;
+  }
+  function drawSafe(a,b,offset){
+    const len=length(a,b),n=Math.ceil(len/.25);
+    if(n<1)return;
+    const point=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    let start=-1;
+    for(let i=0;i<=n;i++){
+      const clear=i<n&&[point(i/n),point((i+.5)/n),point((i+1)/n)].every(p=>safe(...p));
+      if(clear&&start<0)start=i;
+      if(!clear&&start>=0){
+        const f=point(start/n),g=point(i/n);
+        segment([f[0],.205,f[1]],[g[0],.205,g[1]],'pipe',offset+len*start/n);
+        start=-1;
+      }
+    }
   }
   // Continuous descending feed from the rooftop reactor.
   const top=building.localToWorld(new THREE.Vector3(0,4.82,-2.90));
@@ -126,7 +191,7 @@ export function buildEnergyFlowPipes(kit,moving,building){
     feedLength+=new THREE.Vector3(...feed[i-1]).distanceTo(new THREE.Vector3(...feed[i]));
   }
   function junction(p){
-    const key=p.join(',');if(junctions.has(key)||buried(...p)||roadAt(...p))return;
+    const key=p.join(',');if(junctions.has(key)||!safe(...p))return;
     const n=group('Energy distribution junction',p[0],0,p[1],0,root);
     part(n,'octagon',dark,0,.12,0,.32,.20,.32);
     part(n,'drum',steel,0,.26,0,.27,.09,.27);
@@ -135,24 +200,45 @@ export function buildEnergyFlowPipes(kit,moving,building){
     junctions.set(key,led);
   }
   const lamps=[];
-  for(const item of endpoints){
-    const dest=scene.getObjectByName(item.name);if(!dest)continue;
-    const p=dest.localToWorld(new THREE.Vector3(...item.local));
-    const points=[origin,hub,...item.way,[p.x,p.z]];
-    let offset=feedLength;
-    for(let i=1;i<points.length;i++){
-      offset+=run(points[i-1],points[i],offset);
-      if(i<points.length-1)junction(points[i]);
-    }
-    // Connect to an exterior socket; the vertical riser is visibly attached
-    // to the building rather than ending in the middle of the pavement.
-    const socket=group('Reactor supply socket / '+item.name,item.local[0],.80,item.local[2],0,dest);
-    box(socket,dark,0,0,0,.35,.58,.35);
-    box(socket,steel,0,.025,0,.38,.38,.38);
-    const lamp=group('Powered building feed',0,.25,0,0,socket);
-    add(lamp,'drum',cyan,0,0,0,.13,.06,.13,[],true);lamps.push(lamp);
-    segment([p.x,.205,p.z],[p.x,.56,p.z],'wall',offset);
+  const distances={power:path([origin,entries.power],feedLength)};
+  for(const [from,to,exit,entry] of links){
+    const offset=path(around(c[from],entries[from],exit),distances[from]);
+    // Unrendered underground crossing; retain distance for pulse phase.
+    distances[to]=offset+length(exit,entry);
+    junction(exit);junction(entry);
   }
+  for(const item of buildings){
+    const dest=item.node,b=c[item.district];
+    const p=dest.localToWorld(new THREE.Vector3(...item.local));
+    const normal=new THREE.Vector3(Math.sin(item.yaw),0,Math.cos(item.yaw)).transformDirection(dest.matrixWorld);
+    const outside=[p.x+normal.x*.50,p.z+normal.z*.50];
+    const edge=project(b,outside,item.edge);
+    const dist=path(around(b,entries[item.district],edge),distances[item.district]);
+    // The branch is straight and rectilinear from the curb, with a short
+    // final approach normal to the actual wall (which may be rotated).
+    const bend=item.edge==='east'||item.edge==='west'?[outside[0],edge[1]]:[edge[0],outside[1]];
+    const offset=path([edge,bend,outside],dist);
+    junction(edge);
+    const socket=group('Reactor supply socket / '+item.name,item.local[0],1.02,item.local[2],item.yaw,dest);
+    socket.userData.exteriorEnergyPanel=true;
+    box(socket,dark,0,0,.10,.72,.80,.20);
+    box(socket,steel,0,0,.23,.64,.70,.07);
+    box(socket,dark,0,.13,.28,.49,.28,.035);
+    for(const x of [-.24,.24])for(const y of [-.27,.27])part(socket,'drum',0xa7b8b2,x,y,.28,.029,.025,.029,[Math.PI/2,0,0]);
+    box(socket,0xd8aa51,.19,-.18,.285,.10,.11,.025);
+    box(socket,dark,-.20,-.17,.286,.055,.19,.035);
+    const lamp=group('Powered building feed',0,0,0,0,socket);
+    add(lamp,'box',cyan,-.12,.15,.31,.17,.085,.02,[],true);
+    add(lamp,'box',0x82f3ad,.12,.15,.31,.12,.085,.02,[],true);
+    lamps.push(lamp);
+    // Visible riser remains outside the wall. It terminates at the bottom
+    // of the panel; no segment ever continues through a doorway.
+    const riser=[p.x+normal.x*.26,p.z+normal.z*.26];
+    segment([outside[0],.205,outside[1]],[riser[0],.205,riser[1]],'wall',offset);
+    segment([riser[0],.205,riser[1]],[riser[0],.62,riser[1]],'wall',offset+.24);
+  }
+  drawRoutes();
+  root.userData.visibleGroundSpans=spans.filter(s=>s.mode==='pipe').map(({a,b})=>({a,b}));
   if(sleeves.length){
     const shell=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,10,1,true),
       new THREE.MeshBasicMaterial({color:0x62b8d6,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide}),sleeves.length);

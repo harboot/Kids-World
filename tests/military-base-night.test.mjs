@@ -207,11 +207,11 @@ test('energy reactor follows generator power, rotates, supplies buildings and re
   area.unload();
 });
 
-test('energy flow pipes serve nine buildings and pulses follow generator power',()=>{
+test('energy flow pipes serve exterior panels and pulses follow generator power',()=>{
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
   const area=militaryBase.load({THREE,scene,camera});
   const root=scene.getObjectByName('Reactor power distribution');
-  assert.equal(root.userData.destinationCount,9);
+  assert.equal(root.userData.destinationCount,12);
   assert.ok(root.getObjectByName('Energy Flow Pipes transparent sleeves').isInstancedMesh);
   const pulses=root.children.filter(o=>o.name==='Energy flow pulse');
   assert.ok(pulses.length>20);
@@ -223,5 +223,32 @@ test('energy flow pipes serve nine buildings and pulses follow generator power',
   area.update(.5,camera.position);
   assert.notDeepEqual(pulses.map(o=>o.position.toArray()),before);
   area.reset();assert.ok(pulses.every(o=>o.scale.x===0));
+  area.unload();
+});
+
+test('visible energy pipes avoid asphalt and all building interiors',()=>{
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
+  const area=militaryBase.load({THREE,scene,camera});
+  const network=scene.getObjectByName('Reactor power distribution');
+  const road=scene.getObjectByName('Road network around the district islands');
+  const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0);
+  const panels=[];
+  scene.traverse(o=>{if(o.userData.exteriorEnergyPanel)panels.push(o);});
+  assert.equal(panels.length,12);
+  assert.ok(network.userData.visibleGroundSpans.length>0);
+  for(const {a,b} of network.userData.visibleGroundSpans){
+    const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/.20));
+    for(let i=0;i<=n;i++){
+      const x=a[0]+(b[0]-a[0])*i/n,z=a[2]+(b[2]-a[2])*i/n;
+      for(const [dx,dz] of [[0,0],[.18,0],[-.18,0],[0,.18],[0,-.18]]){
+        ray.set(new THREE.Vector3(x+dx,3,z+dz),down);
+        assert.equal(ray.intersectObject(road,false).length,0,'pipe on asphalt');
+      }
+      for(const [name,w,d] of [['Barracks 01',10.8,14],['Barracks 02',10.45,15],['Field Hospital',14,10.2],['Central Headquarters',20,19]]){
+        const local=scene.getObjectByName(name).worldToLocal(new THREE.Vector3(x,.205,z));
+        assert.ok(Math.abs(local.x)>=w/2||Math.abs(local.z)>=d/2,'pipe inside '+name);
+      }
+    }
+  }
   area.unload();
 });
