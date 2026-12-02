@@ -11,7 +11,7 @@ test('centered bounds use the original axis edges and retain village quarter-tur
   const kit = createScenery(THREE, new THREE.Scene(), null, obstacles);
   const house = kit.group('House', 10, 2, 20, Math.PI / 2);
   kit.solid(house, 6, 4, 5, 2, 1);
-  assert.deepEqual(obstacles, [{ left: 9, right: 13, front: 15, back: 21, height: 7 }]);
+  assert.deepEqual(obstacles, [{ left: 9, right: 13, front: 15, back: 21, height: 7, staticCollision: true }]);
 });
 
 test('mesh and group placement retain local transforms and use the supplied resources', () => {

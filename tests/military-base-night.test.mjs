@@ -43,8 +43,13 @@ test('night area retains one cached moon shadow and a fixed shadow-free local li
 test('desert sky remains visible within the gameplay camera clip range and includes a full moon', () => {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, 1, .07, 115);
   const area = militaryBase.load({ THREE, scene, camera });
-  const terrain = scene.getObjectByName('Moonlit desert dunes and sandstone hills');
-  assert.ok(terrain?.geometry.attributes.color);
+  const terrain = scene.children.filter(node => node.name.startsWith('Moonlit desert dunes and sandstone hills / cell '));
+  assert.ok(terrain.length > 1);
+  for (const chunk of terrain) {
+    const { position, color } = chunk.geometry.attributes;
+    assert.equal(color?.count, position.count, chunk.name);
+    assert.equal(chunk.material.vertexColors, true, chunk.name);
+  }
   assert.ok(scene.getObjectByName('Desert rocks and dry scrub'));
   assert.equal(scene.getObjectByName('Frosted perimeter spruce'), undefined);
   const stars = scene.getObjectByName('Night stars'), moon = scene.getObjectByName('Full moon');

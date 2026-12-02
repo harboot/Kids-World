@@ -23,7 +23,13 @@ test('spatial faces preserve triangle data, colours, normals and material across
   for(const chunk of chunks){
     assert.equal(chunk.material,material);
     const p=chunk.geometry.getAttribute('position');
-    for(let i=0;i<p.count;i++)assert.ok(chunk.geometry.boundingSphere.containsPoint(new THREE.Vector3().fromBufferAttribute(p,i)));
+    const { center, radius } = chunk.geometry.boundingSphere;
+    const point = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      // Three.js takes a square root when constructing the sphere.
+      const distance = center.distanceTo(point.fromBufferAttribute(p, i));
+      assert.ok(distance <= radius);
+    }
   }
 });
 test('empty chunked geometry does not create an empty mesh',()=>{

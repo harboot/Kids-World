@@ -43,7 +43,7 @@ test('public and hidden exports use the registered lazy loaders and round-trip t
   assert.equal(threeLoads, 0);
 
   for (const [id, filename, names] of [
-    ['snow', 'snow-basin.json', ['Snow Basin terrain', 'Olaf', 'Kristoff', 'Sven']],
+    ['snow', 'snow-basin.json', ['Olaf', 'Kristoff', 'Sven']],
     ['secret-apartment', 'secret-apartment.json', ['basement', 'floor8', 'floor17']],
   ]) {
     await downloadAreaScene(id, options);
@@ -55,7 +55,12 @@ test('public and hidden exports use the registered lazy loaders and round-trip t
     assert.equal(scene.name, registry[id].title);
     assert.ok(scene.background.isColor);
     assert.ok(scene.children.some(child => child.isLight));
-    if (id === 'snow') assert.ok(scene.fog?.isFog);
+    if (id === 'snow') {
+      assert.ok(scene.fog?.isFog);
+      const terrain = scene.children.filter(node => node.name.startsWith('Snow Basin terrain / cell '));
+      assert.ok(terrain.length > 1);
+      assert.ok(terrain.every(chunk => chunk.isMesh && chunk.geometry.index.count > 0));
+    }
     for (const name of names) assert.ok(scene.getObjectByName(name), name);
     scene.traverse(object => {
       assert.ok(!object.isCamera);

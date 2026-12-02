@@ -30,6 +30,6 @@ test('desert chunks preserve all terrain triangles and shadow flags',()=>{
   buildTerrain(createScenery(THREE,scene));
   const chunks=scene.children.filter(o=>o.isMesh&&o.name.startsWith('Moonlit desert'));
   assert.ok(chunks.length>1);
-  assert.equal(chunks.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0),86*76*2);
+  assert.equal(chunks.reduce((n,m)=>n+(m.geometry.index?.count ?? m.geometry.attributes.position.count)/3,0),86*76*2);
   assert.ok(chunks.every(m=>m.receiveShadow&&m.geometry.boundingSphere.radius<40));
 });
