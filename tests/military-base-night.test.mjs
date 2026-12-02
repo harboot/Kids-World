@@ -235,6 +235,7 @@ test('visible energy pipes avoid asphalt and all building interiors',()=>{
   const panels=[];
   scene.traverse(o=>{if(o.userData.exteriorEnergyPanel)panels.push(o);});
   assert.equal(panels.length,12);
+  assert.ok(scene.getObjectByName('Generator exterior energy output panel'));
   assert.ok(network.userData.visibleGroundSpans.length>0);
   for(const {a,b} of network.userData.visibleGroundSpans){
     const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/.20));

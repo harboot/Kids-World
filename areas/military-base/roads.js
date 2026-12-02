@@ -112,11 +112,10 @@ export function buildRoads(kit) {
     [7, fence.approach], [-7, fence.approach], [-7, 59.8], [-68.5, 59.8]];
   paving(kit, 'Ivory compound apron', plan(THREE, pavement, [], .65), 0xe1d2b3, apronY);
   paving(kit, 'Road network around the district islands', plan(THREE, roadEdge, islands, .85), ink.asphalt, roadY);
-  const curbs = islands.map(island => {
-    const cx = island.reduce((sum, [x]) => sum + x, 0) / island.length;
-    const cz = island.reduce((sum, [, z]) => sum + z, 0) / island.length;
-    const inset = island.map(([x, z]) => [cx + (x - cx) * .955, cz + (z - cz) * .955]);
-    return plan(THREE, island, [inset], .85);
+  const curbs = islands.map((island,i) => {
+    const {minX,maxX,minZ,maxZ}=districtBlocks[i],w=.34;
+    const inset=[[minX+w,minZ+w],[maxX-w,minZ+w],[maxX-w,maxZ-w],[minX+w,maxZ-w]];
+    return plan(THREE,island,[inset],.85);
   });
   paving(kit, 'District curbs', curbs, 0xf4e8ce, paintY);
 

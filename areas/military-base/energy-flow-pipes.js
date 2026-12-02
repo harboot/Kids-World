@@ -21,7 +21,7 @@ export function buildEnergyFlowPipes(kit,moving,building){
     {name:'Barracks 02',district:'west',local:[3.35,0,7.70],yaw:0,width:10.45,depth:15,edge:'east'},
     {name:'Supply Depot',district:'medical',local:[8.70,0,-2.9],yaw:Math.PI/2,width:17,depth:13,edge:'east'},
     {name:'Radar Control Station',district:'air',local:[2.99,0,-.90],yaw:Math.PI/2,width:5.65,depth:4.73,edge:'south'},
-    {name:'Robot Hangar',district:'titan',local:[11.90,0,-5.95],yaw:Math.PI/2,width:23.2,depth:17.3,edge:'east'},
+    {name:'Robot Hangar',district:'titan',local:[11.70,0,-5.95],yaw:Math.PI/2,width:23.2,depth:17.3,edge:'east'},
     {name:'Equipment Stores',district:'west',local:[3.9,0,3.85],yaw:0,width:12.4,depth:7.3,edge:'east'},
     {name:'Helicopter Hangar',district:'air',local:[11.58,0,-1.25],yaw:Math.PI/2,width:22.8,depth:8,edge:'east'},
     {name:'Air Traffic Control',district:'air',local:[2.25,0,-.7],yaw:Math.PI/2,width:4.15,depth:3.95,edge:'east'},
@@ -211,7 +211,8 @@ export function buildEnergyFlowPipes(kit,moving,building){
     const dest=item.node,b=c[item.district];
     const p=dest.localToWorld(new THREE.Vector3(...item.local));
     const normal=new THREE.Vector3(Math.sin(item.yaw),0,Math.cos(item.yaw)).transformDirection(dest.matrixWorld);
-    const outside=[p.x+normal.x*.50,p.z+normal.z*.50];
+    const tower=item.name==='Air Traffic Control',approach=tower?1.15:.50;
+    const outside=[p.x+normal.x*approach,p.z+normal.z*approach];
     const edge=project(b,outside,item.edge);
     const dist=path(around(b,entries[item.district],edge),distances[item.district]);
     // The branch is straight and rectilinear from the curb, with a short
@@ -219,7 +220,7 @@ export function buildEnergyFlowPipes(kit,moving,building){
     const bend=item.edge==='east'||item.edge==='west'?[outside[0],edge[1]]:[edge[0],outside[1]];
     const offset=path([edge,bend,outside],dist);
     junction(edge);
-    const socket=group('Reactor supply socket / '+item.name,item.local[0],1.02,item.local[2],item.yaw,dest);
+    const socket=group('Reactor supply socket / '+item.name,item.local[0],tower?1.18:1.02,item.local[2],item.yaw,dest);
     socket.userData.exteriorEnergyPanel=true;
     box(socket,dark,0,0,.10,.72,.80,.20);
     box(socket,steel,0,0,.23,.64,.70,.07);
@@ -234,9 +235,25 @@ export function buildEnergyFlowPipes(kit,moving,building){
     // Visible riser remains outside the wall. It terminates at the bottom
     // of the panel; no segment ever continues through a doorway.
     const riser=[p.x+normal.x*.26,p.z+normal.z*.26];
-    segment([outside[0],.205,outside[1]],[riser[0],.205,riser[1]],'wall',offset);
-    segment([riser[0],.205,riser[1]],[riser[0],.62,riser[1]],'wall',offset+.24);
+    if(tower){
+      segment([outside[0],.205,outside[1]],[outside[0],.75,outside[1]],'wall',offset);
+      segment([outside[0],.75,outside[1]],[riser[0],.75,riser[1]],'wall',offset+.545);
+      segment([riser[0],.75,riser[1]],[riser[0],.78,riser[1]],'wall',offset+1.435);
+    }else{
+      segment([outside[0],.205,outside[1]],[riser[0],.205,riser[1]],'wall',offset);
+      segment([riser[0],.205,riser[1]],[riser[0],.62,riser[1]],'wall',offset+.24);
+    }
   }
+  // Output panel on the generator rear wall, distinct from receiving panels.
+  const source=group('Generator exterior energy output panel',.48,1.02,-3.84,Math.PI,building);
+  box(source,dark,0,0,.10,.74,.80,.20);
+  box(source,steel,0,0,.23,.66,.71,.07);
+  box(source,dark,0,.13,.28,.49,.28,.035);
+  const sourceLed=group('Generator energy output indicator',0,.13,.31,0,source);
+  add(sourceLed,'box',cyan,0,0,0,.36,.10,.025,[],true);
+  const outputPipe=building.localToWorld(new THREE.Vector3(.48,.62,-4.10));
+  const outputFeed=building.localToWorld(new THREE.Vector3(0,.62,-4.22));
+  segment(outputFeed.toArray(),outputPipe.toArray(),'wall',feedLength-.415);
   drawRoutes();
   root.userData.visibleGroundSpans=spans.filter(s=>s.mode==='pipe').map(({a,b})=>({a,b}));
   if(sleeves.length){
@@ -248,6 +265,7 @@ export function buildEnergyFlowPipes(kit,moving,building){
   }
   root.userData.destinationCount=lamps.length;
   function update(time,powered){
+    sourceLed.scale.setScalar(powered?1:0);
     for(const lamp of lamps)lamp.scale.setScalar(powered?1:0);
     for(const led of junctions.values())led.scale.setScalar(powered?1:0);
     for(const span of spans){
