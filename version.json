@@ -1,5 +1,5 @@
 {
-  "version": "5b6396d0df90fb86b7bc9f6c87e0a471fba559b62f270fea48cd21f285ba025b",
+  "version": "dd139635d561a35e8969897e4c68169e014da744fea52266f01fb8aaa34eaf4a",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "dbf8cbfd993ab181150765cf6b5d2cf9208f0b9555af95d3c29c87c17f718dfc"
+      "revision": "2ebe955886b93cf8cb15df6ac0dc09d032c699cb3cacb84876b14c00468cb1ed"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -455,7 +455,7 @@
     },
     {
       "path": "./areas/military-base/ambient-patrols.js",
-      "revision": "0000ff72976efbf83fa134e3d98530236047c425a424d6457c93bd492d95416c"
+      "revision": "a2361c987cf664141fa62efa504cfb8eb329c9b3feb39869da44ee10aafe95f3"
     },
     {
       "path": "./areas/military-base/automated-arms.js",
@@ -479,11 +479,11 @@
     },
     {
       "path": "./areas/military-base/drone-docking.js",
-      "revision": "bb709a12f40df719df46c396cbad61709ebf31df6b7358b978a1bb82f84f8617"
+      "revision": "a210bc9c0484b4ad9340df06a39f27e7f0c6a5dd3bc73ec7cffc6b82142aa102"
     },
     {
       "path": "./areas/military-base/energy-flow-pipes.js",
-      "revision": "88460f6751bdd4f0d755521490ccae39808f287aca797cd83063898208a77372"
+      "revision": "1116e4ab6cb31b035cf2d3d84c280386526f02f32ae9473735a9fc5a84f878ee"
     },
     {
       "path": "./areas/military-base/energy-reactor.js",
@@ -535,7 +535,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "7fe3386e68e0d7186593339b62d27fed1f1babeb46ab36287fb2351f9d502b9e"
+      "revision": "3e85fdf2f2ede34a575b5b50b885d713a9c9d283809468a0fa7bd0ce13e6343e"
     },
     {
       "path": "./areas/military-base/jeep.js",
@@ -575,7 +575,7 @@
     },
     {
       "path": "./areas/military-base/observation-props.js",
-      "revision": "d1b53d27be0c83cf9bb409aaa29803fd676f48a682b3af41c74443069b4d3a83"
+      "revision": "672626a0b9489fedfb76798b88f48f1d456127c22cb28ccca07a11fd1b8315f4"
     },
     {
       "path": "./areas/military-base/observation.js",
