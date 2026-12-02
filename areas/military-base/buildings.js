@@ -1,5 +1,5 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
-import { headquarters, hospital, motorPool, supplyDepot } from './layout.js';
+import { headquarters, motorPool, supplyDepot } from './layout.js';
 import { hazard } from './roads.js';
 import { ink } from './scenery.js';
 import { buildBarracks } from './barracks.js';
@@ -294,35 +294,6 @@ function tankGarage(kit) {
   }
 }
 
-function fieldHospital(kit) {
-  const { group, box, part, solid, sign, groundShadow } = kit;
-  const clinic = group('Field Hospital', hospital.x, 0, hospital.z, -.14);
-  const color = 0xe8eee7;
-  groundShadow(clinic, 1.1, -.9, 19.8, 14.8);
-  box(clinic, color, 0, 1.62, 0, 14, 3.24, 10.2);
-  solid(clinic, 0, 0, 14, 10.2, 5.64);
-  box(clinic, 0x78b59d, 0, .58, 0, 14.12, 1.16, 10.28);
-  part(clinic, 'arch', color, 0, 3.20, 0, 14.49, 2.14, 10.68);
-  for (const z of [-4.79, -.49, 4.79]) {
-    part(clinic, 'arch', 0xd2e5dd, 0, 3.24, z, 14.55, 2.2, .19);
-  }
-  box(clinic, color, 0, 5.31, -.68, 4.25, .17, 4.0);
-  box(clinic, 0x50af78, 0, 5.43, -.68, .88, .08, 2.93);
-  for (const side of [-1, 1]) {
-    box(clinic, 0x50af78, side * .96, 5.43, -.68, 1.04, .08, .88);
-    window(kit, clinic, side * 4.62, 2.51, 5.1, 2.37, 1.19);
-    const wall = group('Hospital side', side * 7, 0, 0, side * Math.PI / 2, clinic);
-    for (const x of [-3.25, 0, 3.25]) window(kit, wall, x, 2.24, 0, 2.05, 1.17);
-    box(clinic, 0x5eb59b, side * 1.91, 1.52, 6.25, .21, 3.05, .25);
-    solid(clinic, side * 1.91, 6.25, .25, .29, 3.05);
-  }
-  shutter(kit, clinic, 0, 1.32, 5.11, 2.56, 2.47, 0x72ab9f);
-  box(clinic, 0x669e8e, 0, 3.00, 5.96, 4.30, .20, 1.85, [.12, 0, 0]);
-  sign(clinic, 'FIELD HOSPITAL', 0, 3.76, 5.41, 5.8, .69, { style: 'medical' });
-  box(clinic, ink.white, -4.84, 3.68, 5.34, 1.34, 1.23, .19);
-  cross(kit, clinic, -4.84, 3.68, 5.45, .93, 0x48a674);
-}
-
 function airControl(kit) {
   const { group, box, solid, part, sign } = kit;
   const tower = group('Air Traffic Control', 53.4, 0, -32.5);
@@ -354,6 +325,6 @@ export function buildBuildings(kit) {
   utilityHall(kit, { name: 'Equipment Stores', x: -48.7, z: 39, width: 12.4, depth: 7.3, tint: 0xacbb9b, yaw: 1.56 });
   roundHall(kit, { name: 'Helicopter Hangar', x: 43, z: -44.9, width: 22.8, depth: 8, tint: 0x71b5a0, hangar: true });
   airControl(kit);
-  fieldHospital(kit);
+  // Walkable Field Hospital is built separately by field-hospital.js.
   utilityHall(kit, { name: 'Supply Depot', ...supplyDepot, width: 17, depth: 13, tint: 0x80ad87, logistics: true });
 }
