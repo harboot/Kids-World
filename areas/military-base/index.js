@@ -10,6 +10,8 @@ import { buildRoads } from './roads.js';
 import { createScenery } from './scenery.js';
 import { buildSoldiers } from './soldiers.js';
 import { buildAmbientPatrols } from './ambient-patrols.js';
+import { createActorBarriers } from './actor-barriers.js';
+import { buildSupplyForklift } from './supply-forklift.js';
 import { buildTerrain } from './terrain.js';
 import { buildVehicles } from './vehicles.js';
 import { createTankDriving } from './tank-driving.js';
@@ -32,6 +34,8 @@ export const militaryBase = {
     const document = hud?.ownerDocument;
     const kit = createScenery(THREE, scene, document, playerRadius);
     const moving = kit.movingParts();
+    const actors = createActorBarriers(THREE);
+    const actorRadius = Math.max(PLAYER_RADIUS, playerRadius ?? PLAYER_RADIUS);
     buildTerrain(kit);
     buildRoads(kit);
     buildBuildings(kit);
@@ -48,13 +52,15 @@ export const militaryBase = {
     const helicopter = buildHelicopter(kit, moving, document);
     const { radarHeads, poseFlag } = buildDecorations(kit, moving, document);
     const props = buildMissionProps(kit, moving);
-    const soldiers = buildSoldiers(kit, moving);
-    const ambientPatrols = buildAmbientPatrols(kit, moving);
+    const soldiers = buildSoldiers(kit, moving, actors, actorRadius);
+    const ambientPatrols = buildAmbientPatrols(kit, moving, actors, actorRadius);
     const missions = createMissions({
       THREE, camera, props, radarHeads, tank, helicopter, soldiers, reducedMotion, playCue, notify,
       completeLevel, isLevelComplete, course, driving, jeepDriving, observation, generator,
     });
     const lighting = createNightLighting({ kit, moving, props, missions, generator, tank: drivable, driving, jeep: drivableJeep, jeepDriving });
+    const forklift = buildSupplyForklift(kit, moving, actors, actorRadius);
+    actors.sync();
     kit.finish();
     moving.build();
     const collisionGrid = createCollisionGrid(kit.obstacles, {cellSize:8, radius:Math.max(PLAYER_RADIUS, playerRadius ?? PLAYER_RADIUS)});
@@ -64,7 +70,7 @@ export const militaryBase = {
     return {
       ...traversal,
       getGroundHeight(x,z,feet) { return hangar.getGroundHeight(x,z,feet) ?? traversal.getGroundHeight(x,z,feet); },
-      blocksGround(x,z,radius,feet,from) { return hangar.blocksGround(x,z,radius,feet,from) || traversal.blocksGround(x,z,radius,feet,from); },
+      blocksGround(x,z,radius,feet,from) { return hangar.blocksGround(x,z,radius,feet,from) || traversal.blocksGround(x,z,radius,feet,from) || actors.blocks(x,z,radius,feet,from); },
       obstacles: kit.obstacles,
       collisionGrid,
       droneView: { center: { x: 0, z: 2 }, width: 163, depth: 155 },
@@ -80,7 +86,9 @@ export const militaryBase = {
         soldiers.reset();
         poseFlag(0);
         ambientPatrols.update(0);
+        forklift.reset();
         soldiers.update(0, 0);
+        actors.sync();
         lighting.update(metadata.spawn);
         moving.update();
         collisionGrid.refreshDynamic();
@@ -89,11 +97,13 @@ export const militaryBase = {
         if (!reducedMotion()) {
           time += dt;
           poseFlag(time);
-          ambientPatrols.update(time);
+          ambientPatrols.update(time, position ?? camera?.position);
+          forklift.update(dt, position ?? camera?.position);
         }
         hangar.update(dt, position);
         missions.update(dt, position);
-        soldiers.update(time, dt, missions.viewPosition ?? position);
+        soldiers.update(time, dt, missions.viewPosition ?? position, position ?? camera?.position);
+        actors.sync();
         lighting.update(missions.viewPosition ?? position ?? camera?.position ?? metadata.spawn);
         moving.update();
         collisionGrid.refreshDynamic();

@@ -3,6 +3,7 @@ import { createMilitaryHuman, mountHelmet, hex } from './humanoid.js';
 import { fence, lookout, repairTank } from './layout.js';
 import { ink } from './scenery.js';
 import { selectPatrolSegment } from './ambient-patrols.js';
+import { playerBlocksMotion } from './actor-barriers.js';
 
 const uniforms = {
   guard: { jacket: 0x5c8e67, trousers: 0x516950, helmet: 0xa5aa65, vest: 0x41655b, patch: 0xe0b554 },
@@ -11,7 +12,7 @@ const uniforms = {
 };
 const skinTones = [0xd3a173, 0xae7956, 0xe0b38b, 0x885b44, 0xc89270, 0x996949];
 
-export function buildSoldiers(kit, moving) {
+export function buildSoldiers(kit, moving, actors, playerRadius) {
   const { group, groundShadow } = kit;
   const { add } = moving;
   const poses = [];
@@ -78,22 +79,37 @@ export function buildSoldiers(kit, moving) {
     if (!route && action !== 'sleep') groundShadow(npc, .143, -.11, .84, .68, .048);
     if (route?.length > 2) moving.groundShadow(npc, .06, -.05, .84, .68, .048);
     const shouldPose = createAnimationDistanceGate();
-    poses.push((time, viewer, dt) => {
-      const phase = time * (action === 'march' ? 7.1 : 5.8) + index * (action === 'march' ? .055 : .48);
+    const radius=.36;
+    if(action!=='sleep')actors?.add(npc,radius,1.75);
+    let routeTime=0,lastTime=0;
+    poses.push((time, viewer, dt, player) => {
+      const elapsed=time===0?0:Math.max(0,time-lastTime);
+      lastTime=time;
+      if(time===0)routeTime=0;
+      let phase = time * (action === 'march' ? 7.1 : 5.8) + index * (action === 'march' ? .055 : .48);
       let gait = action === 'march' ? .53 : 0;
+      let stopped=false;
       if (route) {
         const [endX, endZ, rate = .31] = route;
-        const progress = .5 - .5 * Math.cos(time * rate);
-        npc.position.x = x + (endX - x) * progress;
-        npc.position.z = z + (endZ - z) * progress;
-        const direction = Math.sin(time * rate);
-        const turn = route.length > 2 ? Math.PI * (.5 - .5 * Math.tanh(direction * 8)) : (direction < 0 ? Math.PI : 0);
-        npc.rotation.y = Math.atan2(endX - x, endZ - z) + turn;
-        gait = Math.abs(direction) * .43;
+        const nextTime=routeTime+elapsed;
+        const progress = .5 - .5 * Math.cos(nextTime * rate);
+        const nx=x+(endX-x)*progress,nz=z+(endZ-z)*progress;
+        stopped=time!==0&&playerBlocksMotion(player,npc.position.x,npc.position.z,nx,nz,radius+.12,elevation,1.75,playerRadius);
+        if(!stopped){
+          routeTime=nextTime;
+          npc.position.x=nx;npc.position.z=nz;
+          const direction=Math.sin(routeTime*rate);
+          const turn=route.length>2?Math.PI*(.5-.5*Math.tanh(direction*8)):(direction<0?Math.PI:0);
+          npc.rotation.y=Math.atan2(endX-x,endZ-z)+turn;
+          gait=Math.abs(direction)*.43;
+        }else gait=0;
+        phase=routeTime*5.8+index*.48;
+      } else if(action==='march' && playerBlocksMotion(player,x,z,x,z,radius+.18,elevation,1.75,playerRadius)) {
+        gait=0;stopped=true;
       }
       // Navigation above always advances; only decorative joint poses are throttled.
       // The sleeper has a separate mission-owned pose and is never throttled.
-      if (action !== 'sleep' && !shouldPose(dt, viewer, npc.position, gestures.has(name))) return;
+      if (action !== 'sleep' && !shouldPose(dt, viewer, npc.position, stopped || gestures.has(name))) return;
       core.position.y=.79+(action==='idle'?0:Math.abs(Math.sin(phase))*gait*.07);
       spine.position.y=.14+(action==='idle'?Math.sin(time*2.1+index)*.006:0);
       head.rotation.y = Math.sin(time * .9 + index * .72) * (action === 'idle' ? .16 : .04);
@@ -169,6 +185,7 @@ export function buildSoldiers(kit, moving) {
     if(wakeTime>=1) salutePose(arms,Math.min(1,(wakeTime-1)/.22));
   }
   poseSleeper(0);
+  actors?.add(npc,.36,1.75,()=>wakeTime>=.95);
   // Additional background guards use separate road-side corridors, avoiding
   // the formation, mission NPCs and helicopter pad. Keep original rig IDs.
   const patrols = [
@@ -192,12 +209,12 @@ export function buildSoldiers(kit, moving) {
       gestures.set(name, { type, time: 0, duration: type === 'salute' ? Infinity : 1.12 });
     },
     reset() { gestures.clear(); wakeTime=-1; poseSleeper(0); },
-    update(time, dt, viewer) {
+    update(time, dt, viewer, player) {
       for (const [name, gesture] of gestures) {
         gesture.time = gesture.type === 'salute' ? Math.min(.30,gesture.time+dt) : gesture.time+dt;
         if (gesture.time >= gesture.duration) gestures.delete(name);
       }
-      for (const pose of poses) pose(time, viewer, dt);
+      for (const pose of poses) pose(time, viewer, dt, player);
       poseSleeper(dt);
     },
   };
