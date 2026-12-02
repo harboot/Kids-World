@@ -9,6 +9,7 @@ import { buildPerimeter } from './perimeter.js';
 import { buildRoads } from './roads.js';
 import { createScenery } from './scenery.js';
 import { buildSoldiers } from './soldiers.js';
+import { buildAmbientPatrols } from './ambient-patrols.js';
 import { buildTerrain } from './terrain.js';
 import { buildVehicles } from './vehicles.js';
 import { createTankDriving } from './tank-driving.js';
@@ -46,8 +47,9 @@ export const militaryBase = {
     const observation = buildObservationProps(kit);
     const helicopter = buildHelicopter(kit, moving, document);
     const { radarHeads, poseFlag } = buildDecorations(kit, moving, document);
-    const soldiers = buildSoldiers(kit, moving);
     const props = buildMissionProps(kit, moving);
+    const soldiers = buildSoldiers(kit, moving);
+    const ambientPatrols = buildAmbientPatrols(kit, moving);
     const missions = createMissions({
       THREE, camera, props, radarHeads, tank, helicopter, soldiers, reducedMotion, playCue, notify,
       completeLevel, isLevelComplete, course, driving, jeepDriving, observation, generator,
@@ -77,6 +79,7 @@ export const militaryBase = {
         missions.reset();
         soldiers.reset();
         poseFlag(0);
+        ambientPatrols.update(0);
         soldiers.update(0, 0);
         lighting.update(metadata.spawn);
         moving.update();
@@ -86,6 +89,7 @@ export const militaryBase = {
         if (!reducedMotion()) {
           time += dt;
           poseFlag(time);
+          ambientPatrols.update(time);
         }
         hangar.update(dt, position);
         missions.update(dt, position);
