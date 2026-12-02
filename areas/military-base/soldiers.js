@@ -132,9 +132,9 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
           const direction=Math.sin(routeTime*rate);
           const turn=route.length>2?Math.PI*(.5-.5*Math.tanh(direction*8)):(direction<0?Math.PI:0);
           npc.rotation.y=Math.atan2(endX-x,endZ-z)+turn;
-          gait=Math.abs(direction)*.43;
+          gait=Math.abs(direction)*(action==='jog'?.80:.43);
         }else gait=0;
-        phase=routeTime*5.8+index*.48;
+        phase=routeTime*(action==='jog'?10.5:5.8)+index*.48;
       } else if(action==='march' && playerBlocksMotion(player,x,z,x,z,radius+.18,elevation,1.75,playerRadius)) {
         gait=0;stopped=true;
       }
@@ -152,6 +152,11 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
         legs[i].rotation.x=-swing*gait*.77;
         knees[i].rotation.x=Math.max(0,-swing)*gait*.65;
         ankles[i].rotation.x=-legs[i].rotation.x-knees[i].rotation.x;
+      }
+      if(action==='jog'){
+        core.position.y=.79+(stopped?0:Math.abs(Math.sin(phase))*gait*.12);
+        chest.rotation.x=stopped?0:.13;
+        for(const elbow of elbows)elbow.rotation.x=stopped?0:-1.02;
       }
       if(activity){activity(time,index,stopped);return;}
       // Non-mission activities use the same throttled rig update as patrols.
@@ -343,9 +348,33 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
     }
     if(site)person('Ambient duty '+name,role,...site,yaw,action);
   }
+  function addJoggers(){
+    // Choose two short pedestrian-apron routes after all static scene objects
+    // have been registered; preserve the existing duty soldiers and patrols.
+    const roadside=createRoadsidePlacement(kit);
+    const spots=[];
+    for(const z of [28,31,39,42,45,-43,-41,-27,14,16,12,19])
+      for(const x of [-23,-20,-17,-14,-11,-8,-5,15,18,21,24,27,-55,-52,-49,-40,-37,-34])spots.push([x,z]);
+    for(let i=0;i<2;i++){
+      let route;
+      for(const [x,z] of spots){
+        for(const [dx,dz] of [[5,0],[-5,0],[0,5],[0,-5]]){
+          if(Array.from({length:11},(_,k)=>k/10).every(t=>{
+            const px=x+dx*t,pz=z+dz*t;
+            return !reserved(px,pz)&&clearSite(px,pz,.85)&&Boolean(roadside(px,pz,0));
+          })){route=[x,z,x+dx,z+dz];break;}
+        }
+        if(route)break;
+      }
+      if(!route)continue;
+      const [x,z,ex,ez]=route;
+      person('Ambient jogger '+(i+1),'guard',x,z,Math.atan2(ex-x,ez-z),'jog',[ex,ez,1.03]);
+    }
+  }
   const sleeper={point:{x:localPoint.x,y:localPoint.y,z:localPoint.z},wake(){if(wakeTime<0)wakeTime=0;},get ready(){return wakeTime>=1.25;}};
   return {
     sleeper,
+    addJoggers,
     cue(name, type) {
       gestures.set(name, { type, time: 0, duration: type === 'salute' ? Infinity : 1.12 });
     },

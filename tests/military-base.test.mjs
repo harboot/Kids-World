@@ -414,3 +414,20 @@ test('ambient duty soldiers have varied activities and collision outside traffic
   area.update(.7,worker.position);
   assert.ok(JSON.stringify(head.rotation.toArray())!==JSON.stringify(before)||JSON.stringify(arm.rotation.toArray())!==JSON.stringify(armBefore));
 });
+
+test('ambient joggers stay on pedestrian aprons and reset their routes',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit;
+  const joggers=scene.children.filter(o=>o.name.startsWith('Ambient jogger '));
+  assert.ok(joggers.length>0);
+  const road=scene.getObjectByName('Road network around the district islands');
+  const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0);
+  const before=joggers.map(o=>o.position.clone());
+  area.update(.8,{x:0,y:1.68,z:0});
+  for(const [i,jogger] of joggers.entries()){
+    assert.ok(jogger.position.distanceTo(before[i])>.1);
+    ray.set(new THREE.Vector3(jogger.position.x,12,jogger.position.z),down);
+    assert.equal(ray.intersectObject(road,false).length,0);
+  }
+  area.reset();for(const [i,jogger] of joggers.entries())assert.deepEqual(jogger.position.toArray(),before[i].toArray());
+});
