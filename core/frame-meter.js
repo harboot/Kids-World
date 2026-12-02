@@ -69,7 +69,8 @@ export function createFrameMeter(label) {
           `Scene snapshot: ${fmt(sceneStats?.triangles)} tris · ${fmt(sceneStats?.meshes)} meshes`,
           `Geo ${fmt(metrics.geometries)} · Tex ${fmt(metrics.textures)}`,
           `Camera far ${fmt(metrics.far)}`,
-          `Distance batches ${fmt(metrics.distanceCulled)} / ${fmt(metrics.distanceTotal)} culled`
+          `Distance batches ${fmt(metrics.distanceCulled)} / ${fmt(metrics.distanceTotal)} culled`,
+          ...(metrics.roomTotal ? [`Rooms ${fmt(metrics.roomCulled)} / ${fmt(metrics.roomTotal)} culled`] : [])
         ].map(line => '\n' + line).join('');
       }
       refreshAt = stamp + refreshMs;

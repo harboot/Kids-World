@@ -1,3 +1,4 @@
+import { withRoomOcclusion } from './room-occlusion.js';
 import { withDistanceCulling } from './object-distance.js';
 import { PLAYER_ONLY_LAYER } from './render-layers.js';
 
@@ -6,6 +7,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
   camera.layers.enable(PLAYER_ONLY_LAYER);
   const distanceStats = {total:0, culled:0};
+  const roomStats = {total:0, culled:0};
   const viewer = new THREE.Vector3();
   let renderPending = true;
   let lost = false;
@@ -82,7 +84,8 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
       const { render, memory } = renderer.info;
       return { triangles: render.triangles, calls: render.calls,
         geometries: memory.geometries, textures: memory.textures, far: camera.far,
-        distanceTotal: distanceStats.total, distanceCulled: distanceStats.culled };
+        distanceTotal: distanceStats.total, distanceCulled: distanceStats.culled,
+        roomTotal: roomStats.total, roomCulled: roomStats.culled };
     },
     invalidate,
     sceneChanged() {
@@ -103,12 +106,14 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
       renderPending = false;
       if (activeCamera === camera && camera.parent === scene) {
         camera.getWorldPosition(viewer);
-        withDistanceCulling(scene, viewer, () => renderer.render(scene, camera), distanceStats);
+        withDistanceCulling(scene, viewer, () => withRoomOcclusion(scene,camera,() => renderer.render(scene,camera),roomStats), distanceStats);
       } else if (activeCamera === camera) {
         distanceStats.total = distanceStats.culled = 0;
+        roomStats.total = roomStats.culled = 0;
         renderer.render(scene, camera);
       } else {
         distanceStats.total = distanceStats.culled = 0;
+        roomStats.total = roomStats.culled = 0;
         const fog = scene.fog;
         // Distance fog is tuned for the player at ground level.
         scene.fog = null;
