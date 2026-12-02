@@ -63,7 +63,7 @@ export function buildNorthPost(kit) {
   const button=group('CCTV interaction button',0,.85,.24,0,desk);
   box(button,ink.dark,0,0,0,.24,.065,.23);
   box(button,0x63baff,0,.045,0,.13,.045,.13,[],true);
-  box(room,0xffebc4,0,floor+h-.08,0,1.3,.065,.24,[],'powered');
+  box(room,0xffebc4,0,floor+h-.08,0,1.3,.065,.24,[],true);
   return room;
 }
 

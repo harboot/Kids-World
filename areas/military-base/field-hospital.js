@@ -4,7 +4,7 @@ import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 
 const white=0xe4eee8,teal=0x69a694,steel=0x778c91,dark=0x304953,blue=0x86c7d5;
 export const hospitalYaw=-.14;
-export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={}){
+export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false,hasPower=()=>false,notify=()=>{}}={}){
   const {THREE,group,box,part,solid,sign}=kit,{add}=moving;
   const root=group('Field Hospital',hospital.x,0,hospital.z,hospitalYaw);
   const poses=[];
@@ -60,7 +60,10 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={
   }
   box(root,steel,0,2.77,4.77,3.38,.12,.20);
   box(root,dark,0,2.83,5.02,.30,.11,.12);
-  box(root,0x75efb0,0,2.83,5.095,.09,.04,.025,[],true);
+  const lockedLed=group('Hospital door locked indicator',0,2.83,5.095,0,root);
+  const unlockedLed=group('Hospital door powered indicator',0,2.83,5.095,0,root);
+  add(lockedLed,'box',0xf18b65,0,0,0,.09,.04,.025,[],true);
+  add(unlockedLed,'box',0x75efb0,0,0,0,.09,.04,.025,[],true);
   // Reception, waiting seats, examination beds and medicine storage.
   function furniture(name,x,z,w,d,h,tint){
     const n=group(name,x,0,z,0,root);
@@ -237,7 +240,7 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={
   for(const xx of [-4,0,4])for(const zz of [-2.5,2.2]){
     const lamp=group('Hospital ceiling fixture',xx,3.05,zz,0,root);
     box(lamp,steel,0,0,0,1.2,.10,.40);
-    box(lamp,0xe5f4f2,0,-.065,0,1.04,.035,.29,[],'powered');
+    box(lamp,0xe5f4f2,0,-.065,0,1.04,.035,.29,[],true);
   }
   function human(name,x,z,yaw,task){
     const n=group(name,x,.055,z,yaw,root);
@@ -308,9 +311,10 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={
     face:{preset:'oval',expression:'neutral'},hair:{style:'buzz_cut',color:'#4c382b'},
     clothing:{top:{style:'long_sleeve_shirt',color:'#b2cbd2'},bottom:{style:'trousers',color:'#b2cbd2'},footwear:{style:'boots',color:'#7d929b'}}
   },{});
-  let open=0;
+  let open=0,warned=false;
   const local=new THREE.Vector3();
   function poseDoor(){
+    lockedLed.scale.setScalar(hasPower()?0:1);unlockedLed.scale.setScalar(hasPower()?1:0);
     for(const {side,leaf,sync} of leaves){
       leaf.position.x=side*(.805+1.70*open);
       sync();
@@ -321,14 +325,17 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false}={
       local.set(player.x,player.y??1.68,player.z);root.worldToLocal(local);
       const near=Math.abs(local.x)<2.35&&Math.abs(local.z-4.77)<2.7&&local.y<3.6;
       const inThreshold=Math.abs(local.x)<3.4&&Math.abs(local.z-4.77)<.65&&local.y<3.6;
-      const goal=near||(open>.02&&inThreshold)?1:0;
+      const powered=hasPower();
+      if(!powered&&near&&!warned){notify('Hospital door locked. Start the generator first.');warned=true;}
+      if(!near||powered)warned=false;
+      const goal=powered&&(near||(open>.02&&inThreshold))?1:!powered&&open>.02&&inThreshold?open:0;
       const step=reducedMotion()?1:Math.max(0,dt)*1.8;
       open+=Math.sign(goal-open)*Math.min(Math.abs(goal-open),step);
       poseDoor();
     }
     for(const pose of poses)pose(time,dt,viewer);
   }
-  function reset(){open=0;poseDoor();update(0);}
+  function reset(){open=0;warned=false;poseDoor();update(0);}
   reset();
   return {update,reset};
 }

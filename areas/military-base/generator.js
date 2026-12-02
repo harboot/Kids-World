@@ -35,7 +35,7 @@ export function buildGenerator(kit,moving) {
   for(const zz of [-1.8,1.7]) {
     box(room,ink.dark,0,floor+h-.12,zz,1.50,.14,.27);
     box(room,0x374247,0,floor+h-.205,zz,1.32,.035,.21);
-    moving.box(powered,0xffe3aa,0,floor+h-.232,zz,1.32,.025,.21,[],true);
+    box(room,0xffe3aa,0,floor+h-.232,zz,1.32,.025,.21,[],true);
   }
   box(room,ink.dark,0,2.55,d/2+.21,.75,.18,.25);
   moving.box(powered,0xffe3aa,0,2.43,d/2+.23,.62,.065,.18,[],true);

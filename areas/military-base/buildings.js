@@ -279,7 +279,7 @@ function tankGarage(kit) {
   sign(garage, 'SERVICE BAY', openCenter, 5.10, front + .39, 6.8, .57, { style: 'gold' });
   for (const x of [-1, 1].map(side => openCenter + side * (openWidth / 2 - .1))) {
     box(garage, ink.yellow, x, 2.17, front + .11, .14, 4.28, .18);
-    box(garage, ink.white, x + (openCenter - x) * .50, 5.38, 4.16, 1.1, .052, .20, [], 'powered');
+    box(garage, ink.white, x + (openCenter - x) * .50, 5.38, 4.16, 1.1, .052, .20, [], true);
   }
   for (const x of [8.0, 14.0]) {
     box(garage, ink.yellow, x, .041, 3.76, .105, .012, 5.37);

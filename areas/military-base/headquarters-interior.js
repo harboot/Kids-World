@@ -19,7 +19,7 @@ export function buildHeadquartersInterior(kit,hq){
   for(const x of [-6.4,0,6.4])for(const z of [-6.5,-2,2.5,7]){
     const lamp=group('Headquarters ceiling fixture',x,3.48,z,0,root);
     box(lamp,slate,0,0,0,2.20,.12,.46);
-    box(lamp,0xe1f3ec,0,-.075,0,2.02,.04,.33,[],'powered');
+    box(lamp,0xe1f3ec,0,-.075,0,2.02,.04,.33,[],true);
   }
   // Long clear central corridor and colored floor zones.
   for(const side of [-1,1]){
@@ -197,7 +197,7 @@ export function buildHeadquartersInterior(kit,hq){
       for(let k=0;k<5;k++)box(root,frame,side*8.3+(k-2)*.09,2.989,z,.045,.022,.49);
     }
     box(root,0x557276,side*1.62,3.39,0,.12,.08,17.0);
-    box(root,0x82aeb0,side*1.62,3.33,0,.055,.035,16.7,[],'powered');
+    box(root,0x82aeb0,side*1.62,3.33,0,.055,.035,16.7,[],true);
   }
   for(const [x,z] of [[-4.6,-5.4],[4.6,-5.4],[-4.6,3.4],[4.6,6.9]]){
     const backup=group('HQ emergency ceiling fixture',x,3.44,z,0,root);
