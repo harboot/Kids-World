@@ -1,5 +1,5 @@
 {
-  "version": "9307e7a22ab2f4c56bb9c61c4e5e737f030ec4b9f422b7d4b0c6a846e4089878",
+  "version": "f187baafa9df839a41c02d471e563f430af2ad64972831d6435c0ff959787848",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "c4cc74212e4dc6ebb4ab008402ab34ab68276900f7f9457149dddd7574c01c42"
+      "revision": "646bc8451b1b679073f70c8d08805573b00b2776d95bc7e5dc42a7eea70b4e92"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -435,11 +435,11 @@
     },
     {
       "path": "./areas/military-base/barracks.js",
-      "revision": "a559a093c9ff661919a42ffe34b37ecdbe360efe5d1d7d2f9c6511953a7d973d"
+      "revision": "7697babf7336407af6d423a5a4dc6f553473aef63690aa86034cf1487edd511f"
     },
     {
       "path": "./areas/military-base/buildings.js",
-      "revision": "4d571609aecbee48f34b31c0c61cd1c5555a04f375a9a865bfc128ac74ea9bf0"
+      "revision": "05ac2ae2c30c139afe10bae2d9c0e2ecadd9cb0323741e7bd6f66840ef332707"
     },
     {
       "path": "./areas/military-base/compact-tank.js",
@@ -450,12 +450,16 @@
       "revision": "50ea8817ade5805fe3513d7c04a1e91d5613e9d77b211bc33f80db5285381753"
     },
     {
+      "path": "./areas/military-base/exterior-utilities.js",
+      "revision": "b33868ea90b8cc8696ff32d1811c1001172caeff0d2b771f1cef5835245a7670"
+    },
+    {
       "path": "./areas/military-base/field-hospital.js",
-      "revision": "70e3944f2942526baca2e3bf7bdf11535a68754bf1088ea87f12438f0701a0de"
+      "revision": "70aacc2fee5dbe497420da6721a7b6901131134b4483bbe1c5091ff2171e87eb"
     },
     {
       "path": "./areas/military-base/generator.js",
-      "revision": "5848724969aa5f1a9adc3084dd15d0ffa526d6606ae4b801ab43c4ac8b619eef"
+      "revision": "f4e7c151a38f210cf13b0543154cac0a9782a9f3f42c5344de58916e68f335a2"
     },
     {
       "path": "./areas/military-base/headquarters-crew.js",
@@ -463,11 +467,11 @@
     },
     {
       "path": "./areas/military-base/headquarters-door.js",
-      "revision": "4f4ad1ebad5c9243c1afeed27529e7ea3f8406686ab1c85ac5ddb8b423996c80"
+      "revision": "192240b11a1408e4b9b6bb6a6b3f5ec39fec7b0730a61b35cd63eb523ac2c202"
     },
     {
       "path": "./areas/military-base/headquarters-interior.js",
-      "revision": "dcfa7d6d86e1e44fc9399c78b0298b4856dd3457d0c4fb1cf46a41d4452b03f8"
+      "revision": "d557d9edbf679fac24f78b426318d470d8b723ae7210a9a6ffabd61f3653f6da"
     },
     {
       "path": "./areas/military-base/helicopter-cabin.js",
@@ -487,7 +491,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "f94bb3cdcf28717b30d79efc13e6cf487742b81862792087ea42115ad2a7127c"
+      "revision": "d8f325c1ade3aa50ff5754ecb3d176fa46d63c35bbca3105f6736a7ea2ea57e9"
     },
     {
       "path": "./areas/military-base/jeep.js",
@@ -499,7 +503,7 @@
     },
     {
       "path": "./areas/military-base/lighting.js",
-      "revision": "838c856159f278d512dac51622b9e4f703c38df6c0291205c24d926211844917"
+      "revision": "8549abd9d8fe87d2bb2702c1c4b85076ecfd30aadc96a9e50c95472d4bdf6107"
     },
     {
       "path": "./areas/military-base/metadata.js",
@@ -523,7 +527,7 @@
     },
     {
       "path": "./areas/military-base/observation-props.js",
-      "revision": "43616b0cd6a0cd42cb13ed166a68e3c85e1425d018a464eeca21770b81f6e7ba"
+      "revision": "d1b53d27be0c83cf9bb409aaa29803fd676f48a682b3af41c74443069b4d3a83"
     },
     {
       "path": "./areas/military-base/observation.js",
@@ -543,11 +547,11 @@
     },
     {
       "path": "./areas/military-base/robot-hangar.js",
-      "revision": "5d20ae4e58f5c3d1fce96dd117307ce53387be976faa2a4430fd60b4f0aef724"
+      "revision": "2ccb5a065a14ba96e03f2bc000202e05372b28b8138197a6e14e76c7d14ad69e"
     },
     {
       "path": "./areas/military-base/robot-maintenance.js",
-      "revision": "814a9a9edb769e817e26483c49a95a9e11aa5578940ff25b4d559983dfca338d"
+      "revision": "45dbec0f654fcf2a0932760e268d49337c753853b9e3c7178cedbbb314a89188"
     },
     {
       "path": "./areas/military-base/scenery.js",
