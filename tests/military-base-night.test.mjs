@@ -181,3 +181,28 @@ test('interior lights remain on at a distance before and after generator activat
   area.reset();assert.deepEqual(lights.map(o=>o.intensity),intensities);
   area.unload();
 });
+
+test('energy reactor follows generator power, rotates, supplies buildings and resets',()=>{
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
+  let quiet=false;
+  const area=militaryBase.load({THREE,scene,camera,reducedMotion:()=>quiet});
+  const reactor=scene.getObjectByName('Energy Reactor');
+  assert.equal(reactor.parent.name,'Generator building');
+  const core=reactor.getObjectByName('Reactor luminous core');
+  const ring=reactor.getObjectByName('Reactor rotating ring 1');
+  assert.equal(core.visible,false);
+  assert.equal(ring.rotation.y,0);
+  for(let i=1;i<=4;i++)assert.ok(reactor.getObjectByName('Reactor energy tube '+i));
+  for(const name of ['Central Headquarters','Field Hospital','Motor Pool Garage','Robot Maintenance Station'])
+    assert.ok(scene.getObjectByName('Reactor supply socket / '+name));
+  const before=area.missionStatus.missions.length;
+  area.interactions.find(i=>i.label==='Start Generator').act();
+  area.update(.5,camera.position);
+  assert.equal(core.visible,true);assert.notEqual(ring.rotation.y,0);
+  const angle=ring.rotation.y;area.update(.5,camera.position);assert.notEqual(ring.rotation.y,angle);
+  quiet=true;area.update(.5,camera.position);const stopped=ring.rotation.y;
+  area.update(.5,camera.position);assert.equal(ring.rotation.y,stopped);
+  assert.equal(area.missionStatus.missions.length,before);
+  area.reset();assert.equal(core.visible,false);assert.equal(ring.rotation.y,0);
+  area.unload();
+});
