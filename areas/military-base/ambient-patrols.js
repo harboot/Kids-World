@@ -1,4 +1,6 @@
-// Ambient actors only: no mission hooks, controls or player-blocking colliders.
+import { playerBlocksMotion } from './actor-barriers.js';
+
+// Ambient actors only: no mission hooks or controls.
 // All geometry uses the existing animated instance batches.
 export function clearPatrolSegment(obstacles, start, end, clearance = .75) {
   const dx=end[0]-start[0], dz=end[1]-start[1];
@@ -45,7 +47,7 @@ export function selectPatrolSegment(obstacles, start, end, clearance=.75) {
   return best;
 }
 
-export function buildAmbientPatrols(kit,moving) {
+export function buildAmbientPatrols(kit,moving,actors,playerRadius) {
   const {group}=kit, {add}=moving;
   const drones=[], robots=[];
   const dark=0x253843, silver=0xb7c5ca, green=0x627d70, blue=0x397cba;
@@ -108,9 +110,13 @@ export function buildAmbientPatrols(kit,moving) {
     add(root,'box',0x72d7f1,0,.47,.437,.13,.045,.025,[],true);
     add(root,'box',silver,0,.14,.24,.24,.24,.34);
     moving.groundShadow(root,0,0,1.42,1.15,-.012);
-    robots.push({root,head,x,z,endX,endZ,rate:2.0/Math.hypot(endX-x,endZ-z),i});
+    actors?.add(root,.66,1.38);
+    robots.push({root,head,x,z,endX,endZ,rate:2.0/Math.hypot(endX-x,endZ-z),i,clock:0});
   }
-  function update(time){
+  let lastTime=0;
+  function update(time,player){
+    const elapsed=time===0?0:Math.max(0,time-lastTime);
+    lastTime=time;
     for(const {root,rotors,zone} of drones){
       const [x,z,rx,rz,y,speed,phase]=zone;
       const a=time*speed+phase;
@@ -118,14 +124,19 @@ export function buildAmbientPatrols(kit,moving) {
       root.rotation.set(Math.sin(a)*.08,Math.atan2(-rx*Math.sin(a),rz*Math.cos(a)),Math.cos(a)*.10,'YXZ');
       for(const [i,rotor] of rotors.entries())rotor.rotation.y=time*24*(i%2?1:-1);
     }
-    for(const {root,head,x,z,endX,endZ,rate,i} of robots){
-      const a=time*rate, progress=.5-.5*Math.cos(a);
-      root.position.set(x+(endX-x)*progress,.06,z+(endZ-z)*progress);
-      // Smoothly turn in place near each end of the shuttle route.
+    for(const robot of robots){
+      const {root,head,x,z,endX,endZ,rate,i}=robot;
+      if(time===0)robot.clock=0;
+      const next=robot.clock+elapsed;
+      const a=next*rate,progress=.5-.5*Math.cos(a);
+      const nx=x+(endX-x)*progress,nz=z+(endZ-z)*progress;
+      if(time!==0&&playerBlocksMotion(player,root.position.x,root.position.z,nx,nz,.78,.06,1.38,playerRadius))continue;
+      robot.clock=next;
+      root.position.set(nx,.06,nz);
       const direction=Math.sin(a);
       const turn=Math.PI*(.5-.5*Math.tanh(direction*8));
       root.rotation.y=Math.atan2(endX-x,endZ-z)+turn;
-      head.rotation.y=Math.sin(time*.9+i)*.75;
+      head.rotation.y=Math.sin(robot.clock*.9+i)*.75;
     }
   }
   update(0);

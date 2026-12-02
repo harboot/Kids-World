@@ -266,3 +266,37 @@ test('ambient patrol actors move, reset and respect reduced motion', async t => 
   quiet.visit.area.update(3,{x:0,y:1.7,z:0});
   assert.deepEqual(drone.position.toArray(),before);
 });
+
+test('military NPCs block player walking and stop/resume without teleporting', async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {area,scene}=visit;
+  const guard=scene.getObjectByName('West road patrol');
+  const {x,z}=guard.position;
+  assert.equal(walkElevation(area,{x:x-2,z},x,z,0,true),null);
+  const initial=guard.position.clone();
+  for(let i=0;i<120;i++)area.update(1/60,{x,y:1.68,z:z+.72});
+  assert.ok(guard.position.distanceTo(initial)<.12);
+  for(let i=0;i<120;i++)area.update(1/60,{x:0,y:1.68,z:0});
+  assert.ok(guard.position.distanceTo(initial)>.5);
+  area.reset();
+  assert.deepEqual(guard.position.toArray(),initial.toArray());
+});
+
+test('supply forklift transports a lumber pallet, yields to the player, and resets', async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {area,scene}=visit;
+  const forklift=scene.getObjectByName('Supply Depot forklift');
+  const pallet=scene.getObjectByName('Supply Depot lumber pallet');
+  assert.ok(forklift&&pallet&&forklift.getObjectByName('Forklift seated driver'));
+  const start=forklift.position.clone(),cargo=pallet.position.clone();
+  area.update(1,{x:0,y:1.68,z:0});
+  assert.ok(pallet.position.y>cargo.y);
+  area.update(3,{x:0,y:1.68,z:0});
+  assert.ok(forklift.position.distanceTo(start)>.5);
+  const stopped=forklift.position.clone();
+  area.update(.1,{x:stopped.x+.8,y:1.68,z:stopped.z});
+  assert.deepEqual(forklift.position.toArray(),stopped.toArray());
+  area.reset();
+  assert.deepEqual(forklift.position.toArray(),start.toArray());
+  assert.deepEqual(pallet.position.toArray(),cargo.toArray());
+});
