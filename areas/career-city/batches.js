@@ -8,6 +8,7 @@ export function createCityBatches(THREE, scene) {
     round: new THREE.CylinderGeometry(0.5, 0.5, 1, 12),
     pole: new THREE.CylinderGeometry(0.5, 0.5, 1, 6),
     crown: new THREE.DodecahedronGeometry(0.5),
+    cabin: new THREE.CylinderGeometry(0.51, Math.SQRT1_2, 1, 4, 1, false, Math.PI / 4),
     roof: new THREE.CylinderGeometry(0, Math.SQRT1_2, 1, 4, 1, false, Math.PI / 4),
     gable: new THREE.CylinderGeometry(0.5, 0.5, 1, 3, 1, false, Math.PI / 2)
       .rotateZ(Math.PI / 2).translate(0, 0.25, 0).scale(1, 4 / 3, 2 / Math.sqrt(3)).rotateY(Math.PI / 2),

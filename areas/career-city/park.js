@@ -1,5 +1,5 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
-import { infillLots, marketSquare, meadow, park, roadRoutes, sites, workplaceLots } from './layout.js';
+import { infillLots, marketSquare, meadow, park, parkingLots, roadRoutes, sites, workplaceLots } from './layout.js';
 import { addTree, curb } from './streets.js';
 
 const parkGreen = 0x2c6770;
@@ -96,6 +96,13 @@ function paintDirectory(ink, width, height) {
     ink.fillRect(px - 42, pz - 13, 84, 26);
     ink.fillStyle = '#153847';
     ink.fillText(label, px, pz + 7);
+  }
+  for (const { x, z } of parkingLots) {
+    const [px, pz] = screen(x, z);
+    ink.fillStyle = '#245c8c';
+    ink.fillRect(px - 11, pz - 11, 22, 22);
+    ink.fillStyle = '#fff3d3';
+    ink.fillText('P', px, pz + 7);
   }
   ink.fillStyle = '#367664';
   ink.beginPath();

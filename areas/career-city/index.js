@@ -7,6 +7,7 @@ import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js'
 import { metadata } from './metadata.js';
 import { addPark } from './park.js';
 import { addPublicSpaces } from './plazas.js';
+import { addStreetscape } from './street-furniture.js';
 import { addCityLimits, addStreets, addTree } from './streets.js';
 
 export default {
@@ -93,6 +94,7 @@ export default {
     addPublicSpaces(city);
     for (const lot of workplaceLots) addSite(localCity(lot), sites[lot.id], 0, 0);
     for (const [index, lot] of infillLots.entries()) addInfill(localCity(lot), lot, index);
+    addStreetscape(city, localCity);
     const groves = [
       [-109, -82, 4.8], [-108, -63, 5.7], [-109, -28, 4.9], [-109, 16, 5.8], [-109, 58, 5.4],
       [-76, -105, 5.5], [-48, -106, 4.4], [-19, -107, 6.2], [16, -106, 4.8], [46, -106, 5.1], [77, -106, 5.8],

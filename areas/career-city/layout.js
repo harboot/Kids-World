@@ -46,6 +46,12 @@ const north = Math.PI;
 const east = Math.PI / 2;
 const west = -east;
 
+export const parkingLots = [
+  { x: 77, z: -76, yaw: north, bays: 7, depth: 18, curbDistance: 12, occupied: [0, 2, 4, 6] },
+  { x: -84, z: -34, yaw: west, bays: 4, depth: 14, curbDistance: 8, occupied: [0, 2] },
+  { x: -79, z: 80, yaw: 0, bays: 7, depth: 14, curbDistance: 8, occupied: [1, 2, 4, 6] },
+];
+
 // Lots face their local street or pedestrian court. Setbacks vary by frontage.
 const infill = [
   // Northwest homes and school neighborhood
@@ -103,7 +109,7 @@ export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1
   ({ kind, x, z, yaw, width, depth, floors, label }));
 
 export const footpaths = [
-  [[-90, -59], [-85, -59], [-85, -53], [-64, -53], [-64, -57], [-53, -57], [-53, -63], [-51, -63]],
+  [[-90, -59], [-85, -59], [-85, -53], [-70, -53], [-70, -62], [-54, -62], [-54, -66], [-50, -66]],
   [[-5, -62], [-2, -62], [-2, -59], [1, -59], [1, -52], [42, -52], [42, -58], [56, -58]],
   [[-72, -12], [-72, 5], [-54, 5], [-30, 5], [-30, 1], [-13, 1]],
   [[-54, 5], [-55, 14], [-55, 20]],
