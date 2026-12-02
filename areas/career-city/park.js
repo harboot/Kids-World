@@ -1,5 +1,5 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
-import { infillLots, marketSquare, meadow, park, parkingLots, roadRoutes, sites, workplaceLots } from './layout.js';
+import { infillLots, marketSquare, meadow, park, parkingLots, roadRoutes, sites, walkingRoutes, workplaceLots } from './layout.js';
 import { addTree, curb } from './streets.js';
 
 const parkGreen = 0x2c6770;
@@ -52,10 +52,19 @@ export function addPark(city, x, z) {
   collide(directoryX, directoryZ, 3.8, 0.22, 3.03);
   board(directoryX, 1.95, directoryZ + 0.14, 3.72, 2.08, 1152, 644, paintDirectory);
 
-  part('box', parkGreen, x - 5.3, 1.6, z + 5.1, 3.18, 0.82, 0.24);
-  for (const dx of [-6.7, -3.9]) part('box', parkGreen, x + dx, 0.85, z + 5.1, 0.17, 1.5, 0.24);
-  sign('CITY PARK', parkGreen, x - 5.3, 1.6, z + 5.26, 3.05, 0.75);
-  collide(x - 5.3, z + 5.1, 3.18, 0.24, 2.01);
+  const guideX = x + 4.6, guideZ = z - 5.35;
+  for (const offset of [-1.54, 1.54]) {
+    part('box', parkGreen, guideX + offset, 1.3, guideZ, 0.16, 2.35, 0.19);
+  }
+  part('box', parkGreen, guideX, 2.04, guideZ, 3.57, 0.87, 0.2);
+  sign('← MARKET     BIKE SHOP →', parkGreen, guideX, 2.23, guideZ + 0.12, 3.4, 0.33, 704, 76);
+  sign('↓ DONUT SHOP', parkGreen, guideX, 1.87, guideZ + 0.12, 3.4, 0.31, 512, 76);
+  collide(guideX, guideZ, 3.57, 0.2, 2.48);
+
+  part('box', parkGreen, x - 6.35, 1.6, z + 5.1, 3.18, 0.82, 0.24);
+  for (const dx of [-7.75, -4.95]) part('box', parkGreen, x + dx, 0.85, z + 5.1, 0.17, 1.5, 0.24);
+  sign('CITY PARK', parkGreen, x - 6.35, 1.6, z + 5.26, 3.05, 0.75);
+  collide(x - 6.35, z + 5.1, 3.18, 0.24, 2.01);
 }
 
 function paintDirectory(ink, width, height) {
@@ -88,6 +97,15 @@ function paintDirectory(ink, width, height) {
     ink.fillRect(-w, -depth, w * 2, depth * 2);
     ink.restore();
   }
+  ink.strokeStyle = '#fff0b8';
+  ink.lineWidth = 3;
+  ink.setLineDash([5, 5]);
+  for (const { points } of walkingRoutes) {
+    ink.beginPath();
+    points.forEach(([x, z], index) => index === 0 ? ink.moveTo(...screen(x, z)) : ink.lineTo(...screen(x, z)));
+    ink.stroke();
+  }
+  ink.setLineDash([]);
   ink.textAlign = 'center';
   ink.font = 'bold 19px sans-serif';
   for (const [place, label, color] of [[marketSquare, 'MARKET', '#f4cf9c'], [meadow, 'MEADOW', '#c8e4a1']]) {
@@ -96,6 +114,14 @@ function paintDirectory(ink, width, height) {
     ink.fillRect(px - 42, pz - 13, 84, 26);
     ink.fillStyle = '#153847';
     ink.fillText(label, px, pz + 7);
+  }
+  for (const { label, points } of walkingRoutes.slice(1)) {
+    const [px, pz] = screen(...points.at(-1));
+    ink.fillStyle = '#f4cf9c';
+    ink.fillRect(px - 53, pz - 12, 106, 24);
+    ink.fillStyle = '#153847';
+    ink.font = 'bold 15px sans-serif';
+    ink.fillText(label.toUpperCase(), px, pz + 5);
   }
   for (const { x, z } of parkingLots) {
     const [px, pz] = screen(x, z);
