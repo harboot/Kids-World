@@ -618,3 +618,41 @@ test('household extras toggle, replay, stay on their floor and reset without add
   area.reset();assert.equal(hinge.rotation.y,0);assert.equal(panel.position.x,-.25);assert.equal(water.visible,false);
   assert.deepEqual(area.missionStatus.missions,missionProgress());
 });
+
+test('tree house stairs are walkable, deck is protected and telescope and bench remain optional',async t=>{
+  const {worlds}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const x=11.25;
+  let z=6.95,feet=0;
+  for(let i=1;i<=69;i++){
+    const nextZ=6.95+i*.1;
+    const next=walkElevation(area,{x,z},x,nextZ,feet,true);
+    assert.notEqual(next,null,'climb at '+nextZ);
+    z=nextZ;feet=next;
+  }
+  assert.ok(Math.abs(feet-2.25)<1e-6);
+  assert.ok(area.blocksGround(9.65,13.2,PLAYER_RADIUS,feet));
+  assert.ok(area.blocksGround(x,14.45,PLAYER_RADIUS,feet));
+  const telescope=area.interactions.find(item=>item.label==='Look through telescope');
+  const bench=area.interactions.find(item=>item.label==='Sit in tree house');
+  assert.ok(telescope&&bench);
+  assert.ok(!telescope.reachable({x:12.32,z:13.42,y:EYE_HEIGHT}));
+  assert.ok(telescope.reachable({x:11.25,z:13.45,y:feet+EYE_HEIGHT}));
+  let options,exited=false;
+  telescope.act({guideCamera(look,opts){options=opts;look(.2,0);return()=>{exited=true;};}});
+  assert.equal(options.fov,28);assert.equal(telescope.active,false);
+  options.prompt.act();assert.ok(exited);assert.ok(telescope.active);
+  let pose;
+  bench.act({sit(p){pose=p;}});
+  assert.ok(pose.y>feet);
+  const flag=scene.getObjectByName('Tree house fluttering flag');
+  assert.ok(flag);
+  worlds.update(.3,new THREE.Vector3(x,feet+EYE_HEIGHT,z));
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+  for(let i=68;i>=0;i--){
+    const nextZ=6.95+i*.1;
+    const next=walkElevation(area,{x,z},x,nextZ,feet,true);
+    assert.notEqual(next,null,'descend at '+nextZ);z=nextZ;feet=next;
+  }
+  assert.ok(Math.abs(feet)<1e-6);
+});
