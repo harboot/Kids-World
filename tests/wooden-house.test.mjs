@@ -729,3 +729,28 @@ test('outdoor sky, sun and clouds animate without affecting missions or reduced 
   area.reset();assert.ok(cloud.position.equals(start));
   assert.deepEqual(area.missionStatus.missions,missionProgress());
 });
+
+test('aligned recessed planters, outdoor shadows and passing traffic remain decorative',async t=>{
+  const {worlds,reduceMotion}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const pots=area.obstacles.filter(o=>Math.abs(o.height-1.57)<1e-6&&o.right-o.left>5&&o.back-o.front>.89);
+  assert.equal(pots.length,2);
+  for(const p of pots)assert.ok(Math.abs((p.front+p.back)/2-(FRONT-.72))<1e-6);
+  assert.ok(area.blocksGround(11,FRONT+.30,PLAYER_RADIUS,0),'side boundary remains blocked');
+  const car=scene.getObjectByName('Neighborhood passing car 1');
+  const car2=scene.getObjectByName('Neighborhood passing car 2');
+  const shadow=scene.getObjectByName('Passing car contact shadow 1');
+  const ground=scene.getObjectByName('Neighborhood projected ground shadows');
+  assert.ok(car&&car2&&shadow&&ground?.material.map?.isDataTexture);
+  const start=car.position.x, outdoor=new THREE.Vector3(0,EYE_HEIGHT,10);
+  worlds.update(.1,outdoor);
+  assert.ok(car.position.x>start);
+  assert.equal(car.position.z,17.42);
+  assert.equal(shadow.position.x,car.position.x);
+  assert.ok(Math.abs(car.position.x-car2.position.x)>30);
+  const moved=car.position.x;
+  reduceMotion();worlds.update(.1,outdoor);
+  assert.equal(car.position.x,moved);
+  area.reset();assert.equal(car.position.x,start);
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+});
