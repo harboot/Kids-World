@@ -1,5 +1,5 @@
 {
-  "version": "2dcb497c8ea4450aaede2cb726c8b796010f35f5ee19317e1ff391c8ef74ef4d",
+  "version": "28ee9b02eee3fd1c1f08d925113ecf149a974f006deb5f0125e93acef19bcb3a",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "7ce0e5754089328bf379592f6d0585e557ef3ff0bd53b176891ac109c5f7d508"
+      "revision": "420901fcc075dd8b1cfd9876e97c0f77c46b34dba30697b2c1d02f24dee3f0e5"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -87,7 +87,7 @@
     },
     {
       "path": "./areas/arendelle-village/scenery.js",
-      "revision": "4367c569d65950683a1c06573087baf5eb8030d314e43fc0b3fdc1828662f735"
+      "revision": "7cc41c6c864956e15ee5b0799afd4674711e95d3386fab1add633a1802ca54dd"
     },
     {
       "path": "./areas/arendelle-village/shop-displays.js",
@@ -151,7 +151,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-panorama.js",
-      "revision": "515d5ea3cdca486ddc6598e56f3d3bbfa3a83dbf49347b25899249c7feada611"
+      "revision": "6785d691048a6c8df5a0af24cf382bfd9c8ebd7af605f852005f355538d94e4c"
     },
     {
       "path": "./areas/flower-garden/garden-pond.js",
@@ -171,7 +171,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "410cc40d1f3d571b8bfdd533ed26d111d8f3f3ea54d8a3d65d036d24637e4dcb"
+      "revision": "b997b240ae3af804177bdd81a2d7dd059c3338fbe1e74e50a16187e831225bb9"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -219,7 +219,7 @@
     },
     {
       "path": "./areas/frozen-castle/palace.js",
-      "revision": "a13a8fb78a98a3d3e8d749328d851cc50ba000e70f78317b188d700650349149"
+      "revision": "1d13124cbeefe622d3b33ddc21b693e3ace046ed4368291af4ca0288b037a8df"
     },
     {
       "path": "./areas/frozen-castle/party-terrace.js",
@@ -311,7 +311,7 @@
     },
     {
       "path": "./areas/kung-fu-hustle/masonry.js",
-      "revision": "80730c2e0baa58d17f68977d64a369ced948706b7bfd1f4355d6a50bd93a3f5e"
+      "revision": "6076248c81d2377f424fe658ee45c516e439fff02cac8733c408c59bbc102d56"
     },
     {
       "path": "./areas/kung-fu-hustle/metadata.js",
@@ -451,7 +451,7 @@
     },
     {
       "path": "./areas/military-base/scenery.js",
-      "revision": "6081391c2bca88091b9dd899adc77df843dd569e93ae4e476b75363ea521d9f3"
+      "revision": "dde3dd6dcf3b22ac059d4e85a01f9e1bed742a3463960c99cbd00d11750a9511"
     },
     {
       "path": "./areas/military-base/soldiers.js",
@@ -467,7 +467,7 @@
     },
     {
       "path": "./areas/military-base/terrain.js",
-      "revision": "aa017bb4ef813b57b396e25d95b7aa1248ee4d12fc9079c3cb84e2a4d8fd9be5"
+      "revision": "a12df6d57467e1d632e7975886b7ef126d1d08cab83195a6689db8d2906e4594"
     },
     {
       "path": "./areas/military-base/vehicles.js",
