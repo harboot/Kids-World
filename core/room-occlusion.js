@@ -1,6 +1,6 @@
 // Conservative portal clipping for explicitly enclosed rooms. Render-only.
 const rooms = new WeakMap();
-export function registerRoomOcclusion(THREE, scene, room, objects, portals, bounds) {
+export function registerRoomOcclusion(THREE, scene, room, objects, portals, bounds, { allowShadowCasters = false } = {}) {
   room.updateWorldMatrix(true,true);
   const matrix=room.matrixWorld.clone(), inverse=matrix.clone().invert();
   const apertures=portals.map(p=>{
@@ -14,7 +14,7 @@ export function registerRoomOcclusion(THREE, scene, room, objects, portals, boun
   });
   const meshes=[];
   for(const root of objects)root.traverse(object=>{
-    if(object.isMesh && !object.castShadow && !object.isSkinnedMesh &&
+    if(object.isMesh && (allowShadowCasters || !object.castShadow) && !object.isSkinnedMesh &&
        !object.isBatchedMesh && !object.morphTargetInfluences && object.frustumCulled)meshes.push(object);
   });
   if(!rooms.has(scene)) rooms.set(scene,{entries:[],frustum:new THREE.Frustum(),projection:new THREE.Matrix4(),
@@ -66,11 +66,26 @@ export function withRoomOcclusion(scene,camera,render,stats) {
     for(const entry of state.entries){
       state.local.copy(state.eye).applyMatrix4(entry.inverse);
       if(nearRoom(entry,state.local))continue;
+      // Restore the room-level rejection from Phase 3.3 before fine clipping.
+      // Direction filtering is safe for interior bounds, but not for an
+      // arbitrary root with geometry that may extend beyond the room.
+      if (!entry.apertures.some(p=>state.frustum.intersectsBox(p.box))) {
+        let removed=0;
+        for(const root of entry.objects){
+          if(!root.visible)continue;
+          root.visible=false;hidden.push(root);removed++;
+        }
+        if(stats&&removed){stats.culled++;stats.meshes+=entry.meshes.length;}
+        continue;
+      }
       const portals=activePortals(entry,state.local,state.frustum);
       if(portals.some(p=>!prepareCone(p,state.eye)))continue;
       let removed=0,remaining=0;
       for(const mesh of entry.meshes){
-        if(!mesh.visible)continue;
+        if(!mesh.visible || !mesh.layers.test(camera.layers))continue;
+        let ancestor=mesh.parent, visible=true;
+        while(ancestor){if(!ancestor.visible){visible=false;break;}ancestor=ancestor.parent;}
+        if(!visible)continue;
         // Avoid work for meshes already outside the native camera frustum.
         if(!meshSphere(mesh,state,entry)){remaining++;continue;}
         const sphere=state.sphere;
