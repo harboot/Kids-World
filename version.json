@@ -1,5 +1,5 @@
 {
-  "version": "f3703d54051bcced0b49a53a2cc5236f74e838bd5ae9ac7cd4a5ff6369240af3",
+  "version": "6eec4e504ddb06daa49f439d3590ba7aa49d48ceada56184dbce9de0c367caa7",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "c11993d6ae17be3864d175faf6607df138fc50b026cc9c7ac8f66dc82507bc25"
+      "revision": "35abd6e6c131018f2ded6f338afa6303433213914c358d6f925620a9fb168c63"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -567,7 +567,7 @@
     },
     {
       "path": "./areas/princess-gallery/index.js",
-      "revision": "ba102085ea0c713b7e6326552bee6a470caa8b14f820b4aef27f12bbe73892e6"
+      "revision": "3c762f7e7eb27ff5f8054bdcd3e5c948d088620f340b4713bb46d6ec7b5ce086"
     },
     {
       "path": "./areas/princess-gallery/interaction-audio.js",
@@ -619,7 +619,7 @@
     },
     {
       "path": "./areas/princess-gallery/parts.js",
-      "revision": "c83a09fc043df055fa858a184ed39c086fc13c089d4a3b85ab4e1f3142f04af9"
+      "revision": "3e80a716210182cedf7f4af492439c7feb5e1381274c0a7e9b63ef3996e3d508"
     },
     {
       "path": "./areas/princess-gallery/preview-display.js",
@@ -974,6 +974,10 @@
       "revision": "53875a0a0ebb9ff4d1f1db9e010a6ef3b939b74c953ffa34cf1c0d95b2ca9ba3"
     },
     {
+      "path": "./core/collision-grid.js",
+      "revision": "bd5c1d25b6ed778a6d5e896e7a40f8d6b73bd95aee84a90702568f278228b04d"
+    },
+    {
       "path": "./core/controls.js",
       "revision": "df73d2510137e9680d1dc52d4c8925a12537a44b711ab999272bcd93831c4ba5"
     },
@@ -987,11 +991,11 @@
     },
     {
       "path": "./core/frame-meter.js",
-      "revision": "ad2e7f0b26e65829c36f110c47c0b6734b36dd467de9003805b3839b95ba8629"
+      "revision": "92f77c3aba06c14d4c5d3734e4ca9f4aad5426d01b9334af83f5d0c252af709f"
     },
     {
       "path": "./core/game.js",
-      "revision": "d854c5d245e5c90ce0bb03816d38c01f98646bcc3362c67cad4164433c2a2d43"
+      "revision": "ae5a3cbf5285067159cef2ca672a0e4ff78f33c8849312335dde0fd7a215ad29"
     },
     {
       "path": "./core/geometry.js",
@@ -1103,7 +1107,7 @@
     },
     {
       "path": "./core/movement.js",
-      "revision": "415ceed9b1b764b8b5ae008c08044c482b7277b24120f27e24361f8dc9fc4c87"
+      "revision": "ba4909ef0ed971c6606a48c08f3e743dcf32a146f149034e7aa8581509b11228"
     },
     {
       "path": "./core/object-distance.js",
