@@ -89,18 +89,18 @@ export function addGardenDecor(THREE,{scene,camera,mesh,box,facet,matte,batchPar
   for(let i=0;i<30;i++){
     const x=17.0+(i%6)*.64+(random()-.5)*.15,z=-9.3+Math.floor(i/6)*.66+(random()-.5)*.14;
     const y=ground(x,z),h=1.15+random()*.58,r=.22+random()*.05;
-    stems.push([x,y+h/2,z,.032,h,.032]);
-    leaves.push([x-.13,y+h*.47,z,.21,.045,.10,-.25,.12],[x+.13,y+h*.68,z,.21,.045,.10,.35,-.1]);
-    centers.push([x,y+h,z+.045,r*.79,r*.79,.075]);
+    stems.push([x,y+h/2,z,.032,h,.032,0,0,x,y,z]);
+    leaves.push([x-.13,y+h*.47,z,.21,.045,.10,-.25,.12,x,y,z],[x+.13,y+h*.68,z,.21,.045,.10,.35,-.1,x,y,z]);
+    centers.push([x,y+h,z+.045,r*.79,r*.79,.075,0,0,x,y,z]);
     for(let j=0;j<10;j++){
       const a=j*TAU/10;
-      petals.push([x+Math.cos(a)*r,y+h+Math.sin(a)*r,z,.10,.12,.043,0,0]);
+      petals.push([x+Math.cos(a)*r,y+h+Math.sin(a)*r,z,.10,.12,.043,0,0,x,y,z]);
     }
   }
-  instances(cylinder,color(0x648b42),stems,null,false,0,true);
-  instances(facet,color(0x7fa64a),leaves,null,false,0,true);
-  instances(round,color(0x78512e),centers,null,false,0,true);
-  instances(round,color(0xf5c94e),petals,null,false,0,true);
+  instances(cylinder,color(0x648b42),stems,null,false,0,true,true);
+  instances(facet,color(0x7fa64a),leaves,null,false,0,true,true);
+  instances(round,color(0x78512e),centers,null,false,0,true,true);
+  instances(round,color(0xf5c94e),petals,null,false,0,true,true);
 
   const capRows=[],stemRows=[],dotRows=[],capColors=[];
   const mushColors=[0xe77784,0xf1a253,0xab8bd2,0x72b6c5,0xe5ca65];

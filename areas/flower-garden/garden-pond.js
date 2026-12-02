@@ -94,8 +94,8 @@ export function addPond(THREE, { scene, mesh, box, facet, matte, obstacles, inst
     seedPods.push([x + 0.12, y + h * 0.97, z, 0.052, 0.125, 0.05, angle]);
   }
   instances(facet, matte(0xa9a792), stones);
-  instances(box, matte(0x55784c), reeds);
-  instances(facet, matte(0x8b6446), seedPods);
+  instances(box, matte(0x55784c), reeds, null, false, 0, true, true);
+  instances(facet, matte(0x8b6446), seedPods, null, false, 0, true, true);
 
   const fins = new THREE.BufferGeometry();
   fins.setAttribute('position', new THREE.Float32BufferAttribute([

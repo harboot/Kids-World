@@ -156,5 +156,5 @@ export function addHillPath(THREE, { scene, getTerrainHeight, instances, matte }
   blades.computeVertexNormals();
   const grass = matte(0x668a43);
   grass.side = THREE.DoubleSide;
-  instances(blades, grass, tufts);
+  instances(blades, grass, tufts, null, false, 0, true, true);
 }

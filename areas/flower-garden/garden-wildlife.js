@@ -191,6 +191,7 @@ export function addGardenWildlife(THREE,{scene,getTerrainHeight:ground,reducedMo
   }
   function reset(){elapsed=0;pose(0,null,true);}
   reset();
-  return {update(dt,player){if(disposed||!Number.isFinite(dt)||dt<=0)return;elapsed+=dt;pose(dt,player);},reset,
+  const waterActors = {ducks:ducks.map(d=>d.g),frog};
+  return {waterActors,update(dt,player){if(disposed||!Number.isFinite(dt)||dt<=0)return;elapsed+=dt;pose(dt,player);},reset,
     unload(){if(disposed)return;disposed=true;root.removeFromParent();for(const r of resources)r.dispose();}};
 }
