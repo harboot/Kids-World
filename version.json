@@ -1,5 +1,5 @@
 {
-  "version": "f187baafa9df839a41c02d471e563f430af2ad64972831d6435c0ff959787848",
+  "version": "2e5339a7dd449e3121ab78d87a867ced33adfbdac6ed37f12a648b27d1a50c80",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "646bc8451b1b679073f70c8d08805573b00b2776d95bc7e5dc42a7eea70b4e92"
+      "revision": "af47246f3b994f265b6ee43c9006546a6031294c3105ef6f742b06156cc04b54"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -126,8 +126,12 @@
       "revision": "ae845e778b3885a55f9e29ae92f132fc7d222e893ca692d76f44b87ebfc239ba"
     },
     {
+      "path": "./areas/career-city/district-decor.js",
+      "revision": "886532f095c0c3086932c879245f9a254c58cb20c71435af60837799591aae21"
+    },
+    {
       "path": "./areas/career-city/index.js",
-      "revision": "9535f86873d153669246c224efc6679ef82cdf8954bae27bd4aae0023f503150"
+      "revision": "7f393e34080ce6163aeb08bd1aeac38b81898ef0f46fd8a27a2eb6ce0e7c9857"
     },
     {
       "path": "./areas/career-city/layout.js",
