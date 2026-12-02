@@ -29,6 +29,7 @@ import { buildTankCourse } from './tank-course.js';
 import { buildObservationProps } from './observation-props.js';
 import { buildGenerator } from './generator.js';
 import { buildEnergyReactor } from './energy-reactor.js';
+import { buildAutomatedArms } from './automated-arms.js';
 import { buildRobotHangar } from './robot-hangar.js';
 import { metadata } from './metadata.js';
 import { music } from './music.js';
@@ -56,6 +57,7 @@ export const militaryBase = {
     const robotMaintenance = buildRobotMaintenance(kit, moving, actors);
     const hangar = buildRobotHangar(kit, moving, { camera, reducedMotion, carryPlayer, notify });
     const titanWorkers = buildTitanWorkers(kit, moving, actors);
+    const automatedArms=buildAutomatedArms(kit,moving,generator);
     const hologram=buildHeadquartersHologram(kit);
     const headquartersCrew = buildHeadquartersCrew(kit,moving,actors,generator,hologram);
     const traversal = buildPerimeter(kit);
@@ -117,6 +119,7 @@ export const militaryBase = {
         headquartersCrew.update(0);
         headquartersDoor.reset();
         energyReactor.update(0,reducedMotion());
+        automatedArms.update(0,undefined,reducedMotion(),true);
         soldiers.update(0, 0);
         actors.sync();
         lighting.update(metadata.spawn);
@@ -141,6 +144,7 @@ export const militaryBase = {
         headquartersCrew.update(time,dt,missions.viewPosition ?? position ?? camera?.position);
         headquartersDoor.update(dt,position ?? camera?.position);
         energyReactor.update(time,reducedMotion());
+        automatedArms.update(dt,missions.viewPosition ?? position ?? camera?.position,reducedMotion());
         actors.sync();
         lighting.update(missions.viewPosition ?? position ?? camera?.position ?? metadata.spawn);
         moving.update();
