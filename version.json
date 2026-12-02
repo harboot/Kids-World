@@ -1,5 +1,5 @@
 {
-  "version": "b790c65782dbfb5b698779ddc733a37aae02bb621a36428c150ce944a1e7cc97",
+  "version": "4a7f5b3c188f9fef37e9bd628987395d1ddcb8e86c979fb44575536f94d88031",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "bf5063c0022d8715d2aa64557613c2147fc305767f9da88ad0dc699438076fc8"
+      "revision": "ed4357aa13048cbf2315c966022b632671cb72b3b74c17c1df08dcabbe49633a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -115,7 +115,7 @@
     },
     {
       "path": "./areas/career-city/batches.js",
-      "revision": "fd7c108ce7cb5fc937f0b0a59f00ef87bce113a97378c8886ac42b45ab48e80e"
+      "revision": "286d4afd596fea2c7e331e848cc1050d3fa6c36597d72f40a5a102001c369221"
     },
     {
       "path": "./areas/career-city/buildings.js",
@@ -127,11 +127,11 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "00d1ee11c434f96445a219ce33a6efb262fc2e680dfb069cf821ccb02d8cde86"
+      "revision": "52da8fd8fb7cf4fb5b1bdc8e5bd76523511bf2247e0e02f5473b6756af0796f2"
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "decd05e343f274a81d68c03933e8be8f6c2f53c3c67f98c8e58c46d7484e7f56"
+      "revision": "96126dd57b817afcd0101dff808db331113737687ca54cdd8730feea1997d596"
     },
     {
       "path": "./areas/career-city/metadata.js",
@@ -139,11 +139,15 @@
     },
     {
       "path": "./areas/career-city/park.js",
-      "revision": "27b0d044562d1a8f13acb440b957240b55e8c217b7e882e1cacaccaf9d7075fa"
+      "revision": "a00f5c9af419999b33d9ba0eba07e9528443661e0d3408dd778163d96dee6dc4"
     },
     {
       "path": "./areas/career-city/plazas.js",
       "revision": "fc74731fb202e927d9d2c504b2938b2e8a5cfcd3eb065cc7a9ad483de4b0bf35"
+    },
+    {
+      "path": "./areas/career-city/street-furniture.js",
+      "revision": "0c21eb1463502e2cda1450f1d356c15e3b401340191af23a071d81af96d1c544"
     },
     {
       "path": "./areas/career-city/streets.js",
