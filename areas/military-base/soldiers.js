@@ -4,6 +4,8 @@ import { fence, lookout, repairTank } from './layout.js';
 import { ink } from './scenery.js';
 import { selectPatrolSegment } from './ambient-patrols.js';
 import { playerBlocksMotion } from './actor-barriers.js';
+import { createRoadsidePlacement } from './roads.js';
+import { createSoldierActivity } from './soldier-activities.js';
 
 const uniforms = {
   guard: { jacket: 0x5c8e67, trousers: 0x516950, helmet: 0xa5aa65, vest: 0x41655b, patch: 0xe0b554 },
@@ -16,7 +18,7 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
   const { group, groundShadow } = kit;
   const { add } = moving;
   const poses = [];
-  const actorSites=[];
+  const actorSites=[], patrolSegments=[];
   const gestures = new Map();
   // The model faces +Z, so its right shoulder is on local -X.
   const { THREE } = kit;
@@ -38,7 +40,7 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
     const skin = skinTones[index % skinTones.length];
     const colors = uniforms[role];
     const npc = group(name, x, elevation, z, yaw, parent);
-    if(parent===kit.scene)actorSites.push([x,z]);
+    if(parent===kit.scene){actorSites.push([x,z]);if(route)patrolSegments.push([x,z,route[0],route[1]]);}
     const rig=createMilitaryHuman(kit,moving,npc,{
       id:'military-'+index,body:{preset:role==='guard'?'muscular':'normal',height:1.68,
         shoulderWidth:.49,hipWidth:.218,armThickness:1.04,legThickness:1.03,headSize:1.04},
@@ -106,6 +108,7 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
       add(map,'box',0x9c7750,.07,.016,.04,.29,.006,.018,[0,-.5,0]);
       add(map,'box',0x9d5143,.14,.021,-.06,.038,.006,.038);
     }
+    const activity=createSoldierActivity(kit,moving,rig,action);
     const shouldPose = createAnimationDistanceGate();
     const radius=.36;
     if(action!=='sleep')actors?.add(npc,radius,1.75);
@@ -150,6 +153,7 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
         knees[i].rotation.x=Math.max(0,-swing)*gait*.65;
         ankles[i].rotation.x=-legs[i].rotation.x-knees[i].rotation.x;
       }
+      if(activity){activity(time,index,stopped);return;}
       // Non-mission activities use the same throttled rig update as patrols.
       if(action==='boxing'){
         const t=time*2.35+index*.97;
@@ -300,6 +304,45 @@ export function buildSoldiers(kit, moving, actors, playerRadius) {
   }
   const mapSite=chooseSite([[-7.2,11.8],[-21.2,8.6],[-22.5,16.1],...socialSites],.80);
   if(mapSite)person('Field map reading soldier','guard',...mapSite,.25,'map');
+  // Background jobs stay on pedestrian aprons, not the vehicle lanes.
+  // Candidate search is load-time only; no new raycasts in the frame loop.
+  const place=createRoadsidePlacement(kit);
+  const jobs=[
+    ['Radio operator','guard','radio',-24.8,14.4,.40],
+    ['Lookout observer','guard','binoculars',-50.6,-44.8,Math.PI],
+    ['Stretching soldier','guard','stretch',-20.4,-43.3,.18],
+    ['Squat training soldier','guard','squat',-24.0,-42.3,.18],
+    ['Weight training soldier','guard','dumbbell',-23.5,-30.0,.2],
+    ['Barracks yard cleaner','crew','sweep',-36.4,16.0,1.4],
+    ['Supply inventory checker','crew','clipboard',54.0,9.1,-.50],
+    ['Water break soldier','guard','drink',-34.5,12.4,.30],
+    ['Supply parcel handler','crew','crate',54.3,-13.2,.35],
+    ['Equipment service mechanic','crew','wrench',-36.5,36.5,Math.PI],
+    ['Ground crew signaler','crew','signal',50.8,-21.0,Math.PI],
+    ['Equipment diagnostics soldier','crew','tablet',-19.4,39.6,.45],
+  ];
+  const reserved=(x,z)=>{
+    // Preserve the hospital entrance, lift approach, helipad and forklift aisle.
+    if(Math.hypot(x-21,z+35)<12.5||Math.hypot(x+39.5,z+30.1)<4.2||
+      Math.hypot(x-24.4,z-3)<4.6||(x>36&&x<54&&z>13&&z<23))return true;
+    return patrolSegments.some(([ax,az,bx,bz])=>{
+      const dx=bx-ax,dz=bz-az,len=dx*dx+dz*dz;
+      const t=len?Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/len)):0;
+      return Math.hypot(x-ax-t*dx,z-az-t*dz)<1.25;
+    });
+  };
+  for(const [name,role,action,x,z,yaw] of jobs){
+    let site=null;
+    for(let radius=0;radius<=7&&!site;radius+=.75){
+      const samples=radius===0?1:16;
+      for(let i=0;i<samples;i++){
+        const a=i*2*Math.PI/samples,px=x+radius*Math.cos(a),pz=z+radius*Math.sin(a);
+        if(!clearSite(px,pz,1.0)||reserved(px,pz)||!place(px,pz,0))continue;
+        site=[px,pz];break;
+      }
+    }
+    if(site)person('Ambient duty '+name,role,...site,yaw,action);
+  }
   const sleeper={point:{x:localPoint.x,y:localPoint.y,z:localPoint.z},wake(){if(wakeTime<0)wakeTime=0;},get ready(){return wakeTime>=1.25;}};
   return {
     sleeper,
