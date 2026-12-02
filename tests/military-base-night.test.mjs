@@ -253,3 +253,18 @@ test('visible energy pipes avoid asphalt and all building interiors',()=>{
   }
   area.unload();
 });
+
+test('energy conduits at barracks entrances are low profile while other sections remain raised',()=>{
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
+  const area=militaryBase.load({THREE,scene,camera});
+  const spans=scene.getObjectByName('Reactor power distribution').userData.visibleGroundSpans;
+  assert.ok(spans.some(s=>s.mode==='pipe'));
+  assert.ok(spans.some(s=>s.mode==='flat'));
+  const barracks=spans.filter(({a,b})=>[a,b].some(p=>p[0]>-42&&p[0]<-34.5&&p[2]>-15&&p[2]<15));
+  assert.ok(barracks.length>0);
+  for(const span of barracks){
+    assert.equal(span.mode,'flat');
+    assert.ok(span.a[1]<.08&&span.b[1]<.08);
+  }
+  area.unload();
+});
