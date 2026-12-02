@@ -5,7 +5,7 @@ import { floorHeight, PLAYER_RADIUS, walkElevation } from '../core/movement.js';
 import { createWorldManager, resolveArea } from '../core/world-manager.js';
 import { areas } from '../game.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { infillLots, park, roadEdges, walkingRoutes } from '../areas/career-city/layout.js';
+import { infillLots, park, roadEdges, siteFootprint, sites, walkingRoutes, workplaceLots, worldPoint } from '../areas/career-city/layout.js';
 import { sidewalkHeight } from '../areas/career-city/streets.js';
 
 test('Career City routes as a public area and resets to its City Park spawn', async t => {
@@ -106,6 +106,27 @@ test('signed routes keep a 1.5-unit corridor and the northeast parking entrance 
     for (let z = -90; z <= -76; z += 0.25) {
       const elevation = walkElevation(world, { x, z: z - 0.25 }, x, z, 0, true);
       assert.ok(elevation !== null && elevation < sidewalkHeight, 'parking aisle stays unobstructed');
+    }
+  }
+});
+
+test('the new workshop facade and bank portico keep their entrances open', async () => {
+  const { default: city } = await areas['career-city'].loadModule();
+  const world = city.load({ THREE, scene: new THREE.Scene() });
+
+  for (const id of ['auto-workshop', 'bank']) {
+    const lot = workplaceLots.find(entry => entry.id === id);
+    const { front, openings } = siteFootprint(sites[id]);
+    const { x } = id === 'auto-workshop' ? openings[1] : openings.at(-1);
+    let from;
+    let feet = 0;
+    for (let z = 20; z >= front - 0.83; z -= 0.2) {
+      const [worldX, worldZ] = worldPoint(lot, x, z);
+      const next = { x: worldX, z: worldZ };
+      const elevation = walkElevation(world, from ?? next, next.x, next.z, feet, true);
+      assert.notEqual(elevation, null, id + ' entrance remains traversable');
+      feet = floorHeight(world, next.x, next.z, elevation);
+      from = next;
     }
   }
 });
