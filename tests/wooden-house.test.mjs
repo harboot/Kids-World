@@ -754,3 +754,28 @@ test('aligned recessed planters, outdoor shadows and passing traffic remain deco
   area.reset();assert.equal(car.position.x,start);
   assert.deepEqual(area.missionStatus.missions,missionProgress());
 });
+
+test('neighborhood sedan has solid framed glazing and residents have decorative routines',async t=>{
+  const {worlds,reduceMotion}=fixture();t.after(worlds.unload);
+  const {area,scene}=await worlds.load(house);
+  const car=scene.getObjectByName('Neighborhood passing car 1');
+  assert.ok(car.getObjectByName('Sedan cabin roof'));
+  assert.ok(car.getObjectByName('Sedan windshield'));
+  assert.ok(car.getObjectByName('Sedan rear window'));
+  const names=['Neighbor reading newspaper','Neighbor watering flowers','Neighbor sweeping porch',
+    'Neighbor chatting A','Neighbor chatting B','Neighbor walking on sidewalk'];
+  const actors=names.map(n=>scene.getObjectByName(n));
+  assert.ok(actors.every(a=>a?.userData.humanoidRigVersion&&a.position.z>YARD.front));
+  const paper=scene.getObjectByName('Open newspaper'),broom=scene.getObjectByName('Neighbor broom');
+  assert.ok(paper&&broom);
+  const x=actors[5].position.x,angle=paper.rotation.x;
+  const outside=new THREE.Vector3(0,EYE_HEIGHT,13);
+  for(let i=0;i<10;i++)worlds.update(.1,outside);
+  assert.notEqual(actors[5].position.x,x);
+  assert.notEqual(paper.rotation.x,angle);
+  const moved=actors[5].position.x;
+  reduceMotion();worlds.update(.1,outside);
+  assert.equal(actors[5].position.x,moved);
+  area.reset();assert.equal(actors[5].position.x,x);
+  assert.deepEqual(area.missionStatus.missions,missionProgress());
+});

@@ -7,7 +7,7 @@ import { buildFurniture } from './furniture.js';
 import { buildInterior, createHouseBuilder } from './interior.js';
 import { BACK, FRONT, SIDE, UPSTAIRS, YARD, outsideFrontGarden, buildUpperFloor, houseCeiling, houseGround, upstairsBlockers } from './layout.js';
 import { metadata } from './metadata.js';
-import { buildNeighborhoodAtmosphere, buildOutdoorShadows, buildNeighborhoodTraffic } from './neighborhood.js';
+import { buildNeighborhoodAtmosphere, buildOutdoorShadows, buildNeighborhoodTraffic, buildNeighborhoodResidents } from './neighborhood.js';
 import { music } from './music.js';
 import { furnishUpperHall } from './upstairs-decor.js';
 
@@ -32,6 +32,7 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
   const flowers=buildGarden(THREE,scene,builder);
   buildOutdoorShadows(THREE,scene);
   const traffic=buildNeighborhoodTraffic(THREE,scene,builder,{reducedMotion});
+  const residents=buildNeighborhoodResidents(THREE,scene,builder,{reducedMotion});
   const treeHouse=buildTreeHouse(THREE,scene,builder,{reducedMotion});
   const dogHouse=buildDogHouse(THREE,scene,builder,{obstacles,treeHouse,reducedMotion});
   furnishUpperHall(THREE, scene, builder);
@@ -78,6 +79,7 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
       dogHouse.reset();
       atmosphere.reset();
       traffic.reset();
+      residents.reset();
       activities.resets.forEach(reset=>reset());
       sparkles.hide();
     },
@@ -91,6 +93,7 @@ function loadHouse({ THREE, scene, camera, viewmodel, signal, playCue = () => {}
       dogHouse.update(dt,position);
       atmosphere.update(dt,position);
       traffic.update(dt,position);
+      residents.update(dt,position);
     },
     unload() {
       dogHouse.reset();
