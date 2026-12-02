@@ -6,6 +6,7 @@ import { addSite } from './buildings.js';
 import { addDaylight } from './daylight.js';
 import { addDistrictDecor } from './district-decor.js';
 import { addInfill } from './infill.js';
+import { addLandscapeDetails } from './landscape-details.js';
 import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js';
 import { metadata } from './metadata.js';
 import { addPark } from './park.js';
@@ -99,6 +100,7 @@ export default {
     addStreetscape(city, localCity);
     addDistrictDecor(city, localCity);
     addPocketSpaces(localCity);
+    addLandscapeDetails(city);
     const groves = [
       [-109, -82, 4.8], [-108, -63, 5.7], [-109, -28, 4.9], [-109, 16, 5.8], [-109, 58, 5.4],
       [-76, -105, 5.5], [-48, -106, 4.4], [-19, -107, 6.2], [16, -106, 4.8], [46, -106, 5.1], [77, -106, 5.8],

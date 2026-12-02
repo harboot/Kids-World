@@ -1,5 +1,5 @@
 {
-  "version": "3a5bdb7f5c982855be3da896c1cafb6e08129a0ce32bf84c9ce1b5256a630105",
+  "version": "b05283ef99a19df48d9ba12cd028f619902ca3552a5916ea9e9c8411fe02c75e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d7e3002a8273adcd541dcb69b80d207a838a15def5ad4b0f315a366ed1e0d256"
+      "revision": "d5f44760d31df4bbba8369c4b2fb93b639c3078fc6fcfe2c47cd7c6d7edefab8"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -115,11 +115,11 @@
     },
     {
       "path": "./areas/career-city/batches.js",
-      "revision": "acf35a4fde433d28f3f3bd4bb6f1adbfca2aa30f132f210d488bffc5ec3132b0"
+      "revision": "5fea31adfa8fa7983f31a8bb4d39c9e78a93de154b7e8081bd75d9ac6aab0831"
     },
     {
       "path": "./areas/career-city/buildings.js",
-      "revision": "1eb14a30141f5758db4f37b067b42d983c4a880b6634bf6dd0a6d3bdb7600fc0"
+      "revision": "53f00e31cbc5c08201cd9d51ac3994d0ba8250ab90c3bf51049bd40539cb815f"
     },
     {
       "path": "./areas/career-city/career-city.jpg",
@@ -131,15 +131,19 @@
     },
     {
       "path": "./areas/career-city/district-decor.js",
-      "revision": "886532f095c0c3086932c879245f9a254c58cb20c71435af60837799591aae21"
+      "revision": "f1310714e7c753277f35891f781bc7df387b5d35a8310de96eea4314d09fc553"
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "abe5d60cde52caed072763039bc27d7af71112a77282a751ec8c9f63e2f61ca7"
+      "revision": "94df820dc28e6695c82eaab76d6f3ea6986975b25aa6a74401a57e58d342a23f"
     },
     {
       "path": "./areas/career-city/infill.js",
-      "revision": "eaf334a413bb369fd1ad0b9645b15db31388ac5b6363f4cf0274dd76d07489ce"
+      "revision": "355eaa9fb6245110dccea460b2f0efc1c11f8343f7334497f99f6f60ed95a0fe"
+    },
+    {
+      "path": "./areas/career-city/landscape-details.js",
+      "revision": "8f097e4bd99f8b40a8c5feb30f92dfdf8c889e1a70fbb703cf9d629abcb98fd8"
     },
     {
       "path": "./areas/career-city/layout.js",
@@ -164,6 +168,10 @@
     {
       "path": "./areas/career-city/props.js",
       "revision": "e0917c31303283ded8516104179cf8423f471b3406626d00f54505687019f68f"
+    },
+    {
+      "path": "./areas/career-city/roof-details.js",
+      "revision": "9aa3a2d11f1f51033a18e10b66723fd09c2beeba0abea078021e5db73d606738"
     },
     {
       "path": "./areas/career-city/shop-displays.js",

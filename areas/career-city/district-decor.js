@@ -1,4 +1,5 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
+import { addHangingBasket } from './landscape-details.js';
 import { marketSquare, meadow, park } from './layout.js';
 import { curb } from './streets.js';
 
@@ -36,6 +37,7 @@ function addParkGateway({ part, collide, sign }, x, z) {
     part('box', teal, postX, 4.55, z, 0.52, 0.72, 0.53);
     part('roof', gold, postX, 4.98, z, 0.66, 0.25, 0.67);
     collide(postX, z, 0.77, 0.73, 4.82);
+    addHangingBasket(part, postX, 3.98, z, -side);
   }
   part('box', teal, x, plaqueY, z, 6.67, 0.8, 0.46);
   part('box', cream, x, plaqueY + 0.45, z, 6.94, 0.12, 0.62);
