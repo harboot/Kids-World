@@ -3,17 +3,18 @@ import { paintCanvasTexture, rectangleBounds, SURFACE_GAP } from '../../core/geo
 import { PLAYER_RADIUS } from '../../core/movement.js';
 import { createCityBatches } from './batches.js';
 import { addInfill, addSite } from './buildings.js';
-import { avenues, blocks, sites } from './layout.js';
+import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js';
 import { metadata } from './metadata.js';
 import { addPark } from './park.js';
-import { addBlockBase, addCityLimits, addStreets } from './streets.js';
+import { addPublicSpaces } from './plazas.js';
+import { addCityLimits, addStreets, addTree } from './streets.js';
 
 export default {
   ...metadata,
   load({ THREE, scene }) {
     const sky = 0xa5daea;
     scene.background = new THREE.Color(sky);
-    scene.fog = new THREE.Fog(sky, 56, 113);
+    scene.fog = new THREE.Fog(sky, 70, 115);
     scene.add(new THREE.HemisphereLight(0xfff6d7, 0x9db5aa, 2.0));
     const sun = new THREE.DirectionalLight(0xffefd2, 2.05);
     sun.position.set(-32, 58, 39);
@@ -33,16 +34,17 @@ export default {
       });
     }
 
-    function board(x, y, z, width, height, canvasWidth, canvasHeight, paint) {
+    function board(x, y, z, width, height, canvasWidth, canvasHeight, paint, yaw = 0) {
       const map = paintCanvasTexture(THREE, globalThis.document, canvasWidth, canvasHeight, paint);
       if (!map) return;
       const mesh = new THREE.Mesh(boardGeometry, new THREE.MeshBasicMaterial({ map }));
       mesh.position.set(x, y, z);
+      mesh.rotation.y = yaw;
       mesh.scale.set(width, height, 1);
       scene.add(mesh);
     }
 
-    function sign(label, color, x, y, z, width, height, canvasWidth = 768, canvasHeight = 120) {
+    function sign(label, color, x, y, z, width, height, canvasWidth = 768, canvasHeight = 120, yaw = 0) {
       board(x, y, z, width, height, canvasWidth, canvasHeight, (ink, w, h) => {
         ink.fillStyle = '#' + color.toString(16).padStart(6, '0');
         ink.fillRect(0, 0, w, h);
@@ -55,21 +57,54 @@ export default {
         ink.strokeStyle = '#243746';
         ink.strokeText(label.toUpperCase(), w / 2, h * 0.52, w * 0.95);
         ink.fillText(label.toUpperCase(), w / 2, h * 0.52, w * 0.95);
-      });
+      }, yaw);
     }
 
-    part('plane', 0x8fba78, 0, -SURFACE_GAP.trim, 0, 380, 380, 1);
-    addStreets(city);
-    for (const [row, line] of blocks.entries()) {
-      const z = (avenues[row] + avenues[row + 1]) / 2;
-      for (const [column, kind] of line.entries()) {
-        const x = (avenues[column] + avenues[column + 1]) / 2;
-        addBlockBase(city, x, z, row, column);
-        if (kind === 'park') addPark(city, x, z);
-        else if (Object.hasOwn(sites, kind)) addSite(city, sites[kind], x, z);
-        else addInfill(city, kind, x, z, row * 3 + column);
-      }
+    function localCity(lot) {
+      const sin = Math.sin(lot.yaw);
+      const cos = Math.cos(lot.yaw);
+      return {
+        part(shape, color, x, y, z, width, height, depth, options) {
+          const [worldX, worldZ] = worldPoint(lot, x, z);
+          part(shape, color, worldX, y, worldZ, width, height, depth, { ...options, yaw: lot.yaw + (options?.yaw ?? 0) });
+        },
+        collide(x, z, width, depth, height) {
+          const [worldX, worldZ] = worldPoint(lot, x, z);
+          const boundWidth = Math.abs(cos) * width + Math.abs(sin) * depth;
+          const boundDepth = Math.abs(sin) * width + Math.abs(cos) * depth;
+          collide(worldX, worldZ, boundWidth, boundDepth, height, (px, pz, radius) => {
+            const dx = px - worldX;
+            const dz = pz - worldZ;
+            const across = Math.max(0, Math.abs(dx * cos - dz * sin) - width / 2);
+            const forward = Math.max(0, Math.abs(dx * sin + dz * cos) - depth / 2);
+            return across * across + forward * forward < radius * radius;
+          });
+        },
+        sign(label, color, x, y, z, width, height, canvasWidth, canvasHeight) {
+          const [worldX, worldZ] = worldPoint(lot, x, z);
+          sign(label, color, worldX, y, worldZ, width, height, canvasWidth, canvasHeight, lot.yaw);
+        },
+      };
     }
+
+    part('plane', 0x8fba78, 0, -SURFACE_GAP.trim, 0, 560, 560, 1);
+    addStreets(THREE, scene, city);
+    addPark(city, park.x, park.z);
+    addPublicSpaces(city);
+    for (const lot of workplaceLots) addSite(localCity(lot), sites[lot.id], 0, 0);
+    for (const [index, lot] of infillLots.entries()) addInfill(localCity(lot), lot, index);
+    const groves = [
+      [-100, -92, 5.5], [-94, -87, 4.8], [-89, -99, 6.2], [-81, -95, 4.4], [-97, -78, 4.5],
+      [96, -89, 5.7], [88, -94, 4.8], [82, -103, 6.5], [105, -79, 5.2], [59, -91, 4.5],
+      [96, 76, 5.8], [103, 99, 6.2], [106, 83, 4.4], [101, 67, 5.5], [68, 105, 4.8],
+      [-95, 89, 6.1], [-101, 77, 5.4], [-89, 98, 5.7], [-76, 99, 4.5], [-105, 91, 4.6],
+      [-29, -60, 5], [-23, -58, 4.6], [18, -59, 4.1], [38, -61, 4.3], [54, -30, 4.3],
+      [-64, 4, 4.4], [-36, 5, 3.8], [-22, 6, 4.2], [-83, 27, 4.4], [-88, 18, 4.2],
+      [13.8, -6.9, 4.8], [16, 20.5, 4.7], [-11, 20, 4.1], [57, 8, 4.8], [72, 20, 4.2],
+      [34, 58, 4.3], [29, 57, 3.9], [71, 61, 4.7], [51, 77, 4.2], [-60, 68, 4.1],
+      [-27, 58, 3.8], [-19, 57, 3.6], [-4, 59.2, 3.4], [12, 58.4, 3.9],
+    ];
+    for (const [index, [x, z, size]] of groves.entries()) addTree(city, x, z, size, index);
     addCityLimits(city, metadata.width / 2 - 2);
     finish();
 
