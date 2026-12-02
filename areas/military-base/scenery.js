@@ -112,13 +112,13 @@ export function createScenery(THREE, scene, document, playerRadius = PLAYER_RADI
     const sine = Math.sin(angle);
     if (Math.abs(sine * cosine) < 1e-6) {
       const quarterTurn = Math.abs(sine) > 0.5;
-      obstacles.push({ ...rectangleBounds(center.x, center.z, quarterTurn ? depth : width, quarterTurn ? width : depth), height, footprint });
+      obstacles.push({ ...rectangleBounds(center.x, center.z, quarterTurn ? depth : width, quarterTurn ? width : depth), height, footprint, staticCollision: true });
       return;
     }
     obstacles.push({
       ...rectangleBounds(center.x, center.z, Math.abs(cosine) * width + Math.abs(sine) * depth,
         Math.abs(sine) * width + Math.abs(cosine) * depth),
-      height, footprint,
+      height, footprint, staticCollision: true,
       touches(px, pz) {
         const dx = px - center.x;
         const dz = pz - center.z;
@@ -134,6 +134,7 @@ export function createScenery(THREE, scene, document, playerRadius = PLAYER_RADI
     let cosine, sine;
     const obstacle = {
       height: -Infinity,
+      dynamicCollision: true,
       footprint: { x: 0, z: 0, width, depth, yaw: 0 },
       touches(px, pz) {
         const dx = px - center.x;
@@ -155,6 +156,10 @@ export function createScenery(THREE, scene, document, playerRadius = PLAYER_RADI
       cosine = Math.cos(angle);
       sine = Math.sin(angle);
       obstacle.height = center.y + top;
+      // Conservative world AABB of the same rotated rectangle used by touches().
+      Object.assign(obstacle, rectangleBounds(center.x, center.z,
+        Math.abs(cosine)*width + Math.abs(sine)*depth,
+        Math.abs(sine)*width + Math.abs(cosine)*depth));
       Object.assign(obstacle.footprint, { x: center.x, z: center.z, yaw: angle });
     };
     sync();
