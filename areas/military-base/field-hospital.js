@@ -1,5 +1,6 @@
 import { hospital } from './layout.js';
 import { createMilitaryHuman } from './humanoid.js';
+import { buildMedicalRecoveryPod } from './medical-recovery-pod.js';
 import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 
 const white=0xe4eee8,teal=0x69a694,steel=0x778c91,dark=0x304953,blue=0x86c7d5;
@@ -77,7 +78,7 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false,ha
   box(counter,blue,-.85,1.34,-.181,.47,.31,.022,[],true);
   box(counter,dark,.65,1.14,.0,.30,.055,.23);
   sign(counter,'RECEPTION',0,.66,.407,1.50,.27,{style:'medical'});
-  for(const zz of [.15,3.15]){
+  for(const zz of [2.62]){
     const seats=group('Hospital waiting bench',-5.12,0,zz,Math.PI/2,root);
     for(const xx of [-1.0,0,1.0]){
       box(seats,steel,xx,.24,0,.10,.48,.52);
@@ -101,8 +102,9 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false,ha
     return n;
   }
   const patientBed=bed(-4.65,-2.65);
-  bed(4.65,-2.65);
-  for(const side of [-1,1]){
+  const recoveryPod=buildMedicalRecoveryPod(kit,moving,root,4.65,-2.65,{hasPower,reducedMotion});
+  // The new pod has its own vital monitor and integrated treatment systems.
+  for(const side of [-1]){
     const monitor=furniture('Patient vital signs monitor',side*6.08,-3.22,.56,.52,1.03,steel);
     box(monitor,dark,0,1.23,0,.55,.40,.17);
     box(monitor,0x214b53,0,1.23,.098,.47,.31,.025,[],true);
@@ -138,19 +140,36 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false,ha
   box(entranceMat,0x658a88,0,.065,0,2.12,.025,.88);
   for(let i=-4;i<=4;i++)box(entranceMat,0x83aaa4,i*.21,.081,0,.026,.007,.78);
 
-  // Partially drawn privacy curtains on ceiling tracks. The inner side of
-  // each bed remains open for the doctor and for player movement.
-  for(const side of [-1,1]){
-    const curtain=group('Hospital privacy curtain '+(side<0?'west':'east'),side*5.08,0,-1.43,0,root);
-    box(curtain,steel,0,2.99,0,2.70,.065,.075);
-    const panelX=side*.80;
-    for(let i=0;i<10;i++){
-      const xx=panelX+(i-4.5)*.095;
-      box(curtain,i%2?0x9cc9ca:0x82b4b8,xx,1.76,(i%2?1:-1)*.027,.103,2.16,.075);
-      part(curtain,'drum',steel,xx,2.89,0,.026,.14,.026);
+  // Full-width pleated curtains separate each treatment bay from the
+  // waiting/reception area. Short rear returns add privacy without enclosing
+  // the doctor or obstructing the central aisle.
+  function privacyCurtain(name,x,z,length,yaw){
+    const curtain=group(name,x,0,z,yaw,root);
+    box(curtain,steel,0,2.99,0,length+.10,.065,.075);
+    for(const xx of [-length/2+.06,length/2-.06]){
+      box(curtain,steel,xx,3.055,0,.075,.12,.075);
+      box(curtain,steel,xx,2.98,0,.055,.09,.12);
     }
-    box(curtain,0xc8dfd7,panelX,.68,0,.98,.05,.085);
-    solid(curtain,panelX,0,.98,.13,2.85);
+    const folds=Math.ceil(length/.105),spacing=length/folds;
+    for(let i=0;i<folds;i++){
+      const xx=(i+.5)*spacing-length/2;
+      // Alternating depths and colors suggest fabric folds without a mesh
+      // per fold or a costly cloth simulation.
+      box(curtain,i%2?0xa9ced0:0x83b6bc,xx,1.72,(i%2?1:-1)*.031,spacing+.012,2.18,.085);
+      part(curtain,'drum',steel,xx,2.865,0,.023,.13,.023);
+      box(curtain,0xc3dcd4,xx,.655,(i%2?1:-1)*.031,spacing+.011,.055,.089);
+    }
+    solid(curtain,0,0,length,.16,2.86);
+    return curtain;
+  }
+  for(const side of [-1,1]){
+    const label=side<0?'west':'east';
+    // From the exterior wall to x=+/-4.18; staff enter from the inner side.
+    privacyCurtain('Hospital privacy curtain '+label,side*5.42,-.93,2.48,0);
+    // Rear portion only; leave the broad side entrance open for both doctors.
+    privacyCurtain('Hospital rear privacy divider '+label,side*3.57,-3.98,.86,Math.PI/2);
+    const rail=group('Hospital privacy track extension '+label,side*3.93,0,-2.15,Math.PI/2,root);
+    box(rail,steel,0,2.99,0,2.36,.065,.075);
   }
   // Oxygen bottles and hoses near the rear wall, outside the exam aisle.
   for(const side of [-1,1]){
@@ -227,7 +246,7 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false,ha
   box(firstAid,0x54a77b,0,1.70,.115,.40,.13,.025);
   sign(root,'PHARMACY',0,2.62,-4.76,2.0,.31,{style:'medical'});
   sign(root,'EXAMINATION',-4.45,2.65,-4.76,2.4,.31,{style:'medical'});
-  sign(root,'OBSERVATION',4.45,2.65,-4.76,2.4,.31,{style:'medical'});
+  sign(root,'RECOVERY',4.45,2.65,-4.76,2.4,.31,{style:'medical'});
   sign(root,'WAITING AREA',-4.85,2.35,4.76,2.0,.31,{yaw:Math.PI,style:'medical'});
   // Papers and supplies on the existing counter and trolley.
   for(let i=0;i<3;i++){
@@ -236,7 +255,7 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false,ha
   }
   box(counter,0xd4c5a1,1.05,1.16,-.18,.28,.08,.19);
   part(counter,'drum',white,1.16,1.22,.17,.065,.12,.065);
-  // Interior light meshes share the generator-powered material and local pool.
+  // Interior light fixtures remain on independently of the generator.
   for(const xx of [-4,0,4])for(const zz of [-2.5,2.2]){
     const lamp=group('Hospital ceiling fixture',xx,3.05,zz,0,root);
     box(lamp,steel,0,0,0,1.2,.10,.40);
@@ -334,6 +353,7 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false,ha
       poseDoor();
     }
     for(const pose of poses)pose(time,dt,viewer);
+    recoveryPod.update(time);
   }
   function reset(){open=0;warned=false;poseDoor();update(0);}
   reset();

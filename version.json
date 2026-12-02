@@ -1,5 +1,5 @@
 {
-  "version": "b05283ef99a19df48d9ba12cd028f619902ca3552a5916ea9e9c8411fe02c75e",
+  "version": "5fa234ac1cb123bed5bcf74bc67df60705b5f275f30951ea05bdb150c8419689",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d5f44760d31df4bbba8369c4b2fb93b639c3078fc6fcfe2c47cd7c6d7edefab8"
+      "revision": "6bcbd971e1179b759c1d8de9a6fbf8e3b6e0c613732dd49890571af71c8adb8d"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -491,7 +491,7 @@
     },
     {
       "path": "./areas/military-base/field-hospital.js",
-      "revision": "70aacc2fee5dbe497420da6721a7b6901131134b4483bbe1c5091ff2171e87eb"
+      "revision": "40038879e902400c3f77365935e18c7de74f00b6eda977391b8fdf209c220b36"
     },
     {
       "path": "./areas/military-base/generator.js",
@@ -544,6 +544,10 @@
     {
       "path": "./areas/military-base/lighting.js",
       "revision": "8549abd9d8fe87d2bb2702c1c4b85076ecfd30aadc96a9e50c95472d4bdf6107"
+    },
+    {
+      "path": "./areas/military-base/medical-recovery-pod.js",
+      "revision": "8610491a48ce639b07295792edf5159af398ec54b0a5bd80fd090abab562acec"
     },
     {
       "path": "./areas/military-base/metadata.js",

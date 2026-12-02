@@ -606,3 +606,30 @@ test('automated assembly and Titan service arms follow power and reset',async t=
   assert.deepEqual(component.position.toArray(),initial.toArray());
   assert.deepEqual(elbow.position.toArray(),parked.toArray());
 });
+
+test('hospital has one waiting bench, divided treatment bays and powered recovery pod',async t=>{
+  const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
+  const {scene,area}=visit,root=scene.getObjectByName('Field Hospital');
+  assert.equal(root.children.filter(o=>o.name==='Hospital waiting bench').length,1);
+  assert.equal(root.children.filter(o=>o.name==='Hospital examination bed').length,1);
+  for(const name of ['Hospital privacy curtain west','Hospital privacy curtain east','Hospital rear privacy divider west','Hospital rear privacy divider east'])
+    assert.ok(root.getObjectByName(name),name);
+  const pod=root.getObjectByName('Medical Recovery Pod');
+  assert.ok(pod.getObjectByName('Recovery pod patient'));
+  assert.ok(pod.getObjectByName('Recovery pod vital signs monitor'));
+  assert.ok(pod.getObjectByName('Recovery pod transparent canopy').material.transparent);
+  const scan=pod.getObjectByName('Recovery pod body scanner');
+  assert.equal(scan.visible,false);
+  const player=root.localToWorld(new THREE.Vector3(0,1.68,0));
+  area.interactions.find(i=>i.label==='Start Generator').act();
+  area.update(.5,player);assert.equal(scan.visible,true);
+  const z=scan.position.z;area.update(.5,player);assert.notEqual(scan.position.z,z);
+  const at=(x,z)=>root.localToWorld(new THREE.Vector3(x,1.68,z));
+  for(let z=3.2;z>=-2.4;z-=.4){
+    const a=at(0,z+.2),b=at(0,z);
+    assert.equal(walkElevation(area,a,b.x,b.z,0,true),0);
+  }
+  const center=at(4.65,-2.65),from=at(2.8,-2.65);
+  assert.equal(walkElevation(area,from,center.x,center.z,0,true),null);
+  area.reset();assert.equal(scan.visible,false);
+});
