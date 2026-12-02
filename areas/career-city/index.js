@@ -3,6 +3,7 @@ import { paintCanvasTexture, rectangleBounds, SURFACE_GAP } from '../../core/geo
 import { PLAYER_RADIUS } from '../../core/movement.js';
 import { createCityBatches } from './batches.js';
 import { addSite } from './buildings.js';
+import { addDaylight } from './daylight.js';
 import { addDistrictDecor } from './district-decor.js';
 import { addInfill } from './infill.js';
 import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js';
@@ -15,14 +16,12 @@ import { addCityLimits, addStreets, addTree } from './streets.js';
 
 export default {
   ...metadata,
-  load({ THREE, scene }) {
-    const sky = 0xa5daea;
-    scene.background = new THREE.Color(sky);
-    scene.fog = new THREE.Fog(sky, 70, 115);
+  load({ THREE, scene, reducedMotion }) {
     scene.add(new THREE.HemisphereLight(0xfff6d7, 0x9db5aa, 2.0));
     const sun = new THREE.DirectionalLight(0xffefd2, 2.05);
     sun.position.set(-32, 58, 39);
     scene.add(sun);
+    const daylight = addDaylight(THREE, scene, sun.position, metadata.spawn, reducedMotion);
 
     const { part, finish } = createCityBatches(THREE, scene);
     const obstacles = [];
@@ -116,6 +115,7 @@ export default {
     finish();
 
     return {
+      ...daylight,
       obstacles,
       collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: PLAYER_RADIUS }),
       interactions: [],
