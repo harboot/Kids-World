@@ -1,5 +1,5 @@
 {
-  "version": "dd84f05c09d79cd7da66abd5f5c7991e8fc2ba4839e0eb94298d37fa367cc4a3",
+  "version": "8dcd4c68b2dc8b210d16362709fea5c92404b3545d744ddac7adafcdf325142f",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "826433964e6875935701914e5ad953434cd4c4de0c0df67486025bae00d0102c"
+      "revision": "a33913798d7381c73b206fbf58e8eb2db5c07e7031a0f44dea34cee4f596e871"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -551,7 +551,7 @@
     },
     {
       "path": "./areas/princess-gallery/gallery.js",
-      "revision": "f4608b039e768da9526ab1dc210fcf30a512cd19035b183fd6dd88be18c6b6d9"
+      "revision": "496c1e89e5b770148b8ddc2219e4bc89d456a55ca02003d12e7b452b9cd666eb"
     },
     {
       "path": "./areas/princess-gallery/hanging-decor.js",
@@ -1123,7 +1123,7 @@
     },
     {
       "path": "./core/room-occlusion.js",
-      "revision": "aaacac541089e3a97634ca0d17b0c0cdf4f691901132aa0d7a64df684f72a8b5"
+      "revision": "9d83e0819f7d80e01cf699b348591fbbe29a1efefded00233ea0db58e811c13a"
     },
     {
       "path": "./core/scene-exporter.js",
