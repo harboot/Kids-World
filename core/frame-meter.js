@@ -70,7 +70,7 @@ export function createFrameMeter(label) {
           `Geo ${fmt(metrics.geometries)} · Tex ${fmt(metrics.textures)}`,
           `Camera far ${fmt(metrics.far)}`,
           `Distance batches ${fmt(metrics.distanceCulled)} / ${fmt(metrics.distanceTotal)} culled`,
-          ...(metrics.roomTotal ? [`Rooms ${fmt(metrics.roomCulled)} / ${fmt(metrics.roomTotal)} culled`] : [])
+          ...(metrics.roomTotal ? [`Rooms ${fmt(metrics.roomCulled)} / ${fmt(metrics.roomTotal)} culled · Meshes ${fmt(metrics.roomMeshes)}`] : [])
         ].map(line => '\n' + line).join('');
       }
       refreshAt = stamp + refreshMs;
