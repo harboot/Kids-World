@@ -498,9 +498,10 @@ test('HQ hologram activates on approach, completes once and crew resumes work',a
   const {area,find,row,node,notices}=await missionFixture(t);
   const prompt=find('Activate Hologram')[0],projection=node('HQ holographic command projection');
   const crew=node('HQ commander'),position={x:prompt.x,y:EYE_HEIGHT+.68,z:prompt.z};
-  assert.equal(projection.visible,false);assert.equal(prompt.active,false);
-  area.update(.1,position);assert.equal(row('holographic-briefing').complete,false);
-  find('Start Generator')[0].act();area.update(.1,position);
+  assert.equal(projection.visible,false);assert.equal(prompt.active,true);
+  // Interior systems are independent of the generator. The locked entrance
+  // is the access restriction; this test directly places the player inside.
+  area.update(.1,position);
   assert.equal(projection.visible,true);assert.ok(row('holographic-briefing').complete);
   assert.equal(crew.userData.watchingHologram,true);
   assert.equal(node('HQ seated PC operator 1').userData.watchingHologram,true);

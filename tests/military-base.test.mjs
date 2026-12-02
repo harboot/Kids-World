@@ -497,11 +497,11 @@ test('HQ phase 3 crew uses seated operators and preserves the central aisle',asy
   const commander=root.getObjectByName('HQ commander'),p=commander.getWorldPosition(new THREE.Vector3());
   assert.equal(walkElevation(area,{x:p.x-.9,z:p.z},p.x,p.z,.68,true),null);
 });
-test('HQ animated screens follow generator power and reset',async t=>{
+test('HQ animated screens stay on independently of generator power and reset',async t=>{
   const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
   const {scene,area}=visit;
   const sweep=scene.getObjectByName('HQ radar scanning beam');
-  assert.equal(sweep.scale.x,0);
+  assert.equal(sweep.scale.x,1);
   const generator=area.interactions.find(i=>i.label==='Start Generator');
   generator.act();generator.act();
   const root=scene.getObjectByName('Headquarters command interior');
@@ -510,7 +510,7 @@ test('HQ animated screens follow generator power and reset',async t=>{
   area.update(.5,viewer);assert.equal(sweep.scale.x,1);
   const angle=sweep.rotation.z;
   area.update(.5,viewer);assert.notEqual(sweep.rotation.z,angle);
-  area.reset();assert.equal(sweep.scale.x,0);
+  area.reset();assert.equal(sweep.scale.x,1);
 });
 
 test('HQ armored doors require generator power and keep threshold clear',async t=>{
@@ -607,7 +607,7 @@ test('automated assembly and Titan service arms follow power and reset',async t=
   assert.deepEqual(elbow.position.toArray(),parked.toArray());
 });
 
-test('hospital has one waiting bench, divided treatment bays and powered recovery pod',async t=>{
+test('hospital has one waiting bench, divided treatment bays and always-on recovery pod',async t=>{
   const {worlds,visit}=await fixture(()=>false);t.after(worlds.unload);
   const {scene,area}=visit,root=scene.getObjectByName('Field Hospital');
   assert.equal(root.children.filter(o=>o.name==='Hospital waiting bench').length,1);
@@ -619,9 +619,8 @@ test('hospital has one waiting bench, divided treatment bays and powered recover
   assert.ok(pod.getObjectByName('Recovery pod vital signs monitor'));
   assert.ok(pod.getObjectByName('Recovery pod transparent canopy').material.transparent);
   const scan=pod.getObjectByName('Recovery pod body scanner');
-  assert.equal(scan.visible,false);
+  assert.equal(scan.visible,true);
   const player=root.localToWorld(new THREE.Vector3(0,1.68,0));
-  area.interactions.find(i=>i.label==='Start Generator').act();
   area.update(.5,player);assert.equal(scan.visible,true);
   const z=scan.position.z;area.update(.5,player);assert.notEqual(scan.position.z,z);
   const at=(x,z)=>root.localToWorld(new THREE.Vector3(x,1.68,z));
@@ -631,5 +630,5 @@ test('hospital has one waiting bench, divided treatment bays and powered recover
   }
   const center=at(4.65,-2.65),from=at(2.8,-2.65);
   assert.equal(walkElevation(area,from,center.x,center.z,0,true),null);
-  area.reset();assert.equal(scan.visible,false);
+  area.reset();assert.equal(scan.visible,true);
 });

@@ -206,3 +206,22 @@ test('energy reactor follows generator power, rotates, supplies buildings and re
   area.reset();assert.equal(core.visible,false);assert.equal(ring.rotation.y,0);
   area.unload();
 });
+
+test('energy flow pipes serve nine buildings and pulses follow generator power',()=>{
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
+  const area=militaryBase.load({THREE,scene,camera});
+  const root=scene.getObjectByName('Reactor power distribution');
+  assert.equal(root.userData.destinationCount,9);
+  assert.ok(root.getObjectByName('Energy Flow Pipes transparent sleeves').isInstancedMesh);
+  const pulses=root.children.filter(o=>o.name==='Energy flow pulse');
+  assert.ok(pulses.length>20);
+  assert.ok(pulses.every(o=>o.scale.x===0));
+  area.interactions.find(i=>i.label==='Start Generator').act();
+  area.update(.5,camera.position);
+  const before=pulses.map(o=>o.position.toArray());
+  assert.ok(pulses.every(o=>o.scale.x===1));
+  area.update(.5,camera.position);
+  assert.notDeepEqual(pulses.map(o=>o.position.toArray()),before);
+  area.reset();assert.ok(pulses.every(o=>o.scale.x===0));
+  area.unload();
+});

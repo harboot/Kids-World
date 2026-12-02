@@ -102,7 +102,7 @@ export function buildFieldHospital(kit,moving,actors,{reducedMotion=()=>false,ha
     return n;
   }
   const patientBed=bed(-4.65,-2.65);
-  const recoveryPod=buildMedicalRecoveryPod(kit,moving,root,4.65,-2.65,{hasPower,reducedMotion});
+  const recoveryPod=buildMedicalRecoveryPod(kit,moving,root,4.65,-2.65,{reducedMotion});
   // The new pod has its own vital monitor and integrated treatment systems.
   for(const side of [-1]){
     const monitor=furniture('Patient vital signs monitor',side*6.08,-3.22,.56,.52,1.03,steel);

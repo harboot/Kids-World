@@ -1,3 +1,5 @@
+import { buildEnergyFlowPipes } from './energy-flow-pipes.js';
+
 // Fictional energy infrastructure, mounted over the existing generator roof.
 // No new ground obstacles or mission interactions; all opaque parts use
 // the existing static/animated batches. No additional point lights.
@@ -85,80 +87,7 @@ export function buildEnergyReactor(kit,moving,generator){
   const status=group('Reactor operating indicator',0,.45,3.02,0,root);
   add(status,'box',cyan,0,0,0,1.05,.10,.045,[],true);
   sign(root,'ENERGY REACTOR',0,.19,3.10,2.65,.24,{style:'gold'});
-  // A protected vertical conduit descends the rear wall. Connections at
-  // destinations are attached to the real rotated building transforms.
-  for(const x of [-.33,.33]){
-    const route=[[x,4.82,-2.90],[x,4.82,-4.22],[x,.105,-4.22]];
-    for(let k=1;k<route.length;k++)beam(building,dark,route[k-1],route[k],.15,.15,'drum');
-    for(let y=.65;y<4.7;y+=.8)box(building,trim,x,y,-4.16,.31,.095,.22);
-  }
-  const distribution=group('Reactor power distribution',0,0,0);
-  const endpoints=[
-    {name:'Central Headquarters',local:[10.12,-.04,0],way:[[7.5,22],[7.5,-4]]},
-    {name:'Field Hospital',local:[-7.12,-.04,0],way:[[7.5,22],[7.5,-3.5]]},
-    {name:'Motor Pool Garage',local:[-17.14,-.04,0],way:[[7.5,22],[8.4,31]]},
-    {name:'Robot Maintenance Station',local:[7.45,-.04,0],way:[[-30.8,22],[-30.8,25]]},
-  ];
-  // Cable channels sit just above the existing paving, low enough to be
-  // purely visual. Portions beneath obstacles are treated as buried.
-  const buried=(x,z)=>kit.obstacles.some(o=>{
-    if(o.dynamicCollision||o.height<=.18)return false;
-    const p=o.footprint;
-    if(!p)return x>o.left-.06&&x<o.right+.06&&z>o.front-.06&&z<o.back+.06;
-    const dx=x-p.x,dz=z-p.z,c=Math.cos(p.yaw),s=Math.sin(p.yaw);
-    return Math.abs(dx*c-dz*s)<p.width/2+.06&&Math.abs(dx*s+dz*c)<p.depth/2+.06;
-  });
-  const branches=[],used=new Set();
-  function run(a,b){
-    const key=[a.join(','),b.join(',')].sort().join('|');
-    if(used.has(key))return;used.add(key);
-    const length=Math.hypot(b[0]-a[0],b[1]-a[1]),steps=Math.ceil(length/.75);
-    if(!steps)return;
-    const point=t=>[a[0]+(b[0]-a[0])*t,.080,a[1]+(b[1]-a[1])*t];
-    let first=-1;
-    for(let i=0;i<=steps;i++){
-      const t=i/steps,p=point(t);
-      const mid=point((i+.5)/steps),next=point((i+1)/steps);
-      const open=i<steps&&!buried(p[0],p[2])&&!buried(mid[0],mid[2])&&!buried(next[0],next[2]);
-      if(open&&first<0)first=i;
-      if(!open&&first>=0){
-        const start=point(first/steps),end=point(t);
-        // Horizontal beam's local X width and Z depth depend on direction.
-        // A simple yawed box ensures a flat cable cover in every direction.
-        const dx=end[0]-start[0],dz=end[2]-start[2],len=Math.hypot(dx,dz);
-        const yaw=Math.atan2(dx,dz);
-        box(distribution,dark,(start[0]+end[0])/2,.067,(start[2]+end[2])/2,.27,.035,len,[0,yaw,0]);
-        box(distribution,0x34667e,(start[0]+end[0])/2,.092,(start[2]+end[2])/2,.078,.013,len,[0,yaw,0],'powered');
-        first=-1;
-      }
-    }
-  }
-  const origin=[building.position.x,building.position.z-4.22],junction=[building.position.x,22];
-  run(origin,junction);
-  for(const item of endpoints){
-    const dest=scene.getObjectByName(item.name);if(!dest)continue;
-    const p=dest.localToWorld(new THREE.Vector3(...item.local));
-    const points=[origin,junction,...item.way,[p.x,p.z]];
-    for(let i=1;i<points.length;i++)run(points[i-1],points[i]);
-    const segments=[];let length=0;
-    for(let i=1;i<points.length;i++){
-      const a=points[i-1],b=points[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
-      if(l>.001){segments.push({a,b,l,start:length});length+=l;}
-    }
-    const socket=group('Reactor supply socket / '+item.name,item.local[0],.75,item.local[2],0,dest);
-    box(socket,dark,0,0,0,.23,.62,.38);
-    box(socket,steel,Math.sign(item.local[0])*.14,0,0,.09,.51,.31);
-    part(socket,'drum',dark,0,-.45,0,.10,.40,.10);
-    const lamps=group('Powered building feed',0,0,0,0,socket);
-    add(lamps,'box',cyan,Math.sign(item.local[0])*.195,.10,0,.026,.14,.22,[],true);
-    const pulses=[];
-    for(let k=0;k<3;k++){
-      const pulse=group('Reactor cable energy pulse',0,.11,0,0,distribution);
-      add(pulse,'box',cyan,0,0,0,.115,.024,.48,[],true);
-      pulses.push(pulse);
-    }
-    branches.push({segments,length,pulses,lamps});
-  }
+  const flow=buildEnergyFlowPipes(kit,moving,building);
   let lastTick=-1,lastPower=null;
   function update(time,reduced=false){
     const powered=generator.powered,t=reduced?0:time,tick=Math.floor(t*24);
@@ -177,18 +106,7 @@ export function buildEnergyReactor(kit,moving,generator){
       band.scale.setScalar(powered?1:0);
       band.position.y=.68+((t*.52+i*.38)%1.7);
     }
-    for(const branch of branches){
-      branch.lamps.scale.setScalar(powered?1:0);
-      for(const [i,pulse] of branch.pulses.entries()){
-        if(!powered||!branch.length){pulse.scale.setScalar(0);continue;}
-        const distance=(t*5.0+i*branch.length/3)%branch.length;
-        const seg=branch.segments.find(s=>distance<s.start+s.l)??branch.segments.at(-1);
-        const u=(distance-seg.start)/seg.l;
-        const x=seg.a[0]+(seg.b[0]-seg.a[0])*u,z=seg.a[1]+(seg.b[1]-seg.a[1])*u;
-        pulse.position.set(x,.118,z);pulse.rotation.y=Math.atan2(seg.b[0]-seg.a[0],seg.b[1]-seg.a[1]);
-        pulse.scale.setScalar(buried(x,z)?0:1);
-      }
-    }
+    flow.update(t,powered);
   }
   update(0);return {update};
 }
