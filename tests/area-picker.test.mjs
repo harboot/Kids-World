@@ -17,6 +17,7 @@ const publicFolders = {
   'military-base': 'military-base',
   'kung-fu-hustle': 'kung-fu-hustle',
   'waterfall-valley': 'waterfall-valley',
+  'career-city': 'career-city',
 };
 
 class Element extends EventTarget {

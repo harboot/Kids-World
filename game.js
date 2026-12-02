@@ -17,6 +17,7 @@ export const areas = {
   'military-base': publicArea(areaMetadata['military-base'], 'military-base', () => import('./areas/military-base/index.js')),
   'kung-fu-hustle': publicArea(areaMetadata['kung-fu-hustle'], 'kung-fu-hustle', () => import('./areas/kung-fu-hustle/index.js')),
   'waterfall-valley': publicArea(areaMetadata['waterfall-valley'], 'waterfall-valley', () => import('./areas/waterfall-valley/index.js')),
+  'career-city': publicArea(areaMetadata['career-city'], 'career-city', () => import('./areas/career-city/index.js')),
   'secret-apartment': {
     ...areaMetadata['secret-apartment'], show: false, loadModule: () => import('./areas/secret-apartment/index.js'),
   },
