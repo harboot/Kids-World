@@ -101,8 +101,8 @@ export const areaMetadata = {
       "Military",
       "Base"
     ],
-    "description": "Complete ten missions at a desert military base under moonlight and take a nighttime helicopter sightseeing tour.",
-    "missionCount": 10,
+    "description": "Complete eleven missions at a desert military base under moonlight and take a nighttime helicopter sightseeing tour.",
+    "missionCount": 11,
     "canvasLabel": "3D nighttime desert military base with illuminated gate, headquarters, tank yard, and helipad",
     "themeColor": "#142a43",
     "width": 154,

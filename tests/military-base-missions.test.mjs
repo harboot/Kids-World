@@ -418,6 +418,7 @@ test('the last independent mission records area completion once across repeat vi
     find('View CCTV')[0].act({guideCamera});
     for(let i=0;i<5;i++) prompt.act();
     find('Start Generator')[0].act();
+    find('Activate Hologram')[0].act();
     const tank = area.interactions.find(item => item.label === 'Drive Tank');
     tank.act({ guideCamera() { return () => {}; } });
     const scout = area === worlds.active.area ? worlds.active.scene.getObjectByName('Tank 01') : null;
@@ -491,4 +492,22 @@ test('all Military Base human NPCs use independent canonical rigs and batched sh
   advance(1);
   assert.notDeepEqual(Array.from(batch.instanceMatrix.array),before);
   for(const root of rigs){root.updateWorldMatrix(true,true);root.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite)));}
+});
+
+test('HQ hologram activates on approach, completes once and crew resumes work',async t=>{
+  const {area,find,row,node,notices}=await missionFixture(t);
+  const prompt=find('Activate Hologram')[0],projection=node('HQ holographic command projection');
+  const crew=node('HQ commander'),position={x:prompt.x,y:EYE_HEIGHT+.68,z:prompt.z};
+  assert.equal(projection.visible,false);assert.equal(prompt.active,false);
+  area.update(.1,position);assert.equal(row('holographic-briefing').complete,false);
+  find('Start Generator')[0].act();area.update(.1,position);
+  assert.equal(projection.visible,true);assert.ok(row('holographic-briefing').complete);
+  assert.equal(crew.userData.watchingHologram,true);
+  assert.equal(node('HQ seated PC operator 1').userData.watchingHologram,true);
+  area.update(7,{x:0,y:EYE_HEIGHT,z:50});
+  assert.equal(projection.visible,false);
+  area.update(.1,position);assert.equal(projection.visible,true);
+  assert.equal(notices.filter(s=>s.includes('Holographic Briefing Complete')).length,1);
+  area.reset();assert.equal(projection.visible,false);assert.equal(crew.userData.watchingHologram,false);
+  assert.equal(row('holographic-briefing').complete,false);
 });
