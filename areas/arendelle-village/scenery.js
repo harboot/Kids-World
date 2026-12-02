@@ -77,7 +77,7 @@ export function createScenery(THREE, scene, document, obstacles) {
     const cx = node.position.x + x * Math.cos(node.rotation.y) + z * Math.sin(node.rotation.y);
     const cz = node.position.z - x * Math.sin(node.rotation.y) + z * Math.cos(node.rotation.y);
     const bounds = turn % 2 ? rectangleBounds(cx, cz, depth, width) : rectangleBounds(cx, cz, width, depth);
-    obstacles.push({ ...bounds, height: node.position.y + height });
+    obstacles.push({ ...bounds, height: node.position.y + height, staticCollision: true });
   }
 
   function paintedTexture(width, height, paint) {
