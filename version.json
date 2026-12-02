@@ -1,5 +1,5 @@
 {
-  "version": "b8bd36e73ceee49c795f09b7c4faa55acbb40b4d7adef1fa3069fbdd54f98b23",
+  "version": "72180db6a602a631db549da6e3a4a9c38b70285964b98a0f045d340338ecd94a",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "f45bca91a36ee7b4b65abe9ddc93c3eb493882fb491a82a21538f8c2da3e6094"
+      "revision": "28ae662028728348fc1d542cb54e015352cebefcd95ac80e1d7294d4ab64541a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -467,7 +467,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "923d77ddb10a9aa69e9f6b898dc9c421839a51272dfb2e88000d3811f52530d2"
+      "revision": "6b62ea82283c2251c41936240facdeea7dc0f015166fab910a47a0258f2fbcb1"
     },
     {
       "path": "./areas/military-base/jeep.js",
@@ -552,6 +552,10 @@
     {
       "path": "./areas/military-base/terrain.js",
       "revision": "bf9aa9f44208e38f6c17075bf8ecd3f73e6a1db51986f7c97ad93ad3dde4a652"
+    },
+    {
+      "path": "./areas/military-base/titan-workers.js",
+      "revision": "74a3095a5161b82ee381be605be3fc5e3ede403b8d3727031cbb8ab60b3eff61"
     },
     {
       "path": "./areas/military-base/vehicles.js",
