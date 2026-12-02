@@ -8,6 +8,7 @@ import { createAnimals } from './garden-animals.js';
 import { addBalloon } from './garden-balloon.js';
 import { addGardenBirds } from './garden-birds.js';
 import { addGardenWildlife } from './garden-wildlife.js';
+import { addGardenDecor } from './garden-decor.js';
 import { createGardenBatcher } from './garden-batches.js';
 import { addCabin } from './garden-cabin.js';
 import { addCave, CAVE_MOUTHS } from './garden-cave.js';
@@ -306,6 +307,8 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
 
   const wildlife = addGardenWildlife(THREE, { scene, getTerrainHeight, reducedMotion, flowerBeds });
 
+  const decor = addGardenDecor(THREE, { ...visualKit, camera, getTerrainHeight, obstacles, collision });
+
   const objectives = [
     { id: 'apples', title: 'Collect and deliver apples', total: orchard.appleTarget,
       get current() { return orchard.collectedApples; },
@@ -350,11 +353,12 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     },
     getCeilingHeight(x, z) { return Math.min(cave.ceiling(x, z), cabin.ceiling(x, z)); },
     animals,
-    interactions: [...orchard.interactions, ...rabbits.interactions, pond.feedingSpot, cabin.door, cabin.bench, balloon.ride],
+    interactions: [...orchard.interactions, ...rabbits.interactions, pond.feedingSpot, cabin.door, cabin.bench, balloon.ride, decor.swing],
     update(dt, player) {
       animals.update(dt, player);
       birds.update(dt, player);
       wildlife.update(dt, player);
+      decor.update(dt, player);
       orchard.update(dt);
       pond.update(dt);
       rabbits.update(dt, player);
@@ -369,6 +373,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       animals.reset();
       birds.reset();
       wildlife.reset();
+      decor.reset();
       orchard.reset();
       pond.reset();
       rabbits.reset();
@@ -379,6 +384,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       for (const gate of gates) gate.reset();
     },
     unload() {
+      decor.unload();
       wildlife.unload();
       birds.unload();
       balloon.unload();
