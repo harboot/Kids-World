@@ -1,5 +1,5 @@
 {
-  "version": "5fa234ac1cb123bed5bcf74bc67df60705b5f275f30951ea05bdb150c8419689",
+  "version": "2edc1ae9e2bad393be5808c9dddf7b21b4c1253764fa20f8b37b047b65be4e7f",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "6bcbd971e1179b759c1d8de9a6fbf8e3b6e0c613732dd49890571af71c8adb8d"
+      "revision": "b46a4998d09d39492068b09ffe32346e5c793194ac7b5e69506574209c5944bd"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -482,8 +482,12 @@
       "revision": "bb709a12f40df719df46c396cbad61709ebf31df6b7358b978a1bb82f84f8617"
     },
     {
+      "path": "./areas/military-base/energy-flow-pipes.js",
+      "revision": "47ec2181c083c2adfd4afeaa6f253e1e3b14082ae19de3d32323d2dd2664f36c"
+    },
+    {
       "path": "./areas/military-base/energy-reactor.js",
-      "revision": "658d234e7e34e6dc4bba2ce99f432b31cee083db1b60f0a5493d96826d53ff5c"
+      "revision": "9ec6195ecb92708a935a9ad66e1258a96e97f14ed5cb7f8189f3474bfbf65cae"
     },
     {
       "path": "./areas/military-base/exterior-utilities.js",
@@ -491,7 +495,7 @@
     },
     {
       "path": "./areas/military-base/field-hospital.js",
-      "revision": "40038879e902400c3f77365935e18c7de74f00b6eda977391b8fdf209c220b36"
+      "revision": "9685c318acc0b4c825aa6b1ba3e3427d779a3ac0bb2bb7bfb5246d5581703471"
     },
     {
       "path": "./areas/military-base/generator.js",
@@ -499,7 +503,7 @@
     },
     {
       "path": "./areas/military-base/headquarters-crew.js",
-      "revision": "48927f581c0f0fc1245a59786ca1a822e65580a4d8d7dc46c70752b447bc7e67"
+      "revision": "515c3cea5f33471d9b6270aad137c82a14552d1431e59479d3538e215c411c28"
     },
     {
       "path": "./areas/military-base/headquarters-door.js",
@@ -511,7 +515,7 @@
     },
     {
       "path": "./areas/military-base/headquarters-interior.js",
-      "revision": "d557d9edbf679fac24f78b426318d470d8b723ae7210a9a6ffabd61f3653f6da"
+      "revision": "adeb5147af4e91225af1807ac0092b50e74a41a9e6e5b2e898a625eb1ebc7428"
     },
     {
       "path": "./areas/military-base/helicopter-cabin.js",
@@ -531,7 +535,7 @@
     },
     {
       "path": "./areas/military-base/index.js",
-      "revision": "42f7b6d2d6c3ff1a141e99d5422377fde5a1d2cacd712af21508b9acfd7fb8c2"
+      "revision": "7fe3386e68e0d7186593339b62d27fed1f1babeb46ab36287fb2351f9d502b9e"
     },
     {
       "path": "./areas/military-base/jeep.js",
@@ -547,7 +551,7 @@
     },
     {
       "path": "./areas/military-base/medical-recovery-pod.js",
-      "revision": "8610491a48ce639b07295792edf5159af398ec54b0a5bd80fd090abab562acec"
+      "revision": "f7e4dad0478d0becaa3be458fc17faf2ca87b1d8d72af2a861bbdceeac3127df"
     },
     {
       "path": "./areas/military-base/metadata.js",
@@ -563,7 +567,7 @@
     },
     {
       "path": "./areas/military-base/missions.js",
-      "revision": "467e8c9baa0a1e85edfb37cc9f974e01943b420d5a9232a15ccf1865db1679a6"
+      "revision": "45112b465f3a6727264ccd81b5c5608f04f7b4bdb89c4ea4ec6b2f9f5834e1a6"
     },
     {
       "path": "./areas/military-base/music.js",
