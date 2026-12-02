@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-02T10:29:21.047Z",
+  "updatedAt": "2026-12-02T11:25:59.111Z",
   "summary": {
-    "totalAreas": 10,
-    "publicAreas": 9,
+    "totalAreas": 11,
+    "publicAreas": 10,
     "hiddenAreas": 1,
-    "totalFiles": 253,
-    "totalBytes": 2039212,
-    "projectBytes": 3115435
+    "totalFiles": 261,
+    "totalBytes": 2087749,
+    "projectBytes": 3164091
   },
   "areas": [
     {
@@ -24,6 +24,25 @@
       "jsBytes": 164463,
       "imageFiles": 1,
       "imageBytes": 19781,
+      "imageFormats": [
+        "JPG"
+      ]
+    },
+    {
+      "id": "career-city",
+      "name": "Career City",
+      "visibility": "Public",
+      "thumbnail": "./areas/career-city/career-city.jpg",
+      "width": 228,
+      "depth": 228,
+      "mapArea": 51984,
+      "missionCount": 0,
+      "folderBytes": 48537,
+      "totalFiles": 8,
+      "jsFiles": 7,
+      "jsBytes": 26872,
+      "imageFiles": 1,
+      "imageBytes": 21665,
       "imageFormats": [
         "JPG"
       ]

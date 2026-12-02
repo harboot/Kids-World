@@ -106,5 +106,6 @@ Keep changes area-local, modular, child-friendly, and compatible with the existi
 | [Military Base](https://harboot.github.io/Kids-World/?area=military-base) | 10 | Patrol, direct tank repair, delivery, radar, helicopter tour, driving checkpoints, night vision, CCTV, generator and barracks inspection. |
 | [Kung Fu Hustle](https://harboot.github.io/Kids-World/?area=kung-fu-hustle) | 11 | Meet residents, draw water, eat a bun, dance, play guzheng, buy a lollipop and discover Buddha Palm. |
 | [Hidden Waterfall Valley](https://harboot.github.io/Kids-World/?area=waterfall-valley) | 10 | Pilot the boat, feed a deer, catch a fish, find gold, light the campfire, discover both caves, restore mine power, mine crystals, drive the train, and ride the Flying Fox. [Valley mission guide](docs/waterfall-valley.md) |
+| [Career City](https://harboot.github.io/Kids-World/?area=career-city) | 0 | Start at City Park and explore shops, neighborhoods, and eleven profession and civic locations. |
 
 Areas without formal missions offer free exploration and interactive activities. See [Area Statistics](https://harboot.github.io/Kids-World/stats.html) for the current area inventory.
