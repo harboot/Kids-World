@@ -265,9 +265,6 @@ export function createServicePerson(THREE, kit, parent, id, name, profile = prof
 }
 
 export function stationStaff(THREE, scene, kit, services, reducedMotion, notify) {
-  const tips = {
-    paramedic: 'Drive to the red accident checkpoint. The rescue team will load the patient automatically. Return to the amber Hospital checkpoint.',
-  };
   const staff = services.flatMap(service => {
     const { id, title, lot } = service;
     if (id === 'firefighter') return fireCrew.map(crew => {
@@ -300,11 +297,10 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
         walk:crew.duty==='patrol'?createNpcWalk(rig,{strideScale:0.65}):null,pose:createAnimationDistanceGate()};
     });
     const { root, rig, head } = createServicePerson(THREE, kit, scene, id, title + ' on duty');
-    const [x, z] = worldPoint(lot, -5.35, -2.25);
+    const [x, z] = worldPoint(lot, -4.65, -3.75);
     root.position.set(x, curb, z);
     root.rotation.y = lot.yaw - 0.35;
-    return { root, head, rig, duty: id === 'police' ? 'radio' : 'read', pose: createAnimationDistanceGate(),
-      ...(id === 'paramedic' ? { interaction: { label: 'Ask the ' + title.toLowerCase(), x, z, radius: 1.65, anchorY: 1.54, act: () => notify(tips[id]) } } : {}) };
+    return { root, head, rig, duty: 'read', pose: createAnimationDistanceGate() };
   });
   // Give stationary workers a visible prop on the articulated hand.
   for (const actor of staff) {
@@ -324,7 +320,7 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
   }
   let time = 0;
   return {
-    interactions: staff.flatMap(entry => entry.interaction ? [entry.interaction] : []),
+    interactions: [],
     update(dt, viewer) {
       time += dt;
       for (const [index, actor] of staff.entries()) {

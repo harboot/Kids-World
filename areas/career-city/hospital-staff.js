@@ -9,8 +9,8 @@ import { curb } from './streets.js';
 // The first treatment bed is reserved for the paramedic mission patient.
 export const hospitalPeople=Object.freeze([
  {name:'Hospital receptionist',role:'reception',x:3.65,z:-.55,base:curb,yaw:0,pose:'typing',seat:.50,female:true,profile:['#b67b56','#477f91','#344d5e','#392922',1.67]},
- {name:'Hospital waiting patient one',role:'patient',x:8.14,z:1.55,base:curb,yaw:0,pose:'wait',seat:.52,profile:['#b58965','#c78f5e','#4c6576','#533c2d',1.75]},
- {name:'Hospital waiting patient two',role:'patient',x:9.56,z:-.65,base:curb,yaw:0,pose:'read',seat:.52,female:true,profile:['#e0b18e','#b591bb','#597080','#805439',1.64]},
+ {name:'Hospital waiting patient one',role:'patient',x:6.49,z:-2.73,base:curb,yaw:0,pose:'wait',seat:.52,profile:['#b58965','#c78f5e','#4c6576','#533c2d',1.75]},
+ {name:'Hospital waiting patient two',role:'patient',x:10.76,z:-2.73,base:curb,yaw:0,pose:'read',seat:.52,female:true,profile:['#e0b18e','#b591bb','#597080','#805439',1.64]},
  {name:'Hospital emergency doctor',role:'doctor',x:-6.65,z:-8.75,base:curb,yaw:Math.PI/2,pose:'examine',profile:['#a67455','#f3eee1','#446577','#3c2a28',1.80]},
  {name:'Hospital ER resting patient',role:'patient',x:-5.30,z:-8.75,base:curb,yaw:0,pose:'rest',female:true,profile:['#c38d6a','#b2d6cc','#9dc6bd','#3a2b27',1.63]},
  {name:'Hospital ward one patient',role:'patient',x:-9.20,z:-8.85,base:hospitalDeck,yaw:0,pose:'rest',profile:['#d4a481','#c2dce5','#a5c4d2','#684b37',1.72]},

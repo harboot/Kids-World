@@ -160,6 +160,22 @@ test('modern Hospital has a single garage, automatic central entrance and two-wa
  assert.equal(world.getGroundHeight(lot.x-6,lot.z-6,deck),deck);
  assert.equal(world.getGroundHeight(lot.x-6,lot.z-6,.12),0);
  assert.equal(world.blocksGround(lot.x-3.5,lot.z-8,PLAYER_RADIUS,deck),true);
+ assert.ok(!world.interactions.some(i=>/^Ask the /i.test(i.label)));
+ // Every room is reachable directly from the central corridor. The
+ // partitions between wards and front offices have no passage.
+ for(const side of [-1,1]){
+   for(const z of [-5.75,-1.50]){
+     let from={x:lot.x+side*2.0,z:lot.z+z};
+     for(let u=2.1;u<=4.5;u+=.1){
+       const x=lot.x+side*u;
+       assert.equal(walkElevation(world,from,x,from.z,deck,true),deck,'direct corridor door '+side+','+z+','+u);
+       from={x,z:from.z};
+     }
+   }
+   for(const x of [5.0,7.3,9.4,10.5]){
+     assert.equal(world.blocksGround(lot.x+side*x,lot.z-4,PLAYER_RADIUS,deck),true,'solid room partition');
+   }
+ }
  // Ambulance has clear passage from its home to the forecourt.
  assert.equal(world.blocksGround(lot.x+service.bayX,lot.z+entry.z,PLAYER_RADIUS,.12),false);
 });
