@@ -29,7 +29,7 @@ export const roadRoutes = [
 export const roadEdges = roadRoutes.flatMap(route => route.slice(1).map((end, i) => [route[i], end]));
 
 export const workplaceLots = [
-  { id: 'school', x: -39, z: -69.8, yaw: 0 },
+  { id: 'school', x: -36, z: -69.15, yaw: -Math.PI/2 },
   { id: 'bank', x: -62, z: -40, yaw: 0 },
   { id: 'hospital', x: -34, z: -40, yaw: 0 },
   { id: 'fire-station', x: 8, z: -40, yaw: 0 },
@@ -125,8 +125,9 @@ export const infillLots = infill.flatMap((entry,styleSeed) => {
 // The entire school precinct is separated from the neighbouring civic lots.
 export const schoolCampus=Object.freeze({
  left:-76.25,right:-21.7,north:-85.1,south:-53.2,
- gateX:-48.25,gateWidth:3.6,northGateX:-65,northGateWidth:3.6,
- courtX:-65,courtZ:-75,gardenX:-65,gardenZ:-59.5,
+ northGateX:-65,northGateWidth:6.0,
+ courtX:-58.5,courtZ:-73.5,gardenX:-65,gardenZ:-59.5,
+ playgroundX:-49.0,playgroundZ:-59.6,
 });
 export const northFrontage = Object.freeze({ sidewalkZ: -86, fenceZ: -85.25, houseFrontZ: -80.5, houseBackZ: -72.5, rearFenceZ: -71.1, plotWidth: 10 });
 
@@ -134,7 +135,7 @@ export const eastFrontage=Object.freeze({sidewalkX:90,fenceX:89.35,frontX:85.5,b
 export const koiGarden=Object.freeze({x:41,z:-61,width:34.8,depth:13.4,rx:9.8,rz:3.9,bridgeHalfWidth:1.30,bridgeHalfLength:5.85});
 
 export const footpaths = [
-  [[-48.25, -53.2], [-48.25, -26]],
+  [[-63.5, -86], [-63.5, -85.1]],
   // West-facing entrances and a path between the enlarged office and Cedar.
   [[6.1, -65.3], [8, -65.3]],
   [[-5, -56.15], [-3, -56.15]],

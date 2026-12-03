@@ -374,29 +374,43 @@ test('HARBOOT sci-fi exoskeleton has broad diagonal armor and bounded static geo
  assert.ok(signs.some(p=>p[0]==='HARBOOT'));
 });
 
-test('northwest school precinct and aligned houses preserve civic sites and access',async()=>{
- const {schoolCampus:c,sites,workplaceLots,infillLots,siteFootprint}=await import('../areas/career-city/layout.js');
+test('school has a single half-open gate, opaque windows, independent rooms and walkable stairs',async()=>{
+ const {schoolCampus:c,sites,workplaceLots,infillLots,siteFootprint,worldPoint}=await import('../areas/career-city/layout.js');
+ const {buildSchool,schoolDeck:deck,schoolStair:s}=await import('../areas/career-city/school-campus.js');
  const homes=infillLots.filter(l=>l.frontage==='west-home');
  assert.equal(homes.length,4);
  assert.ok(homes.every(h=>h.x===-82.5&&h.width===8.4&&h.depth===8&&h.floors===2&&h.yaw===-Math.PI/2));
  assert.deepEqual([sites.hospital.width,sites.hospital.depth,sites.bank.width,sites.bank.depth],[24,15,23,14]);
  assert.equal(sites.school.width*sites.school.depth,540);
+ const lot=workplaceLots.find(l=>l.id==='school'),front=siteFootprint(sites.school).front;
+ assert.equal(lot.yaw,-Math.PI/2);
+ const layout=buildSchool({part:()=>{},collide:()=>{},sign:()=>{},glaze:()=>assert.fail('transparent school glass')},sites.school);
+ assert.equal(layout.roomData.length,6);
  const {default:city}=await areas['career-city'].loadModule(),world=city.load({THREE,scene:new THREE.Scene()});
- function walk(points){
-   let from={x:points[0][0],z:points[0][1]},feet=.12;
+ function walk(points,feet=.12){
+   let from={x:points[0][0],z:points[0][1]};
    for(const [x,z] of points.slice(1)){
-     const a={...from},steps=Math.ceil(Math.hypot(x-a.x,z-a.z)/.1);
+     const a={...from},steps=Math.ceil(Math.hypot(x-a.x,z-a.z)/.05);
      for(let j=1;j<=steps;j++){
        const next={x:a.x+(x-a.x)*j/steps,z:a.z+(z-a.z)*j/steps};
        const y=walkElevation(world,from,next.x,next.z,feet,true);
-       assert.notEqual(y,null,'campus access '+next.x+','+next.z);
+       assert.notEqual(y,null,'school access '+next.x+','+next.z+' feet '+feet);
        feet=y;from=next;
      }
    }
+   return feet;
  }
- const lot=workplaceLots.find(l=>l.id==='school'),front=lot.z+siteFootprint(sites.school).front;
- walk([[c.gateX,c.south+.8],[c.gateX,-61.15],[-39,-61.15],[-39,front-2]]);
- walk([[c.northGateX,-85.9],[c.northGateX,-81]]);
- assert.equal(walkElevation(world,{x:c.left+.6,z:-66},c.left,-66,.12,true),null);
- assert.equal(walkElevation(world,{x:-71,z:c.south-.6},-71,c.south,.12,true),null);
+ const local=pts=>pts.map(([x,z])=>worldPoint(lot,x,z));
+ walk([[-63.5,-85.9],[-63.5,-79.7],[-46.5,-79.7],[-46.5,-69.15],worldPoint(lot,0,front-2)]);
+ assert.equal(walkElevation(world,{x:-66.5,z:-85.9},-66.5,-85.1,.12,true),null);
+ assert.equal(walkElevation(world,{x:-48.25,z:c.south+.6},-48.25,c.south,.12,true),null);
+ // Visit every room from the corridor, on both floors.
+ for(const y of [.12,deck])for(const r of layout.roomData){
+   walk(local([[r.door,-4.22],[r.x,r.z]]),y);
+ }
+ const start=local([[0,-4.22],[5.25,-4.22],[5.25,-6.7],[4.30,-7.0],[4.30,s.z],[s.top+.8,s.z]]);
+ assert.ok(Math.abs(walk(start)-deck)<1e-5);
+ const upperPath=local([[s.top+.8,s.z],[13.4,-4.22],[0,-4.22]]);
+ assert.equal(walk(upperPath,deck),deck);
+ assert.ok(walk(local([[s.top+.8,s.z],[4.30,s.z]]),deck)<.23);
 });
