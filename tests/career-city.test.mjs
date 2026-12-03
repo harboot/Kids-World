@@ -213,7 +213,8 @@ test('north frontage has three aligned homes, two aligned towers and single shar
  assert.ok(towers[1].x+towers[1].width/2<parking.x-(parking.bays*3.02+1.5)/2-.38);
  const {addNorthFrontage}=await import('../areas/career-city/north-frontage.js');
  const colliders=[];addNorthFrontage({part(){},collide:(...a)=>colliders.push(a)});
- const mid=(northFrontage.fenceZ+northFrontage.houseBackZ)/2;
+ const mid=(northFrontage.fenceZ+northFrontage.rearFenceZ)/2;
+ assert.equal(colliders.filter(c=>c[1]===northFrontage.rearFenceZ&&c[2]>9).length,3);
  for(const x of [-5,5,15,25])assert.equal(colliders.filter(c=>c[0]===x&&c[1]===mid&&c[3]>10).length,1);
  for(const lot of homes){
    const [x]=worldPoint(lot,-lot.width*.24,lot.depth/2);

@@ -74,3 +74,22 @@ test('SunnyMart opens to pedestrians and keeps parking access clear',async()=>{
    assert.ok(next!==null&&next<=.20,'parking entrance at '+z);
  }
 });
+
+test('Cedar parking and garden canopy preserve clear driveway and pedestrian routes',async()=>{
+ const {infillLots,parkingLots,northFrontage}=await import('../areas/career-city/layout.js');
+ const cedar=infillLots.find(l=>l.tower==='cedar'),slate=infillLots.find(l=>l.tower==='slate');
+ const parking=parkingLots.find(l=>l.id==='cedar');
+ assert.equal(cedar.x+cedar.depth/2,slate.x+slate.depth/2);
+ assert.equal(parking.bays,2);
+ assert.ok(Math.abs(northFrontage.rearFenceZ-northFrontage.houseBackZ-1.4)<1e-6);
+ const {default:city}=await areas['career-city'].loadModule();
+ const world=city.load({THREE,scene:new THREE.Scene()});
+ for(const [a,b,z] of [[-7,-.4,parking.z],[-4.3,21.65,-61.23]]){
+   let from={x:a,z},feet=0;
+   for(let x=a;x<=b;x+=.1){
+     const next=walkElevation(world,from,x,z,feet,true);
+     assert.notEqual(next,null,'Cedar access '+x+','+z);
+     from={x,z};feet=next;
+   }
+ }
+});
