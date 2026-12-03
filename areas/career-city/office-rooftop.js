@@ -2,7 +2,7 @@ import { worldPoint } from './layout.js';
 import { slateElevator } from './office-lobby.js';
 import { curb } from './streets.js';
 import { EYE_HEIGHT } from '../../core/player.js';
-import { renderCityTree } from './trees.js';
+import { renderTree } from '../../core/objects/trees.js';
 
 const navy=0x354d5b, steel=0xaabbbd, ivory=0xe6e0cd, wood=0xb28c66, green=0x759c62;
 export function addSlateRoof(city, shaft, top, crownHeight = 3.38) {
@@ -71,7 +71,7 @@ export function addSlateRoof(city, shaft, top, crownHeight = 3.38) {
   function tree(u,v,species,variant){
     solid(0x9ca89c,u,v,.91,.45,.91);
     box(0x78694f,u,deck+.46,v,.76,.035,.76);
-    renderCityTree({part,collide:()=>{}},u,v,1.75,variant,deck+.48,species,{planter:true});
+    renderTree({part,collide:()=>{}},u,v,1.75,variant,deck+.48,species,{planter:true});
   }
   tree(left+1.05,-5.8,'cherry',1);tree(right-1.05,9.0,'cypress',2);
   function bench(u,v,side){

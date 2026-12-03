@@ -7,7 +7,8 @@ import { areas } from '../game.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { infillLots, park, roadEdges, siteFootprint, sites, walkingRoutes, workplaceLots, worldPoint } from '../areas/career-city/layout.js';
 import { sidewalkHeight } from '../areas/career-city/streets.js';
-import { treeSiteClearance, treeSpecies, planCityTrees } from '../areas/career-city/trees.js';
+import { treeSiteClearance, planCityTrees } from '../areas/career-city/trees.js';
+import { treeSpecies } from '../core/objects/trees.js';
 
 test('Career City routes as a public area and resets to its City Park spawn', async t => {
   const camera = new THREE.PerspectiveCamera();

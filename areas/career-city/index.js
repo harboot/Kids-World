@@ -21,7 +21,8 @@ import { addPublicSpaces } from './plazas.js';
 import { addPocketSpaces } from './pocket-spaces.js';
 import { addStreetscape } from './street-furniture.js';
 import { addCityLimits, addStreets, addTree } from './streets.js';
-import { planCityTrees, renderCityTree } from './trees.js';
+import { planCityTrees } from './trees.js';
+import { renderTree } from '../../core/objects/trees.js';
 
 export default {
   ...metadata,
@@ -165,7 +166,7 @@ export default {
     for (const [index, [x, z, size]] of groves.entries()) addTree(city, x, z, size, index);
     addCityLimits(city, metadata.width / 2 - 2);
     const treeAudit=planCityTrees(treeRequests,obstacles);
-    for(const t of treeAudit.planted)renderCityTree(city,t.x,t.z,t.size,t.variant,t.base,t.species);
+    for(const t of treeAudit.planted)renderTree(city,t.x,t.z,t.size,t.variant,t.base,t.species);
     finish();
 
     const playerRadius = Math.max(PLAYER_RADIUS, context.playerRadius ?? PLAYER_RADIUS);

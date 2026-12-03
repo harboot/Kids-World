@@ -6,6 +6,10 @@
 - Balance visual quality with practical mobile performance. Evaluate the combined area and its camera views, rather than enforcing a fixed triangle or draw-call budget on each model. Share geometry and materials, preserve existing batching where suitable, and use `InstancedMesh` for repeated parts when it measurably helps. Limit transparency and real-time shadows. Reuse existing resources during updates and keep geometry and material allocation out of the frame loop. Use the existing Three.js renderer without new rendering libraries or post-processing.
 - Organize models by area and responsibility. Small props can share a module, and animals with shared movement, interaction, and collision logic can live together. Use dedicated modules for complex models with independent behavior. Keep area gameplay in its area and put genuinely reusable engine logic in shared modules.
 
+## Shared 3D objects
+
+Reuse the models in [core/objects](shared-objects.md) for cross-area scenery. Keep placement, mission state, ground elevation and collision policy in the consuming area. Add reusable models here rather than importing another area's implementation.
+
 ## Faceted low-poly
 
 Use this style for all new and remodeled 3D models, from simple low-poly background assets to more detailed low-poly focal characters. Start with a clear silhouette, meaningful planes, and solid colors. Flat shading is the default, but selective smooth shading is allowed when it improves the shape without losing the overall style. Custom geometry, spheres, cylinders, and other curved primitives are allowed; choose segment counts and subdivisions according to the desired form, camera distance, and visual result, not an arbitrary maximum. Preserve useful facets rather than making every surface uniformly smooth.

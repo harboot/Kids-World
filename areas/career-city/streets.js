@@ -1,5 +1,5 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
-import { renderCityTree } from './trees.js';
+import { renderTree } from '../../core/objects/trees.js';
 import { footpaths, roadRoutes, roadHalfWidth, sidewalkWidth, siteFootprint, sites, workplaceLots, parkingLots, infillLots, walkingRoutes, worldPoint } from './layout.js';
 
 export const curb = 0.12;
@@ -14,7 +14,7 @@ const greens = [0x468d5d, 0x64a44f, 0x368d6b, 0x8bb653];
 
 export function addTree(city,x,z,size,variant,base=0,zone='grove',species){
   if(city.queueTree)city.queueTree({x,z,size,variant,base,zone,species});
-  else renderCityTree(city,x,z,size,variant,base,species);
+  else renderTree(city,x,z,size,variant,base,species);
 }
 
 function addLamp({ part, collide }, x, z, yaw, base) {

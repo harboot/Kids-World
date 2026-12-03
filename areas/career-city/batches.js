@@ -1,4 +1,5 @@
 import { registerDistanceBatch, spatialBuckets } from '../../core/object-distance.js';
+import { createTreeGeometries } from '../../core/objects/trees.js';
 const cellSize = 40;
 
 export function createCityBatches(THREE, scene) {
@@ -11,12 +12,8 @@ export function createCityBatches(THREE, scene) {
     box: new THREE.BoxGeometry(),
     plane: new THREE.PlaneGeometry(),
     tuft: createGrassTuft(THREE),
-    round: new THREE.CylinderGeometry(0.5, 0.5, 1, 12),
+    ...createTreeGeometries(THREE),
     pole: new THREE.CylinderGeometry(0.5, 0.5, 1, 6),
-    crown: new THREE.DodecahedronGeometry(0.5),
-    'tree-trunk': new THREE.CylinderGeometry(0.31,0.5,1,7),
-    'tree-cone': new THREE.CylinderGeometry(0.025,0.5,1,9),
-    'tree-frond': createTreeFrond(THREE),
     tire: new THREE.TorusGeometry(0.44, 0.06, 6, 20),
     donut: new THREE.TorusGeometry(0.69, 0.31, 10, 24),
     cabin: new THREE.CylinderGeometry(0.51, Math.SQRT1_2, 1, 4, 1, false, Math.PI / 4),
@@ -81,16 +78,3 @@ function createGrassTuft(THREE) {
   return geometry;
 }
 
-function createTreeFrond(THREE){
-  const stations=[[0,0,0,0],[0,.30,.30,.43],[0,.20,.68,.50],[0,-.32,1,0]],vertices=[];
-  for(let i=0;i<stations.length-1;i++){
-    const [x,y,z,w]=stations[i],[nx,ny,nz,nw]=stations[i+1];
-    for(const side of [-1,1]){
-      const a=[x,y,z],b=[x+w*side,y-.08,z],c=[nx,ny,nz],d=[nx+nw*side,ny-.08,nz];
-      vertices.push(...a,...b,...c,...b,...d,...c,...c,...b,...a,...c,...d,...b);
-    }
-  }
-  const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
-  g.computeVertexNormals();return g;
-}
