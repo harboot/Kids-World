@@ -1,5 +1,5 @@
 import { createAnimationDistanceGate } from '../../core/animation-distance.js';
-import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
+import { createHumanoidCharacter, femaleChestOffset } from '../../core/humanoid/character-builder.js';
 import { createNpcWalk } from '../../core/humanoid/walk.js';
 import { fireStationDeck } from './fire-station.js';
 import { policeStationDeck } from './police-station.js';
@@ -41,16 +41,30 @@ const policeCrew = [
   { name:'Meeting officer',x:-7.3,z:-7.04,yaw:Math.PI,base:policeStationDeck,duty:'seatedChat',seat:0.48,profile:['#bf845f','#345580','#26374d','#42312a',1.79] },
   { name:'Female meeting officer',x:-5.9,z:-9.16,yaw:0,base:policeStationDeck,duty:'seatedChat',seat:0.48,female:true,profile:['#e2b28d','#345580','#26374d','#80513b',1.69] },
   { name:'Office computer officer',x:-3.8,z:1.12,yaw:Math.PI,base:policeStationDeck,duty:'typing',seat:0.48,profile:['#bb825f','#345580','#26374d','#3e3028',1.80] },
-  { name:'Inmate resting in cell one',id:'inmate',x:-2.28,z:-8.81,yaw:0,base:curb,duty:'sit',seat:0.54 },
+  { name:'Ground floor female computer officer',x:-1.9,z:-2.64,yaw:Math.PI,base:curb,duty:'typing',seat:0.48,female:true,profile:['#bb865e','#345580','#26374d','#2c2322',1.68] },
+  { name:'Ground floor report officer',x:2.2,z:-2.64,yaw:Math.PI,base:curb,duty:'write',seat:0.48,profile:['#a67652','#345580','#26374d','#43352d',1.80] },
+  { name:'Holding area guard',x:0.85,z:-5.65,yaw:0,base:curb,duty:'guard',profile:['#d2a078','#345580','#26374d','#45352e',1.84] },
+  { name:'Female records desk officer',x:5.4,z:-7.1,yaw:Math.PI,base:policeStationDeck,duty:'write',seat:0.48,female:true,profile:['#d3a27d','#345580','#26374d','#503b32',1.66] },
+  { name:'Female west office officer',x:-8.6,z:1.12,yaw:Math.PI,base:policeStationDeck,duty:'typing',seat:0.48,female:true,profile:['#a16e4f','#345580','#26374d','#302624',1.70] },
+  { name:'East office officer',x:1.1,z:1.12,yaw:Math.PI,base:policeStationDeck,duty:'typing',seat:0.48,profile:['#bf916b','#345580','#26374d','#39302c',1.77] },
+  { name:'Female meeting note taker',x:-4.5,z:-7.04,yaw:Math.PI,base:policeStationDeck,duty:'write',seat:0.48,female:true,profile:['#e2b38c','#345580','#26374d','#70513d',1.72] },
+  { name:'Meeting briefing officer',x:-7.3,z:-9.16,yaw:0,base:policeStationDeck,duty:'seatedChat',seat:0.48,profile:['#885c43','#345580','#26374d','#2b2725',1.82] },
+  // Sit on the long aisle-facing edge of the bed instead of its middle.
+  { name:'Inmate resting in cell one',id:'inmate',x:-1.91,z:-8.81,yaw:Math.PI/2,base:curb,duty:'sit',seat:0.64,feetOnFloor:true },
   { name:'Inmate pacing in cell two',id:'inmate',x:2.80,z:-8.65,yaw:0,base:curb,duty:'patrol',range:0.65,profile:['#d5a078','#d79a4c','#b57c42','#453529',1.76] },
 ];
 
-function seatActor(rig, height, seat) {
-  rig.joints.get('hips').position.y=seat+0.085*height/1.82;
+function seatActor(rig, height, seat, feetOnFloor=false) {
+  const hips=rig.joints.get('hips'), scale=height/1.82;
+  hips.position.y=seat+(feetOnFloor?0.105:0.085)*scale;
   for(const side of ['left','right']){
-    rig.joints.get(side+'Hip').rotation.x=-Math.PI/2;
-    rig.joints.get(side+'Knee').rotation.x=Math.PI/2;
-    rig.joints.get(side+'Ankle').rotation.x=0;
+    const hip=rig.joints.get(side+'Hip'),knee=rig.joints.get(side+'Knee'),ankle=rig.joints.get(side+'Ankle');
+    const thigh=Math.abs(knee.position.y), shin=Math.abs(ankle.position.y);
+    const drop=hips.position.y+hip.position.y-shin-rig.footClearance;
+    const bend=feetOnFloor?Math.acos(Math.max(0,Math.min(1,drop/thigh))):Math.PI/2;
+    hip.rotation.x=-bend;
+    knee.rotation.x=bend;
+    ankle.rotation.x=0;
   }
 }
 
@@ -157,10 +171,18 @@ function addPoliceUniform(THREE, kit, rig, height, female, hairColor) {
   kit.batchParts(cap,[crown,visor]);
   // Attach insignia and utility equipment to the animated rig's joints.
   const joint=(name)=>rig.joints.get(name);
+  const chest=joint('chest'),hips=joint('hips');
+  const body=rig.config.body;
+  const hipScale=rig.spec.dimensions.hipWidth/0.206/k;
   const patch=(parent,t,x,y,z,w,h,d)=>{
+    if(female && parent===chest){
+      x*=body.chestScale;w*=body.chestScale;
+      z=(z+femaleChestOffset(y))*body.chestDepth;
+    }else if(female && parent===hips){
+      x*=hipScale;w*=hipScale;z*=body.chestDepth;
+    }
     return part(parent,'box',t,x*k,y*k,z*k,w*k,h*k,d*k);
   };
-  const chest=joint('chest');
   for(const side of [-1,1]){
     const pocket=patch(chest,0x2c4b73,side*0.106,0.023,0.123,0.105,0.090,0.032);
     pocket.rotation.y=side*0.10;
@@ -169,9 +191,16 @@ function addPoliceUniform(THREE, kit, rig, height, female, hairColor) {
     const collar=patch(chest,0x203854,side*0.049,0.175,0.106,0.053,0.081,0.024);
     collar.rotation.z=-side*0.40;
   }
-  part(chest,'gem',0xe4c479,-0.115*k,0.112*k,0.136*k,0.059*k,0.075*k,0.024*k);
+  part(chest,'gem',0xe4c479,-0.115*k*(female?body.chestScale:1),0.112*k,
+    (female?(0.136+femaleChestOffset(0.112))*body.chestDepth:0.136)*k,0.059*k,0.075*k,0.024*k);
   patch(chest,0xc1c7cc,0.112,0.112,0.137,0.083,0.020,0.015);
-  patch(chest,0x243b59,0,0.029,0.137,0.025,0.235,0.022);
+  if(female){
+    for(let i=0;i<6;i++){
+      const y=-0.07+i*0.039;
+      const seam=patch(chest,0x243b59,0,y,0.136,0.023,0.041,0.014);
+      seam.rotation.x=Math.atan2(femaleChestOffset(y+0.02)-femaleChestOffset(y-0.02),0.04);
+    }
+  }else patch(chest,0x243b59,0,0.029,0.137,0.025,0.235,0.022);
   for(const y of [-0.05,0.025,0.10])patch(chest,0xb2beca,0,y,0.153,0.014,0.014,0.010);
   for(const side of ['left','right']){
     const shoulder=joint(side+'Shoulder'),dir=side==='left'?1:-1;
@@ -180,10 +209,9 @@ function addPoliceUniform(THREE, kit, rig, height, female, hairColor) {
     patch(shoulder,0x213b60,dir*0.075,-0.087,0,0.023,0.091,0.069);
     patch(shoulder,0xceb879,dir*0.089,-0.087,0,0.010,0.048,0.039);
   }
-  const hips=joint('hips');
   const belt=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,16),
     new THREE.MeshStandardMaterial({color:0x252c35,roughness:0.85,flatShading:true}));
-  belt.position.set(0,0.103*k,0);belt.scale.set(0.177*k,0.048*k,0.122*k);hips.add(belt);
+  belt.position.set(0,0.103*k,0);belt.scale.set(0.177*k*(female?hipScale:1),0.048*k,0.122*k*(female?body.chestDepth:1));hips.add(belt);
   patch(hips,0xb7c0c4,0,0.102,0.126,0.062,0.043,0.019);
   for(const side of [-1,1]){
     patch(hips,0x252e38,side*0.166,0.037,0.005,0.085,0.15,0.10);
@@ -195,7 +223,7 @@ export function createServicePerson(THREE, kit, parent, id, name, profile = prof
   const [skin, top, pants, hair, height] = profile;
   const rig = createHumanoidCharacter({
     id: 'career-' + id,
-    body: { height, headSize: 1.12, ...(female ? { preset:'slim' } : {}) },
+    body: { height, headSize: 1.12, ...(female ? { preset:'female' } : {}) },
     skin: { color: skin },
     hair: { color: hair, style: id === 'firefighter' && helmet ? 'bald' : id === 'police' ? 'buzz_cut' : id === 'paramedic' ? 'short' : 'side_parted' },
     face: { expression: id === 'suspect' || id === 'inmate' ? 'neutral' : 'smile', ...(female ? { eyeSize:1.08, jawWidth:0.92, chinShape:'round' } : {}) },
@@ -254,7 +282,7 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
       const {root,rig,head}=createServicePerson(THREE,kit,scene,kind,crew.name,profile,{female:crew.female===true});
       const [x,z]=worldPoint(lot,crew.x,crew.z);
       root.position.set(x,crew.base,z);root.rotation.y=lot.yaw+crew.yaw;
-      if(crew.seat)seatActor(rig,profile[4],crew.seat);
+      if(crew.seat)seatActor(rig,profile[4],crew.seat,crew.feetOnFloor===true);
       return {root,rig,head,duty:crew.duty,origin:root.position.clone(),yaw:root.rotation.y,range:crew.range,
         walk:crew.duty==='patrol'?createNpcWalk(rig,{strideScale:0.65}):null,pose:createAnimationDistanceGate()};
     });
@@ -320,6 +348,13 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
           set('rightElbow', -0.35 - speaking * (0.70 + wave * 0.20));
           set('leftShoulder', -0.15 - speaking * 0.20);
           set('leftElbow', -0.38 - speaking * 0.30);
+        } else if (duty === 'guard') {
+          set('head',0.035,slow*0.38);
+          set('chest',0.015,slow*0.06);
+          set('leftShoulder',-0.12,0,-0.12);
+          set('rightShoulder',-0.12,0,0.12);
+          set('leftElbow',-0.35);
+          set('rightElbow',-0.35);
         } else if (duty === 'typing') {
           set('head',0.16+slow*0.05,slow*0.08);
           set('chest',0.14+slow*0.025);

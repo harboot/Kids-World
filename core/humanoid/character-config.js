@@ -8,6 +8,9 @@ const oneOf = (...values) => value => values.includes(value);
 const bodyPresets = {
   slim: { shoulderScale: .92, chestScale: .88, chestDepth: .9, waistWidth: .87, hipScale: .92, armThickness: .83, legThickness: .87 },
   normal: {},
+  // Opt-in adult female proportions, without changing existing presets.
+  female: { shoulderScale: .91, chestScale: .96, chestDepth: 1.02, waistWidth: .79, hipScale: 1.18,
+    armThickness: .86, legThickness: .94, handSize: .93, footSize: .94, neckThickness: .89 },
   muscular: { shoulderScale: 1.16, chestScale: 1.19, chestDepth: 1.14, waistWidth: 1.05, hipScale: 1.14, armThickness: 1.24, legThickness: 1.2, neckThickness: 1.15 },
   heavy: { shoulderScale: 1.12, chestScale: 1.25, chestDepth: 1.26, waistWidth: 1.37, hipScale: 1.3, armThickness: 1.22, legThickness: 1.29 },
 };

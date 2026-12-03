@@ -15,6 +15,18 @@ const origin = [0,0,0], unit = [1,1,1];
 const multiply = (a, b) => a.map((value, axis) => value * b[axis]);
 const sides = ['left','right'];
 
+// Continuous forward contour for the body and fitted clothing.
+export function femaleChestOffset(y) {
+  const samples = [[-.10,0],[-.02,.020],[.04,.049],[.095,.058],[.15,.038],[.205,.004],[.24,0]];
+  for(let i=1;i<samples.length;i++){
+    if(y<=samples[i][0]){
+      const [a,from]=samples[i-1], [b,to]=samples[i];
+      return from+(to-from)*Math.max(0,(y-a)/(b-a));
+    }
+  }
+  return 0;
+}
+
 function proportions(config, dimensions) {
   const { body, face } = config;
   const height = dimensions.height / base.height;
@@ -134,7 +146,15 @@ export function createHumanoidCharacter(input, { spec, profile = {}, hooks = {} 
       if (joint === 'chest' && (name === 'jacket' || name === 'top')) {
         const deltoidReach = .055 * size.shoulder[0];
         const fit = Math.max(1, (rig.spec.dimensions.shoulderWidth / 2 - deltoidReach) / (.22 * size.chest[0]));
-        if (fit > 1) rows = rows.map(([y,x,z]) => [y, x * (y > .05 && y < .2 ? fit : 1), z]);
+        if (fit > 1) rows = rows.map(([y,x,z,offset=0]) => [y, x * (y > .05 && y < .2 ? fit : 1), z, offset]);
+      }
+      if (joint === 'chest' && config.body.preset === 'female' &&
+          ['top','jacket','winter jacket'].includes(name)) {
+        rows = rows.map(([y,x,z,offset=0]) => {
+          const forward = femaleChestOffset(y);
+          return [y,x,z+forward/2,offset+forward/2];
+        });
+        segments = Math.max(segments,12);
       }
       const key = JSON.stringify([segments,rows]);
       return fitted(joint, cachedGeometry(key, () => loftGeometry(rows,segments)), material, position, unit, origin, name);

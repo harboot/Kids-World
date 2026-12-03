@@ -224,3 +224,19 @@ test('Coolie uses shared limbs and fitted sole contacts with his own head and ve
   near(floor(rig),.005);
   near(floor(rig,'right'),.005);
 });
+
+test('female preset fits the shared body and clothing without changing joint IDs', t => {
+  const make = preset => create(t,{body:{preset},clothing:{top:{style:'long_sleeve_shirt'}}});
+  const normal=make('normal'), female=make('female');
+  assert.deepEqual([...female.joints.keys()],[...normal.joints.keys()]);
+  assert.ok(female.spec.dimensions.shoulderWidth<normal.spec.dimensions.shoulderWidth);
+  assert.ok(female.spec.dimensions.hipWidth>normal.spec.dimensions.hipWidth);
+  assert.ok(part(female,'spine','waist').scale.x<part(normal,'spine','waist').scale.x);
+  const front=character=>{
+    const mesh=part(character,'chest','top');
+    mesh.geometry.computeBoundingBox();
+    return mesh.geometry.boundingBox.max.z*mesh.scale.z;
+  };
+  assert.ok(front(female)>front(normal)+0.025);
+  near(floor(female),0);
+});
