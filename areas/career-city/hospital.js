@@ -54,8 +54,8 @@ export function buildHospital(city){
  // Interior floors have separate finishes, subtly raised from the structural slab.
  for(const y of [curb,deck]){
    plane(0xe1e5df,0,(B+F)/2,R-L,F-B,y+.012);
-   plane(0xbacfd3,0,(B+F)/2,3.35,F-B,y+.024);
-   for(const x of [-1.75,1.75])plane(teal,x,(B+F)/2,.055,F-B,y+.029);
+   plane(0xbacfd3,0,(B+F)/2,y===deck?6.70:3.35,F-B,y+.024);
+   for(const x of (y===deck?[-3.38,3.38]:[-1.75,1.75]))plane(teal,x,(B+F)/2,.055,F-B,y+.029);
    for(const z of [-9,-6,-3,0,3])for(const x of [-8,-4,4,8])box(0xfff3d4,x,(y===curb?deck-th:roof)-.115,z,2.05,.07,.44);
  }
  // Ground side/back walls, upper window band with solid collision per storey.
@@ -157,17 +157,21 @@ export function buildHospital(city){
  // Ground zoning: garage -> ER at rear-left, lobby -> lift straight ahead,
  // outpatient pharmacy/consultation on the right. Wide permanent openings.
  vwall(-6.45,-4.30,F,[[-3.70,-1.95]]);
- hwall(L,-6.45,-4.30,[[bay.x-1.40,bay.x+1.40]]);
+ hwall(L,-6.45,-4.30,[]);
  vwall(-3.55,B,-4.30,[[-6.70,-4.95]]);
  hwall(-6.45,-3.55,-4.30,[]);
- hwall(4.75,R,-3.35,[[6.85,8.65]]);
+ hwall(4.75,R,-3.35,[]);
  vwall(4.75,B,-3.35,[[-6.85,-5.05]]);
  // Furniture uses its own storey collision and explicit clearances.
- function cabinet(x,z,w,y=curb){
-   solid(white,x,z,w,1.78,.50,y);
+ // Storage backs align with perimeter/partition walls; the contrasting
+ // slate case, oak doors and recessed dark plinth remain readable against ivory.
+ function cabinet(x,z,w,y=curb,facing=1){
+   solid(0x587b86,x,z,w,1.78,.50,y);
+   box(navy,x,y+.065,z,w-.08,.13,.46);
+   box(steel,x,y+1.81,z,w+.035,.06,.53);
    for(let i=0;i<3;i++){
-     box(mint,x,y+.36+i*.52,z+.27,w-.10,.44,.036);
-     box(navy,x+.14,y+.36+i*.52,z+.302,.12,.04,.035);
+     box(0xb68d62,x,y+.36+i*.52,z+facing*.269,w-.10,.44,.036);
+     box(navy,x+.14,y+.36+i*.52,z+facing*.302,.12,.04,.035);
    }
  }
  function desk(x,z,w,y=curb){
@@ -247,32 +251,28 @@ export function buildHospital(city){
    block(x,z,.73,.77,y,1.10);
  }
  // Garage equipment stays outside the ambulance's driving envelope.
- cabinet(-11.05,-2.95,.88);sign('AMBULANCE BAY',navy,-9.05,3.03,-4.16,3.8,.32,512,64);
+ cabinet(-10.85,-3.94,1.25);
  // Two ER beds, IV stand, monitor, cabinets, washing station and privacy screen.
  bed(treatmentBed.x,treatmentBed.z);
  bed(-5.30,-8.75,curb,blue);
  iv(-10.75,-9.45);iv(-4.20,-9.45);
- cabinet(-8.05,B+.40,1.5);sink(-4.65,B+.40);
+ cabinet(-7.60,B+.27,1.40);sink(-4.25,B+.31);
  solid(steel,-7.45,-6.75,.08,1.82,1.48);
  box(mint,-7.45,curb+1.06,-6.75,.055,1.55,1.34);
- sign('EMERGENCY / TREATMENT',teal,-8.6,2.91,-4.16,4.2,.30,512,64);
  // Lobby reception, waiting seats, water dispenser and wheelchair.
  desk(3.65,.45,2.9);chair(3.65,-.55);
- sign('RECEPTION',teal,3.65,1.45,.94,2.6,.33,384,64);
- bench(8.85,1.55);bench(8.85,-.65);
- sign('WAITING AREA',teal,8.65,2.90,-3.21,3.2,.33,384,64);
- plant(11.05,2.65);plant(-4.50,2.55);wheelchair(-4.6,.70);
- solid(white,11.0,-2.55,.48,.90,.47);
- box(glass,11.0,1.23,-2.55,.38,.40,.38);
- sign('1  EMERGENCY  /  CLINIC',navy,0,3.0,-3.5,3.3,.33,512,64);
+ bench(7.20,-2.73);bench(10.05,-2.73);
+ plant(11.05,2.65);plant(-4.50,2.55);wheelchair(-5.75,.70);
+ solid(0x668791,11.10,.25,.48,.90,.47);
+ box(glass,11.10,1.23,.25,.38,.40,.38);
  // Ground outpatient pharmacy and consultation corner.
- desk(8.25,-5.10,2.6);chair(8.25,-6.10);
- cabinet(7.1,B+.40,2.2);cabinet(10.0,B+.40,2.1);
- for(const x of [6.35,7.0,7.65,9.25,9.95,10.65])for(const y of [1.0,1.4,1.8])box(x%2?mint:blue,x,y,B+.70,.25,.22,.15);
- sign('PHARMACY / CLINIC',teal,7.75,2.93,-3.21,3.6,.30,512,64);
- sink(10.65,-7.65);chair(8.25,-4.12);
+ desk(9.05,-6.85,2.6);chair(9.05,-7.85);
+ cabinet(7.1,B+.27,2.2);cabinet(10.0,B+.27,2.1);
+ // Small medicine packages rest on the cabinet tops, not floating in the doors.
+ for(const [i,x] of [6.35,7.0,7.65,9.25,9.95,10.65].entries())box(i%2?mint:blue,x,curb+1.95,B+.27,.25,.22,.15);
+ sink(10.95,-4.02);chair(9.05,-5.55);
  // Lift shaft in rear centre on BOTH levels; closed doors like HARBOOT.
- function lift(y,label){
+ function lift(y){
    const e=hospitalLift,top=y===curb?deck-th:roof;
    solid(ivory,e.x,e.z,e.width,top-y,e.depth,y);
    const z=e.entranceZ+.035;
@@ -284,36 +284,33 @@ export function buildHospital(city){
    }
    box(white,0,y+2.72,z+.11,2.72,.12,.09);
    box(navy,0,y+2.96,z+.10,.82,.27,.10);
-   sign(label,navy,0,y+2.96,z+.16,.76,.24,256,64);
+   for(let i=0;i<(y===curb?1:2);i++)box(mint,(i-(y===curb?0:.5))*.18,y+2.96,z+.166,.11,.10,.025);
    box(steel,1.57,y+1.24,z+.07,.23,.47,.12);
    box(mint,1.57,y+1.31,z+.145,.10,.10,.025);
  }
- lift(curb,'LIFT  1');lift(deck,'LIFT  2');
+ lift(curb);lift(deck);
  // Inpatient floor: rear west/east wards, front nurse and consultation rooms.
- vwall(-3.5,B,-4.0,[],deck);vwall(3.5,B,-4.0,[],deck);
- hwall(L,-3.5,-4.0,[[-8.4,-6.3]],deck);
- hwall(3.5,R,-4.0,[[6.3,8.4]],deck);
- vwall(-3.5,-4.0,F,[[-2.4,-.60]],deck);
- vwall(3.5,-4.0,F,[[-2.4,-.60]],deck);
+ // Four independent rooms open ONLY onto the 7 m central corridor.
+ // Transverse partitions are solid; ward visitors do not cross staff rooms.
+ for(const x of [-3.5,3.5])vwall(x,B,F,[[-6.65,-4.85],[-2.4,-.60]],deck);
+ hwall(L,-3.5,-4.0,[],deck);
+ hwall(3.5,R,-4.0,[],deck);
  for(const [x,z,tint] of [[-9.20,-8.85,mint],[-5.75,-8.85,blue],[5.25,-8.85,blue],[8.60,-8.85,mint]]){
-   bed(x,z,deck,tint);cabinet(x,z-1.85,1.30,deck);
+   bed(x,z,deck,tint);
  }
+ cabinet(-7.48,B+.27,1.55,deck);cabinet(6.92,B+.27,1.55,deck);
  iv(-10.50,-9.65,deck);iv(10.55,-9.65,deck);
  for(const x of [-7.48,6.92]){
    box(steel,x,deck+2.03,-8.75,.07,.055,3.30);
    solid(mint,x,-8.75,.055,1.68,2.35,deck);
  }
- chair(-9.2,-5.65,deck);chair(8.6,-5.65,deck);
- sign('WARD A',teal,-7.35,deck+2.89,-3.86,2.9,.32,384,64);
- sign('WARD B',teal,7.35,deck+2.89,-3.86,2.9,.32,384,64);
+ chair(-10.75,-4.95,deck);chair(10.75,-4.95,deck);
  desk(-6.4,.30,3.3,deck);chair(-6.4,-.70,deck);
- cabinet(-10.6,-2.9,1.4,deck);bench(-8.9,2.35,deck);
+ cabinet(-10.55,F-.27,1.55,deck,-1);bench(-9.55,-3.48,deck);
  sink(-10.75,.50,deck);
- sign('NURSE STATION',teal,-6.4,deck+1.43,.79,3,.34,384,64);
  desk(7.6,.30,2.7,deck);chair(7.6,-.70,deck);
  chair(7.60,1.50,deck);bed(10.35,-1.55,deck,blue,false);
- cabinet(9.9,2.35,1.6,deck);sink(5.0,-2.95,deck);
- sign('DOCTOR CONSULTATION',teal,7.6,deck+2.90,-3.85,3.9,.32,512,64);
+ cabinet(9.9,F-.27,1.6,deck,-1);sink(5.0,-3.58,deck);
  plant(-2.75,2.5,deck);plant(2.75,2.5,deck);
  return {upper};
 }
