@@ -13,6 +13,7 @@ import { buildFireStation, fireStationTraversal } from './fire-station.js';
 import { buildPoliceStation, policeStationTraversal } from './police-station.js';
 import { addInfill } from './infill.js';
 import { addMartStaff } from './mart-staff.js';
+import { addMartRooftop } from './mart-rooftop.js';
 import { addNorthFrontage } from './north-frontage.js';
 import { addCedarFrontage } from './cedar-frontage.js';
 import { addEastFrontage } from './east-frontage.js';
@@ -159,6 +160,8 @@ export default {
     addEastFrontage(city);
     const koiGarden=addKoiGarden(THREE,scene,city,{reducedMotion});
     addStreetscape(city, localCity);
+    const martLot=infillLots.find(l=>l.display==='sunny-mart');
+    const martRoof=addMartRooftop(city,martLot);
     addDistrictDecor(city);
     addPocketSpaces(localCity);
     addLandscapeDetails(city);
@@ -177,7 +180,7 @@ export default {
     addCityLimits(city, metadata.width / 2 - 2);
     const treeAudit=planCityTrees(treeRequests,obstacles);
     for(const t of treeAudit.planted)renderTree(city,t.x,t.z,t.size,t.variant,t.base,t.species);
-    const martStaff=addMartStaff(THREE,scene,city,infillLots.find(l=>l.display==='sunny-mart'),reducedMotion);
+    const martStaff=addMartStaff(THREE,scene,city,martLot,reducedMotion);
     finish();
 
     const playerRadius = Math.max(PLAYER_RADIUS, context.playerRadius ?? PLAYER_RADIUS);
@@ -187,9 +190,9 @@ export default {
       ...daylight,
       treeAudit,
       stepCameraDamping: 13,
-      getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args), koiGarden.getGroundHeight(...args)),
-      getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args), slateRoof.getCeilingHeight(...args)),
-      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args) || koiGarden.blocksGround(...args),
+      getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args), koiGarden.getGroundHeight(...args), martRoof.getGroundHeight(...args)),
+      getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args), slateRoof.getCeilingHeight(...args),martRoof.getCeilingHeight(...args)),
+      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args) || koiGarden.blocksGround(...args) || martRoof.blocksGround(...args) || martStaff.blocksGround(...args),
       canDropFrom: (...args) => fireStation.canDropFrom(...args) || policeStation.canDropFrom(...args),
       obstacles,
       collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: playerRadius }),

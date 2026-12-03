@@ -3,12 +3,12 @@ import { renderFlower, renderShrub, renderGrass } from '../../core/objects/veget
 
 export function addEastFrontage(city){
  const {part,collide}=city;
- const {sidewalkX,fenceX,frontX,backX,plotWidth}=eastFrontage;
+ const {sidewalkX,fenceX,frontX,rearFenceX,plotWidth}=eastFrontage;
  const lots=infillLots.filter(l=>l.frontage==='east-home').sort((a,b)=>a.z-b.z);
  const first=lots[0].z-plotWidth/2,last=lots.at(-1).z+plotWidth/2;
  const stone=0xe2d2b4,metal=0x50636a;
  const plane=(c,x,z,w,d,y)=>part('plane',c,x,y,z,w,d,1);
- plane(0x83ac69,(backX+fenceX)/2,(first+last)/2,fenceX-backX,last-first,.023);
+ plane(0x83ac69,(rearFenceX+fenceX)/2,(first+last)/2,fenceX-rearFenceX,last-first,.023);
  function post(x,z){
    part('box',stone,x,.52,z,.23,1.04,.23);
    part('box',0xa59b85,x,1.075,z,.29,.10,.29);
@@ -28,7 +28,8 @@ export function addEastFrontage(city){
  }
  for(let i=0;i<=lots.length;i++){
    const z=first+i*plotWidth;
-   panel(backX+.13,z,fenceX-.13,z);post(backX,z);post(fenceX,z);
+   panel(rearFenceX+.13,z,fenceX-.13,z);post(rearFenceX,z);post(fenceX,z);
+   if(i<lots.length)panel(rearFenceX,z+.13,rearFenceX,z+plotWidth-.13);
  }
  for(const [i,lot] of lots.entries()){
    const [,doorZ]=worldPoint(lot,-lot.width*.24,lot.depth/2);
