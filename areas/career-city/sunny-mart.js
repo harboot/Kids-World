@@ -46,7 +46,10 @@ export function addSunnyMart(city,width,depth){
  box(white,0,top+.14,0,width+.34,.28,depth+.34);
  box(teal,0,top+.38,front+.10,width+.55,.36,.26);
  box(teal,0,top+.38,back-.10,width+.55,.36,.26);
- for(const side of [-1,1])box(teal,side*(width/2+.12),top+.38,0,.26,.36,depth-.12);
+ // West parapet is split at the stair landing; east remains continuous.
+ box(teal,width/2+.12,top+.38,0,.26,.36,depth-.12);
+ for(const [a,b] of [[-depth/2,-5.88],[-3.72,depth/2]])
+   box(teal,-width/2-.12,top+.38,(a+b)/2,.26,.36,b-a);
  box(0xc5c9b9,0,top+.295,0,width-.45,.028,depth-.48);
 
  // Full-height front glazing and permanent open double entrance.
@@ -140,7 +143,12 @@ export function addSunnyMart(city,width,depth){
    box(deep,x,curb+h+.055,z,w-.015,.09,d-.025);
    collide(x,z,w,d,curb+h+.10);
  }
- for(const x of [-3.55,3.55])for(const z of [-2.8,.5])shelf(x,z,3.25,1.02,Math.round(x+z+9));
+ // Six shorter gondolas make three distinct shopping rows and wide side aisles.
+ for(const x of [-3.85,3.85])for(const [i,z] of [-2.45,.0,2.35].entries()){
+   shelf(x,z,2.8,.92,Math.round(x+z+12));
+   sign(['PANTRY','SNACKS','HOUSEHOLD'][i],deep,x,2.12,z+.49,1.9,.20,256,48);
+   for(const dx of [-.86,.86])box(steel,x+dx,1.99,z,.055,.14,.055);
+ }
  // Back wall: tall racks on either side of the produce sign/central aisle.
  for(const [i,x] of [-5.65,5.65].entries())shelf(x,back+.67,4.8,.75,i+3,1);
  // West-wall racks rotate the common shelf geometry into the aisle.
@@ -214,8 +222,8 @@ export function addSunnyMart(city,width,depth){
  sign('SNACKS & GROCERIES',deep,left+t+.065,3.25,-1.6,5.4,.43,512,80,Math.PI/2);
  sign('CHILLED FOOD',deep,right-t-.065,3.25,-1.8,5.4,.43,512,80,-Math.PI/2);
  // Small promotion island in the right-front corner, separate from checkout.
- for(const [i,x] of [-3.8,3.8].entries()){
-   const z=2.65;
+ for(const [i,x] of [-2.65,2.65].entries()){
+   const z=4.9;
    solid(wood,x,z,1.30,.55,.67);
    box(cream,x,curb+.58,z,1.34,.045,.72);
    for(let j=0;j<4;j++)product(x-.44+j*.29,curb+.607,z,i+j+1);
@@ -223,7 +231,7 @@ export function addSunnyMart(city,width,depth){
  }
  // Checkout, payment display and small bagging counter near the front.
  for(const [k,x] of [-5.9,5.9].entries()){
-   const z=4.1;
+   const z=4.65;
    solid(teal,x,z,2.1,.90,1.08);
    box(white,x,curb+.95,z,2.22,.10,1.19);
    box(dark,x-.42,1.20,z-.12,.58,.26,.37);
@@ -234,6 +242,33 @@ export function addSunnyMart(city,width,depth){
    sign('CHECKOUT '+(k+1),deep,x,2.65,z,1.9,.35,256,64);
    box(deep,x,2.98,z,.065,.55,.065);
  }
+ // New bakery nook, freezer island, basket stack and a small floral display.
+ const bx=-6.35,bz=-5.05;
+ // Existing produce crates remain at x +/-3.8 and +/-6; the bakery is in front left.
+ const bakeryX=-7.63,bakeryZ=3.62;
+ solid(wood,bakeryX,bakeryZ,.65,.82,1.25);
+ box(cream,bakeryX,curb+.84,bakeryZ,.69,.055,1.30);
+ for(let i=0;i<5;i++)part('crown',i%2?0xc88e4a:0xe6b16a,bakeryX,curb+.99,bakeryZ-.44+i*.22,.32,.23,.17,{yaw:i*.45});
+ sign('BAKERY',deep,bakeryX+.365,1.49,bakeryZ,1.12,.23,256,64,Math.PI/2);
+ // Low chest freezer near east-front wall, with recessed top glass and divided lids.
+ const fx=7.67,fz=2.65;
+ solid(white,fx,fz,.83,.79,1.55);
+ box(0x658e97,fx,curb+.815,fz,.75,.05,1.43);
+ for(const v of [-.36,.36]){
+   box(0xa9d5d7,fx,curb+.851,fz+v,.64,.035,.65);
+   box(steel,fx-.29,curb+.89,fz+v,.06,.035,.21);
+ }
+ sign('FROZEN',teal,fx-.44,.56,fz,1.28,.25,256,64,-Math.PI/2);
+ // Nested shopping baskets by the entrance.
+ for(let i=0;i<5;i++){
+   const y=.20+i*.085;
+   box(teal,3.62,y,6.05,.47,.06,.33);
+   for(const s of [-1,1]){
+     box(deep,3.62+s*.22,y+.085,6.05,.035,.16,.34);
+     box(deep,3.62,y+.085,6.05+s*.15,.41,.16,.035);
+   }
+ }
+ collide(3.62,6.05,.50,.37,.82);
  // Ceiling fixtures are static emissive-looking trim, avoiding new lights/draw calls.
  for(const z of [-4.8,0,4.8])for(const x of [-5,0,5]){
    box(steel,x,top-.08,z,2.5,.12,.47);
@@ -265,25 +300,28 @@ export function addSunnyMart(city,width,depth){
  }
  for(const x of [-6.8,-5.95,-5.1,5.65])trolley(x,front+2.05);
  trolley(-6.6,front-1.02);
- // Four front-facing and two back-facing rooftop advertisements.
+ // Front edge billboard bank: four columns, each with three stacked panels.
+ // Supports sit inside the roof perimeter; their back faces leave the terrace clear.
  const ads=[
-   [-6.1,2.9,3.5,'FRESH FRUIT',0xdd7149,0xf6c753,0],
-   [-2.1,3.1,3.6,'DAILY DEALS',0x527aa6,0xb5d7ec,0],
-   [2.1,3.1,3.6,'BAKERY',0xa65e6e,0xf4c8ac,0],
-   [6.1,2.9,3.5,'ICE CREAM',0x567eaa,0xf6c4d5,0],
-   [-3.9,-3.65,5.2,'SHOP HAPPY',teal,gold,Math.PI],
-   [3.9,-3.65,5.2,'FRESH EVERY DAY',0x895e99,0xe0c1ec,Math.PI],
+  ['FRESH FRUIT','ORGANIC FOOD','JUICE BAR'],
+  ['DAILY DEALS','FAMILY SAVINGS','SHOP HAPPY'],
+  ['BAKERY','FRESH BREAD','COFFEE TIME'],
+  ['ICE CREAM','COLD DRINKS','SWEET TREATS']
  ];
- for(const [x,z,w,label,c,accent,yaw] of ads){
-   const dir=Math.cos(yaw),y=top+1.75,h=1.48;
-   for(const dx of [-w*.33,w*.33]){
-     box(steel,x+dx,top+.77,z,.15,1.0,.18);
-     box(dark,x+dx,top+.32,z,.52,.12,.58);
+ const colors=[0xdd7149,0x527aa6,0xa65e6e,0x567eaa,0x277e78,0x9b774d];
+ const z=front-.72,w=3.58,h=1.13;
+ for(const [i,labels] of ads.entries()){
+   const x=(i-1.5)*4.0;
+   for(const dx of [-w*.34,w*.34]){
+     box(steel,x+dx,top+2.62,z,.18,4.20,.22);
+     box(dark,x+dx,top+.36,z,.48,.10,.53);
    }
-   box(dark,x,y,z,w+.16,h+.15,.23);
-   box(c,x,y,z+dir*.135,w,h,.07);
-   box(accent,x,y-h/2+.12,z+dir*.19,w-.12,.14,.035);
-   sign(label,c,x,y+.16,z+dir*.192,w-.25,.65,512,96,yaw);
-   for(const side of [-1,1])box(accent,x+side*(w/2-.14),y,z+dir*.192,.085,h-.18,.035);
+   for(const [j,label] of labels.entries()){
+     const y=top+1.08+j*1.34,c=colors[(i+j*2)%colors.length];
+     box(dark,x,y,z,w+.13,h+.10,.23);
+     box(c,x,y,z+.142,w,h,.055);
+     box(gold,x,y-h/2+.10,z+.18,w-.12,.075,.028);
+     sign(label,c,x,y+.08,z+.184,w-.24,.61,512,96);
+   }
  }
 }

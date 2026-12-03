@@ -119,7 +119,7 @@ export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1
 
 export const northFrontage = Object.freeze({ sidewalkZ: -86, fenceZ: -85.25, houseFrontZ: -80.5, houseBackZ: -72.5, rearFenceZ: -71.1, plotWidth: 10 });
 
-export const eastFrontage=Object.freeze({sidewalkX:90,fenceX:89.35,frontX:85.5,backX:77.5,plotWidth:10});
+export const eastFrontage=Object.freeze({sidewalkX:90,fenceX:89.35,frontX:85.5,backX:77.5,rearFenceX:76.15,plotWidth:10});
 export const koiGarden=Object.freeze({x:41,z:-61,width:34.8,depth:13.4,rx:9.8,rz:3.9,bridgeHalfWidth:1.30,bridgeHalfLength:5.85});
 
 export const footpaths = [

@@ -23,7 +23,7 @@ test('Career City imports, builds, resets and updates with real Three.js',async 
     assert.ok(visit.scene.getObjectByName(name),name);
   assert.equal(visit.area.missionStatus.missions.length,4);
   assert.equal(visit.scene.getObjectByName('Koi pond fish').children.length,8);
-  for(const name of ['Sunset Mart cashier 1','Sunset Mart cashier 2','Sunset Mart stock clerk','Sunset Mart produce clerk'])
+  for(const name of ['Sunset Mart cashier 1','Sunset Mart cashier 2','Sunset Mart stock clerk','Sunset Mart produce clerk','Sunset Mart floor assistant','Sunset Mart cleaner'])
     assert.ok(visit.scene.getObjectByName(name),name);
   const {koiGarden:g}=await import('../areas/career-city/layout.js');
   const {gardenBlocks}=await import('../areas/career-city/koi-garden.js');
@@ -96,4 +96,24 @@ test('Cedar parking and garden canopy preserve clear driveway and pedestrian rou
      from={x,z};feet=next;
    }
  }
+});
+
+test('Sunset Mart roof stair works both directions and roof furniture does not block ground floor',async()=>{
+ const {martRoofDeck:deck,martStair:s}=await import('../areas/career-city/mart-rooftop.js');
+ const {default:city}=await areas['career-city'].loadModule();
+ const world=city.load({THREE,scene:new THREE.Scene()});
+ let from={x:s.start-.4,z:s.z},feet=0;
+ for(let x=from.x;x<=s.edge+1.0;x+=.05){
+   const next=walkElevation(world,from,x,s.z,feet,true);
+   assert.notEqual(next,null,'stair ascent at '+x);feet=next;from={x,z:s.z};
+ }
+ assert.ok(Math.abs(feet-deck)<1e-5);
+ for(let x=from.x;x>=s.start-.3;x-=.05){
+   const next=walkElevation(world,from,x,s.z,feet,true);
+   assert.notEqual(next,null,'stair descent at '+x);feet=next;from={x,z:s.z};
+ }
+ assert.ok(feet<.225);
+ assert.equal(world.getGroundHeight(67.1,-40,0),0);
+ assert.equal(world.getGroundHeight(67.1,-40,deck),deck);
+ assert.equal(world.blocksGround(67.1,-43.85,PLAYER_RADIUS,deck,{x:67.1,z:-42}),true);
 });
