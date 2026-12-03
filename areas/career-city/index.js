@@ -4,6 +4,7 @@ import { PLAYER_RADIUS } from '../../core/movement.js';
 import { createCityBatches } from './batches.js';
 import { addSite } from './buildings.js';
 import { addDaylight } from './daylight.js';
+import { addCoastalBackdrop } from './coastal-backdrop.js';
 import { addDistrictDecor } from './district-decor.js';
 import { services } from './emergency-layout.js';
 import { buildEmergencyServices } from './emergency-missions.js';
@@ -120,7 +121,7 @@ export default {
       };
     }
 
-    part('plane', 0x8fba78, 0, -SURFACE_GAP.trim, 0, 560, 560, 1);
+    addCoastalBackdrop(THREE,scene,city,metadata.width/2-2);
     addStreets(THREE, scene, city);
     addPark(city, park.x, park.z);
     addPublicSpaces(city);
