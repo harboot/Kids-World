@@ -1,5 +1,5 @@
 {
-  "version": "c2b1f187e770219c2e025084126c7c358aea3194c680b6e96302b76bf5db2db3",
+  "version": "2a40b3c7f8b7cc0473e152cc93eb0b25fac3d81f4261e768566a2a249f81200c",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "31f3b7adf5a85e0aa42eb87b398858c5a84eae0835aa4108e7c22cef147a5937"
+      "revision": "5542058691e79e5a33bd9515033cfda8d87e2976bce351ce98d9834f9ca98f0d"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -179,11 +179,11 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "7028a4eff1ef73dcd6c55bd8e18544884fcb245e6c195cb67b3a0b0aaa5315b4"
+      "revision": "a0bdfea38abddb5f802bd61870795263e36e122f8a8445de2c72201270649b72"
     },
     {
       "path": "./areas/career-city/infill.js",
-      "revision": "5c32f32d4c273408075550fb515d0a8956bfd7b2ea80d5b600962b314569a7cf"
+      "revision": "aba771a4de06568a8030c4187a228401d9bb6dbbec8c82dc0d224a3d0feca048"
     },
     {
       "path": "./areas/career-city/landscape-details.js",
@@ -191,11 +191,15 @@
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "af8ca41cdbb388b80d7a58715da10f3f8b203fda03cd996faf10189ff482f3e3"
+      "revision": "a94dcfc673737bd62f8e793800e29c35ab09d41a0817baafaac5114437523122"
     },
     {
       "path": "./areas/career-city/metadata.js",
       "revision": "ebdd0b3e2927a935a7ec40fd92e8cd767a81555b4c280bfd363f3fe6b418079c"
+    },
+    {
+      "path": "./areas/career-city/office-lobby.js",
+      "revision": "fe61bfbceabd90de9d21cbfc7bffcdbac1e9beeffa51dd5d10042bbe2a48880d"
     },
     {
       "path": "./areas/career-city/park.js",
@@ -239,11 +243,11 @@
     },
     {
       "path": "./areas/career-city/streets.js",
-      "revision": "9d165fc6d088764c4bd1c318ab4e6caa30805b9b41d9a4bf58c9448d7ecb7203"
+      "revision": "6c456c55a621c0182f89e66d1bfa383a45b618f4dee11b654b3a0c9a8f930ce3"
     },
     {
       "path": "./areas/career-city/towers.js",
-      "revision": "b4be07e0fe525d74d7f4ab3b512f29321bbc5e7e3418d8746034db34ddf4f8f4"
+      "revision": "1406722fd0e187a2faa7ecdfd09acb5913a0082dbd6a8f3d3a1bbac2247f8b04"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
