@@ -1,5 +1,5 @@
 {
-  "version": "8aa2021f7d8410f3846f8b961e08508180ca7e4c33c8e69d04dc6f9d305399ad",
+  "version": "c85836e007872296a30155be9c88dfabdd0789f580a33bde28edef04caf58e49",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "a5b821c6915866fbf49dbd14cb4d2e9d71f621ba95fa58b1eeeb4164a9a8e430"
+      "revision": "d3142dd1eb5ed4f85edec63442724ee689678b8994ba501d58ab2ccfdc29bc98"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -307,7 +307,11 @@
     },
     {
       "path": "./areas/career-city/school-campus.js",
-      "revision": "e618d22c614e617184108fed74f55368ac9ac5d6a6ca93d7644e7aceea2efc85"
+      "revision": "fa281e2d67334061092d6ca8137cefe9610ad4bb2fb05168d56572fdbb4b48df"
+    },
+    {
+      "path": "./areas/career-city/school-furnishings.js",
+      "revision": "314045abee0d25b83006f47d4ec6a824416fbd5022c6c6b567bbe52fdf5b8b14"
     },
     {
       "path": "./areas/career-city/shop-displays.js",
