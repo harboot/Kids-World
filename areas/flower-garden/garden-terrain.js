@@ -1,4 +1,5 @@
 import { chunkStaticGeometry } from '../../core/spatial-geometry.js';
+import { createHillGrassGeometry } from '../../core/objects/grass-geometries.js';
 export const HILL = { x: 16.6, z: 13.7, radiusX: 6.2, radiusZ: 8.8, height: 2.55 };
 export const BACK_HILL = { x: 11.25, z: 23.45, radiusX: 11.15, radiusZ: 5.55, height: 2.9 };
 export const POND = { x: -14, z: 13.5, radiusX: 5.65, radiusZ: 6.65, waterY: -0.14 };
@@ -147,13 +148,7 @@ export function addHillPath(THREE, { scene, getTerrainHeight, instances, matte }
   path.receiveShadow = true;
   scene.add(path);
 
-  const blades = new THREE.BufferGeometry();
-  blades.setAttribute('position', new THREE.Float32BufferAttribute([
-    -0.09, -0.05, 0, -0.02, -0.05, 0, -0.14, 0.19, 0.025,
-    -0.035, -0.05, 0, 0.045, -0.05, 0, 0.03, 0.29, -0.038,
-    0.02, -0.05, 0.015, 0.095, -0.05, 0.015, 0.17, 0.16, 0.10,
-  ], 3));
-  blades.computeVertexNormals();
+  const blades = createHillGrassGeometry(THREE);
   const grass = matte(0x668a43);
   grass.side = THREE.DoubleSide;
   instances(blades, grass, tufts, null, false, 0, true, true);

@@ -1,4 +1,5 @@
 import { park, meadow } from './layout.js';
+import { renderFlower, renderGrass, renderShrub, flowerSpecies, grassSpecies, shrubSpecies } from '../../core/objects/vegetation.js';
 
 const greens = [0x6e9851, 0x81a657, 0x6a944b, 0x8bad5f];
 const petals = [0xe88da9, 0xf2bd58, 0xf3e0a5, 0xa786c0];
@@ -36,13 +37,12 @@ function addPlantDrift(part, x, z, base, variant, spread = 1) {
     const px = x + Math.cos(angle) * radius * spread * 1.45;
     const pz = z + Math.sin(angle) * radius * spread;
     const height = 0.21 + 0.037 * (i % 5);
-    part('tuft', greens[(i + variant) % greens.length], px, base, pz, 0.37, height, 0.37,
-      { yaw: angle, cutoff: 55 });
-    if (i % 3 !== 0) {
-      const y = height + 0.035;
-      part('pole', 0x699557, px, base + y / 2, pz, 0.026, y, 0.026, { cutoff: 55 });
-      part('crown', petals[(variant + Math.floor(i / 3)) % petals.length], px, base + y, pz,
-        0.19 + 0.028 * (i % 2), 0.12, 0.19, { yaw: angle, cutoff: 55 });
+    renderGrass({part},{x:px,z:pz,base,size:height,species:grassSpecies[(i+variant)%grassSpecies.length],variant:i+variant,yaw:angle});
+    if(i%3!==0){
+      renderFlower({part},{x:px,z:pz,base,size:height+.035,
+        species:flowerSpecies[(variant+i)%flowerSpecies.length],variant:i+variant,yaw:angle});
+    }else if(i===0){
+      renderShrub({part},{x:px,z:pz,base,size:.32,species:shrubSpecies[variant%shrubSpecies.length],variant,yaw:angle});
     }
   }
 }
@@ -56,10 +56,9 @@ function addFlowerPot({ part, collide }, x, z, variant) {
     const radius = i === 0 ? 0 : 0.28;
     const px = x + Math.cos(angle) * radius;
     const pz = z + Math.sin(angle) * radius;
-    const y = 0.86 + 0.07 * (i % 3);
-    part('crown', greens[i % greens.length], px, 0.735, pz, 0.32, 0.31, 0.36);
-    part('crown', petals[(i + variant) % petals.length], px, y, pz,
-      0.23, 0.22, 0.24, { yaw: angle, cutoff: 55 });
+    renderShrub({part},{x:px,z:pz,base:.625,size:.24,species:'round',variant:i});
+    renderFlower({part},{x:px,z:pz,base:.625,size:.24+.055*(i%3),
+      species:flowerSpecies[(i+variant)%flowerSpecies.length],variant:i+variant,yaw:angle});
   }
   collide(x, z, 1.09, 1.09, 0.63);
 }

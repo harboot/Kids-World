@@ -1,5 +1,7 @@
 import { registerDistanceBatch, spatialBuckets } from '../../core/object-distance.js';
 import { createTreeGeometries } from '../../core/objects/trees.js';
+import { createVegetationGeometries } from '../../core/objects/vegetation.js';
+import { createGrassTuft } from '../../core/objects/grass-geometries.js';
 const cellSize = 40;
 
 export function createCityBatches(THREE, scene) {
@@ -13,6 +15,7 @@ export function createCityBatches(THREE, scene) {
     plane: new THREE.PlaneGeometry(),
     tuft: createGrassTuft(THREE),
     ...createTreeGeometries(THREE),
+    ...createVegetationGeometries(THREE),
     pole: new THREE.CylinderGeometry(0.5, 0.5, 1, 6),
     tire: new THREE.TorusGeometry(0.44, 0.06, 6, 20),
     donut: new THREE.TorusGeometry(0.69, 0.31, 10, 24),
@@ -61,20 +64,5 @@ export function createCityBatches(THREE, scene) {
   }
 
   return { part, finish };
-}
-
-function createGrassTuft(THREE) {
-  const vertices = [];
-  for (const [angle, lean, height] of [[0.12, 0.44, 1], [2.31, 0.39, 0.7], [4.37, 0.41, 0.82]]) {
-    const cos = Math.cos(angle), sin = Math.sin(angle);
-    const left = [-sin * 0.23, 0, cos * 0.23];
-    const right = [sin * 0.23, 0, -cos * 0.23];
-    const tip = [cos * lean, height, sin * lean];
-    vertices.push(...left, ...right, ...tip, ...right, ...left, ...tip);
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.computeVertexNormals();
-  return geometry;
 }
 

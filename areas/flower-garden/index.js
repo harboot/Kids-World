@@ -4,6 +4,7 @@ import { spatialBuckets, registerDistanceBatch } from '../../core/object-distanc
 import { addMesh, rectangleBounds } from '../../core/geometry.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { seededRandom } from '../../core/random.js';
+import { wildflowerRows } from '../../core/objects/flower-recipes.js';
 import { createAnimals } from './garden-animals.js';
 import { addBalloon } from './garden-balloon.js';
 import { addGardenBirds } from './garden-birds.js';
@@ -254,15 +255,10 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       const y = getTerrainHeight(x, z);
       const h = 0.28 + random() * 0.38;
       const bloom = 0.085 + random() * 0.065;
-      stems.push([x, y + h / 2, z, 0.034, h, 0.034, 0, 0, x, y, z]);
-      leaves.push([x + 0.07, y + h * 0.43, z, 0.13, 0.033, 0.061, angle, 0, x, y, z]);
-      centers.push([x, y + h + 0.038, z, bloom * 0.57, 0.059, bloom * 0.57, 0, 0, x, y, z]);
-      for (let p = 0; p < 5; p++) {
-        const ray = angle + p * Math.PI * 2 / 5;
-        petals.push([x + Math.cos(ray) * bloom * 0.77, y + h, z + Math.sin(ray) * bloom * 0.77,
-          bloom * 0.81, 0.041, bloom * 0.55, -ray, 0, x, y, z]);
-        petalColors.push(flowerColors[color + (i % 4 === 0 ? 3 : 0)]);
-      }
+      const rows=wildflowerRows({x,y,z,h,bloom,angle});
+      stems.push(...rows.stems);leaves.push(...rows.leaves);centers.push(...rows.centers);
+      petals.push(...rows.petals);
+      for(const row of rows.petals)petalColors.push(flowerColors[color + (i % 4 === 0 ? 3 : 0)]);
     }
   }
   instances(box, matte(0x4e823e), stems, null, false, 0, true, true);

@@ -3,6 +3,7 @@ import { slateElevator } from './office-lobby.js';
 import { curb } from './streets.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { renderTree } from '../../core/objects/trees.js';
+import { renderFlower, renderShrub, flowerSpecies } from '../../core/objects/vegetation.js';
 
 const navy=0x354d5b, steel=0xaabbbd, ivory=0xe6e0cd, wood=0xb28c66, green=0x759c62;
 export function addSlateRoof(city, shaft, top, crownHeight = 3.38) {
@@ -63,8 +64,10 @@ export function addSlateRoof(city, shaft, top, crownHeight = 3.38) {
       box(0x77664d,u,deck+.355,v,.76,.03,v===8.4?1.12:1.88);
       for(let i=0;i<5;i++){
         const offset=(i-2)*.19;
-        part('crown',i%2?0x63985a:green,u+.10*Math.sin(i*2.4),deck+.56,v+offset,.39,.44,.39);
-        part('crown',[0xf6cb64,0xe89da8,0xeee4c7][(i+Math.round(v+5))%3],u+.06*Math.sin(i),deck+.78,v+offset,.15,.13,.15);
+        renderShrub({part},{x:u+.10*Math.sin(i*2.4),z:v+offset,base:deck+.37,
+          size:.24,species:i%2?'flowering':'round',variant:i});
+        renderFlower({part},{x:u+.06*Math.sin(i),z:v+offset,base:deck+.37,size:.36,
+          species:flowerSpecies[(i+Math.round(v+5))%flowerSpecies.length],variant:i,yaw:i*2.4});
       }
     }
   }

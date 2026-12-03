@@ -1,6 +1,7 @@
 import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { seededRandom } from '../../core/random.js';
+import { sunflowerRows } from '../../core/objects/flower-recipes.js';
 
 export const WINDMILL_SITE={x:4.3,z:25.5};
 export const SWING_SITE={x:-4.9,z:16.4,treeX:-7.3,pivot:3.45,rope:2.78};
@@ -116,16 +117,8 @@ export function addGardenDecor(THREE,{scene,camera,mesh,box,facet,matte,batchPar
   // Sunflowers face the central garden. Instance the four geometry types.
   const stems=[],leaves=[],centers=[],petals=[];
   for(const {x,z,h,r,yaw} of sunflowerLayout()){
-    const y=ground(x,z),c=Math.cos(yaw),s=Math.sin(yaw),size=r/.23;
-    stems.push([x,y+h/2,z,.026*size,h,.026*size,0,0,x,y,z]);
-    for(const [side,height] of [[-1,.47],[1,.68]]){
-      leaves.push([x+side*.13*size*c,y+h*height,z-side*.13*size*s,.21*size,.045,.10*size,yaw+side*.3,side*.12,x,y,z]);
-    }
-    centers.push([x+s*.045,y+h,z+c*.045,r*.79,r*.79,.075*size,yaw,0,x,y,z]);
-    for(let j=0;j<10;j++){
-      const a=j*TAU/10,dx=Math.cos(a)*r;
-      petals.push([x+dx*c,y+h+Math.sin(a)*r,z-dx*s,.10*size,.12*size,.043*size,yaw,0,x,y,z]);
-    }
+    const rows=sunflowerRows({x,y:ground(x,z),z,h,r,yaw});
+    stems.push(...rows.stems);leaves.push(...rows.leaves);centers.push(...rows.centers);petals.push(...rows.petals);
   }
   // Preserve the previous random stream for mushroom sizes.
   for(let i=0;i<120;i++)random();

@@ -26,3 +26,24 @@ Career City retains its city-wide batching and placement planner; roads, doors, 
 ## Future objects
 
 Add generic models (benches, rocks, lamps, fences) in separate modules with documented APIs. Keep placement and collision policy area-owned; avoid global GPU resource caches and per-frame allocation.
+
+## Shared vegetation
+
+Flower Garden provides the original five-petal wildflower, sunflower, and hill grass recipes. Its existing instance rows, wind anchors, terrain sampling, colors and seeded placements remain area-owned and unchanged. Career City uses the same recipes plus new variations in existing landscape drifts, pots and rooftop planters.
+
+| Category | Species IDs |
+| --- | --- |
+| Flowers | wildflower, sunflower, daisy, tulip, lavender, rose |
+| Shrubs | round, hedge, flowering, fern |
+| Grass | tuft, meadow, reed, ornamental |
+
+```js
+import { createVegetationBatch } from '../../core/objects/index.js';
+const plants = createVegetationBatch(THREE, scene, { collide });
+plants.add({kind:'flower',species:'tulip',x:2,z:4,size:.5,variant:2});
+plants.add({kind:'shrub',species:'flowering',x:4,z:4,size:.8,collision:true});
+plants.add({kind:'grass',species:'reed',x:8,z:4,size:.65,base:.12});
+plants.finish();
+```
+
+Use `size` as nominal plant scale, `base` for terrain/planter elevation, `variant` for color variation, `yaw` for facing, `color` for override, `cutoff` for distance culling (0 disables it). Shrubs only register collision when explicitly requested. Flowers and grass are decorative. Existing area batches can use `createVegetationGeometries` with `renderFlower`, `renderShrub`, and `renderGrass`. The static batch API does not animate wind; use the row recipes with an area wind adapter when required. Tree and vegetation batches reuse the same scene-local static batch implementation.
