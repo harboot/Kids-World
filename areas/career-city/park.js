@@ -15,7 +15,7 @@ export function addPark(city, x, z) {
   for (const side of [-1, 1]) {
     part('plane', path, x + side * 8.35, floor, z, 10.3, 5, 1);
     for (const corner of [-1, 1]) {
-      addTree(city, x + side * 8.8, z + corner * 8.4, 4.8, side + corner + 2, curb);
+      addTree(city, x + side * 8.8, z + corner * 8.4, 4.8, side + corner + 2, curb,'park',corner===side?'cherry':'oak');
       part('box', 0x8f664b, x + side * 6.3, 0.54, z + corner * 3.8, 2.3, 0.15, 0.77);
       part('box', 0x966c50, x + side * 6.3, 0.88, z + corner * 4.13, 2.3, 0.53, 0.15);
       for (const end of [-1, 1]) {

@@ -21,6 +21,7 @@ import { addPublicSpaces } from './plazas.js';
 import { addPocketSpaces } from './pocket-spaces.js';
 import { addStreetscape } from './street-furniture.js';
 import { addCityLimits, addStreets, addTree } from './streets.js';
+import { planCityTrees, renderCityTree } from './trees.js';
 
 export default {
   ...metadata,
@@ -37,7 +38,8 @@ export default {
     const boardGeometry = new THREE.PlaneGeometry();
     const glassGeometry = new THREE.BoxGeometry();
     const lobbyGlass = new THREE.MeshLambertMaterial({color:0x83b6c4,transparent:true,opacity:0.32,depthWrite:false});
-    const city = { part, board, sign, collide };
+    const treeRequests=[];
+    const city = { part, board, sign, collide, queueTree:request=>treeRequests.push(request) };
 
     function collide(x, z, width, depth, height, touches, overlapsVehicle) {
       obstacles.push({
@@ -162,6 +164,8 @@ export default {
     ];
     for (const [index, [x, z, size]] of groves.entries()) addTree(city, x, z, size, index);
     addCityLimits(city, metadata.width / 2 - 2);
+    const treeAudit=planCityTrees(treeRequests,obstacles);
+    for(const t of treeAudit.planted)renderCityTree(city,t.x,t.z,t.size,t.variant,t.base,t.species);
     finish();
 
     const playerRadius = Math.max(PLAYER_RADIUS, context.playerRadius ?? PLAYER_RADIUS);
@@ -169,6 +173,7 @@ export default {
       completeLevel: id=>{if(rooftopMission.complete)context.completeLevel?.(id);} });
     visit = {
       ...daylight,
+      treeAudit,
       stepCameraDamping: 13,
       getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args)),
       getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args), slateRoof.getCeilingHeight(...args)),

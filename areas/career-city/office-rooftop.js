@@ -2,6 +2,7 @@ import { worldPoint } from './layout.js';
 import { slateElevator } from './office-lobby.js';
 import { curb } from './streets.js';
 import { EYE_HEIGHT } from '../../core/player.js';
+import { renderCityTree } from './trees.js';
 
 const navy=0x354d5b, steel=0xaabbbd, ivory=0xe6e0cd, wood=0xb28c66, green=0x759c62;
 export function addSlateRoof(city, shaft, top, crownHeight = 3.38) {
@@ -67,16 +68,12 @@ export function addSlateRoof(city, shaft, top, crownHeight = 3.38) {
       }
     }
   }
-  function tree(u,v){
+  function tree(u,v,species,variant){
     solid(0x9ca89c,u,v,.91,.45,.91);
     box(0x78694f,u,deck+.46,v,.76,.035,.76);
-    part('pole',0x936b4e,u,deck+1.03,v,.13,1.15,.13);
-    for(let i=0;i<5;i++){
-      const a=i*2.4;
-      part('crown',i%2?0x7aa35d:0x4e8b62,u+Math.sin(a)*.31,deck+1.72+i*.08,v+Math.cos(a)*.27,.76,.78,.75);
-    }
+    renderCityTree({part,collide:()=>{}},u,v,1.75,variant,deck+.48,species,{planter:true});
   }
-  tree(left+1.05,-5.8);tree(right-1.05,9.0);
+  tree(left+1.05,-5.8,'cherry',1);tree(right-1.05,9.0,'cypress',2);
   function bench(u,v,side){
     for(const offset of [-.64,.64])box(navy,u,deck+.23,v+offset,.43,.42,.10);
     for(let i=0;i<3;i++)box(wood,u-.19+i*.19,deck+.45,v,.15,.08,1.52);

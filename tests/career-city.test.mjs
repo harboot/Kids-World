@@ -7,6 +7,7 @@ import { areas } from '../game.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { infillLots, park, roadEdges, siteFootprint, sites, walkingRoutes, workplaceLots, worldPoint } from '../areas/career-city/layout.js';
 import { sidewalkHeight } from '../areas/career-city/streets.js';
+import { treeSiteClearance, treeSpecies, planCityTrees } from '../areas/career-city/trees.js';
 
 test('Career City routes as a public area and resets to its City Park spawn', async t => {
   const camera = new THREE.PerspectiveCamera();
@@ -187,4 +188,16 @@ test('HARBOOT letters are solid meshes and rooftop mission is repeatable without
   up.act({relocate:()=>{}});down.act({relocate:()=>{}});up.act({relocate:()=>{}});
   assert.equal(row.current,1);
   assert.equal(row.complete,true);
+});
+
+test('Career City trees avoid roads, approaches, paths and other trees', async () => {
+ const {default:city}=await areas['career-city'].loadModule();
+ const world=city.load({THREE,scene:new THREE.Scene()});
+ const {planted,removed,requested}=world.treeAudit;
+ assert.equal(planted.length+removed.length,requested);
+ assert.ok(planted.length>=35);
+ assert.equal(new Set(planted.map(t=>t.species)).size,treeSpecies.length);
+ for(const [i,t] of planted.entries())assert.equal(treeSiteClearance(t.x,t.z,t.size,t.species,t.zone,[],planted.slice(0,i)),null);
+ const invalid=planCityTrees([{x:0,z:-20,size:4,variant:0,zone:'grove'}]);
+ assert.ok(invalid.removed.length===1||invalid.planted[0].moved);
 });

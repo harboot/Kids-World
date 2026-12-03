@@ -89,7 +89,7 @@ function addMeadow(city, x, z) {
   part('round', 0x66c2cf, pondX, 0.159, z + 1.2, 9.75, 0.055, 5.99, { yaw: 0.42 });
   const groves = [[-12.1, -7.7, 4.7], [-4.2, -9.3, 5], [5.2, -9, 4.6], [13.3, -5.7, 4.2],
     [12.8, 6.4, 4.5], [4.2, 9.2, 4.6], [-5.7, 8.4, 4.6], [-11.8, 5.5, 5.2]];
-  for (const [index, [dx, dz, size]] of groves.entries()) addTree(city, x + dx, z + dz, size, index, 0.04);
+  for (const [index, [dx, dz, size]] of groves.entries()) addTree(city, x + dx, z + dz, size, index, 0.04,'meadow',['pine','maple','cherry','oak'][index%4]);
   for (const [dx, dz] of [[-8, -6.4], [1, 7.6], [5.8, -4.2]]) {
     part('box', 0x8f664b, x + dx, 0.55, z + dz, 2.5, 0.17, 0.74);
     part('box', 0x9e6f50, x + dx, 0.85, z + dz + 0.29, 2.5, 0.52, 0.12);

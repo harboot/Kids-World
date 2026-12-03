@@ -1,4 +1,5 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
+import { renderCityTree } from './trees.js';
 import { footpaths, roadRoutes, roadHalfWidth, sidewalkWidth, siteFootprint, sites, workplaceLots, parkingLots, infillLots, walkingRoutes, worldPoint } from './layout.js';
 
 export const curb = 0.12;
@@ -11,17 +12,9 @@ const gold = 0xffc65d;
 const pole = 0x30485b;
 const greens = [0x468d5d, 0x64a44f, 0x368d6b, 0x8bb653];
 
-export function addTree(city, x, z, size, variant, base = 0) {
-  const { part, collide } = city;
-  const trunk = size * 0.15;
-  const height = size * 0.66;
-  part('plane', 0xa49b75, x, base + 1.5 * SURFACE_GAP.detail, z, trunk * 2.1, trunk * 2.1, 1,
-    { yaw: Math.PI / 4 });
-  part('pole', 0x946047, x, base + height / 2, z, trunk, height, trunk);
-  part('crown', greens[variant % greens.length], x, base + size * 0.82, z, size, size * 1.03, size, { yaw: variant });
-  part('crown', greens[(variant + 1) % greens.length], x - size * 0.22, base + size * 0.98, z + size * 0.08,
-    size * 0.55, size * 0.65, size * 0.53, { yaw: variant });
-  collide(x, z, trunk, trunk, base + height);
+export function addTree(city,x,z,size,variant,base=0,zone='grove',species){
+  if(city.queueTree)city.queueTree({x,z,size,variant,base,zone,species});
+  else renderCityTree(city,x,z,size,variant,base,species);
 }
 
 function addLamp({ part, collide }, x, z, yaw, base) {
@@ -271,7 +264,12 @@ export function addStreets(THREE, scene, city) {
           Math.abs(lampZ-lot.z)<2 && Math.abs(lampX-(lot.x-lot.depth/2))<3.5);
         if (atTowerEntry || occupiedByDriveway(lampX, lampZ) || blocksPedestrianRoute(lampX, lampZ)) continue;
         if (side < 0 || index % 3 === 0) addLamp(city, lampX, lampZ, Math.atan2(dz * side, -dx * side), sidewalkHeight);
-        else if (!hidesShop(lampX, lampZ)) addTree(city, lampX, lampZ, 3.35 + (index % 4) * 0.35, index, sidewalkHeight);
+        else if (!hidesShop(lampX, lampZ)) {
+          const treeOffset=side*(roadHalfWidth+sidewalkWidth+1.15);
+          addTree(city,x+dx*meters-dz*treeOffset,z+dz*meters+dx*treeOffset,
+            3.35+(index%4)*.35,index+Math.floor(meters/17),0,'street',
+            ['cypress','palm','oak'][Math.floor(meters/17)%3]);
+        }
       }
     }
   }
