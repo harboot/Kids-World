@@ -29,14 +29,14 @@ export function furnishSpecialRooms({part,solid},{L,R,B,F,deck,curb}){
    for(const a of [-1,1])for(const b of [-1,1])p(steel,a*.19,b*.19,.055,.41,.055,.205);
    solid(y,x,z,.53,.53,.94);
  }
- function cabinet(y,x,z,w,d,h,color=teal){
+ function cabinet(y,x,z,w,d,h,color=teal,dir=-1){
    box(color,x,y+h/2,z,w,h,d);
    box(oak,x,y+h+.04,z,w+.04,.08,d+.04);
    const n=Math.max(2,Math.round(w/.65)),span=w/n;
    for(let j=0;j<n;j++){
      const u=x+(j-(n-1)/2)*span;
-     box(wood,u,y+h/2,z-d/2-.024,span-.045,h-.13,.04);
-     box(navy,u+span*.27,y+h*.59,z-d/2-.053,.08,.045,.025);
+     box(wood,u,y+h/2,z+dir*(d/2+.024),span-.045,h-.13,.04);
+     box(navy,u+span*.27,y+h*.59,z+dir*(d/2+.053),.08,.045,.025);
    }
    solid(y,x,z,w+.04,d+.09,h+.08);
  }
@@ -91,7 +91,7 @@ export function furnishSpecialRooms({part,solid},{L,R,B,F,deck,curb}){
  // SCIENCE LAB: keep x=-10.1 clear from doorway to demonstration bench.
  {
    const y=curb;
-   cabinet(y,-10.12,B+.48,8.0,.78,.90,navy);
+   cabinet(y,-10.12,B+.48,8.0,.78,.90,navy,1);
    for(let j=0;j<6;j++)bottle(y+.98,-13.55+j*.26,B+.48,[blue,coral,green,gold][j%4],.23+(j%3)*.06);
    // Sink with recessed-looking basin and tap.
    box(white,-6.85,y+1.035,B+.48,.74,.11,.59);
@@ -227,6 +227,12 @@ export function furnishSpecialRooms({part,solid},{L,R,B,F,deck,curb}){
      round(gold,x,y+.881,.65,.18,.075,.18);
      bottle(y+.80,x+.45,.65,blue,.18);
    }
+   // Lidded waste bin in the unused back corner, away from dining seats.
+   const bx=-3.0,bz=F-.55;
+   pole(teal,bx,y+.33,bz,.49,.66,.49);
+   pole(navy,bx,y+.69,bz,.55,.09,.55);
+   box(dark,bx,y+.59,bz-.25,.28,.105,.028);
+   solid(y,bx,bz,.55,.55,.74);
    // Menu represented by small food icons, no extra interior signs/text.
    box(navy,-12.80,y+2.55,F-.09,3.50,1.04,.08);
    for(let j=0;j<4;j++){

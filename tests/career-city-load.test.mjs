@@ -489,7 +489,7 @@ test('School special rooms have floor-aware decor and unobstructed doorway appro
    [curb,2.2,8,-2.4,5.2],[deck,2.2,8,-2.4,5.2],[curb,-14.7,-2.2,-2.4,5.2]
  ];
  for(const [floor,l,r,b,f] of zones)
-   assert.ok(solids.filter(([y,x,z])=>y===floor&&x>l&&x<r&&z>b&&z<f).length>=3);
+   assert.ok(solids.filter(([y,x,z])=>y===floor&&x>l&&x<r&&z>b&&z<f).length>=3,'furnished zone '+[floor,l,r,b,f].join(','));
  for(const [floor,x,z] of [[curb,-10.1,-7.1],[curb,-1.1,-7.1],[curb,5.1,-1.1],[deck,5.1,-1.1],[curb,-8.5,-1.1]]){
    assert.ok(!solids.some(([y,u,v,w,d])=>y===floor&&Math.abs(u-x)<w/2+.34&&Math.abs(v-z)<d/2+.34),'room access '+x+','+z);
  }
