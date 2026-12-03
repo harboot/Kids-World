@@ -145,11 +145,6 @@ function addPoliceUniform(THREE, kit, rig, height, female, hairColor) {
   cap.name='Fitted police peaked cap';
   cap.scale.setScalar(k*1.12);
   head.add(cap);
-  if(female){
-    // Tied hair stays at the nape, below the cap band.
-    const bun=part(cap,'gem',Number.parseInt(hairColor.slice(1),16),0,0.088,-0.124,0.12,0.11,0.12);
-    bun.rotation.x=0.28;
-  }
   const crown=new THREE.Mesh(new THREE.LatheGeometry([
     [0,0.177],[0.124,0.177],[0.132,0.190],[0.146,0.218],
     [0.156,0.245],[0.148,0.265],[0.11,0.274],[0,0.274],
@@ -225,11 +220,29 @@ export function createServicePerson(THREE, kit, parent, id, name, profile = prof
     id: 'career-' + id,
     body: { height, headSize: 1.12, ...(female ? { preset:'female' } : {}) },
     skin: { color: skin },
-    hair: { color: hair, style: id === 'firefighter' && helmet ? 'bald' : id === 'police' ? 'buzz_cut' : id === 'paramedic' ? 'short' : 'side_parted' },
+    hair: { color: hair, style: id === 'firefighter' && helmet ? 'bald' : id === 'police' ? (female ? 'bun' : 'buzz_cut') : id === 'paramedic' ? 'short' : 'side_parted' },
     face: { expression: id === 'suspect' || id === 'inmate' ? 'neutral' : 'smile', ...(female ? { eyeSize:1.08, jawWidth:0.92, chinShape:'round' } : {}) },
     clothing: { top: { style: 'long_sleeve_shirt', color: top, trimColor: top },
       bottom: { style: 'trousers', color: pants }, footwear: { style: 'boots', color: '#343f4a' } },
-  });
+  }, female && id === 'police' ? { hooks: { parts: {
+    // A cap-compatible swept-back hairstyle: cover the exposed back and
+    // temples without adding hair above the brim or over the face.
+    hair({shaped,rounded}) {
+      shaped('head','fitted hair',[
+        [.045,.077,.042,-.070],[.082,.109,.059,-.062],
+        [.127,.122,.077,-.040],[.164,.123,.100,-.014],
+        [.19,.119,.103,-.007],[.222,.092,.084,-.003],
+        [.245,.048,.049,0],[.250,.019,.020,0],
+      ],'hair',undefined,12);
+      for(const side of [-1,1]){
+        rounded('head','hair',[side*.112,.125,-.028],[.027,.061,.064],[.12,0,side*.13],'swept temple hair');
+        rounded('head','hair',[side*.092,.070,-.071],[.036,.050,.052],[.15,0,side*.15],'nape hair');
+        rounded('head','hairLight',[side*.062,.115,-.114],[.032,.055,.021],[.12,0,side*.24],'hair sweep');
+      }
+      rounded('head','hair',[0,.071,-.139],[.070,.063,.068],[.18,0,0],'low bun');
+      rounded('head','hairLight',[0,.090,-.183],[.052,.041,.024],[.12,0,.15],'bun detail');
+    }
+  } } } : {});
   const root = new THREE.Group();
   root.name = name;
   root.add(rig.root);
@@ -434,6 +447,14 @@ export function createSuspect(THREE, kit, scene) {
       for (const [index, side] of ['left', 'right'].entries()) {
         rig.joints.get(side + 'Shoulder').rotation.z = index ? 1.2 : -1.2;
         rig.joints.get(side + 'Elbow').rotation.x = -1.26;
+      }
+    },
+    restrained() {
+      // Friendly, nonviolent capture: lower raised hands behind the body.
+      for(const side of ['left','right']){
+        const shoulder=rig.joints.get(side+'Shoulder'), elbow=rig.joints.get(side+'Elbow');
+        shoulder.rotation.set(0.22,0,side==='left'?0.10:-0.10);
+        elbow.rotation.x=-0.30;
       }
     },
     clear() { root.visible = false; },

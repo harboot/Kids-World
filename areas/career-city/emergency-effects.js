@@ -17,9 +17,9 @@ export function createDispatchMarker(THREE, kit, scene) {
   };
 }
 
-export function createFireCheckpoint(THREE, scene) {
+export function createFireCheckpoint(THREE, scene, name = 'Fire response checkpoint') {
   const root = new THREE.Group();
-  root.name = 'Fire response checkpoint';
+  root.name = name;
   const color = new THREE.Color();
   const glow = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.24, depthWrite: false, fog: false,
     side: THREE.DoubleSide, toneMapped: false });

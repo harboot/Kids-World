@@ -138,7 +138,7 @@ test('every emergency garage can be driven onto the road and dispatch requires a
     assert.ok(h.object(service.vehicle).position.z > -24, service.vehicle + ' clears the apron');
     assert.equal(h.object(marker).visible, true);
     for (const other of services.filter(other => other !== service)) assert.equal(h.item('Drive ' + other.vehicle).active, false);
-    if (service === fire) {
+    if (service === fire || service === police) {
       assert.equal(h.prompt().active, false);
       h.prompt().act();
       assert.ok(h.prompt(), 'the driver remains seated during the incident');
@@ -362,41 +362,46 @@ test('Paramedic can load each of five patients, drive them back, and guide the s
   }
 });
 
-test('Police uses five clear Bank loops and finishes only after a nearby on-foot stop request', () => {
+test('Police captures from the patrol car and completes only after returning to the garage', () => {
   for (const [index, point] of incidents.police.entries()) {
     const h = harness(() => (index + 0.1) / 5);
+    const car=h.object(police.vehicle), home=car.position.clone();
+    const suspect=h.object('Bank suspect'), beam=h.object('Police response checkpoint');
+    const officer=h.object('Arresting officer');
     h.board(police);
-    h.run(0.7, { x: 0, y: -1 });
-    const suspect = h.object('Bank suspect');
-    assert.ok(Math.hypot(suspect.position.x - point.x, suspect.position.z - point.z) < 2);
-    const stop = h.item('Ask suspect to stop');
-    assert.equal(stop.active, false);
-    const policeCar = h.object(police.vehicle);
-    const vehicle = { obstacles: h.world.obstacles, own: new Set(h.world.obstacles.filter(o => o.footprint?.x === policeCar.position.x)),
-      traversal: {}, width: city.width, depth: city.depth, collisionGrid: h.world.collisionGrid };
-    assert.ok(canPlaceVehicle(-73.5, -19.3, Math.PI / 2, vehicle, { ...police, eyeHeight: 1.6 }));
-    for (const [i, [x, z]] of point.route.entries()) {
-      const [endX, endZ] = point.route[(i + 1) % point.route.length];
-      for (let t = 0; t <= 1; t += 0.04) {
-        const px = x + (endX - x) * t, pz = z + (endZ - z) * t;
-        assert.ok(h.world.collisionGrid.query(px, pz).every(o => o.height < 0.25 || !overlaps(o, px, pz)));
-      }
+    h.run(0.7,{x:0,y:-1});
+    assert.equal(h.item('Ask suspect to stop'),undefined);
+    assert.equal(h.prompt().active,false);
+    assert.equal(beam.visible,true);
+    assert.ok(Math.hypot(beam.position.x-suspect.position.x,beam.position.z-suspect.position.z)<0.01);
+    const collision={obstacles:h.world.obstacles,own:new Set(h.world.obstacles.filter(o=>o.footprint?.x===car.position.x)),
+      traversal:{},width:city.width,depth:city.depth,collisionGrid:h.world.collisionGrid};
+    // Try clear approach points around the suspect, keeping the car hull out of its footprint.
+    for(let attempt=0;attempt<24&&!officer.visible;attempt++){
+      const a=attempt*Math.PI/12,x=suspect.position.x+3.75*Math.sin(a),z=suspect.position.z+3.75*Math.cos(a);
+      const yaw=a+Math.PI;
+      if(!canPlaceVehicle(x,z,yaw,collision,{...police,eyeHeight:1.6}))continue;
+      h.relocateVehicle(police,x,z,yaw);
+      h.run(0.05);
     }
-    if (index === 0) {
-      h.run(0.8);
-      h.travel(police, h.object(police.vehicle).position.x, -20);
-      h.travel(police, -61, -20);
-    } else h.relocateVehicle(police, -73.5, -19.3, Math.PI / 2);
+    assert.equal(officer.visible,true,'capture cinematic started for route '+index);
+    const parked=car.position.clone();
+    h.run(0.5,{x:1,y:-1});
+    assert.deepEqual(car.position.toArray(),parked.toArray());
+    assert.equal(h.row(police.id).complete,false);
+    h.run(4);
+    assert.equal(officer.visible,false);
+    assert.equal(suspect.visible,false);
+    assert.equal(h.row(police.id).current,1);
+    assert.equal(h.row(police.id).complete,false);
+    assert.equal(beam.visible,true);
+    assert.equal(beam.children[0].material.color.getHex(),0xffcb5b);
+    assert.equal(h.prompt().active,false);
+    h.relocateVehicle(police,home.x,home.z,0);
+    assert.equal(h.row(police.id).complete,true);
+    assert.equal(beam.visible,false);
+    assert.equal(h.prompt().label,'Exit Patrol Car');
     h.exit();
-    h.visit(-89.5, -19);
-    assert.equal(stop.active, false);
-    h.run(0.2);
-    h.visit(suspect.position.x, suspect.position.z);
-    h.tell('Ask suspect to stop');
-    assert.equal(suspect.visible, true);
-    h.run(0.9);
-    assert.equal(suspect.visible, false);
-    assert.equal(h.row(police.id).complete, true);
   }
 });
 

@@ -6,6 +6,7 @@ import { createDispatchMarker, createFireCheckpoint, createFireEffects, createSt
 import { hospitalBed, hospitalDrop, incidents, services } from './emergency-layout.js';
 import { createEmergencyModels } from './emergency-models.js';
 import { createServicePerson, createSuspect, stationStaff } from './emergency-people.js';
+import { createNpcWalk } from '../../core/humanoid/walk.js';
 import { buildServiceVehicle, driveServiceVehicle } from './emergency-vehicles.js';
 import { cannonCamera, cannonMount } from './fire-engine-controls.js';
 
@@ -65,6 +66,10 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   const patient = createServicePerson(THREE, kit, scene, 'patient', 'Injured patient').root;
   const stretcher = createStretcher(THREE, kit, scene);
   const suspect = createSuspect(THREE, kit, scene);
+  const policeCheckpoint = createFireCheckpoint(THREE, scene, 'Police response checkpoint');
+  const arrestOfficer = createServicePerson(THREE, kit, scene, 'police', 'Arresting officer');
+  const arrestWalk = createNpcWalk(arrestOfficer.rig, { strideScale: 0.76 });
+  arrestOfficer.root.visible = false;
   const staff = stationStaff(THREE, scene, kit, services, reducedMotion, notify);
   const protectPatient = registerActorFootprint(obstacles, 0.81, 1.84, 1.1);
   const protectSuspect = registerActorFootprint(obstacles, 0.65, 0.57, 1.73);
@@ -75,7 +80,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   let strength = 1, pumping = false, hoseWait = 0;
   let transfer = null;
   let fireCheckpoint = null;
-  let stoppedFor = 0;
+  let arrest = null, policeReturn = null;
   let objective = null;
   let world;
   const mission = createDynamicMissions([
@@ -101,20 +106,26 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         stretcher.visible = false;
         fleet.paramedic.model.setRearDoors(false);
       } },
-    { id: 'police', title: 'Police Officer', total: 1, points: incidents.police,
+    { id: 'police', title: 'Police Officer', total: 2, points: incidents.police,
       begin({ point }) {
         suspect.begin(point);
-        notify('Dispatch: locate the suspect near the Bank.');
+        policeCheckpoint.show({x:point.x,z:point.z,y:0.03});
+        notify('Dispatch: follow the red checkpoint and approach the suspect in the patrol car.');
       },
-      clear() { suspect.clear(); stoppedFor = 0; } },
+      clear() {
+        suspect.clear(); policeCheckpoint.clear(); arrestOfficer.root.visible = false;
+        arrest = null; policeReturn = null;
+        fleet.police.driving?.setStation(undefined);
+      } },
   ], { random, onFinish(id, allComplete) {
     const { service, model } = fleet[id];
-    if (id !== 'firefighter') model.reset();
+    if (id === 'paramedic') model.reset();
     world.collisionGrid.refreshDynamic();
     marker.clear();
     objective = null;
     playCue(successCue);
     notify(id === 'firefighter' ? 'Fire engine parked. You can exit the cab.' :
+      id === 'police' ? 'Patrol car parked. Suspect delivered to the station.' :
       service.title + ' call complete. Your vehicle is ready back at the station.');
     if (allComplete) completeLevel('career-city');
   } });
@@ -138,6 +149,9 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   const hiddenPrompt = { active: false, label: 'Emergency response in progress' };
   function firePrompt() {
     return mission.active?.id === 'firefighter' ? hiddenPrompt : undefined;
+  }
+  function policePrompt() {
+    return mission.active?.id === 'police' ? hiddenPrompt : undefined;
   }
   function rearInReach(point) {
     const rear = ambulanceRear();
@@ -191,15 +205,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         if (parked('paramedic') && mission.active.phase === 'ward' && distance(viewer, hospitalBed) < 2.5 &&
             distance(stretcher.position, hospitalBed) < 2.3) mission.finish();
       }),
-    interaction('Ask suspect to stop', () => suspect.root.position, 2.45,
-      () => parked('police') && mission.active.phase === 'respond' && viewer && distance(viewer, suspect.root.position) <= 2.5 &&
-        clearBetween(viewer, suspect.root.position, 0.7), () => {
-      if (parked('police') && distance(viewer, suspect.root.position) <= 2.5 &&
-          clearBetween(viewer, suspect.root.position, 0.7)) {
-        suspect.stop(viewer);
-        mission.advance('detaining');
-      }
-    }),
+
   ];
 
   function positionStretcher(x, y, z, yaw) {
@@ -263,6 +269,98 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     }
     fire.update(time, strength, muzzle, reducedMotion(), aim);
     objective = { position: fireCheckpoint, hideMarker: true, hint: 'Automatically extinguishing the fire' };
+  }
+
+  function beginArrest() {
+    const {model,driving}=fleet.police;
+    const car=model.ground.position, target=suspect.root.position;
+    const dx=target.x-car.x,dz=target.z-car.z,len=Math.hypot(dx,dz)||1;
+    const ux=dx/len,uz=dz/len;
+    // Pick a clear standing position just short of the suspect, preferably
+    // towards the patrol car. The officer is a separate cinematic actor.
+    const blocked=(x,z)=>collisionCandidates(world,x,z).some(o=>
+      o.height>0.25 && overlaps(o,x,z));
+    let from,to;
+    for(const angle of [0,Math.PI/2,-Math.PI/2,Math.PI]){
+      const c=Math.cos(angle), sn=Math.sin(angle), vx=ux*c-uz*sn,vz=uz*c+ux*sn;
+      const end={x:target.x-vx*0.88,z:target.z-vz*0.88};
+      const start={x:target.x-vx*1.75,z:target.z-vz*1.75};
+      if(!blocked(end.x,end.z)&&!blocked(start.x,start.z)&&clearBetween(start,end,0.25)){
+        from=start;to=end;break;
+      }
+    }
+    if(!from)return false;
+    arrestWalk.reset();
+    arrestOfficer.root.position.set(from.x,floorHeight(world,from.x,from.z,0.20),from.z);
+    arrestOfficer.root.rotation.y=turn(from,target);
+    arrestOfficer.root.visible=true;
+    suspect.stop(from);
+    policeCheckpoint.clear();
+    const focus={x:(to.x+target.x)/2,z:(to.z+target.z)/2};
+    // Side-on composition, with fallbacks that avoid looking through a wall.
+    const candidates=[1,-1].map(side=>({x:focus.x-uz*side*4.6-ux*1.2,z:focus.z+ux*side*4.6-uz*1.2}));
+    const eye=candidates.find(p=>clearBetween(p,focus,2.4,model.ownObstacles[0]))??candidates[0];
+    const c=Math.cos(model.ground.rotation.y),sn=Math.sin(model.ground.rotation.y);
+    const ex=eye.x-car.x,ez=eye.z-car.z;
+    driving.setStation({parked:true,seatX:c*ex-sn*ez,seatZ:sn*ex+c*ez,
+      eyeHeight:2.55,groundRelative:false,heading:turn(eye,focus),pitch:-0.32});
+    arrest={elapsed:0,from,to,target:{x:target.x,z:target.z}};
+    mission.advance('arresting');
+    notify('Police officer is detaining the suspect.');
+    return true;
+  }
+
+  function updatePolice(dt) {
+    const {model,driving}=fleet.police;
+    const car=model.ground.position;
+    if(mission.active.phase==='return'){
+      objective={position:policeReturn,hint:'Drive the patrol car to the amber checkpoint inside the police garage'};
+      if(driving.active && Math.abs(car.x-policeReturn.x)<0.88 && Math.abs(car.z-policeReturn.z)<1.05 &&
+          Math.abs(Math.cos(model.ground.rotation.y))>0.93)mission.finish();
+      return;
+    }
+    if(mission.active.phase==='arresting'){
+      const {root,rig}=arrestOfficer;
+      arrest.elapsed+=dt;
+      const t=arrest.elapsed/(reducedMotion()?0.6:3.8);
+      if(t<0.30){
+        const k=clamp(t/0.30,0,1),x=THREE.MathUtils.lerp(arrest.from.x,arrest.to.x,k),
+          z=THREE.MathUtils.lerp(arrest.from.z,arrest.to.z,k);
+        const step=Math.hypot(x-root.position.x,z-root.position.z);
+        root.position.set(x,floorHeight(world,x,z,0.20),z);
+        arrestWalk.update(step,dt,{still:reducedMotion()});
+      }else{
+        root.position.set(arrest.to.x,floorHeight(world,arrest.to.x,arrest.to.z,0.20),arrest.to.z);
+        if(!arrest.posed){arrestWalk.reset();arrest.posed=true;}
+        const joint=rig.joints;
+        const reach=t<0.72?Math.sin(clamp((t-0.30)/0.25,0,1)*Math.PI/2):1;
+        joint.get('rightShoulder').rotation.x=-0.60*reach;
+        joint.get('rightElbow').rotation.x=-0.85*reach;
+        joint.get('leftShoulder').rotation.x=-0.26*reach;
+        joint.get('leftElbow').rotation.x=-0.48*reach;
+        joint.get('head').rotation.x=0.08;
+        if(t>=0.62)suspect.restrained();
+      }
+      objective={position:arrest.target,hideMarker:true,hint:'Suspect is being arrested'};
+      if(t>=1){
+        suspect.clear(); root.visible=false; arrest=null;
+        driving.setStation(undefined);
+        policeReturn={x:model.homeX,y:0.12,z:model.homeZ};
+        policeCheckpoint.show(policeReturn,true);
+        mission.advance('return');
+        objective={position:policeReturn,hint:'Suspect secured. Drive back to the police garage'};
+        notify('Suspect secured. Return the patrol car to the police garage.');
+        playCue(dispatchCue);
+      }
+      return;
+    }
+    suspect.update(dt,viewer,reducedMotion(),(x,z)=>hulls.some(hull=>overlaps(hull,x,z)));
+    const p=suspect.root.position;
+    policeCheckpoint.show({x:p.x,z:p.z,y:0.03});
+    objective={position:p,hint:'Follow the red checkpoint and drive close to the running suspect'};
+    // The vehicle hull is intentionally ignored for the visibility check,
+    // but walls and other cars still prevent capture through obstacles.
+    if(driving.active&&distance(car,p)<=4.4&&clearBetween(car,p,0.7,model.ownObstacles[0]))beginArrest();
   }
 
   function updateMedical(dt) {
@@ -349,21 +447,13 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         entry.sirenWait = 0;
       }
       const response = mission.active?.id === service.id && (!viewer || distance(viewer, current) < 84);
-      model.updateLights(response, time, reducedMotion(), driving.active);
+      model.updateLights(response, time, reducedMotion(), driving.active &&
+        !(service.id==='police' && mission.active?.phase==='arresting'));
     }
     switch (mission.active?.id) {
       case 'firefighter': updateFire(dt); break;
       case 'paramedic': updateMedical(dt); break;
-      case 'police':
-        if (mission.active.phase === 'detaining') {
-          stoppedFor += dt;
-          objective = { position: suspect.root.position, hint: 'The suspect stopped and is cooperating' };
-          if (stoppedFor > 0.8) mission.finish();
-        } else {
-          suspect.update(dt, viewer, reducedMotion(), (x, z) => hulls.some(hull => overlaps(hull, x, z)));
-          objective = { position: suspect.root.position, hint: 'Follow the suspect, exit the patrol car, and ask them to stop' };
-        }
-        break;
+      case 'police': updatePolice(dt); break;
     }
     if (objective?.hideMarker) marker.clear();
     else if (objective) marker.point(objective.position, time, reducedMotion());
@@ -396,11 +486,12 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         const { service, model } = entry;
         const canBoard = () => !Object.values(fleet).some(other => other !== entry && other.driving?.active) &&
           (!mission.active || (mission.active.id === service.id &&
-            !['loading', 'stretcher', 'ward', 'detaining'].includes(mission.active.phase)));
+            !['loading', 'stretcher', 'ward', 'arresting'].includes(mission.active.phase)));
         const traversal = { getVehicleExitHeight: (x, z) => floorHeight(visit, x, z, 0.2) };
         entry.driving = driveServiceVehicle({ THREE, camera, obstacles, traversal, collisionGrid: visit.collisionGrid,
           width: bounds.width, depth: bounds.depth, reducedMotion, playCue, notify,
-          ...(service.id === 'firefighter' && { getPrompt: firePrompt }) }, model, service, canBoard);
+          ...(service.id === 'firefighter' && { getPrompt: firePrompt }),
+          ...(service.id === 'police' && { getPrompt: policePrompt }) }, model, service, canBoard);
         interactions.push(...entry.driving.interactions);
         const callPoint = { x: service.lot.x + 8.2, z: service.lot.z + service.front + 1.9 };
         interactions.push(interaction('Return ' + service.vehicle + ' to garage', () => callPoint, 1.65,
