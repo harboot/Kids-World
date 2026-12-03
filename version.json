@@ -1,5 +1,5 @@
 {
-  "version": "1bfea6b4d9576e44049890e21bc5a238a6cebdc85d729b83ea3cc354a4d66ed3",
+  "version": "e063f6a4b4ca232909f0eaeb3c4ee06f8f41c8eb07528522e9b323b5e12c5460",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "dd234c26edf9097dc0e6a6b72a3ce09323d9e286eac9ba841369210cdd348e3a"
+      "revision": "90b0e9f831c34dad5252e15cbb9c91498570b883d7979863ee83f43ee5de4a67"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -187,7 +187,7 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "a8da4229eb82f39fd014ef6a99cb2a94bcea061d9011612d92ad858eff5ec37b"
+      "revision": "6ad7790dfb852f9a2ea42bc86ea42160a5d10295ba57bb01dac07f11806587df"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -203,7 +203,11 @@
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "8b4e376d48e656bd01f50e3319aaa72bc12594ed174aed4d7541f82cf461f28a"
+      "revision": "35f85948ff2a0767a337c849fa351dfef0b8077043d223c03505470b6ead3caf"
+    },
+    {
+      "path": "./areas/career-city/mart-staff.js",
+      "revision": "d54e0014864deee6363a79e5ee407dbf440e22412712cfeffd57c888033dd044"
     },
     {
       "path": "./areas/career-city/metadata.js",
@@ -271,7 +275,7 @@
     },
     {
       "path": "./areas/career-city/sunny-mart.js",
-      "revision": "04bfd3f8f3a17682d70511d07054e24c9cce4b96853973d8e89a96c444f2b597"
+      "revision": "ffe848bc57cdf07bdb2289574907f5c78c691ae91cc8ec21ec6d80a615f35250"
     },
     {
       "path": "./areas/career-city/towers.js",
