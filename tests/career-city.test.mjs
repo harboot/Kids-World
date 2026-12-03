@@ -220,3 +220,33 @@ test('north frontage has three aligned homes, two aligned towers and single shar
    assert.ok(!colliders.some(([cx,cz,w,d,h])=>h>.34&&Math.abs(x-cx)<w/2+.34&&Math.abs(northFrontage.fenceZ-cz)<d/2+.34));
  }
 });
+
+test('east homes share one dividing fence and clear gate approaches',async()=>{
+ const {eastFrontage}=await import('../areas/career-city/layout.js');
+ const {addEastFrontage}=await import('../areas/career-city/east-frontage.js');
+ const homes=infillLots.filter(l=>l.frontage==='east-home').sort((a,b)=>a.z-b.z);
+ assert.equal(homes.length,2);
+ assert.ok(homes.every(l=>l.x+l.depth/2===eastFrontage.frontX&&l.yaw===Math.PI/2));
+ assert.equal(homes[1].z-homes[0].z,10);
+ const coll=[];addEastFrontage({part(){},collide:(...p)=>coll.push(p)});
+ assert.equal(coll.filter(([x,z,w,d])=>z===-38.5&&w>10&&d<.2).length,1);
+ for(const l of homes){
+   const [,z]=worldPoint(l,-l.width*.24,l.depth/2);
+   assert.ok(!coll.some(([x,cz,w,d,h])=>h>.34&&Math.abs(x-eastFrontage.fenceX)<w/2+.34&&Math.abs(z-cz)<d/2+.34));
+ }
+});
+test('koi bridge is walkable while water is blocked',async()=>{
+ const {koiGarden:g}=await import('../areas/career-city/layout.js');
+ const {gardenGround,gardenBlocks}=await import('../areas/career-city/koi-garden.js');
+ const {default:city}=await areas['career-city'].loadModule();
+ const scene=new THREE.Scene(),world=city.load({THREE,scene});
+ let from={x:g.x,z:g.z-g.bridgeHalfLength-.5},feet=0;
+ for(let z=from.z;z<=g.z+g.bridgeHalfLength+.5;z+=.06){
+   const next=walkElevation(world,from,g.x,z,feet,true);
+   assert.notEqual(next,null,'bridge center at '+z);feet=next;from={x:g.x,z};
+ }
+ assert.ok(gardenGround(g.x,g.z)>.5);
+ assert.ok(gardenBlocks(g.x+2,g.z,PLAYER_RADIUS));
+ assert.equal(walkElevation(world,{x:g.x+2,z:g.z-4},g.x+2,g.z,0,true),null);
+ assert.equal(scene.getObjectByName('Koi pond fish').children.length,8);
+});

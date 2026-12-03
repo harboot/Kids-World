@@ -1,4 +1,4 @@
-import { roadEdges, roadHalfWidth, sidewalkWidth, footpaths, walkingRoutes, infillLots, workplaceLots, sites, siteFootprint, parkingLots, park, meadow, marketSquare } from './layout.js';
+import { roadEdges, roadHalfWidth, sidewalkWidth, footpaths, walkingRoutes, infillLots, workplaceLots, sites, siteFootprint, parkingLots, park, meadow, marketSquare, eastFrontage, koiGarden } from './layout.js';
 
 import { treeSpecies, treeCanopyRadius as radius, treeRootClearance as root } from '../../core/objects/trees.js';
 export { treeSpecies } from '../../core/objects/trees.js';
@@ -28,6 +28,8 @@ export function treeSiteClearance(x,z,size,species,zone='grove',obstacles=[],pla
    if(Math.hypot(dx/15.1,dz/10.7)>1-q/12||Math.hypot(dx,dz)<4.8)return 'meadow lawn';
  }
  if(Math.hypot((x-meadow.x-8.5)/5.9,(z-meadow.z-1.2)/4.6)<1+q/4)return 'pond';
+ if(rect(x,z,eastFrontage.backX,eastFrontage.fenceX,-48.5,-28.5)<r+.28)return 'east residential yards';
+ if(rect(x,z,koiGarden.x-koiGarden.width/2,koiGarden.x+koiGarden.width/2+1.5,koiGarden.z-koiGarden.depth/2,koiGarden.z+koiGarden.depth/2)<r+.28)return 'koi garden';
  if(rect(x,z,marketSquare.x-14,marketSquare.x+14,marketSquare.z-8.5,marketSquare.z+8.5)<q)return 'market';
  for(const [cx,cz,w,d] of [[-60,-56,17.5,9.5],[32,-61,17.5,10.3],[-30,70,7.7,12.2],[-33.5,-56.9,13,10],[82.8,-56.3,10,13],[62.7,6.25,9,9],[4.1,74.2,10,9]])if(rect(x,z,cx-w/2,cx+w/2,cz-d/2,cz+d/2)<q)return 'public space';
  for(const lot of infillLots){

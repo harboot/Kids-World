@@ -68,9 +68,9 @@ const infill = [
   ['apartments', 38.2, -74.5, north, 16.4, 12, 8, 'terraces'],
   ['offices', 55.8, -74.5, north, 15, 12, 12, 'beacon'],
   ['offices', 69, -57, east, 15, 11, 8, 'arcade'],
-  ['house', 84, -40, east, 8, 8],
+  ['house', 81.5, -43.5, east, 8, 8],
   ['shops', 66, -38, 0, 15, 9, 1, 'CORNER MARKET'],
-  ['house', 52, -47, 0, 8, 8],
+  ['house', 81.5, -33.5, east, 8, 8],
   // Market neighborhood
   ['house', -62, -6, 0, 8, 8],
   ['rowhouse', -47, -9, 0, 9, 6, 2],
@@ -112,9 +112,13 @@ export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1
   ...(kind === 'shops' ? { label: identity, display } : { tower: identity }),
   ...(z === -76.5 && yaw === north && x >= 0 && x <= 20 ? { frontage: 'north-home' } : {}),
   ...(['terraces','beacon'].includes(identity) ? { frontage: 'north-tower' } : {}),
+  ...(kind==='house' && x===81.5 && yaw===east ? {frontage:'east-home'} : {}),
 }));
 
 export const northFrontage = Object.freeze({ sidewalkZ: -86, fenceZ: -85.25, houseFrontZ: -80.5, houseBackZ: -72.5, plotWidth: 10 });
+
+export const eastFrontage=Object.freeze({sidewalkX:90,fenceX:89.35,frontX:85.5,backX:77.5,plotWidth:10});
+export const koiGarden=Object.freeze({x:32,z:-61,width:17.5,depth:10.3,rx:4.7,rz:2.85,bridgeHalfWidth:1.04,bridgeHalfLength:4.35});
 
 export const footpaths = [
   [[-90, -59], [-85, -59], [-85, -53], [-70, -53], [-70, -62], [-54, -62], [-54, -66], [-54, -86]],

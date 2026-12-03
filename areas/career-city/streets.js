@@ -264,7 +264,8 @@ export function addStreets(THREE, scene, city) {
           Math.abs(lampZ-lot.z)<2 && Math.abs(lampX-(lot.x-lot.depth/2))<3.5);
         const atNorthEntry=infillLots.some(lot=>{
           if(!lot.frontage)return false;
-          const [doorX,doorZ]=worldPoint(lot,lot.frontage==='north-home'?-lot.width*.24:0,lot.depth/2);
+          const [doorX,doorZ]=worldPoint(lot,lot.frontage.endsWith('-home')?-lot.width*.24:0,lot.depth/2);
+          if(lot.frontage==='east-home')return lampX>doorX&&lampX<doorX+7&&Math.abs(lampZ-doorZ)<1.35;
           return lampZ<doorZ && lampZ>doorZ-7 && Math.abs(lampX-doorX)<(lot.frontage==='north-home'?1.35:1.9);
         });
         if (atNorthEntry || atTowerEntry || occupiedByDriveway(lampX, lampZ) || blocksPedestrianRoute(lampX, lampZ)) continue;

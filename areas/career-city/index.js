@@ -12,6 +12,8 @@ import { buildFireStation, fireStationTraversal } from './fire-station.js';
 import { buildPoliceStation, policeStationTraversal } from './police-station.js';
 import { addInfill } from './infill.js';
 import { addNorthFrontage } from './north-frontage.js';
+import { addEastFrontage } from './east-frontage.js';
+import { addKoiGarden } from './koi-garden.js';
 import { slateRoofTraversal } from './office-rooftop.js';
 import { addHarbootLetters } from './office-lettering.js';
 import { addLandscapeDetails } from './landscape-details.js';
@@ -150,6 +152,8 @@ export default {
       if(lot.tower==='slate')slateRoof=slateRoofTraversal(lot,result,{hud:context.hud,reducedMotion,onArrive:reachedRooftop});
     }
     addNorthFrontage(city);
+    addEastFrontage(city);
+    const koiGarden=addKoiGarden(THREE,scene,city,{reducedMotion});
     addStreetscape(city, localCity);
     addDistrictDecor(city);
     addPocketSpaces(localCity);
@@ -178,9 +182,9 @@ export default {
       ...daylight,
       treeAudit,
       stepCameraDamping: 13,
-      getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args)),
+      getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args), koiGarden.getGroundHeight(...args)),
       getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args), slateRoof.getCeilingHeight(...args)),
-      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args),
+      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args) || koiGarden.blocksGround(...args),
       canDropFrom: (...args) => fireStation.canDropFrom(...args) || policeStation.canDropFrom(...args),
       obstacles,
       collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: playerRadius }),
@@ -189,6 +193,7 @@ export default {
         emergency.update(dt, position);
         fireStation.update(dt);
         slateRoof.update(dt);
+        koiGarden.update(dt,position);
       },
     };
     emergency.connect(visit);
@@ -197,7 +202,7 @@ export default {
     visit.missionStatus.missions=[...visit.missionStatus.missions,rooftopMission];
     visit.interactions.push(fireStation.interaction,...slateRoof.interactions);
     const { reset, unload } = visit;
-    visit.reset = () => { slateRoof.reset(); fireStation.reset(); reset(); };
+    visit.reset = () => { koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
     visit.unload = () => { slateRoof.reset(); fireStation.reset(); unload(); };
     return visit;
   },

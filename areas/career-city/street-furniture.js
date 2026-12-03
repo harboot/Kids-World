@@ -13,7 +13,6 @@ export function addStreetscape(city, localCity) {
     addShelter(localCity({ x, z, yaw }));
   }
   addPlayCourt(city, -60, -56);
-  addPocketPlaza(city, 32, -61);
   addCommunityGarden(city, -30, 70);
   addDistrictFurniture(city, localCity);
   for (const [x, z] of [[21.1, -28.9], [-17, 22.2], [51.9, 62.5]]) addHydrant(city, x, z);
@@ -42,7 +41,7 @@ function addDistrictFurniture(city, localCity) {
   const schoolSeat = localCity({ x: -50.6, z: -56.4, yaw: Math.PI / 2 });
   addBench(schoolSeat, 0, 0);
 
-  for (const [x, z] of [[26.7, -65], [38.7, -57], [75.2, 12.4], [75.2, 18.3]]) {
+  for (const [x, z] of [[75.2, 12.4], [75.2, 18.3]]) {
     addPlanter(city, x, z, { color: 0xb1a286 });
   }
   addBench(localCity({ x: 74.7, z: 15.4, yaw: Math.PI / 2 }), 0, 0);
@@ -172,21 +171,6 @@ function addPlayCourt({ part }, x, z) {
   part('round', cream, x, 0.106, z, 2.5, 0.02, 2.5);
   part('round', 0x669d92, x, 0.128, z, 2.28, 0.02, 2.28);
   part('plane', cream, x, 0.15, z, 0.105, 7.7, 1);
-}
-
-function addPocketPlaza(city, x, z) {
-  const { part, collide } = city;
-  part('plane', 0xe5c89b, x, 0.076, z, 17.5, 10.3, 1);
-  part('plane', 0xe5c89b, x, 0.071, z + 7.05, 2.7, 3.8, 1);
-  part('round', cream, x, 0.34, z, 4.15, 0.53, 4.15);
-  part('round', 0x6bbac5, x, 0.61, z, 3.71, 0.04, 3.71);
-  part('round', teal, x, 0.7, z, 0.86, 0.54, 0.86);
-  part('crown', 0x85d0d6, x, 1.11, z, 0.29, 0.46, 0.29);
-  collide(x, z, 4.04, 4.04, 0.62, (px, pz, radius) => Math.hypot(px - x, pz - z) < 2.02 + radius);
-  for (const side of [-1, 1]) {
-    addBench(city, x + side * 5.4, z - 2.5);
-    addPlanter(city, x + side * 7.1, z + 3.3);
-  }
 }
 
 function addCommunityGarden({ part, collide }, x, z) {
