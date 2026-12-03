@@ -140,7 +140,7 @@ export default {
         continue;
       }
       if (lot.id === 'hospital') {
-        hospital = hospitalTraversal(lot, buildHospital(station));
+        hospital = hospitalTraversal(context, lot, buildHospital(station));
         continue;
       }
       addSite(station, sites[lot.id], 0, 0);
@@ -211,16 +211,17 @@ export default {
         koiGarden.update(dt,position);
         martStaff.update(dt,position);
         hospitalStaff.update(dt,position);
+        hospital.update(dt,position);
       },
     };
     emergency.connect(visit);
     // Copy the array, not the rows: the emergency controller must keep its
     // own three incident definitions and independent completion accounting.
     visit.missionStatus.missions=[...visit.missionStatus.missions,rooftopMission];
-    visit.interactions.push(fireStation.interaction,...slateRoof.interactions);
+    visit.interactions.push(fireStation.interaction,...slateRoof.interactions,...hospital.interactions);
     const { reset, unload } = visit;
-    visit.reset = () => { hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
-    visit.unload = () => { slateRoof.reset(); fireStation.reset(); unload(); };
+    visit.reset = () => { hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
+    visit.unload = () => { hospital.reset(); slateRoof.reset(); fireStation.reset(); unload(); };
     return visit;
   },
 };

@@ -127,45 +127,41 @@ test('Sunset Mart roof stair works both directions and roof furniture does not b
  assert.equal(world.blocksGround(67.1,-43.85,PLAYER_RADIUS,deck,{x:67.1,z:-42}),true);
 });
 
-test('Hospital keeps ambulance access and supports the second-floor stair',async()=>{
- const {hospitalDeck:deck,hospitalStair:s}=await import('../areas/career-city/hospital.js');
- const {hospitalBed,services}=await import('../areas/career-city/emergency-layout.js');
+test('modern Hospital has a single garage, automatic central entrance and two-way lift',async()=>{
+ const {hospitalDeck:deck,hospitalLift:e,hospitalEntry:entry}=await import('../areas/career-city/hospital.js');
+ const {services}=await import('../areas/career-city/emergency-layout.js');
+ const {sites,siteFootprint}=await import('../areas/career-city/layout.js');
  const service=services.find(a=>a.id==='paramedic'),lot=service.lot;
  const {default:city}=await areas['career-city'].loadModule();
- const world=city.load({THREE,scene:new THREE.Scene()});
- const x=lot.x+s.x;
- let from={x:x+2,z:lot.z+s.approach-.05},feet=.12;
- // Approach from the reception side at the clear foot of the stairs, not
- // from inside the radius-expanded front wall.
- for(let u=from.x-.05;u>=x-.00001;u-=.05){
-   const next=walkElevation(world,from,u,from.z,feet,true);
-   assert.notEqual(next,null,'Hospital lower landing access at '+u);feet=next;from={x:u,z:from.z};
+ const scene=new THREE.Scene(),world=city.load({THREE,scene,reducedMotion:()=>true});
+ assert.equal(sites.hospital.bays,1);
+ assert.equal(siteFootprint(sites.hospital).openings.at(-1).x,0);
+ const door=scene.getObjectByName('Hospital sliding glass left'),closed=door.position.x;
+ assert.equal(world.blocksGround(lot.x,lot.z+entry.z+.07,PLAYER_RADIUS,.12),true);
+ world.update(.1,{x:lot.x,y:1.8,z:lot.z+entry.z+1});
+ assert.ok(door.position.x<closed-1);
+ assert.equal(world.blocksGround(lot.x,lot.z+entry.z+.07,PLAYER_RADIUS,.12),false);
+ let from={x:lot.x,z:lot.z+entry.z+.6},feet=.12;
+ for(let v=entry.z+.5;v>=e.arrivalZ;v-=.1){
+   const z=lot.z+v,next=walkElevation(world,from,lot.x,z,feet,true);
+   assert.notEqual(next,null,'Hospital central corridor '+v);feet=next;from={x:lot.x,z};
  }
- for(let v=s.approach-.05;v>=s.top-.55;v-=.05){
-   const z=lot.z+v,next=walkElevation(world,from,x,z,feet,true);
-   assert.notEqual(next,null,'Hospital stair ascent at '+v);
-   feet=next;from={x,z};
- }
- assert.ok(Math.abs(feet-deck)<1e-5);
- for(let v=s.top-.5;v<=s.bottom+.55;v+=.05){
-   const z=lot.z+v,next=walkElevation(world,from,x,z,feet,true);
-   assert.notEqual(next,null,'Hospital stair descent at '+v);
-   feet=next;from={x,z};
- }
- assert.ok(feet<.225);
+ const up=world.interactions.find(i=>i.label==='Hospital lift to floor 2');
+ const down=world.interactions.find(i=>i.label==='Hospital lift to floor 1');
+ let destination;const relocate=p=>{destination=p;};
+ assert.ok(up.reachable({y:.12+1.68}));assert.ok(!down.reachable({y:.12+1.68}));
+ up.act({relocate});assert.equal(destination.elevation,deck);
+ assert.equal(world.getGroundHeight(destination.x,destination.z,deck),deck);
+ assert.equal(world.blocksGround(destination.x,destination.z,PLAYER_RADIUS,deck),false);
+ assert.ok(down.reachable({y:deck+1.68}));down.act({relocate});
+ assert.equal(destination.elevation,.12);
+ world.update(.1,{x:lot.x,y:1.8,z:lot.z-5});
+ assert.equal(door.position.x,closed);
  assert.equal(world.getGroundHeight(lot.x-6,lot.z-6,deck),deck);
  assert.equal(world.getGroundHeight(lot.x-6,lot.z-6,.12),0);
- assert.equal(world.blocksGround(lot.x-4.1,lot.z-9,PLAYER_RADIUS,deck),true);
- assert.equal(world.blocksGround(lot.x-4.1,lot.z-9,PLAYER_RADIUS,.12),false);
- assert.equal(hospitalBed.x,lot.x+5.6);
- // Existing patient corridor from ambulance bay towards treatment remains open.
- for(const [a,b] of [[[service.bayX,-4.2],[service.bayX,-6.75]],[[service.bayX,-6.75],[4.6,-6.75]]]){
-   const len=Math.hypot(b[0]-a[0],b[1]-a[1]);let prev={x:lot.x+a[0],z:lot.z+a[1]},y=.12;
-   for(let i=1;i<=Math.ceil(len/.1);i++){
-     const t=i/Math.ceil(len/.1),x=lot.x+a[0]+(b[0]-a[0])*t,z=lot.z+a[1]+(b[1]-a[1])*t;
-     const next=walkElevation(world,prev,x,z,y,true);assert.notEqual(next,null,'Treatment route '+x+','+z);prev={x,z};y=next;
-   }
- }
+ assert.equal(world.blocksGround(lot.x-3.5,lot.z-8,PLAYER_RADIUS,deck),true);
+ // Ambulance has clear passage from its home to the forecourt.
+ assert.equal(world.blocksGround(lot.x+service.bayX,lot.z+entry.z,PLAYER_RADIUS,.12),false);
 });
 
 test('hospital scenery staff do not occupy mission bed or block the other floor',async()=>{

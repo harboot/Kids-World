@@ -161,7 +161,7 @@ export function worldPoint({ x, z, yaw }, localX, localZ) {
 // Width, depth and entry clearance are shared by the shell and its collision walls.
 export const sites = {
   'fire-station': { name: 'Fire Station', color: 0xdf5047, trim: 0xffbd74, width: 23, depth: 15, height: 5.1, bays: 2 },
-  hospital: { name: 'Hospital', color: 0xeef2e9, trim: 0x31b6a7, width: 24, depth: 15, height: 7.8, bays: 2, feature: 'cross' },
+  hospital: { name: 'Hospital', color: 0xeef2e9, trim: 0x31b6a7, width: 24, depth: 15, height: 8.6, bays: 1, bayWidth: 3.9, bayHeight: 3.45, entryX: 0, entryWidth: 3.6, feature: 'cross' },
   'police-station': { name: 'Police Station', color: 0x638fd8, trim: 0x243e73, width: 23, depth: 14, height: 7.65, bays: 1, bayWidth: 3.9, bayHeight: 3.25, feature: 'shield' },
   'construction-site': { name: 'Construction Site', color: 0xeeb85a, trim: 0x984b3e, width: 23, depth: 14, height: 6.4, bays: 2, feature: 'crane' },
   'auto-workshop': { name: 'Auto Workshop', color: 0x4ba8b7, trim: 0x27535c, width: 23, depth: 15, height: 6.7, bays: 3, feature: 'sawtooth' },
@@ -184,6 +184,6 @@ export function siteFootprint(site, x = 0, z = 0) {
     width: bayWidth,
     height: site.bayHeight ?? 4.1,
   }));
-  openings.push({ x: right - 2.25, width: 2.2, height: 2.85 });
+  openings.push({ x: site.entryX === undefined ? right - 2.25 : x + site.entryX, width: site.entryWidth ?? 2.2, height: 2.85 });
   return { left, right, front, back, openings };
 }

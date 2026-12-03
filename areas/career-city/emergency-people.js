@@ -266,7 +266,7 @@ export function createServicePerson(THREE, kit, parent, id, name, profile = prof
 
 export function stationStaff(THREE, scene, kit, services, reducedMotion, notify) {
   const tips = {
-    paramedic: 'Park with the rear doors close to the patient. Load the stretcher, then return to the ambulance bay.',
+    paramedic: 'Drive to the red accident checkpoint. The rescue team will load the patient automatically. Return to the amber Hospital checkpoint.',
   };
   const staff = services.flatMap(service => {
     const { id, title, lot } = service;
@@ -300,7 +300,7 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
         walk:crew.duty==='patrol'?createNpcWalk(rig,{strideScale:0.65}):null,pose:createAnimationDistanceGate()};
     });
     const { root, rig, head } = createServicePerson(THREE, kit, scene, id, title + ' on duty');
-    const [x, z] = worldPoint(lot, 7.7, id === 'police' ? -4.1 : -5.02);
+    const [x, z] = worldPoint(lot, -5.35, -2.25);
     root.position.set(x, curb, z);
     root.rotation.y = lot.yaw - 0.35;
     return { root, head, rig, duty: id === 'police' ? 'radio' : 'read', pose: createAnimationDistanceGate(),
