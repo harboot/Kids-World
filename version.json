@@ -1,5 +1,5 @@
 {
-  "version": "559dfb28e99edfe9414b6f55145761e733b2966d08bb20b2c217e066aa3d5a22",
+  "version": "24846675869f98e12369a877b871829abbc1ea6947b94cd7733e7de2feaab15e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "ec3b5a119edc6d1241e58f7f333eb30c3c0ce9e4f81ae7ee7d3b74477feba6b3"
+      "revision": "bf2a56474a003efd8a89b8312dc6e669bb61e594de8d6f98d6e2bbb50b7930b2"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -151,7 +151,7 @@
     },
     {
       "path": "./areas/career-city/emergency-people.js",
-      "revision": "06511d2c0630a080a18b3f13f8e960469e26718a10fe4ae396ffc08910bad0b0"
+      "revision": "28f7738cab883718dedca946b5cc1af874b4e094384275e8cbfacc8cf66419d2"
     },
     {
       "path": "./areas/career-city/emergency-stations.js",
@@ -1259,11 +1259,11 @@
     },
     {
       "path": "./core/humanoid/character-builder.js",
-      "revision": "bcb702452d38f7221ddb1a787209f25d0f333a75756d34a865b93e96037b012d"
+      "revision": "7a2a1cee7d362cc53308258c6b48f71daa50105ae666b11b8480348f8341f92a"
     },
     {
       "path": "./core/humanoid/character-config.js",
-      "revision": "f393f82438d609330d9f105ecaa5b4d5a571097d7db1466f5766265a7152aef8"
+      "revision": "db6ab5a364eb025f44ed0644ce4459548d4c5a7e74c2fb476267d2d9e81392c4"
     },
     {
       "path": "./core/humanoid/costume.js",
