@@ -9,6 +9,7 @@ import { services } from './emergency-layout.js';
 import { buildEmergencyServices } from './emergency-missions.js';
 import { furnishEmergencyStation } from './emergency-stations.js';
 import { buildFireStation, fireStationTraversal } from './fire-station.js';
+import { buildPoliceStation, policeStationTraversal } from './police-station.js';
 import { addInfill } from './infill.js';
 import { addLandscapeDetails } from './landscape-details.js';
 import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js';
@@ -101,11 +102,15 @@ export default {
     addStreets(THREE, scene, city);
     addPark(city, park.x, park.z);
     addPublicSpaces(city);
-    let fireStation;
+    let fireStation, policeStation;
     for (const lot of workplaceLots) {
       const station = localCity(lot);
       if (lot.id === 'fire-station') {
         fireStation = fireStationTraversal(context, lot, buildFireStation(station));
+        continue;
+      }
+      if (lot.id === 'police-station') {
+        policeStation = policeStationTraversal(lot, buildPoliceStation(station));
         continue;
       }
       addSite(station, sites[lot.id], 0, 0);
@@ -114,7 +119,7 @@ export default {
     }
     for (const [index, lot] of infillLots.entries()) addInfill(localCity(lot), lot, index);
     addStreetscape(city, localCity);
-    addDistrictDecor(city, localCity);
+    addDistrictDecor(city);
     addPocketSpaces(localCity);
     addLandscapeDetails(city);
     const groves = [
@@ -136,10 +141,10 @@ export default {
     const emergency = buildEmergencyServices({ ...context, bounds: metadata, obstacles, playerRadius });
     const visit = {
       ...daylight,
-      getGroundHeight: fireStation.getGroundHeight,
-      getCeilingHeight: fireStation.getCeilingHeight,
-      blocksGround: fireStation.blocksGround,
-      canDropFrom: fireStation.canDropFrom,
+      getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args)),
+      getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args)),
+      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args),
+      canDropFrom: (...args) => fireStation.canDropFrom(...args) || policeStation.canDropFrom(...args),
       obstacles,
       collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: playerRadius }),
       update(dt, position) {

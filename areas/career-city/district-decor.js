@@ -11,16 +11,8 @@ const coral = 0xdd866a;
 const slate = 0x38556c;
 const pennantColors = [coral, gold, mint, 0x7f94c2, 0xd38bb1];
 
-export function addDistrictDecor(city, localCity) {
+export function addDistrictDecor(city) {
   addParkGateway(city, park.x, park.z + 14.1);
-  for (const [x, z, yaw, name, color] of [
-    [-52.2, -79, Math.PI, 'School Quarter', 0xac684d],
-    [20.4, -25.35, 0, 'Civic Row', slate],
-    [55.4, -10.65, Math.PI, 'East Shops', teal],
-    [88.9, 61.4, Math.PI, 'Meadow', 0x648d59],
-  ]) {
-    addDistrictMarker(localCity({ x, z, yaw }), name, color);
-  }
   addMarketBunting(city, marketSquare.x, marketSquare.z);
   city.board(82, 2.47, -1.526, 6.7, 2.44, 512, 192, paintBikeMural, Math.PI);
   city.board(-21.026, 2.47, 47, 6.75, 2.44, 512, 192, paintDonutMural, -Math.PI / 2);
@@ -49,19 +41,6 @@ function addParkGateway({ part, collide, sign }, x, z) {
       part('round', gold, x + offset, plaqueY, z + side * 0.245, 0.34, 0.08, 0.34, { pitch: Math.PI / 2 });
     }
   }
-}
-
-function addDistrictMarker({ part, collide, sign }, name, color) {
-  part('box', 0xd9caab, 0, 0.13, 0, 1.19, 0.26, 0.71);
-  part('box', color, 0, 1.04, 0, 0.72, 1.91, 0.46);
-  part('box', cream, 0, 2.07, 0, 0.89, 0.16, 0.59);
-  part('box', color, 0, 2.46, 0, 1.89, 0.55, 0.34);
-  sign(name, color, 0, 2.46, 0.19, 1.76, 0.43, 384, 96);
-  sign(name, color, 0, 2.46, -0.19, 1.76, 0.43, 384, 96, Math.PI);
-  for (const offset of [-0.15, 0, 0.15]) {
-    part('box', gold, offset, 1.36, 0.244, 0.077, 0.5 - Math.abs(offset), 0.025);
-  }
-  collide(0, 0, 1.19, 0.71, 2.15);
 }
 
 function addMarketBunting({ part, collide }, x, z) {
