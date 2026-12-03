@@ -50,6 +50,7 @@ export const parkingLots = [
   { x: 77, z: -76, yaw: north, bays: 7, depth: 18, curbDistance: 12, occupied: [0, 2, 4, 6] },
   { x: -84, z: -34, yaw: west, bays: 4, depth: 14, curbDistance: 8, occupied: [0, 2] },
   { x: -79, z: 80, yaw: 0, bays: 7, depth: 14, curbDistance: 8, occupied: [1, 2, 4, 6] },
+  { id: 'sunny-mart', x: 52.4, z: -35.5, yaw: 0, bays: 3, depth: 15, curbDistance: 9.5, occupied: [0, 2] },
 ];
 
 // Lots face their local street or pedestrian court. Setbacks vary by frontage.
@@ -69,7 +70,7 @@ const infill = [
   ['offices', 55.8, -74.5, north, 15, 12, 12, 'beacon'],
   ['offices', 69, -57, east, 15, 11, 8, 'arcade'],
   ['house', 81.5, -43.5, east, 8, 8, 1, 'fire-east-home'],
-  ['shops', 66, -38, 0, 15, 9, 1, 'CORNER MARKET'],
+  ['shops', 67.1, -40, 0, 17.2, 14, 1, 'SUNNYMART', 'sunny-mart'],
   ['house', 81.5, -33.5, east, 8, 8],
   // Market neighborhood
   ['house', -62, -6, 0, 8, 8, 1, 'fire-market-west'],

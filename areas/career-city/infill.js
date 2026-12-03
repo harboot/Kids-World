@@ -5,6 +5,7 @@ import { addShopVent } from './roof-details.js';
 import { addShopDisplay } from './shop-displays.js';
 import { curb } from './streets.js';
 import { addTower } from './towers.js';
+import { addSunnyMart } from './sunny-mart.js';
 
 const cream = 0xe7d4b2;
 const stone = 0xc8b79b;
@@ -15,6 +16,7 @@ const colors = [0xeeb385, 0xda9291, 0x96b3ca, 0xe7ca88, 0xaebf98, 0xb2a2c7, 0xd4
 const roofs = [0x96505d, 0x476c77, 0x78586c, 0x487372, 0xa67353];
 
 export function addInfill(city, { kind, width, depth, floors, label, display, tower, frontage }, variant) {
+  if(display==='sunny-mart')return addSunnyMart(city,width,depth);
   const { part } = city;
   const residential = kind === 'house' || kind === 'rowhouse';
   const body = colors[variant % colors.length];

@@ -51,3 +51,26 @@ test('fire incidents resolve by stable lot IDs after residential layout changes'
  assert.equal(east.roadZ,house.z);
  assert.equal(east.x,house.x+house.depth/2+.34);
 });
+
+test('SunnyMart opens to pedestrians and keeps parking access clear',async()=>{
+ const {infillLots,parkingLots}=await import('../areas/career-city/layout.js');
+ const shop=infillLots.find(l=>l.display==='sunny-mart');
+ const parking=parkingLots.find(l=>l.id==='sunny-mart');
+ assert.equal(shop.label,'SUNNYMART');
+ assert.ok(shop.width*shop.depth>230);
+ assert.equal(parking.bays,3);
+ assert.ok(parking.x+(parking.bays*3.02+1.5)/2+.38<shop.x-shop.width/2);
+ const {default:city}=await areas['career-city'].loadModule();
+ const world=city.load({THREE,scene:new THREE.Scene()});
+ let from={x:shop.x,z:-28.8},feet=0;
+ for(let z=-28.8;z>=shop.z-4.6;z-=.12){
+   const next=walkElevation(world,from,shop.x,z,feet,true);
+   assert.notEqual(next,null,'SunnyMart central aisle at '+z);
+   feet=next;from={x:shop.x,z};
+ }
+ assert.equal(walkElevation(world,{x:shop.x,z:shop.z},shop.x+shop.width/2-.12,shop.z,feet,true),null);
+ for(let z=-26;z>=-35.5;z-=.2){
+   const next=walkElevation(world,{x:parking.x,z:z+.2},parking.x,z,0,true);
+   assert.ok(next!==null&&next<=.20,'parking entrance at '+z);
+ }
+});
