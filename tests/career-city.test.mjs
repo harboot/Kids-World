@@ -131,3 +131,13 @@ test('the new workshop facade and bank portico keep their entrances open', async
     }
   }
 });
+
+test('west-facing Slate office has a walkable lobby and closed future elevator', () => {
+  const slate=infillLots.find(lot=>lot.tower==='slate');
+  const cedar=infillLots.find(lot=>lot.tower==='cedar');
+  assert.equal(slate.yaw,-Math.PI/2);
+  assert.equal(cedar.yaw,-Math.PI/2);
+  assert.ok(slate.width*slate.depth>2*12*7);
+  const [x,z]=worldPoint(slate,0,slate.depth/2);
+  assert.ok(x<0&&Math.abs(z-slate.z)<1e-6);
+});

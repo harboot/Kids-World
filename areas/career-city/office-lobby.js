@@ -1,0 +1,141 @@
+import { curb } from './streets.js';
+
+// Local +Z faces the street. Keep these coordinates available for the
+// future elevator/rooftop interaction; no transport is enabled yet.
+export const slateElevator = Object.freeze({ x: 0, z: -8.1, width: 2.8, depth: 3.0, entranceZ: -6.6 });
+const stone=0xd8d2c5, ivory=0xe9e8df, navy=0x405661, steel=0xaabbbd, glass=0x6c9aa9,
+  wood=0xb68c65, teal=0x527f82, graphite=0x35454b, white=0xf5ecda;
+
+export function addSlateLobby(city, width, depth, design) {
+  const {part,collide}=city, front=depth/2, back=-front;
+  const top=curb+design.lobby, t=.26, left=-width/2, right=width/2;
+  const box=(c,x,y,z,w,h,d)=>part('box',c,x,y,z,w,h,d);
+  const solid=(c,x,z,w,h,d)=>{
+    box(c,x,curb+h/2,z,w,h,d);collide(x,z,w,d,curb+h);
+  };
+  const wall=(c,x,z,w,d,base=curb,end=top,blocks=true)=>{
+    box(c,x,(base+end)/2,z,w,end-base,d);
+    if(blocks)collide(x,z,w,d,end);
+  };
+  const plane=(c,x,z,w,d,y=curb+.012)=>part('plane',c,x,y,z,w,d,1);
+  // A real walkable shell, not a solid tower block behind a decorative door.
+  box(stone,0,curb/2,0,width,curb,depth);
+  collide(0,0,width,depth,curb);
+  for(const x of [left+t/2,right-t/2])wall(ivory,x,0,t,depth);
+  wall(ivory,0,back+t/2,width-2*t,t);
+  // Ceiling is the underside of the upper storeys.
+  box(white,0,top-.09,0,width-2*t,.18,depth-2*t);
+  // Continuous central path from the double-width street entry to the lift.
+  plane(0xbfcbd0,0,2.3,2.15,18.1);
+  for(const x of [-1.17,1.17])plane(0x879c9f,x,2.3,.07,18.1,curb+.017);
+  for(let z=-11;z<=11;z+=2)for(const x of [-2.55,2.55]){
+    plane(0xdad5c9,x,z,2.52,1.97,curb+.009);
+  }
+  // Front wall with actual window glazing and a permanently open doorway.
+  const door=2.4, jamb=.18, paneTop=3.28;
+  for(const side of [-1,1]){
+    const a=door/2+jamb,b=width/2-t,span=b-a,x=side*(a+b)/2;
+    wall(stone,x,front-t/2,span,t,curb,curb+.36,false);
+    wall(navy,side*(door/2+jamb/2),front-.10,jamb,.28,curb,top);
+    wall(navy,side*(width/2-t/2),front-.10,t,.28,curb,top);
+    wall(ivory,x,front-t/2,span,t,paneTop,top,false);
+    if(city.glaze)city.glaze(x,(curb+.36+paneTop)/2,front-.12,span-.025,paneTop-curb-.36,.055);
+    else box(glass,x,(curb+.36+paneTop)/2,front-.12,span-.025,paneTop-curb-.36,.055);
+    collide(x,front-.12,span,.18,top);
+    for(const y of [curb+.37,1.45,paneTop])box(navy,x,y,front-.12,span,.065,.11);
+    box(navy,x,(paneTop+curb+.36)/2,front-.12,.07,paneTop-curb-.36,.10);
+    // Fixed open door leaves beside the opening, not across its path.
+    box(steel,side*1.28,1.42,front+.39,.075,2.60,.66);
+    box(navy,side*1.28,1.42,front+.75,.12,2.60,.07);
+    box(steel,side*1.18,1.38,front+.55,.12,.30,.07);
+  }
+  wall(ivory,0,front-t/2,door,t,2.92,top,false);
+  box(navy,0,2.91,front+.10,2.73,.14,.23);
+  box(navy,0,3.37,front+.61,4.2,.21,1.45);
+  box(steel,0,3.49,front+.61,4.4,.07,1.58);
+  for(const x of [-1.50,1.50])box(0xffebbc,x,3.23,front+.53,.24,.065,.38);
+  // Internal wall finishes and evenly spaced ceiling lighting.
+  for(const side of [-1,1]){
+    const x=side*(width/2-t-.02);
+    box(navy,x,curb+.18,0,.055,.34,depth-2*t);
+    for(const z of [-10,-5,0,5,10])box(steel,x,2.07,z,.065,.09,3.8);
+  }
+  for(const z of [-9,-5,-1,3,7,11])for(const x of [-1.9,1.9]){
+    box(steel,x,top-.25,z,1.28,.11,.43);
+    box(0xfff2cd,x,top-.32,z,1.15,.045,.32);
+  }
+  function plant(x,z){
+    solid(0x8c9d9f,x,z,.52,.46,.52);
+    part('round',0x544f40,x,curb+.47,z,.43,.05,.43);
+    part('pole',0x657654,x,curb+.80,z,.075,.67,.075);
+    for(let i=0;i<7;i++){
+      const a=i*2.4;
+      part('crown',i%2?0x6c9b66:0x4e855c,x+Math.cos(a)*.19,curb+.74+i*.075,z+Math.sin(a)*.19,.37,.39,.37);
+    }
+  }
+  // Reception desk, workstation and visitor accessories.
+  const dx=2.38,dz=6.0;
+  solid(wood,dx,dz,2.06,.95,1.03);
+  box(ivory,dx,curb+.99,dz,2.16,.08,1.14);
+  box(navy,dx,curb+.52,dz+.54,1.94,.62,.055);
+  box(steel,dx,curb+.51,dz+.58,1.55,.075,.025);
+  box(graphite,dx-.34,curb+1.23,dz-.10,.65,.40,.10);
+  box(glass,dx-.34,curb+1.23,dz-.164,.55,.31,.025);
+  box(steel,dx-.34,curb+1.025,dz-.10,.22,.09,.20);
+  box(graphite,dx-.34,curb+1.04,dz-.34,.48,.032,.15);
+  box(white,dx+.52,curb+1.04,dz+.14,.29,.045,.36);
+  box(graphite,dx+.66,curb+1.10,dz-.23,.24,.14,.22);
+  solid(teal,dx,4.90,.51,.46,.51);
+  box(navy,dx,curb+.75,4.67,.51,.43,.10);
+  // Waiting lounges along the walls, with open central circulation.
+  function sofa(x,z,side){
+    solid(teal,x,z,.82,.47,2.12);
+    box(0x7caba9,x,curb+.52,z,.69,.10,1.94);
+    box(navy,x+side*.35,curb+.78,z,.17,.59,2.12);
+    for(const offset of [-.96,.96])box(navy,x,curb+.66,z+offset,.82,.32,.18);
+    for(const offset of [-.49,.49])box(0x9ac0b6,x+side*.12,curb+.77,z+offset,.31,.39,.57);
+    for(const offset of [-.70,.70])box(graphite,x,curb+.06,z+offset,.64,.12,.16);
+  }
+  function table(x,z){
+    solid(wood,x,z,.65,.43,1.28);
+    box(stone,x,curb+.47,z,.72,.08,1.36);
+    box(white,x,curb+.53,z-.30,.25,.03,.36);
+    box(0x75949b,x+.05,curb+.55,z-.28,.25,.035,.31);
+    part('round',0x93a8a7,x,curb+.58,z+.36,.15,.14,.15);
+  }
+  sofa(-2.96,5.3,-1);table(-1.95,5.3);
+  sofa(2.96,-1.8,1);table(1.95,-1.8);
+  sofa(-2.96,-1.8,-1);table(-1.95,-1.8);
+  for(const [x,z] of [[-2.9,9.5],[2.9,9.5],[-2.9,-4.6],[2.9,-4.6]])plant(x,z);
+  // Decorative wall display with abstract information instead of excess text.
+  for(const [side,z] of [[-1,1.7],[1,1.7]]){
+    const x=side*(width/2-t-.045);
+    box(navy,x,2.1,z,.085,1.38,1.84);
+    box(0x789caa,x-side*.054,2.1,z,.028,1.22,1.66);
+    for(let i=0;i<3;i++)box(white,x-side*.076,2.43-i*.22,z,.015,.075,1.02);
+  }
+  // Elevator bank, closed doors for this phase. The cab footprint stays
+  // unobstructed and aligns with the tower above for the rooftop feature.
+  const e=slateElevator, ew=e.width, ed=e.depth;
+  for(const x of [-ew/2+.10,ew/2-.10])wall(stone,x,e.z,.20,ed);
+  wall(stone,0,e.z-ed/2+.10,ew,.20);
+  const ez=e.entranceZ;
+  box(navy,0,curb+1.38,ez,ew,2.76,.23);
+  collide(0,ez,ew,.23,curb+2.76);
+  for(const side of [-1,1]){
+    box(steel,side*.55,curb+1.26,ez+.13,1.07,2.42,.065);
+    box(ivory,side*1.20,curb+1.38,ez+.16,.14,2.76,.13);
+    box(0x8e9fa3,side*.52,curb+1.26,ez+.176,.035,2.34,.018);
+  }
+  box(ivory,0,curb+2.68,ez+.16,2.53,.18,.14);
+  box(navy,0,curb+2.99,ez+.09,.78,.31,.12);
+  box(0x8ed7bd,0,curb+3.00,ez+.158,.39,.13,.025);
+  box(steel,1.53,curb+1.20,ez+.08,.24,.48,.13);
+  part('round',0x80c8a6,1.53,curb+1.25,ez+.16,.09,.035,.09,{pitch:Math.PI/2});
+  part('round',graphite,1.53,curb+1.08,ez+.16,.09,.035,.09,{pitch:Math.PI/2});
+  // Side wall segments visually finish the lift hall; no props in approach.
+  for(const side of [-1,1]){
+    box(ivory,side*2.45,curb+1.80,ez-.03,1.9,3.60,.20);
+    collide(side*2.45,ez-.03,1.9,.20,curb+3.60);
+  }
+}

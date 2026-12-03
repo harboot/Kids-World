@@ -2,6 +2,7 @@ import { SURFACE_GAP } from '../../core/geometry.js';
 import { face } from './facade.js';
 import { addSolarPanels } from './roof-details.js';
 import { curb } from './streets.js';
+import { addSlateLobby } from './office-lobby.js';
 
 const limestone = 0xd7c7aa;
 const roofSurface = 0xb4b5a7;
@@ -71,9 +72,25 @@ export function addTower(city, width, depth, floors, id) {
   } : base;
   const top = podiumTop + (floors - podiumFloors) * rise;
 
-  addBlock(city, base, curb, podiumTop, design.body);
-  part('box', limestone, 0, curb + 0.14, 0, width + 0.11, 0.31, depth + 0.11);
-  addLobby(face(part, 0, depth / 2, 0), width, design);
+  const walkable = id === 'slate';
+  if(walkable){
+    addSlateLobby(city,width,depth,design);
+    // Upper floors remain scenic volumes. Do not register their full
+    // footprints as ground blockers: that would seal the lobby again.
+    if(podiumTop>curb+lobby)addBlock(city,base,curb+lobby,podiumTop,design.body,false);
+  }else{
+    addBlock(city, base, curb, podiumTop, design.body);
+    part('box', limestone, 0, curb + 0.14, 0, width + 0.11, 0.31, depth + 0.11);
+    addLobby(face(part, 0, depth / 2, 0), width, design);
+    if(id==='cedar'){
+      const street=face(part,0,depth/2,0);
+      street('box',design.trim,0,3.02,.48,2.95,.17,.96);
+      for(const x of [-1.22,1.22]){
+        street('box',design.trim,x,1.48,.20,.18,2.76,.24);
+        street('box',0xffe8b8,x,2.79,.42,.18,.19,.16);
+      }
+    }
+  }
   addGroundWindows(face(part, 0, -depth / 2, Math.PI), width, design);
   for (const side of [-1, 1]) {
     addGroundWindows(face(part, side * width / 2, 0, side * Math.PI / 2), depth, design);
@@ -81,7 +98,7 @@ export function addTower(city, width, depth, floors, id) {
   addUpperFloors(part, base, curb + lobby, podiumFloors - 1, design);
   if (step) {
     addRoofEdge(part, base, podiumTop, design.trim);
-    addBlock(city, shaft, podiumTop, top, design.body);
+    addBlock(city, shaft, podiumTop, top, design.body, !walkable);
     addUpperFloors(part, shaft, podiumTop, floors - podiumFloors, design);
     // Leave the widest setback at the front and reserve it for a planted terrace.
     const gap = depth / 2 - (shaft.z + shaft.depth / 2);
@@ -93,9 +110,9 @@ export function addTower(city, width, depth, floors, id) {
   addCrown(part, shaft, top, design);
 }
 
-function addBlock({ part, collide }, { x, z, width, depth }, base, top, color) {
+function addBlock({ part, collide }, { x, z, width, depth }, base, top, color, solid = true) {
   part('box', color, x, (base + top) / 2, z, width, top - base, depth);
-  collide(x, z, width, depth, top);
+  if(solid)collide(x, z, width, depth, top);
 }
 
 function addLobby(wall, width, { lobby, trim, glass, facade }) {

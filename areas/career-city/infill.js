@@ -21,8 +21,15 @@ export function addInfill(city, { kind, width, depth, floors, label, display, to
   const trim = roofs[variant % roofs.length];
   const front = depth / 2;
 
-  part('box', stone, 0, curb / 2, 0.4, width + 0.42, curb, depth + 1.2);
-  part('plane', 0xe5d9bf, 0, curb + 2 * SURFACE_GAP.detail, front + 2.05, label ? width + 0.4 : 2.3, 4.1, 1);
+  if(tower==='slate'||tower==='cedar'){
+    // Short entrance apron meets the west sidewalk without spilling onto asphalt.
+    const approach=tower==='slate'?2.0:2.5;
+    if(tower!=='slate')part('box',stone,0,curb/2,0,width+.12,curb,depth+.12);
+    part('plane',0xe5d9bf,0,curb+2*SURFACE_GAP.detail,front+approach/2,2.6,approach,1);
+  }else{
+    part('box', stone, 0, curb / 2, 0.4, width + 0.42, curb, depth + 1.2);
+    part('plane', 0xe5d9bf, 0, curb + 2 * SURFACE_GAP.detail, front + 2.05, label ? width + 0.4 : 2.3, 4.1, 1);
+  }
 
   if (residential) {
     addHouse(city, width, depth, floors, body, trim, variant);

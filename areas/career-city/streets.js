@@ -267,7 +267,9 @@ export function addStreets(THREE, scene, city) {
         const offset = side * (roadHalfWidth + sidewalkWidth - 0.38);
         const lampX = x + dx * meters - dz * offset;
         const lampZ = z + dz * meters + dx * offset;
-        if (occupiedByDriveway(lampX, lampZ) || blocksPedestrianRoute(lampX, lampZ)) continue;
+        const atTowerEntry=infillLots.some(lot=>(lot.tower==='slate'||lot.tower==='cedar') &&
+          Math.abs(lampZ-lot.z)<2 && Math.abs(lampX-(lot.x-lot.depth/2))<3.5);
+        if (atTowerEntry || occupiedByDriveway(lampX, lampZ) || blocksPedestrianRoute(lampX, lampZ)) continue;
         if (side < 0 || index % 3 === 0) addLamp(city, lampX, lampZ, Math.atan2(dz * side, -dx * side), sidewalkHeight);
         else if (!hidesShop(lampX, lampZ)) addTree(city, lampX, lampZ, 3.35 + (index % 4) * 0.35, index, sidewalkHeight);
       }

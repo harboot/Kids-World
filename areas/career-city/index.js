@@ -33,6 +33,8 @@ export default {
     const { part, finish } = createCityBatches(THREE, scene);
     const obstacles = [];
     const boardGeometry = new THREE.PlaneGeometry();
+    const glassGeometry = new THREE.BoxGeometry();
+    const lobbyGlass = new THREE.MeshLambertMaterial({color:0x83b6c4,transparent:true,opacity:0.32,depthWrite:false});
     const city = { part, board, sign, collide };
 
     function collide(x, z, width, depth, height, touches, overlapsVehicle) {
@@ -78,6 +80,12 @@ export default {
         part(shape, color, x, y, z, width, height, depth, options) {
           const [worldX, worldZ] = worldPoint(lot, x, z);
           part(shape, color, worldX, y, worldZ, width, height, depth, { ...options, yaw: lot.yaw + (options?.yaw ?? 0) });
+        },
+        glaze(x,y,z,w,h,d) {
+          const [wx,wz]=worldPoint(lot,x,z);
+          const mesh=new THREE.Mesh(glassGeometry,lobbyGlass);
+          mesh.position.set(wx,y,wz);mesh.rotation.y=lot.yaw;mesh.scale.set(w,h,d);
+          scene.add(mesh);
         },
         collide(x, z, width, depth, height) {
           const [worldX, worldZ] = worldPoint(lot, x, z);
@@ -127,7 +135,7 @@ export default {
       [-76, -105, 5.5], [-48, -106, 4.4], [-19, -107, 6.2], [16, -106, 4.8], [46, -106, 5.1], [77, -106, 5.8],
       [109, -78, 5.8], [109, -43, 4.9], [108, 3, 4.9], [109, 48, 5.8], [108, 82, 5.2],
       [-98, 107, 5.4], [-74, 105, 5.7], [-38, 108, 4.5], [-4, 106, 5.9], [27, 107, 4.9], [69, 105, 5.4], [100, 106, 5.7],
-      [-43, -54.5, 5], [-23.7, -55.3, 4.6], [19, -57, 4.1], [39, -53, 4.3], [55, -31, 4.3],
+      [-43, -54.5, 5], [-23.7, -55.3, 4.6], [25.2, -62.8, 4.1], [39, -53, 4.3], [55, -31, 4.3],
       [-64, 4, 4.4], [-36, 3, 3.8], [-22, 6, 4.2], [-87, 17, 4.4],
       [13.8, -6.9, 4.8], [-11, 20, 4.1], [57, 7, 4.8], [70, 19, 4.2],
       [68, 54, 4.3], [89, 57, 4.7], [-60, 69, 4.1],

@@ -63,8 +63,8 @@ const infill = [
   // North and east skyline
   ['rowhouse', 0, -74, north, 9, 10, 2],
   ['house', 12, -77, north, 8, 8],
-  ['apartments', 4, -64, 0, 10, 7, 6, 'cedar'],
-  ['offices', 9, -56, 0, 12, 7, 10, 'slate'],
+  ['apartments', 4, -65.3, west, 5.8, 13, 6, 'cedar'],
+  ['offices', 9, -56.15, west, 7.8, 24, 10, 'slate'],
   ['apartments', 28, -74, north, 17, 12, 8, 'terraces'],
   ['offices', 50, -67, north, 15, 12, 12, 'beacon'],
   ['offices', 69, -57, east, 15, 11, 8, 'arcade'],
@@ -113,7 +113,10 @@ export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1
 export const footpaths = [
   [[-90, -59], [-85, -59], [-85, -53], [-70, -53], [-70, -62], [-54, -62], [-54, -66], [-54, -86]],
   [[-54, -62], [-48.25, -61], [-48.25, -26]],
-  [[-5, -62], [-2, -62], [-2, -59], [1, -59], [1, -52], [42, -52], [42, -58], [56, -58]],
+  // West-facing entrances and a path between the enlarged office and Cedar.
+  [[-5, -65.3], [-2.5, -65.3]],
+  [[-5, -56.15], [-3, -56.15]],
+  [[-5, -61.23], [22.6, -61.23], [22.6, -53.5], [42, -53.5], [42, -58], [56, -58]],
   [[-72, -12], [-72, 5], [-54, 5], [-30, 5], [-30, 1], [-13, 1]],
   [[-54, 5], [-55, 14], [-55, 20]],
   [[0, -14], [0, -5]],
