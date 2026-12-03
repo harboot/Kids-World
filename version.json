@@ -1,5 +1,5 @@
 {
-  "version": "076f9dc3ed9fb84c1da57d8f8084ed381aeaaa9cbfccf58b05c5a7a8be10550f",
+  "version": "7babbdbc02cce1f56a5db1cd14f55798e968376e8aceb4ecea52cf30e8de9b83",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "522ab7a0531769994abd02f4098f6486160b47acaafc1384794114aea84530b1"
+      "revision": "3c42d8005b118b7c0ca05c5292871a5f19a2a6b66f9fbe3be576d85fcc484cf2"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -115,7 +115,7 @@
     },
     {
       "path": "./areas/career-city/batches.js",
-      "revision": "7f7a1d43e51ab9dd0921579888fefeb03c7e31885884ac9f222c78623c1f150c"
+      "revision": "d500a80baaae2eeffebab5281297577af23288b5ca41c4d1db6969238ae9cf98"
     },
     {
       "path": "./areas/career-city/buildings.js",
@@ -127,7 +127,7 @@
     },
     {
       "path": "./areas/career-city/cedar-frontage.js",
-      "revision": "b28b32c3ecc4fdbc22bf4bde821ef7929051b85af0fd294f90d611a80bfe3d18"
+      "revision": "8c0e36f804aefec25e9c07377cc89a028f63485b47919279fd3447f2fbe5e8cb"
     },
     {
       "path": "./areas/career-city/coastal-backdrop.js",
@@ -207,7 +207,7 @@
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "0a9441f1cf57f49cfe8c74ce94cbcff7b78e6c86bf36588787c974192c96b670"
+      "revision": "32a8dd51c8efe7280a59a9767341002d33e11f65adc11463fd4b06990ccd51a6"
     },
     {
       "path": "./areas/career-city/mart-rooftop.js",
@@ -275,7 +275,7 @@
     },
     {
       "path": "./areas/career-city/street-furniture.js",
-      "revision": "2a7639a1146d8850700dd031eab563af724372f5abce47b17d3e6206e1b1927b"
+      "revision": "fc3b2ca78f2971162b75bcdb1279711700a125d717cee1d010af5a8626814fde"
     },
     {
       "path": "./areas/career-city/streets.js",
@@ -1390,6 +1390,10 @@
       "revision": "6294a0ec6cba3966f38160ff15ba01d69530cf5e16cac451968ec64b44c5ee66"
     },
     {
+      "path": "./core/objects/civilian-cars.js",
+      "revision": "701c0053f61e70961884355bf855ebba2527aca2744f1404977321ccb0b7f3d9"
+    },
+    {
       "path": "./core/objects/flower-recipes.js",
       "revision": "38c79aada60dc4b7c5e34ca61df719d4609a975b5bb51b9a8037ba2a6eb7786a"
     },
@@ -1399,7 +1403,7 @@
     },
     {
       "path": "./core/objects/index.js",
-      "revision": "d19c93d54d0a70c2d98f7be8b153c71d16fa619ee25a1ee8696df1f60207d7b6"
+      "revision": "e4eeff94a182048ad2658758c0c05335698efd1d0bad15843a272303d3509482"
     },
     {
       "path": "./core/objects/static-batch.js",
