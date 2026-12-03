@@ -3,6 +3,7 @@ import { overlaps } from '../../core/movement.js';
 import { createVehicleDriving } from '../../core/vehicle-driving.js';
 import { addFireEngineControls } from './fire-engine-controls.js';
 import { addPatrolCarBody } from './patrol-car.js';
+import { addAmbulanceBody } from './ambulance.js';
 import { worldPoint } from './layout.js';
 import { curb, sidewalkHeight } from './streets.js';
 
@@ -31,7 +32,9 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
   const rearDoors = [];
   const cabinWindows = [];
   const patrol = police ? addPatrolCarBody(THREE,kit,ground,{width,depth,color,parking}) : undefined;
+  const medical=ambulance ? addAmbulanceBody(THREE,kit,ground,{width,depth,height,color}) : undefined;
   if(police)cabinWindows.push(patrol.upper);
+  else if(ambulance){cabinWindows.push(medical.upper);rearDoors.push(...medical.rearDoors);}
   else {
   part(ground, 'box', rubber, 0, 0.46, 0, bodyWidth * 0.93, 0.35, depth - 0.28);
   part(ground, 'box', color, 0, (belt + 0.53) / 2, 0, bodyWidth, belt - 0.53, depth - 0.15);
@@ -105,13 +108,13 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
       bodyWidth * 0.86, top - belt - 0.15, 0.083));
   }
   }
-  const controls = police ? patrol : fire && !parking ? addFireEngineControls(THREE, kit, ground, { width: bodyWidth, belt, cabZ, cabDepth }) : undefined;
+  const controls = police ? patrol : ambulance ? medical : fire && !parking ? addFireEngineControls(THREE, kit, ground, { width: bodyWidth, belt, cabZ, cabDepth }) : undefined;
   if (parking?.ladder) {
     for (const side of [-1, 1]) part(ground, 'box', steel, side * 0.39, top + 0.19, -0.63, 0.10, 0.085, 3.56);
     for (let i = 0; i < 9; i++) part(ground, 'box', cream, 0, top + 0.2, -2.16 + i * 0.39, 0.76, 0.061, 0.071);
   }
-  const barZ = fire ? -depth * 0.37 : police ? -0.16 : cabZ - cabDepth * 0.15;
-  const lightParent=police?patrol.upper:ground;
+  const barZ = fire ? -depth * 0.37 : police ? -0.16 : -.55;
+  const lightParent=police?patrol.upper:ambulance?medical.upper:ground;
   part(lightParent, 'box', rubber, 0, top + 0.06, barZ, bodyWidth * 0.68, 0.145, 0.3);
   const lights = [-1, 1].map(side => {
     const x = side * bodyWidth * 0.18;
@@ -200,8 +203,8 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
     for (const window of cabinWindows) window.visible = !occupied;
   }
   reset();
-  const dimensions = { width, depth, groundRelative: true, eyeHeight: police ? 1.58 : top - 0.24,
-    seatZ: police ? -0.03 : cabZ - cabDepth * 0.27, seatX: police ? -0.44 : -width * 0.19,
+  const dimensions = { width, depth, groundRelative: true, eyeHeight: police ? 1.58 : ambulance ? 1.86 : top - 0.24,
+    seatZ: police ? -0.03 : ambulance ? .78 : cabZ - cabDepth * 0.27, seatX: police ? -0.44 : ambulance ? -.49 : -width * 0.19,
     boardX: width / 2 + 0.54, boardZ: cabZ, trackOffset: width * 0.39, pitch: fire ? -0.25 : police ? -0.09 : -0.13 };
   return { ground, homeX, homeZ, dimensions, ownObstacles: [hull], reset, pose, updateLights, setRearDoors, controls };
 }
