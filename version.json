@@ -1,5 +1,5 @@
 {
-  "version": "faf5327a57113186990613167d328415b9f2e11f9f65cc2a02bde4040cd0a682",
+  "version": "525451f8f52aefba8ebb94b64ae7f8f3c70e5838b10028b3a89e785bee475c6a",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b5f5f695fca912c4f74250a882533d0b386161d03e22aa3b8b28a145d46ffdc7"
+      "revision": "bcd2f3ffae98fce42526bec1544ac82a21db4e77576a337e64c6d71d15872ebf"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -203,7 +203,7 @@
     },
     {
       "path": "./areas/career-city/harboot-facade.js",
-      "revision": "397bc0e8585944d8a9a580ab0ca6b69718013bd12db7f0bbf72bae0c1c6550cd"
+      "revision": "07f8c1399affe3050fcc2f8f2df49ecc96a2e8701fe0f9e6c6eb6b379e0cf1a9"
     },
     {
       "path": "./areas/career-city/hospital-decor.js",
