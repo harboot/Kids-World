@@ -474,3 +474,23 @@ test('School classroom pupils, exhausts and narrow flower borders',async()=>{
  }
  for(const p of borders)assert.equal(walkElevation(world,{x:p.x-.1,z:p.z},p.x,p.z,.12,true),null);
 });
+
+test('School special rooms have floor-aware decor and unobstructed doorway approaches',async()=>{
+ const {furnishSpecialRooms}=await import('../areas/career-city/school-special-rooms.js');
+ const {sites,siteFootprint}=await import('../areas/career-city/layout.js');
+ const {schoolDeck:deck}=await import('../areas/career-city/school-campus.js');
+ const {curb}=await import('../areas/career-city/streets.js');
+ const {left,right,back,front}=siteFootprint(sites.school),parts=[],solids=[];
+ furnishSpecialRooms({part:(...p)=>parts.push(p),solid:(...p)=>solids.push(p)},{L:left+.24,R:right-.24,B:back+.24,F:front-.24,deck,curb});
+ assert.ok(parts.length>200&&parts.length<650);
+ assert.ok(parts.every(p=>p.slice(2,8).every(Number.isFinite)&&p.slice(5,8).every(v=>v>0)));
+ const zones=[
+   [curb,-14.7,-5.5,-12.8,-6.05],[curb,-5.5,3.3,-12.8,-6.05],
+   [curb,2.2,8,-2.4,5.2],[deck,2.2,8,-2.4,5.2],[curb,-14.7,-2.2,-2.4,5.2]
+ ];
+ for(const [floor,l,r,b,f] of zones)
+   assert.ok(solids.filter(([y,x,z])=>y===floor&&x>l&&x<r&&z>b&&z<f).length>=3);
+ for(const [floor,x,z] of [[curb,-10.1,-7.1],[curb,-1.1,-7.1],[curb,5.1,-1.1],[deck,5.1,-1.1],[curb,-8.5,-1.1]]){
+   assert.ok(!solids.some(([y,u,v,w,d])=>y===floor&&Math.abs(u-x)<w/2+.34&&Math.abs(v-z)<d/2+.34),'room access '+x+','+z);
+ }
+});

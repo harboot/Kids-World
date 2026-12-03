@@ -1,3 +1,5 @@
+import { furnishSpecialRooms } from './school-special-rooms.js';
+
 // Static school furnishings. Ground objects reuse the city collision grid;
 // upper-storey objects use the school's existing floor-aware blocker list.
 const wood=0xbc8d62,metal=0x526a76,navy=0x314c5c,white=0xf4f3e6,
@@ -149,4 +151,5 @@ export function furnishSchool({part,collide},{L,R,B,F,deck,curb,blockers}){
      solid(y,x,z+side*.91,1.55,.45,.50);
    }
  }
+ furnishSpecialRooms({part,solid},{L,R,B,F,deck,curb});
 }
