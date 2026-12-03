@@ -1,13 +1,13 @@
 {
-  "version": "558ef9eadbd248bfa94e52f8d4bbb1a7e027037c5077a4189f44a6ee2588df8a",
+  "version": "b1b04a4fa7fea70776e06e54d1ed7693c2a1189f6141d1df9521365317e5f1b1",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "7eecb3a1fb453d5455f49cbb1c0d172b3209e5e1138c9b4bc57f746413ac7633"
+      "revision": "e8e237f688eb6bc588c3c814abd74f616e413f23b90ccf61086b3c453213ea7f"
     },
     {
       "path": "./area-stats.json",
-      "revision": "6b28341fc098024cfb2d8caa801760c4a6750b9dd7d40be3c10e71408320b8cb"
+      "revision": "65f3b4b370edce78c0ae7ab47cfe9d141a01f7e875c2e0602afc51100c8e575a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -143,7 +143,7 @@
     },
     {
       "path": "./areas/career-city/emergency-missions.js",
-      "revision": "858f823063ab20d94e3e2f3d8fe1dec482ec622aca290f4f800f20b8dd1a4a0a"
+      "revision": "25fee41c85da2396d5cc6fab1d452c8eab7b65f7f467d778042ea23b3f74259d"
     },
     {
       "path": "./areas/career-city/emergency-models.js",
@@ -179,7 +179,7 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "a005d54ffabb8cff1c05e2ee8ed97e4b835d57cd0120cf3e34a9b7c66928a7f3"
+      "revision": "4cec4c3e6e79433a63ac34405a7212e3da84d1e20b712e7ff1671862ead4e2f4"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -195,7 +195,11 @@
     },
     {
       "path": "./areas/career-city/metadata.js",
-      "revision": "ebdd0b3e2927a935a7ec40fd92e8cd767a81555b4c280bfd363f3fe6b418079c"
+      "revision": "b3e0618fde05512c6f3454e9272f0cca0aed1bf89ceba3e5f3517e0871b2d8b3"
+    },
+    {
+      "path": "./areas/career-city/office-lettering.js",
+      "revision": "f4e0827ce89bc3f4d3a42709601b0a90d978847efda87deb0cefa41342983975"
     },
     {
       "path": "./areas/career-city/office-lobby.js",
@@ -203,7 +207,7 @@
     },
     {
       "path": "./areas/career-city/office-rooftop.js",
-      "revision": "ebc391c7f0d77990fdee4491c7ca702970032f137f526c46d84fddd8dc3ed98f"
+      "revision": "64c8486bab4738dd5c9eef26134b653a58bd07dcebc622ab5caea7e96463b440"
     },
     {
       "path": "./areas/career-city/park.js",
