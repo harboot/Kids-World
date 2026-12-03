@@ -1,12 +1,14 @@
 import { EYE_HEIGHT } from '../../core/player.js';
 import { siteFootprint, sites, worldPoint } from './layout.js';
+import { furnishFireStationUpper } from './fire-station-furnishings.js';
 import { curb } from './streets.js';
 
 const red = 0xc75643, warm = 0xf0c79c, plaster = 0xf1deba, dark = 0x42565d, glass = 0x779ca4;
-const deck = 3.32;
-const room = { left: 4.3, right: 11.5, front: 3.22, back: -11.3 };
+export const fireStationDeck = 4.75;
+const deck = fireStationDeck;
+const room = { left: -11.5, right: 11.5, front: 3.7, back: -11.3 };
 const landing = -5.1;
-const stair = { left: 9.22, right: 11.02, steps: 17, run: 0.34 };
+const stair = { left: 9.22, right: 11.02, steps: 25, run: 0.285 };
 const pole = { x: 6.57, z: -8.14 };
 const opening = { left: 5.77, right: 7.37, front: -7.32, back: -8.96 };
 const near = (value, min, max) => value >= min && value <= max;
@@ -28,9 +30,12 @@ export function buildFireStation(city) {
   const left = footprint.left;
   const { front, back, openings } = footprint;
   const middle = (front + back) / 2;
-  const roof = curb + site.height;
-  for (const edge of [left + 0.21, garageRight - 0.21]) wall(red, edge, middle, 0.42, front - back, roof);
-  wall(red, (left + garageRight) / 2, back + 0.2, garageRight - left - 0.8, 0.4, roof);
+  const roof = deck - 0.20;
+  for (const edge of [left + 0.21, room.right - 0.21]) wall(red, edge, middle, 0.42, front - back, roof);
+  wall(red, 0, back + 0.2, site.width - 0.84, 0.4, roof);
+  wall(warm, garageRight, -8.78, 0.34, 4.65, roof);
+  wall(warm, garageRight, 0.04, 0.34, 6.9, roof);
+  sign('APPARATUS BAY', 0x864739, garageRight - 0.185, 2.43, -4.84, 2.15, 0.34, 384, 60, -Math.PI / 2);
   let cursor = left + 0.42;
   for (const [index, bay] of openings.slice(0, -1).entries()) {
     const start = bay.x - bay.width / 2, end = bay.x + bay.width / 2;
@@ -45,10 +50,11 @@ export function buildFireStation(city) {
     cursor = end;
   }
   wall(red, (cursor + garageRight - 0.42) / 2, front - 0.22, garageRight - 0.42 - cursor, 0.44, roof);
-  floor(0x753b33, left - 0.31, garageRight + 0.26, back - 0.32, front + 0.31, roof + 0.28, 0.29);
-  floor(plaster, left - 0.22, garageRight + 0.17, back - 0.23, front + 0.25, roof + 0.38, 0.09);
-  sign('FIRE STATION', 0xa34336, (left + garageRight) / 2, roof - 0.6, front + 0.055, 8.3, 0.72);
-  for (const x of [-8.12, -2.4]) part('box', 0xffeac6, x, 4.86, -4.81, 2.45, 0.08, 0.34);
+  sign('FIRE STATION 01', 0xa34336, (left + garageRight) / 2, roof - 0.2, front + 0.075, 8.9, 0.40);
+  for (const x of [-8.12, -2.4]) {
+    part('box', dark, x, roof - 0.105, -4.81, 2.67, 0.12, 0.42);
+    part('box', 0xffeac6, x, roof - 0.2, -4.81, 2.45, 0.08, 0.34);
+  }
   for (const x of [-10.43, -9.53, -8.63, -7.73, -6.83, -5.93]) {
     wall(0xb76546, x, -10.3, 0.79, 0.59, 2.12);
     part('box', dark, x + 0.22, 1.05, -9.98, 0.07, 0.19, 0.05);
@@ -60,37 +66,70 @@ export function buildFireStation(city) {
     part('round', 0xefb855, x, 1.19, -9.9, 0.42, 0.16, 0.41);
     part('tire', 0xdca54d, x, 1.74, -10.65, 0.61, 0.61, 0.61);
   }
+  for (const z of [-7.04, -5.9]) {
+    part('round', 0xc99355, left + 0.66, 0.92, z, 0.69, 0.25, 0.69);
+    part('tire', 0x6c6460, left + 0.66, 1.12, z, 0.72, 0.70, 0.72, { pitch: Math.PI / 2 });
+  }
+  part('box', dark, -3.9, 2.39, back + 0.47, 2.33, 0.93, 0.11);
+  for (const x of [-4.55, -4.12, -3.69, -3.26]) {
+    part('box', warm, x, 2.39, back + 0.536, 0.058, 0.58, 0.034);
+    part('box', 0xb56047, x, 2.10, back + 0.565, 0.12, 0.18, 0.080);
+  }
+  sign('GEAR SERVICE', 0x864739, -3.91, 3.06, back + 0.45, 2.09, 0.34);
 
-  const annexTop = 6.52;
-  const centerX = (room.left + room.right) / 2;
-  const annexWidth = room.right - room.left;
-  for (const side of [room.left + 0.17, room.right - 0.17]) {
-    // The raised side windows use opaque blue glass with bright trim.
-    wall(warm, side, (room.front + room.back) / 2, 0.34, room.front - room.back, annexTop);
-    for (const z of [-7.8, -2.95]) {
-      const face = side < centerX ? -1 : 1;
-      part('box', plaster, side + face * 0.177, 4.77, z, 0.12, 1.42, 2.05);
-      part('box', glass, side + face * 0.258, 4.77, z, 0.06, 1.22, 1.84);
+  const upperRoof = deck + 3.22;
+  const doorLeft = 6.37, doorRight = 8.83;
+  wall(red, (garageRight - 0.42 + doorLeft) / 2, front - 0.22, doorLeft - garageRight + 0.42, 0.44, roof);
+  wall(red, (room.right - 0.42 + doorRight) / 2, front - 0.22, room.right - 0.42 - doorRight, 0.44, roof);
+  wall(red, (doorLeft + doorRight) / 2, front - 0.22, doorRight - doorLeft, 0.44, roof, 2.72, false);
+  const entryX = (doorLeft + doorRight) / 2;
+  sign('CREW ENTRY', 0x7f4339, entryX, 3.2, front + 0.06, 3.5, 0.39);
+  part('box', dark, entryX, 2.88, front + 0.38, 3.27, 0.16, 0.89);
+  for (const x of [doorLeft - 0.42, doorRight + 0.42]) {
+    part('box', dark, x, 2.17, front + 0.06, 0.36, 0.28, 0.18);
+    part('box', 0xffe0a7, x, 2.12, front + 0.162, 0.29, 0.13, 0.049);
+  }
+
+  for (const side of [room.left + 0.18, room.right - 0.18]) {
+    wall(warm, side, middle, 0.36, front - back, upperRoof, roof, false);
+  }
+  wall(warm, 0, back + 0.20, site.width - 0.72, 0.40, upperRoof, roof, false);
+  wall(red, 0, front - 0.20, site.width - 0.72, 0.4, upperRoof, roof, false);
+  for (const x of [-8.35, -3.03, 2.29, 7.66]) {
+    part('box', plaster, x, deck + 1.63, front + 0.037, 3.92, 1.72, 0.10);
+    part('box', glass, x, deck + 1.64, front + 0.101, 3.72, 1.51, 0.061);
+    part('box', 0xb6d4cf, x, deck + 2.1, front + 0.139, 3.61, 0.074, 0.032);
+    for (const offset of [-0.61, 0.61]) part('box', plaster, x + offset, deck + 1.63, front + 0.156, 0.071, 1.65, 0.051);
+    part('box', plaster, x, deck + 0.78, front + 0.118, 4.03, 0.13, 0.27);
+    part('box', 0xd9d0b9, x, deck + 1.64, front - 0.423, 3.91, 1.56, 0.08);
+    part('box', 0xa0bcb7, x, deck + 1.64, front - 0.478, 3.66, 1.37, 0.036);
+    for (const offset of [-0.61, 0.61]) part('box', plaster, x + offset, deck + 1.64, front - 0.507, 0.064, 1.43, 0.045);
+  }
+  for (const side of [-1, 1]) {
+    const x = side * room.right;
+    for (const z of [-8.1, -3.92, 0.25]) {
+      part('box', plaster, x + side * 0.03, deck + 1.75, z, 0.11, 1.42, 2.08);
+      part('box', glass, x + side * 0.103, deck + 1.75, z, 0.061, 1.2, 1.86);
     }
   }
-  wall(warm, centerX, room.back + 0.17, annexWidth - 0.68, 0.34, annexTop);
-  const doorLeft = 6.37, doorRight = 8.83;
-  wall(red, (room.left + 0.34 + doorLeft) / 2, room.front - 0.17, doorLeft - room.left - 0.34, 0.34, annexTop);
-  wall(red, (room.right - 0.34 + doorRight) / 2, room.front - 0.17, room.right - 0.34 - doorRight, 0.34, annexTop);
-  wall(red, (doorLeft + doorRight) / 2, room.front - 0.17, doorRight - doorLeft, 0.34, annexTop, 2.54, false);
-  sign('CREW HOUSE', 0x7f4339, centerX, 3.02, room.front + 0.055, 4.28, 0.51);
-  part('box', dark, centerX - 0.32, 2.63, room.front + 0.39, 3.23, 0.16, 0.88);
-  part('box', plaster, centerX, 4.75, room.front + 0.033, 4.29, 1.54, 0.10);
-  part('box', glass, centerX, 4.75, room.front + 0.102, 4.02, 1.29, 0.061);
-  for (const x of [centerX - 0.66, centerX + 0.66]) part('box', plaster, x, 4.75, room.front + 0.14, 0.075, 1.37, 0.05);
-  floor(red, room.left - 0.23, room.right + 0.23, room.back - 0.23, room.front + 0.21, annexTop + 0.19, 0.2);
-  part('gable', 0x91493b, centerX, annexTop + 0.18, (room.front + room.back) / 2, annexWidth + 0.38, 1.52, room.front - room.back + 0.63);
+  for (const z of [back - 0.035, front + 0.035]) part('box', plaster, 0, deck + 0.11, z, site.width + 0.25, 0.33, 0.18);
+  for (const x of [left - 0.036, room.right + 0.036]) part('box', plaster, x, deck + 0.11, middle, 0.18, 0.33, front - back - 0.11);
+  floor(red, left - 0.25, room.right + 0.25, back - 0.22, front + 0.23, upperRoof + 0.26, 0.23);
+  floor(0x887b6d, left - 0.17, room.right + 0.17, back - 0.14, front + 0.15, upperRoof + 0.36, 0.13);
+  for (const [x, z] of [[-8.58, -6.73], [0.44, -6.92], [8.23, -7.36]]) {
+    part('box', 0xb7b6aa, x, upperRoof + 0.65, z, 1.61, 0.58, 0.96);
+    part('box', dark, x, upperRoof + 0.96, z, 1.21, 0.055, 0.73);
+    for (const offset of [-0.26, 0, 0.26]) part('box', warm, x + offset, upperRoof + 0.99, z, 0.07, 0.04, 0.69);
+  }
 
-  const l = room.left + 0.34, r = room.right - 0.34, b = room.back + 0.34;
-  floor(plaster, l, r, b, opening.back, deck, 0.2);
-  floor(plaster, l, opening.left, opening.back, opening.front, deck, 0.2);
-  floor(plaster, opening.right, r, opening.back, opening.front, deck, 0.2);
-  floor(plaster, l, r, opening.front, landing, deck, 0.2);
+  const l = left + 0.36, r = room.right - 0.36, b = back + 0.38;
+  const frontDeck = front - 0.39, stairwell = stair.left - 0.06;
+  const slabs = [
+    [l, r, b, opening.back], [l, opening.left, opening.back, opening.front],
+    [opening.right, r, opening.back, opening.front], [l, r, opening.front, landing],
+    [l, stairwell, landing, frontDeck],
+  ];
+  for (const bounds of slabs) floor(plaster, ...bounds, deck, 0.2);
   const rise = (deck - curb) / stair.steps;
   for (let i = 0; i < stair.steps; i++) {
     const z = landing + (stair.steps - i - 0.5) * stair.run;
@@ -103,7 +142,7 @@ export function buildFireStation(city) {
   part('box', dark, stair.left + 0.015, (deck + curb) / 2 + 0.88, landing + stairLength / 2,
     0.096, 0.077, Math.hypot(stairLength, deck - curb), { pitch: Math.atan2(deck - curb, stairLength) });
   const guards = [
-    { x: (l + stair.left) / 2, z: landing - 0.04, w: stair.left - l, d: 0.12 },
+    { x: stairwell - 0.04, z: (frontDeck + landing) / 2, w: 0.12, d: frontDeck - landing },
     { x: opening.left - 0.065, z: pole.z, w: 0.12, d: opening.front - opening.back },
     { x: opening.right + 0.065, z: pole.z, w: 0.12, d: opening.front - opening.back },
     { x: pole.x, z: opening.back - 0.065, w: opening.right - opening.left, d: 0.12 },
@@ -125,19 +164,18 @@ export function buildFireStation(city) {
   part('box', plaster, 5.26, 1.09, -3.14, 1.23, 0.12, 1.79);
   part('box', glass, 5.24, 1.38, -3.55, 0.72, 0.45, 0.135);
   sign('DISPATCH', 0x7f4339, 5.29, 2.05, -3.73, 1.36, 0.32);
-  const bench = { x: 9.49, z: -10.33, w: 2.09, d: 0.72 };
-  part('box', dark, bench.x, deck + 0.29, bench.z, bench.w, 0.58, bench.d);
-  part('box', 0xcd7961, 9.49, deck + 0.61, -10.51, 2.09, 0.19, 0.44);
-  sign('CREW BRIEFING', 0x864739, 9.47, deck + 1.55, b + 0.02, 2.28, 0.35);
-
-  return { l, r, b, blockers: [...guards, bench] };
+  const furnished = furnishFireStationUpper(city, deck);
+  const perimeter = [
+    { x: 0, z: b - 0.05, w: r - l, d: 0.19 }, { x: 0, z: frontDeck + 0.05, w: r - l, d: 0.19 },
+    { x: l - 0.05, z: middle, w: 0.19, d: frontDeck - b }, { x: r + 0.05, z: middle, w: 0.19, d: frontDeck - b },
+  ];
+  return { slabs, blockers: [...guards, ...furnished, ...perimeter] };
 }
 
-export function fireStationTraversal(context, lot, { l, r, b, blockers }) {
+export function fireStationTraversal(context, lot, { slabs, blockers }) {
   const { camera, reducedMotion = () => false } = context;
   const local = (x, z) => [x - lot.x, z - lot.z];
-  const underDeck = (u, v) => near(u, l, r) && near(v, b, landing) &&
-    !(near(u, opening.left, opening.right) && near(v, opening.back, opening.front));
+  const underDeck = (u, v) => slabs.some(([left, right, back, front]) => near(u, left, right) && near(v, back, front));
   const upper = (x, z, feet) => feet >= deck - 0.22 && underDeck(...local(x, z));
   const [x, z] = worldPoint(lot, pole.x, opening.front + 0.27);
   const [poleX, poleZ] = worldPoint(lot, pole.x, pole.z + 0.14);

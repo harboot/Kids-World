@@ -9,12 +9,12 @@ const steel = 0xaabbbf;
 const cream = 0xffefcf;
 const glass = 0x507c8b;
 
-export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playerRadius) {
+export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playerRadius, parking) {
   const { part, batchParts } = kit;
   const { width, depth, height, id, lot, bayX, front, color } = service;
   const fire = id === 'firefighter';
   const ambulance = id === 'paramedic';
-  const [homeX, homeZ] = worldPoint(lot, bayX, front - 2.85);
+  const [homeX, homeZ] = worldPoint(lot, parking?.x ?? bayX, parking?.z ?? (front - 2.85));
   const ground = new THREE.Group();
   ground.name = service.vehicle;
   scene.add(ground);
@@ -96,8 +96,12 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
     cabinWindows.push(part(ground, 'box', glass, 0, (top + belt) / 2, cabZ - cabDepth / 2 + 0.065,
       bodyWidth * 0.86, top - belt - 0.15, 0.083));
   }
-  const controls = fire ? addFireEngineControls(THREE, kit, ground, { width: bodyWidth, belt, cabZ, cabDepth }) : undefined;
-  const barZ = fire ? -2.16 : cabZ - cabDepth * 0.15;
+  const controls = fire && !parking ? addFireEngineControls(THREE, kit, ground, { width: bodyWidth, belt, cabZ, cabDepth }) : undefined;
+  if (parking?.ladder) {
+    for (const side of [-1, 1]) part(ground, 'box', steel, side * 0.39, top + 0.19, -0.63, 0.10, 0.085, 3.56);
+    for (let i = 0; i < 9; i++) part(ground, 'box', cream, 0, top + 0.2, -2.16 + i * 0.39, 0.76, 0.061, 0.071);
+  }
+  const barZ = fire ? -depth * 0.37 : cabZ - cabDepth * 0.15;
   part(ground, 'box', rubber, 0, top + 0.06, barZ, bodyWidth * 0.68, 0.145, 0.3);
   const lights = [-1, 1].map(side => {
     const x = side * bodyWidth * 0.18;
@@ -109,8 +113,15 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
   const wheels = [];
   for (const side of [-1, 1]) {
     for (const z of [-depth * 0.295, depth * 0.3]) {
+      const x = side * (width / 2 - 0.16);
+      if (parking) {
+        part(ground, 'wheel', rubber, x, tyre / 2, z, 0.31, tyre, tyre);
+        part(ground, 'wheel', steel, x + side * 0.162, tyre / 2, z, 0.056, tyre * 0.59, tyre * 0.59);
+        part(ground, 'box', rubber, x + side * 0.195, tyre / 2, z, 0.027, tyre * 0.12, tyre * 0.39);
+        continue;
+      }
       const pivot = new THREE.Group();
-      pivot.position.set(side * (width / 2 - 0.16), tyre / 2, z);
+      pivot.position.set(x, tyre / 2, z);
       ground.add(pivot);
       const axle = new THREE.Group();
       pivot.add(axle);
@@ -120,10 +131,10 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
       wheels.push({ pivot, axle, side, front: z > 0 });
     }
   }
-  batchParts(ground, [...cabinWindows, ...lights]);
+  batchParts(ground, parking ? lights : [...cabinWindows, ...lights]);
 
   const footprint = { x: homeX, z: homeZ, width, depth, yaw: lot.yaw };
-  const hull = { height, dynamicCollision: true, footprint, touches(x, z) {
+  const hull = { height, ...(parking ? { staticCollision: true } : { dynamicCollision: true }), footprint, touches(x, z) {
     const dx = x - footprint.x, dz = z - footprint.z;
     const u = Math.max(0, Math.abs(dx * cos - dz * sin) - width / 2);
     const v = Math.max(0, Math.abs(dx * sin + dz * cos) - depth / 2);
@@ -155,7 +166,7 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
   }
   function reset() {
     for (const { axle } of wheels) axle.rotation.x = 0;
-    pose(homeX, homeZ, lot.yaw);
+    pose(homeX, homeZ, lot.yaw + (parking?.yaw ?? 0));
     updateLights(false, 0, true);
     setRearDoors(false);
     controls?.reset();

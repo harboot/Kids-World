@@ -1,12 +1,14 @@
 # Career City emergency services
 
-Drive an emergency vehicle out of its garage to receive a call. Use the objective marker and Mission HUD to locate the incident. The staff in each station can explain how to respond.
+Drive an emergency vehicle out of its garage to receive a call. Use the objective marker and Mission HUD to locate the incident. Hospital and Police Station staff can explain how to respond.
 
-- **Firefighter.** Drive into the red checkpoint. The view moves to the roof cannon and Space or the action button starts the water. After the fire is out, follow the amber beam back into Bay 01. Parking there finishes the call and unlocks the cab exit. Walk up the steps in the Crew House to use its fire pole.
+- **Firefighter.** Take the engine in Bay 01 and drive into the red checkpoint. The view moves to the roof cannon and Space or the action button starts the water. After the fire is out, follow the amber beam back into Bay 01. Parking there finishes the call and unlocks the cab exit. The stairs lead to the second-floor locker room, washroom, dayroom, bunks, and fire pole. The reserve ladder engine and rescue tender are parked display vehicles.
 - **Paramedic.** Park with the rear of the ambulance close to the patient. Exit, lift the patient onto the stretcher, then load it. Back into the Hospital ambulance bay or park in the apron and unload. Walk toward Treatment along the green floor line to guide the stretcher to the bed and hand the patient over.
 - **Police Officer.** Follow the marker near the Bank. Exit the patrol car, approach the suspect and ask them to stop. The suspect stops and cooperates.
 
 Only one call is active at a time. Each service draws from five authored incidents and avoids immediately repeating the last location in the same visit. Firefighters park their own engine, and the ambulance and patrol car return to their garages at completion. Completing all three professions in one visit earns the area completion badge.
+
+The layout takes cues from Boston Engine 17's two apparatus bays and upper crew rooms, and from Chesapeake Beach Fire Station's upstairs showers and bunks. [Annum Architects](https://www.annumarchitects.com/projects/engine-17-firehouse/) · [HBA Architecture](https://www.hbaonline.com/project/chesapeake-beach-fire-station/)
 
 ## Adding a service
 

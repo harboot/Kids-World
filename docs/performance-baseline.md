@@ -95,6 +95,8 @@ Headless Chromium samples at 960 × 540 used matched cameras before and after fu
 
 The revised Fire Station uses the same spatial batches for the garage, crew house, and stairs. The cannon, the cab controls, and the checkpoint use bounded reusable geometry. Junction colliders query the existing grid and test the same sidewalk triangles used by the mesh. A complete perimeter lap with the fire engine passed through all four revised outside bends.
 
+The connected firehouse retains spatial batching for its upper rooms and adds two parked apparatus with static collision. Five crew models use baked humanoid meshes and distance-gated head poses. Upper partitions, furnishings, and stair guards use height-aware walking tests, leaving the apparatus bays clear underneath. Batching the parked wheels and cab parts reduced the matched Chromium street view from 257 to 219 draw calls and the garage entrance view from 167 to 148, with unchanged triangle counts in those views.
+
 ## Manual gameplay and performance checklist
 
 - [ ] Confirm the deployed release. Open `?area=<id>&view=fps` on a physical desktop and mobile device. Record the release, device, browser, viewport, graphics and reduced-motion settings, camera coordinates, facing and mission state.

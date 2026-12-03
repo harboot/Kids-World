@@ -1,6 +1,7 @@
 import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createNpcWalk } from '../../core/humanoid/walk.js';
+import { fireStationDeck } from './fire-station.js';
 import { worldPoint } from './layout.js';
 import { curb } from './streets.js';
 
@@ -11,6 +12,18 @@ const profiles = {
   patient: ['#a97255', '#e5b652', '#577585', '#362d30', 1.67],
   suspect: ['#c58a67', '#94649f', '#565374', '#2f242b', 1.73],
 };
+const fireCrew = [
+  { name: 'Firefighter at dispatch', x: 7.15, z: -2.75, yaw: -0.7, base: curb,
+    profile: ['#bd744e', '#e88738', '#3d4e55', '#372829', 1.82] },
+  { name: 'Firefighter checking gear', x: -4.0, z: -8.88, yaw: -2.15, base: curb,
+    profile: ['#925b43', '#d87938', '#35434b', '#352424', 1.72] },
+  { name: 'Firefighter near the pole', x: 5.12, z: -6.06, yaw: 1.05, base: fireStationDeck,
+    profile: ['#daaa87', '#e39a4a', '#4c5658', '#76503c', 1.78] },
+  { name: 'Firefighter in the locker room', x: -7.55, z: -8.59, yaw: -0.9, base: fireStationDeck,
+    profile: ['#aa7358', '#d67a31', '#334650', '#3b292c', 1.68] },
+  { name: 'Firefighter in the day room', x: -6.83, z: 1.65, yaw: -1.44, base: fireStationDeck,
+    profile: ['#e6b895', '#e49d49', '#47545a', '#6f4537', 1.87] },
+];
 
 function batchUniform(THREE, rig, head, mode, material) {
   // Bake rigid parts into the joint that moves them. Staff have a stationary
@@ -58,8 +71,8 @@ function batchUniform(THREE, rig, head, mode, material) {
   rig.contacts.length = 0;
 }
 
-export function createServicePerson(THREE, kit, parent, id, name) {
-  const [skin, top, pants, hair, height] = profiles[id];
+export function createServicePerson(THREE, kit, parent, id, name, profile = profiles[id]) {
+  const [skin, top, pants, hair, height] = profile;
   const rig = createHumanoidCharacter({
     id: 'career-' + id,
     body: { height, headSize: 1.12 },
@@ -93,14 +106,20 @@ export function createServicePerson(THREE, kit, parent, id, name) {
 
 export function stationStaff(THREE, scene, kit, services, reducedMotion, notify) {
   const tips = {
-    firefighter: 'Drive the fire engine to the call. Drive into the red checkpoint, use the roof water cannon, then return to Bay 01.',
     paramedic: 'Park with the rear doors close to the patient. Load the stretcher, then return to the ambulance bay.',
     police: 'Follow the dispatch marker to the Bank. Step out near the suspect and ask them to stop.',
   };
-  const staff = services.map(service => {
+  const staff = services.flatMap(service => {
     const { id, title, lot } = service;
+    if (id === 'firefighter') return fireCrew.map(crew => {
+      const { root, head } = createServicePerson(THREE, kit, scene, id, crew.name, crew.profile);
+      const [x, z] = worldPoint(lot, crew.x, crew.z);
+      root.position.set(x, crew.base, z);
+      root.rotation.y = lot.yaw + crew.yaw;
+      return { root, head, pose: createAnimationDistanceGate() };
+    });
     const { root, head } = createServicePerson(THREE, kit, scene, id, title + ' on duty');
-    const [x, z] = worldPoint(lot, id === 'firefighter' ? 7.15 : 7.7, id === 'police' ? -4.1 : id === 'firefighter' ? -2.75 : -5.02);
+    const [x, z] = worldPoint(lot, 7.7, id === 'police' ? -4.1 : -5.02);
     root.position.set(x, curb, z);
     root.rotation.y = lot.yaw - 0.35;
     return { root, head, pose: createAnimationDistanceGate(),
@@ -108,7 +127,7 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
   });
   let time = 0;
   return {
-    interactions: staff.map(entry => entry.interaction),
+    interactions: staff.flatMap(entry => entry.interaction ? [entry.interaction] : []),
     update(dt, viewer) {
       time += dt;
       for (const [index, { root, head, pose }] of staff.entries()) {

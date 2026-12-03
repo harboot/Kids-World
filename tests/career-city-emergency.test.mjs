@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import city from '../areas/career-city/index.js';
 import { hospitalBed, hospitalDrop, incidents, services } from '../areas/career-city/emergency-layout.js';
+import { fireStationDeck } from '../areas/career-city/fire-station.js';
 import { createDynamicMissions } from '../core/dynamic-missions.js';
 import { nearestInteraction } from '../core/interactions.js';
 import { createPlayer, EYE_HEIGHT } from '../core/player.js';
@@ -250,26 +251,59 @@ test('the fire engine reaches and turns through every perimeter junction on driv
   }
 });
 
-test('crew house stairs reach the upper landing and the fire pole slides back to the ground', () => {
+test('fire station stairs reach the upper landing and the fire pole slides back to the ground', () => {
   const h = harness(), player = createPlayer(THREE, h.camera);
   const move = (x, z, steps) => {
     for (let frame = 0; frame < steps; frame++) player.move(0.02, { x, y: z }, { area: h.world, definition: city });
     for (let frame = 0; frame < 22; frame++) player.move(0.02, { x: 0, y: 0 }, { area: h.world, definition: city });
   };
   const pole = h.item('Slide down the fire pole');
-  player.reset({ x: 18.1, z: -38.43, elevation: 0.12 }, h.world, 0.12);
+  player.reset({ x: 15.62, z: -37.14, elevation: 0.12 }, h.world, 0.12);
   assert.equal(pole.reachable(h.camera.position), false);
-  move(0, -1, 82);
-  assert.ok(h.camera.position.y >= EYE_HEIGHT + 3.3, 'walked above the garage level');
+  move(1, 0, 27);
+  move(0, -1, 98);
+  assert.ok(h.camera.position.y >= EYE_HEIGHT + 4.71, 'walked above the garage level');
   move(-1, 0, 38);
   assert.equal(nearestInteraction(h.world.interactions, h.camera.position), pole);
   let exit;
   pole.act({ guideCamera: () => pose => { exit = pose; } });
   h.run(0.45);
-  assert.ok(h.camera.position.y < EYE_HEIGHT + 3.25);
+  assert.ok(h.camera.position.y < EYE_HEIGHT + 4.6);
   h.run(0.55);
   assert.equal(exit.elevation, 0.12);
   assert.ok(h.camera.position.y < EYE_HEIGHT + 0.16);
+});
+
+test('the connected firehouse has four reachable crew rooms and only Bay 01 can dispatch', () => {
+  const h = harness();
+  const { world } = h;
+  const corridor = { x: 16.4, z: -42.62 };
+  for (const [x, z] of [[0.2, -46.4], [7.8, -47.0], [0.18, -39.5], [7.55, -39.7]]) {
+    let prior = corridor;
+    for (const waypoint of [{ x, z: corridor.z }, { x, z }]) {
+      const steps = Math.ceil(Math.hypot(waypoint.x - prior.x, waypoint.z - prior.z) / 0.12);
+      for (let step = 1; step <= steps; step++) {
+        const next = {
+          x: prior.x + (waypoint.x - prior.x) * step / steps,
+          z: prior.z + (waypoint.z - prior.z) * step / steps,
+        };
+        assert.equal(walkElevation(world, prior, next.x, next.z, fireStationDeck, true), fireStationDeck);
+      }
+      prior = waypoint;
+    }
+  }
+  assert.equal(world.getGroundHeight(0.2, -46.4, 0.12), 0, 'upstairs floor stays clear from the apparatus bay');
+  assert.equal(world.interactions.filter(item => item.label === 'Drive Fire Engine').length, 2, 'both doors belong to Bay 01');
+  assert.ok(!world.interactions.some(item => /ask the firefighter|drive .*ladder|drive .*tender/i.test(item.label)));
+  assert.equal(world.collisionGrid.dynamicIndexed, 3, 'only the three mission vehicles have moving footprints');
+  for (const name of ['Reserve ladder engine', 'Fire rescue tender']) {
+    const vehicle = h.object(name);
+    const { x, z } = vehicle.position;
+    assert.ok(world.collisionGrid.query(x, z).some(obstacle => obstacle.staticCollision &&
+      obstacle.footprint?.x === x && obstacle.footprint?.z === z && overlaps(obstacle, x, z)));
+  }
+  for (const name of ['Firefighter at dispatch', 'Firefighter checking gear', 'Firefighter near the pole',
+    'Firefighter in the locker room', 'Firefighter in the day room']) assert.ok(h.object(name));
 });
 
 test('Paramedic can load each of five patients, drive them back, and guide the stretcher to Treatment', () => {
