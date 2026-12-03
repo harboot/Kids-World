@@ -141,6 +141,7 @@ export default {
     const emergency = buildEmergencyServices({ ...context, bounds: metadata, obstacles, playerRadius });
     const visit = {
       ...daylight,
+      stepCameraDamping: 13,
       getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args)),
       getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args)),
       blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args),

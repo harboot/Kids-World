@@ -144,11 +144,23 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
   } };
   obstacles.push(hull);
   let cos, sin;
-  function pose(x, z, yaw, left = 0, right = 0, throttle = 0, steer = 0) {
+  function pose(x, z, yaw, left = 0, right = 0, throttle = 0, steer = 0, dt) {
     const grade = Math.max(0, Math.min(1, (lot.z + 14 - z) / 2.5));
     const onApron = z > lot.z + front - 16 && Math.abs(x - lot.x) < sitesHalfWidth;
-    const raised = pavement.some(o => overlaps(o, x, z)) ? sidewalkHeight : 0;
-    const y = Math.max(raised, onApron ? grade * curb : 0);
+    // Sample the four wheel positions, so curb contact comes in gradually
+    // as each axle crosses the pavement rather than lifting the whole car at once.
+    const c = Math.cos(yaw), sn = Math.sin(yaw);
+    let raised = 0;
+    for (const u of [-width * 0.38, width * 0.38]) {
+      for (const v of [-depth * 0.295, depth * 0.30]) {
+        const px = x + c * u + sn * v, pz = z - sn * u + c * v;
+        if (pavement.some(o => overlaps(o, px, pz))) raised += sidewalkHeight / 4;
+      }
+    }
+    const targetY = Math.max(raised, onApron ? grade * curb : 0);
+    // Direct poses (reset/teleport) snap; live driving eases the suspension.
+    const y = Number.isFinite(dt) ? ground.position.y + (targetY - ground.position.y) *
+      (1 - Math.exp(-9 * Math.max(0, dt))) : targetY;
     ground.position.set(x, y, z);
     ground.rotation.y = yaw;
     cos = Math.cos(yaw);
@@ -179,7 +191,7 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
     for (const window of cabinWindows) window.visible = !occupied;
   }
   reset();
-  const dimensions = { width, depth, eyeHeight: top - 0.24, seatZ: cabZ - cabDepth * 0.27, seatX: -width * 0.19,
+  const dimensions = { width, depth, groundRelative: true, eyeHeight: top - 0.24, seatZ: cabZ - cabDepth * 0.27, seatX: -width * 0.19,
     boardX: width / 2 + 0.54, boardZ: cabZ, trackOffset: width * 0.39, pitch: fire ? -0.25 : -0.13 };
   return { ground, homeX, homeZ, dimensions, ownObstacles: [hull], reset, pose, updateLights, setRearDoors, controls };
 }

@@ -2,6 +2,7 @@ import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 import { createNpcWalk } from '../../core/humanoid/walk.js';
 import { fireStationDeck } from './fire-station.js';
+import { policeStationDeck } from './police-station.js';
 import { worldPoint } from './layout.js';
 import { curb } from './streets.js';
 
@@ -9,6 +10,7 @@ const profiles = {
   firefighter: ['#bd744e', '#e88738', '#3d4e55', '#372829', 1.82],
   paramedic: ['#8c543d', '#52a895', '#394f5d', '#282126', 1.69],
   police: ['#d59b72', '#345580', '#26374d', '#513229', 1.78],
+  inmate: ['#a97150', '#d79a4c', '#b57c42', '#332929', 1.74],
   patient: ['#a97255', '#e5b652', '#577585', '#362d30', 1.67],
   suspect: ['#c58a67', '#94649f', '#565374', '#2f242b', 1.73],
 };
@@ -28,6 +30,29 @@ const fireCrew = [
   { name: 'Firefighter locker conversation 3', x: -7.94, z: -9.24, yaw: 0.04, base: fireStationDeck, duty: 'chat',
     profile: ['#c88e69', '#e2a34c', '#3c454d', '#51413b', 1.79] },
 ];
+
+// Each officer has a defined role and an authored position in the station.
+const policeCrew = [
+  { name:'Police Officer on duty', x:7.7,z:-4.1,yaw:-0.35,base:curb,duty:'radio' },
+  { name:'Female reception officer',x:3.9,z:-0.91,yaw:0,base:curb,duty:'write',female:true,profile:['#c58c69','#345580','#26374d','#543b2d',1.67] },
+  { name:'Garage officer',x:-6.0,z:-8.85,yaw:Math.PI,base:curb,duty:'inspect',profile:['#916344','#345580','#26374d','#30282a',1.83] },
+  { name:'Cell patrol officer',x:6.1,z:-4.5,yaw:0,base:curb,duty:'patrol',range:0.85,profile:['#d4a17b','#345580','#26374d','#574438',1.76] },
+  { name:'Female records officer',x:3.0,z:-7.7,yaw:Math.PI,base:policeStationDeck,duty:'read',female:true,profile:['#9b6548','#345580','#26374d','#312725',1.65] },
+  { name:'Meeting officer',x:-7.3,z:-7.04,yaw:Math.PI,base:policeStationDeck,duty:'seatedChat',seat:0.48,profile:['#bf845f','#345580','#26374d','#42312a',1.79] },
+  { name:'Female meeting officer',x:-5.9,z:-9.16,yaw:0,base:policeStationDeck,duty:'seatedChat',seat:0.48,female:true,profile:['#e2b28d','#345580','#26374d','#80513b',1.69] },
+  { name:'Office computer officer',x:-3.8,z:1.12,yaw:Math.PI,base:policeStationDeck,duty:'typing',seat:0.48,profile:['#bb825f','#345580','#26374d','#3e3028',1.80] },
+  { name:'Inmate resting in cell one',id:'inmate',x:-2.28,z:-8.81,yaw:0,base:curb,duty:'sit',seat:0.54 },
+  { name:'Inmate pacing in cell two',id:'inmate',x:2.80,z:-8.65,yaw:0,base:curb,duty:'patrol',range:0.65,profile:['#d5a078','#d79a4c','#b57c42','#453529',1.76] },
+];
+
+function seatActor(rig, height, seat) {
+  rig.joints.get('hips').position.y=seat+0.085*height/1.82;
+  for(const side of ['left','right']){
+    rig.joints.get(side+'Hip').rotation.x=-Math.PI/2;
+    rig.joints.get(side+'Knee').rotation.x=Math.PI/2;
+    rig.joints.get(side+'Ankle').rotation.x=0;
+  }
+}
 
 function batchUniform(THREE, rig, head, mode, material) {
   // Keep articulated staff joints so duty poses animate the uniform too.
@@ -99,13 +124,18 @@ function addFireHelmet(THREE, kit, head, height) {
   kit.batchParts(helmet, [shell, brim]);
 }
 
-function addPoliceUniform(THREE, kit, rig, height) {
+function addPoliceUniform(THREE, kit, rig, height, female, hairColor) {
   const { part } = kit;
   const k=height/1.82, head=rig.joints.get('head');
   const cap=new THREE.Group();
   cap.name='Fitted police peaked cap';
   cap.scale.setScalar(k*1.12);
   head.add(cap);
+  if(female){
+    // Tied hair stays at the nape, below the cap band.
+    const bun=part(cap,'gem',Number.parseInt(hairColor.slice(1),16),0,0.088,-0.124,0.12,0.11,0.12);
+    bun.rotation.x=0.28;
+  }
   const crown=new THREE.Mesh(new THREE.LatheGeometry([
     [0,0.177],[0.124,0.177],[0.132,0.190],[0.146,0.218],
     [0.156,0.245],[0.148,0.265],[0.11,0.274],[0,0.274],
@@ -161,14 +191,14 @@ function addPoliceUniform(THREE, kit, rig, height) {
   }
 }
 
-export function createServicePerson(THREE, kit, parent, id, name, profile = profiles[id], { helmet = false } = {}) {
+export function createServicePerson(THREE, kit, parent, id, name, profile = profiles[id], { helmet = false, female = false } = {}) {
   const [skin, top, pants, hair, height] = profile;
   const rig = createHumanoidCharacter({
     id: 'career-' + id,
-    body: { height, headSize: 1.12 },
+    body: { height, headSize: 1.12, ...(female ? { preset:'slim' } : {}) },
     skin: { color: skin },
     hair: { color: hair, style: id === 'firefighter' && helmet ? 'bald' : id === 'police' ? 'buzz_cut' : id === 'paramedic' ? 'short' : 'side_parted' },
-    face: { expression: id === 'suspect' ? 'neutral' : 'smile' },
+    face: { expression: id === 'suspect' || id === 'inmate' ? 'neutral' : 'smile', ...(female ? { eyeSize:1.08, jawWidth:0.92, chinShape:'round' } : {}) },
     clothing: { top: { style: 'long_sleeve_shirt', color: top, trimColor: top },
       bottom: { style: 'trousers', color: pants }, footwear: { style: 'boots', color: '#343f4a' } },
   });
@@ -184,7 +214,9 @@ export function createServicePerson(THREE, kit, parent, id, name, profile = prof
     if (helmet) addFireHelmet(THREE, kit, head, height);
     part(chest, 'box', 0xf2d07a, 0, -0.118, 0.091, 0.28, 0.035, 0.055);
   } else if (id === 'police') {
-    addPoliceUniform(THREE, kit, rig, height);
+    addPoliceUniform(THREE, kit, rig, height, female, hair);
+  } else if (id === 'inmate') {
+    part(chest,'box',0xf3e3c2,0.10,0.075,0.139,0.085,0.038,0.014);
   } else if (id === 'paramedic') {
     part(chest, 'box', 0xf1e9d0, 0.108, 0.031, 0.142, 0.095, 0.07, 0.021);
   }
@@ -217,6 +249,15 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
         walk: duty === 'patrol' ? createNpcWalk(rig, { strideScale: 0.72 }) : null,
         pose: createAnimationDistanceGate() };
     });
+    if(id==='police')return policeCrew.map(crew=>{
+      const kind=crew.id??id, profile=crew.profile??profiles[kind];
+      const {root,rig,head}=createServicePerson(THREE,kit,scene,kind,crew.name,profile,{female:crew.female===true});
+      const [x,z]=worldPoint(lot,crew.x,crew.z);
+      root.position.set(x,crew.base,z);root.rotation.y=lot.yaw+crew.yaw;
+      if(crew.seat)seatActor(rig,profile[4],crew.seat);
+      return {root,rig,head,duty:crew.duty,origin:root.position.clone(),yaw:root.rotation.y,range:crew.range,
+        walk:crew.duty==='patrol'?createNpcWalk(rig,{strideScale:0.65}):null,pose:createAnimationDistanceGate()};
+    });
     const { root, rig, head } = createServicePerson(THREE, kit, scene, id, title + ' on duty');
     const [x, z] = worldPoint(lot, 7.7, id === 'police' ? -4.1 : -5.02);
     root.position.set(x, curb, z);
@@ -230,6 +271,8 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
     if (actor.duty === 'radio') {
       kit.part(joint, 'box', 0x303e46, 0, -0.23, 0.055, 0.09, 0.16, 0.06);
       kit.part(joint, 'box', 0x303e46, 0.023, -0.14, 0.055, 0.02, 0.09, 0.02);
+    } else if (actor.duty === 'write') {
+      kit.part(joint,'box',0x35495b,0,-0.26,0.07,0.018,0.16,0.018);
     } else if (actor.duty === 'read') {
       kit.part(joint, 'box', 0x5a5549, 0, -0.25, 0.09, 0.22, 0.28, 0.025);
       kit.part(joint, 'box', 0xf1e8d2, 0, -0.25, 0.107, 0.18, 0.23, 0.012);
@@ -249,7 +292,7 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
         if (walk) {
           const previousX = root.position.x, previousZ = root.position.z;
           // Short corridor patrol, staying away from the fire-pole opening.
-          const offset = reduced ? 0 : Math.sin(t * 0.65) * 0.92;
+          const offset = reduced ? 0 : Math.sin(t * 0.65) * (actor.range ?? 0.92);
           root.position.x = actor.origin.x;
           root.position.z = actor.origin.z + offset;
           root.rotation.y = reduced ? actor.yaw : (Math.cos(t * 0.65) >= 0 ? 0 : Math.PI);
@@ -269,7 +312,7 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
         };
         set('head', duty === 'read' ? 0.22 + wave * 0.06 : slow * 0.11, slow * 0.18);
         set('chest', duty === 'inspect' ? 0.17 + wave * 0.05 : 0.025 * wave, slow * 0.07);
-        if (duty === 'chat') {
+        if (duty === 'chat' || duty === 'seatedChat') {
           const speaking = reduced ? 0 : Math.max(0, Math.sin(time * 0.85 + index * 2.1));
           set('head', 0.06 + slow * 0.12, wave * 0.16);
           set('chest', 0.025 + speaking * 0.055, slow * 0.075);
@@ -277,6 +320,16 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
           set('rightElbow', -0.35 - speaking * (0.70 + wave * 0.20));
           set('leftShoulder', -0.15 - speaking * 0.20);
           set('leftElbow', -0.38 - speaking * 0.30);
+        } else if (duty === 'typing') {
+          set('head',0.16+slow*0.05,slow*0.08);
+          set('chest',0.14+slow*0.025);
+          set('leftShoulder',-0.72+wave*0.035);set('rightShoulder',-0.72-wave*0.035);
+          set('leftElbow',-0.75+wave*0.12);set('rightElbow',-0.75-wave*0.12);
+        } else if (duty === 'write') {
+          set('head',0.24+slow*0.07,0.04);
+          set('chest',0.15);
+          set('rightShoulder',-0.65+wave*0.10);set('rightElbow',-0.88+wave*0.14);
+          set('leftShoulder',-0.45);set('leftElbow',-0.65);
         } else if (duty === 'sit') {
           set('chest', 0.10 + 0.025 * wave);
           set('head', slow * 0.08, slow * 0.22);

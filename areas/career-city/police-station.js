@@ -107,7 +107,36 @@ export function buildPoliceStation(city){
   }
   box(navy,0,3.61,front+0.12,9.7,0.62,0.20);
   sign('POLICE STATION',navy,0,3.61,front+0.23,9.5,0.51);
-  part('crown',0xe1b85b,0,roof+0.63,front+0.21,0.64,0.72,0.16);
+  // Raised central crest, gold shield with a dark inset and a large star.
+  // Mount above the cornice, clear of the five second-floor windows.
+  box(navy,0,roof+1.16,front-0.42,4.4,2.02,0.96);
+  box(ivory,0,roof+2.19,front-0.42,4.62,0.16,1.12);
+  const emblemY=roof+1.16, emblemZ=front+0.10;
+  box(0xe1b85b,0,emblemY+0.24,emblemZ,1.95,1.27,0.16);
+  part('gable',0xe1b85b,0,emblemY-0.38,emblemZ,1.95,0.72,0.16,{roll:Math.PI});
+  box(navy,0,emblemY+0.24,emblemZ+0.096,1.68,1.05,0.06);
+  part('gable',navy,0,emblemY-0.29,emblemZ+0.096,1.68,0.57,0.06,{roll:Math.PI});
+  sign('★',navy,0,emblemY+0.22,emblemZ+0.135,1.45,0.90,256,160);
+  // Architectural depth, masonry plinth, garage frame and entrance columns.
+  for(const [a,b] of [[left+0.43,-10.68],[-6.43,8.0],[10.45,right-0.42]]){
+    if(b>a)box(0x9aaeb8,(a+b)/2,curb+0.24,front+0.035,b-a,0.48,0.09);
+  }
+  for(const x of [-10.9,-6.25,6.85,10.9]){
+    box(0x3f628b,x,1.78,front+0.075,0.26,3.10,0.19);
+    box(ivory,x,3.35,front+0.13,0.43,0.16,0.30);
+    box(navy,x,curb+0.20,front+0.13,0.42,0.40,0.28);
+  }
+  for(const x of [-10.48,-6.62]){
+    box(metal,x,2.74,front+0.14,0.20,0.34,0.18);
+    box(0xffe5ad,x,2.74,front+0.25,0.13,0.23,0.055);
+  }
+  for(const side of [-1,1]){
+    box(0x9aaeb8,side*(right+0.03),curb+0.24,mid,0.10,0.48,site.depth-0.25);
+    for(const z of [back+0.70,front-0.70]){
+      box(metal,side*(right+0.09),deck/2,z,0.12,deck-0.28,0.12);
+      for(const y of [1.15,3.1])box(navy,side*(right+0.075),y,z,0.18,0.09,0.18);
+    }
+  }
   for(const x of [-6.8,4.8]){
     box(metal,x,roof+0.63,mid-2.2,1.72,0.62,1.03);
     box(navy,x,roof+0.96,mid-2.2,1.55,0.05,0.92);

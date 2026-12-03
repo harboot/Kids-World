@@ -15,6 +15,7 @@ export function createPlayer(THREE, camera) {
   let yaw = 0;
   let pitch = 0;
   let elevation = 0;
+  let visualElevation = 0;
   let verticalSpeed = 0;
   let grounded = true;
 
@@ -28,7 +29,7 @@ export function createPlayer(THREE, camera) {
     guidedView = null;
     yaw = spawn.yaw ?? 0;
     pitch = spawn.pitch ?? 0;
-    elevation = ground;
+    elevation = visualElevation = ground;
     verticalSpeed = 0;
     grounded = true;
     speed.set(0, 0);
@@ -38,6 +39,7 @@ export function createPlayer(THREE, camera) {
 
   function sit(pose) {
     seated = { standing: camera.position.clone(), elevation };
+    seated.standing.y = EYE_HEIGHT + elevation;
     speed.set(0, 0);
     verticalSpeed = 0;
     camera.position.set(pose.x, pose.y, pose.z);
@@ -48,7 +50,7 @@ export function createPlayer(THREE, camera) {
 
   function stand() {
     camera.position.copy(seated.standing);
-    elevation = seated.elevation;
+    elevation = visualElevation = seated.elevation;
     verticalSpeed = 0;
     grounded = true;
     seated = null;
@@ -70,7 +72,8 @@ export function createPlayer(THREE, camera) {
   function carryVertically(distance) {
     if (seated || guidedView) return;
     elevation += distance;
-    camera.position.y = elevation + EYE_HEIGHT;
+    visualElevation += distance;
+    camera.position.y = visualElevation + EYE_HEIGHT;
     camera.updateMatrixWorld();
   }
 
@@ -102,6 +105,8 @@ export function createPlayer(THREE, camera) {
   function move(dt, movement, { area, definition }) {
     if (seated || guidedView) return 0;
     const wasGrounded = grounded;
+    const previousElevation = elevation;
+    const previousVerticalSpeed = verticalSpeed;
     const cos = Math.cos(yaw);
     const sin = Math.sin(yaw);
     const xMotion = cos * movement.x + sin * movement.y;
@@ -131,7 +136,18 @@ export function createPlayer(THREE, camera) {
     elevation = falling.feet;
     grounded = falling.grounded;
     verticalSpeed = falling.speed;
-    position.y = EYE_HEIGHT + elevation;
+    // Smooth only the rendered eye height on small steps. Physics and
+    // collision always use the actual foot elevation, not the camera lag.
+    const damping = area.stepCameraDamping;
+    const smallStep = Math.abs(elevation - previousElevation) <= 0.26;
+    const gentle = smallStep && previousVerticalSpeed <= 0 && verticalSpeed <= 0 &&
+      (grounded || (previousVerticalSpeed > -2.8 && verticalSpeed > -2.8));
+    if (damping > 0 && gentle) {
+      visualElevation += (elevation - visualElevation) * (1 - Math.exp(-damping * dt));
+      visualElevation = clamp(visualElevation, elevation - 0.29, elevation + 0.20);
+      if (Math.abs(visualElevation - elevation) < 0.001) visualElevation = elevation;
+    } else visualElevation = elevation;
+    position.y = Math.min(EYE_HEIGHT + visualElevation, ceiling + HEAD_HEIGHT - 0.14);
     camera.updateMatrixWorld();
     if (surface && speed.lengthSq() < 1e-5) return 0;
     return wasGrounded && grounded ? Math.hypot(position.x - startX, position.z - startZ) : 0;

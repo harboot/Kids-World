@@ -108,7 +108,7 @@ export function createVehicleDriving({ THREE, camera, model, obstacles, traversa
     const p = local(seat.seatX ?? 0, seat.seatZ), heading = (station?.heading ?? ground.rotation.y) + lookYaw;
     const back = station?.cameraBack ?? 0;
     const facing = station?.heading ?? ground.rotation.y;
-    eye.set(p.x - Math.sin(facing) * back, seat.eyeHeight + (station?.groundRelative ? ground.position.y : 0),
+    eye.set(p.x - Math.sin(facing) * back, seat.eyeHeight + ((station?.groundRelative ?? dimensions.groundRelative) ? ground.position.y : 0),
       p.z - Math.cos(facing) * back);
     target.set(eye.x + Math.sin(heading) * Math.cos(pitch), eye.y + Math.sin(pitch), eye.z + Math.cos(heading) * Math.cos(pitch));
     rotation.setFromRotationMatrix(matrix.lookAt(eye, target, up));
@@ -142,7 +142,7 @@ export function createVehicleDriving({ THREE, camera, model, obstacles, traversa
       else if (speed) speed = 0;
       ground.position.x = x; ground.position.z = z; ground.rotation.y = heading;
     }
-    model.pose(ground.position.x, ground.position.z, ground.rotation.y, l, r, throttle, steer);
+    model.pose(ground.position.x, ground.position.z, ground.rotation.y, l, r, throttle, steer, dt);
     cameraPose(dt);
     cueTime -= dt;
     if (cueTime <= 0) {
