@@ -67,5 +67,5 @@ export const incidents = {
 
 const hospital = services.find(service => service.id === 'paramedic');
 export const hospitalDrop = { x: hospital.lot.x + hospital.bayX, z: hospital.lot.z + hospital.front + 5.4 };
-export const treatmentBed = { x: 5.6, z: -8.8 };
+export const treatmentBed = { x: -9.35, z: -8.75 };
 export const hospitalBed = { x: hospital.lot.x + treatmentBed.x, z: hospital.lot.z + treatmentBed.z };
