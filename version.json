@@ -1,5 +1,5 @@
 {
-  "version": "b1ca218b3a9d3dac6ace0d078ae2cf17c474347acfb6f5ce5bfefd0ddae28eae",
+  "version": "fd198455d0ad54bdcc4e13a928c00be6e6cd1109c4346b602459ce4bdd2141a0",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "4322b349d77c4e6d4a154f5ec53a05a22c5b032e98fa2f6e5abac41fdabf59a5"
+      "revision": "41d6270acee37bbe333ef3b22256206d44b378e6879c4ab6ea2482afa1a505a8"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -151,7 +151,7 @@
     },
     {
       "path": "./areas/career-city/emergency-people.js",
-      "revision": "0e550418e5643e7d017b3a74bdea95feef11da824fc06c96a52bd55ae46254dc"
+      "revision": "0ec540b90d2b25b41d3e1e8ec0ee84465bf4a4c99692f2cbdbaed8d68da16bf5"
     },
     {
       "path": "./areas/career-city/emergency-stations.js",
@@ -211,7 +211,7 @@
     },
     {
       "path": "./areas/career-city/police-station-furnishings.js",
-      "revision": "52a6290d75133ec37a1ed154b02b7ed386f7db0efb3892f66e5ffb2cf4ebc841"
+      "revision": "50e0b765de9a8b8b6696a416cf4c559792fd45c49a48d9412f2c8f1a9083f7ae"
     },
     {
       "path": "./areas/career-city/police-station.js",
