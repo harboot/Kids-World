@@ -244,7 +244,7 @@ export function buildFireStation(city) {
     part('box', 0xb88a55, x, 2.17, back + 0.52, 0.075, 0.74, 0.075);
     part('box', 0xaeb7b7, x + 0.12, 2.50, back + 0.53, 0.32, 0.19, 0.10);
   }
-  for (const x of [3.55, 8.95]) {
+  for (const x of [3.55, 10.65]) {
     part('round', 0xd54838, x, 0.69, back + 0.66, 0.30, 0.72, 0.30);
     part('box', dark, x, 1.10, back + 0.66, 0.18, 0.10, 0.13);
     part('box', 0xe9e1c7, x, 0.73, back + 0.82, 0.17, 0.17, 0.025);
@@ -254,13 +254,18 @@ export function buildFireStation(city) {
   part('box', 0xeae1c9, 5.0, 1.17, -2.84, 0.30, 0.035, 0.40);
   // Ground-floor closed equipment storage and dispatch shelving, against
   // existing walls, clear of the stair, crew entrance and garage bays.
-  for (const x of [8.32, 9.35]) {
-    wall(0x596f77, x, back + 0.72, 0.94, 1.92, 0.58);
+  // The wall helper expects width, depth, then top elevation, not height/depth.
+  const storageDepth = 0.58, storageHeight = 1.86;
+  const storageZ = back + 0.40 + storageDepth / 2 + 0.035;
+  const storageFront = storageZ + storageDepth / 2;
+  for (const x of [8.52, 9.57]) {
+    wall(0x596f77, x, storageZ, 0.94, storageDepth, curb + storageHeight);
     for (const side of [-1, 1]) {
-      part('box', 0x81959a, x + side * 0.23, 1.03, back + 1.025, 0.42, 1.68, 0.035);
-      part('box', dark, x + side * 0.06, 1.07, back + 1.059, 0.04, 0.19, 0.045);
+      part('box', 0x81959a, x + side * 0.23, curb + storageHeight / 2, storageFront + 0.019,
+        0.43, storageHeight - 0.15, 0.038);
+      part('box', dark, x + side * 0.075, curb + 1.0, storageFront + 0.060, 0.04, 0.19, 0.047);
     }
-    part('box', plaster, x, 1.99, back + 0.72, 1.0, 0.12, 0.64);
+    part('box', 0x455b62, x, curb + storageHeight + 0.035, storageZ, 0.99, 0.07, 0.62);
   }
   for (const y of [1.46, 2.02, 2.58]) {
     part('box', dark, 4.02, y, back + 0.66, 0.90, 0.075, 0.45);

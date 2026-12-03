@@ -236,11 +236,10 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     let muzzle = null, aim = point;
     if (pumping) {
       // Sweep across the burning facade, perpendicular to the response direction.
-      const dx = point.x - point.roadX, dz = point.z - point.roadZ;
-      const length = Math.hypot(dx, dz) || 1;
-      const sweep = Math.sin(time * 3.4) * (0.48 + 0.78 * strength);
-      aim = { x: point.x - dz / length * sweep, z: point.z + dx / length * sweep,
-        y: point.y + 0.24 + Math.sin(time * 2.1) * 0.25 };
+      const sweep = Math.sin(time * 3.4) * (point.facadeSpan ?? 8) * 0.36;
+      const lift = point.floors > 1 ? 1.45 : 0.45;
+      aim = { x: point.x + (point.sideZ ?? 1) * sweep, z: point.z - (point.sideX ?? 0) * sweep,
+        y: point.y + lift * (0.50 + 0.50 * Math.sin(time * 2.1)) };
       muzzle = model.controls.aim(aim);
       strength = Math.max(0, strength - dt / 5.4);
       if (strength <= 0.5 && mission.active.phase === 'spraying') mission.advance('suppression');

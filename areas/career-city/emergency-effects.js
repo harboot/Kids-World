@@ -63,17 +63,21 @@ export function createFireEffects(THREE, kit, scene) {
     fire.add(mesh);
     return mesh;
   }
-  for (let i = 0; i < 17; i++) {
-    const angle = i * 2.39996, radius = i === 0 ? 0 : 0.22 + (i % 5) * 0.19;
+  const clusterCount = 5, tonguesPerCluster = 7, emberCount = 25;
+  let clusters = [], normalX = 0, normalZ = 1;
+  for (let i = 0; i < clusterCount * tonguesPerCluster; i++) {
+    const j = i % tonguesPerCluster, angle = j * 2.39996;
+    const radius = j === 0 ? 0 : 0.10 + (j % 3) * 0.11;
     const flame = flamePart(flameMaterials[i % 2]);
     const core = flamePart(flameMaterials[2 + i % 2]);
-    flames.push({ flame, core, x: Math.cos(angle) * radius, z: Math.sin(angle) * radius,
-      height: 1.10 + (i % 4) * 0.30 });
+    flames.push({ flame, core, cluster: Math.floor(i / tonguesPerCluster),
+      x: Math.cos(angle) * radius, z: Math.sin(angle) * radius,
+      height: 0.78 + (j % 4) * 0.28 });
   }
   // Soft-edged transparent smoke puffs. Each puff fades at the end of its life
   // rather than abruptly jumping back to the source.
   const smokeGeometry = new THREE.IcosahedronGeometry(1, 1);
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 30; i++) {
     const material = new THREE.MeshBasicMaterial({ color: 0x41464a, transparent: true,
       opacity: 0, depthWrite: false });
     const cloud = new THREE.Mesh(smokeGeometry, material);
@@ -81,7 +85,7 @@ export function createFireEffects(THREE, kit, scene) {
     smoke.push(cloud);
   }
   const count = 48, splashes = 12;
-  const embers = kit.particles(fire, Array.from({ length: 14 }, (_, i) => i % 2 ? 0xffa333 : 0xffdf74));
+  const embers = kit.particles(fire, Array.from({ length: emberCount }, (_, i) => i % 2 ? 0xffa333 : 0xffdf74));
   const drops = kit.particles(water, Array.from({ length: count + splashes }, (_, index) =>
     index >= count ? 0xc2edfa : index % 3 ? 0x9fe1f8 : 0xe9faff));
 
@@ -90,35 +94,54 @@ export function createFireEffects(THREE, kit, scene) {
   return {
     setTarget(point) {
       fire.position.set(point.x, point.y, point.z);
+      normalX = point.sideX ?? 0; normalZ = point.sideZ ?? 1;
+      fire.rotation.y = Math.atan2(normalX, normalZ);
+      fire.scale.setScalar(1);
+      const span = point.facadeSpan ?? 8;
+      // Four low sources along the facade, plus an attached window/upper-wall source.
+      clusters = [-0.33, -0.12, 0.12, 0.33].map((fraction, i) => ({
+        x: fraction * span, y: 0.16 - point.y, z: 0.04 + (i % 2) * 0.09,
+        size: i % 2 ? 1.15 : 0.98,
+      }));
+      clusters.push({ x: span * 0.21, y: (point.floors > 1 ? 3.95 : 1.18) - point.y,
+        z: 0.01, size: 0.82 });
       fire.visible = true;
     },
     update(time, strength, source, reduced, aim) {
       const visibleSize = 0.18 + 0.82 * strength;
       fire.scale.setScalar(visibleSize);
-      for (const [i, { flame, core, x, z, height }] of flames.entries()) {
+      // Cancel root scaling for cluster anchors so sources remain attached
+      // to their respective walls as individual flames shrink.
+      for (const [i, { flame, core, x, z, height, cluster }] of flames.entries()) {
+        const anchor = clusters[cluster];
         const phase = time * 7.2 + i * 1.91;
         const pulse = reduced ? 0 : Math.sin(phase) * 0.65 + Math.sin(phase * 1.73) * 0.35;
         const sway = reduced ? 0 : Math.sin(time * 4.2 + i * 0.79);
-        flame.position.set(x + sway * 0.065, -0.32, z);
-        flame.scale.set(1 + pulse * 0.14, height * (1 + pulse * 0.23), 0.90 + pulse * 0.10);
-        flame.rotation.set(sway * 0.13, i * 2.4, -sway * 0.18);
-        core.position.set(x + sway * 0.035, -0.31, z + 0.04);
-        core.scale.set(0.66, height * (0.61 + pulse * 0.10), 0.65);
+        const ax = anchor.x / visibleSize, ay = anchor.y / visibleSize, az = anchor.z / visibleSize;
+        flame.position.set(ax + x + sway * 0.065, ay, az + z);
+        flame.scale.set(anchor.size * (1 + pulse * 0.14), anchor.size * height * (1 + pulse * 0.23), 0.84 + pulse * 0.10);
+        flame.rotation.set(sway * 0.09, i * 2.4, -sway * 0.16);
+        core.position.set(ax + x + sway * 0.035, ay + 0.012, az + z + 0.08);
+        core.scale.set(0.66 * anchor.size, anchor.size * height * (0.61 + pulse * 0.10), 0.65);
         core.rotation.copy(flame.rotation);
       }
-      for (let i = 0; i < 14; i++) {
-        const t = ((reduced ? 0 : time * (0.5 + i % 3 * 0.12)) + i / 14) % 1;
-        const size = (1 - t) * 0.14 + 0.025;
-        embers.pose(i, Math.sin(i * 2.4 + t * 3) * (0.3 + t), 0.5 + t * 3.3,
-          Math.cos(i * 2.4) * (0.35 + t * 0.5), size, size * 1.5, size);
+      for (let i = 0; i < emberCount; i++) {
+        const anchor = clusters[i % clusterCount];
+        const t = ((reduced ? 0 : time * (0.5 + i % 3 * 0.12)) + i / emberCount) % 1;
+        const size = (1 - t) * 0.11 + 0.02;
+        embers.pose(i, anchor.x / visibleSize + Math.sin(i * 2.4 + t * 3) * (0.20 + t * 0.35),
+          anchor.y / visibleSize + 0.55 + t * 2.7,
+          anchor.z / visibleSize + 0.20 + t * 0.30, size, size * 1.5, size);
       }
       embers.refresh();
       for (const [i, cloud] of smoke.entries()) {
         const progress = ((reduced ? 0 : time * 0.29) + i / smoke.length) % 1;
         const spread = 0.18 + progress * 1.3;
         const drift = reduced ? 0 : Math.sin(time * 0.7 + i * 2.4);
-        cloud.position.set(progress * 1.75 + Math.sin(i * 2.4 + progress * 2) * spread,
-          0.95 + progress * 6.1, Math.cos(i * 2.4 + progress) * spread * 0.55);
+        const anchor = clusters[i % clusterCount];
+        cloud.position.set(anchor.x / visibleSize + progress * 0.70 + Math.sin(i * 2.4 + progress * 2) * spread * 0.52,
+          anchor.y / visibleSize + 1.0 + progress * 5.8,
+          anchor.z / visibleSize + 0.30 + progress * 0.75 + Math.cos(i * 2.4 + progress) * spread * 0.18);
         const size = 0.36 + progress * 1.17;
         cloud.scale.set(size * (1.05 + drift * 0.09), size * 0.82, size);
         cloud.rotation.set(progress * 0.8, i * 2.4 + progress, drift * 0.2);

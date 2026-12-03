@@ -10,15 +10,25 @@ export function furnishFireStationUpper(city, deck) {
     box(tint, x, h / 2, z, w, h, d);
     blockers.push({ x, z, w, d });
   };
-  function cabinet(x, z, w, h, d, tint = chestnut, facing = 1) {
-    solid(tint, x, z, w, h, d);
-    const front = z + facing * (d / 2 + 0.018);
+  // Place the whole cabinet in one local frame, including doors, handles
+  // and footprint. The caller chooses the wall and inward-facing yaw.
+  function cabinet(x, z, w, h, d, tint = chestnut, yaw = 0) {
+    const c = Math.cos(yaw), sn = Math.sin(yaw);
+    const detail = (color, u, y, v, width, height, depth) =>
+      part('box', color, x + c * u + sn * v, deck + y, z - sn * u + c * v,
+        width, height, depth, { yaw });
+    const front = d / 2;
+    detail(tint, 0, h / 2, 0, w, h, d);
     for (const side of [-1, 1]) {
-      box(cream, x + side * w / 4, h / 2, front, w / 2 - 0.055, h - 0.14, 0.035);
-      box(ink, x + side * 0.075, h * 0.53, front + facing * 0.035, 0.045, 0.19, 0.055);
+      detail(cream, side * w / 4, h / 2, front + 0.018, w / 2 - 0.055, h - 0.14, 0.036);
+      detail(ink, side * 0.075, h * 0.53, front + 0.055, 0.045, 0.19, 0.047);
     }
-    box(ink, x, 0.065, z, w - 0.09, 0.13, d + 0.025);
-    box(chestnut, x, h + 0.035, z, w + 0.06, 0.07, d + 0.05);
+    detail(ink, 0, 0.065, front + 0.013, w - 0.09, 0.13, 0.026);
+    detail(chestnut, 0, h + 0.035, 0, w + 0.045, 0.07, d + 0.04);
+    const extent = d + 0.10, width = w + 0.045;
+    blockers.push({ x: x + sn * 0.025, z: z + c * 0.025,
+      w: Math.abs(c) * width + Math.abs(sn) * extent,
+      d: Math.abs(sn) * width + Math.abs(c) * extent });
   }
   function partition(x, z, w, d, tint = cream) {
     solid(tint, x, z, w, 2.83, d);
@@ -126,29 +136,33 @@ export function furnishFireStationUpper(city, deck) {
   solid(chestnut, -9.46, 1.36, 1.36, 0.45, 0.62);
   box(ivory, -9.25, 0.47, 1.41, 0.37, 0.062, 0.26);
   // TV faces the sofa, with a low media cabinet and a framed screen.
-  solid(chestnut, -9.55, -0.80, 2.30, 0.51, 0.55);
-  box(cream, -9.55, 0.545, -0.80, 2.38, 0.07, 0.60);
+  const mediaX = -9.97, mediaZ = -0.960;
+  const mediaBox = (tint, x, y, z, w, h, d) =>
+    mediaBox(tint, mediaX + x + 9.55, y, mediaZ + z + 0.80, w, h, d);
+  solid(chestnut, mediaX, mediaZ, 2.30, 0.51, 0.55);
+  mediaBox(cream, -9.55, 0.545, -0.80, 2.38, 0.07, 0.60);
   for (const x of [-10.27, -8.83]) {
-    box(cream, x, 0.29, -0.505, 0.65, 0.38, 0.035);
-    box(ink, x, 0.31, -0.478, 0.21, 0.035, 0.035);
+    mediaBox(cream, x, 0.29, -0.505, 0.65, 0.38, 0.035);
+    mediaBox(ink, x, 0.31, -0.478, 0.21, 0.035, 0.035);
   }
-  box(ink, -9.55, 0.32, -0.503, 0.60, 0.32, 0.035);
-  box(0x30383b, -9.55, 0.33, -0.477, 0.44, 0.09, 0.025);
-  box(0x252e35, -9.55, 0.62, -0.78, 0.71, 0.08, 0.29);
-  box(0x29343b, -9.55, 0.75, -0.78, 0.12, 0.21, 0.12);
-  box(0x252c32, -9.55, 1.25, -0.79, 1.88, 0.99, 0.105);
-  box(0x496773, -9.55, 1.26, -0.728, 1.73, 0.84, 0.026);
-  box(0x617f88, -9.55, 1.58, -0.710, 1.65, 0.035, 0.012);
-  box(0x8bbba7, -8.73, 0.81, -0.718, 0.035, 0.025, 0.015);
+  mediaBox(ink, -9.55, 0.32, -0.503, 0.60, 0.32, 0.035);
+  mediaBox(0x30383b, -9.55, 0.33, -0.477, 0.44, 0.09, 0.025);
+  mediaBox(0x252e35, -9.55, 0.62, -0.78, 0.71, 0.08, 0.29);
+  mediaBox(0x29343b, -9.55, 0.75, -0.78, 0.12, 0.21, 0.12);
+  mediaBox(0x252c32, -9.55, 1.25, -0.79, 1.88, 0.99, 0.105);
+  mediaBox(0x496773, -9.55, 1.26, -0.728, 1.73, 0.84, 0.026);
+  mediaBox(0x617f88, -9.55, 1.58, -0.710, 1.65, 0.035, 0.012);
+  mediaBox(0x8bbba7, -8.73, 0.81, -0.718, 0.035, 0.025, 0.015);
   solid(cream, -5.04, 2.38, 0.59, 0.88, 1.42);
   box(ink, -5.04, 0.93, 2.42, 0.63, 0.12, 1.49);
   box(teal, -5.1, 1.16, 2.72, 0.39, 0.33, 0.38);
 
   // Storage along the room edges; preserve the central walking route.
-  cabinet(-5.24, -9.18, 0.82, 1.70, 0.52, teal);
-  cabinet(-5.27, 0.06, 0.83, 1.83, 0.57, chestnut);
-  cabinet(2.68, -0.52, 0.66, 1.67, 0.60, teal);
-  cabinet(-3.68, -0.53, 0.68, 1.67, 0.60, teal);
+  // Partition faces are at x=-4.505/-4.335 and x=3.165.
+  cabinet(-4.80, -9.02, 0.82, 1.70, 0.52, teal, -Math.PI / 2);
+  cabinet(-4.825, 0.10, 0.83, 1.83, 0.57, chestnut, -Math.PI / 2);
+  cabinet(2.83, -0.52, 0.66, 1.67, 0.60, teal, -Math.PI / 2);
+  cabinet(-4.00, -0.53, 0.68, 1.67, 0.60, teal, Math.PI / 2);
   // Open wall-mounted shelves, books, towels, and storage bins.
   for (const y of [1.58, 2.02, 2.46]) {
     box(chestnut, -10.88, y, 1.23, 0.38, 0.065, 1.17);
@@ -158,11 +172,13 @@ export function furnishFireStationUpper(city, deck) {
     0.73 + i * 0.16, 0.25, 0.27 + (i % 3) * 0.035, 0.12);
   for (let i = 0; i < 3; i++) box(i % 2 ? sage : ivory, -10.84, 2.10 + i * 0.085, 1.25, 0.29, 0.08, 0.43);
   // Bathroom wall storage and a shallow splashback.
-  box(teal, -4.22, 2.40, -8.57, 0.27, 0.59, 0.82);
+  // Wall-mounted bathroom cabinet, back flush to the partition face.
+  box(teal, -4.19, 2.40, -8.57, 0.27, 0.59, 0.82);
   for (const z of [-8.77, -8.37]) {
-    box(ivory, -4.064, 2.40, z, 0.04, 0.52, 0.36);
-    box(ink, -4.027, 2.40, z + 0.10, 0.035, 0.12, 0.035);
+    box(ivory, -4.034, 2.40, z, 0.04, 0.52, 0.36);
+    box(ink, -3.997, 2.40, z + 0.10, 0.035, 0.12, 0.035);
   }
+  for (const z of [-8.83, -8.31]) box(ink, -4.23, 2.07, z, 0.20, 0.08, 0.08);
   for (const z of [-7.14, -6.13]) box(0xd6e4d9, -4.29, 1.09, z, 0.035, 0.32, 0.88);
   // Personal items on bunks and day-room coffee table.
   for (const x of [-3.38, -1.19, 1.0, 2.3]) {

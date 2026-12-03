@@ -27,7 +27,11 @@ export const incidents = {
     const turned = Math.abs(Math.sin(house.yaw)) > 0.5;
     const halfX = (turned ? house.depth : house.width) / 2;
     const halfZ = (turned ? house.width : house.depth) / 2;
-    return { x: x + sideX * (halfX + 0.67), z: z + sideZ * (halfZ + 0.67), y: 1.25, roadX, roadZ };
+    const facadeSpan = 2 * (sideX ? halfZ : halfX);
+    // Use the actual wall normal and width rather than the road bearing.
+    // Keep the flame origins close to the facade, just outside the wall.
+    return { x: x + sideX * (halfX + 0.34), z: z + sideZ * (halfZ + 0.34),
+      y: 1.25, roadX, roadZ, sideX, sideZ, facadeSpan, floors: house.floors };
   }),
   paramedic: [
     { x: -73, z: -12, roadX: -73, roadZ: -17 },
