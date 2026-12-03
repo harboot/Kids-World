@@ -1,5 +1,5 @@
 {
-  "version": "024fc2bb6c28c276db47312367603c922178a54a00a7fd4bfca8779a9285b7a6",
+  "version": "c5e8fb056db8c31f96ec55c594ff498ba13430fc2f462c010bdbe52b7e495114",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "e405bc369b1010741d5a0dac7d420269adf1fab2710fb33e060510a81309c811"
+      "revision": "076a52d7a8930de0dc4b2f993264db425822bca859717b513482aa82d39c97bb"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -143,7 +143,7 @@
     },
     {
       "path": "./areas/career-city/emergency-layout.js",
-      "revision": "eb432eabfc61691d041b1ecbf08801b926bfd2e5fb44115777dedc2af65c4f8e"
+      "revision": "1d30016484e85abe2f27c131f925ec419c5ea24378ac75a7c3909cde2d831410"
     },
     {
       "path": "./areas/career-city/emergency-missions.js",
@@ -199,7 +199,7 @@
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "6f5dacf89998e168086c3d2a663dd487e8c0002ffbefff592d62bc1eeba5d782"
+      "revision": "6ea28ec2f09617ac4c178198d0d1b08de25d2af2a9da0c9b91a5d6f192b55060"
     },
     {
       "path": "./areas/career-city/metadata.js",
