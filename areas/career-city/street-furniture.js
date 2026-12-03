@@ -8,7 +8,7 @@ const navy = 0x2c414c;
 const carColors = [0xd85450, 0x48a59d, 0xf2bc52, 0x607fcb, 0xd67c55, 0xebead7];
 
 export function addStreetscape(city, localCity) {
-  for (const [index, lot] of parkingLots.entries()) addParking(localCity(lot), lot, index);
+  for (const [index, lot] of parkingLots.entries()) if(lot.id!=='cedar')addParking(localCity(lot), lot, index);
   for (const [x, z, yaw] of [[-87, -10, Math.PI], [52.5, 5, -Math.PI / 2], [8, 18, 0]]) {
     addShelter(localCity({ x, z, yaw }));
   }
@@ -97,7 +97,7 @@ function addParking(city, { bays, depth, curbDistance, occupied }, lotIndex) {
   addBin(city, -width / 2 + 0.6, depth / 2 - 0.85);
 }
 
-function addCar({ part, collide }, x, z, variant) {
+export function addCar({ part, collide }, x, z, variant) {
   const van = variant % 4 === 2;
   const color = carColors[variant % carColors.length];
   const length = van ? 4.43 : 3.82;

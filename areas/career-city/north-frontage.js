@@ -6,7 +6,7 @@ export function addNorthFrontage(city){
  const {part,collide}=city;
  const homes=infillLots.filter(l=>l.frontage==='north-home').sort((a,b)=>a.x-b.x);
  const towers=infillLots.filter(l=>l.frontage==='north-tower');
- const {sidewalkZ,fenceZ,houseFrontZ,houseBackZ,plotWidth}=northFrontage;
+ const {sidewalkZ,fenceZ,houseFrontZ,rearFenceZ,plotWidth}=northFrontage;
  const half=plotWidth/2, fenceH=1.02;
  const left=homes[0].x-half,right=homes.at(-1).x+half;
  const ground=(t,x,z,w,d,y=.023)=>part('plane',t,x,y,z,w,d,1);
@@ -31,12 +31,13 @@ export function addNorthFrontage(city){
    collide(x,z,Math.abs(dx)+.14,Math.abs(dz)+.14,fenceH);
  }
  // Single continuous lawn, separate door-aligned paths for each house.
- ground(lawn,(left+right)/2,(fenceZ+houseBackZ)/2,right-left,houseBackZ-fenceZ);
+ ground(lawn,(left+right)/2,(fenceZ+rearFenceZ)/2,right-left,rearFenceZ-fenceZ);
  // One fence at each boundary (four total, including the two outer sides).
  for(let i=0;i<=homes.length;i++){
    const x=left+i*plotWidth;
-   panel(x,fenceZ,x,houseBackZ);
-   fencePost(x,fenceZ);fencePost(x,houseBackZ);
+   panel(x,fenceZ,x,rearFenceZ);
+   fencePost(x,fenceZ);fencePost(x,rearFenceZ);
+   if(i<homes.length)panel(x+.13,rearFenceZ,x+plotWidth-.13,rearFenceZ);
  }
  for(const [i,lot] of homes.entries()){
    const [doorX]=worldPoint(lot,-lot.width*.24,lot.depth/2);

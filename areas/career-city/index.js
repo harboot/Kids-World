@@ -12,6 +12,7 @@ import { buildFireStation, fireStationTraversal } from './fire-station.js';
 import { buildPoliceStation, policeStationTraversal } from './police-station.js';
 import { addInfill } from './infill.js';
 import { addNorthFrontage } from './north-frontage.js';
+import { addCedarFrontage } from './cedar-frontage.js';
 import { addEastFrontage } from './east-frontage.js';
 import { addKoiGarden } from './koi-garden.js';
 import { slateRoofTraversal } from './office-rooftop.js';
@@ -152,6 +153,7 @@ export default {
       if(lot.tower==='slate')slateRoof=slateRoofTraversal(lot,result,{hud:context.hud,reducedMotion,onArrive:reachedRooftop});
     }
     addNorthFrontage(city);
+    addCedarFrontage(city,localCity);
     addEastFrontage(city);
     const koiGarden=addKoiGarden(THREE,scene,city,{reducedMotion});
     addStreetscape(city, localCity);

@@ -51,6 +51,7 @@ export const parkingLots = [
   { x: -84, z: -34, yaw: west, bays: 4, depth: 14, curbDistance: 8, occupied: [0, 2] },
   { x: -79, z: 80, yaw: 0, bays: 7, depth: 14, curbDistance: 8, occupied: [1, 2, 4, 6] },
   { id: 'sunny-mart', x: 52.4, z: -35.5, yaw: 0, bays: 3, depth: 15, curbDistance: 9.5, occupied: [0, 2] },
+  { id: 'cedar', x: 1.5, z: -66.65, yaw: west, bays: 2, depth: 11.8, curbDistance: 8.5, occupied: [1] },
 ];
 
 // Lots face their local street or pedestrian court. Setbacks vary by frontage.
@@ -64,7 +65,7 @@ const infill = [
   // North and east skyline
   ['rowhouse', 0, -76.5, north, 8.4, 8, 2],
   ['house', 10, -76.5, north, 8.4, 8],
-  ['apartments', 4, -65.3, west, 5.8, 13, 6, 'cedar'],
+  ['apartments', 14.5, -65.3, west, 5.8, 13, 6, 'cedar'],
   ['offices', 9, -56.15, west, 7.8, 24, 10, 'slate'],
   ['apartments', 38.2, -74.5, north, 16.4, 12, 8, 'terraces'],
   ['offices', 55.8, -74.5, north, 15, 12, 12, 'beacon'],
@@ -116,7 +117,7 @@ export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1
   ...(kind==='house' && x===81.5 && yaw===east ? {frontage:'east-home'} : {}),
 }));
 
-export const northFrontage = Object.freeze({ sidewalkZ: -86, fenceZ: -85.25, houseFrontZ: -80.5, houseBackZ: -72.5, plotWidth: 10 });
+export const northFrontage = Object.freeze({ sidewalkZ: -86, fenceZ: -85.25, houseFrontZ: -80.5, houseBackZ: -72.5, rearFenceZ: -71.1, plotWidth: 10 });
 
 export const eastFrontage=Object.freeze({sidewalkX:90,fenceX:89.35,frontX:85.5,backX:77.5,plotWidth:10});
 export const koiGarden=Object.freeze({x:41,z:-61,width:34.8,depth:13.4,rx:9.8,rz:3.9,bridgeHalfWidth:1.30,bridgeHalfLength:5.85});
@@ -125,7 +126,7 @@ export const footpaths = [
   [[-90, -59], [-85, -59], [-85, -53], [-70, -53], [-70, -62], [-54, -62], [-54, -66], [-54, -86]],
   [[-54, -62], [-48.25, -61], [-48.25, -26]],
   // West-facing entrances and a path between the enlarged office and Cedar.
-  [[-5, -65.3], [-2.5, -65.3]],
+  [[6.1, -65.3], [8, -65.3]],
   [[-5, -56.15], [-3, -56.15]],
   [[-5, -61.23], [22.6, -61.23], [22.6, -53.5], [56, -53.5], [56, -58]],
   [[-72, -12], [-72, 5], [-54, 5], [-30, 5], [-30, 1], [-13, 1]],
