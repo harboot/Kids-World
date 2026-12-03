@@ -427,3 +427,21 @@ test('leaving Career City during dispatch releases incident visuals and another 
   assert.equal(returning.scene.getObjectByName(marker).visible, false);
   assert.ok(returning.area.missionStatus.missions.every(row => !row.complete && row.current === 0));
 });
+
+test('patrol car cabin clears the driving view and three parked cars stay static', () => {
+  const h=harness(), car=h.object(police.vehicle);
+  const roof=car.getObjectByName('Cab roof'), upper=car.getObjectByName('Patrol car upper cabin');
+  assert.ok(roof.visible && upper.visible);
+  assert.ok(car.getObjectByName('Patrol car dashboard'));
+  assert.ok(car.getObjectByName('Patrol car steering wheel'));
+  for(let i=1;i<=3;i++){
+    const parked=h.object('Parked patrol car '+i);
+    assert.ok(parked?.getObjectByName('Patrol car upper cabin').visible);
+    assert.ok(h.world.obstacles.some(o=>o.staticCollision && o.footprint?.x===parked.position.x && o.footprint?.z===parked.position.z));
+    assert.equal(h.item('Drive Parked patrol car '+i),undefined);
+  }
+  h.board(police);h.run(0.25);
+  assert.equal(upper.visible,false);
+  h.exit();h.run(0.05);
+  assert.equal(upper.visible,true);
+});

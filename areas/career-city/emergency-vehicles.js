@@ -2,6 +2,7 @@ import { rectangleBounds } from '../../core/geometry.js';
 import { overlaps } from '../../core/movement.js';
 import { createVehicleDriving } from '../../core/vehicle-driving.js';
 import { addFireEngineControls } from './fire-engine-controls.js';
+import { addPatrolCarBody } from './patrol-car.js';
 import { worldPoint } from './layout.js';
 import { curb, sidewalkHeight } from './streets.js';
 
@@ -15,6 +16,7 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
   const { width, depth, height, id, lot, bayX, front, color } = service;
   const fire = id === 'firefighter';
   const ambulance = id === 'paramedic';
+  const police = id === 'police';
   const [homeX, homeZ] = worldPoint(lot, parking?.x ?? bayX, parking?.z ?? (front - 2.85));
   const ground = new THREE.Group();
   ground.name = service.vehicle;
@@ -26,6 +28,11 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
   const cabDepth = depth * (fire ? 0.34 : ambulance ? 0.35 : 0.47);
   const belt = fire ? 1.23 : ambulance ? 1.18 : 1.04;
 
+  const rearDoors = [];
+  const cabinWindows = [];
+  const patrol = police ? addPatrolCarBody(THREE,kit,ground,{width,depth,color,parking}) : undefined;
+  if(police)cabinWindows.push(patrol.upper);
+  else {
   part(ground, 'box', rubber, 0, 0.46, 0, bodyWidth * 0.93, 0.35, depth - 0.28);
   part(ground, 'box', color, 0, (belt + 0.53) / 2, 0, bodyWidth, belt - 0.53, depth - 0.15);
   const roof = part(ground, 'box', cream, 0, top - 0.073, cabZ, bodyWidth * 0.93, 0.146, cabDepth);
@@ -33,7 +40,8 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
   const windscreen = part(ground, 'box', glass, 0, (top + belt) / 2, cabZ + cabDepth / 2 - 0.075,
     bodyWidth * 0.89, top - belt - 0.12, 0.082);
   windscreen.rotation.x = fire ? -0.12 : -0.28;
-  const cabinWindows = fire ? [windscreen, roof] : [windscreen];
+  cabinWindows.push(windscreen);
+  if(fire)cabinWindows.push(roof);
   for (const side of [-1, 1]) {
     const sx = side * bodyWidth * 0.45;
     cabinWindows.push(part(ground, 'box', glass, sx, (top + belt) / 2, cabZ, 0.05, top - belt - 0.22, cabDepth - 0.25));
@@ -56,7 +64,6 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
   part(ground, 'box', rubber, 0, belt - 0.19, depth / 2 - 0.052, bodyWidth * 0.55, 0.24, 0.09);
   part(ground, 'box', steel, 0, 0.52, -depth / 2 + 0.032, bodyWidth + 0.05, 0.17, 0.14);
 
-  const rearDoors = [];
   if (fire || ambulance) {
     const boxLength = depth / 2 + cabZ - cabDepth / 2 - 0.14;
     const rearZ = -depth / 2 + 0.11 + boxLength / 2;
@@ -97,18 +104,20 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
     cabinWindows.push(part(ground, 'box', glass, 0, (top + belt) / 2, cabZ - cabDepth / 2 + 0.065,
       bodyWidth * 0.86, top - belt - 0.15, 0.083));
   }
-  const controls = fire && !parking ? addFireEngineControls(THREE, kit, ground, { width: bodyWidth, belt, cabZ, cabDepth }) : undefined;
+  }
+  const controls = police ? patrol : fire && !parking ? addFireEngineControls(THREE, kit, ground, { width: bodyWidth, belt, cabZ, cabDepth }) : undefined;
   if (parking?.ladder) {
     for (const side of [-1, 1]) part(ground, 'box', steel, side * 0.39, top + 0.19, -0.63, 0.10, 0.085, 3.56);
     for (let i = 0; i < 9; i++) part(ground, 'box', cream, 0, top + 0.2, -2.16 + i * 0.39, 0.76, 0.061, 0.071);
   }
-  const barZ = fire ? -depth * 0.37 : cabZ - cabDepth * 0.15;
-  part(ground, 'box', rubber, 0, top + 0.06, barZ, bodyWidth * 0.68, 0.145, 0.3);
+  const barZ = fire ? -depth * 0.37 : police ? -0.16 : cabZ - cabDepth * 0.15;
+  const lightParent=police?patrol.upper:ground;
+  part(lightParent, 'box', rubber, 0, top + 0.06, barZ, bodyWidth * 0.68, 0.145, 0.3);
   const lights = [-1, 1].map(side => {
     const x = side * bodyWidth * 0.18;
     const tint = fire || side < 0 ? 0xda5550 : 0x4c88cc;
-    part(ground, 'box', tint, x, top + 0.143, barZ, bodyWidth * 0.29, 0.15, 0.26);
-    return part(ground, 'box', fire || side < 0 ? 0xff6558 : 0x66b9ff, x, top + 0.164, barZ, bodyWidth * 0.292, 0.149, 0.266, true);
+    part(lightParent, 'box', tint, x, top + 0.143, barZ, bodyWidth * 0.29, 0.15, 0.26);
+    return part(lightParent, 'box', fire || side < 0 ? 0xff6558 : 0x66b9ff, x, top + 0.164, barZ, bodyWidth * 0.292, 0.149, 0.266, true);
   });
 
   const wheels = [];
@@ -191,8 +200,9 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
     for (const window of cabinWindows) window.visible = !occupied;
   }
   reset();
-  const dimensions = { width, depth, groundRelative: true, eyeHeight: top - 0.24, seatZ: cabZ - cabDepth * 0.27, seatX: -width * 0.19,
-    boardX: width / 2 + 0.54, boardZ: cabZ, trackOffset: width * 0.39, pitch: fire ? -0.25 : -0.13 };
+  const dimensions = { width, depth, groundRelative: true, eyeHeight: police ? 1.58 : top - 0.24,
+    seatZ: police ? -0.03 : cabZ - cabDepth * 0.27, seatX: police ? -0.44 : -width * 0.19,
+    boardX: width / 2 + 0.54, boardZ: cabZ, trackOffset: width * 0.39, pitch: fire ? -0.25 : police ? -0.09 : -0.13 };
   return { ground, homeX, homeZ, dimensions, ownObstacles: [hull], reset, pose, updateLights, setRearDoors, controls };
 }
 

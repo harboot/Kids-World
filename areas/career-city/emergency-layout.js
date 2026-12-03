@@ -13,6 +13,10 @@ export const services = [
   return { ...service, lot, bayX: openings[0].x, front };
 });
 
+// Parked patrol cars use the central forecourt, away from the garage
+// on the left and public entrance on the right.
+export const policeParking = { centers: [-3.65,-0.55,2.55], frontOffset: 3.85, spacing: 3.10 };
+
 const fireHouses = [
   [-81, -47, -1, 0, -96, -46],
   [-62, -6, 0, -1, -62, -21],

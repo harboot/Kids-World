@@ -3,7 +3,7 @@ import { createDynamicMissions } from '../../core/dynamic-missions.js';
 import { rectangleBounds } from '../../core/geometry.js';
 import { floorHeight, overlaps } from '../../core/movement.js';
 import { createDispatchMarker, createFireCheckpoint, createFireEffects, createStretcher } from './emergency-effects.js';
-import { hospitalBed, hospitalDrop, incidents, services } from './emergency-layout.js';
+import { hospitalBed, hospitalDrop, incidents, services, policeParking } from './emergency-layout.js';
 import { createEmergencyModels } from './emergency-models.js';
 import { createServicePerson, createSuspect, stationStaff } from './emergency-people.js';
 import { createNpcWalk } from '../../core/humanoid/walk.js';
@@ -60,6 +60,11 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   buildServiceVehicle(THREE, scene, kit, { ...fireService, vehicle: 'Fire rescue tender',
     width: 2.24, depth: 4.7, height: 2.5, color: 0xec7d47 },
     obstacles, playerRadius, { x: 5.04, z: 8.05 });
+  const policeService=fleet.police.service;
+  for(const [index,x] of policeParking.centers.entries()){
+    buildServiceVehicle(THREE,scene,kit,{...policeService,vehicle:'Parked patrol car '+(index+1)},
+      obstacles,playerRadius,{x,z:policeService.front+policeParking.frontOffset,yaw:0});
+  }
   const marker = createDispatchMarker(THREE, kit, scene);
   const checkpoint = createFireCheckpoint(THREE, scene);
   const fire = createFireEffects(THREE, kit, scene);

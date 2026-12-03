@@ -1,5 +1,6 @@
 import { siteFootprint, sites } from './layout.js';
 import { curb } from './streets.js';
+import { policeParking } from './emergency-layout.js';
 import { furnishPoliceStation } from './police-station-furnishings.js';
 
 const blue=0x6488b4, navy=0x263f65, ivory=0xe9e3d5, white=0xd9e2e5, glass=0x6f9fae, metal=0x4c5c68;
@@ -150,6 +151,13 @@ export function buildPoliceStation(city){
     box(metal,bay.x+side*(bay.width/2-0.055),1.70,front-0.25,0.075,3.10,0.09);
   }
   box(metal,bay.x,3.52,front-0.25,bay.width-0.14,0.18,0.34);
+  // Dedicated marked parking bays on the raised forecourt.
+  const parkZ=front+policeParking.frontOffset, parkX=policeParking.centers[0]-policeParking.spacing/2;
+  for(let i=0;i<=policeParking.centers.length;i++){
+    part('plane',ivory,parkX+i*policeParking.spacing,curb+0.019,parkZ,.095,5.25,1);
+  }
+  part('plane',ivory,(policeParking.centers[0]+policeParking.centers.at(-1))/2,
+    curb+0.020,parkZ-2.625,policeParking.spacing*policeParking.centers.length,.095,1);
   furnishPoliceStation(city,{deck,back,front,blockers});
   return {slabs,blockers};
 }
