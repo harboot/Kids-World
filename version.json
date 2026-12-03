@@ -1,5 +1,5 @@
 {
-  "version": "9efc8d78b79c4197dfbecd77ec8a5e64059ee924eee808ee0efbe88538fbef2e",
+  "version": "44fd7195eb635d00957743ad293f1b0aaa108612a96d4a325903492ceb52f6b6",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "76d0e5878461ec8ee6a8d9e44e74790f6aca487cb33a6c137c88b5d272163cde"
+      "revision": "0ccde500834cf2615b9e8de9d1d9443dab133a6e10ec05b6d8193cbd082510cb"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -187,7 +187,7 @@
     },
     {
       "path": "./areas/career-city/infill.js",
-      "revision": "fb5cc0371cec78fca8e0bd6c13bf44b938b0125144c77c927b817f6c8f1dc061"
+      "revision": "ea6a50d6d735c3ab7e35df7afff9f75b1066b7ad992810b8472129266d20eb24"
     },
     {
       "path": "./areas/career-city/koi-garden.js",
@@ -199,7 +199,7 @@
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "fdfb25adee28f30d52bb36f36e17b8349d7b606df3fb5625efa01c2dc742ea8c"
+      "revision": "3667b4477b930b1a166d684bf351a1cb947307c4f6fac55f3912c2f56b513841"
     },
     {
       "path": "./areas/career-city/metadata.js",
@@ -264,6 +264,10 @@
     {
       "path": "./areas/career-city/streets.js",
       "revision": "65e3911b3f653007a4e57888c2df67101772d804a5c797202c6a471c406a4a62"
+    },
+    {
+      "path": "./areas/career-city/sunny-mart.js",
+      "revision": "04bfd3f8f3a17682d70511d07054e24c9cce4b96853973d8e89a96c444f2b597"
     },
     {
       "path": "./areas/career-city/towers.js",
