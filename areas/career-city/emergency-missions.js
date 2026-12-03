@@ -3,12 +3,13 @@ import { createDynamicMissions } from '../../core/dynamic-missions.js';
 import { rectangleBounds } from '../../core/geometry.js';
 import { floorHeight, overlaps } from '../../core/movement.js';
 import { createDispatchMarker, createFireCheckpoint, createFireEffects, createStretcher } from './emergency-effects.js';
-import { hospitalBed, hospitalDrop, incidents, services, policeParking } from './emergency-layout.js';
+import { incidents, services, policeParking } from './emergency-layout.js';
 import { createEmergencyModels } from './emergency-models.js';
 import { createServicePerson, createSuspect, stationStaff } from './emergency-people.js';
 import { createNpcWalk } from '../../core/humanoid/walk.js';
 import { buildServiceVehicle, driveServiceVehicle } from './emergency-vehicles.js';
 import { cannonCamera, cannonMount } from './fire-engine-controls.js';
+import { createMedicalRescue } from './medical-rescue.js';
 
 const dispatchCue = [[580, { duration: 0.12, level: 0.13 }], [780, { duration: 0.22, level: 0.12 }]];
 const successCue = [[530, { duration: 0.13, level: 0.13 }], [715, { duration: 0.13, level: 0.13 }],
@@ -70,6 +71,9 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   const fire = createFireEffects(THREE, kit, scene);
   const patient = createServicePerson(THREE, kit, scene, 'patient', 'Injured patient').root;
   const stretcher = createStretcher(THREE, kit, scene);
+  const medicalCheckpoint = createFireCheckpoint(THREE, scene, 'Paramedic response checkpoint');
+  const medical = createMedicalRescue(THREE, scene, kit, patient, stretcher, reducedMotion);
+  const protectWreck = registerActorFootprint(obstacles, 2.05, 4.40, 1.45);
   const suspect = createSuspect(THREE, kit, scene);
   const policeCheckpoint = createFireCheckpoint(THREE, scene, 'Police response checkpoint');
   const arrestOfficer = createServicePerson(THREE, kit, scene, 'police', 'Arresting officer');
@@ -83,7 +87,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   let time = 0;
   let viewer = camera?.position;
   let strength = 1, pumping = false, hoseWait = 0;
-  let transfer = null;
+  let medicalReturn = null;
   let fireCheckpoint = null;
   let arrest = null, policeReturn = null;
   let objective = null;
@@ -98,18 +102,20 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         notify('Dispatch: a house is on fire.');
       },
       clear() { pumping = false; hoseWait = 0; fireCheckpoint = null; checkpoint.clear(); fire.clear(); } },
-    { id: 'paramedic', title: 'Paramedic', total: 4, points: incidents.paramedic,
+    { id: 'paramedic', title: 'Paramedic', total: 2, points: incidents.paramedic,
       begin({ point }) {
-        patient.position.set(point.x, 0.34, point.z);
-        patient.rotation.set(-Math.PI / 2, 0.34, 0, 'YXZ');
-        patient.visible = true;
-        notify('Dispatch: a patient needs transport.');
+        medical.begin(point);
+        medicalCheckpoint.show(point.checkpoint);
+        protectWreck(medical.wreck);
+        protectPatient(patient,-0.78);
+        world.collisionGrid.refreshDynamic();
+        notify('Dispatch: a car accident. Follow the red checkpoint.');
       },
       clear() {
-        transfer = null;
-        patient.visible = false;
-        stretcher.visible = false;
+        medical.clear(); medicalCheckpoint.clear(); medicalReturn=null;
         fleet.paramedic.model.setRearDoors(false);
+        fleet.paramedic.driving?.setStation(undefined);
+        protectWreck(medical.wreck);protectPatient(patient);
       } },
     { id: 'police', title: 'Police Officer', total: 2, points: incidents.police,
       begin({ point }) {
@@ -124,20 +130,15 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
       } },
   ], { random, onFinish(id, allComplete) {
     const { service, model } = fleet[id];
-    if (id === 'paramedic') model.reset();
     world.collisionGrid.refreshDynamic();
     marker.clear();
     objective = null;
     playCue(successCue);
     notify(id === 'firefighter' ? 'Fire engine parked. You can exit the cab.' :
       id === 'police' ? 'Patrol car parked. Suspect delivered to the station.' :
-      service.title + ' call complete. Your vehicle is ready back at the station.');
+      'Ambulance parked. Patient delivered to Hospital.');
     if (allComplete) completeLevel('career-city');
   } });
-
-  function parked(id) {
-    return !Object.values(fleet).some(entry => entry.driving.active) && mission.active?.id === id;
-  }
 
   const ambulanceRear = () => relative(fleet.paramedic.model, 0, -fleet.paramedic.service.depth / 2 - 0.93);
   function clearBetween(from, to, floor, ignore) {
@@ -158,16 +159,8 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   function policePrompt() {
     return mission.active?.id === 'police' ? hiddenPrompt : undefined;
   }
-  function rearInReach(point) {
-    const rear = ambulanceRear();
-    return distance(rear, point) <= 9.4 && clearBetween(rear, point, 0.25);
-  }
-  function canLoad() {
-    return parked('paramedic') && mission.active.phase === 'respond' && rearInReach(mission.active.point);
-  }
-  function canUnload() {
-    return parked('paramedic') && mission.active.phase === 'transport' &&
-      distance(fleet.paramedic.model.ground.position, hospitalDrop) < 5.2;
+  function medicalPrompt() {
+    return mission.active?.id === 'paramedic' ? hiddenPrompt : undefined;
   }
   function interaction(label, position, radius, active, act) {
     return { label, radius,
@@ -175,50 +168,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
       get active() { return active(); }, act,
     };
   }
-  const interactions = [
-    ...staff.interactions,
-    interaction('Lift patient onto stretcher', () => mission.active?.point, 2.0, canLoad, () => {
-      if (!canLoad() || distance(viewer, mission.active.point) > 2.2) return;
-      const point = mission.active.point;
-      const rear = ambulanceRear();
-      stretcher.visible = true;
-      positionStretcher(point.x, 0.1, point.z, turn(point, rear));
-      mission.advance('stretcher');
-      playCue(dispatchCue);
-    }),
-    interaction('Load stretcher into ambulance', () => stretcher.position, 2.15,
-      () => parked('paramedic') && mission.active.phase === 'stretcher' && rearInReach(stretcher.position),
-      () => {
-        if (!parked('paramedic') || mission.active.phase !== 'stretcher' || distance(viewer, stretcher.position) > 2.35) return;
-        const rear = ambulanceRear();
-        if (!rearInReach(stretcher.position)) return;
-        transfer = { from: stretcher.position.clone(), to: rear, elapsed: 0 };
-        fleet.paramedic.model.setRearDoors(true);
-        mission.advance('loading');
-      }),
-    interaction('Unload patient at Hospital', ambulanceRear, 2.25, canUnload, () => {
-      if (!canUnload() || distance(viewer, ambulanceRear()) > 2.45) return;
-      const rear = ambulanceRear();
-      stretcher.visible = patient.visible = true;
-      fleet.paramedic.model.setRearDoors(true);
-      positionStretcher(rear.x, 0.11, rear.z, turn(rear, hospitalBed));
-      mission.advance('ward');
-    }),
-    interaction('Hand patient over to hospital staff', () => hospitalBed, 2.35,
-      () => parked('paramedic') && mission.active.phase === 'ward' && distance(stretcher.position, hospitalBed) < 2.3,
-      () => {
-        if (parked('paramedic') && mission.active.phase === 'ward' && distance(viewer, hospitalBed) < 2.5 &&
-            distance(stretcher.position, hospitalBed) < 2.3) mission.finish();
-      }),
-
-  ];
-
-  function positionStretcher(x, y, z, yaw) {
-    stretcher.position.set(x, y, z);
-    stretcher.rotation.y = yaw;
-    patient.position.set(x, y + 0.93, z);
-    patient.rotation.set(-Math.PI / 2, yaw, 0, 'YXZ');
-  }
+  const interactions = [...staff.interactions];
 
   function updateFire(dt) {
     const { point, phase } = mission.active;
@@ -368,60 +318,55 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     if(driving.active&&distance(car,p)<=4.4&&clearBetween(car,p,0.7,model.ownObstacles[0]))beginArrest();
   }
 
+  function medicalCamera(focus, yaw, prefer=1){
+    const {model,driving}=fleet.paramedic,car=model.ground.position;
+    const c=Math.cos(yaw),s=Math.sin(yaw);
+    const candidates=[prefer,-prefer].map(side=>({x:focus.x+c*side*4.4+s*1.1,z:focus.z-s*side*4.4+c*1.1}));
+    const eye=candidates.find(p=>clearBetween(p,focus,2.5,model.ownObstacles[0]))??candidates[0];
+    const cy=Math.cos(model.ground.rotation.y),sy=Math.sin(model.ground.rotation.y),dx=eye.x-car.x,dz=eye.z-car.z;
+    driving.setStation({parked:true,seatX:cy*dx-sy*dz,seatZ:sy*dx+cy*dz,eyeHeight:2.65,groundRelative:false,heading:turn(eye,focus),pitch:-.34});
+  }
   function updateMedical(dt) {
-    const { phase, point } = mission.active;
-    if (phase === 'loading') {
-      transfer.elapsed += dt;
-      const t = Math.min(1, transfer.elapsed / (reducedMotion() ? 0.65 : 2.35));
-      const { from, to } = transfer;
-      if (t < 0.71) {
-        const roll = t / 0.71;
-        positionStretcher(THREE.MathUtils.lerp(from.x, to.x, roll), THREE.MathUtils.lerp(from.y, to.y + 0.12, roll),
-          THREE.MathUtils.lerp(from.z, to.z, roll), turn(from, to));
-      } else {
-        const slide = (t - 0.71) / 0.29;
-        const model = fleet.paramedic.model;
-        const dock = relative(model, 0, -fleet.paramedic.service.depth / 2 - 0.93 + 2.05 * slide);
-        positionStretcher(dock.x, dock.y + 0.12 + slide * 0.43, dock.z, model.ground.rotation.y);
-      }
-      if (t === 1) {
-        transfer = null;
-        fleet.paramedic.model.setRearDoors(false);
-        stretcher.visible = patient.visible = false;
-        mission.advance('transport');
+    const {phase,point}=mission.active,{model,driving}=fleet.paramedic,car=model.ground.position;
+    if(phase==='return'){
+      objective={position:medicalReturn,hint:'Return the ambulance to the amber checkpoint inside the Hospital garage'};
+      if(driving.active&&Math.abs(car.x-medicalReturn.x)<.88&&Math.abs(car.z-medicalReturn.z)<1.05&&
+        Math.abs(Math.cos(model.ground.rotation.y))>.93)mission.finish();
+      return;
+    }
+    medical.updateSmoke(time,!viewer||distance(viewer,point)>105);
+    if(phase==='respond'){
+      objective={position:point.checkpoint,hint:'Drive the ambulance into the red accident checkpoint'};
+      if(!driving.active||distance(car,point.checkpoint)>1.85)return;
+      medicalCheckpoint.clear();
+      medical.startLift();
+      medicalCamera(point,point.yaw,1);
+      mission.advance('rescuing');
+      notify('Paramedics are lifting the patient onto the stretcher.');
+      return;
+    }
+    objective={position:point,hideMarker:true,hint:'Paramedics are rescuing the patient'};
+    if(medical.update(dt)){
+      // Cut to the back of the stationary ambulance for loading. This avoids
+      // carrying the stretcher through the vehicle if it approached in reverse.
+      if(medical.stage==='lift'){
+        const rear=ambulanceRear();
+        medical.startLoad(rear,model.ground.rotation.y);
+        model.setRearDoors(true);
+        medicalCamera(rear,model.ground.rotation.y,1);
+        notify('Loading the patient into the ambulance.');
+      }else{
+        medical.clear();
+        model.setRearDoors(false);
+        driving.setStation(undefined);
+        medicalReturn={x:model.homeX,z:model.homeZ,y:.12};
+        medicalCheckpoint.show(medicalReturn,true);
+        mission.advance('return');
+        objective={position:medicalReturn,hint:'Patient secured. Return to Hospital'};
+        notify('Patient secured. Return to the Hospital garage.');
         playCue(dispatchCue);
       }
     }
-    if (phase === 'ward' && viewer && parked('paramedic')) {
-      const p = stretcher.position;
-      const gap = distance(p, viewer);
-      if (gap > 0.93) {
-        // The stretcher follows along the player's route rather than passing through corners.
-        const step = Math.min(dt * 4.7, gap - 0.93);
-        const x = p.x + (viewer.x - p.x) / gap * step;
-        const z = p.z + (viewer.z - p.z) / gap * step;
-        const next = { x, z };
-        if (!collisionCandidates(world, x, z).some(obstacle => obstacle.height > 0.25 && overlaps(obstacle, x, z))) {
-          positionStretcher(x, 0.11, z, turn(p, next));
-        } else {
-          for (const slide of [{ x, z: p.z }, { x: p.x, z }]) {
-            if (!collisionCandidates(world, slide.x, slide.z).some(obstacle =>
-              obstacle.height > 0.25 && overlaps(obstacle, slide.x, slide.z))) {
-              positionStretcher(slide.x, 0.11, slide.z, turn(p, slide));
-              break;
-            }
-          }
-        }
-      }
-    }
-    const briefing = {
-      respond: { position: point, hint: 'Park with the rear doors near the patient, exit, and lift them onto the stretcher' },
-      stretcher: { position: stretcher.position, hint: 'Load the stretcher into the back of the ambulance' },
-      loading: { position: ambulanceRear(), hint: 'The stretcher is being loaded' },
-      transport: { position: hospitalDrop, hint: 'Return to the Hospital ambulance bay and unload the patient' },
-      ward: { position: hospitalBed, hint: 'Walk through the ambulance bay and guide the stretcher to Treatment' },
-    };
-    objective = briefing[mission.active.phase];
   }
 
   function update(dt, position) {
@@ -453,7 +398,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
       }
       const response = mission.active?.id === service.id && (!viewer || distance(viewer, current) < 84);
       model.updateLights(response, time, reducedMotion(), driving.active &&
-        !(service.id==='police' && mission.active?.phase==='arresting'));
+        !((service.id==='police' && mission.active?.phase==='arresting') || (service.id==='paramedic' && mission.active?.phase==='rescuing')));
     }
     switch (mission.active?.id) {
       case 'firefighter': updateFire(dt); break;
@@ -462,6 +407,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     }
     if (objective?.hideMarker) marker.clear();
     else if (objective) marker.point(objective.position, time, reducedMotion());
+    protectWreck(medical.wreck);
     protectPatient(patient, -0.78);
     protectSuspect(suspect.root);
     world.collisionGrid.refreshDynamic();
@@ -479,6 +425,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
       entry.previous = null;
       entry.sirenWait = 0;
     }
+    protectWreck(medical.wreck);
     protectPatient(patient);
     protectSuspect(suspect.root);
     world.collisionGrid.refreshDynamic();
@@ -491,11 +438,12 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         const { service, model } = entry;
         const canBoard = () => !Object.values(fleet).some(other => other !== entry && other.driving?.active) &&
           (!mission.active || (mission.active.id === service.id &&
-            !['loading', 'stretcher', 'ward', 'arresting'].includes(mission.active.phase)));
+            !['rescuing', 'arresting'].includes(mission.active.phase)));
         const traversal = { getVehicleExitHeight: (x, z) => floorHeight(visit, x, z, 0.2) };
         entry.driving = driveServiceVehicle({ THREE, camera, obstacles, traversal, collisionGrid: visit.collisionGrid,
           width: bounds.width, depth: bounds.depth, reducedMotion, playCue, notify,
           ...(service.id === 'firefighter' && { getPrompt: firePrompt }),
+          ...(service.id === 'paramedic' && { getPrompt: medicalPrompt }),
           ...(service.id === 'police' && { getPrompt: policePrompt }) }, model, service, canBoard);
         interactions.push(...entry.driving.interactions);
         const callPoint = { x: service.lot.x + 8.2, z: service.lot.z + service.front + 1.9 };

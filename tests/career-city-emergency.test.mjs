@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import city from '../areas/career-city/index.js';
-import { hospitalBed, hospitalDrop, incidents, services } from '../areas/career-city/emergency-layout.js';
+import { incidents, services } from '../areas/career-city/emergency-layout.js';
 import { fireStationDeck } from '../areas/career-city/fire-station.js';
 import { createDynamicMissions } from '../core/dynamic-missions.js';
 import { nearestInteraction } from '../core/interactions.js';
@@ -138,11 +138,9 @@ test('every emergency garage can be driven onto the road and dispatch requires a
     assert.ok(h.object(service.vehicle).position.z > -24, service.vehicle + ' clears the apron');
     assert.equal(h.object(marker).visible, true);
     for (const other of services.filter(other => other !== service)) assert.equal(h.item('Drive ' + other.vehicle).active, false);
-    if (service === fire || service === police) {
-      assert.equal(h.prompt().active, false);
-      h.prompt().act();
-      assert.ok(h.prompt(), 'the driver remains seated during the incident');
-    } else h.exit();
+    assert.equal(h.prompt().active, false);
+    h.prompt().act();
+    assert.ok(h.prompt(), 'the driver remains seated during the incident');
     h.world.reset();
     assert.equal(h.object(marker).visible, false);
   }
@@ -297,68 +295,48 @@ test('the connected firehouse has four reachable crew rooms and only Bay 01 can 
     'Firefighter in the locker room', 'Firefighter seated in the locker room', 'Firefighter locker conversation 2', 'Firefighter locker conversation 3']) assert.ok(h.object(name));
 });
 
-test('Paramedic can load each of five patients, drive them back, and guide the stretcher to Treatment', () => {
+test('Paramedic responds to each crash, automatically rescues the patient and returns to the garage', () => {
   for (const [index, point] of incidents.paramedic.entries()) {
-    const h = harness(() => (index + 0.1) / 5);
-    h.board(medical);
-    h.run(0.7, { x: 0, y: -1 });
-    const patient = h.object('Injured patient'), stretcher = h.object('Wheeled stretcher');
-    assert.equal(patient.position.x, point.x);
-    assert.equal(patient.position.z, point.z);
-    let loaded = false;
-    if (index === 0) {
-      h.run(0.8);
-      h.travel(medical, h.object(medical.vehicle).position.x, -20);
-      h.travel(medical, point.roadX, -20);
-      h.travel(medical, point.roadX, point.roadZ, true);
-      h.exit();
-      h.visit(point.x, point.z);
-      loaded = h.item('Lift patient onto stretcher').active;
-    } else for (const yaw of [0, Math.PI, Math.PI / 2, -Math.PI / 2]) {
-      h.relocateVehicle(medical, point.roadX, point.roadZ, yaw);
-      h.exit();
-      h.visit(point.x, point.z);
-      if (h.item('Lift patient onto stretcher').active) { loaded = true; break; }
-      h.board(medical);
-    }
-    assert.ok(loaded, 'the ambulance can stage near patient ' + index);
-    h.tell('Lift patient onto stretcher');
-    assert.equal(stretcher.visible, true);
-    h.tell('Load stretcher into ambulance');
-    h.run(2.5);
-    assert.equal(patient.visible, false);
-    assert.equal(stretcher.visible, false);
-    h.board(medical);
-    if (index === 0) {
-      h.travel(medical, point.roadX, -20);
-      h.travel(medical, hospitalDrop.x, -20);
-      h.travel(medical, hospitalDrop.x, hospitalDrop.z, true);
-    } else h.relocateVehicle(medical, hospitalDrop.x, hospitalDrop.z, 0);
+    const h=harness(()=>(index+.1)/5);
+    const car=h.object(medical.vehicle),home=car.position.clone();
+    const patient=h.object('Injured patient'),stretcher=h.object('Wheeled stretcher');
+    const wreck=h.object('Paramedic crashed car'),debris=h.object('Paramedic crash debris');
+    const beam=h.object('Paramedic response checkpoint');
+    const crew=[h.object('Rescue paramedic 1'),h.object('Rescue paramedic 2')];
+    assert.equal(wreck.visible,false);assert.equal(patient.visible,false);
+    assert.equal(h.item('Lift patient onto stretcher'),undefined);
+    assert.equal(h.item('Unload patient at Hospital'),undefined);
+    h.board(medical);h.run(.7,{x:0,y:-1});
+    assert.equal(wreck.visible,true);assert.equal(debris.visible,true);
+    assert.equal(patient.visible,true);assert.equal(stretcher.visible,false);
+    assert.equal(beam.visible,true);assert.equal(beam.children[0].material.color.getHex(),0xff3a35);
+    assert.deepEqual([beam.position.x,beam.position.z],[point.checkpoint.x,point.checkpoint.z]);
+    assert.equal(h.prompt().active,false);
+    assert.ok(h.world.obstacles.some(o=>o.dynamicCollision&&o.footprint?.x===wreck.position.x&&o.height>0));
+    h.relocateVehicle(medical,point.checkpoint.x,point.checkpoint.z,point.yaw);
+    assert.equal(stretcher.visible,true);
+    assert.ok(crew.every(a=>a.visible));
+    assert.equal(beam.visible,false);
+    const parked=car.position.clone();
+    h.run(.5,{x:1,y:-1});
+    assert.deepEqual(car.position.toArray(),parked.toArray());
+    h.run(4.1);
+    assert.equal(patient.visible,true);
+    assert.equal(stretcher.visible,true);
+    h.run(2.6);
+    assert.equal(wreck.visible,false);assert.equal(debris.visible,false);
+    assert.equal(patient.visible,false);assert.equal(stretcher.visible,false);
+    assert.ok(crew.every(a=>!a.visible));
+    assert.equal(h.row(medical.id).complete,false);
+    assert.equal(h.row(medical.id).current,1);
+    assert.equal(beam.visible,true);assert.equal(beam.children[0].material.color.getHex(),0xffcb5b);
+    h.relocateVehicle(medical,home.x,home.z,0);
+    assert.equal(h.row(medical.id).complete,true);
+    assert.equal(beam.visible,false);
+    assert.equal(h.prompt().label,'Exit Ambulance');
     h.exit();
-    const unloading = h.item('Unload patient at Hospital');
-    h.visit(unloading.x, unloading.z);
-    h.tell('Unload patient at Hospital');
-    assert.equal(stretcher.visible, true);
-    // Navigate around the parked ambulance, through its bay, then cross
-    // the interior to the side of the marked treatment bed.
-    for (const [x, z] of [[-44.3, -34.65], [-44.3, -39.2], [-44.1, -42.1], [-39.8, -45.5], [-31.5, -46.68],
-      [-29.68, -46.68], [-29.68, -48.2]]) {
-      const start = h.camera.position.clone();
-      const steps = Math.ceil(Math.hypot(x - start.x, z - start.z) / 0.21);
-      for (let i = 1; i <= steps; i++) {
-        const nx = start.x + (x - start.x) * i / steps, nz = start.z + (z - start.z) * i / steps;
-        const here = h.camera.position;
-        const feet = floorHeight(h.world, here.x, here.z, 0.2);
-        assert.notEqual(walkElevation(h.world, here, nx, nz, feet, true), null, `Treatment path at ${nx}, ${nz}`);
-        h.visit(nx, nz);
-        h.run(0.05);
-      }
-    }
-    h.run(0.8);
-    assert.ok(Math.hypot(stretcher.position.x - hospitalBed.x, stretcher.position.z - hospitalBed.z) < 2.3);
-    h.tell('Hand patient over to hospital staff');
-    assert.equal(stretcher.visible, false);
-    assert.equal(h.row(medical.id).complete, true);
+    h.world.reset();
+    assert.equal(wreck.visible,false);assert.equal(patient.visible,false);
   }
 });
 
