@@ -79,6 +79,20 @@ Matched single-frame samples in headless Chromium at 960 × 540 recorded the fol
 | East Street office entrance | 49,840 / 52,284 | 139 / 139 |
 | Full city in Drone View | 113,952 / 115,692 | 410 / 408 |
 
+## Career City emergency services
+
+Service station interiors use the existing spatial scenery batches. Vehicles keep a local instance batch for their fixed shell, plus separate wheels, glass, lights, and ambulance doors. Staff and patients use baked vertex colors on the shared humanoid rigs. The suspect retains joint-local batches and the shared distance-gated gait. One pooled incident marker, one set of fire and water effects, and one set of actors serve all 15 authored scenarios.
+
+The vehicle controller opts into the city grid for swept footprint candidates and retains its oriented-rectangle narrow phase. Parked and moving vehicles and visible incident actors update their collision bounds. The patient and suspect block vehicles and remain reachable on foot.
+
+Headless Chromium samples at 960 × 540 used matched cameras before and after furnishing the stations. Physical-device frame timing remains pending.
+
+| View | Rendered triangles, before / after | Draw calls, before / after |
+| --- | ---: | ---: |
+| Fire Station approach | 38,452 / 55,492 | 89 / 140 |
+| Hospital treatment room | 26,256 / 38,698 | 77 / 82 |
+| Police Station office | 27,874 / 36,518 | 66 / 71 |
+
 ## Manual gameplay and performance checklist
 
 - [ ] Confirm the deployed release. Open `?area=<id>&view=fps` on a physical desktop and mobile device. Record the release, device, browser, viewport, graphics and reduced-motion settings, camera coordinates, facing and mission state.

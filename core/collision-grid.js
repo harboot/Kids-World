@@ -46,7 +46,17 @@ export function createCollisionGrid(obstacles,{cellSize=8,radius=.34}={}){
       const ids=[...(cells.get(key)??[]),...(movingCells.get(key)??[]),...fallback];
       ids.sort((a,b)=>a-b);
       return ids.map(i=>obstacles[i]);
-    }
+    },
+    queryBounds(left, front, right, back) {
+      const bounds = span({ left, front, right, back });
+      if (!bounds || obstacles.length !== length) return obstacles;
+      const ids = new Set(fallback);
+      each(bounds, key => {
+        for (const id of cells.get(key) ?? []) ids.add(id);
+        for (const id of movingCells.get(key) ?? []) ids.add(id);
+      });
+      return [...ids].map(id => obstacles[id]);
+    },
   };
 }
 // Debug counters are opt-in and scoped to the active area object.
