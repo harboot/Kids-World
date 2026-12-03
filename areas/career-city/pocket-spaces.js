@@ -1,4 +1,5 @@
 import { addBench, addPlanter, addSignboard } from './props.js';
+import { schoolCampus } from './layout.js';
 
 const cream = 0xf2dfb4;
 const slate = 0x455b63;
@@ -7,7 +8,7 @@ const gold = 0xdfb069;
 const greenery = [0x729853, 0x8ba95a, 0x629566];
 
 export function addPocketSpaces(localCity) {
-  addLearningGarden(localCity({ x: -33.5, z: -56.9, yaw: 0 }));
+  addLearningGarden(localCity({ x: schoolCampus.gardenX, z: schoolCampus.gardenZ, yaw: 0 }));
   addParkingPlaza(localCity({ x: 82.8, z: -56.3, yaw: Math.PI / 2 }));
   addCycleStop(localCity({ x: 61.5, z: 4.8, yaw: Math.PI / 2 }));
   addRecyclingPoint(localCity({ x: 4.1, z: 74.2, yaw: 0 }));
@@ -35,7 +36,7 @@ function planterBed({ part, collide }, x, z, variant) {
 function addLearningGarden(city) {
   const { part, collide, sign } = city;
   paving(part, 0xdfc599, 0, 0, 15.6, 8.55);
-  paving(part, 0xe6cfa2, -11.25, 0, 6.9, 1.95);
+  // The campus owns the approach; no paving protrudes past its boundary.
   part('plane', 0xf0d5a1, -1.4, 0.101, 0, 12.4, 1.7, 1);
 
   for (const [index, x] of [-5.45, -1.77, 1.91].entries()) {

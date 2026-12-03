@@ -29,7 +29,7 @@ export const roadRoutes = [
 export const roadEdges = roadRoutes.flatMap(route => route.slice(1).map((end, i) => [route[i], end]));
 
 export const workplaceLots = [
-  { id: 'school', x: -38, z: -74, yaw: Math.PI },
+  { id: 'school', x: -39, z: -69.8, yaw: 0 },
   { id: 'bank', x: -62, z: -40, yaw: 0 },
   { id: 'hospital', x: -34, z: -40, yaw: 0 },
   { id: 'fire-station', x: 8, z: -40, yaw: 0 },
@@ -57,11 +57,11 @@ export const parkingLots = [
 // Lots face their local street or pedestrian court. Setbacks vary by frontage.
 const infill = [
   // Northwest homes and school neighborhood
-  ['rowhouse', -82, -78, north, 10, 9, 2],
-  ['house', -65, -73, north, 9, 9],
-  ['house', -56, -80, north, 8, 9],
-  ['house', -74, -62, west, 8, 8],
-  ['house', -81, -47, west, 9, 8, 1, 'fire-west-home'],
+  ['rowhouse', -82.5, -81.2, west, 8.4, 8, 2],
+  ['rowhouse', -82.5, -69.6, west, 8.4, 8, 2],
+  ['rowhouse', -82.5, -58, west, 8.4, 8, 2],
+  null, // preserve variant indices for all unrelated buildings
+  ['rowhouse', -82.5, -46.4, west, 8.4, 8, 2, 'fire-west-home'],
   // North and east skyline
   ['rowhouse', 0, -76.5, north, 8.4, 8, 2],
   ['house', 10, -76.5, north, 8.4, 8],
@@ -109,22 +109,32 @@ const infill = [
   // Third north-row home appended so unrelated building style seeds do not change.
   ['house', 20, -76.5, north, 8.4, 8],
 ];
-export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1, identity, display]) => ({
-  kind, x, z, yaw, width, depth, floors,
+export const infillLots = infill.flatMap((entry,styleSeed) => {
+  if(!entry)return [];
+  const [kind,x,z,yaw,width,depth,floors=1,identity,display]=entry;
+  return [{
+  kind, x, z, yaw, width, depth, floors, styleSeed,
   ...(kind === 'shops' ? { label: identity, display } : kind === 'house' || kind === 'rowhouse' ? { id: identity } : { tower: identity }),
   ...(z === -76.5 && yaw === north && x >= 0 && x <= 20 ? { frontage: 'north-home' } : {}),
   ...(['terraces','beacon'].includes(identity) ? { frontage: 'north-tower' } : {}),
   ...(kind==='house' && x===81.5 && yaw===east ? {frontage:'east-home'} : {}),
-}));
+  ...(kind==='rowhouse' && x===-82.5 && yaw===west ? {frontage:'west-home'} : {}),
+  }];
+});
 
+// The entire school precinct is separated from the neighbouring civic lots.
+export const schoolCampus=Object.freeze({
+ left:-76.25,right:-21.7,north:-85.1,south:-53.2,
+ gateX:-48.25,gateWidth:3.6,northGateX:-65,northGateWidth:3.6,
+ courtX:-65,courtZ:-75,gardenX:-65,gardenZ:-59.5,
+});
 export const northFrontage = Object.freeze({ sidewalkZ: -86, fenceZ: -85.25, houseFrontZ: -80.5, houseBackZ: -72.5, rearFenceZ: -71.1, plotWidth: 10 });
 
 export const eastFrontage=Object.freeze({sidewalkX:90,fenceX:89.35,frontX:85.5,backX:77.5,rearFenceX:76.15,plotWidth:10});
 export const koiGarden=Object.freeze({x:41,z:-61,width:34.8,depth:13.4,rx:9.8,rz:3.9,bridgeHalfWidth:1.30,bridgeHalfLength:5.85});
 
 export const footpaths = [
-  [[-90, -59], [-85, -59], [-85, -53], [-70, -53], [-70, -62], [-54, -62], [-54, -66], [-54, -86]],
-  [[-54, -62], [-48.25, -61], [-48.25, -26]],
+  [[-48.25, -53.2], [-48.25, -26]],
   // West-facing entrances and a path between the enlarged office and Cedar.
   [[6.1, -65.3], [8, -65.3]],
   [[-5, -56.15], [-3, -56.15]],
@@ -167,7 +177,7 @@ export const sites = {
   'auto-workshop': { name: 'Auto Workshop', color: 0x4ba8b7, trim: 0x27535c, width: 23, depth: 15, height: 6.7, bays: 3, feature: 'sawtooth' },
   restaurant: { name: 'Restaurant', color: 0xf39765, trim: 0xb52d57, width: 22, depth: 14, height: 6.8, bays: 1, feature: 'awning' },
   'post-office': { name: 'Post Office', color: 0xffd15d, trim: 0x525695, width: 22, depth: 14, height: 7, bays: 2, feature: 'envelope' },
-  school: { name: 'School', color: 0xffb45f, trim: 0xbd6051, width: 24, depth: 15, height: 7, bays: 1, feature: 'clock' },
+  school: { name: 'School', color: 0xffb45f, trim: 0xbd6051, width: 30, depth: 18, height: 8.4, bays: 1, feature: 'clock' },
   'animal-clinic': { name: 'Animal Clinic', color: 0xc7a5e1, trim: 0x685091, width: 22, depth: 14, height: 7, bays: 1, feature: 'paw' },
   'city-services': { name: 'City Services', color: 0x7caf89, trim: 0x375e52, width: 23, depth: 15, height: 7, bays: 3, feature: 'tanks' },
   bank: { name: 'Bank', color: 0xe9d3af, trim: 0x4d8879, width: 23, depth: 14, height: 7.8, bays: 1, feature: 'portico' },

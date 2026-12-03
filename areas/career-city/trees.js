@@ -1,4 +1,4 @@
-import { roadEdges, roadHalfWidth, sidewalkWidth, footpaths, walkingRoutes, infillLots, workplaceLots, sites, siteFootprint, parkingLots, park, meadow, marketSquare, eastFrontage, koiGarden } from './layout.js';
+import { roadEdges, roadHalfWidth, sidewalkWidth, footpaths, walkingRoutes, infillLots, workplaceLots, sites, siteFootprint, parkingLots, park, meadow, marketSquare, eastFrontage, koiGarden, schoolCampus } from './layout.js';
 
 import { treeSpecies, treeCanopyRadius as radius, treeRootClearance as root } from '../../core/objects/trees.js';
 export { treeSpecies } from '../../core/objects/trees.js';
@@ -28,11 +28,13 @@ export function treeSiteClearance(x,z,size,species,zone='grove',obstacles=[],pla
    if(Math.hypot(dx/15.1,dz/10.7)>1-q/12||Math.hypot(dx,dz)<4.8)return 'meadow lawn';
  }
  if(Math.hypot((x-meadow.x-8.5)/5.9,(z-meadow.z-1.2)/4.6)<1+q/4)return 'pond';
+ if(rect(x,z,schoolCampus.left,schoolCampus.right,schoolCampus.north,schoolCampus.south)<r+.25)return 'school campus';
+ if(rect(x,z,-89.6,-77.1,-85.65,-41.85)<r+.25)return 'west residential frontage';
  if(rect(x,z,eastFrontage.rearFenceX,eastFrontage.fenceX,-48.5,-28.5)<r+.28)return 'east residential yards';
  if(rect(x,z,46.9,59.2,-46.2,-43.65)<r+.35)return 'Sunset Mart stair';
  if(rect(x,z,koiGarden.x-koiGarden.width/2,koiGarden.x+koiGarden.width/2+1.5,koiGarden.z-koiGarden.depth/2,koiGarden.z+koiGarden.depth/2)<r+.28)return 'koi garden';
  if(rect(x,z,marketSquare.x-14,marketSquare.x+14,marketSquare.z-8.5,marketSquare.z+8.5)<q)return 'market';
- for(const [cx,cz,w,d] of [[-60,-56,17.5,9.5],[-30,70,7.7,12.2],[-33.5,-56.9,13,10],[82.8,-56.3,10,13],[61.5,4.8,11,7],[4.1,74.2,10,9]])if(rect(x,z,cx-w/2,cx+w/2,cz-d/2,cz+d/2)<q)return 'public space';
+ for(const [cx,cz,w,d] of [[-30,70,7.7,12.2],[82.8,-56.3,10,13],[61.5,4.8,11,7],[4.1,74.2,10,9]])if(rect(x,z,cx-w/2,cx+w/2,cz-d/2,cz+d/2)<q)return 'public space';
  for(const lot of infillLots){
    const [u,v]=local(lot,x,z),w=lot.width/2,d=lot.depth/2;
    if(rect(u,v,-w,w,-d,d)<r+.28)return 'building';
