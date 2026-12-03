@@ -252,6 +252,11 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       drone ??= createDroneView(THREE, {
         game, canvas, aspect: () => camera.aspect, enabled: playing, invalidate: view.invalidate,
         exit() { changeDroneView(false); },
+        placePlayer(landing) {
+          // Do not strand an active vehicle, scripted camera or seat controller.
+          if (player.seated) return 'Exit your vehicle or activity before placing the player.';
+          relocate({ ...landing, yaw: camera.rotation.y, pitch: 0 }, landing.elevation);
+        },
       });
       drone.start(visit);
       controls.clear();
@@ -329,10 +334,10 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     finishStartup();
   }
 
-  function relocate(spawn) {
+  function relocate(spawn, ground) {
     controls.clear();
     stepDistance = 0;
-    player.reset(spawn, worlds.active.area);
+    player.reset(spawn, worlds.active.area, ground);
   }
 
   function preparePresentation({ definition, area }) {

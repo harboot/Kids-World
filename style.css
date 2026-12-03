@@ -601,6 +601,9 @@ kbd {
 }
 .drone-feedback { margin: 5px 0 0; color: var(--muted); }
 .drone-feedback:empty { margin: 0; }
+.drone-zoom { display: flex; align-items: center; gap: 8px; margin-top: 6px; min-height: 28px; }
+.drone-zoom input { width: 112px; max-width: 36vw; margin: 0; accent-color: var(--accent); touch-action: pan-y; }
+.drone-zoom output { min-width: 3.7em; font-variant-numeric: tabular-nums; color: var(--muted); }
 .drone-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
 .drone-actions button, .drone-entry {
   min-height: 44px;

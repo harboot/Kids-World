@@ -79,9 +79,14 @@
       <p id="drone-area" class="drone-area"></p>
       <output id="drone-coordinates" class="drone-coordinates" hidden></output>
       <p id="drone-feedback" class="drone-feedback" role="status"></p>
+      <label class="drone-zoom" for="drone-zoom">
+        <span>Zoom</span>
+        <input id="drone-zoom" type="range" min="0" max="100" step="any" value="7.45">
+        <output id="drone-zoom-value" for="drone-zoom">1.0×</output>
+      </label>
       <div class="drone-actions">
         <button id="drone-copy" type="button" disabled>Copy Coordinates</button>
-        <button id="drone-reset" type="button">Reset View</button>
+        <button id="drone-place" type="button" disabled>Place Player</button>
         <button id="drone-exit" type="button">Exit Drone</button>
       </div>
     </aside>

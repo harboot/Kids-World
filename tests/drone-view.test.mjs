@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createControls } from '../core/controls.js';
-import { bindDroneControls, createDroneCamera, createDroneView, isDroneView, replaceDroneView } from '../core/drone-view.js';
+import { bindDroneControls, createDroneCamera, createDroneView, droneLanding, isDroneView, replaceDroneView } from '../core/drone-view.js';
 import { createPlayer } from '../core/player.js';
 import { resolveArea } from '../core/world-manager.js';
 import { areas } from '../game.js';
@@ -65,7 +65,7 @@ test('the overhead camera fits the map, keeps north up, and refits on portrait r
   assert.equal(drone.focus(definition, next, 0.5), false);
 });
 
-test('pan and cursor-centered zoom clamp to the map and Reset View restores the overview', () => {
+test('pan and cursor-centered zoom clamp to the map and internal reset restores the overview', () => {
   const drone = createDroneCamera(THREE);
   drone.focus({ width: 80, depth: 50 }, undefined, 2);
   const { camera } = drone;
@@ -151,14 +151,16 @@ test('inspection keeps the player pose, world visibility, and marker scoped to t
   const browser = new EventTarget();
   const copied = [];
   browser.navigator = { clipboard: { async writeText(text) { copied.push(text); } } };
-  const nodes = Object.fromEntries(['panel', 'area', 'coordinates', 'copy', 'reset', 'exit', 'feedback', 'marker']
+  const nodes = Object.fromEntries(['panel', 'area', 'coordinates', 'copy', 'place', 'zoom', 'zoom-value', 'exit', 'feedback', 'marker']
     .map(id => ['#drone-' + id, new Element()]));
   const game = new Element();
   game.ownerDocument = { defaultView: browser };
   game.querySelector = id => nodes[id];
   const canvas = new Element();
+  const placed = [];
   const drone = createDroneView(THREE, {
     game, canvas, aspect: () => 2, enabled: () => true, invalidate() {}, exit() { drone.stop(); },
+    placePlayer(landing) { placed.push(landing); },
   });
   const scene = new THREE.Scene();
   const player = new THREE.PerspectiveCamera();
@@ -172,10 +174,15 @@ test('inspection keeps the player pose, world visibility, and marker scoped to t
   ground.position.y = 3;
   scene.add(ground);
   const lifetime = new AbortController();
-  const visit = { definition: { title: 'Room', canvasLabel: 'Player view', width: 8, depth: 8 }, area: {}, scene, lifetime, viewmodel };
+  const visit = { definition: { title: 'Room', canvasLabel: 'Player view', width: 8, depth: 8 }, area: { obstacles: [], getGroundHeight: () => 3 }, scene, lifetime, viewmodel };
   drone.start(visit);
   assert.equal(viewmodel.visible, false);
   assert.equal(nodes['#drone-coordinates'].hidden, true);
+  assert.equal(nodes['#drone-place'].disabled, true);
+  nodes['#drone-zoom'].value = '100';
+  nodes['#drone-zoom'].dispatchEvent(new Event('input'));
+  near(drone.camera.zoom, 16);
+  assert.equal(nodes['#drone-zoom-value'].textContent, '16.0×');
   const clickGround = () => {
     pointer(canvas, 'pointerdown', 1, 420, 230);
     pointer(canvas, 'pointerup', 1, 420, 230);
@@ -200,6 +207,15 @@ test('inspection keeps the player pose, world visibility, and marker scoped to t
   assert.equal(viewmodel.visible, true);
   assert.deepEqual([player.position.toArray(), player.quaternion.toArray()], pose);
 
+  drone.start(visit);
+  clickGround();
+  assert.equal(nodes['#drone-place'].disabled, false);
+  nodes['#drone-place'].dispatchEvent(new Event('click'));
+  assert.equal(placed.length, 1);
+  near(placed[0].x, 0);
+  near(placed[0].z, 0);
+  near(placed[0].elevation, 3);
+  assert.equal(drone.camera, undefined);
   viewmodel.visible = false;
   drone.start(visit);
   assert.equal(nodes['#drone-panel'].hidden, false);
@@ -295,4 +311,16 @@ test('normal keyboard, mouse, and touch controls resume after drone input releas
   assert.ok(controls.sample(0.05).x > 0);
   pointer(joystick, 'pointerup', 1, 500, 230);
   assert.equal(controls.sample(0.05).length(), 0);
+});
+
+test('drone landing respects world floors, bounds, and standing clearance', () => {
+  const visit = { definition: { width: 20, depth: 20 }, area: { obstacles: [] } };
+  assert.deepEqual(droneLanding(visit, { x: 1, y: 0, z: 2 }), { x: 1, z: 2, elevation: 0 });
+  assert.equal(droneLanding(visit, { x: 1, y: 7, z: 2 }), null);
+  assert.equal(droneLanding(visit, { x: 11, y: 0, z: 2 }), null);
+  visit.area.getCeilingHeight = () => 1;
+  assert.equal(droneLanding(visit, { x: 1, y: 0, z: 2 }), null);
+  delete visit.area.getCeilingHeight;
+  visit.area.obstacles.push({ left: -2, right: 2, front: -2, back: 2, height: 0.2 });
+  assert.deepEqual(droneLanding(visit, { x: 0, y: 0.2, z: 0 }), { x: 0, z: 0, elevation: 0.2 });
 });

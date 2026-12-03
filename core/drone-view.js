@@ -1,10 +1,30 @@
 import { createCoordinatePicker, formatCoordinate, formatCoordinates } from './coordinate-picker.js';
 import { releaseCapture } from './controls.js';
+import { floorHeight, overlaps, PLAYER_RADIUS } from './movement.js';
+import { EYE_HEIGHT } from './player.js';
 
 const fitMargin = 1.12;
 const minZoom = 0.8;
 const maxZoom = 16;
 const dragThreshold = 6;
+const zoomFromSlider = value => minZoom * Math.pow(maxZoom / minZoom, value / 100);
+const sliderFromZoom = zoom => 100 * Math.log(zoom / minZoom) / Math.log(maxZoom / minZoom);
+
+// Use the real walking surface, not an unsupported visual roof or decoration.
+export function droneLanding(visit, point) {
+  if (!point || ![point.x, point.y, point.z].every(Number.isFinite)) return null;
+  const { x, y, z } = point;
+  const { area, definition } = visit;
+  if (Math.abs(x) > definition.width / 2 - PLAYER_RADIUS ||
+      Math.abs(z) > definition.depth / 2 - PLAYER_RADIUS) return null;
+  const elevation = floorHeight(area, x, z, y + 0.225);
+  if (!Number.isFinite(elevation) || Math.abs(elevation - y) > 0.30) return null;
+  if (area.blocksGround?.(x, z, PLAYER_RADIUS, elevation, { x, z }) ||
+      area.animals?.blocks(x, z, elevation) ||
+      (area.getCeilingHeight?.(x, z, elevation) ?? Infinity) < elevation + EYE_HEIGHT + 0.14) return null;
+  if ((area.obstacles ?? []).some(o => o.height > elevation + 0.001 && overlaps(o, x, z))) return null;
+  return { x, z, elevation };
+}
 
 export function isDroneView(url) {
   return url.searchParams.get('view') === 'drone';
@@ -154,13 +174,15 @@ export function bindDroneControls(canvas, { signal, enabled, pan, zoom, select }
   return clear;
 }
 
-export function createDroneView(THREE, { game, canvas, aspect, enabled, invalidate, exit }) {
+export function createDroneView(THREE, { game, canvas, aspect, enabled, invalidate, exit, placePlayer }) {
   const browser = game.ownerDocument.defaultView;
   const panel = game.querySelector('#drone-panel');
   const title = game.querySelector('#drone-area');
   const coordinates = game.querySelector('#drone-coordinates');
   const copy = game.querySelector('#drone-copy');
-  const reset = game.querySelector('#drone-reset');
+  const place = game.querySelector('#drone-place');
+  const zoomSlider = game.querySelector('#drone-zoom');
+  const zoomValue = game.querySelector('#drone-zoom-value');
   const exitButton = game.querySelector('#drone-exit');
   const feedback = game.querySelector('#drone-feedback');
   const marker = game.querySelector('#drone-marker');
@@ -170,6 +192,8 @@ export function createDroneView(THREE, { game, canvas, aspect, enabled, invalida
   let visit, input, cancelGesture, originalVisibility, point, feedbackTimer;
 
   function updateMarker() {
+    zoomSlider.value = String(sliderFromZoom(orbit.camera.zoom));
+    zoomValue.textContent = `${orbit.camera.zoom.toFixed(1)}×`;
     if (point) {
       screen.copy(point).project(orbit.camera);
       marker.hidden = Math.abs(screen.x) > 1 || Math.abs(screen.y) > 1;
@@ -188,6 +212,7 @@ export function createDroneView(THREE, { game, canvas, aspect, enabled, invalida
   function select(next) {
     point = next;
     copy.disabled = !point;
+    place.disabled = !point;
     coordinates.hidden = !point;
     if (point) {
       coordinates.textContent = `X: ${formatCoordinate(point.x)}  Y: ${formatCoordinate(point.y)}  Z: ${formatCoordinate(point.z)}`;
@@ -248,9 +273,24 @@ export function createDroneView(THREE, { game, canvas, aspect, enabled, invalida
       },
     });
 
-    reset.addEventListener('click', () => {
-      orbit.reset();
+    zoomSlider.addEventListener('input', () => {
+      if (!enabled()) return;
+      const rect = canvas.getBoundingClientRect();
+      const next = zoomFromSlider(Number(zoomSlider.value));
+      orbit.zoom(next / orbit.camera.zoom, rect.left + rect.width / 2,
+        rect.top + rect.height / 2, rect);
       updateMarker();
+    }, { signal });
+    place.addEventListener('click', () => {
+      if (!enabled() || !point) return;
+      const landing = droneLanding(visit, point);
+      if (!landing) {
+        message('Choose a clear, walkable surface.', true);
+        return;
+      }
+      const error = placePlayer?.(landing);
+      if (error) { message(error, true); return; }
+      if (placePlayer) exit();
     }, { signal });
     exitButton.addEventListener('click', exit, { signal });
     browser.addEventListener('keydown', event => {
