@@ -93,14 +93,14 @@ export function createServicePerson(THREE, kit, parent, id, name) {
 
 export function stationStaff(THREE, scene, kit, services, reducedMotion, notify) {
   const tips = {
-    firefighter: 'Drive the fire engine to the call. Park with a clear view of the flames and operate the pump behind the truck.',
+    firefighter: 'Drive the fire engine to the call. Drive into the red checkpoint, use the roof water cannon, then return to Bay 01.',
     paramedic: 'Park with the rear doors close to the patient. Load the stretcher, then return to the ambulance bay.',
     police: 'Follow the dispatch marker to the Bank. Step out near the suspect and ask them to stop.',
   };
   const staff = services.map(service => {
     const { id, title, lot } = service;
     const { root, head } = createServicePerson(THREE, kit, scene, id, title + ' on duty');
-    const [x, z] = worldPoint(lot, id === 'firefighter' ? 5.8 : 7.7, id === 'police' ? -4.1 : id === 'firefighter' ? -3.65 : -5.02);
+    const [x, z] = worldPoint(lot, id === 'firefighter' ? 7.15 : 7.7, id === 'police' ? -4.1 : id === 'firefighter' ? -2.75 : -5.02);
     root.position.set(x, curb, z);
     root.rotation.y = lot.yaw - 0.35;
     return { root, head, pose: createAnimationDistanceGate(),

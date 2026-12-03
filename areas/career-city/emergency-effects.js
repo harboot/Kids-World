@@ -17,6 +17,34 @@ export function createDispatchMarker(THREE, kit, scene) {
   };
 }
 
+export function createFireCheckpoint(THREE, scene) {
+  const root = new THREE.Group();
+  root.name = 'Fire response checkpoint';
+  const color = new THREE.Color();
+  const glow = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.24, depthWrite: false, fog: false,
+    side: THREE.DoubleSide, toneMapped: false });
+  const solid = new THREE.MeshBasicMaterial({ toneMapped: false, fog: false });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.75, 42, 12, 1, true), glow);
+  beam.position.y = 21;
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 42, 8, 1, true), glow);
+  core.position.y = 21;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.83, 0.095, 7, 32).rotateX(-Math.PI / 2), solid);
+  ring.position.y = 0.12;
+  root.add(beam, core, ring);
+  root.visible = false;
+  scene.add(root);
+  return {
+    show(point, returning = false) {
+      root.position.set(point.x, point.y ?? 0.03, point.z);
+      color.setHex(returning ? 0xffcb5b : 0xff3a35);
+      glow.color.copy(color);
+      solid.color.copy(color);
+      root.visible = true;
+    },
+    clear() { root.visible = false; },
+  };
+}
+
 export function createFireEffects(THREE, kit, scene) {
   const fire = new THREE.Group(), water = new THREE.Group();
   fire.name = 'House fire';

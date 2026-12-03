@@ -1,4 +1,5 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
+import { convexPolygonOverlapsVehicle } from '../../core/vehicle-driving.js';
 import { footpaths, roadRoutes, roadHalfWidth, sidewalkWidth, siteFootprint, sites, workplaceLots, parkingLots, infillLots, walkingRoutes, worldPoint } from './layout.js';
 
 export const curb = 0.12;
@@ -67,7 +68,8 @@ function paveNetwork(THREE, scene, city, routes, halfWidth, walkWidth, height, c
 
   function polygon(points, y, shade) {
     tint.set(shade);
-    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(points.map(([x, z]) => new THREE.Vector2(x, z)), [])) {
+    const triangles = THREE.ShapeUtils.triangulateShape(points.map(([x, z]) => new THREE.Vector2(x, z)), []);
+    for (const [a, b, c] of triangles) {
       const [x1, z1] = points[a], [x2, z2] = points[b], [x3, z3] = points[c];
       const indices = (z2 - z1) * (x3 - x1) > (x2 - x1) * (z3 - z1) ? [a, b, c] : [a, c, b];
       for (const index of indices) {
@@ -75,6 +77,7 @@ function paveNetwork(THREE, scene, city, routes, halfWidth, walkWidth, height, c
         colors.push(tint.r, tint.g, tint.b);
       }
     }
+    return triangles.map(triangle => triangle.map(index => points[index]));
   }
 
   function edgeWall(points, index, top, bottom) {
@@ -89,10 +92,9 @@ function paveNetwork(THREE, scene, city, routes, halfWidth, walkWidth, height, c
     for (let vertex = 0; vertex < 6; vertex++) colors.push(tint.r, tint.g, tint.b);
   }
 
-  function walkSurface(points, top) {
-    polygon(points, top, sidewalk);
-    edgeWall(points, 1, top, 0);
-    edgeWall(points, 3, top, 0);
+  function walkSurface(points, top, junction = false) {
+    const triangles = polygon(points, top, sidewalk);
+    for (const edge of points.length === 6 ? [1, 2, 4, 5] : [1, 3]) edgeWall(points, edge, top, 0);
     const xs = points.map(point => point[0]), zs = points.map(point => point[1]);
     const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
     city.collide((minX + maxX) / 2, (minZ + maxZ) / 2, maxX - minX, maxZ - minZ, top, (x, z, radius) => {
@@ -105,7 +107,7 @@ function paveNetwork(THREE, scene, city, routes, halfWidth, walkWidth, height, c
         if ((x - ax - along * dx) ** 2 + (z - az - along * dz) ** 2 < radius * radius) return true;
       }
       return inside;
-    });
+    }, junction ? box => triangles.some(triangle => convexPolygonOverlapsVehicle(triangle, box)) : undefined);
   }
 
   // A junction and its adjoining strips share portal vertices. Each strip
@@ -124,13 +126,25 @@ function paveNetwork(THREE, scene, city, routes, halfWidth, walkWidth, height, c
     const opening = Math.min(Math.PI / 2, ...gaps);
     current.inset = directions.length === 1 ? 0 : Math.max(halfWidth, outerWidth / Math.tan(opening / 2) + 0.15);
     if (directions.length === 1) continue;
-    polygon(directions.flatMap(direction => [portal(direction, -halfWidth), portal(direction, halfWidth)]), height, color);
-    if (!walkWidth) continue;
+    const junction = [];
     for (const [i, direction] of directions.entries()) {
       const next = directions[(i + 1) % directions.length];
-      walkSurface([portal(direction, halfWidth), portal(direction, outerWidth),
-        portal(next, -outerWidth), portal(next, -halfWidth)], sidewalkHeight);
+      const innerStart = portal(direction, halfWidth), innerEnd = portal(next, -halfWidth);
+      const outside = gaps[i] > Math.PI + 1e-5;
+      const corner = lateral => {
+        const distance = lateral / (1 - direction.dx * next.dx - direction.dz * next.dz);
+        const [x, z] = current.point;
+        return [x + (next.dz - direction.dz) * distance, z + (direction.dx - next.dx) * distance];
+      };
+      // A bend's outside curbs must meet at their offset-line intersection.
+      // Joining their portals directly cuts a diagonal sidewalk across the road.
+      const innerCorner = outside ? [corner(halfWidth)] : [];
+      const outerCorner = outside ? [corner(outerWidth)] : [];
+      junction.push(portal(direction, -halfWidth), innerStart, ...innerCorner);
+      if (walkWidth) walkSurface([innerStart, portal(direction, outerWidth), ...outerCorner,
+        portal(next, -outerWidth), innerEnd, ...innerCorner], sidewalkHeight, true);
     }
+    polygon(junction, height, color);
   }
 
   for (const [start, end] of edges) {
