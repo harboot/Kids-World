@@ -156,9 +156,14 @@ export function buildSchool(city,site){
  for(const x of [-2.75,2.75]){box(navy,x,1.62,front+1.16,.19,3.05,.19);collide(x,front+1.16,.22,.22,3.21);}
  box(navy,0,roof+.72,front-.38,9.0,1.26,.52);
  sign('SCHOOL',navy,0,roof+.72,front-.09,7.8,.84,768,112);
- box(brick,0,roof+.70,m,3.9,1.4,3.5);box(teal,0,roof+1.49,m,4.15,.18,3.72);
- part('round',ivory,0,roof+.82,m+1.79,1.09,.09,1.09,{pitch:Math.PI/2});
- box(navy,0,roof+.95,m+1.86,.065,.28,.045);box(navy,.14,roof+.82,m+1.86,.28,.065,.045);
+ // The clock housing starts ON the roof slab, not at its underside.
+ // Otherwise the housing and roof both render a downward face at roof Y.
+ const clockBase=roof+.24;
+ box(brick,0,clockBase+.70,m,3.9,1.4,3.5);
+ box(teal,0,clockBase+1.49,m,4.15,.18,3.72);
+ part('round',ivory,0,clockBase+.82,m+1.79,1.09,.09,1.09,{pitch:Math.PI/2});
+ box(navy,0,clockBase+.95,m+1.86,.065,.28,.045);
+ box(navy,.14,clockBase+.82,m+1.86,.28,.065,.045);
  furnishSchool(city,{L,R,B,F,deck,curb,blockers});
  return {bounds,slabs,blockers,roof,roomData};
 }
@@ -210,11 +215,17 @@ export function addSchoolCampus(city){
    box(cap,x,H+.075,z,w+.10,.15,d+.10);
    collide(x,z,w+.10,d+.10,H+.15);
  }
- for(const x of [c.left,c.right])wall(x,mid,t,c.south-c.north-.30);
- wall((c.left+c.right)/2,c.south,c.right-c.left,t);
+ // Keep corner wall ends and caps from crossing at identical heights.
+ // Horizontal wall spans the corners; side walls stop just inside it.
+ for(const x of [c.left,c.right])wall(x,mid,t,c.south-c.north-.40);
+ wall((c.left+c.right)/2,c.south,c.right-c.left+t,t);
  const x=c.northGateX,z=c.north,a=x-c.northGateWidth/2,b=x+c.northGateWidth/2;
  // Broad masonry gateway with raised sign and separate pilaster faces.
- wall((c.left+a)/2,z,a-c.left,t);wall((b+c.right)/2,z,c.right-b,t);
+ // Terminate masonry and caps inside the thicker pilasters, not on
+ // their inner face. Neither wall end nor cap protrudes into the gate.
+ const westEnd=a-.59,eastStart=b+.59;
+ wall((c.left+westEnd)/2,z,westEnd-c.left,t);
+ wall((eastStart+c.right)/2,z,c.right-eastStart,t);
  for(const side of [-1,1]){
    const px=x+side*(c.northGateWidth/2+.37);
    box(brick,px,1.48,z,.74,2.96,.84);
@@ -272,9 +283,11 @@ export function addSchoolCampus(city){
  box(yellow,sx,1.92,sz,1.24,.14,1.14);
  for(const side of [-1,1]){
    box(red,sx+side*.56,2.30,sz,.08,.66,1.12);
-   box(steel,sx+side*.40,1.03,sz-.73,.08,2.03,.08,{pitch:-.20});
+   // Ladder feet farther back; top meets the raised platform.
+   const bottomZ=sz-1.03,topZ=sz-.48,bottomY=.09,topY=1.86;
+   box(steel,sx+side*.40,(bottomY+topY)/2,(bottomZ+topZ)/2,.08,Math.hypot(topY-bottomY,topZ-bottomZ),.08,{pitch:Math.atan2(topZ-bottomZ,topY-bottomY)});
  }
- for(let n=0;n<6;n++)box(steel,sx,.26+n*.27,sz-.94+n*.057,.84,.065,.085);
+ for(let n=0;n<6;n++)box(steel,sx,.32+n*.27,sz-1.03+(.32+n*.27-.09)*.55/1.77,.84,.065,.085);
  const dy=1.65,run=2.60,angle=Math.atan2(dy,run);
  box(blue,sx,1.09,sz+1.75,.86,.12,Math.hypot(dy,run),{pitch:angle});
  for(const side of [-1,1])box(blue,sx+side*.47,1.18,sz+1.75,.09,.25,Math.hypot(dy,run),{pitch:angle});
@@ -282,13 +295,23 @@ export function addSchoolCampus(city){
  // Two swings on braced A-frames.
  const ax=px+.25,az=pz-2.05;
  for(const dx of [-1.65,1.65])for(const side of [-1,1]){
-   box(steel,ax+dx,1.31,az+side*.64,.13,2.78,.13,{pitch:side*.45});
-   collide(ax+dx,az+side*1.22,.18,.18,2.7);
+   const footZ=az+side*1.24,headZ=az+side*.035,footY=.11,headY=2.55;
+   const len=Math.hypot(headY-footY,headZ-footZ);
+   // The top of each leg converges on the crossbar; feet spread outward.
+   box(steel,ax+dx,(footY+headY)/2,(footZ+headZ)/2,.13,len,.13,
+     {pitch:Math.atan2(headZ-footZ,headY-footY)});
+   box(navy,ax+dx,.091,footZ,.32,.10,.32);
+   collide(ax+dx,footZ,.32,.32,2.7);
+   // Short braces at the A-frame ends, well clear of the swing seats.
  }
- box(red,ax,2.58,az,3.48,.14,.14);
+ for(const dx of [-1.65,1.65]){
+   box(steel,ax+dx,1.35,az,.12,.10,1.27);
+   box(navy,ax+dx,2.57,az,.22,.19,.21);
+ }
+ box(red,ax,2.66,az,3.56,.14,.16);
  for(const dx of [-.77,.77]){
    box(yellow,ax+dx,.83,az,.69,.10,.42);
-   for(const side of [-1,1])box(steel,ax+dx+side*.28,1.70,az,.035,1.64,.035);
+   for(const side of [-1,1])box(steel,ax+dx+side*.28,1.76,az,.035,1.66,.035);
    collide(ax+dx,az,.72,.50,.9);
  }
  // Seesaw and climbing frame, separated from the walking route.
@@ -307,8 +330,52 @@ export function addSchoolCampus(city){
  }
  for(const dz of [-.66,.66])box(red,mx,2.18,mz+dz,2.40,.10,.10);
  for(let n=0;n<7;n++)box(yellow,mx-1.1+n*.367,2.18,mz,.075,.075,1.35);
- addBench(city,px+3.55,pz+3.65);addPlanter(city,px-4.65,pz+3.55,{color:cap});
+ addPlanter(city,px-4.65,pz+3.55,{color:cap});
+ addSchoolOutdoorFurniture(city);
 }
+// All campus benches are authored here so their orientation is consistent.
+ // addBench has its back at local -Z; yaw=PI faces the activity at north.
+export const schoolOutdoorBenches=Object.freeze([
+ {x:-62,z:-67.15,yaw:Math.PI,area:'court'},
+ {x:-56.0,z:-67.15,yaw:Math.PI,area:'court'},
+ {x:c.gardenX-1.77,z:c.gardenZ+3.70,yaw:Math.PI,area:'garden'},
+ {x:c.gardenX+1.91,z:c.gardenZ+3.70,yaw:Math.PI,area:'garden'},
+ {x:c.playgroundX-2.35,z:c.playgroundZ+4.55,yaw:Math.PI,area:'playground'},
+ {x:c.playgroundX+2.35,z:c.playgroundZ+4.55,yaw:Math.PI,area:'playground'},
+]);
+export const schoolOutdoorBins=Object.freeze([
+ {x:-59,z:-67.15},{x:c.gardenX+.07,z:c.gardenZ+3.70},
+ {x:c.playgroundX,z:c.playgroundZ+4.55},{x:-60.4,z:-83.1},
+]);
+export function addSchoolOutdoorFurniture(city){
+ for(const {x,z,yaw} of schoolOutdoorBenches){
+   const cs=Math.cos(yaw),sn=Math.sin(yaw);
+   const transform=(u,v)=>[x+cs*u+sn*v,z-sn*u+cs*v];
+   addBench({
+     part(shape,color,u,y,v,w,h,d,o){
+       const [wx,wz]=transform(u,v);
+       city.part(shape,color,wx,y+.08,wz,w,h,d,{...o,yaw:yaw+(o?.yaw??0)});
+     },
+     collide(u,v,w,d,h){
+       const [wx,wz]=transform(u,v);
+       city.collide(wx,wz,Math.abs(cs)*w+Math.abs(sn)*d,Math.abs(sn)*w+Math.abs(cs)*d,h+.08);
+     }
+   },0,0);
+   city.part('plane',0xd8ccb0,x,.119,z,2.85,1.05,1);
+ }
+ // Lidded school litter/recycling bins, with a visible front opening.
+ for(const [i,{x,z}] of schoolOutdoorBins.entries()){
+   const color=i%2?0x438778:0x527e9d;
+   city.part('box',navy,x,.16,z,.58,.16,.53);
+   city.part('box',color,x,.53,z,.54,.66,.49);
+   city.part('box',navy,x,.90,z,.62,.12,.57);
+   city.part('box',darkBin,x,.76,z-.251,.34,.15,.024);
+   city.part('box',ivory,x,.48,z-.254,.19,.20,.018);
+   city.part('box',color,x,.48,z-.268,.055,.13,.016);
+   city.collide(x,z,.62,.57,.96);
+ }
+}
+const darkBin=0x263b44;
 // Four matching west-facing homes; a simple frontage keeps the fire
 // response lane and target wall accessible (no fence across the flame).
 export function addWestHomes(city){

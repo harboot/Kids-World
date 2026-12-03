@@ -422,3 +422,27 @@ test('school has a single half-open gate, opaque windows, independent rooms and 
  assert.equal(walk(upperPath,deck),deck);
  assert.ok(walk(local([[s.top+.8,s.z],[4.30,s.z]]),deck)<.23);
 });
+
+test('School roof clock has no coplanar ceiling face, playground legs converge and benches face activities',async()=>{
+ const {buildSchool,addSchoolCampus,schoolOutdoorBenches,schoolOutdoorBins}=await import('../areas/career-city/school-campus.js');
+ const {sites,schoolCampus:c}=await import('../areas/career-city/layout.js');
+ const parts=[],kit={part:(...p)=>parts.push(p),sign:()=>{},collide:()=>{}};
+ const {roof}=buildSchool(kit,sites.school);
+ const clock=parts.find(p=>p[0]==='box'&&p[5]===3.9&&p[6]===1.4&&p[7]===3.5);
+ assert.ok(clock&&clock[3]-clock[6]/2>=roof+.239);
+ parts.length=0;addSchoolCampus(kit);
+ const az=c.playgroundZ-2.05,ax=c.playgroundX+.25;
+ const legs=parts.filter(p=>p[0]==='box'&&p[5]===.13&&p[6]>2.6&&p[8]?.pitch!==undefined&&Math.abs(p[2]-ax)>1.6&&Math.abs(p[2]-ax)<1.7);
+ assert.equal(legs.length,4);
+ for(const p of legs){
+   const top=p[4]+Math.sin(p[8].pitch)*p[6]/2;
+   const bottom=p[4]-Math.sin(p[8].pitch)*p[6]/2;
+   assert.ok(Math.abs(top-az)<.06&&Math.abs(bottom-az)>1.2);
+ }
+ assert.equal(schoolOutdoorBenches.length,6);
+ assert.ok(schoolOutdoorBenches.every(p=>p.yaw===Math.PI&&p.z+.53<c.south));
+ assert.equal(schoolOutdoorBins.length,4);
+ const wallEnds=parts.filter(p=>p[0]==='box'&&p[1]===0xd9cbb3&&p[4]===c.north);
+ assert.equal(wallEnds.length,2);
+ assert.ok(wallEnds.every(p=>Math.abs(p[2]-c.northGateX)-p[5]/2>3.5));
+});
