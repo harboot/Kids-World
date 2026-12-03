@@ -3,7 +3,7 @@ import { paintCanvasTexture, rectangleBounds, SURFACE_GAP } from '../../core/geo
 import { PLAYER_RADIUS } from '../../core/movement.js';
 import { createCityBatches } from './batches.js';
 import { addSite } from './buildings.js';
-import { buildSchool, addSchoolCampus, addWestHomes } from './school-campus.js';
+import { buildSchool, schoolTraversal, addSchoolCampus, addWestHomes } from './school-campus.js';
 import { addDaylight } from './daylight.js';
 import { addCoastalBackdrop } from './coastal-backdrop.js';
 import { addDistrictDecor } from './district-decor.js';
@@ -130,7 +130,7 @@ export default {
     addStreets(THREE, scene, city);
     addPark(city, park.x, park.z);
     addPublicSpaces(city);
-    let fireStation, policeStation, hospital, hospitalDecor;
+    let fireStation, policeStation, hospital, hospitalDecor, school;
     for (const lot of workplaceLots) {
       const station = localCity(lot);
       if (lot.id === 'fire-station') {
@@ -146,7 +146,7 @@ export default {
         hospitalDecor=addHospitalDecor(THREE,scene,station,lot,reducedMotion);
         continue;
       }
-      if(lot.id==='school'){buildSchool(station,sites.school);continue;}
+      if(lot.id==='school'){school=schoolTraversal(lot,buildSchool(station,sites.school));continue;}
       addSite(station, sites[lot.id], 0, 0);
       const service = services.find(entry => entry.site === lot.id);
       if (service) furnishEmergencyStation(station, service);
@@ -203,10 +203,10 @@ export default {
       ...daylight,
       treeAudit,
       stepCameraDamping: 13,
-      getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args), koiGarden.getGroundHeight(...args), martRoof.getGroundHeight(...args),hospital.getGroundHeight(...args)),
-      getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args), slateRoof.getCeilingHeight(...args),martRoof.getCeilingHeight(...args),hospital.getCeilingHeight(...args)),
-      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args) || koiGarden.blocksGround(...args) || martRoof.blocksGround(...args) || martStaff.blocksGround(...args) || hospital.blocksGround(...args) || hospitalStaff.blocksGround(...args),
-      canDropFrom: (...args) => fireStation.canDropFrom(...args) || policeStation.canDropFrom(...args) || hospital.canDropFrom(...args),
+      getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args), koiGarden.getGroundHeight(...args), martRoof.getGroundHeight(...args),hospital.getGroundHeight(...args),school.getGroundHeight(...args)),
+      getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args), slateRoof.getCeilingHeight(...args),martRoof.getCeilingHeight(...args),hospital.getCeilingHeight(...args),school.getCeilingHeight(...args)),
+      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args) || koiGarden.blocksGround(...args) || martRoof.blocksGround(...args) || martStaff.blocksGround(...args) || hospital.blocksGround(...args) || hospitalStaff.blocksGround(...args) || school.blocksGround(...args),
+      canDropFrom: (...args) => fireStation.canDropFrom(...args) || policeStation.canDropFrom(...args) || hospital.canDropFrom(...args) || school.canDropFrom(...args),
       obstacles,
       collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: playerRadius }),
       update(dt, position) {

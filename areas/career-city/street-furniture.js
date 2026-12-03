@@ -54,8 +54,7 @@ export function addStreetscape(city, localCity) {
 }
 
 function addDistrictFurniture(city, localCity) {
-  const schoolSeat = localCity({ x: -27.0, z: -56.4, yaw: Math.PI / 2 });
-  addBench(schoolSeat, 0, 0);
+  // School seating is now owned by the campus playground.
 
   for (const [x, z] of [[53.8, 9.4], [66.6, 9.4]]) {
     addPlanter(city, x, z, { color: 0xb1a286 });

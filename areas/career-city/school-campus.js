@@ -4,121 +4,288 @@ import { face } from './facade.js';
 import { addBench, addPlanter } from './props.js';
 
 const ivory=0xf5ead7,brick=0xc98561,teal=0x417b7d,navy=0x3f5663,glass=0x73a6af,
-      cap=0xb7aea0,path=0xd8ccb0,lawn=0x8eb36f;
-// Public ground-floor shell. The upper storey is a scenic shell reserved
-// for a later classroom and traversal implementation.
+ cap=0xb7aea0,path=0xd8ccb0,lawn=0x8eb36f;
+export const schoolDeck=4.22;
+const deck=schoolDeck,th=.22;
+export const schoolStair=Object.freeze({start:4.15,bottom:4.75,top:12.67,z:-8.7,half:1.12});
+const S=schoolStair,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const contains=(x,z,a)=>x>=a[0]&&x<=a[1]&&z>=a[2]&&z<=a[3];
+const ramp=x=>curb+(deck-curb)*clamp((x-S.bottom)/(S.top-S.bottom),0,1);
+// Empty but fully walkable two-storey school; decor is intentionally deferred.
 export function buildSchool(city,site){
- const {part,collide,sign,glaze}=city,{left,right,front,back}=siteFootprint(site);
- const box=(color,x,y,z,w,h,d,opts)=>part('box',color,x,y,z,w,h,d,opts);
- const w=site.width,d=site.depth,m=(front+back)/2,deck=4.22,top=curb+site.height;
- box(cap,0,curb/2,m,w,curb,d);collide(0,m,w,d,curb);
- part('plane',0xe3dfd0,0,curb+.02,m,w-.55,d-.55,1);
- box(ivory,0,(deck+top)/2,m,w,top-deck,d);
- box(ivory,0,deck-.11,m,w,.22,d);
- box(teal,0,top+.12,m,w+.32,.24,d+.32);
- box(brick,0,deck,m,w+.12,.27,d+.12);
- const door=4.0,low=curb+.76,high=3.40;
- function facade(x,z,yaw,span,frontage){
-   const wall=face(part,x,z,yaw),cuts=frontage?[[-span/2,-door/2],[door/2,span/2]]:[[-span/2,span/2]];
-   const px=(u)=>x+Math.cos(yaw)*u,pz=(u)=>z-Math.sin(yaw)*u;
-   for(const [a,b] of cuts){
-     const width=b-a,u=(a+b)/2,n=Math.max(1,Math.floor(width/3.0)),pitch=width/n;
-     wall('box',brick,u,(curb+low)/2,0,width,low-curb,.24);
-     wall('box',ivory,u,(high+deck)/2,0,width,deck-high,.24);
-     for(let j=0;j<n;j++){
-       const center=a+(j+.5)*pitch;
-       wall('box',ivory,center-pitch/2+.14,(low+high)/2,0,.28,high-low,.24);
-       const gw=pitch-.36;
-       // Opaque side/back glazing is still framed, front panes are genuinely transparent.
-       if(frontage&&glaze)glaze(px(center+.14),(low+high)/2,pz(center+.14),gw,high-low-.12,.07);
-       else wall('box',glass,center+.14,(low+high)/2,.02,gw,high-low-.12,.14);
-       wall('box',teal,center+.14,(low+high)/2,.15,.07,high-low-.16,.09);
-       wall('box',cap,center+.14,low+.03,.13,gw,.09,.19);
+ const {part,collide,sign}=city,{left,right,front,back}=siteFootprint(site);
+ const L=left+.24,R=right-.24,B=back+.24,F=front-.24,m=(front+back)/2,roof=curb+site.height;
+ const blockers=[];
+ const box=(c,x,y,z,w,h,d,opts)=>part('box',c,x,y,z,w,h,d,opts);
+ const slab=(c,a,y,h)=>box(c,(a[0]+a[1])/2,y-h/2,(a[2]+a[3])/2,a[1]-a[0],h,a[3]-a[2]);
+ function wall(x,z,w,d,y,end,c=ivory,solid=true){
+   if(w<=0||d<=0||end<=y)return;
+   box(c,x,(y+end)/2,z,w,end-y,d);
+   if(solid){if(y>=deck-.05)blockers.push({x,z,w,d});else collide(x,z,w,d,end);}
+ }
+ const bounds=[L,R,B,F];
+ slab(cap,[left,right,back,front],curb,curb);collide(0,m,site.width,site.depth,curb);
+ // Outer walls are opaque; surface-mounted tinted panels are decorative
+ // windows, framed on BOTH faces. No transparent materials or glass meshes.
+ for(const y of [curb,deck]){
+   const top=y===curb?deck-th:roof;
+   for(const x of [left+.12,right-.12])wall(x,m,.24,site.depth,y,top);
+   wall(0,back+.12,site.width-.48,.24,y,top);
+   if(y===curb){
+     for(const [a,b] of [[L,-2],[2,R]])wall((a+b)/2,front-.12,b-a,.24,y,top);
+     wall(0,front-.12,4,.24,y+3.05,top,ivory,false);
+   }else wall(0,front-.12,site.width-.48,.24,y,top);
+   function window(x,z,yaw,u,w){
+     const draw=face(part,x,z,yaw);
+     for(const side of [-1,1]){
+       draw('box',navy,u,y+2.05,side*.143,w+.15,1.80,.055);
+       draw('box',glass,u,y+2.05,side*.185,w,1.60,.028);
+       draw('box',ivory,u,y+2.05,side*.211,.065,1.60,.025);
+       draw('box',cap,u,y+1.12,side*.18,w+.23,.10,.19);
      }
-     wall('box',ivory,b-.05,(low+high)/2,0,.10,high-low,.24);
-     collide(px(u),pz(u),Math.abs(Math.cos(yaw))*width+Math.abs(Math.sin(yaw))*.24,
-       Math.abs(Math.sin(yaw))*width+Math.abs(Math.cos(yaw))*.24,deck);
    }
-   if(frontage)wall('box',ivory,0,(3.24+deck)/2,0,door,deck-3.24,.24);
-   const n=Math.max(2,Math.floor(span/3.2));
-   for(let j=0;j<n;j++){
-     const u=(j-(n-1)/2)*(span-.9)/n,ww=(span-.9)/n-.46;
-     wall('box',teal,u,deck+2.05,.155,ww+.18,2.05,.12);
-     wall('box',glass,u,deck+2.05,.235,ww,1.84,.055);
-     wall('box',ivory,u,deck+2.05,.278,.07,1.78,.04);
-     wall('box',cap,u,deck+1.02,.22,ww+.20,.10,.21);
+   for(const [x,w] of [[-12,2.3],[-8.2,2.3],[-4.5,2.0],[4.8,2.3],[9.6,1.9],[13.2,1.7]])window(0,front-.12,0,x,w);
+   for(const [x,w] of [[-12,2.2],[-8.2,2.2],[-3.7,2.1],[.9,2.2],[7.0,2.0],[11,2.2]])window(0,back+.12,0,x,w);
+   for(const side of [-1,1])for(const z of [-10.2,-4.2,1.2])
+     window(side*(right-.12),m,side*Math.PI/2,(m-z)*side,2.1);
+ }
+ // Horizontal corridor runs across the whole building, with independent
+ // room openings, no doors between rooms. Front central entrance/lobby
+ // connects directly to this corridor.
+ function partition(y,x,z,w,d,gapCenters=[]){
+   const top=y===curb?deck-th:roof,alongX=w>d,len=alongX?w:d;
+   let cursor=-len/2;
+   for(const [center,dw] of gapCenters){
+     const a=center-dw/2,b=center+dw/2;
+     const segment=(l,r)=>wall(x+(alongX?(l+r)/2:0),z+(alongX?0:(l+r)/2),alongX?r-l:w,alongX?d:r-l,y,top);
+     segment(cursor,a);
+     wall(x+(alongX?center:0),z+(alongX?0:center),alongX?dw:w,alongX?d:dw,y+2.65,top,ivory,false);
+     for(const side of [-1,1]){
+       const v=center+side*(dw/2-.035);
+       box(teal,x+(alongX?v:0),y+1.325,z+(alongX?0:v),alongX?.07:w+.035,2.65,alongX?d+.035:.07);
+     }
+     cursor=b;
+   }
+   wall(x+(alongX?(cursor+len/2)/2:0),z+(alongX?0:(cursor+len/2)/2),alongX?len/2-cursor:w,alongX?d:len/2-cursor,y,top);
+ }
+ function horizontal(y,z,a,b,doors){partition(y,(a+b)/2,z,b-a,.20,doors.map(([u,w])=>[u-(a+b)/2,w]));}
+ function vertical(y,x,a,b){partition(y,x,(a+b)/2,.20,b-a);}
+ const rear=-6.05,frontLine=-2.40;
+ const roomData=[
+   {name:'Classroom A',x:-10.1,z:-9.2,door:-10.1},
+   {name:'Science Lab',x:-1.1,z:-9.2,door:-1.1},
+   {name:'Classroom B',x:-8.5,z:1.2,door:-8.5},
+   {name:'Teachers Room',x:5.1,z:1.2,door:5.1},
+   {name:'Administration',x:9.65,z:1.2,door:9.65},
+   {name:'Toilet',x:13.1,z:1.2,door:13.1},
+ ];
+ for(const y of [curb,deck]){
+   horizontal(y,rear,L,R,[[-10.1,1.85],[-1.1,1.85],[y===curb?5.25:13.4,2.0]]);
+   horizontal(y,frontLine,L,-2.2,[[-8.5,1.85]]);
+   horizontal(y,frontLine,2.2,R,[[5.1,1.65],[9.65,1.65],[13.1,1.45]]);
+   for(const x of [-5.5,3.3])vertical(y,x,B,rear);
+   for(const x of [-2.2,2.2,8,11.5])vertical(y,x,frontLine,F);
+   for(const [j,r] of roomData.entries()){
+     const z=r.z<rear?rear+.123:frontLine-.123;
+     const label=y===curb?r.name:['Classroom C','Classroom D','Classroom E','Library','Activity Room','Toilet'][j];
+     sign(label,navy,r.door,y+2.91,z,Math.min(1.9,j===5?1.4:1.9),.23,384,64,r.z<rear?0:Math.PI);
+   }
+   // Light strips and a distinct corridor floor; upper decor remains empty.
+   for(const x of [-11,-6,0,6,11])for(const z of [-9.1,-4.22,1.1]){
+     // Don't mount fixtures over the open stairwell.
+     if(y===curb&&x>=S.start&&z<-7.3)continue;
+     box(cap,x,(y===curb?deck-th:roof)-.055,z,1.5,.11,.30);
+     box(0xffefca,x,(y===curb?deck-th:roof)-.12,z,1.38,.035,.24);
    }
  }
- facade(0,front-.12,0,w-.48,true);
- facade(0,back+.12,Math.PI,w-.48,false);
- facade(left+.12,m,-Math.PI/2,d,false);
- facade(right-.12,m,Math.PI/2,d,false);
- // School entrance and distinctive clock above the porch.
+ // Structural upper slab with real rectangular stairwell opening.
+ const sb=S.z-S.half-.06,sf=S.z+S.half+.06;
+ const slabs=[[L,R,B,sb],[L,S.start,sb,sf],[S.top,R,sb,sf],[L,R,sf,F]];
+ for(const a of slabs)slab(0xc7d2d0,a,deck,th);
+ for(const y of [curb,deck])part('plane',0x9eafb0,0,y+.023,(rear+frontLine)/2,R-L-.25,frontLine-rear-.14,1);
+ part('plane',0xe3dfd0,0,curb+.012,m,site.width-.55,site.depth-.55,1);
+ // 24 solid treads on a smooth navigation incline. Railings guard the
+ // open sides on both levels, and the landing has a clear corridor door.
+ const count=24,run=(S.top-S.bottom)/count,rise=(deck-curb)/count;
+ for(let n=0;n<count;n++){
+   const x=S.bottom+(n+.5)*run,y=curb+(n+1)*rise;
+   box(n%2?0xb0bec2:0xa2b5b9,x,(curb+y)/2,S.z,run-.004,y-curb,2*S.half);
+   box(navy,x-run/2+.035,y-.014,S.z,.055,.03,2*S.half-.08);
+ }
+ for(const side of [-1,1]){
+   const z=S.z+side*(S.half+.035);
+   for(let n=0;n<=8;n++){
+     const x=S.bottom+(S.top-S.bottom)*n/8,y=ramp(x);
+     box(navy,x,y+.48,z,.065,.96,.065);
+   }
+   box(teal,(S.bottom+S.top)/2,(deck+curb)/2+.96,z,Math.hypot(S.top-S.bottom,deck-curb),.085,.09,{roll:Math.atan2(deck-curb,S.top-S.bottom)});
+   box(navy,(S.start+S.top)/2,deck+.5,z,S.top-S.start,.08,.10);
+   box(navy,(S.start+S.top)/2,deck+.99,z,S.top-S.start,.08,.10);
+   for(let n=0;n<=9;n++)box(navy,S.start+(S.top-S.start)*n/9,deck+.50,z,.065,1,.065);
+ }
+ box(navy,S.start,deck+.50,S.z,.10,.08,2*S.half);
+ box(navy,S.start,deck+.98,S.z,.10,.08,2*S.half);
+ for(const z of [S.z-.85,S.z,S.z+.85])box(navy,S.start,deck+.50,z,.07,1,.07);
+ // Roof, clock and entry canopy. Sign is forward of the mounting face.
+ slab(teal,[left-.16,right+.16,back-.16,front+.16],roof+.24,.24);
+ for(const z of [back-.02,front+.02])box(brick,0,deck-.07,z,site.width+.1,.23,.15);
+ for(const x of [left-.02,right+.02])box(brick,x,deck-.07,m,.15,.23,site.depth);
  box(teal,0,3.32,front+.60,6.4,.22,1.72);
  box(cap,0,3.45,front+.60,6.6,.07,1.82);
- for(const x of [-2.75,2.75]){
-   box(navy,x,1.62,front+1.16,.19,3.05,.19);
-   collide(x,front+1.16,.22,.22,3.21);
- }
- box(navy,0,top+.72,front-.38,9.0,1.26,.52);
- sign('SCHOOL',navy,0,top+.72,front-.09,7.8,.84,768,112);
- box(brick,0,top+.70,m,3.9,1.4,3.5);
- box(teal,0,top+1.49,m,4.15,.18,3.72);
- part('round',ivory,0,top+.82,m+1.79,1.09,.09,1.09,{pitch:Math.PI/2});
- box(navy,0,top+.95,m+1.86,.065,.28,.045);
- box(navy,.14,top+.82,m+1.86,.28,.065,.045);
- for(const x of [-10,-5,0,5,10])for(const z of [m-5,m,m+5]){
-   box(cap,x,deck-.27,z,1.6,.12,.32);
-   box(0xffefca,x,deck-.35,z,1.48,.045,.27);
- }
+ for(const x of [-2.75,2.75]){box(navy,x,1.62,front+1.16,.19,3.05,.19);collide(x,front+1.16,.22,.22,3.21);}
+ box(navy,0,roof+.72,front-.38,9.0,1.26,.52);
+ sign('SCHOOL',navy,0,roof+.72,front-.09,7.8,.84,768,112);
+ box(brick,0,roof+.70,m,3.9,1.4,3.5);box(teal,0,roof+1.49,m,4.15,.18,3.72);
+ part('round',ivory,0,roof+.82,m+1.79,1.09,.09,1.09,{pitch:Math.PI/2});
+ box(navy,0,roof+.95,m+1.86,.065,.28,.045);box(navy,.14,roof+.82,m+1.86,.28,.065,.045);
+ return {bounds,slabs,blockers,roof,roomData};
 }
-// Static masonry perimeter with two permanently open pedestrian gates.
+export function schoolTraversal(lot,{bounds,slabs,blockers,roof}){
+ const cs=Math.cos(lot.yaw),sn=Math.sin(lot.yaw);
+ const local=(x,z)=>{const dx=x-lot.x,dz=z-lot.z;return [cs*dx-sn*dz,sn*dx+cs*dz];};
+ const on=(x,z)=>x>=S.start&&x<=S.top&&Math.abs(z-S.z)<=S.half;
+ const floor=(x,z)=>slabs.some(a=>contains(x,z,a));
+ return {
+  getGroundHeight(x,z,feet=0){
+   const [u,v]=local(x,z);
+   if(on(u,v))return ramp(u);
+   return feet>=deck-.23&&floor(u,v)?deck:0;
+  },
+  getCeilingHeight(x,z,feet=0){
+   const [u,v]=local(x,z);
+   if(!contains(u,v,bounds))return Infinity;
+   return feet<deck-.23&&floor(u,v)?deck-th:roof;
+  },
+  canDropFrom(x,z,feet){const [u,v]=local(x,z);return on(u,v)||feet>=deck-.23&&floor(u,v);},
+  blocksGround(x,z,radius,feet=0,from){
+   const [u,v]=local(x,z),p=from?local(from.x,from.z):[u,v];
+   const lane=Math.abs(v-S.z)<=S.half-radius;
+   if(on(u,v)){
+     if(u>S.bottom-.04&&!lane)return true;
+     if(!on(...p)&&u>S.bottom+.03&&p[0]<S.top-.02)return true;
+     if(feet>=deck-.23&&!on(...p)&&p[0]<S.top-.02)return true;
+   }
+   if(on(...p)&&p[0]>S.bottom+.03&&p[0]<S.top-.03&&u>S.bottom&&u<S.top&&!lane)return true;
+   if(feet>=deck-.23&&floor(...p)&&!on(u,v)&&!floor(u,v))return true;
+   if(feet>=deck-.23&&contains(u,v,bounds)&&!on(u,v)){
+     return blockers.some(g=>Math.hypot(Math.max(0,Math.abs(u-g.x)-g.w/2),Math.max(0,Math.abs(v-g.z)-g.d/2))<radius);
+   }
+   return false;
+  }
+ };
+}
+// One north-facing gate, permanently half open; the south boundary is solid.
 export function addSchoolCampus(city){
  const {part,collide,sign}=city;
- const box=(color,x,y,z,w,h,d)=>part('box',color,x,y,z,w,h,d);
+ const box=(color,x,y,z,w,h,d,opts)=>part('box',color,x,y,z,w,h,d,opts);
  const ground=(color,x,z,w,d,y=.024)=>part('plane',color,x,y,z,w,d,1);
  const H=1.86,t=.28,mid=(c.north+c.south)/2;
  ground(lawn,(c.left+c.right)/2,mid,c.right-c.left-.16,c.south-c.north-.16);
  function wall(x,z,w,d){
    box(0xd9cbb3,x,H/2,z,w,H,d);
-   box(brick,x,.18,z,w+.015,.36,d+.015);
+   // Recess trim, avoid coplanar faces on piers/caps.
+   box(brick,x,.18,z,w+.025,.36,d+.025);
    box(cap,x,H+.075,z,w+.10,.15,d+.10);
    collide(x,z,w+.10,d+.10,H+.15);
  }
- for(const x of [c.left,c.right])wall(x,mid,t,c.south-c.north+t);
- for(const [z,x,width] of [[c.south,c.gateX,c.gateWidth],[c.north,c.northGateX,c.northGateWidth]]){
-   const a=x-width/2,b=x+width/2,L=c.left+t/2,R=c.right-t/2;
-   wall((L+a)/2,z,a-L,t);wall((b+R)/2,z,R-b,t);
-   for(const side of [-1,1]){
-     const px=x+side*(width/2+.27);
-     box(brick,px,1.32,z,.54,2.64,.54);
-     box(cap,px,2.72,z,.65,.16,.65);
-     collide(px,z,.65,.65,2.8);
-   }
-   box(teal,x,2.84,z,width+1.12,.52,.26);
-   const south=z===c.south;
-   sign(south?'SCHOOL':'SCHOOL CAMPUS',teal,x,2.84,z+(south?.15:-.15),width+.50,.38,512,80,south?0:Math.PI);
+ for(const x of [c.left,c.right])wall(x,mid,t,c.south-c.north-.30);
+ wall((c.left+c.right)/2,c.south,c.right-c.left,t);
+ const x=c.northGateX,z=c.north,a=x-c.northGateWidth/2,b=x+c.northGateWidth/2;
+ // Broad masonry gateway with raised sign and separate pilaster faces.
+ wall((c.left+a)/2,z,a-c.left,t);wall((b+c.right)/2,z,c.right-b,t);
+ for(const side of [-1,1]){
+   const px=x+side*(c.northGateWidth/2+.37);
+   box(brick,px,1.48,z,.74,2.96,.84);
+   box(navy,px,.21,z,.84,.42,.94);
+   box(cap,px,3.04,z,.87,.16,.98);
+   box(teal,px,3.19,z,.68,.14,.71);
+   box(navy,px,2.47,z-.46,.29,.46,.12);
+   box(0xffe4aa,px,2.47,z-.54,.18,.30,.055);
+   collide(px,z,.87,.98,3.26);
  }
- // South gate -> assembly courtyard -> school's central door.
- ground(path,c.gateX,-57.15,3.1,8.1,.081);
- ground(path,-43.625,-61.15,12.35,2.25,.085);
- ground(path,-39,-62.87,4.5,3.46,.09);
- ground(path,-65,-82.35,3.1,5.35,.083);
- // Secondary walkway links sport and garden along their eastern edge.
- ground(path,-55.05,-69.0,1.65,21.1,.079);
- ground(path,-56.25,-58.1,4.0,1.8,.084);
- // Assembly court and flag, leaving the entry axis unobstructed.
- ground(0xc2c9bc,-34.5,-58.65,14.0,8.35,.062);
- const fx=-30.3,fz=-56.7;
- box(cap,fx,.16,fz,.78,.32,.78);
- part('pole',navy,fx,2.65,fz,.12,4.9,.12);
- box(0xd35e54,fx+.55,4.83,fz,1.1,.34,.045);
- box(ivory,fx+.55,4.48,fz,1.1,.34,.045);
- collide(fx,fz,.78,.78,5.12);
- for(const [x,z] of [[-29.0,-62.4],[-25.2,-62.4],[-52.0,-54.6]]){
-   addPlanter(city,x,z,{color:cap});
+ box(navy,x,3.54,z,c.northGateWidth+1.55,.60,.72);
+ box(teal,x,3.91,z,c.northGateWidth+1.70,.14,.83);
+ sign('SCHOOL CAMPUS',navy,x,3.54,z-.375,c.northGateWidth+1.15,.42,768,80,Math.PI);
+ sign('SCHOOL CAMPUS',navy,x,3.54,z+.375,c.northGateWidth+1.15,.42,768,80);
+ // Sliding leaf occupies the west half of the aperture and overlaps its
+ // pocket along the inside of the wall. East half remains 3m clear.
+ const gx=x-c.northGateWidth/2,gz=z+.31,len=c.northGateWidth-.12;
+ for(const yy of [.27,1.58])box(navy,gx,yy,gz,len,.13,.12);
+ for(let n=0;n<=16;n++)box(teal,gx-len/2+n*len/16,.925,gz,.065,1.22,.085);
+ for(const u of [gx-len/2,gx+len/2])box(navy,u,.93,gz,.14,1.50,.14);
+ for(const u of [gx-len*.35,gx+len*.35])part('round',navy,u,.12,gz,.22,.20,.22);
+ box(cap,gx,.044,gz,len+.30,.07,.18);
+ collide(gx,gz,len,.16,1.66);
+ // Security booth with opaque windows, an open side doorway and desk.
+ const bx=-72,bz=-81.45,bw=3.8,bd=3.8;
+ ground(path,bx,bz,bw+.55,bd+.55,.065);
+ box(brick,bx,.48,bz,bw,.96,bd);
+ box(ivory,bx,1.88,bz,bw,1.84,bd);
+ box(navy,bx,2.89,bz,bw+.38,.20,bd+.38);
+ box(teal,bx,3.04,bz,bw+.48,.11,bd+.48);
+ for(const side of [-1,1]){
+   box(navy,bx,1.92,bz+side*(bd/2+.025),2.72,1.26,.10);
+   box(glass,bx,1.92,bz+side*(bd/2+.092),2.52,1.08,.04);
+   box(ivory,bx,1.92,bz+side*(bd/2+.126),.09,1.08,.035);
  }
- addBench(city,-35.2,-54.6);
+ box(navy,bx+bw/2+.035,1.52,bz, .10,2.54,1.10);
+ box(glass,bx+bw/2+.104,1.87,bz,.035,1.04,.82);
+ box(cap,bx+bw/2+.135,1.10,bz+.32,.04,.09,.12);
+ sign('SECURITY',navy,bx,2.71,bz-bd/2-.06,2.65,.28,384,64,Math.PI);
+ collide(bx,bz,bw,bd,3.1);
+ // Gate to school's west entrance, via the east edge of the sports court.
+ ground(path,-63.5,-82.22,2.6,5.70,.082);
+ ground(path,-55.0,-79.7,19.6,1.85,.084);
+ ground(path,-46.5,-74.35,2.25,12.55,.086);
+ ground(path,-43.75,-69.15,5.1,3.1,.09);
+ ground(path,-56.0,-64.9,19.8,1.70,.087);
+ // Playground replaces assembly court. Static colorful low-poly equipment.
+ const px=c.playgroundX,pz=c.playgroundZ;
+ ground(0xd3b28b,px,pz,11.4,9.4,.064);
+ ground(0x92b4ad,px,pz,10.9,8.9,.071);
+ const red=0xd86552,yellow=0xe5b74d,blue=0x5489b1,steel=0x56717b;
+ // Slide: raised deck, access ladder, chute and side rails.
+ const sx=px-3.1,sz=pz-1.7;
+ for(const dx of [-.52,.52])for(const dz of [-.48,.48])box(steel,sx+dx,.95,sz+dz,.12,1.9,.12);
+ box(yellow,sx,1.92,sz,1.24,.14,1.14);
+ for(const side of [-1,1]){
+   box(red,sx+side*.56,2.30,sz,.08,.66,1.12);
+   box(steel,sx+side*.40,1.03,sz-.73,.08,2.03,.08,{pitch:-.20});
+ }
+ for(let n=0;n<6;n++)box(steel,sx,.26+n*.27,sz-.94+n*.057,.84,.065,.085);
+ const dy=1.65,run=2.60,angle=Math.atan2(dy,run);
+ box(blue,sx,1.09,sz+1.75,.86,.12,Math.hypot(dy,run),{pitch:angle});
+ for(const side of [-1,1])box(blue,sx+side*.47,1.18,sz+1.75,.09,.25,Math.hypot(dy,run),{pitch:angle});
+ collide(sx,sz+.70,1.30,3.9,2.6);
+ // Two swings on braced A-frames.
+ const ax=px+.25,az=pz-2.05;
+ for(const dx of [-1.65,1.65])for(const side of [-1,1]){
+   box(steel,ax+dx,1.31,az+side*.64,.13,2.78,.13,{pitch:side*.45});
+   collide(ax+dx,az+side*1.22,.18,.18,2.7);
+ }
+ box(red,ax,2.58,az,3.48,.14,.14);
+ for(const dx of [-.77,.77]){
+   box(yellow,ax+dx,.83,az,.69,.10,.42);
+   for(const side of [-1,1])box(steel,ax+dx+side*.28,1.70,az,.035,1.64,.035);
+   collide(ax+dx,az,.72,.50,.9);
+ }
+ // Seesaw and climbing frame, separated from the walking route.
+ const qx=px+2.65,qz=pz+1.80;
+ box(steel,qx,.35,qz,.46,.70,.70);
+ box(yellow,qx,.76,qz,3.10,.13,.32,{roll:.10});
+ for(const side of [-1,1]){
+   box(red,qx+side*1.32,.80+side*.13,qz,.46,.10,.53);
+   box(steel,qx+side*1.05,1.04+side*.10,qz,.08,.40,.09);
+   box(steel,qx+side*1.05,1.25+side*.10,qz,.08,.08,.40);
+ }
+ collide(qx,qz,3.15,.70,1.4);
+ const mx=px-1.35,mz=pz+2.70;
+ for(const dx of [-1.15,1.15])for(const dz of [-.66,.66]){
+   box(steel,mx+dx,1.09,mz+dz,.10,2.18,.10);collide(mx+dx,mz+dz,.14,.14,2.18);
+ }
+ for(const dz of [-.66,.66])box(red,mx,2.18,mz+dz,2.40,.10,.10);
+ for(let n=0;n<7;n++)box(yellow,mx-1.1+n*.367,2.18,mz,.075,.075,1.35);
+ addBench(city,px+3.55,pz+3.65);addPlanter(city,px-4.65,pz+3.55,{color:cap});
 }
 // Four matching west-facing homes; a simple frontage keeps the fire
 // response lane and target wall accessible (no fence across the flame).
