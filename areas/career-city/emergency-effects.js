@@ -51,15 +51,35 @@ export function createFireEffects(THREE, kit, scene) {
   water.name = 'Fire engine water';
   scene.add(fire, water);
   const flames = [], smoke = [];
-  for (let i = 0; i < 12; i++) {
-    const angle = i * 2.4, radius = i === 0 ? 0 : 0.35 + (i % 4) * 0.23;
-    const flame = kit.part(fire, 'gem', i % 2 ? 0xf47c30 : 0xef5338,
-      Math.cos(angle) * radius, 0.2, Math.sin(angle) * radius, 0.65, 1.52, 0.63, true);
-    const core = kit.part(fire, 'gem', 0xffc749, flame.position.x * 0.93, 0.085,
-      flame.position.z * 1.12 + 0.035, 0.4, 0.91, 0.41, true);
-    flames.push({ flame, core, x: flame.position.x, z: flame.position.z });
+  // Rounded, tapered flame tongues instead of spinning octahedrons.
+  const tongue = new THREE.LatheGeometry([
+    [0,0], [0.22,0.02], [0.34,0.19], [0.30,0.43],
+    [0.19,0.67], [0.09,0.86], [0,1],
+  ].map(([r,y]) => new THREE.Vector2(r,y)), 10);
+  const flameMaterials = [0xee4d19, 0xff781e, 0xffb02e, 0xffe26a].map(color =>
+    new THREE.MeshBasicMaterial({ color, toneMapped: false }));
+  function flamePart(material) {
+    const mesh = new THREE.Mesh(tongue, material);
+    fire.add(mesh);
+    return mesh;
   }
-  for (let i = 0; i < 8; i++) smoke.push(kit.part(fire, 'gem', i % 2 ? 0x67757b : 0x899195, 0, 0, 0, 1, 1, 1));
+  for (let i = 0; i < 17; i++) {
+    const angle = i * 2.39996, radius = i === 0 ? 0 : 0.22 + (i % 5) * 0.19;
+    const flame = flamePart(flameMaterials[i % 2]);
+    const core = flamePart(flameMaterials[2 + i % 2]);
+    flames.push({ flame, core, x: Math.cos(angle) * radius, z: Math.sin(angle) * radius,
+      height: 1.10 + (i % 4) * 0.30 });
+  }
+  // Soft-edged transparent smoke puffs. Each puff fades at the end of its life
+  // rather than abruptly jumping back to the source.
+  const smokeGeometry = new THREE.IcosahedronGeometry(1, 1);
+  for (let i = 0; i < 20; i++) {
+    const material = new THREE.MeshBasicMaterial({ color: 0x41464a, transparent: true,
+      opacity: 0, depthWrite: false });
+    const cloud = new THREE.Mesh(smokeGeometry, material);
+    fire.add(cloud);
+    smoke.push(cloud);
+  }
   const count = 48, splashes = 12;
   const embers = kit.particles(fire, Array.from({ length: 14 }, (_, i) => i % 2 ? 0xffa333 : 0xffdf74));
   const drops = kit.particles(water, Array.from({ length: count + splashes }, (_, index) =>
@@ -75,14 +95,16 @@ export function createFireEffects(THREE, kit, scene) {
     update(time, strength, source, reduced, aim) {
       const visibleSize = 0.18 + 0.82 * strength;
       fire.scale.setScalar(visibleSize);
-      for (const [i, { flame, core, x, z }] of flames.entries()) {
-        const pulse = reduced ? 0 : Math.sin(time * 9 + i * 1.6);
-        flame.scale.set(0.65 + pulse * 0.13, 1.53 + pulse * 0.56, 0.63 + pulse * 0.09);
-        flame.position.set(x + pulse * 0.12, 0.36 + pulse * 0.13, z);
-        flame.rotation.set(pulse * 0.23, reduced ? i : time * 1.6 + i, -pulse * 0.28);
-        core.scale.set(0.4 + pulse * 0.07, 0.91 + pulse * 0.24, 0.41);
-        core.position.y = 0.16 + pulse * 0.08;
-        core.rotation.y = -flame.rotation.y;
+      for (const [i, { flame, core, x, z, height }] of flames.entries()) {
+        const phase = time * 7.2 + i * 1.91;
+        const pulse = reduced ? 0 : Math.sin(phase) * 0.65 + Math.sin(phase * 1.73) * 0.35;
+        const sway = reduced ? 0 : Math.sin(time * 4.2 + i * 0.79);
+        flame.position.set(x + sway * 0.065, -0.32, z);
+        flame.scale.set(1 + pulse * 0.14, height * (1 + pulse * 0.23), 0.90 + pulse * 0.10);
+        flame.rotation.set(sway * 0.13, i * 2.4, -sway * 0.18);
+        core.position.set(x + sway * 0.035, -0.31, z + 0.04);
+        core.scale.set(0.66, height * (0.61 + pulse * 0.10), 0.65);
+        core.rotation.copy(flame.rotation);
       }
       for (let i = 0; i < 14; i++) {
         const t = ((reduced ? 0 : time * (0.5 + i % 3 * 0.12)) + i / 14) % 1;
@@ -92,9 +114,16 @@ export function createFireEffects(THREE, kit, scene) {
       }
       embers.refresh();
       for (const [i, cloud] of smoke.entries()) {
-        const progress = reduced ? i / smoke.length : (time * 0.43 + i / smoke.length) % 1;
-        cloud.position.set(progress * 1.15, 1.1 + progress * 4.3, Math.sin(progress * 3.8 + i) * 0.36);
-        cloud.scale.setScalar(0.55 + progress * 1.24);
+        const progress = ((reduced ? 0 : time * 0.29) + i / smoke.length) % 1;
+        const spread = 0.18 + progress * 1.3;
+        const drift = reduced ? 0 : Math.sin(time * 0.7 + i * 2.4);
+        cloud.position.set(progress * 1.75 + Math.sin(i * 2.4 + progress * 2) * spread,
+          0.95 + progress * 6.1, Math.cos(i * 2.4 + progress) * spread * 0.55);
+        const size = 0.36 + progress * 1.17;
+        cloud.scale.set(size * (1.05 + drift * 0.09), size * 0.82, size);
+        cloud.rotation.set(progress * 0.8, i * 2.4 + progress, drift * 0.2);
+        cloud.material.color.setRGB(0.13 + progress * 0.25, 0.145 + progress * 0.25, 0.15 + progress * 0.25);
+        cloud.material.opacity = Math.min(1, progress * 12) * Math.pow(1 - progress, 0.85) * (0.18 + strength * 0.31);
       }
       water.visible = Boolean(source);
       if (!source) return;

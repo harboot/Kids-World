@@ -15,15 +15,15 @@ const profiles = {
 const fireCrew = [
   { name: 'Firefighter at dispatch', x: 7.15, z: -2.75, yaw: -0.7, base: curb,
     profile: ['#bd744e', '#e88738', '#3d4e55', '#372829', 1.82] },
-  { name: 'Firefighter checking gear', x: -4.0, z: -8.88, yaw: -2.15, base: curb,
+  { name: 'Firefighter checking gear', helmet: true, x: -4.0, z: -8.88, yaw: -2.15, base: curb,
     profile: ['#925b43', '#d87938', '#35434b', '#352424', 1.72] },
-  { name: 'Firefighter near the pole', x: 5.12, z: -6.06, yaw: 1.05, base: fireStationDeck,
+  { name: 'Firefighter near the pole', helmet: true, x: 5.12, z: -6.06, yaw: 1.05, base: fireStationDeck,
     profile: ['#daaa87', '#e39a4a', '#4c5658', '#76503c', 1.78] },
   { name: 'Firefighter in the locker room', x: -8.6, z: -8.60, yaw: 1.15, base: fireStationDeck, duty: 'chat',
     profile: ['#aa7358', '#d67a31', '#334650', '#3b292c', 1.68] },
   { name: 'Firefighter seated in the locker room', x: -9.29, z: -6.82, yaw: Math.PI, base: fireStationDeck, duty: 'sit',
     profile: ['#e6b895', '#e49d49', '#47545a', '#6f4537', 1.87] },
-  { name: 'Firefighter locker conversation 2', x: -7.22, z: -8.43, yaw: -1.36, base: fireStationDeck, duty: 'chat',
+  { name: 'Firefighter locker conversation 2', helmet: true, x: -7.22, z: -8.43, yaw: -1.36, base: fireStationDeck, duty: 'chat',
     profile: ['#996747', '#dd913d', '#3e505b', '#332a29', 1.76] },
   { name: 'Firefighter locker conversation 3', x: -7.94, z: -9.24, yaw: 0.04, base: fireStationDeck, duty: 'chat',
     profile: ['#c88e69', '#e2a34c', '#3c454d', '#51413b', 1.79] },
@@ -70,13 +70,42 @@ function batchUniform(THREE, rig, head, mode, material) {
   rig.contacts.length = 0;
 }
 
-export function createServicePerson(THREE, kit, parent, id, name, profile = profiles[id]) {
+// Head-local dimensions match the canonical humanoid head profile.
+function addFireHelmet(THREE, kit, head, height) {
+  const helmet = new THREE.Group();
+  helmet.name = 'Fitted firefighter helmet';
+  helmet.scale.setScalar(height / 1.82 * 1.12);
+  head.add(helmet);
+  const shell = new THREE.Mesh(new THREE.LatheGeometry([
+    [0, 0.155], [0.126, 0.155], [0.137, 0.175], [0.139, 0.198],
+    [0.130, 0.225], [0.109, 0.250], [0.075, 0.269], [0.037, 0.279], [0, 0.282],
+  ].map(([r,y]) => new THREE.Vector2(r,y)), 16),
+    new THREE.MeshStandardMaterial({ color: 0xe8a62d, flatShading: true, roughness: 0.65 }));
+  shell.scale.z = 0.93;
+  helmet.add(shell);
+  // Broad brim with a longer rear neck shield, leaving the eyes clear.
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 16),
+    new THREE.MeshStandardMaterial({ color: 0xf2bd43, flatShading: true, roughness: 0.72 }));
+  brim.position.set(0, 0.154, -0.017);
+  brim.scale.set(0.163, 0.023, 0.178);
+  helmet.add(brim);
+  const { part } = kit;
+  part(helmet, 'box', 0x403c35, 0, 0.201, 0.126, 0.082, 0.078, 0.025);
+  part(helmet, 'box', 0xf4d77d, 0, 0.202, 0.143, 0.058, 0.054, 0.012);
+  for (const side of [-1, 1]) {
+    part(helmet, 'box', 0xe8e5c7, side * 0.134, 0.189, -0.015, 0.012, 0.029, 0.105);
+    part(helmet, 'box', 0x41444a, side * 0.132, 0.123, -0.032, 0.014, 0.064, 0.026);
+  }
+  kit.batchParts(helmet, [shell, brim]);
+}
+
+export function createServicePerson(THREE, kit, parent, id, name, profile = profiles[id], { helmet = false } = {}) {
   const [skin, top, pants, hair, height] = profile;
   const rig = createHumanoidCharacter({
     id: 'career-' + id,
     body: { height, headSize: 1.12 },
     skin: { color: skin },
-    hair: { color: hair, style: id === 'paramedic' ? 'short' : 'side_parted' },
+    hair: { color: hair, style: id === 'firefighter' && helmet ? 'bald' : id === 'paramedic' ? 'short' : 'side_parted' },
     face: { expression: id === 'suspect' ? 'neutral' : 'smile' },
     clothing: { top: { style: 'long_sleeve_shirt', color: top, trimColor: top },
       bottom: { style: 'trousers', color: pants }, footwear: { style: 'boots', color: '#343f4a' } },
@@ -90,8 +119,7 @@ export function createServicePerson(THREE, kit, parent, id, name, profile = prof
   batchUniform(THREE, rig, head, id, kit.characterMaterial);
   const { part } = kit;
   if (id === 'firefighter') {
-    part(head, 'disc', 0xe79f36, 0, 0.207, 0.012, 0.27, 0.13, 0.27);
-    part(head, 'disc', 0xf2bd4b, 0, 0.17, 0.03, 0.32, 0.033, 0.33);
+    if (helmet) addFireHelmet(THREE, kit, head, height);
     part(chest, 'box', 0xf2d07a, 0, -0.118, 0.091, 0.28, 0.035, 0.055);
   } else if (id === 'police') {
     part(head, 'disc', 0x32476c, 0, 0.226, 0.012, 0.256, 0.078, 0.254);
@@ -111,7 +139,7 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
   const staff = services.flatMap(service => {
     const { id, title, lot } = service;
     if (id === 'firefighter') return fireCrew.map(crew => {
-      const { root, rig, head } = createServicePerson(THREE, kit, scene, id, crew.name, crew.profile);
+      const { root, rig, head } = createServicePerson(THREE, kit, scene, id, crew.name, crew.profile, { helmet: crew.helmet === true });
       const [x, z] = worldPoint(lot, crew.x, crew.z);
       root.position.set(x, crew.base, z);
       root.rotation.y = lot.yaw + crew.yaw;

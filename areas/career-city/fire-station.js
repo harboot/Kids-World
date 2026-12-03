@@ -252,6 +252,24 @@ export function buildFireStation(city) {
   part('box', dark, 5.29, 1.21, -2.59, 0.24, 0.13, 0.32);
   part('pole', dark, 5.34, 1.40, -2.65, 0.025, 0.30, 0.025);
   part('box', 0xeae1c9, 5.0, 1.17, -2.84, 0.30, 0.035, 0.40);
+  // Ground-floor closed equipment storage and dispatch shelving, against
+  // existing walls, clear of the stair, crew entrance and garage bays.
+  for (const x of [8.32, 9.35]) {
+    wall(0x596f77, x, back + 0.72, 0.94, 1.92, 0.58);
+    for (const side of [-1, 1]) {
+      part('box', 0x81959a, x + side * 0.23, 1.03, back + 1.025, 0.42, 1.68, 0.035);
+      part('box', dark, x + side * 0.06, 1.07, back + 1.059, 0.04, 0.19, 0.045);
+    }
+    part('box', plaster, x, 1.99, back + 0.72, 1.0, 0.12, 0.64);
+  }
+  for (const y of [1.46, 2.02, 2.58]) {
+    part('box', dark, 4.02, y, back + 0.66, 0.90, 0.075, 0.45);
+    for (const x of [3.72, 4.32]) part('box', metal, x, y - 0.12, back + 0.51, 0.07, 0.24, 0.18);
+  }
+  for (const [x,y,tint] of [[3.82,1.67,0xc99453],[4.21,1.64,0x829e9d],[3.80,2.20,0xa6a99a],[4.22,2.17,0xd6b36d]]) {
+    part('box', tint, x, y, back + 0.67, 0.30, 0.24, 0.32);
+    part('box', dark, x, y + 0.04, back + 0.84, 0.12, 0.045, 0.025);
+  }
   const furnished = furnishFireStationUpper(city, deck);
   const perimeter = [
     { x: 0, z: b - 0.05, w: r - l, d: 0.19 }, { x: 0, z: frontDeck + 0.05, w: r - l, d: 0.19 },
