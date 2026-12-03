@@ -1,23 +1,23 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
+import { face } from './facade.js';
 import { addWindowBox } from './landscape-details.js';
-import { addShopVent, addSolarPanels } from './roof-details.js';
+import { addShopVent } from './roof-details.js';
 import { addShopDisplay } from './shop-displays.js';
 import { curb } from './streets.js';
+import { addTower } from './towers.js';
 
 const cream = 0xe7d4b2;
 const stone = 0xc8b79b;
 const dark = 0x46545b;
 const windowShade = 0x3c565e;
 const glass = 0x639aa5;
-const reflection = 0x98bcc0;
 const colors = [0xeeb385, 0xda9291, 0x96b3ca, 0xe7ca88, 0xaebf98, 0xb2a2c7, 0xd49c81];
 const roofs = [0x96505d, 0x476c77, 0x78586c, 0x487372, 0xa67353];
-const officeColors = [0x789aa8, 0x9fb2b9, 0xa8a8ba];
 
-export function addInfill(city, { kind, width, depth, floors, label, display }, variant) {
+export function addInfill(city, { kind, width, depth, floors, label, display, tower }, variant) {
   const { part } = city;
   const residential = kind === 'house' || kind === 'rowhouse';
-  const body = kind === 'offices' ? officeColors[variant % officeColors.length] : colors[variant % colors.length];
+  const body = colors[variant % colors.length];
   const trim = roofs[variant % roofs.length];
   const front = depth / 2;
 
@@ -29,20 +29,13 @@ export function addInfill(city, { kind, width, depth, floors, label, display }, 
   } else if (label) {
     addStore(city, width, depth, body, trim, label, display);
   } else {
-    addTower(city, width, depth, floors, body, trim, kind === 'apartments', variant);
+    addTower(city, width, depth, floors, tower);
   }
 }
 
 function addVolume({ part, collide }, width, depth, y, height, color, z = 0) {
   part('box', color, 0, y + height / 2, z, width, height, depth);
   collide(0, z, width, depth, y + height);
-}
-
-function face(part, x, z, yaw) {
-  const cos = Math.cos(yaw), sin = Math.sin(yaw);
-  return (shape, color, u, y, v, width, height, depth, options) =>
-    part(shape, color, x + cos * u + sin * v, y, z - sin * u + cos * v,
-      width, height, depth, { ...options, yaw: yaw + (options?.yaw ?? 0) });
 }
 
 function framedWindow(part, x, y, width, height, color = cream, crossbar = false) {
@@ -170,100 +163,4 @@ function addStore(city, width, depth, body, trim, label, display) {
   addShopVent(part, width * 0.24, 2.34, -front - 0.085);
   if (!display) addWindowBox(part, -width * 0.268, 0.67, front + 0.27, Math.min(2.49, width * 0.24), label.length);
   if (display) addShopDisplay(city, display, roof, front, width);
-}
-
-function addTower(city, width, depth, floors, body, trim, apartments, variant) {
-  const { part } = city;
-  const floorHeight = apartments ? 3.09 : 3.35;
-  const setbackFloors = floors >= 9 ? 2 : floors >= 6 && variant % 2 ? 1 : 0;
-  const baseFloors = floors - setbackFloors;
-  const baseHeight = baseFloors * floorHeight + 0.25;
-  const pedestal = curb + 0.05;
-  const terrace = pedestal + baseHeight;
-  const upperWidth = width * (apartments ? 0.8 : 0.73);
-  const upperDepth = depth * (apartments ? 0.83 : 0.79);
-  const upperZ = -depth * 0.05;
-  const roof = terrace + setbackFloors * floorHeight;
-
-  part('box', stone, 0, pedestal - 0.035, 0, width + 0.15, 0.14, depth + 0.14);
-  addVolume(city, width, depth, pedestal, baseHeight, body);
-  addTowerFaces(part, width, depth, 0, pedestal, baseFloors, floorHeight, trim, apartments);
-  addTerrace(part, width, depth, 0, terrace, trim);
-  if (setbackFloors) {
-    addVolume(city, upperWidth, upperDepth, terrace, setbackFloors * floorHeight, body, upperZ);
-    addTowerFaces(part, upperWidth, upperDepth, upperZ, terrace, setbackFloors, floorHeight, trim, apartments, true);
-    addTerrace(part, upperWidth, upperDepth, upperZ, roof, trim);
-  }
-
-  const front = depth / 2;
-  const street = face(part, 0, front, 0);
-  for (const side of [-1, 1]) {
-    street('box', stone, side * width * 0.42, pedestal + 1.53, 0.088, 0.53, 3.12, 0.19);
-  }
-  street('box', trim, 0, pedestal + 2.82, 0.42, Math.min(width * 0.49, 6.11), 0.23, 0.89);
-  addDoor(street, 0, pedestal, Math.min(2.09, width * 0.31), dark, true);
-
-  const roofWidth = setbackFloors ? upperWidth : width;
-  const roofDepth = setbackFloors ? upperDepth : depth;
-  const centerZ = setbackFloors ? upperZ : 0;
-  part('box', stone, -roofWidth * 0.15, roof + 0.74, centerZ - roofDepth * 0.12,
-    roofWidth * 0.36, 1.32, roofDepth * 0.39);
-  part('box', trim, -roofWidth * 0.15, roof + 1.43, centerZ - roofDepth * 0.12,
-    roofWidth * 0.4, 0.15, roofDepth * 0.43);
-  part('box', 0x8f9999, roofWidth * 0.23, roof + 0.33, centerZ, 1.59, 0.56, 1.05);
-  for (const x of [-0.37, 0.37]) {
-    part('round', dark, roofWidth * 0.23 + x, roof + 0.642, centerZ, 0.58, 0.068, 0.58);
-  }
-  if (floors >= 9) {
-    addSolarPanels(part, -roofWidth * 0.13, roof + 0.14, centerZ + roofDepth * 0.26);
-    part('pole', dark, -roofWidth * 0.15, roof + 2.32, centerZ - roofDepth * 0.12, 0.08, 1.69, 0.08);
-    part('pole', 0xa77559, -roofWidth * 0.15, roof + 3.18, centerZ - roofDepth * 0.12, 0.11, 0.18, 0.11);
-  }
-}
-
-function addTerrace(part, width, depth, z, y, trim) {
-  part('box', trim, 0, y, z, width + 0.48, 0.24, depth + 0.48);
-  for (const side of [-1, 1]) {
-    part('box', stone, side * (width / 2 - 0.09), y + 0.25, z, 0.17, 0.27, depth - 0.33);
-    part('box', stone, 0, y + 0.25, z + side * (depth / 2 - 0.09), width - 0.19, 0.27, 0.17);
-  }
-}
-
-function addTowerFaces(part, width, depth, z, base, floors, rise, trim, apartments, upper = false) {
-  for (const side of [-1, 1]) {
-    const facade = face(part, 0, z + side * depth / 2, side > 0 ? 0 : Math.PI);
-    const flank = face(part, side * width / 2, z, side * Math.PI / 2);
-    for (let floor = 0; floor < floors; floor++) {
-      const lobby = !upper && !floor;
-      const y = base + floor * rise + (lobby ? 1.54 : 1.77);
-      const height = lobby ? 2.19 : apartments ? 1.59 : 1.78;
-      const color = floor % 2 ? glass : 0x538691;
-      for (const [wall, span] of [[facade, width], [flank, depth]]) {
-        wall('plane', windowShade, 0, y, 0.083, span * 0.8, height + 0.1, 1, { pitch: 0 });
-        wall('plane', color, 0, y, 0.101, span * 0.774, height, 1, { pitch: 0 });
-        wall('plane', reflection, 0, y + height * 0.19, 0.117, span * 0.746, 0.045, 1, { pitch: 0, cutoff: 60 });
-      }
-      if (apartments && !lobby && side > 0) {
-        addBalcony(facade, width * (floor % 2 ? 0.215 : -0.215), y - 0.79, width * 0.423, trim);
-      }
-    }
-    for (const [wall, span] of [[facade, width], [flank, depth]]) {
-      const height = floors * rise - 0.55;
-      const middle = base + height / 2 + 0.27;
-      for (const fraction of [-0.27, 0, 0.27]) {
-        wall('box', trim, span * fraction, middle, 0.124, fraction ? 0.096 : apartments ? 0.15 : 0.24, height, 0.089);
-      }
-    }
-  }
-}
-
-function addBalcony(part, x, y, width, color) {
-  part('box', cream, x, y - 0.025, 0.56, width, 0.17, 1.16);
-  part('box', color, x, y + 0.61, 1.088, width - 0.11, 0.085, 0.085);
-  for (const side of [-1, 1]) {
-    part('box', color, x + side * (width / 2 - 0.072), y + 0.61, 0.6, 0.075, 0.079, 1.02);
-  }
-  for (const offset of [-0.46, -0.23, 0, 0.23, 0.46]) {
-    part('box', color, x + offset * width, y + 0.31, 1.09, 0.063, 0.65, 0.062, { cutoff: 60 });
-  }
 }

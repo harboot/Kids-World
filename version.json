@@ -1,5 +1,5 @@
 {
-  "version": "b601ff42db59dd485cddc42b215d04a4acdc19e23e1b67bd82416e908370945e",
+  "version": "367d14a3909bd504f9ebe983bd9555bcd220a7fca7bc8eef92305499b16a0a61",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "39698db84c805609c79ee900f184e2eb457f2d3413645b98b93161c569293d5c"
+      "revision": "8c39223c730da34be10c9de44c7ffda00870e443c8971a1fd24c3d5782f9f2e3"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -134,12 +134,16 @@
       "revision": "f1310714e7c753277f35891f781bc7df387b5d35a8310de96eea4314d09fc553"
     },
     {
+      "path": "./areas/career-city/facade.js",
+      "revision": "6e2cc38ce4640aff05df2c8668d9e0fcc785bc2a3ee2cb85e9760ee4a39811c2"
+    },
+    {
       "path": "./areas/career-city/index.js",
       "revision": "94df820dc28e6695c82eaab76d6f3ea6986975b25aa6a74401a57e58d342a23f"
     },
     {
       "path": "./areas/career-city/infill.js",
-      "revision": "355eaa9fb6245110dccea460b2f0efc1c11f8343f7334497f99f6f60ed95a0fe"
+      "revision": "5c32f32d4c273408075550fb515d0a8956bfd7b2ea80d5b600962b314569a7cf"
     },
     {
       "path": "./areas/career-city/landscape-details.js",
@@ -147,7 +151,7 @@
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "2e4089d7b672f281d4e74cacf95af23661368a5fa65416564ce30b08cd15e30a"
+      "revision": "9930dae8d890b610f2345c2c6508692171c1d5db0d1faba2f54927fc66b58223"
     },
     {
       "path": "./areas/career-city/metadata.js",
@@ -184,6 +188,10 @@
     {
       "path": "./areas/career-city/streets.js",
       "revision": "8bc69f00e15ea1a90b5ac199097d35d1236cbf3ef3650f356c23ec9be89c7065"
+    },
+    {
+      "path": "./areas/career-city/towers.js",
+      "revision": "b4be07e0fe525d74d7f4ab3b512f29321bbc5e7e3418d8746034db34ddf4f8f4"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",

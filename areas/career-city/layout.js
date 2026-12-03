@@ -63,11 +63,11 @@ const infill = [
   // North and east skyline
   ['rowhouse', 0, -74, north, 9, 10, 2],
   ['house', 12, -77, north, 8, 8],
-  ['apartments', 4, -64, 0, 10, 7, 7],
-  ['offices', 9, -56, 0, 12, 7, 11],
-  ['apartments', 28, -74, north, 17, 12, 8],
-  ['offices', 50, -67, north, 15, 12, 12],
-  ['offices', 69, -57, east, 15, 11, 9],
+  ['apartments', 4, -64, 0, 10, 7, 6, 'cedar'],
+  ['offices', 9, -56, 0, 12, 7, 10, 'slate'],
+  ['apartments', 28, -74, north, 17, 12, 8, 'terraces'],
+  ['offices', 50, -67, north, 15, 12, 12, 'beacon'],
+  ['offices', 69, -57, east, 15, 11, 8, 'arcade'],
   ['house', 84, -40, east, 8, 8],
   ['shops', 66, -38, 0, 15, 9, 1, 'CORNER MARKET'],
   ['house', 52, -47, 0, 8, 8],
@@ -84,29 +84,31 @@ const infill = [
   ['shops', 20, -6, west, 9, 8, 1, 'ICE CREAM'],
   ['shops', 20, 6, west, 9, 8, 1, 'TOY SHOP'],
   ['shops', 20, 15, west, 6, 6, 1, 'CAFÉ'],
-  ['apartments', 30, -4, east, 13, 8, 6],
+  ['apartments', 30, -4, east, 13, 8, 6, 'parkview'],
   ['rowhouse', 30, 10, east, 8, 6, 2],
-  ['offices', 65, -3, north, 16, 10, 10],
+  ['offices', 65, -3, north, 16, 10, 10, 'exchange'],
   ['shops', 82, 4, east, 11, 8, 1, 'BIKE SHOP', 'bicycle'],
-  ['apartments', 81, 15, 0, 13, 9, 7],
+  ['apartments', 81, 15, 0, 13, 9, 7, 'brick'],
   ['rowhouse', 63, 15, 0, 12, 9, 2],
   // South courtyards and meadow frontage
   ['house', -81, 41, north, 9, 8],
   ['house', -81, 58, west, 9, 8],
   ['house', -70, 69, 0, 8, 8],
   ['rowhouse', -69, 46, north, 9, 10, 2],
-  ['apartments', -55, 49, north, 12, 11, 3],
+  ['apartments', -55, 49, north, 12, 11, 3, 'court'],
   ['house', -63, 58, west, 5, 5.4],
   ['shops', -16, 47, north, 10, 10, 1, 'DONUT SHOP', 'donut'],
   ['shops', 22, 47, north, 11, 10, 1, 'GROCERY'],
-  ['apartments', 58, 46, north, 13, 12, 6],
-  ['offices', 81, 46, north, 17, 12, 9],
+  ['apartments', 58, 46, north, 13, 12, 5, 'garden'],
+  ['offices', 81, 46, north, 17, 12, 9, 'atlas'],
   ['rowhouse', 56, 58, east, 9, 7, 2],
   ['shops', 55, 75, east, 12, 7, 1, 'GARDEN SUPPLY', 'garden'],
   ['house', 30, 56, east, 7, 7],
 ];
-export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1, label, display]) =>
-  ({ kind, x, z, yaw, width, depth, floors, label, display }));
+export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1, identity, display]) => ({
+  kind, x, z, yaw, width, depth, floors,
+  ...(kind === 'shops' ? { label: identity, display } : { tower: identity }),
+}));
 
 export const footpaths = [
   [[-90, -59], [-85, -59], [-85, -53], [-70, -53], [-70, -62], [-54, -62], [-54, -66], [-54, -86]],
