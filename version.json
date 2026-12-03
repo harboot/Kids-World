@@ -1,5 +1,5 @@
 {
-  "version": "06d81b151401849ed9c0454cdf3bbb4851776bea8e03babb517c1f73ef08b99c",
+  "version": "b1ca218b3a9d3dac6ace0d078ae2cf17c474347acfb6f5ce5bfefd0ddae28eae",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "264e1fe700b538fca7c0e0c4e6fce9eda991293eb1d97950f6408c767cbb18e0"
+      "revision": "4322b349d77c4e6d4a154f5ec53a05a22c5b032e98fa2f6e5abac41fdabf59a5"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -131,7 +131,7 @@
     },
     {
       "path": "./areas/career-city/district-decor.js",
-      "revision": "f1310714e7c753277f35891f781bc7df387b5d35a8310de96eea4314d09fc553"
+      "revision": "cc344c4daf2bb3b468a4ac5eb180b9c691377a9b33f744785a8ed90418e41175"
     },
     {
       "path": "./areas/career-city/emergency-effects.js",
@@ -179,7 +179,7 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "b7d4d53311140f4c4e35605eb408225f609e5d92a48664be0eadfed7b257c60d"
+      "revision": "7e7f442746970af32ebd0a3dbbd34652218ba36e501ce9291cc2e1e00a260bdd"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -191,7 +191,7 @@
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "88514ef3e92ef75a8bbc766622d03da0b1081b1ed8908740713f9c6713b4e804"
+      "revision": "af8ca41cdbb388b80d7a58715da10f3f8b203fda03cd996faf10189ff482f3e3"
     },
     {
       "path": "./areas/career-city/metadata.js",
@@ -208,6 +208,14 @@
     {
       "path": "./areas/career-city/pocket-spaces.js",
       "revision": "80e432b72de9288a425954bf4187ad1b7969d9935b343d10766fdb8a5f594cb4"
+    },
+    {
+      "path": "./areas/career-city/police-station-furnishings.js",
+      "revision": "52a6290d75133ec37a1ed154b02b7ed386f7db0efb3892f66e5ffb2cf4ebc841"
+    },
+    {
+      "path": "./areas/career-city/police-station.js",
+      "revision": "6b8a53e82490a5c57745fbff90c8c7a8c3d8ec1abf64e886b3c8b840d7b0a80a"
     },
     {
       "path": "./areas/career-city/props.js",
