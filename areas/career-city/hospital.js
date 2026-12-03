@@ -86,13 +86,17 @@ export function buildHospital(city){
    cursor=b;
  }
  frontage(cursor,R);
- for(const [x,w,h,c] of [[0,6.3,3.23,teal],[bay.x,4.7,3.72,red]]){
+ // Raised front fascia: the opaque sign surface sits in FRONT of the
+ // roof cap, with clear margins above and below the text from street level.
+ for(const [x,w,h,c,label] of [[0,6.3,3.23,teal,'MAIN ENTRANCE'],[bay.x,4.7,3.72,red,'AMBULANCE / ER']]){
    box(c,x,h,front+.9,w,.20,2.02);
    box(steel,x,h+.14,front+.9,w+.12,.08,2.12);
    for(const u of [-w*.33,w*.33])box(white,x+u,h-.125,front+.8,.27,.05,.5);
+   box(c,x,h+.22,front+2.035,w-.06,.52,.14);
+   // Small lower/upper trim behind the lettering plane, not across it.
+   for(const y of [h-.015,h+.455])box(navy,x,y,front+2.05,w-.02,.045,.16);
+   sign(label,c,x,h+.22,front+2.119,w-.36,.36,768,80);
  }
- sign('MAIN ENTRANCE',teal,0,3.35,front+1.94,5.1,.23,512,64);
- sign('AMBULANCE / ER',red,bay.x,3.84,front+1.94,4.4,.25,512,64);
  // Separate pedestrian entrance apron and narrower one-vehicle drive.
  plane(0x96b7be,0,8.05,3.8,8.65,curb+.022);
  plane(0xb6c3c5,bay.x,8.2,4.3,11.5,curb+.019);
@@ -132,24 +136,50 @@ export function buildHospital(city){
  box(red,-6.76,roof+1.02,front+.17,1.46,1.46,.12);
  box(white,-6.76,roof+1.02,front+.25,.39,1.12,.06);
  for(const s of [-1,1])box(white,-6.76+s*.365,roof+1.02,front+.25,.34,.39,.06);
- // Giant upright syringe sculpture: plunger handle below, graduated
- // faceted barrel above, then a tapered shoulder and blunt needle.
- const sx=0,sz=-3.4,sy=roof+.40;
- box(steel,sx,sy+.15,sz,2.9,.30,2.9);
- part('pole',navy,sx,sy+.42,sz,1.85,.20,1.85);
- part('pole',white,sx,sy+1.07,sz,.44,1.14,.44);
- part('pole',steel,sx,sy+1.69,sz,1.60,.17,1.60);
- // Contrasting lower liquid segment and frosted upper barrel are both visible.
- part('pole',0x59b1b3,sx,sy+2.39,sz,1.30,1.23,1.30);
- part('pole',0xd4eae7,sx,sy+4.31,sz,1.30,2.59,1.30);
- for(let i=0;i<8;i++){
-   box(navy,.27,sy+2.02+i*.44,sz+.67,i%2?.30:.48,.055,.04);
+ // Full-width horizontal syringe landmark on two bolted steel trestles.
+ // Its axis runs along the 24m facade, well above the hospital wordmark.
+ const sz=front-2.85,sy=roof+4.65,radius=1.46,baseY=roof+.22;
+ const axial=(c,a,b,d)=>part('pole',c,(a+b)/2,sy,sz,d,b-a,d,{roll:-Math.PI/2});
+ // Plunger grip, rod and finger flange.
+ axial(navy,-11.6,-11.20,3.40);
+ axial(steel,-11.20,-10.98,2.95);
+ axial(white,-10.98,-6.10,.87);
+ axial(steel,-6.10,-5.72,3.62);
+ // Teal liquid and frosted barrel, with a continuous graduation strip.
+ axial(0x59b1b3,-5.72,-1.20,2*radius);
+ axial(0xd4eae7,-1.20,6.10,2*radius);
+ axial(steel,6.10,6.40,2.94);
+ axial(white,6.40,7.28,1.65);
+ axial(teal,7.28,7.85,.74);
+ axial(steel,7.85,11.50,.30);
+ part('round',steel,11.50,sy,sz,.30,.30,.30);
+ // Tick marks on a contrasting longitudinal strip, separated from the
+ // cylinder surface by the strip thickness, not coplanar with it.
+ box(0x9bc7c9,.15,sy,sz+radius-.05,10.95,.92,.15);
+ for(let n=0;n<20;n++){
+   const x=-5.03+n*.54,major=n%5===0,len=major?.72:.36;
+   box(navy,x,sy+.36-len/2,sz+radius+.037,.075,len,.024);
  }
- part('pole',steel,sx,sy+5.65,sz,1.32,.12,1.32);
- part('pole',white,sx,sy+5.86,sz,.78,.30,.78);
- part('pole',teal,sx,sy+6.15,sz,.36,.30,.36);
- part('pole',steel,sx,sy+6.73,sz,.16,.86,.16);
- part('round',steel,sx,sy+7.16,sz,.16,.16,.16);
+ // Steel mounting feet, upright posts, diagonal bracing and barrel cradles.
+ const frame=0x465c67,saddle=0x72868d,beamY=sy-radius-.16,span=2.4;
+ for(const x of [-4.15,4.35]){
+   for(const side of [-1,1]){
+     const z=sz+side*span/2;
+     box(steel,x,baseY+.085,z,.74,.17,.74);
+     for(const dx of [-.23,.23])for(const dz of [-.23,.23])box(navy,x+dx,baseY+.19,z+dz,.09,.06,.09);
+     box(frame,x,(baseY+.17+beamY)/2,z,.24,beamY-baseY-.17,.24);
+     // YZ diagonals make each trestle a visible braced steel frame.
+     const bottom=baseY+.35,top=beamY-.20,dz=-side*span;
+     box(frame,x,(bottom+top)/2,sz,.15,Math.hypot(top-bottom,dz),.15,{pitch:Math.atan2(dz,top-bottom)});
+   }
+   box(frame,x,beamY,sz,.48,.26,span+.48);
+   box(saddle,x,beamY+.19,sz,.63,.12,1.85);
+   // Paired saddle cheeks visibly cradle the round barrel.
+   for(const side of [-1,1]){
+     box(saddle,x,sy-radius+.21,sz+side*.72,.56,.22,1.03,{pitch:side*.48});
+   }
+ }
+ for(const side of [-1,1])box(frame,.10,baseY+.63,sz+side*span/2,8.50,.18,.18);
  for(const x of [-9,9]){
    box(steel,x,roof+.52,back+2.0,1.7,.58,1.10);
    for(let i=0;i<5;i++)box(navy,x-.48+i*.24,roof+.84,back+2,.08,.04,.86);

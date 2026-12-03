@@ -215,3 +215,19 @@ test('ambulance cabin clears the driving view and restores the roof on exit',asy
  assert.equal(rear.rotation.y,0);
  assert.equal(wheel.children[0].rotation.y,0);
 });
+
+test('Hospital canopy signs are unobstructed and horizontal syringe spans the roof',async()=>{
+ const {buildHospital}=await import('../areas/career-city/hospital.js');
+ const {sites,siteFootprint}=await import('../areas/career-city/layout.js');
+ const {front}=siteFootprint(sites.hospital),parts=[],signs=[];
+ buildHospital({part:(...p)=>parts.push(p),sign:(...p)=>signs.push(p),collide:()=>{}});
+ for(const label of ['MAIN ENTRANCE','AMBULANCE / ER']){
+   const sign=signs.find(p=>p[0]===label);
+   assert.ok(sign&&sign[4]>front+2.10,'lettering sits ahead of fascia and roof trim');
+ }
+ const axial=parts.filter(p=>p[0]==='pole'&&p[3]>12&&p[8]?.roll===-Math.PI/2);
+ assert.ok(axial.length>=8);
+ const min=Math.min(...axial.map(p=>p[2]-p[6]/2)),max=Math.max(...axial.map(p=>p[2]+p[6]/2));
+ assert.ok(max-min>=23&&max-min<=sites.hospital.width);
+ assert.ok(parts.filter(p=>p[0]==='box'&&p[1]===0x465c67&&p[3]>9&&p[3]<12).length>=10);
+});
