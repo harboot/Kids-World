@@ -61,12 +61,12 @@ const infill = [
   ['house', -74, -62, west, 8, 8],
   ['house', -81, -47, west, 9, 8],
   // North and east skyline
-  ['rowhouse', 0, -74, north, 9, 10, 2],
-  ['house', 12, -77, north, 8, 8],
+  ['rowhouse', 0, -76.5, north, 8.4, 8, 2],
+  ['house', 10, -76.5, north, 8.4, 8],
   ['apartments', 4, -65.3, west, 5.8, 13, 6, 'cedar'],
   ['offices', 9, -56.15, west, 7.8, 24, 10, 'slate'],
-  ['apartments', 28, -74, north, 17, 12, 8, 'terraces'],
-  ['offices', 50, -67, north, 15, 12, 12, 'beacon'],
+  ['apartments', 38.2, -74.5, north, 16.4, 12, 8, 'terraces'],
+  ['offices', 55.8, -74.5, north, 15, 12, 12, 'beacon'],
   ['offices', 69, -57, east, 15, 11, 8, 'arcade'],
   ['house', 84, -40, east, 8, 8],
   ['shops', 66, -38, 0, 15, 9, 1, 'CORNER MARKET'],
@@ -104,11 +104,17 @@ const infill = [
   ['rowhouse', 56, 58, east, 9, 7, 2],
   ['shops', 55, 75, east, 12, 7, 1, 'GARDEN SUPPLY', 'garden'],
   ['house', 30, 56, east, 7, 7],
+  // Third north-row home appended so unrelated building style seeds do not change.
+  ['house', 20, -76.5, north, 8.4, 8],
 ];
 export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1, identity, display]) => ({
   kind, x, z, yaw, width, depth, floors,
   ...(kind === 'shops' ? { label: identity, display } : { tower: identity }),
+  ...(z === -76.5 && yaw === north && x >= 0 && x <= 20 ? { frontage: 'north-home' } : {}),
+  ...(['terraces','beacon'].includes(identity) ? { frontage: 'north-tower' } : {}),
 }));
+
+export const northFrontage = Object.freeze({ sidewalkZ: -86, fenceZ: -85.25, houseFrontZ: -80.5, houseBackZ: -72.5, plotWidth: 10 });
 
 export const footpaths = [
   [[-90, -59], [-85, -59], [-85, -53], [-70, -53], [-70, -62], [-54, -62], [-54, -66], [-54, -86]],

@@ -11,6 +11,7 @@ import { furnishEmergencyStation } from './emergency-stations.js';
 import { buildFireStation, fireStationTraversal } from './fire-station.js';
 import { buildPoliceStation, policeStationTraversal } from './police-station.js';
 import { addInfill } from './infill.js';
+import { addNorthFrontage } from './north-frontage.js';
 import { slateRoofTraversal } from './office-rooftop.js';
 import { addHarbootLetters } from './office-lettering.js';
 import { addLandscapeDetails } from './landscape-details.js';
@@ -148,6 +149,7 @@ export default {
       const result=addInfill(localCity(lot), lot, index);
       if(lot.tower==='slate')slateRoof=slateRoofTraversal(lot,result,{hud:context.hud,reducedMotion,onArrive:reachedRooftop});
     }
+    addNorthFrontage(city);
     addStreetscape(city, localCity);
     addDistrictDecor(city);
     addPocketSpaces(localCity);

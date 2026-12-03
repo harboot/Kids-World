@@ -262,7 +262,12 @@ export function addStreets(THREE, scene, city) {
         const lampZ = z + dz * meters + dx * offset;
         const atTowerEntry=infillLots.some(lot=>(lot.tower==='slate'||lot.tower==='cedar') &&
           Math.abs(lampZ-lot.z)<2 && Math.abs(lampX-(lot.x-lot.depth/2))<3.5);
-        if (atTowerEntry || occupiedByDriveway(lampX, lampZ) || blocksPedestrianRoute(lampX, lampZ)) continue;
+        const atNorthEntry=infillLots.some(lot=>{
+          if(!lot.frontage)return false;
+          const [doorX,doorZ]=worldPoint(lot,lot.frontage==='north-home'?-lot.width*.24:0,lot.depth/2);
+          return lampZ<doorZ && lampZ>doorZ-7 && Math.abs(lampX-doorX)<(lot.frontage==='north-home'?1.35:1.9);
+        });
+        if (atNorthEntry || atTowerEntry || occupiedByDriveway(lampX, lampZ) || blocksPedestrianRoute(lampX, lampZ)) continue;
         if (side < 0 || index % 3 === 0) addLamp(city, lampX, lampZ, Math.atan2(dz * side, -dx * side), sidewalkHeight);
         else if (!hidesShop(lampX, lampZ)) {
           const treeOffset=side*(roadHalfWidth+sidewalkWidth+1.15);

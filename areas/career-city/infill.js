@@ -14,14 +14,17 @@ const glass = 0x639aa5;
 const colors = [0xeeb385, 0xda9291, 0x96b3ca, 0xe7ca88, 0xaebf98, 0xb2a2c7, 0xd49c81];
 const roofs = [0x96505d, 0x476c77, 0x78586c, 0x487372, 0xa67353];
 
-export function addInfill(city, { kind, width, depth, floors, label, display, tower }, variant) {
+export function addInfill(city, { kind, width, depth, floors, label, display, tower, frontage }, variant) {
   const { part } = city;
   const residential = kind === 'house' || kind === 'rowhouse';
   const body = colors[variant % colors.length];
   const trim = roofs[variant % roofs.length];
   const front = depth / 2;
 
-  if(tower==='slate'||tower==='cedar'){
+  if(frontage){
+    // The north frontage owns the complete yard and door-aligned path.
+    part('box',stone,0,curb/2,0,width+.12,curb,depth+.12);
+  }else if(tower==='slate'||tower==='cedar'){
     // Short entrance apron meets the west sidewalk without spilling onto asphalt.
     const approach=tower==='slate'?2.0:2.5;
     if(tower!=='slate')part('box',stone,0,curb/2,0,width+.12,curb,depth+.12);

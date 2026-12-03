@@ -5,7 +5,7 @@ import { floorHeight, PLAYER_RADIUS, walkElevation } from '../core/movement.js';
 import { createWorldManager, resolveArea } from '../core/world-manager.js';
 import { areas } from '../game.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { infillLots, park, roadEdges, siteFootprint, sites, walkingRoutes, workplaceLots, worldPoint } from '../areas/career-city/layout.js';
+import { infillLots, northFrontage, parkingLots, park, roadEdges, siteFootprint, sites, walkingRoutes, workplaceLots, worldPoint } from '../areas/career-city/layout.js';
 import { sidewalkHeight } from '../areas/career-city/streets.js';
 import { treeSiteClearance, planCityTrees } from '../areas/career-city/trees.js';
 import { treeSpecies } from '../core/objects/trees.js';
@@ -201,4 +201,22 @@ test('Career City trees avoid roads, approaches, paths and other trees', async (
  for(const [i,t] of planted.entries())assert.equal(treeSiteClearance(t.x,t.z,t.size,t.species,t.zone,[],planted.slice(0,i)),null);
  const invalid=planCityTrees([{x:0,z:-20,size:4,variant:0,zone:'grove'}]);
  assert.ok(invalid.removed.length===1||invalid.planted[0].moved);
+});
+
+test('north frontage has three aligned homes, two aligned towers and single shared fences', async () => {
+ const homes=infillLots.filter(l=>l.frontage==='north-home').sort((a,b)=>a.x-b.x);
+ const towers=infillLots.filter(l=>l.frontage==='north-tower').sort((a,b)=>a.x-b.x);
+ assert.equal(homes.length,3);assert.equal(towers.length,2);
+ for(const lot of [...homes,...towers])assert.equal(lot.z-lot.depth/2,northFrontage.houseFrontZ);
+ for(let i=1;i<homes.length;i++)assert.equal(homes[i].x-homes[i-1].x,northFrontage.plotWidth);
+ const parking=parkingLots[0];
+ assert.ok(towers[1].x+towers[1].width/2<parking.x-(parking.bays*3.02+1.5)/2-.38);
+ const {addNorthFrontage}=await import('../areas/career-city/north-frontage.js');
+ const colliders=[];addNorthFrontage({part(){},collide:(...a)=>colliders.push(a)});
+ const mid=(northFrontage.fenceZ+northFrontage.houseBackZ)/2;
+ for(const x of [-5,5,15,25])assert.equal(colliders.filter(c=>c[0]===x&&c[1]===mid&&c[3]>10).length,1);
+ for(const lot of homes){
+   const [x]=worldPoint(lot,-lot.width*.24,lot.depth/2);
+   assert.ok(!colliders.some(([cx,cz,w,d,h])=>h>.34&&Math.abs(x-cx)<w/2+.34&&Math.abs(northFrontage.fenceZ-cz)<d/2+.34));
+ }
 });
