@@ -1,5 +1,5 @@
 {
-  "version": "0a9bb2d0423e8ba288d21085f7f98c5ae1417177f805396ff99e25ee0bebc337",
+  "version": "f4ad2e0ea168b77283f6d0d8a7e3adb9ef7c9929a74e9bb6814dbbd4bf78e038",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "84496706167b05e48a3a66af5d35945b0a81e9946cb946df95d1c3525ea7d943"
+      "revision": "0dcea5335455e03ea05eb5f78c8b605741be0cf2a4bb476e75198e64035d7e05"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -119,7 +119,7 @@
     },
     {
       "path": "./areas/career-city/batches.js",
-      "revision": "d500a80baaae2eeffebab5281297577af23288b5ca41c4d1db6969238ae9cf98"
+      "revision": "105c89d20a60e6724505937e9ba9a0c9061229c99ef4b828253267de34a0bcb7"
     },
     {
       "path": "./areas/career-city/buildings.js",
@@ -275,7 +275,7 @@
     },
     {
       "path": "./areas/career-city/pocket-spaces.js",
-      "revision": "80e432b72de9288a425954bf4187ad1b7969d9935b343d10766fdb8a5f594cb4"
+      "revision": "93592f1193be223028dc5bdce57920d825a541d610dfd52b0312f1ccfac6cad1"
     },
     {
       "path": "./areas/career-city/police-station-furnishings.js",
@@ -299,7 +299,7 @@
     },
     {
       "path": "./areas/career-city/street-furniture.js",
-      "revision": "fc3b2ca78f2971162b75bcdb1279711700a125d717cee1d010af5a8626814fde"
+      "revision": "c1d1096a898287b1bf73e510bbb326579b14b40e7d22646287fb66999dd17d9b"
     },
     {
       "path": "./areas/career-city/streets.js",
@@ -1427,7 +1427,11 @@
     },
     {
       "path": "./core/objects/index.js",
-      "revision": "e4eeff94a182048ad2658758c0c05335698efd1d0bad15843a272303d3509482"
+      "revision": "d133f57c4153e0d1d6e742eb5fdaa1686421d3c2679c3932803093e269bfcecd"
+    },
+    {
+      "path": "./core/objects/motorcycles.js",
+      "revision": "042ea165275193d444faf4a15454b5dcaf0111665a6df4bff396747c48ec0d53"
     },
     {
       "path": "./core/objects/static-batch.js",
