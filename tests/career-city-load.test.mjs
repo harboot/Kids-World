@@ -21,6 +21,8 @@ test('Career City imports, builds, resets and updates with real Three.js',async 
   assert.ok(visit?.area);
   assert.equal(visit.area.missionStatus.missions.length,4);
   assert.equal(visit.scene.getObjectByName('Koi pond fish').children.length,8);
+  for(const name of ['Sunset Mart cashier 1','Sunset Mart cashier 2','Sunset Mart stock clerk','Sunset Mart produce clerk'])
+    assert.ok(visit.scene.getObjectByName(name),name);
   const {koiGarden:g}=await import('../areas/career-city/layout.js');
   const {gardenBlocks}=await import('../areas/career-city/koi-garden.js');
   assert.ok(visit.scene.getObjectByName('Koi garden curved loop'));
@@ -52,11 +54,11 @@ test('fire incidents resolve by stable lot IDs after residential layout changes'
  assert.equal(east.x,house.x+house.depth/2+.34);
 });
 
-test('SunnyMart opens to pedestrians and keeps parking access clear',async()=>{
+test('Sunset Mart opens to pedestrians and keeps parking access clear',async()=>{
  const {infillLots,parkingLots}=await import('../areas/career-city/layout.js');
  const shop=infillLots.find(l=>l.display==='sunny-mart');
  const parking=parkingLots.find(l=>l.id==='sunny-mart');
- assert.equal(shop.label,'SUNNYMART');
+ assert.equal(shop.label,'SUNSET MART');
  assert.ok(shop.width*shop.depth>230);
  assert.equal(parking.bays,3);
  assert.ok(parking.x+(parking.bays*3.02+1.5)/2+.38<shop.x-shop.width/2);
@@ -65,7 +67,7 @@ test('SunnyMart opens to pedestrians and keeps parking access clear',async()=>{
  let from={x:shop.x,z:-28.8},feet=0;
  for(let z=-28.8;z>=shop.z-4.6;z-=.12){
    const next=walkElevation(world,from,shop.x,z,feet,true);
-   assert.notEqual(next,null,'SunnyMart central aisle at '+z);
+   assert.notEqual(next,null,'Sunset Mart central aisle at '+z);
    feet=next;from={x:shop.x,z};
  }
  assert.equal(walkElevation(world,{x:shop.x,z:shop.z},shop.x+shop.width/2-.12,shop.z,feet,true),null);

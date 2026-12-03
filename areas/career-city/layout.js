@@ -71,7 +71,7 @@ const infill = [
   ['offices', 55.8, -74.5, north, 15, 12, 12, 'beacon'],
   ['offices', 69, -57, east, 15, 11, 8, 'arcade'],
   ['house', 81.5, -43.5, east, 8, 8, 1, 'fire-east-home'],
-  ['shops', 67.1, -40, 0, 17.2, 14, 1, 'SUNNYMART', 'sunny-mart'],
+  ['shops', 67.1, -40, 0, 17.2, 14, 1, 'SUNSET MART', 'sunny-mart'],
   ['house', 81.5, -33.5, east, 8, 8],
   // Market neighborhood
   ['house', -62, -6, 0, 8, 8, 1, 'fire-market-west'],
