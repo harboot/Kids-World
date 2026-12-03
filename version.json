@@ -1,5 +1,5 @@
 {
-  "version": "7babbdbc02cce1f56a5db1cd14f55798e968376e8aceb4ecea52cf30e8de9b83",
+  "version": "ce33719ecbdafae9884a8e86beb23912178093b1542c0d4da07a9e5a3b56b5cd",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "3c42d8005b118b7c0ca05c5292871a5f19a2a6b66f9fbe3be576d85fcc484cf2"
+      "revision": "d72e61efb05049b3f361fafb43ae22540fa8a9f698f33fac9ed59616e44a576d"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -114,6 +114,10 @@
       "revision": "5a53b8bfbf1b98786207d0d1bbbbfb14691ebcf5d122c4c7f2304d07fecee0cf"
     },
     {
+      "path": "./areas/career-city/ambulance.js",
+      "revision": "43526ca0db2a2e29bdcc13b83062ca2e38d2dbbb80888a5c8729d27aabc5cf38"
+    },
+    {
       "path": "./areas/career-city/batches.js",
       "revision": "d500a80baaae2eeffebab5281297577af23288b5ca41c4d1db6969238ae9cf98"
     },
@@ -151,11 +155,11 @@
     },
     {
       "path": "./areas/career-city/emergency-layout.js",
-      "revision": "1d30016484e85abe2f27c131f925ec419c5ea24378ac75a7c3909cde2d831410"
+      "revision": "7444da8a29847b4c1a1e600b73b7e532479941e1873fc0875e11b3689948289f"
     },
     {
       "path": "./areas/career-city/emergency-missions.js",
-      "revision": "25fee41c85da2396d5cc6fab1d452c8eab7b65f7f467d778042ea23b3f74259d"
+      "revision": "318814971a3557783b316e07ca76b49a80ffc9f47cfefe13252feed81c50dfbc"
     },
     {
       "path": "./areas/career-city/emergency-models.js",
@@ -163,7 +167,7 @@
     },
     {
       "path": "./areas/career-city/emergency-people.js",
-      "revision": "d5a615bfcf5a79e6e12d891654e21c2edf716c24243314056fb611a8f74a6c3c"
+      "revision": "c9ff6db2677a077a12c70dcc8807437e8dcee7f81fbc06be6a76504eeb0f562e"
     },
     {
       "path": "./areas/career-city/emergency-stations.js",
@@ -171,7 +175,7 @@
     },
     {
       "path": "./areas/career-city/emergency-vehicles.js",
-      "revision": "679c50c5cc3d3e32b890886d46aecb3e08376e20e436d43838050e0dc1e39658"
+      "revision": "be038af823d89101bee5bfe295e1875c537787e88963a125a2310a351b3db4ed"
     },
     {
       "path": "./areas/career-city/facade.js",
@@ -190,8 +194,16 @@
       "revision": "f7be1bc5c40a8fbc029b2deeee6cd8652f4302a225702048a3a81c3431eacd62"
     },
     {
+      "path": "./areas/career-city/hospital-staff.js",
+      "revision": "6834d4416e0219acdc7671f6054cef535dcddd5cc5bc65bf99ae26ad28065387"
+    },
+    {
+      "path": "./areas/career-city/hospital.js",
+      "revision": "40042f4fa26bc9abcda7a5d640fb580838db2cf8724a96713e84bb3d85a93364"
+    },
+    {
       "path": "./areas/career-city/index.js",
-      "revision": "a0429d266021cf71d8ea53a98fb978f6bc1075ca93286d0330108a813a05d7c5"
+      "revision": "ed4b53de989ea2bad1717f3d5c54b85cc5f9adb8a4e737017c0bc1fb983b5bfb"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -216,6 +228,10 @@
     {
       "path": "./areas/career-city/mart-staff.js",
       "revision": "4b322975c42647ad1b15d3ab0b1aff1582aaeabc24d1c459b8a562a678c9e8a3"
+    },
+    {
+      "path": "./areas/career-city/medical-rescue.js",
+      "revision": "c823b3d3f39d114e86be1da232c24ed6f7e834736afb8fb884a127dca112f585"
     },
     {
       "path": "./areas/career-city/metadata.js",
