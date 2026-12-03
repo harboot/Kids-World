@@ -36,7 +36,7 @@ export function furnishEmergencyStation(city, service) {
   for (const side of [-1, 1]) {
     part('plane', color, bayX + side * 1.74, curb + 0.043, front - 3.6, 0.11, 6.85, 1);
   }
-  const basis = id === 'police' ? 0xb9c8d4 : id === 'firefighter' ? 0xeaa181 : 0x94bdb2;
+  const basis = id === 'police' ? 0xb9c8d4 : 0x94bdb2;
   const roomWidth = id === 'paramedic' ? 24 : 23;
   const roomDepth = id === 'police' ? 14 : 15;
   const back = front - roomDepth;
@@ -45,25 +45,7 @@ export function furnishEmergencyStation(city, service) {
     box(basis, side * (roomWidth / 2 - 0.478), 0.56, (back + front) / 2, 0.056, 1.12, roomDepth - 0.91);
   }
 
-  if (id === 'firefighter') {
-    sign('GEAR AND DISPATCH', 0x98483d, 6.35, 2.8, back + 0.51, 4.75, 0.48);
-    cabinets(4.7, back + 0.88, 6, 0xd86848);
-    table(6.5, -5.4, 3.48, 1.04);
-    for (const x of [5.56, 6.47, 7.39]) {
-      part('disc', 0xffc750, x, curb + 1.12, -5.44, 0.47, 0.20, 0.46);
-      box(0xe5883d, x, 1.031, -5.44, 0.52, 0.034, 0.54);
-    }
-    for (const z of [-10.5, -9.45, -8.4]) {
-      box(steel, 10.46, 0.46, z, 0.81, 0.11, 0.82);
-      part('tire', 0xd8aa58, 10.48, curb + 0.92, z, 0.64, 0.64, 0.64, { yaw: Math.PI / 2 });
-      collide(10.48, z, 0.86, 0.83, curb + 1.35);
-    }
-    box(0xf0d69e, -1.2, 1.45, back + 0.75, 4.02, 0.12, 0.63);
-    for (const x of [-2.48, -1.55, -0.62, 0.31]) {
-      part('disc', 0xc64c42, x, curb + 1.78, back + 0.77, 0.32, 0.54, 0.32);
-    }
-    sign('BAY 01', slate, bayX, 3.19, back + 0.49, 2.1, 0.48);
-  } else if (id === 'paramedic') {
+  if (id === 'paramedic') {
     sign('TREATMENT', 0x377e77, 6.4, 2.73, back + 0.51, 4.3, 0.48);
     cabinets(8.1, back + 0.81, 4, teal);
     for (const [x, z] of [[treatmentBed.x, treatmentBed.z], [9.25, -7.3], [6.8, -4.25]]) {

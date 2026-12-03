@@ -93,6 +93,8 @@ Headless Chromium samples at 960 × 540 used matched cameras before and after fu
 | Hospital treatment room | 26,256 / 38,698 | 77 / 82 |
 | Police Station office | 27,874 / 36,518 | 66 / 71 |
 
+The revised Fire Station uses the same spatial batches for the garage, crew house, and stairs. The cannon, the cab controls, and the checkpoint use bounded reusable geometry. Junction colliders query the existing grid and test the same sidewalk triangles used by the mesh. A complete perimeter lap with the fire engine passed through all four revised outside bends.
+
 ## Manual gameplay and performance checklist
 
 - [ ] Confirm the deployed release. Open `?area=<id>&view=fps` on a physical desktop and mobile device. Record the release, device, browser, viewport, graphics and reduced-motion settings, camera coordinates, facing and mission state.

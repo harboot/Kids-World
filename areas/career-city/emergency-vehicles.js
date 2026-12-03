@@ -1,5 +1,6 @@
 import { rectangleBounds } from '../../core/geometry.js';
 import { createVehicleDriving } from '../../core/vehicle-driving.js';
+import { addFireEngineControls } from './fire-engine-controls.js';
 import { worldPoint } from './layout.js';
 import { curb } from './streets.js';
 
@@ -26,16 +27,18 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
 
   part(ground, 'box', rubber, 0, 0.46, 0, bodyWidth * 0.93, 0.35, depth - 0.28);
   part(ground, 'box', color, 0, (belt + 0.53) / 2, 0, bodyWidth, belt - 0.53, depth - 0.15);
-  part(ground, 'box', cream, 0, top - 0.073, cabZ, bodyWidth * 0.93, 0.146, cabDepth);
+  const roof = part(ground, 'box', cream, 0, top - 0.073, cabZ, bodyWidth * 0.93, 0.146, cabDepth);
+  roof.name = 'Cab roof';
   const windscreen = part(ground, 'box', glass, 0, (top + belt) / 2, cabZ + cabDepth / 2 - 0.075,
     bodyWidth * 0.89, top - belt - 0.12, 0.082);
   windscreen.rotation.x = fire ? -0.12 : -0.28;
-  const cabinWindows = [windscreen];
+  const cabinWindows = fire ? [windscreen, roof] : [windscreen];
   for (const side of [-1, 1]) {
     const sx = side * bodyWidth * 0.45;
     cabinWindows.push(part(ground, 'box', glass, sx, (top + belt) / 2, cabZ, 0.05, top - belt - 0.22, cabDepth - 0.25));
     for (const z of [cabZ - cabDepth / 2 + 0.07, cabZ + cabDepth / 2 - 0.15]) {
-      part(ground, 'box', color, sx, (top + belt) / 2, z, 0.095, top - belt + 0.02, 0.12);
+      const pillar = part(ground, 'box', color, sx, (top + belt) / 2, z, 0.095, top - belt + 0.02, 0.12);
+      if (fire) cabinWindows.push(pillar);
     }
     part(ground, 'box', cream, sx * 1.11, belt - 0.16, cabZ, 0.045, 0.10, cabDepth - 0.13);
     if (!fire && !ambulance) {
@@ -84,18 +87,17 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
       }
     }
     if (fire) {
-      for (const fraction of [-0.39, -0.2, 0, 0.2, 0.39]) {
+      for (const fraction of [-0.43, -0.29, -0.15]) {
         part(ground, 'box', steel, 0, top + 0.062, rearZ + fraction * boxLength, 1.29, 0.076, 0.11);
       }
-      part(ground, 'disc', rubber, 0, top + 0.12, -0.66, 0.42, 0.24, 0.42);
-      part(ground, 'box', steel, 0, top + 0.22, -0.53, 0.16, 0.15, 0.65);
     }
   } else {
     part(ground, 'box', cream, 0, belt + 0.015, -depth * 0.34, bodyWidth * 0.96, 0.14, depth * 0.24);
     cabinWindows.push(part(ground, 'box', glass, 0, (top + belt) / 2, cabZ - cabDepth / 2 + 0.065,
       bodyWidth * 0.86, top - belt - 0.15, 0.083));
   }
-  const barZ = cabZ - cabDepth * 0.15;
+  const controls = fire ? addFireEngineControls(THREE, kit, ground, { width: bodyWidth, belt, cabZ, cabDepth }) : undefined;
+  const barZ = fire ? -2.16 : cabZ - cabDepth * 0.15;
   part(ground, 'box', rubber, 0, top + 0.06, barZ, bodyWidth * 0.68, 0.145, 0.3);
   const lights = [-1, 1].map(side => {
     const x = side * bodyWidth * 0.18;
@@ -144,6 +146,7 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
       axle.rotation.x += (side < 0 ? left : right) / (tyre / 2);
       if (front) pivot.rotation.y = steer * 0.38;
     }
+    controls?.steer(steer);
   }
 
   const sitesHalfWidth = id === 'paramedic' ? 12 : 11.5;
@@ -155,6 +158,7 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
     pose(homeX, homeZ, lot.yaw);
     updateLights(false, 0, true);
     setRearDoors(false);
+    controls?.reset();
   }
   function updateLights(active, time, reduced, occupied = false) {
     for (const [index, light] of lights.entries()) light.visible = active && (reduced || Math.floor(time * 5) % 2 === index);
@@ -162,8 +166,8 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
   }
   reset();
   const dimensions = { width, depth, eyeHeight: top - 0.24, seatZ: cabZ - cabDepth * 0.27, seatX: -width * 0.19,
-    boardX: width / 2 + 0.54, boardZ: cabZ, trackOffset: width * 0.39, pitch: -0.13 };
-  return { ground, homeX, homeZ, dimensions, ownObstacles: [hull], reset, pose, updateLights, setRearDoors };
+    boardX: width / 2 + 0.54, boardZ: cabZ, trackOffset: width * 0.39, pitch: fire ? -0.25 : -0.13 };
+  return { ground, homeX, homeZ, dimensions, ownObstacles: [hull], reset, pose, updateLights, setRearDoors, controls };
 }
 
 export function driveServiceVehicle(options, model, service, canBoard) {

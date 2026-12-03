@@ -24,11 +24,6 @@ function landmark(city, site, x, z, roof, front) {
   const top = roof + SURFACE_GAP.roof;
   const fascia = front + 0.44;
   switch (feature) {
-    case 'tower':
-      part('box', color, x + 7.4, top + 2, z - 1, 4.4, 4.1, 4.4);
-      part('roof', trim, x + 7.4, top + 4.9, z - 1, 5.2, 1.8, 5.2);
-      addWindow(part, x + 7.4, top + 2.65, z + 1.24, 1.7, 1.5);
-      break;
     case 'cross':
       part('box', trim, x - 3.9, top + 0.95, z - 1.2, 8.1, 1.96, 5.6);
       part('box', glass, x - 3.9, top + 1.08, z + 1.65, 7.55, 1.1, 0.18);
@@ -226,16 +221,6 @@ export function addSite(city, site, x, z) {
     for (let i = -4; i <= 4; i++) part('box', cream, fenceX, 0.47, center + i * 1.02, 0.18, 0.94, 0.16);
     collide(fenceX, center, 0.18, 9.1, 0.94);
   }
-  if (site.feature === 'tower') {
-    const rackX = right + 0.58;
-    part('box', 0x893e37, rackX, 0.79, front + 1.26, 0.3, 1.55, 1.38);
-    for (const offset of [-0.33, 0.33]) {
-      part('tire', 0xe5b255, rackX + 0.19, 0.87, front + 1.26 + offset, 0.59, 0.59, 0.53,
-        { yaw: Math.PI / 2 });
-      part('box', cream, rackX + 0.21, 0.86, front + 1.26 + offset, 0.11, 0.09, 0.46);
-    }
-    collide(rackX + 0.08, front + 1.26, 0.46, 1.38, 1.57);
-  }
 }
 
 function addEntryCanopy(part, x, z, color) {
@@ -252,19 +237,10 @@ function addUpperStory({ part }, site, x, z, base) {
   const height = 3.55;
   const face = z + depth / 2;
   const top = base + height;
-  const color = site.feature === 'tower' ? 0xf1aa81 : 0xb3c8e0;
+  const color = 0xb3c8e0;
 
   part('box', color, x, base + height / 2, z, width, height, depth);
   part('box', site.trim, x, base + 0.25, face + 0.07, width + 0.25, 0.28, 0.17);
-  if (site.feature === 'tower') {
-    for (const column of [-8.95, -5.38, -1.8, 1.8, 5.38, 8.95]) {
-      part('box', 0xcf785b, x + column, base + 1.9, face + 0.034, 0.77, 2.81, 0.1);
-      for (let row = 0; row < 6; row++) {
-        part('box', row % 2 ? 0xe1916a : 0xe3a07b, x + column, base + 0.76 + row * 0.46,
-          face + 0.093, 0.74, 0.12, 0.028, { cutoff: 62 });
-      }
-    }
-  }
   for (const offset of [-7.1, -3.6, 0, 3.6, 7.1]) {
     addWindow(part, x + offset, base + 1.93, face + 0.04, 2.4, 1.62);
     part('box', site.trim, x + offset, base + 1.08, face + 0.13, 2.72, 0.14, 0.29);

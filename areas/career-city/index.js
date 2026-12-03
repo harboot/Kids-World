@@ -8,6 +8,7 @@ import { addDistrictDecor } from './district-decor.js';
 import { services } from './emergency-layout.js';
 import { buildEmergencyServices } from './emergency-missions.js';
 import { furnishEmergencyStation } from './emergency-stations.js';
+import { buildFireStation, fireStationTraversal } from './fire-station.js';
 import { addInfill } from './infill.js';
 import { addLandscapeDetails } from './landscape-details.js';
 import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js';
@@ -33,12 +34,13 @@ export default {
     const boardGeometry = new THREE.PlaneGeometry();
     const city = { part, board, sign, collide };
 
-    function collide(x, z, width, depth, height, touches) {
+    function collide(x, z, width, depth, height, touches, overlapsVehicle) {
       obstacles.push({
         ...rectangleBounds(x, z, width, depth),
         height,
         staticCollision: true,
         ...(touches && { touches: (px, pz) => touches(px, pz, PLAYER_RADIUS) }),
+        ...(overlapsVehicle && { overlapsVehicle }),
       });
     }
 
@@ -99,8 +101,13 @@ export default {
     addStreets(THREE, scene, city);
     addPark(city, park.x, park.z);
     addPublicSpaces(city);
+    let fireStation;
     for (const lot of workplaceLots) {
       const station = localCity(lot);
+      if (lot.id === 'fire-station') {
+        fireStation = fireStationTraversal(context, lot, buildFireStation(station));
+        continue;
+      }
       addSite(station, sites[lot.id], 0, 0);
       const service = services.find(entry => entry.site === lot.id);
       if (service) furnishEmergencyStation(station, service);
@@ -129,14 +136,23 @@ export default {
     const emergency = buildEmergencyServices({ ...context, bounds: metadata, obstacles, playerRadius });
     const visit = {
       ...daylight,
+      getGroundHeight: fireStation.getGroundHeight,
+      getCeilingHeight: fireStation.getCeilingHeight,
+      blocksGround: fireStation.blocksGround,
+      canDropFrom: fireStation.canDropFrom,
       obstacles,
       collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: playerRadius }),
       update(dt, position) {
         daylight.update(dt, position);
         emergency.update(dt, position);
+        fireStation.update(dt);
       },
     };
     emergency.connect(visit);
+    visit.interactions.push(fireStation.interaction);
+    const { reset, unload } = visit;
+    visit.reset = () => { fireStation.reset(); reset(); };
+    visit.unload = () => { fireStation.reset(); unload(); };
     return visit;
   },
 };

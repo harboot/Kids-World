@@ -2,11 +2,12 @@ import { collisionCandidates } from '../../core/collision-grid.js';
 import { createDynamicMissions } from '../../core/dynamic-missions.js';
 import { rectangleBounds } from '../../core/geometry.js';
 import { floorHeight, overlaps } from '../../core/movement.js';
-import { createDispatchMarker, createFireEffects, createStretcher } from './emergency-effects.js';
+import { createDispatchMarker, createFireCheckpoint, createFireEffects, createStretcher } from './emergency-effects.js';
 import { hospitalBed, hospitalDrop, incidents, services } from './emergency-layout.js';
 import { createEmergencyModels } from './emergency-models.js';
 import { createServicePerson, createSuspect, stationStaff } from './emergency-people.js';
 import { buildServiceVehicle, driveServiceVehicle } from './emergency-vehicles.js';
+import { cannonCamera, cannonMount } from './fire-engine-controls.js';
 
 const dispatchCue = [[580, { duration: 0.12, level: 0.13 }], [780, { duration: 0.22, level: 0.12 }]];
 const successCue = [[530, { duration: 0.13, level: 0.13 }], [715, { duration: 0.13, level: 0.13 }],
@@ -53,6 +54,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     distanceDriven: 0, previous: null, sirenWait: 0,
   }]));
   const marker = createDispatchMarker(THREE, kit, scene);
+  const checkpoint = createFireCheckpoint(THREE, scene);
   const fire = createFireEffects(THREE, kit, scene);
   const patient = createServicePerson(THREE, kit, scene, 'patient', 'Injured patient').root;
   const stretcher = createStretcher(THREE, kit, scene);
@@ -66,7 +68,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   let viewer = camera?.position;
   let strength = 1, pumping = false, hoseWait = 0;
   let transfer = null;
-  let sprayCheck = null;
+  let fireCheckpoint = null;
   let stoppedFor = 0;
   let objective = null;
   let world;
@@ -74,10 +76,12 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     { id: 'firefighter', title: 'Firefighter', total: 4, points: incidents.firefighter,
       begin({ point }) {
         strength = 1;
+        fireCheckpoint = { x: point.roadX, z: point.roadZ };
+        checkpoint.show(fireCheckpoint);
         fire.setTarget(point);
         notify('Dispatch: a house is on fire.');
       },
-      clear() { pumping = false; hoseWait = 0; sprayCheck = null; fire.clear(); } },
+      clear() { pumping = false; hoseWait = 0; fireCheckpoint = null; checkpoint.clear(); fire.clear(); } },
     { id: 'paramedic', title: 'Paramedic', total: 4, points: incidents.paramedic,
       begin({ point }) {
         patient.position.set(point.x, 0.34, point.z);
@@ -99,12 +103,13 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
       clear() { suspect.clear(); stoppedFor = 0; } },
   ], { random, onFinish(id, allComplete) {
     const { service, model } = fleet[id];
-    model.reset();
+    if (id !== 'firefighter') model.reset();
     world.collisionGrid.refreshDynamic();
     marker.clear();
     objective = null;
     playCue(successCue);
-    notify(service.title + ' call complete. Your vehicle is ready back at the station.');
+    notify(id === 'firefighter' ? 'Fire engine parked. You can exit the cab.' :
+      service.title + ' call complete. Your vehicle is ready back at the station.');
     if (allComplete) completeLevel('career-city');
   } });
 
@@ -112,9 +117,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     return !Object.values(fleet).some(entry => entry.driving.active) && mission.active?.id === id;
   }
 
-  const pumpPoint = () => relative(fleet.firefighter.model, 0, -fleet.firefighter.service.depth / 2 - 1.03);
   const ambulanceRear = () => relative(fleet.paramedic.model, 0, -fleet.paramedic.service.depth / 2 - 0.93);
-  const nozzle = () => relative(fleet.firefighter.model, 0, -0.58, 3.0);
   function clearBetween(from, to, floor, ignore) {
     const span = distance(from, to);
     for (let sample = 0.22; sample < span; sample += 0.32) {
@@ -126,16 +129,13 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     }
     return true;
   }
-  const canSpray = () => {
-    if (!parked('firefighter')) return false;
-    const { point } = mission.active;
-    const source = nozzle();
-    if (distance(source, point) > 22) return false;
-    if (source.x === sprayCheck?.x && source.z === sprayCheck.z) return sprayCheck.clear;
-    const clear = clearBetween(source, point, undefined, fleet.firefighter.model.ownObstacles[0]);
-    sprayCheck = { ...source, clear };
-    return clear;
-  };
+  const fightPrompt = { get label() { return pumping ? 'Stop water cannon' : 'Start water cannon'; },
+    act() { pumping = !pumping; } };
+  const hiddenPrompt = { active: false };
+  function firePrompt() {
+    if (mission.active?.id !== 'firefighter') return undefined;
+    return ['spraying', 'suppression'].includes(mission.active.phase) ? fightPrompt : hiddenPrompt;
+  }
   function rearInReach(point) {
     const rear = ambulanceRear();
     return distance(rear, point) <= 9.4 && clearBetween(rear, point, 0.25);
@@ -155,10 +155,6 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   }
   const interactions = [
     ...staff.interactions,
-    interaction('Operate water pump', pumpPoint, 1.85, () => parked('firefighter') && !pumping && canSpray(), () => {
-      if (canSpray() && distance(viewer, pumpPoint()) < 2.05) pumping = true;
-    }),
-    interaction('Stop water pump', pumpPoint, 1.85, () => parked('firefighter') && pumping, () => { pumping = false; }),
     interaction('Lift patient onto stretcher', () => mission.active?.point, 2.0, canLoad, () => {
       if (!canLoad() || distance(viewer, mission.active.point) > 2.2) return;
       const point = mission.active.point;
@@ -211,25 +207,53 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   }
 
   function updateFire(dt) {
-    const point = mission.active.point;
-    pumping &&= parked('firefighter') && (!viewer || distance(viewer, pumpPoint()) <= 2.8) && canSpray();
+    const { point, phase } = mission.active;
+    const { model, driving } = fleet.firefighter;
+    const truck = model.ground.position;
+    if (phase === 'return') {
+      objective = { position: fireCheckpoint, hint: 'Return the fire engine to the amber checkpoint inside Bay 01' };
+      if (Math.abs(truck.x - fireCheckpoint.x) < 0.88 && Math.abs(truck.z - fireCheckpoint.z) < 1.05 &&
+          Math.abs(Math.cos(model.ground.rotation.y)) > 0.93) {
+        mission.finish();
+      }
+      return;
+    }
+    if (phase === 'respond') {
+      objective = { position: fireCheckpoint, hint: 'Drive the fire engine into the red checkpoint' };
+      fire.update(time, strength, null, reducedMotion() || !viewer || distance(viewer, point) >= 109);
+      if (distance(truck, fireCheckpoint) > 1.85) return;
+      const mount = relative(model, cannonMount.x, cannonMount.z, cannonMount.y);
+      if (!clearBetween(mount, point, undefined, model.ownObstacles[0])) return;
+      checkpoint.clear();
+      driving.setStation({ ...cannonCamera, heading: turn(mount, point), pitch: -0.21 });
+      mission.advance('spraying');
+      notify('Use the roof water cannon to put out the fire.');
+    }
+    let muzzle = null;
     if (pumping) {
+      muzzle = model.controls.aim(point);
       strength = Math.max(0, strength - dt / 5.4);
-      const progress = Math.floor((1 - strength) * 4);
-      if (progress > mission.active.row.current) mission.advance('spraying');
+      if (strength <= 0.5 && mission.active.phase === 'spraying') mission.advance('suppression');
       hoseWait -= dt;
       if (hoseWait <= 0) {
-        playCue(hoseCue, nozzle());
+        playCue(hoseCue, muzzle);
         hoseWait = 0.32;
       }
     }
-    if (strength <= 0) { mission.finish(); return; }
-    const nearby = !viewer || distance(viewer, point) < 109;
-    fire.update(time, strength, pumping ? nozzle() : null, reducedMotion() || !nearby);
-    objective = { position: point, hint: canSpray() ?
-      'Exit the fire engine and use the rear water pump' :
-      'Drive to the fire and park within water range with a clear view' };
-    if (pumping) objective.hint = 'Keep the water running until the flames go out';
+    if (strength <= 0) {
+      pumping = false;
+      fire.clear();
+      driving.setStation(undefined);
+      fireCheckpoint = { x: model.homeX, y: 0.12, z: model.homeZ - 0.55 };
+      checkpoint.show(fireCheckpoint, true);
+      objective = { position: fireCheckpoint, hint: 'Return the fire engine to the amber checkpoint inside Bay 01' };
+      mission.advance('return');
+      notify('Fire out. Return the engine to Bay 01.');
+      return;
+    }
+    fire.update(time, strength, muzzle, reducedMotion());
+    objective = { position: fireCheckpoint, hideMarker: true, hint: pumping ? 'Keep the water running until the flames go out' :
+      'Use the roof water cannon' };
   }
 
   function updateMedical(dt) {
@@ -297,7 +321,10 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
       const current = model.ground.position;
       if (driving.active) {
         if (entry.previous) entry.distanceDriven += distance(entry.previous, current);
-        if (entry.distanceDriven >= 1.18 && !mission.active && mission.start(service.id)) playCue(dispatchCue);
+        if (!entry.dispatched && entry.distanceDriven >= 1.18 && !mission.active && mission.start(service.id)) {
+          entry.dispatched = true;
+          playCue(dispatchCue);
+        }
         entry.previous = { x: current.x, z: current.z };
         if (mission.active?.id === service.id) {
           entry.sirenWait -= dt;
@@ -308,6 +335,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         }
       } else {
         entry.distanceDriven = 0;
+        entry.dispatched = false;
         entry.previous = null;
         entry.sirenWait = 0;
       }
@@ -328,7 +356,8 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         }
         break;
     }
-    if (objective) marker.point(objective.position, time, reducedMotion());
+    if (objective?.hideMarker) marker.clear();
+    else if (objective) marker.point(objective.position, time, reducedMotion());
     protectPatient(patient, -0.78);
     protectSuspect(suspect.root);
     world.collisionGrid.refreshDynamic();
@@ -342,6 +371,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     for (const entry of Object.values(fleet)) {
       entry.driving.reset();
       entry.distanceDriven = 0;
+      entry.dispatched = false;
       entry.previous = null;
       entry.sirenWait = 0;
     }
@@ -360,7 +390,8 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
             !['loading', 'stretcher', 'ward', 'detaining'].includes(mission.active.phase)));
         const traversal = { getVehicleExitHeight: (x, z) => floorHeight(visit, x, z, 0.2) };
         entry.driving = driveServiceVehicle({ THREE, camera, obstacles, traversal, collisionGrid: visit.collisionGrid,
-          width: bounds.width, depth: bounds.depth, reducedMotion, playCue, notify }, model, service, canBoard);
+          width: bounds.width, depth: bounds.depth, reducedMotion, playCue, notify,
+          ...(service.id === 'firefighter' && { getPrompt: firePrompt }) }, model, service, canBoard);
         interactions.push(...entry.driving.interactions);
         const callPoint = { x: service.lot.x + 8.2, z: service.lot.z + service.front + 1.9 };
         interactions.push(interaction('Return ' + service.vehicle + ' to garage', () => callPoint, 1.65,

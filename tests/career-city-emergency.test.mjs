@@ -4,6 +4,8 @@ import city from '../areas/career-city/index.js';
 import { hospitalBed, hospitalDrop, incidents, services } from '../areas/career-city/emergency-layout.js';
 import { createDynamicMissions } from '../core/dynamic-missions.js';
 import { nearestInteraction } from '../core/interactions.js';
+import { createPlayer, EYE_HEIGHT } from '../core/player.js';
+import { roadRoutes } from '../areas/career-city/layout.js';
 import { floorHeight, overlaps, walkElevation } from '../core/movement.js';
 import { canPlaceVehicle } from '../core/vehicle-driving.js';
 import { createWorldManager } from '../core/world-manager.js';
@@ -71,14 +73,14 @@ function harness(random = () => 0) {
     const model = object(service.vehicle);
     const heading = Math.atan2(x - model.position.x, z - model.position.z);
     faceVehicle(service, heading + (reverse ? Math.PI : 0));
-    for (let attempt = 0; attempt < 550; attempt++) {
+    for (let attempt = 0; attempt < 800; attempt++) {
       const forward = Math.sin(heading) * (x - model.position.x) + Math.cos(heading) * (z - model.position.z);
-      if (forward <= 0.055) break;
+      if (forward <= 0.055 || control?.prompt.label === 'Start water cannon') break;
       const throttle = Math.min(0.62, Math.max(0.04, forward * 0.14));
       run(0.05, { x: 0, y: (reverse ? 1 : -1) * throttle });
     }
     run(0.45);
-    assert.ok(Math.hypot(x - model.position.x, z - model.position.z) < 0.28,
+    assert.ok(Math.hypot(x - model.position.x, z - model.position.z) < (control?.prompt.label === 'Start water cannon' ? 1.85 : 0.28),
       service.vehicle + ' did not reach ' + [x, z] + ' from ' + model.position.toArray());
   }
   function tell(label) {
@@ -92,7 +94,7 @@ function harness(random = () => 0) {
     control.prompt.act();
     assert.equal(control, undefined, 'CORE found room to exit');
   }
-  return { world, row, object, completed, item, visit, run, board, relocateVehicle, travel, faceVehicle, tell, exit, camera };
+  return { world, row, object, completed, item, visit, run, board, relocateVehicle, travel, tell, exit, camera, prompt: () => control?.prompt };
 }
 
 const [fire, medical, police] = services;
@@ -135,19 +137,31 @@ test('every emergency garage can be driven onto the road and dispatch requires a
     assert.ok(h.object(service.vehicle).position.z > -24, service.vehicle + ' clears the apron');
     assert.equal(h.object(marker).visible, true);
     for (const other of services.filter(other => other !== service)) assert.equal(h.item('Drive ' + other.vehicle).active, false);
-    h.exit();
+    if (service === fire) {
+      assert.equal(h.prompt().active, false);
+      h.prompt().act();
+      assert.ok(h.prompt(), 'the driver remains seated during the incident');
+    } else h.exit();
     h.world.reset();
     assert.equal(h.object(marker).visible, false);
   }
 });
 
-test('Firefighter responds to each of five homes, applies water in stages, and resets for replay', () => {
+test('Firefighter locks the cab, uses the roof cannon at five scenes, and completes after parking', () => {
   for (const [index, point] of incidents.firefighter.entries()) {
     const h = harness(() => (index + 0.1) / 5);
+    const truck = h.object(fire.vehicle);
+    const roof = truck.getObjectByName('Cab roof');
+    const home = truck.position.clone();
+    const beam = h.object('Fire response checkpoint');
+    assert.ok(roof.visible);
     h.board(fire);
     h.run(0.7, { x: 0, y: -1 });
+    assert.equal(roof.visible, false);
+    assert.equal(h.prompt().active, false);
     assert.equal(h.object('House fire').position.x, point.x);
-    assert.equal(h.object('House fire').position.z, point.z);
+    assert.deepEqual([beam.position.x, beam.position.z], [point.roadX, point.roadZ]);
+    assert.equal(beam.children[0].material.color.getHex(), 0xff3a35);
     const yaw = point.roadX === -96 || point.roadX === 97 ? 0 : Math.PI / 2;
     if (index === 0) {
       h.run(0.8);
@@ -155,32 +169,107 @@ test('Firefighter responds to each of five homes, applies water in stages, and r
       h.travel(fire, -96, -20);
       h.travel(fire, point.roadX, point.roadZ);
     } else h.relocateVehicle(fire, point.roadX, point.roadZ, yaw);
-    h.exit();
-    const pump = h.item('Operate water pump');
-    h.visit(pump.x, pump.z);
-    h.tell('Operate water pump');
+    assert.equal(h.prompt().label, 'Start water cannon');
+    const parked = truck.position.clone();
+    h.run(0.7, { x: 1, y: -1 });
+    assert.deepEqual(truck.position.toArray(), parked.toArray(), 'the turret view locks driving');
+    assert.ok(h.camera.position.y > 3.6, 'the camera has moved above the truck');
+    h.prompt().act();
     h.run(2.7);
     assert.equal(h.object('Fire engine water').visible, true);
     assert.ok(h.object('House fire').scale.x < 0.65);
     assert.ok(h.row(fire.id).current > 0);
     if (index === 0) {
-      h.tell('Stop water pump');
+      assert.equal(h.prompt().label, 'Stop water cannon');
+      h.prompt().act();
       const remaining = h.object('House fire').scale.x;
       h.run(3);
       assert.equal(h.object('House fire').scale.x, remaining);
       assert.equal(h.object('Fire engine water').visible, false);
-      h.tell('Operate water pump');
+      h.prompt().act();
     }
     h.run(3);
-    assert.equal(h.row(fire.id).complete, true);
+    assert.equal(h.row(fire.id).complete, false, 'putting out the fire does not complete the mission');
     assert.equal(h.object('House fire').visible, false);
     assert.equal(h.object('Fire engine water').visible, false);
-    assert.equal(h.object(marker).visible, false);
+    assert.equal(h.prompt().active, false);
+    assert.equal(beam.children[0].material.color.getHex(), 0xffcb5b);
+    assert.ok(Math.abs(beam.position.x - home.x) < 0.05);
+    if (index === 0) {
+      h.travel(fire, truck.position.x, -20);
+      h.travel(fire, home.x, -20);
+      h.travel(fire, beam.position.x, beam.position.z, true);
+    } else {
+      h.relocateVehicle(fire, beam.position.x, -34, 0);
+      assert.equal(h.row(fire.id).complete, false, 'the apron does not count as the garage');
+      h.relocateVehicle(fire, beam.position.x, beam.position.z, 0);
+    }
+    assert.equal(h.row(fire.id).complete, true);
+    assert.equal(beam.visible, false);
+    assert.equal(h.prompt().label, 'Exit Fire Engine');
+    h.run(0.5);
+    assert.equal(h.row(fire.id).complete, true, 'the next incident requires boarding again');
+    h.exit();
+    h.run(0.05);
+    assert.equal(roof.visible, true);
     h.board(fire);
-    h.run(0.7, { x: 0, y: -1 });
+    h.run(0.9, { x: 0, y: -1 });
     assert.equal(h.row(fire.id).complete, false);
     assert.notDeepEqual(h.object('House fire').position.toArray(), [point.x, point.y, point.z]);
   }
+});
+
+test('the fire engine reaches and turns through every perimeter junction on drivable pavement', () => {
+  const h = harness(() => 0.25);
+  const hull = h.world.obstacles.find(o => o.footprint?.x === h.object(fire.vehicle).position.x);
+  const collision = { obstacles: h.world.obstacles, own: new Set([hull]), collisionGrid: h.world.collisionGrid,
+    traversal: {}, width: city.width, depth: city.depth };
+  const dimensions = { ...fire, eyeHeight: 2.46 };
+  const road = h.object('Career City streets and sidewalks');
+  const ray = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+  for (const [index, [x, z]] of roadRoutes[0].entries()) {
+    ray.ray.origin.set(x, 2, z);
+    assert.equal(ray.intersectObject(road, false)[0]?.point.y, 0, 'the center of the bend is asphalt');
+    for (let yaw = 0; yaw < 2 * Math.PI; yaw += Math.PI / 12) {
+      assert.ok(canPlaceVehicle(x, z, yaw, collision, dimensions), `turning at ${x},${z}`);
+    }
+    if (!index) continue;
+    const [a, b] = roadRoutes[0][index - 1];
+    const yaw = Math.atan2(x - a, z - b);
+    const steps = Math.ceil(Math.hypot(x - a, z - b) / 0.4);
+    for (let step = 1; step < steps; step++) {
+      assert.ok(canPlaceVehicle(a + (x - a) * step / steps, b + (z - b) * step / steps,
+        yaw, collision, dimensions), `driving on the edge from ${a},${b} to ${x},${z}`);
+    }
+  }
+  assert.equal(canPlaceVehicle(103.1, -52, 0, collision, dimensions), false, 'the outer curb remains solid');
+  h.board(fire);
+  h.travel(fire, h.object(fire.vehicle).position.x, -20);
+  for (const [x, z] of [[98, -20], [98, 94], [-98, 94], [-98, -94], [98, -94], [98, -20]]) {
+    h.travel(fire, x, z);
+  }
+});
+
+test('crew house stairs reach the upper landing and the fire pole slides back to the ground', () => {
+  const h = harness(), player = createPlayer(THREE, h.camera);
+  const move = (x, z, steps) => {
+    for (let frame = 0; frame < steps; frame++) player.move(0.02, { x, y: z }, { area: h.world, definition: city });
+    for (let frame = 0; frame < 22; frame++) player.move(0.02, { x: 0, y: 0 }, { area: h.world, definition: city });
+  };
+  const pole = h.item('Slide down the fire pole');
+  player.reset({ x: 18.1, z: -38.43, elevation: 0.12 }, h.world, 0.12);
+  assert.equal(pole.reachable(h.camera.position), false);
+  move(0, -1, 82);
+  assert.ok(h.camera.position.y >= EYE_HEIGHT + 3.3, 'walked above the garage level');
+  move(-1, 0, 38);
+  assert.equal(nearestInteraction(h.world.interactions, h.camera.position), pole);
+  let exit;
+  pole.act({ guideCamera: () => pose => { exit = pose; } });
+  h.run(0.45);
+  assert.ok(h.camera.position.y < EYE_HEIGHT + 3.25);
+  h.run(0.55);
+  assert.equal(exit.elevation, 0.12);
+  assert.ok(h.camera.position.y < EYE_HEIGHT + 0.16);
 });
 
 test('Paramedic can load each of five patients, drive them back, and guide the stretcher to Treatment', () => {
