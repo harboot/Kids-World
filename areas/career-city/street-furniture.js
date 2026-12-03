@@ -33,7 +33,7 @@ export function addStreetscape(city, localCity) {
     addBench(furniture, 0, 0);
     addBin(furniture, -1.85, 0.1);
   }
-  for (const [x, z] of [[-55, 13], [-38, 11], [13.2, 10], [14, -4], [53, 57], [54, 65], [72, -7], [85, 21]]) {
+  for (const [x, z] of [[-55, 13], [-38, 11], [13.2, 10], [14, -4], [53, 57], [54, 65], [52.25, -5.5], [85, 21]]) {
     addPlanter(city, x, z);
   }
 
@@ -45,10 +45,10 @@ function addDistrictFurniture(city, localCity) {
   const schoolSeat = localCity({ x: -50.6, z: -56.4, yaw: Math.PI / 2 });
   addBench(schoolSeat, 0, 0);
 
-  for (const [x, z] of [[75.2, 12.4], [75.2, 18.3]]) {
+  for (const [x, z] of [[53.8, 9.4], [66.6, 9.4]]) {
     addPlanter(city, x, z, { color: 0xb1a286 });
   }
-  addBench(localCity({ x: 74.7, z: 15.4, yaw: Math.PI / 2 }), 0, 0);
+  addBench(localCity({ x: 57.5, z: 9.4, yaw: 0 }), 0, 0);
   addCart(localCity({ x: -9.9, z: 43.7, yaw: Math.PI }), 0, 0, { parcels: true });
 
   const { part, collide } = city;
