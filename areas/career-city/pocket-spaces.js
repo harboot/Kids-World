@@ -44,7 +44,7 @@ function addLearningGarden(city) {
     planterBed(city, x, 2.33, (index + 1) % 3);
   }
   addSignboard(city, 'SCHOOL GARDEN', -5.9, 3.61, { color: 0xa96b54, width: 2.4 });
-  addBench(city, 3.26, 3.18);
+  // Campus seating is positioned centrally by addSchoolOutdoorFurniture.
 
   const mastX = 5.66;
   part('box', cream, mastX, 0.16, -1.91, 1.17, 0.2, 1.28);
