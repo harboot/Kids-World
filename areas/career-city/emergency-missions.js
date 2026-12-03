@@ -506,7 +506,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
       Object.assign(visit, {
         interactions,
         missionStatus: { missions: mission.rows, get hint() {
-          if (!objective || !viewer) return 'Drive an emergency vehicle from Fire Station, Hospital, or Police Station to take a call.';
+          if (!objective || !viewer) return 'Drive an emergency vehicle to take a call, or take the lift to the HARBOOT rooftop.';
           const { position, hint } = objective;
           const meters = distance(position, viewer);
           if (meters < 5) return hint + '.';

@@ -12,6 +12,7 @@ import { buildFireStation, fireStationTraversal } from './fire-station.js';
 import { buildPoliceStation, policeStationTraversal } from './police-station.js';
 import { addInfill } from './infill.js';
 import { slateRoofTraversal } from './office-rooftop.js';
+import { addHarbootLetters } from './office-lettering.js';
 import { addLandscapeDetails } from './landscape-details.js';
 import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js';
 import { metadata } from './metadata.js';
@@ -82,6 +83,10 @@ export default {
           const [worldX, worldZ] = worldPoint(lot, x, z);
           part(shape, color, worldX, y, worldZ, width, height, depth, { ...options, yaw: lot.yaw + (options?.yaw ?? 0) });
         },
+        lettering(x,y,z,w,h,yaw) {
+          const [wx,wz]=worldPoint(lot,x,z);
+          addHarbootLetters(THREE,scene,wx,y,wz,w,h,lot.yaw+yaw);
+        },
         glaze(x,y,z,w,h,d) {
           const [wx,wz]=worldPoint(lot,x,z);
           const mesh=new THREE.Mesh(glassGeometry,lobbyGlass);
@@ -127,9 +132,18 @@ export default {
       if (service) furnishEmergencyStation(station, service);
     }
     let slateRoof;
+    const rooftopMission={id:'rooftop',title:'Visit HARBOOT Rooftop',total:1,current:0,complete:false};
+    let visit;
+    function reachedRooftop(up){
+      if(!up||rooftopMission.complete)return;
+      rooftopMission.current=1;rooftopMission.complete=true;
+      context.notify?.('HARBOOT rooftop reached!');
+      context.playCue?.([[530,{duration:.12,level:.13}],[715,{duration:.13,level:.13}],[905,{duration:.22,level:.12}]]);
+      if(visit.missionStatus.missions.every(row=>row.complete))context.completeLevel?.('career-city');
+    }
     for (const [index, lot] of infillLots.entries()) {
       const result=addInfill(localCity(lot), lot, index);
-      if(lot.tower==='slate')slateRoof=slateRoofTraversal(lot,result);
+      if(lot.tower==='slate')slateRoof=slateRoofTraversal(lot,result,{hud:context.hud,reducedMotion,onArrive:reachedRooftop});
     }
     addStreetscape(city, localCity);
     addDistrictDecor(city);
@@ -151,8 +165,9 @@ export default {
     finish();
 
     const playerRadius = Math.max(PLAYER_RADIUS, context.playerRadius ?? PLAYER_RADIUS);
-    const emergency = buildEmergencyServices({ ...context, bounds: metadata, obstacles, playerRadius });
-    const visit = {
+    const emergency = buildEmergencyServices({ ...context, bounds: metadata, obstacles, playerRadius,
+      completeLevel: id=>{if(rooftopMission.complete)context.completeLevel?.(id);} });
+    visit = {
       ...daylight,
       stepCameraDamping: 13,
       getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args)),
@@ -165,13 +180,17 @@ export default {
         daylight.update(dt, position);
         emergency.update(dt, position);
         fireStation.update(dt);
+        slateRoof.update(dt);
       },
     };
     emergency.connect(visit);
+    // Copy the array, not the rows: the emergency controller must keep its
+    // own three incident definitions and independent completion accounting.
+    visit.missionStatus.missions=[...visit.missionStatus.missions,rooftopMission];
     visit.interactions.push(fireStation.interaction,...slateRoof.interactions);
     const { reset, unload } = visit;
-    visit.reset = () => { fireStation.reset(); reset(); };
-    visit.unload = () => { fireStation.reset(); unload(); };
+    visit.reset = () => { slateRoof.reset(); fireStation.reset(); reset(); };
+    visit.unload = () => { slateRoof.reset(); fireStation.reset(); unload(); };
     return visit;
   },
 };

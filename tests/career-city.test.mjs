@@ -25,7 +25,7 @@ test('Career City routes as a public area and resets to its City Park spawn', as
   const visit = await worlds.load(id);
   const { area, definition } = visit;
   assert.ok(Math.hypot(definition.spawn.x - park.x, definition.spawn.z - park.z) < 14);
-  assert.deepEqual(area.missionStatus.missions.map(mission => mission.id), ['firefighter', 'paramedic', 'police']);
+  assert.deepEqual(area.missionStatus.missions.map(mission => mission.id), ['firefighter', 'paramedic', 'police', 'rooftop']);
   const start = camera.position.clone();
   assert.deepEqual([start.x, start.z], [definition.spawn.x, definition.spawn.z]);
   for (let frame = 0; frame < 30; frame++) player.move(0.02, { x: 0, y: -1 }, visit);
@@ -154,6 +154,8 @@ test('HARBOOT rooftop elevator works in both directions and roof railings are he
   up.act({relocate});
   const deck=destination.elevation;
   assert.ok(deck>30);
+  assert.ok(Math.abs(destination.yaw-(infillLots.find(l=>l.tower==='slate').yaw+Math.PI))<1e-9);
+  assert.equal(world.missionStatus.missions.find(row=>row.id==='rooftop').complete,true);
   assert.equal(world.getGroundHeight(destination.x,destination.z,deck),deck);
   assert.ok(down.reachable({y:deck+1.68}));
   assert.ok(!up.reachable({y:deck+1.68}));
@@ -163,4 +165,20 @@ test('HARBOOT rooftop elevator works in both directions and roof railings are he
   assert.equal(world.blocksGround(x,z,PLAYER_RADIUS,.12,destination),false);
   down.act({relocate});
   assert.equal(destination.elevation,.12);
+});
+
+test('HARBOOT letters are solid meshes and rooftop mission is repeatable without extra progress', async () => {
+  const {default:city}=await areas['career-city'].loadModule();
+  const scene=new THREE.Scene();
+  const world=city.load({THREE,scene});
+  const groups=scene.children.filter(o=>o.name==='HARBOOT 3D lettering');
+  assert.equal(groups.length,3);
+  assert.ok(groups.every(g=>g.children.length===7&&g.children.every(m=>m.geometry.type==='ExtrudeGeometry')));
+  const up=world.interactions.find(i=>i.label==='Go up to rooftop');
+  const down=world.interactions.find(i=>i.label==='Go down to lobby');
+  const row=world.missionStatus.missions.find(r=>r.id==='rooftop');
+  assert.equal(row.current,0);
+  up.act({relocate:()=>{}});down.act({relocate:()=>{}});up.act({relocate:()=>{}});
+  assert.equal(row.current,1);
+  assert.equal(row.complete,true);
 });

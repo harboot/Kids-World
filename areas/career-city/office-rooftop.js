@@ -5,7 +5,7 @@ import { EYE_HEIGHT } from '../../core/player.js';
 
 const navy=0x354d5b, steel=0xaabbbd, ivory=0xe6e0cd, wood=0xb28c66, green=0x759c62;
 export function addSlateRoof(city, shaft, top) {
-  const {part,sign}=city, {x,z,width,depth}=shaft;
+  const {part}=city, {x,z,width,depth}=shaft;
   const deck=top+.10, left=x-width/2,right=x+width/2,back=z-depth/2,front=z+depth/2;
   const blockers=[];
   const box=(t,u,y,v,w,h,d)=>part('box',t,u,y,v,w,h,d);
@@ -29,19 +29,13 @@ export function addSlateRoof(city, shaft, top) {
     const n=Math.ceil((width-.4)/1.4);
     for(let i=0;i<=n;i++)box(navy,left+.20+i*(width-.4)/n,deck+.78,edge,.09,.80,.09);
   }
-  // Sign housings stand clear of the projecting vertical facade ribs.
+  // Freestanding solid letters, mounted just beyond the facade ribs.
   const nameY=top-1.28;
   for(const side of [-1,1]){
-    const u=side>0?right+.35:left-.35;
-    part('box',navy,u,nameY,z,.32,1.78,11.8);
-    part('box',0x53d8df,u+side*.18,nameY,z,.045,1.68,11.58);
-    part('box',0x183e54,u+side*.22,nameY,z,.045,1.51,11.36);
-    sign('HARBOOT',0x183e54,u+side*.25,nameY,z,10.8,1.34,1024,160,side*Math.PI/2);
+    const u=side>0?right+.29:left-.29;
+    city.lettering(u,nameY,z,11.5,1.75,side*Math.PI/2);
   }
-  box(navy,x,nameY,front+.35,width-.32,1.38,.30);
-  box(0x53d8df,x,nameY,front+.53,width-.47,1.29,.045);
-  box(0x183e54,x,nameY,front+.57,width-.63,1.13,.045);
-  sign('HARBOOT',0x183e54,x,nameY,front+.60,width-.80,.97,768,144);
+  city.lettering(x,nameY,front+.29,width-.54,1.18,0);
   // The rooftop elevator is aligned to the ground-floor shaft. The player
   // arrives outside the closed doors and never needs to enter a cabin.
   const e=slateElevator, ew=e.width+.28, ed=e.depth+.14, ez=e.entranceZ;
@@ -111,21 +105,69 @@ export function addSlateRoof(city, shaft, top) {
   return {deck,left,right,back,front,blockers};
 }
 
-export function slateRoofTraversal(lot, roof){
+export function slateRoofTraversal(lot, roof, {hud, reducedMotion=()=>false, onArrive=()=>{}}={}){
   const {deck,left,right,back,front,blockers}=roof;
   const c=Math.cos(lot.yaw),s=Math.sin(lot.yaw);
   const local=(x,z)=>[c*(x-lot.x)-s*(z-lot.z),s*(x-lot.x)+c*(z-lot.z)];
   const within=(u,v)=>u>=left&&u<=right&&v>=back&&v<=front;
   const onRoof=(x,z,feet)=>feet>=deck-.30&&within(...local(x,z));
   const [x,z]=worldPoint(lot,0,slateElevator.entranceZ+1.35);
-  const yaw=lot.yaw; // face the open garden/lobby on arrival
+  // Three.js camera looks along -Z at yaw zero; the lift opens toward
+  // the lot's +Z. Face away from the lift on both arrival floors.
+  const yaw=lot.yaw+Math.PI;
+  let fade;
+  function clearFade(){
+    if(!fade)return;
+    fade.overlay.remove();
+    fade=undefined;
+  }
   function interaction(label,base,target){
     return {label,x,z,anchorY:base+1.28,radius:1.15,
-      reachable:p=>Math.abs(p.y-base-EYE_HEIGHT)<.45,
-      act({relocate}){relocate({x,z,elevation:target,yaw,pitch:0});}};
+      reachable:p=>!fade&&Math.abs(p.y-base-EYE_HEIGHT)<.45,
+      act({relocate,guideCamera}){
+        if(fade)return;
+        const destination={x,z,elevation:target,yaw,pitch:0};
+        const doc=hud?.ownerDocument;
+        // Headless callers can still use the same relocation contract.
+        if(!doc||!guideCamera){
+          relocate(destination);onArrive(target===deck);return;
+        }
+        const release=guideCamera(()=>{});
+        if(!release)return;
+        const overlay=doc.createElement('div');
+        Object.assign(overlay.style,{position:'absolute',inset:'0',background:'#000',
+          opacity:'0',zIndex:'9999',pointerEvents:'none'});
+        overlay.setAttribute('aria-hidden','true');
+        hud.appendChild(overlay);
+        fade={overlay,release,guideCamera,destination,time:0,moved:false,
+          out:reducedMotion()?.12:.32,hold:.16,in:reducedMotion()?.12:.42};
+      }};
   }
   return {
     interactions:[interaction('Go up to rooftop',curb,deck),interaction('Go down to lobby',deck,curb)],
+    update(dt){
+      if(!fade)return;
+      const f=fade;
+      f.time+=dt;
+      if(f.time<f.out){
+        f.overlay.style.opacity=String(Math.min(1,f.time/f.out));return;
+      }
+      if(!f.moved){
+        f.overlay.style.opacity='1';
+        // Release the old camera and relocate while the screen is black,
+        // then lock again until the fade-in finishes.
+        f.release(f.destination);
+        f.release=f.guideCamera(()=>{});
+        f.moved=true;
+        f.time=f.out;
+        onArrive(f.destination.elevation===deck);
+        return;
+      }
+      const progress=Math.max(0,(f.time-f.out-f.hold)/f.in);
+      f.overlay.style.opacity=String(Math.max(0,1-progress));
+      if(progress>=1){f.release?.();clearFade();}
+    },
+    reset(){clearFade();},
     getGroundHeight(x,z,feet){return onRoof(x,z,feet)?deck:0;},
     getCeilingHeight(x,z,feet){
       const [u,v]=local(x,z);
