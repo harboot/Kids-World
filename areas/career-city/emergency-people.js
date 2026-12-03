@@ -54,7 +54,7 @@ const policeCrew = [
   { name:'Inmate pacing in cell two',id:'inmate',x:2.80,z:-8.65,yaw:0,base:curb,duty:'patrol',range:0.65,profile:['#d5a078','#d79a4c','#b57c42','#453529',1.76] },
 ];
 
-function seatActor(rig, height, seat, feetOnFloor=false) {
+export function seatActor(rig, height, seat, feetOnFloor=false) {
   const hips=rig.joints.get('hips'), scale=height/1.82;
   hips.position.y=seat+(feetOnFloor?0.105:0.085)*scale;
   for(const side of ['left','right']){

@@ -12,6 +12,7 @@ import { furnishEmergencyStation } from './emergency-stations.js';
 import { buildFireStation, fireStationTraversal } from './fire-station.js';
 import { buildPoliceStation, policeStationTraversal } from './police-station.js';
 import { buildHospital, hospitalTraversal } from './hospital.js';
+import { addHospitalStaff } from './hospital-staff.js';
 import { addInfill } from './infill.js';
 import { addMartStaff } from './mart-staff.js';
 import { addMartRooftop } from './mart-rooftop.js';
@@ -186,6 +187,7 @@ export default {
     const treeAudit=planCityTrees(treeRequests,obstacles);
     for(const t of treeAudit.planted)renderTree(city,t.x,t.z,t.size,t.variant,t.base,t.species);
     const martStaff=addMartStaff(THREE,scene,city,martLot,reducedMotion);
+    const hospitalStaff=addHospitalStaff(THREE,scene,workplaceLots.find(l=>l.id==='hospital'),reducedMotion);
     finish();
 
     const playerRadius = Math.max(PLAYER_RADIUS, context.playerRadius ?? PLAYER_RADIUS);
@@ -197,7 +199,7 @@ export default {
       stepCameraDamping: 13,
       getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args), koiGarden.getGroundHeight(...args), martRoof.getGroundHeight(...args),hospital.getGroundHeight(...args)),
       getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args), slateRoof.getCeilingHeight(...args),martRoof.getCeilingHeight(...args),hospital.getCeilingHeight(...args)),
-      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args) || koiGarden.blocksGround(...args) || martRoof.blocksGround(...args) || martStaff.blocksGround(...args) || hospital.blocksGround(...args),
+      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args) || koiGarden.blocksGround(...args) || martRoof.blocksGround(...args) || martStaff.blocksGround(...args) || hospital.blocksGround(...args) || hospitalStaff.blocksGround(...args),
       canDropFrom: (...args) => fireStation.canDropFrom(...args) || policeStation.canDropFrom(...args) || hospital.canDropFrom(...args),
       obstacles,
       collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: playerRadius }),
@@ -208,6 +210,7 @@ export default {
         slateRoof.update(dt);
         koiGarden.update(dt,position);
         martStaff.update(dt,position);
+        hospitalStaff.update(dt,position);
       },
     };
     emergency.connect(visit);
@@ -216,7 +219,7 @@ export default {
     visit.missionStatus.missions=[...visit.missionStatus.missions,rooftopMission];
     visit.interactions.push(fireStation.interaction,...slateRoof.interactions);
     const { reset, unload } = visit;
-    visit.reset = () => { martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
+    visit.reset = () => { hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
     visit.unload = () => { slateRoof.reset(); fireStation.reset(); unload(); };
     return visit;
   },

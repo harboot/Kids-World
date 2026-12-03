@@ -25,6 +25,15 @@ test('Career City imports, builds, resets and updates with real Three.js',async 
   assert.equal(visit.scene.getObjectByName('Koi pond fish').children.length,8);
   for(const name of ['Sunset Mart cashier 1','Sunset Mart cashier 2','Sunset Mart stock clerk','Sunset Mart produce clerk','Sunset Mart floor assistant','Sunset Mart cleaner'])
     assert.ok(visit.scene.getObjectByName(name),name);
+  const {hospitalPeople}=await import('../areas/career-city/hospital-staff.js');
+  const {hospitalDeck}=await import('../areas/career-city/hospital.js');
+  assert.equal(hospitalPeople.length,9);
+  for(const p of hospitalPeople){
+    const npc=visit.scene.getObjectByName(p.name);
+    assert.ok(npc,p.name);
+    assert.ok(npc.position.y>=p.base);
+    assert.equal(npc.position.y>=hospitalDeck,p.base===hospitalDeck);
+  }
   const {koiGarden:g}=await import('../areas/career-city/layout.js');
   const {gardenBlocks}=await import('../areas/career-city/koi-garden.js');
   assert.ok(visit.scene.getObjectByName('Koi garden curved loop'));
@@ -151,4 +160,16 @@ test('Hospital keeps ambulance access and supports the second-floor stair',async
      const next=walkElevation(world,prev,x,z,y,true);assert.notEqual(next,null,'Treatment route '+x+','+z);prev={x,z};y=next;
    }
  }
+});
+
+test('hospital scenery staff do not occupy mission bed or block the other floor',async()=>{
+ const {hospitalPeople}=await import('../areas/career-city/hospital-staff.js');
+ const {hospitalDeck}=await import('../areas/career-city/hospital.js');
+ const {treatmentBed,services}=await import('../areas/career-city/emergency-layout.js');
+ assert.ok(hospitalPeople.filter(p=>p.pose==='rest'&&p.base<hospitalDeck).every(p=>Math.hypot(p.x-treatmentBed.x,p.z-treatmentBed.z)>2));
+ const lot=services.find(p=>p.id==='paramedic').lot;
+ const doctor=hospitalPeople.find(p=>p.pose==='examine');
+ const {default:city}=await areas['career-city'].loadModule();
+ const world=city.load({THREE,scene:new THREE.Scene()});
+ assert.equal(world.blocksGround(lot.x+doctor.x,lot.z+doctor.z,PLAYER_RADIUS,doctor.base),true);
 });
