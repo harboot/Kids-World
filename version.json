@@ -1,5 +1,5 @@
 {
-  "version": "b1b04a4fa7fea70776e06e54d1ed7693c2a1189f6141d1df9521365317e5f1b1",
+  "version": "21ef5d36948c6e56799066d749495d944a2d345af1a910b3ff7c63528262e22e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "65f3b4b370edce78c0ae7ab47cfe9d141a01f7e875c2e0602afc51100c8e575a"
+      "revision": "f4ad68a0f886d438a4658dbc058e8ff573bef247fc99d2b2d36fa85a6cb46373"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -199,7 +199,7 @@
     },
     {
       "path": "./areas/career-city/office-lettering.js",
-      "revision": "f4e0827ce89bc3f4d3a42709601b0a90d978847efda87deb0cefa41342983975"
+      "revision": "7ef91aa2f705b507f57f8ed6db7a5381bc773df8b42d28016ccb2a94fb67f051"
     },
     {
       "path": "./areas/career-city/office-lobby.js",
@@ -207,7 +207,7 @@
     },
     {
       "path": "./areas/career-city/office-rooftop.js",
-      "revision": "64c8486bab4738dd5c9eef26134b653a58bd07dcebc622ab5caea7e96463b440"
+      "revision": "2795c50b414df50491a77e056d1777afd3e66324d866ed27e92f8373b0612aa5"
     },
     {
       "path": "./areas/career-city/park.js",
@@ -255,7 +255,7 @@
     },
     {
       "path": "./areas/career-city/towers.js",
-      "revision": "59a80bedf37279b4d37ce4b0d382e2e4cf15cd9d533cb6528c0223dec65e4f07"
+      "revision": "6befb9a5861eac3bc94e0a85f7440e9dca28023877dbb245190db5765f5b5355"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
