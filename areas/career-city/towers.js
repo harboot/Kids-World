@@ -4,6 +4,7 @@ import { addSolarPanels } from './roof-details.js';
 import { curb } from './streets.js';
 import { addSlateLobby } from './office-lobby.js';
 import { addSlateRoof } from './office-rooftop.js';
+import { addNpidiaTower } from './npidia-tower.js';
 
 const limestone = 0xd7c7aa;
 const roofSurface = 0xb4b5a7;
@@ -63,6 +64,7 @@ const designs = {
 
 export function addTower(city, width, depth, floors, id) {
   const { part } = city;
+  if(id==='npidia')return addNpidiaTower(city,width,depth,floors);
   const design = designs[id];
   const { lobby, rise, step } = design;
   const base = { x: 0, z: 0, width, depth };

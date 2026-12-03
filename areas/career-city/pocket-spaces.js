@@ -9,7 +9,7 @@ const greenery = [0x729853, 0x8ba95a, 0x629566];
 export function addPocketSpaces(localCity) {
   addLearningGarden(localCity({ x: -33.5, z: -56.9, yaw: 0 }));
   addParkingPlaza(localCity({ x: 82.8, z: -56.3, yaw: Math.PI / 2 }));
-  addCycleStop(localCity({ x: 62.7, z: 6.25, yaw: Math.PI / 2 }));
+  addCycleStop(localCity({ x: 61.5, z: 4.8, yaw: Math.PI / 2 }));
   addRecyclingPoint(localCity({ x: 4.1, z: 74.2, yaw: 0 }));
 }
 
@@ -135,7 +135,7 @@ const woodColor=0xb88860;
 function addCycleStop(city) {
   const { part, collide } = city;
   paving(part, 0xd9c7a3, 0, 0, 6.45, 10.3);
-  paving(part, 0xe4d2ae, 1.25, 7.375, 2, 4.45);
+  paving(part, 0xe4d2ae, 0, 7.2, 2, 4.0);
   part('plane', 0x65998c, -0.71, 0.101, -0.28, 3.98, 8.0, 1);
   for (const z of [-2.89, -1.45, 0, 1.45, 2.89]) {
     part('plane', cream, -0.69, 0.121, z, 3.66, 0.085, 1);

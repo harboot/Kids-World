@@ -77,7 +77,7 @@ function addGardenDisplay(city, front) {
   addCart(city, 5.48, front + 2.3);
 }
 
-function addBicycle(part, x, base, z, scale, color) {
+export function addBicycle(part, x, base, z, scale, color) {
   const beam = ([x1, y1], [x2, y2], shade, thickness, dz = 0) => {
     part('box', shade, x + (x1 + x2) * scale / 2, base + (y1 + y2) * scale / 2, z + dz * scale,
       Math.hypot(x2 - x1, y2 - y1) * scale, thickness * scale, thickness * scale,

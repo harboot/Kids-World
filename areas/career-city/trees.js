@@ -32,7 +32,7 @@ export function treeSiteClearance(x,z,size,species,zone='grove',obstacles=[],pla
  if(rect(x,z,46.9,59.2,-46.2,-43.65)<r+.35)return 'Sunset Mart stair';
  if(rect(x,z,koiGarden.x-koiGarden.width/2,koiGarden.x+koiGarden.width/2+1.5,koiGarden.z-koiGarden.depth/2,koiGarden.z+koiGarden.depth/2)<r+.28)return 'koi garden';
  if(rect(x,z,marketSquare.x-14,marketSquare.x+14,marketSquare.z-8.5,marketSquare.z+8.5)<q)return 'market';
- for(const [cx,cz,w,d] of [[-60,-56,17.5,9.5],[-30,70,7.7,12.2],[-33.5,-56.9,13,10],[82.8,-56.3,10,13],[62.7,6.25,9,9],[4.1,74.2,10,9]])if(rect(x,z,cx-w/2,cx+w/2,cz-d/2,cz+d/2)<q)return 'public space';
+ for(const [cx,cz,w,d] of [[-60,-56,17.5,9.5],[-30,70,7.7,12.2],[-33.5,-56.9,13,10],[82.8,-56.3,10,13],[61.5,4.8,11,7],[4.1,74.2,10,9]])if(rect(x,z,cx-w/2,cx+w/2,cz-d/2,cz+d/2)<q)return 'public space';
  for(const lot of infillLots){
    const [u,v]=local(lot,x,z),w=lot.width/2,d=lot.depth/2;
    if(rect(u,v,-w,w,-d,d)<r+.28)return 'building';

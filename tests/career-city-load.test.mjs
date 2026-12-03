@@ -303,3 +303,24 @@ test('Arcade plaza keeps its entrance axis clear and northeast parking uses all 
  standalone.add({type:'delivery',x:0,z:0});
  assert.ok(standalone.finish().length>0);
 });
+
+test('East business block reserves a larger accessible bike showroom and distinct NPIDIA tower',async()=>{
+ const {infillLots,worldPoint,walkingRoutes}=await import('../areas/career-city/layout.js');
+ const {bikeShowroomDoor}=await import('../areas/career-city/bike-showroom.js');
+ const shop=infillLots.find(l=>l.display==='bicycle'),tower=infillLots.find(l=>l.tower==='npidia');
+ assert.equal(shop.width*shop.depth,272);
+ assert.equal(tower.floors,15);
+ const {default:city}=await areas['career-city'].loadModule();
+ const scene=new THREE.Scene(),world=city.load({THREE,scene});
+ let previous={x:89.6,z:shop.z},feet=.12;
+ for(let x=89.5;x>=shop.x;x-=.1){
+   const y=walkElevation(world,previous,x,shop.z,feet,true);
+   assert.notEqual(y,null,'showroom entrance x='+x);
+   previous={x,z:shop.z};feet=y;
+ }
+ assert.ok(bikeShowroomDoor>3);
+ const [sx,sz]=worldPoint(shop,shop.width/2-.12,0);
+ assert.equal(walkElevation(world,{x:sx,z:sz},sx,sz,.12,true),null);
+ const route=walkingRoutes.find(r=>r.label==='Bike Shop');
+ assert.deepEqual(route.points.at(-1),[89.6,0]);
+});

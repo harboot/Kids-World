@@ -14,7 +14,7 @@ const pennantColors = [coral, gold, mint, 0x7f94c2, 0xd38bb1];
 export function addDistrictDecor(city) {
   addParkGateway(city, park.x, park.z + 14.1);
   addMarketBunting(city, marketSquare.x, marketSquare.z);
-  city.board(82, 2.47, -1.526, 6.7, 2.44, 512, 192, paintBikeMural, Math.PI);
+  city.board(80, 2.85, -8.526, 7.6, 2.44, 512, 192, paintBikeMural, Math.PI);
   city.board(-21.026, 2.47, 47, 6.75, 2.44, 512, 192, paintDonutMural, -Math.PI / 2);
   addGardenArt(city);
 }
