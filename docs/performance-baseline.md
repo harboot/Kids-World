@@ -68,6 +68,17 @@ These startup samples establish that the overlay and counters ran. Software-rend
 - **Task 2 focused rerun.** 24 passed, 0 failed, 0 skipped in the courtyard and final-area collision test files. Changed JavaScript syntax, area statistics and PWA manifest checks passed. Task 2 reused Task 1’s full suite and browser results. [Task 2 regression and release](https://github.com/harboot/Kids-World/pull/230) · [Deployment](https://github.com/harboot/Kids-World/actions/runs/46861952695)
 - **Task 2 audit probes.** Inspected vertex containment in 2,632 instanced batches at load. The three misses were in Kung Fu Hustle, where all 68 audited batches passed after the fix and the new regression verified the player-camera frustum. Nine Princess Gallery visitor or stroller colliders and five Arendelle villagers crossed grid cells off-camera and returned on reset. The Military Base tank crossed cells and exited safely, helicopter collision disabled on takeoff and returned on reset, and both Flower Garden gates retained collision coverage through their swings. Exact triangle comparisons preserved 38,760 triangles in Arendelle Village and 648 in Frozen Castle. [Task 2 audit checks](https://github.com/harboot/Kids-World/pull/230)
 
+## Career City tower redesign
+
+Career City uses static collision grids for building shells and spatial instancing for their surfaces. Rooftop greenery, balcony pickets, and fine window dividers use the existing distance culling. The new tower models have no animation.
+
+Matched single-frame samples in headless Chromium at 960 × 540 recorded the following scene render counts. The street view includes distance culling and the Drone View covers the full city. Physical-device frame timing remains pending.
+
+| View | Rendered triangles, before / after | Draw calls, before / after |
+| --- | ---: | ---: |
+| East Street office entrance | 49,840 / 52,284 | 139 / 139 |
+| Full city in Drone View | 113,952 / 115,692 | 410 / 408 |
+
 ## Manual gameplay and performance checklist
 
 - [ ] Confirm the deployed release. Open `?area=<id>&view=fps` on a physical desktop and mobile device. Record the release, device, browser, viewport, graphics and reduced-motion settings, camera coordinates, facing and mission state.
