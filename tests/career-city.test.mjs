@@ -172,8 +172,14 @@ test('HARBOOT letters are solid meshes and rooftop mission is repeatable without
   const scene=new THREE.Scene();
   const world=city.load({THREE,scene});
   const groups=scene.children.filter(o=>o.name==='HARBOOT 3D lettering');
-  assert.equal(groups.length,3);
+  assert.equal(groups.length,2);
   assert.ok(groups.every(g=>g.children.length===7&&g.children.every(m=>m.geometry.type==='ExtrudeGeometry')));
+  for(const group of groups)for(const letter of group.children){
+    letter.geometry.computeBoundingBox();
+    const bounds=letter.geometry.boundingBox;
+    assert.ok(Math.abs((bounds.max.z-bounds.min.z)*letter.scale.z-.34)<1e-5);
+  }
+  assert.ok(Math.abs(Math.cos(groups[0].rotation.y-groups[1].rotation.y)+1)<1e-8);
   const up=world.interactions.find(i=>i.label==='Go up to rooftop');
   const down=world.interactions.find(i=>i.label==='Go down to lobby');
   const row=world.missionStatus.missions.find(r=>r.id==='rooftop');

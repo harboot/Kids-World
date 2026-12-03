@@ -99,15 +99,25 @@ export function addTower(city, width, depth, floors, id) {
   addUpperFloors(part, base, curb + lobby, podiumFloors - 1, design);
   if (step) {
     addRoofEdge(part, base, podiumTop, design.trim);
-    addBlock(city, shaft, podiumTop, top, design.body, !walkable);
-    addUpperFloors(part, shaft, podiumTop, floors - podiumFloors, design);
+    const shaftFloors = floors - podiumFloors;
+    if (walkable && shaftFloors > 1) {
+      // The entire top floor is a solid dark crown. Windows and vertical
+      // ribs terminate below it, leaving a clean continuous lettering band.
+      const bandBase = top - rise;
+      addBlock(city, shaft, podiumTop, bandBase, design.body, false);
+      addBlock(city, shaft, bandBase, top, 0x263b4d, false);
+      addUpperFloors(part, shaft, podiumTop, shaftFloors - 1, design);
+    } else {
+      addBlock(city, shaft, podiumTop, top, design.body, !walkable);
+      addUpperFloors(part, shaft, podiumTop, shaftFloors, design);
+    }
     // Leave the widest setback at the front and reserve it for a planted terrace.
     const gap = depth / 2 - (shaft.z + shaft.depth / 2);
     if (gap > 1.7 && podiumFloors >= 3) {
       addRoofPlanters(part, shaft.x, podiumTop + 0.04, depth / 2 - gap * 0.42, width * 0.29);
     }
   }
-  if(walkable)return addSlateRoof(city,shaft,top);
+  if(walkable)return addSlateRoof(city,shaft,top,rise);
   addRoofEdge(part, shaft, top, design.trim);
   addCrown(part, shaft, top, design);
 }

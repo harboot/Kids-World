@@ -4,7 +4,7 @@ import { curb } from './streets.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 
 const navy=0x354d5b, steel=0xaabbbd, ivory=0xe6e0cd, wood=0xb28c66, green=0x759c62;
-export function addSlateRoof(city, shaft, top) {
+export function addSlateRoof(city, shaft, top, crownHeight = 3.38) {
   const {part}=city, {x,z,width,depth}=shaft;
   const deck=top+.10, left=x-width/2,right=x+width/2,back=z-depth/2,front=z+depth/2;
   const blockers=[];
@@ -29,13 +29,13 @@ export function addSlateRoof(city, shaft, top) {
     const n=Math.ceil((width-.4)/1.4);
     for(let i=0;i<=n;i++)box(navy,left+.20+i*(width-.4)/n,deck+.78,edge,.09,.80,.09);
   }
-  // Freestanding solid letters, mounted just beyond the facade ribs.
-  const nameY=top-1.28;
+  // Mount solid letters directly into the windowless dark crown, on the
+  // two long faces only. The rear of each extrusion meets the wall.
+  const nameY=top-crownHeight/2;
   for(const side of [-1,1]){
-    const u=side>0?right+.29:left-.29;
-    city.lettering(u,nameY,z,11.5,1.75,side*Math.PI/2);
+    const u=side>0?right-.015:left+.015;
+    city.lettering(u,nameY,z,depth*.76,2.12,side*Math.PI/2);
   }
-  city.lettering(x,nameY,front+.29,width-.54,1.18,0);
   // The rooftop elevator is aligned to the ground-floor shaft. The player
   // arrives outside the closed doors and never needs to enter a cabin.
   const e=slateElevator, ew=e.width+.28, ed=e.depth+.14, ez=e.entranceZ;

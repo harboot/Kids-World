@@ -1,4 +1,4 @@
-// Individually extruded block letters: no sign backing or texture.
+// Individually extruded block letters mounted on the tower's solid crown.
 const glyphs={
   H:{outer:[[0,0],[.22,0],[.22,.41],[.58,.41],[.58,0],[.8,0],[.8,1],[.58,1],[.58,.63],[.22,.63],[.22,1],[0,1]]},
   A:{outer:[[0,0],[.22,0],[.28,.24],[.56,.24],[.62,0],[.84,0],[.55,1],[.29,1]],holes:[[[.33,.43],[.51,.43],[.42,.76]]]},
@@ -27,7 +27,7 @@ export function addHarbootLetters(THREE,scene,x,y,z,width,height,yaw) {
     const glyph=glyphs[char],shape=new THREE.Shape();
     trace(shape,glyph.outer);
     for(const hole of glyph.holes??[]){const path=new THREE.Path();trace(path,hole);shape.holes.push(path);}
-    const geometry=new THREE.ExtrudeGeometry(shape,{depth:.14/scale,bevelEnabled:false,curveSegments:1});
+    const geometry=new THREE.ExtrudeGeometry(shape,{depth:.34/scale,bevelEnabled:false,curveSegments:1});
     const letter=new THREE.Mesh(geometry,[front,sides]);
     letter.name='HARBOOT letter '+char;
     letter.scale.setScalar(scale);
