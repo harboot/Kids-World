@@ -60,29 +60,77 @@ function addLearningGarden(city) {
   collide(mastX, -1.91, 1.17, 1.28, 2.9);
 }
 
-function addParkingPlaza(city) {
-  const { part, collide } = city;
-  paving(part, 0xd7c8aa, 0, 0, 13.4, 10.05);
-  paving(part, 0xddceb0, 0, 6.645, 3.0, 3.24);
-  for (const x of [-3.4, 3.4]) {
-    for (const z of [-3.42, 1.44]) {
-      part('box', 0xa58e74, x, 0.18, z, 0.51, 0.25, 0.51);
-      part('box', teal, x, 1.57, z, 0.19, 2.62, 0.19);
-      collide(x, z, 0.51, 0.51, 2.91);
+export function addParkingPlaza(city) {
+  const { part, collide, sign } = city;
+  const box=(c,x,y,z,w,h,d,opts)=>part('box',c,x,y,z,w,h,d,opts);
+  // Arcade entrance is at local x=.7, z=-8.3. Keep the central
+  // promenade completely clear from the facade to the public sidewalk.
+  paving(part,0xd4c9b4,0,0,13.4,10.05);
+  paving(part,0xded4bd,.7,-6.15,3.2,2.22);
+  paving(part,0xddceb0,0,6.645,3.0,3.24);
+  part('plane',0xe7ddc7,.45,.133,-.25,3.65,10.50,1);
+  for(const x of [-1.43,2.33])part('plane',0x9bafad,x,.141,-.25,.095,10.40,1);
+  // Raised-looking tiled seating courts, with joints rendered above
+  // the base paving rather than coplanar faces.
+  for(const side of [-1,1]){
+    const x=side*4.32;
+    part('plane',0xc4d0c9,x,.093,-.65,4.18,7.20,1);
+    for(let i=0;i<6;i++)part('plane',0xa7b9b4,x,.101,-3.65+i*1.18,4.12,.028,1);
+    for(let i=0;i<4;i++)part('plane',0xa7b9b4,x-1.56+i*1.04,.105,-.65,.028,7.14,1);
+    // Benches flank the walkway, not the door. Slatted seat, back and arms.
+    const z=-2.45;
+    for(let n=0;n<4;n++)box(0xb88860,x,.56,z-.26+n*.17,2.48,.10,.15);
+    for(let n=0;n<3;n++)box(0xb88860,x,.78+n*.15,z-.34,2.48,.12,.095);
+    for(const e of [-1,1]){
+      box(slate,x+e*1.05,.30,z,.14,.50,.57);
+      box(slate,x+e*1.05,.76,z-.34,.12,.58,.11);
+      box(slate,x+e*1.10,.77,z+.06,.12,.075,.55);
     }
-  }
-  for (const z of [-3.48, 1.52]) part('box', teal, 0, 2.97, z, 7.39, 0.23, 0.2);
-  for (let i = -3; i <= 3; i++) {
-    part('box', i % 2 ? 0xb18060 : 0xd1a77d, i * 1.02, 3.11, -0.99, 0.75, 0.18, 5.65);
-  }
-  addBench(city, 0, -3.15);
-  addPlanter(city, -5.18, 2.85, { color: 0xb69c7d });
-  addPlanter(city, 5.19, -2.35, { color: 0xb69c7d });
-  addSignboard(city, 'PARKING PLAZA', 4.65, 3.66, { color: teal, width: 2.31 });
-  for (const x of [-4.72, 4.72]) {
-    part('plane', cream, x, 0.103, 0, 0.11, 6.35, 1);
+    collide(x,z,2.52,.78,1.12);
+    // Side tables and two compact stools per seating bay.
+    part('round',slate,x,.31,.13,.20,.50,.20);
+    part('round',woodColor,x,.60,.13,.91,.12,.91);
+    collide(x,.13,.93,.93,.66);
+    for(const dz of [-.94,.94]){
+      part('round',slate,x,.25,.13+dz,.24,.40,.24);
+      part('round',0xc29b75,x,.47,.13+dz,.52,.10,.52);
+      collide(x,.13+dz,.54,.54,.53);
+    }
+    // Broad planters and greenery at the outer ends of the plaza.
+    const px=side*5.38,pz=3.50;
+    box(0x8a9b9a,px,.32,pz,1.85,.56,1.12);
+    box(0x665e4c,px,.61,pz,1.67,.055,.95);
+    for(let i=0;i<5;i++){
+      const u=px+(i-2)*.32;
+      part('crown',greenery[i%3],u,.85+.06*(i%2),pz,.48,.54,.72);
+      part('crown',[0xe3a16b,0xe6b85d,0xe39ab2][i%3],u,.99,pz+.17,.18,.18,.19);
+    }
+    collide(px,pz,1.85,1.12,.65);
+    // Sheltered seating wings with independent slim steel posts.
+    for(const zz of [-3.65,1.82]){
+      box(0xa6a49a,side*5.92,.16,zz,.42,.20,.42);
+      box(slate,side*5.92,1.69,zz,.15,3.05,.15);
+      collide(side*5.92,zz,.42,.42,3.25);
+    }
+    for(const zz of [-3.65,1.82]){
+      box(slate,x,3.26,zz,3.88,.20,.17);
+      const dx=-side*1.02,dy=.85;
+      box(slate,side*5.92+dx/2,2.79,zz,Math.hypot(dx,dy),.12,.13,{roll:Math.atan2(dy,dx)});
+    }
+    box(slate,side*5.92,3.26,-.915,.17,.20,5.65);
+    for(let i=0;i<9;i++)box(i%2?0x8ca8a8:0xa5bdba,x,3.40,-3.55+i*.66,3.87,.13,.58);
+    for(const zz of [-2.65,.95])box(0xffe7b6,x,3.19,zz,1.1,.075,.16);
+    // Litter bin and pedestrian lamp outside the main clear axis.
+    part('pole',slate,side*6.05,.47,2.55,.48,.80,.48);
+    part('pole',teal,side*6.05,.89,2.55,.54,.10,.54);
+    collide(side*6.05,2.55,.54,.54,.95);
+    part('pole',slate,side*3.15,1.62,4.30,.12,3.12,.12);
+    box(slate,side*3.15,3.14,4.30,.48,.13,.48);
+    box(0xffe7bb,side*3.15,3.04,4.30,.35,.11,.35);
+    collide(side*3.15,4.30,.20,.20,3.21);
   }
 }
+const woodColor=0xb88860;
 
 function addCycleStop(city) {
   const { part, collide } = city;

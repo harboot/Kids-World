@@ -3,6 +3,7 @@ import { createTreeGeometries } from '../../core/objects/trees.js';
 import { createVegetationGeometries } from '../../core/objects/vegetation.js';
 import { createGrassTuft } from '../../core/objects/grass-geometries.js';
 import { createCivilianCarGeometries } from '../../core/objects/civilian-cars.js';
+import { createMotorcycleGeometries } from '../../core/objects/motorcycles.js';
 const cellSize = 40;
 
 export function createCityBatches(THREE, scene) {
@@ -18,6 +19,7 @@ export function createCityBatches(THREE, scene) {
     ...createTreeGeometries(THREE),
     ...createVegetationGeometries(THREE),
     ...createCivilianCarGeometries(THREE),
+    ...createMotorcycleGeometries(THREE),
     pole: new THREE.CylinderGeometry(0.5, 0.5, 1, 6),
     tire: new THREE.TorusGeometry(0.44, 0.06, 6, 20),
     donut: new THREE.TorusGeometry(0.69, 0.31, 10, 24),

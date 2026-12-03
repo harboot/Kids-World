@@ -1,5 +1,6 @@
 import { parkingLots } from './layout.js';
 import { renderCivilianCar } from '../../core/objects/civilian-cars.js';
+import { renderMotorcycle } from '../../core/objects/motorcycles.js';
 import { addBench, addCart, addCrate, addPlanter } from './props.js';
 import { addCafeTable } from './shop-displays.js';
 
@@ -8,7 +9,10 @@ const cream = 0xffedcb;
 const navy = 0x2c414c;
 
 export function addStreetscape(city, localCity) {
-  for (const [index, lot] of parkingLots.entries()) if(lot.id!=='cedar')addParking(localCity(lot), lot, index);
+  for (const [index, lot] of parkingLots.entries()) if(lot.id!=='cedar'){
+    const parking=localCity(lot);addParking(parking,lot,index);
+    if(lot.x===77&&lot.z===-76)addMotorcycleParking(parking);
+  }
   for (const [x, z, yaw] of [[-87, -10, Math.PI], [52.5, 5, -Math.PI / 2], [8, 18, 0]]) {
     addShelter(localCity({ x, z, yaw }));
   }
@@ -97,6 +101,30 @@ function addParking(city, { bays, depth, curbDistance, occupied, carTypes }, lot
   addBin(city, -width / 2 + 0.6, depth / 2 - 0.85);
 }
 
+// The existing north lot has its car row at local z=-5.65; use the
+// other half at local z=3.21 (world z=-79.21), leaving a 5m centre aisle.
+export const motorcycleParking=Object.freeze([-8,-6.55,-5.10,-3.65,3.65,5.10,6.55,8].map((x,i)=>({
+ x,z:3.21,type:['scooter','sport','commuter','delivery'][i%4],
+ color:[0x549eaa,0xc9554d,0x536e84,0xe8b85f,0xe5e4d8,0x4a78aa,0x77a66a,0xb97f54][i],
+ yaw:Math.PI
+})));
+export function addMotorcycleParking(city){
+ const {part,sign,collide}=city;
+ for(const side of [-1,1]){
+   const x=side*5.825;
+   part('plane',0x637680,x,.113,3.21,5.85,2.88,1);
+   for(let n=0;n<=4;n++)part('plane',0xf0e4c6,side*(2.925+n*1.45),.124,3.21,.065,2.80,1);
+   part('plane',0xf0e4c6,x,.125,4.61,5.80,.07,1);
+   // End of row wheel stops stay outside the central driving aisle.
+   for(let n=0;n<4;n++)part('box',0xc4a96e,side*(3.65+n*1.45),.139,4.40,.64,.12,.16);
+ }
+ for(const p of motorcycleParking)renderMotorcycle(city,{...p,base:.115});
+ const x=-9.65,z=5.15;
+ part('pole',navy,x,1.17,z,.11,2.22,.11);
+ part('box',0x245c8c,x,2.19,z,1.35,.55,.10);
+ sign('MOTORCYCLE',0x245c8c,x,2.19,z+.065,1.22,.34,384,96);
+ collide(x,z,.16,.16,2.47);
+}
 export function addCar(city,x,z,type){
   renderCivilianCar(city,{type,x,z,base:.075});
 }
