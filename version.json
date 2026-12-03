@@ -1,5 +1,5 @@
 {
-  "version": "dad28bc2eaace387a193a1c4c1adc651233446a5bbeb4915d6f94fbbbbd88aae",
+  "version": "f054c6236b042912d900a60a7e070e9d571f58e2d8d8234734c52afc2ea1983d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "47d19ef128f6a5a92d6cf0937cee1a7600e2f0302403a6412e1d938145772ac8"
+      "revision": "e510ba7a33e42cc9c4ad144351957128349d1bd23a013e62232c2247247cbafc"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -135,7 +135,7 @@
     },
     {
       "path": "./areas/career-city/emergency-effects.js",
-      "revision": "e2b34e557b713c3be39d3300ad6b9eee1e5c167bfbdff938257e11d5d7d45369"
+      "revision": "1913b49341773162fce129ea06de1da64f5eceb0947e1a42f54f8a0d6c134a98"
     },
     {
       "path": "./areas/career-city/emergency-layout.js",
@@ -143,7 +143,7 @@
     },
     {
       "path": "./areas/career-city/emergency-missions.js",
-      "revision": "e42bd7c77bf10683dec184f13b0d8106112b214f2a2988ca795ed824360deb71"
+      "revision": "08d1606c39192589bf08761dc913e075e2ada1aae3583750c990f411d95116fb"
     },
     {
       "path": "./areas/career-city/emergency-models.js",
@@ -151,7 +151,7 @@
     },
     {
       "path": "./areas/career-city/emergency-people.js",
-      "revision": "c78edea3ba01b05ff29be9c051a813ffbe1374b5335a39c5d99cdc6b92eabab3"
+      "revision": "f1859c0a72e42695041dfa000e6c0b2eed9384d8ea380a2451246e5a31bb2620"
     },
     {
       "path": "./areas/career-city/emergency-stations.js",
@@ -159,7 +159,7 @@
     },
     {
       "path": "./areas/career-city/emergency-vehicles.js",
-      "revision": "ea0f7411a40cfd06bfe03a714814625400f2bbfb1885b97cff93c1b662029905"
+      "revision": "5271e75386162386aaae1a0826b9f907e0b14c2d6f1df141cbc73fe3434ea3df"
     },
     {
       "path": "./areas/career-city/facade.js",
@@ -175,7 +175,7 @@
     },
     {
       "path": "./areas/career-city/fire-station.js",
-      "revision": "3bb3a743da7a910fb3c91e1817c442d16f062097395a37feeb314568ec7f7a17"
+      "revision": "f7480e8ba15b16391b7a31d2392afadea0ce1ca541db340ff01bbc065cd8b1e6"
     },
     {
       "path": "./areas/career-city/index.js",
@@ -227,7 +227,7 @@
     },
     {
       "path": "./areas/career-city/streets.js",
-      "revision": "737cf3d1ecca99cf33ee2272dd6cd48407b9174550f01ae5f8037a83d34c1303"
+      "revision": "9d165fc6d088764c4bd1c318ab4e6caa30805b9b41d9a4bf58c9448d7ecb7203"
     },
     {
       "path": "./areas/career-city/towers.js",
