@@ -1,5 +1,5 @@
 {
-  "version": "c85836e007872296a30155be9c88dfabdd0789f580a33bde28edef04caf58e49",
+  "version": "ecc941e0c723fbf216d5f7f359f40db9a89814e0c3157c0d32c38c8c2b78a28b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d3142dd1eb5ed4f85edec63442724ee689678b8994ba501d58ab2ccfdc29bc98"
+      "revision": "aa7fe6dc8c4b49bdb01cff45858cfa365660d15a8268a576d3f57b3e0ba5b0d6"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -287,7 +287,7 @@
     },
     {
       "path": "./areas/career-city/pocket-spaces.js",
-      "revision": "7ecff591f7bb1f106e70ae353641a4a835e15acd36d7f6bb20934d1be98870ba"
+      "revision": "2e8f0228da216eff081b5423c4ecef076e680d802c5a4394db53d9a3692ba732"
     },
     {
       "path": "./areas/career-city/police-station-furnishings.js",
@@ -307,7 +307,7 @@
     },
     {
       "path": "./areas/career-city/school-campus.js",
-      "revision": "fa281e2d67334061092d6ca8137cefe9610ad4bb2fb05168d56572fdbb4b48df"
+      "revision": "9adffcdf68ee56086b9c82e842c3bc1bf5e1bae2e5c191fd67ebc9f30db554f2"
     },
     {
       "path": "./areas/career-city/school-furnishings.js",
