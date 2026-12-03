@@ -359,15 +359,17 @@ test('HARBOOT new exterior preserves lobby and rooftop mission',async()=>{
  assert.ok(world.missionStatus.missions.find(m=>m.id==='rooftop').complete);
 });
 
-test('HARBOOT futuristic circuits stay above the lobby and below the lettering',async()=>{
+test('HARBOOT sci-fi exoskeleton has broad diagonal armor and bounded static geometry',async()=>{
  const {addHarbootFacade}=await import('../areas/career-city/harboot-facade.js');
  const base={x:0,z:0,width:7.8,depth:24},shaft={x:-.4524,z:0,width:6.24,depth:20.16};
  const lobby=4.47,podium=7.85,top=34.89,rise=3.38,parts=[],signs=[];
  addHarbootFacade({part:(...p)=>parts.push(p),sign:(...p)=>signs.push(p)},base,shaft,lobby,podium,top,rise);
- assert.ok(parts.every(p=>p.slice(2,8).every(Number.isFinite)));
- const diagonals=parts.filter(p=>p[3]>podium&&[0x51bbd7,0x9de9ee,0x8876d0].includes(p[1])&&p[8]?.roll!==undefined&&Math.abs(Math.sin(p[8].roll)*Math.cos(p[8].roll))>.05);
- assert.ok(diagonals.length>=12);
- assert.ok(diagonals.every(p=>p[3]<top-rise));
- assert.ok(parts.length<260,'Static facade instance budget: '+parts.length);
+ assert.ok(parts.every(p=>p.slice(2,8).every(Number.isFinite)&&p.slice(5,8).every(v=>v>0)));
+ const armor=parts.filter(p=>p[1]===0x405b75&&p[3]>podium&&p[6]>=.5&&p[8]?.roll!==undefined&&Math.abs(Math.sin(p[8].roll)*Math.cos(p[8].roll))>.05);
+ assert.ok(armor.length>=16,'broad diagonal exoskeleton on all faces');
+ assert.ok(armor.every(p=>p[3]<top-rise));
+ const glass=parts.filter(p=>p[1]===0x204c69&&p[3]>podium&&p[6]>rise*3);
+ assert.ok(glass.length>=6,'multi-storey vertical glazing');
+ assert.ok(parts.length<290,'Static facade instance budget: '+parts.length);
  assert.ok(signs.some(p=>p[0]==='HARBOOT'));
 });
