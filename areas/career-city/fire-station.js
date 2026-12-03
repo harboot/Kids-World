@@ -164,6 +164,58 @@ export function buildFireStation(city) {
   part('box', plaster, 5.26, 1.09, -3.14, 1.23, 0.12, 1.79);
   part('box', glass, 5.24, 1.38, -3.55, 0.72, 0.45, 0.135);
   sign('DISPATCH', 0x7f4339, 5.29, 2.05, -3.73, 1.36, 0.32);
+  // Facade depth, roof parapet and a compact hose-drying tower.
+  const trim = 0xe9d5b5, brick = 0xa94d40, metal = 0x53666a;
+  for (const x of [-11.12, -5.2, 0.85, 5.25, 11.12]) {
+    part('box', brick, x, deck + 1.6, front + 0.07, 0.34, 2.82, 0.23);
+    part('box', trim, x, deck + 2.99, front + 0.16, 0.54, 0.19, 0.35);
+  }
+  for (const y of [deck + 0.32, upperRoof - 0.12]) {
+    part('box', trim, 0, y, front + 0.10, site.width + 0.18, 0.15, 0.23);
+  }
+  for (const side of [-1, 1]) {
+    part('box', brick, side * (room.right - 0.08), upperRoof + 0.62, middle, 0.24, 0.58, front - back);
+    part('box', trim, side * (room.right - 0.08), upperRoof + 0.94, middle, 0.35, 0.12, front - back + 0.16);
+  }
+  for (const z of [back + 0.06, front - 0.06]) {
+    part('box', brick, 0, upperRoof + 0.62, z, site.width - 0.3, 0.58, 0.24);
+    part('box', trim, 0, upperRoof + 0.94, z, site.width + 0.04, 0.12, 0.35);
+  }
+  const towerX = 7.6, towerZ = -7.4;
+  part('box', brick, towerX, upperRoof + 1.93, towerZ, 3.05, 3.1, 3.04);
+  part('box', trim, towerX, upperRoof + 3.54, towerZ, 3.26, 0.22, 3.25);
+  part('roof', dark, towerX, upperRoof + 4.09, towerZ, 3.43, 0.92, 3.43);
+  for (const x of [towerX - 0.74, towerX + 0.74]) {
+    part('box', trim, x, upperRoof + 2.35, towerZ + 1.53, 0.91, 1.25, 0.10);
+    part('box', dark, x, upperRoof + 2.35, towerZ + 1.59, 0.73, 1.05, 0.055);
+    for (let i = 0; i < 5; i++) part('box', metal, x, upperRoof + 1.97 + i * 0.19, towerZ + 1.64, 0.74, 0.06, 0.055);
+  }
+  // Recessed bay door tracks and rolled-up shutters, clear of the truck.
+  for (const bay of openings.slice(0, -1)) {
+    for (const side of [-1, 1]) part('box', metal, bay.x + side * (bay.width / 2 - 0.055), 2.05,
+      front - 0.34, 0.09, 3.91, 0.12);
+    part('box', metal, bay.x, 4.25, front - 0.35, bay.width - 0.14, 0.22, 0.36);
+    for (const y of [4.19, 4.29]) part('box', trim, bay.x, y, front - 0.15, bay.width - 0.19, 0.035, 0.04);
+    for (const side of [-1, 1]) {
+      part('box', dark, bay.x + side * (bay.width / 2 + 0.17), 3.12, front + 0.21, 0.22, 0.36, 0.17);
+      part('box', 0xffbc64, bay.x + side * (bay.width / 2 + 0.17), 3.12, front + 0.31, 0.13, 0.25, 0.06);
+    }
+  }
+  // Wall-mounted equipment and a dispatch map; no new floor blockers.
+  for (const x of [-10.25, -8.65, -7.0]) {
+    part('box', dark, x, 2.64, back + 0.45, 0.76, 0.62, 0.09);
+    part('tire', 0xe6b05b, x, 2.64, back + 0.58, 0.62, 0.62, 0.62);
+    part('box', metal, x + 0.23, 2.37, back + 0.65, 0.13, 0.24, 0.13);
+  }
+  part('box', dark, 6.25, 2.25, back + 0.46, 3.4, 1.51, 0.13);
+  part('box', 0xb0c6ab, 6.25, 2.25, back + 0.54, 3.19, 1.31, 0.06);
+  for (const x of [5.25, 6.25, 7.25]) part('box', trim, x, 2.25, back + 0.585, 0.075, 1.19, 0.035);
+  for (const y of [1.92, 2.46]) part('box', trim, 6.25, y, back + 0.59, 3.02, 0.075, 0.035);
+  for (const [x, y] of [[5.45, 2.46], [6.7, 2.1], [7.25, 2.46]]) part('round', red, x, y, back + 0.64, 0.13, 0.10, 0.09, { pitch: Math.PI / 2 });
+  for (let i = 0; i < 5; i++) {
+    part('box', 0xe1b65d, -8.0 + i * 0.43, curb + 0.009, front + 1.23, 0.24, 0.018, 0.77, { yaw: -0.45 });
+    part('box', 0xe1b65d, -2.1 + i * 0.43, curb + 0.009, front + 1.23, 0.24, 0.018, 0.77, { yaw: -0.45 });
+  }
   const furnished = furnishFireStationUpper(city, deck);
   const perimeter = [
     { x: 0, z: b - 0.05, w: r - l, d: 0.19 }, { x: 0, z: frontDeck + 0.05, w: r - l, d: 0.19 },

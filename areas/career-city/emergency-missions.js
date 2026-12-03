@@ -135,12 +135,9 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     }
     return true;
   }
-  const fightPrompt = { get label() { return pumping ? 'Stop water cannon' : 'Start water cannon'; },
-    act() { pumping = !pumping; } };
-  const hiddenPrompt = { active: false };
+  const hiddenPrompt = { active: false, label: 'Emergency response in progress' };
   function firePrompt() {
-    if (mission.active?.id !== 'firefighter') return undefined;
-    return ['spraying', 'suppression'].includes(mission.active.phase) ? fightPrompt : hiddenPrompt;
+    return mission.active?.id === 'firefighter' ? hiddenPrompt : undefined;
   }
   function rearInReach(point) {
     const rear = ambulanceRear();
@@ -227,17 +224,24 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     if (phase === 'respond') {
       objective = { position: fireCheckpoint, hint: 'Drive the fire engine into the red checkpoint' };
       fire.update(time, strength, null, reducedMotion() || !viewer || distance(viewer, point) >= 109);
-      if (distance(truck, fireCheckpoint) > 1.85) return;
+      if (!driving.active || distance(truck, fireCheckpoint) > 1.85) return;
       const mount = relative(model, cannonMount.x, cannonMount.z, cannonMount.y);
-      if (!clearBetween(mount, point, undefined, model.ownObstacles[0])) return;
       checkpoint.clear();
+      pumping = true;
+      hoseWait = 0;
       driving.setStation({ ...cannonCamera, heading: turn(mount, point), pitch: -0.21 });
       mission.advance('spraying');
-      notify('Use the roof water cannon to put out the fire.');
+      notify('Automatic water cannon activated.');
     }
-    let muzzle = null;
+    let muzzle = null, aim = point;
     if (pumping) {
-      muzzle = model.controls.aim(point);
+      // Sweep across the burning facade, perpendicular to the response direction.
+      const dx = point.x - point.roadX, dz = point.z - point.roadZ;
+      const length = Math.hypot(dx, dz) || 1;
+      const sweep = Math.sin(time * 3.4) * (0.48 + 0.78 * strength);
+      aim = { x: point.x - dz / length * sweep, z: point.z + dx / length * sweep,
+        y: point.y + 0.24 + Math.sin(time * 2.1) * 0.25 };
+      muzzle = model.controls.aim(aim);
       strength = Math.max(0, strength - dt / 5.4);
       if (strength <= 0.5 && mission.active.phase === 'spraying') mission.advance('suppression');
       hoseWait -= dt;
@@ -249,6 +253,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     if (strength <= 0) {
       pumping = false;
       fire.clear();
+      model.controls.reset();
       driving.setStation(undefined);
       fireCheckpoint = { x: model.homeX, y: 0.12, z: model.homeZ - 0.55 };
       checkpoint.show(fireCheckpoint, true);
@@ -257,9 +262,8 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
       notify('Fire out. Return the engine to Bay 01.');
       return;
     }
-    fire.update(time, strength, muzzle, reducedMotion());
-    objective = { position: fireCheckpoint, hideMarker: true, hint: pumping ? 'Keep the water running until the flames go out' :
-      'Use the roof water cannon' };
+    fire.update(time, strength, muzzle, reducedMotion(), aim);
+    objective = { position: fireCheckpoint, hideMarker: true, hint: 'Automatically extinguishing the fire' };
   }
 
   function updateMedical(dt) {

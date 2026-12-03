@@ -26,18 +26,13 @@ const fireCrew = [
 ];
 
 function batchUniform(THREE, rig, head, mode, material) {
-  // Bake rigid parts into the joint that moves them. Staff have a stationary
-  // uniform and a turning head, while the suspect retains every gait joint.
+  // Keep articulated staff joints so duty poses animate the uniform too.
   const batches = new Map(), originals = new Set(), inks = new Set();
   const local = new THREE.Matrix4(), normals = new THREE.Matrix3();
   const position = new THREE.Vector3(), normal = new THREE.Vector3();
   rig.root.updateWorldMatrix(true, true);
   for (const mesh of rig.meshes) {
-    let headPart = false;
-    for (let node = mesh.parent; node !== rig.root; node = node.parent) {
-      if (node === head) { headPart = true; break; }
-    }
-    const parent = mode === 'suspect' ? mesh.parent : mode !== 'patient' && headPart ? head : rig.root;
+    const parent = mode !== 'patient' ? mesh.parent : rig.root;
     if (!batches.has(parent)) batches.set(parent, { positions: [], directions: [], colors: [], indices: [] });
     const { positions, directions, colors, indices } = batches.get(parent);
     local.copy(parent.matrixWorld).invert().multiply(mesh.matrixWorld);
@@ -112,26 +107,82 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
   const staff = services.flatMap(service => {
     const { id, title, lot } = service;
     if (id === 'firefighter') return fireCrew.map(crew => {
-      const { root, head } = createServicePerson(THREE, kit, scene, id, crew.name, crew.profile);
+      const { root, rig, head } = createServicePerson(THREE, kit, scene, id, crew.name, crew.profile);
       const [x, z] = worldPoint(lot, crew.x, crew.z);
       root.position.set(x, crew.base, z);
       root.rotation.y = lot.yaw + crew.yaw;
-      return { root, head, pose: createAnimationDistanceGate() };
+      const duty = ['radio', 'inspect', 'patrol', 'locker', 'read'][fireCrew.indexOf(crew)];
+      return { root, head, rig, duty, origin: root.position.clone(), yaw: root.rotation.y,
+        walk: duty === 'patrol' ? createNpcWalk(rig, { strideScale: 0.72 }) : null,
+        pose: createAnimationDistanceGate() };
     });
-    const { root, head } = createServicePerson(THREE, kit, scene, id, title + ' on duty');
+    const { root, rig, head } = createServicePerson(THREE, kit, scene, id, title + ' on duty');
     const [x, z] = worldPoint(lot, 7.7, id === 'police' ? -4.1 : -5.02);
     root.position.set(x, curb, z);
     root.rotation.y = lot.yaw - 0.35;
-    return { root, head, pose: createAnimationDistanceGate(),
+    return { root, head, rig, duty: id === 'police' ? 'radio' : 'read', pose: createAnimationDistanceGate(),
       interaction: { label: 'Ask the ' + title.toLowerCase(), x, z, radius: 1.65, anchorY: 1.54, act: () => notify(tips[id]) } };
   });
+  // Give stationary workers a visible prop on the articulated hand.
+  for (const actor of staff) {
+    const joint = actor.rig.joints.get('rightElbow');
+    if (actor.duty === 'radio') {
+      kit.part(joint, 'box', 0x303e46, 0, -0.23, 0.055, 0.09, 0.16, 0.06);
+      kit.part(joint, 'box', 0x303e46, 0.023, -0.14, 0.055, 0.02, 0.09, 0.02);
+    } else if (actor.duty === 'read') {
+      kit.part(joint, 'box', 0x5a5549, 0, -0.25, 0.09, 0.22, 0.28, 0.025);
+      kit.part(joint, 'box', 0xf1e8d2, 0, -0.25, 0.107, 0.18, 0.23, 0.012);
+    }
+    actor.rest = Object.fromEntries(['head','chest','leftShoulder','rightShoulder','leftElbow','rightElbow']
+      .map(name => [name, actor.rig.joints.get(name).rotation.clone()]));
+    actor.travel = 0;
+  }
   let time = 0;
   return {
     interactions: staff.flatMap(entry => entry.interaction ? [entry.interaction] : []),
     update(dt, viewer) {
       time += dt;
-      for (const [index, { root, head, pose }] of staff.entries()) {
-        if (pose(dt, viewer, root.position)) head.rotation.y = reducedMotion() ? 0 : 0.16 * Math.sin(time * 0.8 + index);
+      for (const [index, actor] of staff.entries()) {
+        const { root, rig, pose, duty, rest, walk } = actor;
+        const t = time + index * 1.7, reduced = reducedMotion();
+        if (walk) {
+          const previousX = root.position.x, previousZ = root.position.z;
+          // Short corridor patrol, staying away from the fire-pole opening.
+          const offset = reduced ? 0 : Math.sin(t * 0.65) * 0.92;
+          root.position.x = actor.origin.x;
+          root.position.z = actor.origin.z + offset;
+          root.rotation.y = reduced ? actor.yaw : (Math.cos(t * 0.65) >= 0 ? 0 : Math.PI);
+          actor.travel += Math.hypot(root.position.x - previousX, root.position.z - previousZ);
+        }
+        if (!pose(dt, viewer, root.position)) continue;
+        if (walk) {
+          walk.update(actor.travel, dt, { still: reduced });
+          actor.travel = 0;
+          continue;
+        }
+        const wave = reduced ? 0 : Math.sin(t * 2.3);
+        const slow = reduced ? 0 : Math.sin(t * 0.95);
+        const set = (name, x = 0, y = 0, z = 0) => {
+          const base = rest[name];
+          rig.joints.get(name).rotation.set(base.x + x, base.y + y, base.z + z);
+        };
+        set('head', duty === 'read' ? 0.22 + wave * 0.06 : slow * 0.11, slow * 0.18);
+        set('chest', duty === 'inspect' ? 0.17 + wave * 0.05 : 0.025 * wave, slow * 0.07);
+        if (duty === 'radio') {
+          set('rightShoulder', -0.52 + slow * 0.09, 0, 0.1);
+          set('rightElbow', -1.57 + wave * 0.11);
+          set('leftShoulder', wave * 0.12);
+        } else if (duty === 'read') {
+          set('rightShoulder', -0.65 + wave * 0.08);
+          set('rightElbow', -1.05);
+          set('leftShoulder', -0.43 + slow * 0.14);
+          set('leftElbow', -0.85 + wave * 0.15);
+        } else {
+          set('rightShoulder', -0.62 + wave * 0.32);
+          set('leftShoulder', -0.48 - wave * 0.24);
+          set('rightElbow', -0.8 + slow * 0.18);
+          set('leftElbow', -0.65 - slow * 0.16);
+        }
       }
     },
   };

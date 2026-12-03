@@ -51,16 +51,17 @@ export function createFireEffects(THREE, kit, scene) {
   water.name = 'Fire engine water';
   scene.add(fire, water);
   const flames = [], smoke = [];
-  for (let i = 0; i < 7; i++) {
-    const angle = i * 2.4, radius = i === 0 ? 0 : 0.32 + (i % 3) * 0.19;
+  for (let i = 0; i < 12; i++) {
+    const angle = i * 2.4, radius = i === 0 ? 0 : 0.35 + (i % 4) * 0.23;
     const flame = kit.part(fire, 'gem', i % 2 ? 0xf47c30 : 0xef5338,
       Math.cos(angle) * radius, 0.2, Math.sin(angle) * radius, 0.65, 1.52, 0.63, true);
     const core = kit.part(fire, 'gem', 0xffc749, flame.position.x * 0.93, 0.085,
       flame.position.z * 1.12 + 0.035, 0.4, 0.91, 0.41, true);
-    flames.push({ flame, core });
+    flames.push({ flame, core, x: flame.position.x, z: flame.position.z });
   }
-  for (let i = 0; i < 5; i++) smoke.push(kit.part(fire, 'gem', i % 2 ? 0x67757b : 0x899195, 0, 0, 0, 1, 1, 1));
-  const count = 28, splashes = 6;
+  for (let i = 0; i < 8; i++) smoke.push(kit.part(fire, 'gem', i % 2 ? 0x67757b : 0x899195, 0, 0, 0, 1, 1, 1));
+  const count = 48, splashes = 12;
+  const embers = kit.particles(fire, Array.from({ length: 14 }, (_, i) => i % 2 ? 0xffa333 : 0xffdf74));
   const drops = kit.particles(water, Array.from({ length: count + splashes }, (_, index) =>
     index >= count ? 0xc2edfa : index % 3 ? 0x9fe1f8 : 0xe9faff));
 
@@ -71,14 +72,25 @@ export function createFireEffects(THREE, kit, scene) {
       fire.position.set(point.x, point.y, point.z);
       fire.visible = true;
     },
-    update(time, strength, source, reduced) {
+    update(time, strength, source, reduced, aim) {
       const visibleSize = 0.18 + 0.82 * strength;
       fire.scale.setScalar(visibleSize);
-      for (const [i, { flame, core }] of flames.entries()) {
-        flame.scale.y = 1.53 + (reduced ? 0 : Math.sin(time * 9 + i * 1.6) * 0.36);
-        flame.rotation.y = reduced ? i : time * 1.6 + i;
+      for (const [i, { flame, core, x, z }] of flames.entries()) {
+        const pulse = reduced ? 0 : Math.sin(time * 9 + i * 1.6);
+        flame.scale.set(0.65 + pulse * 0.13, 1.53 + pulse * 0.56, 0.63 + pulse * 0.09);
+        flame.position.set(x + pulse * 0.12, 0.36 + pulse * 0.13, z);
+        flame.rotation.set(pulse * 0.23, reduced ? i : time * 1.6 + i, -pulse * 0.28);
+        core.scale.set(0.4 + pulse * 0.07, 0.91 + pulse * 0.24, 0.41);
+        core.position.y = 0.16 + pulse * 0.08;
         core.rotation.y = -flame.rotation.y;
       }
+      for (let i = 0; i < 14; i++) {
+        const t = ((reduced ? 0 : time * (0.5 + i % 3 * 0.12)) + i / 14) % 1;
+        const size = (1 - t) * 0.14 + 0.025;
+        embers.pose(i, Math.sin(i * 2.4 + t * 3) * (0.3 + t), 0.5 + t * 3.3,
+          Math.cos(i * 2.4) * (0.35 + t * 0.5), size, size * 1.5, size);
+      }
+      embers.refresh();
       for (const [i, cloud] of smoke.entries()) {
         const progress = reduced ? i / smoke.length : (time * 0.43 + i / smoke.length) % 1;
         cloud.position.set(progress * 1.15, 1.1 + progress * 4.3, Math.sin(progress * 3.8 + i) * 0.36);
@@ -86,11 +98,11 @@ export function createFireEffects(THREE, kit, scene) {
       }
       water.visible = Boolean(source);
       if (!source) return;
-      const destination = fire.position;
+      const destination = aim ?? fire.position;
       const distance = Math.hypot(source.x - destination.x, source.z - destination.z);
       for (let i = 0; i < count; i++) {
         const t = ((reduced ? 0 : time * 2.65) + i / count) % 1;
-        const splash = Math.sin(i * 13.9) * t * 0.2;
+        const splash = Math.sin(i * 13.9) * t * 0.38;
         drops.pose(i, THREE.MathUtils.lerp(source.x, destination.x, t) + splash,
           THREE.MathUtils.lerp(source.y, destination.y + 0.19, t) + Math.sin(Math.PI * t) * distance * 0.095,
           THREE.MathUtils.lerp(source.z, destination.z, t) - splash, 0.14, 0.17 + t * 0.065, 0.14);

@@ -1,8 +1,9 @@
 import { rectangleBounds } from '../../core/geometry.js';
+import { overlaps } from '../../core/movement.js';
 import { createVehicleDriving } from '../../core/vehicle-driving.js';
 import { addFireEngineControls } from './fire-engine-controls.js';
 import { worldPoint } from './layout.js';
-import { curb } from './streets.js';
+import { curb, sidewalkHeight } from './streets.js';
 
 const rubber = 0x253039;
 const steel = 0xaabbbf;
@@ -133,6 +134,7 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
   }
   batchParts(ground, parking ? lights : [...cabinWindows, ...lights]);
 
+  const pavement = obstacles.filter(o => o.height > curb && o.height <= sidewalkHeight && o.overlapsVehicle);
   const footprint = { x: homeX, z: homeZ, width, depth, yaw: lot.yaw };
   const hull = { height, ...(parking ? { staticCollision: true } : { dynamicCollision: true }), footprint, touches(x, z) {
     const dx = x - footprint.x, dz = z - footprint.z;
@@ -145,7 +147,8 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
   function pose(x, z, yaw, left = 0, right = 0, throttle = 0, steer = 0) {
     const grade = Math.max(0, Math.min(1, (lot.z + 14 - z) / 2.5));
     const onApron = z > lot.z + front - 16 && Math.abs(x - lot.x) < sitesHalfWidth;
-    const y = onApron ? grade * curb : 0;
+    const raised = pavement.some(o => overlaps(o, x, z)) ? sidewalkHeight : 0;
+    const y = Math.max(raised, onApron ? grade * curb : 0);
     ground.position.set(x, y, z);
     ground.rotation.y = yaw;
     cos = Math.cos(yaw);

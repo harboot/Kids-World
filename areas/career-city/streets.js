@@ -1,5 +1,4 @@
 import { SURFACE_GAP } from '../../core/geometry.js';
-import { convexPolygonOverlapsVehicle } from '../../core/vehicle-driving.js';
 import { footpaths, roadRoutes, roadHalfWidth, sidewalkWidth, siteFootprint, sites, workplaceLots, parkingLots, infillLots, walkingRoutes, worldPoint } from './layout.js';
 
 export const curb = 0.12;
@@ -92,8 +91,8 @@ function paveNetwork(THREE, scene, city, routes, halfWidth, walkWidth, height, c
     for (let vertex = 0; vertex < 6; vertex++) colors.push(tint.r, tint.g, tint.b);
   }
 
-  function walkSurface(points, top, junction = false) {
-    const triangles = polygon(points, top, sidewalk);
+  function walkSurface(points, top) {
+    polygon(points, top, sidewalk);
     for (const edge of points.length === 6 ? [1, 2, 4, 5] : [1, 3]) edgeWall(points, edge, top, 0);
     const xs = points.map(point => point[0]), zs = points.map(point => point[1]);
     const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
@@ -107,7 +106,7 @@ function paveNetwork(THREE, scene, city, routes, halfWidth, walkWidth, height, c
         if ((x - ax - along * dx) ** 2 + (z - az - along * dz) ** 2 < radius * radius) return true;
       }
       return inside;
-    }, junction ? box => triangles.some(triangle => convexPolygonOverlapsVehicle(triangle, box)) : undefined);
+    }, () => false); // Sidewalks remain walkable raised surfaces, not vehicle barriers.
   }
 
   // A junction and its adjoining strips share portal vertices. Each strip

@@ -76,12 +76,12 @@ function harness(random = () => 0) {
     faceVehicle(service, heading + (reverse ? Math.PI : 0));
     for (let attempt = 0; attempt < 800; attempt++) {
       const forward = Math.sin(heading) * (x - model.position.x) + Math.cos(heading) * (z - model.position.z);
-      if (forward <= 0.055 || control?.prompt.label === 'Start water cannon') break;
+      if (forward <= 0.055 || object('Fire engine water').visible) break;
       const throttle = Math.min(0.62, Math.max(0.04, forward * 0.14));
       run(0.05, { x: 0, y: (reverse ? 1 : -1) * throttle });
     }
     run(0.45);
-    assert.ok(Math.hypot(x - model.position.x, z - model.position.z) < (control?.prompt.label === 'Start water cannon' ? 1.85 : 0.28),
+    assert.ok(Math.hypot(x - model.position.x, z - model.position.z) < (object('Fire engine water').visible ? 1.85 : 0.28),
       service.vehicle + ' did not reach ' + [x, z] + ' from ' + model.position.toArray());
   }
   function tell(label) {
@@ -148,7 +148,7 @@ test('every emergency garage can be driven onto the road and dispatch requires a
   }
 });
 
-test('Firefighter locks the cab, uses the roof cannon at five scenes, and completes after parking', () => {
+test('Firefighter automatically sprays at five scenes and completes after parking', () => {
   for (const [index, point] of incidents.firefighter.entries()) {
     const h = harness(() => (index + 0.1) / 5);
     const truck = h.object(fire.vehicle);
@@ -170,26 +170,17 @@ test('Firefighter locks the cab, uses the roof cannon at five scenes, and comple
       h.travel(fire, -96, -20);
       h.travel(fire, point.roadX, point.roadZ);
     } else h.relocateVehicle(fire, point.roadX, point.roadZ, yaw);
-    assert.equal(h.prompt().label, 'Start water cannon');
+    assert.equal(h.prompt().active, false);
+    assert.equal(h.object('Fire engine water').visible, true);
     const parked = truck.position.clone();
     h.run(0.7, { x: 1, y: -1 });
     assert.deepEqual(truck.position.toArray(), parked.toArray(), 'the turret view locks driving');
     assert.ok(h.camera.position.y > 3.6, 'the camera has moved above the truck');
-    h.prompt().act();
-    h.run(2.7);
+    h.run(1.9);
     assert.equal(h.object('Fire engine water').visible, true);
     assert.ok(h.object('House fire').scale.x < 0.65);
     assert.ok(h.row(fire.id).current > 0);
-    if (index === 0) {
-      assert.equal(h.prompt().label, 'Stop water cannon');
-      h.prompt().act();
-      const remaining = h.object('House fire').scale.x;
-      h.run(3);
-      assert.equal(h.object('House fire').scale.x, remaining);
-      assert.equal(h.object('Fire engine water').visible, false);
-      h.prompt().act();
-    }
-    h.run(3);
+    h.run(3.1);
     assert.equal(h.row(fire.id).complete, false, 'putting out the fire does not complete the mission');
     assert.equal(h.object('House fire').visible, false);
     assert.equal(h.object('Fire engine water').visible, false);
@@ -243,7 +234,7 @@ test('the fire engine reaches and turns through every perimeter junction on driv
         yaw, collision, dimensions), `driving on the edge from ${a},${b} to ${x},${z}`);
     }
   }
-  assert.equal(canPlaceVehicle(103.1, -52, 0, collision, dimensions), false, 'the outer curb remains solid');
+  assert.equal(canPlaceVehicle(103.1, -52, 0, collision, dimensions), true, 'the outer curb is traversable');
   h.board(fire);
   h.travel(fire, h.object(fire.vehicle).position.x, -20);
   for (const [x, z] of [[98, -20], [98, 94], [-98, 94], [-98, -94], [98, -94], [98, -20]]) {
