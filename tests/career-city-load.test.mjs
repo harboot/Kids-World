@@ -385,7 +385,10 @@ test('school has a single half-open gate, opaque windows, independent rooms and 
  const lot=workplaceLots.find(l=>l.id==='school'),front=siteFootprint(sites.school).front;
  assert.equal(lot.yaw,-Math.PI/2);
  const layout=buildSchool({part:()=>{},collide:()=>{},sign:()=>{},glaze:()=>assert.fail('transparent school glass')},sites.school);
- assert.equal(layout.roomData.length,6);
+ assert.equal(layout.roomData.length,11);
+ assert.equal(layout.roomData.filter(r=>r.floor===1&&/Classroom/.test(r.name)).length,0);
+ assert.equal(layout.roomData.filter(r=>r.floor===2&&/Classroom/.test(r.name)).length,2);
+ assert.equal(layout.roomData.filter(r=>/Toilet/.test(r.name)).length,4);
  const {default:city}=await areas['career-city'].loadModule(),world=city.load({THREE,scene:new THREE.Scene()});
  function walk(points,feet=.12){
    let from={x:points[0][0],z:points[0][1]};
@@ -405,9 +408,14 @@ test('school has a single half-open gate, opaque windows, independent rooms and 
  assert.equal(walkElevation(world,{x:-66.5,z:-85.9},-66.5,-85.1,.12,true),null);
  assert.equal(walkElevation(world,{x:-48.25,z:c.south+.6},-48.25,c.south,.12,true),null);
  // Visit every room from the corridor, on both floors.
- for(const y of [.12,deck])for(const r of layout.roomData){
-   walk(local([[r.door,-4.22],[r.x,r.z]]),y);
+ for(const r of layout.roomData){
+   // Validate actual threshold and a clear aisle immediately inside every
+   // furnished room, not an arbitrary point occupied by a desk or fixture.
+   const z=r.z<-6.05?-7.10:-1.10;
+   walk(local([[r.door,-4.22],[r.door,z]]),r.floor===1?.12:deck);
  }
+ // Both stair halls open directly to the corridor, no former door jamb.
+ for(const [x,y] of [[8.5,.12],[13.4,deck]])walk(local([[x,-4.22],[x,-6.7]]),y);
  const start=local([[0,-4.22],[5.25,-4.22],[5.25,-6.7],[4.30,-7.0],[4.30,s.z],[s.top+.8,s.z]]);
  assert.ok(Math.abs(walk(start)-deck)<1e-5);
  const upperPath=local([[s.top+.8,s.z],[13.4,-4.22],[0,-4.22]]);
