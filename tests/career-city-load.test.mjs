@@ -446,3 +446,31 @@ test('School roof clock has no coplanar ceiling face, playground legs converge a
  assert.equal(wallEnds.length,2);
  assert.ok(wallEnds.every(p=>Math.abs(p[2]-c.northGateX)-p[5]/2>3.5));
 });
+
+test('School classroom pupils, exhausts and narrow flower borders',async()=>{
+ const {schoolPeopleSpecs}=await import('../areas/career-city/school-people.js');
+ const {schoolDeck,schoolFlowerBorders,buildSchool}=await import('../areas/career-city/school-campus.js');
+ const {schoolDeskRows,schoolClassroomBounds,schoolDeskColumns}=await import('../areas/career-city/school-furnishings.js');
+ const {sites,siteFootprint,workplaceLots,worldPoint,schoolCampus:c}=await import('../areas/career-city/layout.js');
+ const specs=schoolPeopleSpecs(),students=specs.filter(p=>p.role==='student');
+ assert.equal(students.length,12);assert.equal(specs.filter(p=>p.role==='teacher').length,2);
+ assert.equal(new Set(students.map(p=>p.x+','+p.z)).size,12);
+ const {back,front}=siteFootprint(sites.school);
+ const columns=schoolClassroomBounds(back+.24,front-.24).flatMap(a=>schoolDeskColumns(...a));
+ for(const p of students){assert.ok(schoolDeskRows.some(x=>Math.abs(x+.79-p.x)<1e-6));assert.ok(columns.includes(p.z));}
+ const parts=[];buildSchool({part:(...p)=>parts.push(p),sign:()=>{},collide:()=>{}},sites.school);
+ assert.equal(parts.filter(p=>p[1]===0x637c82&&p[5]===.83&&p[6]===.83).length,4);
+ assert.ok(!parts.some(p=>p[1]===0x73a6af&&Math.abs(p[4]-front)<.4&&p[2]>8));
+ const borders=schoolFlowerBorders();
+ assert.equal(borders.length,14);
+ assert.ok(borders.every(p=>p.z-p.d/2>=c.north&&p.z+p.d/2<=c.south&&p.x+p.w/2<=c.right));
+ const {default:city}=await areas['career-city'].loadModule(),scene=new THREE.Scene(),world=city.load({THREE,scene});
+ const lot=workplaceLots.find(p=>p.id==='school');
+ for(const p of specs){
+   const root=scene.getObjectByName(p.name);assert.ok(root,p.name);
+   const [x,z]=worldPoint(lot,p.x,p.z);
+   assert.ok(Math.abs(root.position.x-x)<1e-6&&Math.abs(root.position.z-z)<1e-6);
+   assert.equal(root.position.y,schoolDeck);
+ }
+ for(const p of borders)assert.equal(walkElevation(world,{x:p.x-.1,z:p.z},p.x,p.z,.12,true),null);
+});

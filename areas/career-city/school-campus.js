@@ -45,12 +45,24 @@ export function buildSchool(city,site){
        draw('box',cap,u,y+1.12,side*.18,w+.23,.10,.19);
      }
    }
-   for(const [x,w] of [[-12,2.3],[-8.2,2.3],[-4.5,2.0],[4.8,2.3],[9.6,1.9],[13.2,1.7]])window(0,front-.12,0,x,w);
+   for(const [x,w] of [[-12,2.3],[-8.2,2.3],[-4.5,2.0],[4.8,2.3]])window(0,front-.12,0,x,w);
+   // Solid toilet walls with high-mounted ventilation on both faces.
+   for(const x of [9.65,13.1]){
+     box(0x637c82,x,y+2.95,front-.264,.83,.83,.09);
+     box(0x273e48,x,y+2.95,front-.321,.68,.68,.035);
+     for(let n=0;n<4;n++)box(0x91a9ac,x,y+2.95,front-.349,.51,.085,.026,{roll:n*Math.PI/4});
+     part('pole',0x607980,x,y+2.95,front-.378,.17,.05,.17,{pitch:Math.PI/2});
+     for(let n=0;n<5;n++)box(0xb6c6c4,x,y+2.70+n*.125,front-.408,.68,.035,.035);
+     box(0x657c81,x,y+2.95,front+.045,.83,.83,.09);
+     for(let n=0;n<6;n++)box(0x344e59,x,y+2.67+n*.112,front+.105,.69,.048,.035);
+   }
    const rearDividers=y===curb?[-5.5,3.3]:[3.3];
    for(const [x,w] of [[-12,2.2],[-8.2,2.2],[-3.7,2.1],[.9,2.2],[7.0,2.0],[11,2.2]])
      if(rearDividers.every(d=>Math.abs(x-d)>w/2+.23))window(0,back+.12,0,x,w);
-   for(const side of [-1,1])for(const z of [-10.2,-4.2,1.2])
+   for(const side of [-1,1])for(const z of [-10.2,-4.2,1.2]){
+     if(side===1&&z===1.2)continue;
      window(side*(right-.12),m,side*Math.PI/2,(m-z)*side,2.1,y===deck&&side===-1);
+   }
  }
  // Horizontal corridor runs across the whole building, with independent
  // room openings, no doors between rooms. Front central entrance/lobby
@@ -332,6 +344,7 @@ export function addSchoolCampus(city){
  for(let n=0;n<7;n++)box(yellow,mx-1.1+n*.367,2.18,mz,.075,.075,1.35);
  addPlanter(city,px-4.65,pz+3.55,{color:cap});
  addSchoolOutdoorFurniture(city);
+ addSchoolFlowerBorders(city);
 }
 // All campus benches are authored here so their orientation is consistent.
  // addBench has its back at local -Z; yaw=PI faces the activity at north.
@@ -376,6 +389,30 @@ export function addSchoolOutdoorFurniture(city){
  }
 }
 const darkBin=0x263b44;
+// Planting strips fill the narrow non-pedestrian gaps without touching the main door.
+export function schoolFlowerBorders(){
+ return [
+   ...[-39.7,-34.65,-29.6,-24.55].flatMap(x=>[
+     {x,z:-84.64,w:4.74,d:.67},{x,z:-53.70,w:4.74,d:.67}
+   ]),
+   ...[-81.9,-76.8,-71.7,-66.6,-61.5,-56.4].map(z=>({x:-22.46,z,w:.98,d:4.78})),
+ ];
+}
+export function addSchoolFlowerBorders(city){
+ const {part,collide}=city;
+ const colors=[0xe5ad56,0xdb869d,0x947cc7,0xf2d9a1,0xdf795e];
+ for(const [j,{x,z,w,d}] of schoolFlowerBorders().entries()){
+   part('box',0xa28a72,x,.31,z,w,.60,d);
+   part('box',0x766650,x,.621,z,w-.12,.045,d-.12);
+   const alongX=w>d,span=Math.max(w,d),n=Math.floor(span/.52);
+   for(let k=0;k<n;k++){
+     const u=(k-(n-1)/2)*.52,xx=x+(alongX?u:0),zz=z+(alongX?0:u);
+     part('crown',k%2?0x689956:0x4d844d,xx,.80,zz,.45,.40,.45,{cutoff:55});
+     part('crown',colors[(j+k)%colors.length],xx,.99+(k%2)*.045,zz,.23,.21,.23,{cutoff:55});
+   }
+   collide(x,z,w,d,.65);
+ }
+}
 // Four matching west-facing homes; a simple frontage keeps the fire
 // response lane and target wall accessible (no fence across the flame).
 export function addWestHomes(city){

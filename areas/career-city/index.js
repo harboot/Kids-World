@@ -4,6 +4,7 @@ import { PLAYER_RADIUS } from '../../core/movement.js';
 import { createCityBatches } from './batches.js';
 import { addSite } from './buildings.js';
 import { buildSchool, schoolTraversal, addSchoolCampus, addWestHomes } from './school-campus.js';
+import { addSchoolPeople } from './school-people.js';
 import { addDaylight } from './daylight.js';
 import { addCoastalBackdrop } from './coastal-backdrop.js';
 import { addDistrictDecor } from './district-decor.js';
@@ -194,6 +195,7 @@ export default {
     for(const t of treeAudit.planted)renderTree(city,t.x,t.z,t.size,t.variant,t.base,t.species);
     const martStaff=addMartStaff(THREE,scene,city,martLot,reducedMotion);
     const hospitalStaff=addHospitalStaff(THREE,scene,workplaceLots.find(l=>l.id==='hospital'),reducedMotion);
+    const schoolPeople=addSchoolPeople(THREE,scene,workplaceLots.find(l=>l.id==='school'),reducedMotion);
     finish();
 
     const playerRadius = Math.max(PLAYER_RADIUS, context.playerRadius ?? PLAYER_RADIUS);
@@ -205,7 +207,7 @@ export default {
       stepCameraDamping: 13,
       getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args), koiGarden.getGroundHeight(...args), martRoof.getGroundHeight(...args),hospital.getGroundHeight(...args),school.getGroundHeight(...args)),
       getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args), slateRoof.getCeilingHeight(...args),martRoof.getCeilingHeight(...args),hospital.getCeilingHeight(...args),school.getCeilingHeight(...args)),
-      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args) || koiGarden.blocksGround(...args) || martRoof.blocksGround(...args) || martStaff.blocksGround(...args) || hospital.blocksGround(...args) || hospitalStaff.blocksGround(...args) || school.blocksGround(...args),
+      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args) || koiGarden.blocksGround(...args) || martRoof.blocksGround(...args) || martStaff.blocksGround(...args) || hospital.blocksGround(...args) || hospitalStaff.blocksGround(...args) || school.blocksGround(...args) || schoolPeople.blocksGround(...args),
       canDropFrom: (...args) => fireStation.canDropFrom(...args) || policeStation.canDropFrom(...args) || hospital.canDropFrom(...args) || school.canDropFrom(...args),
       obstacles,
       collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: playerRadius }),
@@ -217,6 +219,7 @@ export default {
         koiGarden.update(dt,position);
         martStaff.update(dt,position);
         hospitalStaff.update(dt,position);
+        schoolPeople.update(dt,position);
         hospital.update(dt,position);
         hospitalDecor.update(dt,position);
       },
@@ -227,7 +230,7 @@ export default {
     visit.missionStatus.missions=[...visit.missionStatus.missions,rooftopMission];
     visit.interactions.push(fireStation.interaction,...slateRoof.interactions,...hospital.interactions);
     const { reset, unload } = visit;
-    visit.reset = () => { hospitalDecor.reset(); hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
+    visit.reset = () => { schoolPeople.reset(); hospitalDecor.reset(); hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
     visit.unload = () => { hospital.reset(); slateRoof.reset(); fireStation.reset(); unload(); };
     return visit;
   },
