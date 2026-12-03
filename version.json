@@ -1,5 +1,5 @@
 {
-  "version": "88c7210597cd4d23c0caa8a798323324fef2fbf20acff4f4d896162a2a5ed721",
+  "version": "8b74fcf9da97ec7e0d63d7f60c8331658c5ba8336c9b2c6fbee05a052c923bdd",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "3ce29ebcc1119e138becb7b4ef2f72b1b75ebc2214e1d5e7cdffeaf8a8ff1b43"
+      "revision": "06a2d545350e297e6cca1d4182ea07aa7db1132a8a9e40bef251052a4c994153"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -115,7 +115,7 @@
     },
     {
       "path": "./areas/career-city/batches.js",
-      "revision": "b263bea2762090c718b15f287c427112a310a43cd73e273f4a735368962ef3a6"
+      "revision": "6b88706e9b33f0bbe54362f44aba0c613bab359142921075a07e4711c5f0a6c9"
     },
     {
       "path": "./areas/career-city/buildings.js",
@@ -179,7 +179,7 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "7d5a1c0b7d1205315768cab5c30ed2f381445eb1d27a045d1eef383fe09aeeed"
+      "revision": "d52150f5bfabf874f9947e6aeb052ad9d109c2ccd4b5d28cde593e1834107fe8"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -207,7 +207,7 @@
     },
     {
       "path": "./areas/career-city/office-rooftop.js",
-      "revision": "c52e743b0f0b46a186fde676c58320a1fda0f44d3771b988bbc01ae6ff353424"
+      "revision": "cdf1a05a6fb53c500c3d72e3d384cdd588bafa61160b8bb9bb9b1be4b169df96"
     },
     {
       "path": "./areas/career-city/park.js",
@@ -251,7 +251,7 @@
     },
     {
       "path": "./areas/career-city/streets.js",
-      "revision": "c4da50d03dac18ba40eda7f092ce20c21b4dce204e594f2021e694faded5894c"
+      "revision": "716cbc6d6a1916ab9459144a26362f06b86d2b61382e792b7e8ed9cf45c9ecac"
     },
     {
       "path": "./areas/career-city/towers.js",
@@ -259,7 +259,7 @@
     },
     {
       "path": "./areas/career-city/trees.js",
-      "revision": "0ac54ce52759f9c6dffe527db8381c07efad874e2689abb5533ab6e8746c11e0"
+      "revision": "fd358a7eba98afb279be4980906a866854d799c2242adc9af932d052419f67ab"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -1356,6 +1356,18 @@
     {
       "path": "./core/object-distance.js",
       "revision": "6294a0ec6cba3966f38160ff15ba01d69530cf5e16cac451968ec64b44c5ee66"
+    },
+    {
+      "path": "./core/objects/index.js",
+      "revision": "4134631f35a46551f612e5ed2f10524e08de933e4a2d81a10caf1a2ce6fea2dc"
+    },
+    {
+      "path": "./core/objects/tree-batch.js",
+      "revision": "ba2d5dcb9c7c2e7a184c23bd42afacb615f3ddb5ff93e8ff260940798502793b"
+    },
+    {
+      "path": "./core/objects/trees.js",
+      "revision": "2f0ef1229e308b2e39021ac57b9b4ed199a1477cf614186acc723dd76ab7544f"
     },
     {
       "path": "./core/player.js",
