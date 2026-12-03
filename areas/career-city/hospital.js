@@ -66,15 +66,35 @@ export function buildHospital(city){
  // Street frontage: compact ambulance opening, central public sliding doors,
  // large waiting-room windows. Never place collision across an open doorway.
  const cuts=[bay,entry].sort((a,b)=>a.x-b.x);
+ // Ground glazing is laid out in room-sized bays. At the garage/lobby
+ // partition (-6.45) reserve a solid pier rather than running glass through it.
  function frontage(a,b){
    if(b-a<=.001)return;
-   const x=(a+b)/2,w=b-a;
-   wall(x,front-.14,w,.28,curb,curb+.65,ivory,false);
-   wall(x,front-.14,w,.28,3.0,deck-th,ivory,false);
-   glassPanel(x,(curb+.65+3)/2,front-.13,w-.025,3-curb-.65);
-   collide(x,front-.14,w,.28,deck-th);
-   for(let u=a+.12;u<b;u+=1.5)box(navy,u,1.89,front+.035,.075,2.25,.095);
-   for(const y of [.81,3.03])box(navy,x,y,front+.035,w,.075,.095);
+   const pier=-6.45,clearance=.30;
+   const ranges=[];
+   if(a<pier-clearance&&b>pier+clearance){
+     ranges.push([a,pier-clearance],[pier+clearance,b]);
+   }else if(a<pier+clearance&&b>pier-clearance){
+     if(a<pier-clearance)ranges.push([a,pier-clearance]);
+     if(b>pier+clearance)ranges.push([pier+clearance,b]);
+   }else ranges.push([a,b]);
+   const low=curb+.65,high=3.0;
+   wall((a+b)/2,front-.14,b-a,.28,curb,low,ivory,false);
+   wall((a+b)/2,front-.14,b-a,.28,high,deck-th,ivory,false);
+   let cursor=a;
+   for(const [l,r] of ranges){
+     const width=r-l-.32;
+     if(width<1.2)continue; // short wall segment remains opaque
+     const x=(l+r)/2,lo=x-width/2,hi=x+width/2;
+     wall((cursor+lo)/2,front-.14,lo-cursor,.28,low,high,ivory,false);
+     glassPanel(x,(low+high)/2,front-.13,width-.04,high-low-.04);
+     for(const side of [-1,1])box(navy,x+side*(width/2-.035),(low+high)/2,front+.035,.07,high-low,.10);
+     for(let n=1,count=Math.ceil(width/1.65);n<count;n++)box(navy,lo+n*width/count,(low+high)/2,front+.035,.065,high-low,.095);
+     for(const y of [low+.035,high-.035])box(navy,x,y,front+.035,width-.14,.07,.095);
+     cursor=hi;
+   }
+   wall((cursor+b)/2,front-.14,b-cursor,.28,low,high,ivory,false);
+   collide((a+b)/2,front-.14,b-a,.28,deck-th);
  }
  let cursor=L;
  for(const e of cuts){
@@ -101,26 +121,40 @@ export function buildHospital(city){
  plane(0x96b7be,0,8.05,3.8,8.65,curb+.022);
  plane(0xb6c3c5,bay.x,8.2,4.3,11.5,curb+.019);
  for(const s of [-1,1])plane(white,bay.x+s*1.75,.10,.07,6.2,curb+.035);
- // Upper continuous facade, framed glazing on all sides.
+ // Each facade opening is aligned to a single room. Solid masonry piers
+ // cover the corridor partitions, the ward/office division and the lift shaft.
  function upperFacade(x,z,length,yaw,windows){
    const c=Math.cos(yaw),s=Math.sin(yaw),p=(t,u,y,v,w,h,d)=>box(t,x+c*u+s*v,y,z-s*u+c*v,w,h,d,{yaw});
    p(ivory,0,deck+.45,0,length,.90,.28);
    p(ivory,0,roof-.40,0,length,.80,.28);
    const low=deck+.90,high=roof-.80;let a=-length/2;
-   for(const u of windows){
-     const w=2.6,l=u-w/2,r=u+w/2;
+   for(const [u,w] of [...windows].sort((a,b)=>a[0]-b[0])){
+     const l=u-w/2,r=u+w/2;
      p(ivory,(a+l)/2,(low+high)/2,0,l-a,high-low,.28);
-     p(glass,u,(low+high)/2,.02,w-.05,high-low-.03,.15);
-     p(navy,u,(low+high)/2,.12,.07,high-low,.06);
-     for(const d of [-1,1])p(steel,u+d*w/2,(low+high)/2,.16,.075,high-low+.08,.10);
-     p(steel,u,low-.05,.18,w+.12,.10,.22);a=r;
+     p(glass,u,(low+high)/2,0,w-.05,high-low-.04,.15);
+     // Trim both faces so the windows look complete from inside as well.
+     for(const face of [-1,1]){
+       const d=face*.163;
+       p(navy,u,(low+high)/2,d,.065,high-low-.12,.055);
+       for(const side of [-1,1])p(steel,u+side*(w/2-.055),(low+high)/2,d,.11,high-low,.10);
+       for(const y of [low+.055,high-.055])p(steel,u,y,d,w-.22,.11,.10);
+       p(steel,u,low-.055,face*.19,w+.12,.10,.22);
+     }
+     a=r;
    }
    p(ivory,(a+length/2)/2,(low+high)/2,0,length/2-a,high-low,.28);
  }
- upperFacade(0,front-.14,site.width-.56,0,[-8.9,-4.45,0,4.45,8.9]);
- upperFacade(0,back+.14,site.width-.56,Math.PI,[-8.9,-4.45,0,4.45,8.9]);
- upperFacade(left+.14,(back+front)/2,site.depth,-Math.PI/2,[-4.5,0,4.5]);
- upperFacade(right-.14,(back+front)/2,site.depth,Math.PI/2,[-4.5,0,4.5]);
+ // Front: two windows for each office plus a central corridor window.
+ const frontWindows=[[-8,2],[-5.2,2],[0,2.8],[5.2,2],[8,2]];
+ // Rear: wards only, no glass behind the lift or wall-aligned cabinets.
+ const rearWindows=[[-10,1.9],[-4.95,1.8],[4.95,1.8],[10,1.9]];
+ // Sides: world-local z values, leave the entire z=-4 partition on a pier.
+ // The ward artwork near z=-7.15 stays between the openings.
+ const mid=(back+front)/2,sideWindows=[[-9.35,2.25],[-1.75,2.05],[1.15,1.95]];
+ upperFacade(0,front-.14,site.width-.56,0,frontWindows);
+ upperFacade(0,back+.14,site.width-.56,Math.PI,rearWindows);
+ upperFacade(left+.14,mid,site.depth,-Math.PI/2,sideWindows.map(([z,w])=>[z-mid,w]));
+ upperFacade(right-.14,mid,site.depth,Math.PI/2,sideWindows.map(([z,w])=>[mid-z,w]));
  for(const g of [{x:0,z:front-.14,w:site.width,d:.28},{x:0,z:back+.14,w:site.width,d:.28},{x:left+.14,z:(back+front)/2,w:.28,d:site.depth},{x:right-.14,z:(back+front)/2,w:.28,d:site.depth}])upper.push(g);
  for(const z of [front+.045,back-.045]){
    box(teal,0,deck-.035,z,site.width+.16,.30,.20);

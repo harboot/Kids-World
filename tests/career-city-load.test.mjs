@@ -250,3 +250,26 @@ test('Hospital visitor parking and animated aquarium preserve public and ambulan
  assert.notDeepEqual(fish.children[0].position.toArray(),before.toArray());
  assert.ok(!world.interactions.some(i=>/^Ask the /i.test(i.label)));
 });
+
+test('Hospital windows have solid piers at every room partition and no glazing behind lift',async()=>{
+ const {buildHospital,hospitalDeck:deck}=await import('../areas/career-city/hospital.js');
+ const {sites,siteFootprint}=await import('../areas/career-city/layout.js');
+ const {left,right,front,back}=siteFootprint(sites.hospital),parts=[],glazing=[];
+ buildHospital({part:(...p)=>parts.push(p),sign:()=>{},collide:()=>{},glaze:(...p)=>glazing.push(p)});
+ assert.ok(glazing.length>=2);
+ for(const [x,y,z,w] of glazing){
+   assert.ok(Math.abs(x+6.45)-w/2>=.28,'ground partition must not intersect front glass');
+ }
+ const windows=parts.filter(p=>p[0]==='box'&&p[1]===0x6798ae&&p[3]>deck+1&&p[7]===.15);
+ assert.equal(windows.length,15);
+ for(const [, ,x,y,z,w,, ,opts] of windows){
+   if(Math.abs(z-front)<.3||Math.abs(z-back)<.3){
+     for(const partition of [-3.5,3.5])assert.ok(Math.abs(x-partition)-w/2>.20,'front/rear partition clearance');
+     if(Math.abs(z-back)<.3)assert.ok(Math.abs(x)-w/2>1.65,'lift shaft has no rear window');
+   }else{
+     assert.ok(Math.abs(x-left)<.3||Math.abs(x-right)<.3);
+     assert.ok(Math.abs(z+4)-w/2>.20,'side partition clearance');
+     assert.ok(Math.abs(Math.sin(opts.yaw))>.99);
+   }
+ }
+});
