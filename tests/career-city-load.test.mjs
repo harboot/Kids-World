@@ -134,7 +134,13 @@ test('Hospital keeps ambulance access and supports the second-floor stair',async
  const {default:city}=await areas['career-city'].loadModule();
  const world=city.load({THREE,scene:new THREE.Scene()});
  const x=lot.x+s.x;
- let from={x,z:lot.z+s.approach-.05},feet=.12;
+ let from={x:x+2,z:lot.z+s.approach-.05},feet=.12;
+ // Approach from the reception side at the clear foot of the stairs, not
+ // from inside the radius-expanded front wall.
+ for(let u=from.x-.05;u>=x-.00001;u-=.05){
+   const next=walkElevation(world,from,u,from.z,feet,true);
+   assert.notEqual(next,null,'Hospital lower landing access at '+u);feet=next;from={x:u,z:from.z};
+ }
  for(let v=s.approach-.05;v>=s.top-.55;v-=.05){
    const z=lot.z+v,next=walkElevation(world,from,x,z,feet,true);
    assert.notEqual(next,null,'Hospital stair ascent at '+v);
@@ -172,4 +178,28 @@ test('hospital scenery staff do not occupy mission bed or block the other floor'
  const {default:city}=await areas['career-city'].loadModule();
  const world=city.load({THREE,scene:new THREE.Scene()});
  assert.equal(world.blocksGround(lot.x+doctor.x,lot.z+doctor.z,PLAYER_RADIUS,doctor.base),true);
+});
+
+test('ambulance cabin clears the driving view and restores the roof on exit',async()=>{
+ const {buildServiceVehicle}=await import('../areas/career-city/emergency-vehicles.js');
+ const {createEmergencyModels}=await import('../areas/career-city/emergency-models.js');
+ const {services}=await import('../areas/career-city/emergency-layout.js');
+ const scene=new THREE.Scene();
+ const car=buildServiceVehicle(THREE,scene,createEmergencyModels(THREE),services.find(s=>s.id==='paramedic'),[],PLAYER_RADIUS);
+ const upper=car.ground.getObjectByName('Ambulance upper cabin');
+ const wheel=car.ground.getObjectByName('Ambulance steering wheel');
+ assert.ok(upper?.visible&&wheel&&car.ground.getObjectByName('Ambulance dashboard'));
+ const rear=car.ground.getObjectByName('Ambulance rear door left');
+ assert.ok(rear);
+ car.updateLights(true,1,false,true);
+ assert.equal(upper.visible,false);
+ car.controls.steer(.5);
+ assert.ok(Math.abs(wheel.children[0].rotation.y)>.1);
+ car.setRearDoors(true);
+ assert.ok(Math.abs(rear.rotation.y)>1);
+ car.updateLights(true,1,false,false);
+ assert.equal(upper.visible,true);
+ car.reset();
+ assert.equal(rear.rotation.y,0);
+ assert.equal(wheel.children[0].rotation.y,0);
 });

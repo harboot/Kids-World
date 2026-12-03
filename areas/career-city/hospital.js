@@ -3,7 +3,7 @@ import { treatmentBed } from './emergency-layout.js';
 import { curb } from './streets.js';
 
 export const hospitalDeck=4.56;
-export const hospitalStair=Object.freeze({x:1.25,half:1.10,bottom:2.30,top:-5.30,approach:3.20});
+export const hospitalStair=Object.freeze({x:1.25,half:1.10,bottom:2.30,top:-5.30,approach:2.90});
 const white=0xf3f0df,teal=0x369b96,navy=0x355e68,mint=0x9bc9bf,steel=0x829ca1,
   cream=0xf3e3bf,blue=0x77a9be,red=0xd95c59,floorTint=0xd8dfd5;
 const deck=hospitalDeck,th=.24,roof=8.15;
@@ -274,7 +274,7 @@ export function hospitalTraversal(lot,{upper,slabs}){
      const inLane=Math.abs(u-S.x)<=S.half-radius;
      // Ascend/descend only along the stair axis, never through the side rails.
      if(onStair(...p)&&p[1]<S.bottom-.06&&p[1]>S.top+.06&&(!inLane&&v>S.top&&v<S.approach))return true;
-     if(onStair(u,v)&&!inLane)return true;
+     if(onStair(u,v)&&v<S.bottom+.03&&!inLane)return true;
      if(feet>=deck-.18){
        if(upperAt(...p,feet)||onStair(...p)){
          if(!inside(u,v,L+radius,R-radius,B+radius,F-radius))return true;
