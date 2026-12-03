@@ -1,5 +1,5 @@
 {
-  "version": "f4ad2e0ea168b77283f6d0d8a7e3adb9ef7c9929a74e9bb6814dbbd4bf78e038",
+  "version": "5f66f9edd18ae341a52ea5cbc42a161e729c234169b13012265ac2b949f3618e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "0dcea5335455e03ea05eb5f78c8b605741be0cf2a4bb476e75198e64035d7e05"
+      "revision": "459c524543e9a36e6a2df8e33d9938fe437c3b973e0aa11dcadeedfae891eeed"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -122,6 +122,10 @@
       "revision": "105c89d20a60e6724505937e9ba9a0c9061229c99ef4b828253267de34a0bcb7"
     },
     {
+      "path": "./areas/career-city/bike-showroom.js",
+      "revision": "9c571481ec395f55de637fbaddfb48ec920054f3eef74701c1aa50ef4b729abd"
+    },
+    {
       "path": "./areas/career-city/buildings.js",
       "revision": "ea3e417796740ebda2e5d09808ed6ebe3e9fa43237471b4568a8d37e19b5a9b4"
     },
@@ -143,7 +147,7 @@
     },
     {
       "path": "./areas/career-city/district-decor.js",
-      "revision": "cc344c4daf2bb3b468a4ac5eb180b9c691377a9b33f744785a8ed90418e41175"
+      "revision": "64e6d284282a03b74c605cddeead0ba03c834bf26b5c68e107444905cd3f3880"
     },
     {
       "path": "./areas/career-city/east-frontage.js",
@@ -215,7 +219,7 @@
     },
     {
       "path": "./areas/career-city/infill.js",
-      "revision": "ea6a50d6d735c3ab7e35df7afff9f75b1066b7ad992810b8472129266d20eb24"
+      "revision": "fcaca0bb479a52743c08c90a0a03704914cdb3fb632b931d1be743a1b0ffaf58"
     },
     {
       "path": "./areas/career-city/koi-garden.js",
@@ -227,7 +231,7 @@
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "9d8e159ece08c0b95d49f2acef4f37ed4e23ab7a369acb1b5098e114b2280e6c"
+      "revision": "49a4bf52601243b37e7d7fc4473c2379d4d0605f505dde7aaca205198f99517f"
     },
     {
       "path": "./areas/career-city/mart-rooftop.js",
@@ -248,6 +252,10 @@
     {
       "path": "./areas/career-city/north-frontage.js",
       "revision": "f4db81c8f92a1cf48196d1538dfa034bdd5e6f89b99613fb3fb92a18d8c10f2e"
+    },
+    {
+      "path": "./areas/career-city/npidia-tower.js",
+      "revision": "bcc981a2f02d174cb5694e431023cdbb00c55645afade0e8044e6e70551fafab"
     },
     {
       "path": "./areas/career-city/office-lettering.js",
@@ -275,7 +283,7 @@
     },
     {
       "path": "./areas/career-city/pocket-spaces.js",
-      "revision": "93592f1193be223028dc5bdce57920d825a541d610dfd52b0312f1ccfac6cad1"
+      "revision": "a8ddf7f6484a395b93221071d0d60329d367d316848365f1f7e6dc9a1de930ff"
     },
     {
       "path": "./areas/career-city/police-station-furnishings.js",
@@ -295,11 +303,11 @@
     },
     {
       "path": "./areas/career-city/shop-displays.js",
-      "revision": "b3885a1e1ac3daab94f2085fc40384ec9df70100e6fad3baba7be0cd407a9ee8"
+      "revision": "b4ef69c192d2792352af5a0b1d6ba1ce53301c04e68f122adb9938f6408df3c7"
     },
     {
       "path": "./areas/career-city/street-furniture.js",
-      "revision": "c1d1096a898287b1bf73e510bbb326579b14b40e7d22646287fb66999dd17d9b"
+      "revision": "1a928c7089cc18c10f0f8f1e8d7a87c1564e95d1292ca3bd75e557f726e2c4c9"
     },
     {
       "path": "./areas/career-city/streets.js",
@@ -311,11 +319,11 @@
     },
     {
       "path": "./areas/career-city/towers.js",
-      "revision": "6befb9a5861eac3bc94e0a85f7440e9dca28023877dbb245190db5765f5b5355"
+      "revision": "6145eeb0d8197597fb1801d0c1e47b9dd588972d5146df86aefa24ec7c6f6e9b"
     },
     {
       "path": "./areas/career-city/trees.js",
-      "revision": "10d871b86c38796a01e336f0e68441fcbf290fd37d70bf775bea48a7c1ea04dc"
+      "revision": "176582324dc411112f60e7b2102d47dfee01569fb69f92dae8d8ebed90dd7df8"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
