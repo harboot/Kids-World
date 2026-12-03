@@ -1,5 +1,5 @@
 {
-  "version": "6d1a919e59187899ad50776c09de20207d4d756bd4e1f8684a75793ed9c6e237",
+  "version": "dad28bc2eaace387a193a1c4c1adc651233446a5bbeb4915d6f94fbbbbd88aae",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "426d0fa53ee8901d4025f10fdad0db7c74aab593d09d665b08e4c50f0a4a2fad"
+      "revision": "47d19ef128f6a5a92d6cf0937cee1a7600e2f0302403a6412e1d938145772ac8"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -143,7 +143,7 @@
     },
     {
       "path": "./areas/career-city/emergency-missions.js",
-      "revision": "1cf328cf00a06ef31663493c0f1ee9cba522d91e5e5c3d24af2bdd69b723b6aa"
+      "revision": "e42bd7c77bf10683dec184f13b0d8106112b214f2a2988ca795ed824360deb71"
     },
     {
       "path": "./areas/career-city/emergency-models.js",
@@ -151,7 +151,7 @@
     },
     {
       "path": "./areas/career-city/emergency-people.js",
-      "revision": "f16cad1d90be1b70fe61e65c89056acbf394cd32ebfc505189408b1345ef8b30"
+      "revision": "c78edea3ba01b05ff29be9c051a813ffbe1374b5335a39c5d99cdc6b92eabab3"
     },
     {
       "path": "./areas/career-city/emergency-stations.js",
@@ -159,7 +159,7 @@
     },
     {
       "path": "./areas/career-city/emergency-vehicles.js",
-      "revision": "bbc5cb146a5547a5efbb69684becdc2a88a76a1b663264b0342374dce1893b62"
+      "revision": "ea0f7411a40cfd06bfe03a714814625400f2bbfb1885b97cff93c1b662029905"
     },
     {
       "path": "./areas/career-city/facade.js",
@@ -170,8 +170,12 @@
       "revision": "540ee0fca8e81998e671ce3fee19a2b8da4a016307ddbb8b675147b3580212c1"
     },
     {
+      "path": "./areas/career-city/fire-station-furnishings.js",
+      "revision": "ca561f1e437a5108b35c67231dcae2c40502f17e78f22d8cbd22d7536889886e"
+    },
+    {
       "path": "./areas/career-city/fire-station.js",
-      "revision": "1bb3cc41aecaa130d96b889bb112c90aacfdb48aaa233b9068e454ccf5dfcfcc"
+      "revision": "3bb3a743da7a910fb3c91e1817c442d16f062097395a37feeb314568ec7f7a17"
     },
     {
       "path": "./areas/career-city/index.js",

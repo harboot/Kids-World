@@ -53,6 +53,12 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     service, model: buildServiceVehicle(THREE, scene, kit, service, obstacles, playerRadius),
     distanceDriven: 0, previous: null, sirenWait: 0,
   }]));
+  const fireService = fleet.firefighter.service;
+  buildServiceVehicle(THREE, scene, kit, { ...fireService, vehicle: 'Reserve ladder engine', color: 0xb94638 },
+    obstacles, playerRadius, { x: fireService.bayX + 5.95, z: -1.65, ladder: true });
+  buildServiceVehicle(THREE, scene, kit, { ...fireService, vehicle: 'Fire rescue tender',
+    width: 2.24, depth: 4.7, height: 2.5, color: 0xec7d47 },
+    obstacles, playerRadius, { x: 5.04, z: 8.05 });
   const marker = createDispatchMarker(THREE, kit, scene);
   const checkpoint = createFireCheckpoint(THREE, scene);
   const fire = createFireEffects(THREE, kit, scene);
