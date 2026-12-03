@@ -1,5 +1,5 @@
 {
-  "version": "f5683594f97c6a9a505a19e47c3cf685de10147800070fc92a1a1f3de7f35f7c",
+  "version": "0bb2e8ab4093d4b64585aa109678ef5258c4faefaa47741c048ee59f29a0246b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "ac0c3d2f10777e1027c90edb44e0dd3d62f69e535efbea1e84dd81f7bf3b2f9d"
+      "revision": "0adadb62440f610a1ddf860ee2144fa411c0f5e20a528ab9e8f37decd468204a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -179,11 +179,11 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "d52150f5bfabf874f9947e6aeb052ad9d109c2ccd4b5d28cde593e1834107fe8"
+      "revision": "d47be3290c57b61ed837ac9f6fae9334042347ff05487391635c01911021eca1"
     },
     {
       "path": "./areas/career-city/infill.js",
-      "revision": "37d7c5639eb2d1f60bd8a1bac47fb7368118fa4fdff7943f3ead819cfb134bfa"
+      "revision": "fb5cc0371cec78fca8e0bd6c13bf44b938b0125144c77c927b817f6c8f1dc061"
     },
     {
       "path": "./areas/career-city/landscape-details.js",
@@ -191,11 +191,15 @@
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "a94dcfc673737bd62f8e793800e29c35ab09d41a0817baafaac5114437523122"
+      "revision": "215996d28b94ac9a8add3272694d7396db607b4affb75989beac18bfc569cd93"
     },
     {
       "path": "./areas/career-city/metadata.js",
       "revision": "b3e0618fde05512c6f3454e9272f0cca0aed1bf89ceba3e5f3517e0871b2d8b3"
+    },
+    {
+      "path": "./areas/career-city/north-frontage.js",
+      "revision": "38c0c824239518f9ffcf91dc881aad8d32b6a7034448450243bd9aa3b230a871"
     },
     {
       "path": "./areas/career-city/office-lettering.js",
@@ -251,7 +255,7 @@
     },
     {
       "path": "./areas/career-city/streets.js",
-      "revision": "716cbc6d6a1916ab9459144a26362f06b86d2b61382e792b7e8ed9cf45c9ecac"
+      "revision": "bf6d5b7453bf01b5b0a49a66484b4e17c0c2b8c99a7d959012490928c6ff1f96"
     },
     {
       "path": "./areas/career-city/towers.js",
