@@ -1,5 +1,5 @@
 {
-  "version": "fd198455d0ad54bdcc4e13a928c00be6e6cd1109c4346b602459ce4bdd2141a0",
+  "version": "50b366917e27d2c684e7a57ddbf213f78b9d533b675751a0c46b735b121f1b02",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "41d6270acee37bbe333ef3b22256206d44b378e6879c4ab6ea2482afa1a505a8"
+      "revision": "266d27d80e87ec1a9a4932bbfc942abe25687f71c260250cba4d6bf28eca7a73"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -151,7 +151,7 @@
     },
     {
       "path": "./areas/career-city/emergency-people.js",
-      "revision": "0ec540b90d2b25b41d3e1e8ec0ee84465bf4a4c99692f2cbdbaed8d68da16bf5"
+      "revision": "06511d2c0630a080a18b3f13f8e960469e26718a10fe4ae396ffc08910bad0b0"
     },
     {
       "path": "./areas/career-city/emergency-stations.js",
@@ -159,7 +159,7 @@
     },
     {
       "path": "./areas/career-city/emergency-vehicles.js",
-      "revision": "5271e75386162386aaae1a0826b9f907e0b14c2d6f1df141cbc73fe3434ea3df"
+      "revision": "33c18e325013de96a48023ea1e7bf2eb9770e471bf11cce97f8f59c5eaf7fb14"
     },
     {
       "path": "./areas/career-city/facade.js",
@@ -179,7 +179,7 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "7e7f442746970af32ebd0a3dbbd34652218ba36e501ce9291cc2e1e00a260bdd"
+      "revision": "7028a4eff1ef73dcd6c55bd8e18544884fcb245e6c195cb67b3a0b0aaa5315b4"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -215,7 +215,7 @@
     },
     {
       "path": "./areas/career-city/police-station.js",
-      "revision": "6b8a53e82490a5c57745fbff90c8c7a8c3d8ec1abf64e886b3c8b840d7b0a80a"
+      "revision": "31c0f003441a3051c9b4f33eafca6fe1cc5acd69ce2f2bcc77282347382e6881"
     },
     {
       "path": "./areas/career-city/props.js",
@@ -1339,7 +1339,7 @@
     },
     {
       "path": "./core/player.js",
-      "revision": "4b301e41778b0ecf32026fb32d151ec76d33bbf855965e8316ebbd784b4cd437"
+      "revision": "1425a705439b0ff651f888568312d1f94ac6195f2c4402e5f8070d391048f251"
     },
     {
       "path": "./core/random.js",
@@ -1371,7 +1371,7 @@
     },
     {
       "path": "./core/vehicle-driving.js",
-      "revision": "d282a67f222ba0bd097ea93a049c35e8e42ba4e70a455d90d85d013020853550"
+      "revision": "476af91707b255899eb9b7799c4127cae262609aa76a193e0435f614b9908104"
     },
     {
       "path": "./core/world-manager.js",
