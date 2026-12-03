@@ -1,5 +1,5 @@
 {
-  "version": "c4afb7d302ee04a05466e6aa6bf8db0d639c70167c5e59bd328e29a31a4c28a7",
+  "version": "13624b7543fd6c8eb24e780a7bbc69d9eac98f51c42ea1e1332b116e69d37a53",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5e9b97eef56438903259108af999732b4d503171d9006bd16785e0ec03e656a6"
+      "revision": "6a386999bbb4a0dd4bb33e32eaa9da53c19544629b89719c937bff4ac8dc73c5"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -198,16 +198,20 @@
       "revision": "f7be1bc5c40a8fbc029b2deeee6cd8652f4302a225702048a3a81c3431eacd62"
     },
     {
+      "path": "./areas/career-city/hospital-decor.js",
+      "revision": "5c99bd7564bad7ea23c8767b7f45d2f0caba36f9012f983dc68a3d091df0d7fc"
+    },
+    {
       "path": "./areas/career-city/hospital-staff.js",
-      "revision": "bcbdfd212900644d05765aaca8f78e97a45d369c1799dcc7244c05865d33bdbe"
+      "revision": "505de4d40917fc5a9a1e60bcfb204e20eea16cf49a7f05b41d58d7bfde98205d"
     },
     {
       "path": "./areas/career-city/hospital.js",
-      "revision": "291931bebc1303341f5e11d7f647d1f04ea9640def050ea2579cb13897d1bef7"
+      "revision": "51136bd9891e74c1e66aa68b826b62025b675a196821f7ee9de73b5c07e25bae"
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "bc597f49a986fc3f0b02742a03ee8d6f74ffeb2979d1c54a0da70636489986be"
+      "revision": "c8f48c3742d33aedd2493263f09b690a3e2923c4313f682413ad9229a5edebf4"
     },
     {
       "path": "./areas/career-city/infill.js",
