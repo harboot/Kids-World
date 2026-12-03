@@ -47,3 +47,25 @@ plants.finish();
 ```
 
 Use `size` as nominal plant scale, `base` for terrain/planter elevation, `variant` for color variation, `yaw` for facing, `color` for override, `cutoff` for distance culling (0 disables it). Shrubs only register collision when explicitly requested. Flowers and grass are decorative. Existing area batches can use `createVegetationGeometries` with `renderFlower`, `renderShrub`, and `renderGrass`. The static batch API does not animate wind; use the row recipes with an area wind adapter when required. Tree and vegetation batches reuse the same scene-local static batch implementation.
+
+## Shared civilian cars
+
+Ten faceted low-poly body styles: sedan, hatchback, suv, mpv, pickup, coupe,
+crossover, station-wagon, van, convertible. Vehicle fronts point along +Z.
+All models are static scenery, with independent body dimensions, paint, wheel
+arches, glazing, bumpers, lamps, mirrors and style-specific roof/cargo details.
+
+```js
+import { createCivilianCarBatch } from '../../core/objects/index.js';
+const cars = createCivilianCarBatch(THREE, scene, { collide });
+cars.add({ type:'sedan', x:12, z:-8, yaw:Math.PI/2 });
+cars.add({ type:'pickup', x:5, z:4, color:0xd9574e, base:.075 });
+cars.finish();
+```
+
+Optional scale (positive), yaw (radians), base elevation, numeric paint color,
+and collision (default true). The batch has no movement or driving behavior.
+Existing area batches can register `createCivilianCarGeometries(THREE)` and use
+`renderCivilianCar(kit, options)`. Dimensions are available from
+`civilianCarDimensions(type)`. Career City distributes one of each style across
+its five parking courts. Emergency vehicles retain their area-specific models.

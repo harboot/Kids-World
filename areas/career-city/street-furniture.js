@@ -1,11 +1,11 @@
 import { parkingLots } from './layout.js';
+import { renderCivilianCar } from '../../core/objects/civilian-cars.js';
 import { addBench, addCart, addCrate, addPlanter } from './props.js';
 import { addCafeTable } from './shop-displays.js';
 
 const teal = 0x326b72;
 const cream = 0xffedcb;
 const navy = 0x2c414c;
-const carColors = [0xd85450, 0x48a59d, 0xf2bc52, 0x607fcb, 0xd67c55, 0xebead7];
 
 export function addStreetscape(city, localCity) {
   for (const [index, lot] of parkingLots.entries()) if(lot.id!=='cedar')addParking(localCity(lot), lot, index);
@@ -61,7 +61,7 @@ function addDistrictFurniture(city, localCity) {
   collide(-2.75, 79.1, 0.78, 1.88, 0.47);
 }
 
-function addParking(city, { bays, depth, curbDistance, occupied }, lotIndex) {
+function addParking(city, { bays, depth, curbDistance, occupied, carTypes }, lotIndex) {
   const { part, sign, collide } = city;
   const pitch = 3.02;
   const width = bays * pitch + 1.5;
@@ -80,7 +80,7 @@ function addParking(city, { bays, depth, curbDistance, occupied }, lotIndex) {
   for (let slot = 0; slot < bays; slot++) {
     const x = (slot + 0.5 - bays / 2) * pitch;
     part('box', 0xd4b478, x, 0.14, slotZ - 2.47, 1.53, 0.13, 0.22);
-    if (occupied.includes(slot)) addCar(city, x, slotZ, lotIndex * 4 + slot);
+    if (occupied.includes(slot)) addCar(city, x, slotZ, carTypes[occupied.indexOf(slot)]);
   }
 
   for (const side of [-1, 1]) {
@@ -97,32 +97,8 @@ function addParking(city, { bays, depth, curbDistance, occupied }, lotIndex) {
   addBin(city, -width / 2 + 0.6, depth / 2 - 0.85);
 }
 
-export function addCar({ part, collide }, x, z, variant) {
-  const van = variant % 4 === 2;
-  const color = carColors[variant % carColors.length];
-  const length = van ? 4.43 : 3.82;
-  const cabinHeight = van ? 0.84 : 0.59;
-  const cabinZ = z - (van ? 0.36 : 0.24);
-  const width = van ? 1.92 : 1.78;
-
-  part('box', color, x, 0.61, z, width, 0.62, length);
-  part('box', color, x, 0.85, z + length * 0.34, width * 0.94, 0.2, length * 0.28);
-  part('cabin', 0x4c778c, x, 0.91 + cabinHeight / 2, cabinZ, width * 0.91, cabinHeight, van ? 3.05 : 2.25);
-  part('box', color, x, 0.93 + cabinHeight, cabinZ, width * 0.68, 0.1, van ? 2.23 : 1.65);
-  for (const side of [-1, 1]) {
-    for (const axle of [-1, 1]) {
-      const wheelZ = z + axle * length * 0.29;
-      part('pole', 0x30383f, x + side * width / 2, 0.35, wheelZ, 0.54, 0.25, 0.54,
-        { yaw: Math.PI / 2, pitch: Math.PI / 2 });
-      part('pole', 0xbbc5c3, x + side * (width / 2 + 0.13), 0.35, wheelZ, 0.28, 0.035, 0.28,
-        { yaw: Math.PI / 2, pitch: Math.PI / 2 });
-    }
-    part('box', cream, x + side * width * 0.34, 0.73, z + length / 2 + 0.015, 0.31, 0.18, 0.09);
-    part('box', 0xa94240, x + side * width * 0.34, 0.73, z - length / 2 - 0.015, 0.28, 0.16, 0.09);
-  }
-  part('box', navy, x, 0.47, z + length / 2 + 0.02, width * 0.94, 0.12, 0.13);
-  part('box', navy, x, 0.47, z - length / 2 - 0.02, width * 0.94, 0.12, 0.13);
-  collide(x, z, width + 0.25, length + 0.17, 0.98 + cabinHeight);
+export function addCar(city,x,z,type){
+  renderCivilianCar(city,{type,x,z,base:.075});
 }
 
 function addBin({ part, collide }, x, z) {

@@ -17,7 +17,7 @@ export function addCedarFrontage(city,localCity){
  for(const v of [-3.02,0,3.02])plane(0xf2e4bd,4.2,z+v,5.45,.09,.096);
  plane(0xf2e4bd,6.91,z,.10,6.04,.102);
  for(const v of [-1.51,1.51])box(cap,6.62,.12,z+v,.20,.19,1.48);
- addCar(localCity(lot),1.51,-2.65,5);
+ addCar(localCity(lot),1.51,-2.65,lot.carTypes[0]);
  function pier(px,pz){
    box(stone,px,.52,pz,.34,1.04,.34);
    box(cap,px,1.10,pz,.43,.13,.43);
