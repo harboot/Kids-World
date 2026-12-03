@@ -2,6 +2,7 @@ import { schoolCampus as c, infillLots, siteFootprint, worldPoint } from './layo
 import { curb } from './streets.js';
 import { face } from './facade.js';
 import { addBench, addPlanter } from './props.js';
+import { furnishSchool } from './school-furnishings.js';
 
 const ivory=0xf5ead7,brick=0xc98561,teal=0x417b7d,navy=0x3f5663,glass=0x73a6af,
  cap=0xb7aea0,path=0xd8ccb0,lawn=0x8eb36f;
@@ -11,7 +12,7 @@ export const schoolStair=Object.freeze({start:4.15,bottom:4.75,top:12.67,z:-8.7,
 const S=schoolStair,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const contains=(x,z,a)=>x>=a[0]&&x<=a[1]&&z>=a[2]&&z<=a[3];
 const ramp=x=>curb+(deck-curb)*clamp((x-S.bottom)/(S.top-S.bottom),0,1);
-// Empty but fully walkable two-storey school; decor is intentionally deferred.
+// Two walkable floors with open stairs, service rooms and furnished classrooms.
 export function buildSchool(city,site){
  const {part,collide,sign}=city,{left,right,front,back}=siteFootprint(site);
  const L=left+.24,R=right-.24,B=back+.24,F=front-.24,m=(front+back)/2,roof=curb+site.height;
@@ -35,9 +36,9 @@ export function buildSchool(city,site){
      for(const [a,b] of [[L,-2],[2,R]])wall((a+b)/2,front-.12,b-a,.24,y,top);
      wall(0,front-.12,4,.24,y+3.05,top,ivory,false);
    }else wall(0,front-.12,site.width-.48,.24,y,top);
-   function window(x,z,yaw,u,w){
+   function window(x,z,yaw,u,w,outerOnly=false){
      const draw=face(part,x,z,yaw);
-     for(const side of [-1,1]){
+     for(const side of outerOnly?[1]:[-1,1]){
        draw('box',navy,u,y+2.05,side*.143,w+.15,1.80,.055);
        draw('box',glass,u,y+2.05,side*.185,w,1.60,.028);
        draw('box',ivory,u,y+2.05,side*.211,.065,1.60,.025);
@@ -45,9 +46,11 @@ export function buildSchool(city,site){
      }
    }
    for(const [x,w] of [[-12,2.3],[-8.2,2.3],[-4.5,2.0],[4.8,2.3],[9.6,1.9],[13.2,1.7]])window(0,front-.12,0,x,w);
-   for(const [x,w] of [[-12,2.2],[-8.2,2.2],[-3.7,2.1],[.9,2.2],[7.0,2.0],[11,2.2]])window(0,back+.12,0,x,w);
+   const rearDividers=y===curb?[-5.5,3.3]:[3.3];
+   for(const [x,w] of [[-12,2.2],[-8.2,2.2],[-3.7,2.1],[.9,2.2],[7.0,2.0],[11,2.2]])
+     if(rearDividers.every(d=>Math.abs(x-d)>w/2+.23))window(0,back+.12,0,x,w);
    for(const side of [-1,1])for(const z of [-10.2,-4.2,1.2])
-     window(side*(right-.12),m,side*Math.PI/2,(m-z)*side,2.1);
+     window(side*(right-.12),m,side*Math.PI/2,(m-z)*side,2.1,y===deck&&side===-1);
  }
  // Horizontal corridor runs across the whole building, with independent
  // room openings, no doors between rooms. Front central entrance/lobby
@@ -71,26 +74,44 @@ export function buildSchool(city,site){
  function horizontal(y,z,a,b,doors){partition(y,(a+b)/2,z,b-a,.20,doors.map(([u,w])=>[u-(a+b)/2,w]));}
  function vertical(y,x,a,b){partition(y,x,(a+b)/2,.20,b-a);}
  const rear=-6.05,frontLine=-2.40;
- const roomData=[
-   {name:'Classroom A',x:-10.1,z:-9.2,door:-10.1},
-   {name:'Science Lab',x:-1.1,z:-9.2,door:-1.1},
-   {name:'Classroom B',x:-8.5,z:1.2,door:-8.5},
-   {name:'Teachers Room',x:5.1,z:1.2,door:5.1},
-   {name:'Administration',x:9.65,z:1.2,door:9.65},
-   {name:'Toilet',x:13.1,z:1.2,door:13.1},
+ // The ground-floor entrance opens to a public corridor. Classrooms are
+ // upstairs only, with doors beside the LAST row, away from the board.
+ const groundRooms=[
+   {name:'Science Lab',door:-10.1,z:-9.2},
+   {name:'Library',door:-1.1,z:-9.2},
+   {name:'Canteen',door:-8.5,z:1.2},
+   {name:'Teachers Room',door:5.1,z:1.2},
+   {name:'Boys Toilet',door:9.65,z:1.2},
+   {name:'Girls Toilet',door:13.1,z:1.2},
  ];
+ const upperRooms=[
+   {name:'Classroom A',door:1.45,z:-9.2},
+   {name:'Classroom B',door:.45,z:1.2},
+   {name:'Activity Room',door:5.1,z:1.2},
+   {name:'Boys Toilet',door:9.65,z:1.2},
+   {name:'Girls Toilet',door:13.1,z:1.2},
+ ];
+ const roomData=[...groundRooms.map(r=>({...r,floor:1,x:r.door})),...upperRooms.map(r=>({...r,floor:2,x:r.door}))];
  for(const y of [curb,deck]){
-   horizontal(y,rear,L,R,[[-10.1,1.85],[-1.1,1.85],[y===curb?5.25:13.4,2.0]]);
-   horizontal(y,frontLine,L,-2.2,[[-8.5,1.85]]);
-   horizontal(y,frontLine,2.2,R,[[5.1,1.65],[9.65,1.65],[13.1,1.45]]);
-   for(const x of [-5.5,3.3])vertical(y,x,B,rear);
-   for(const x of [-2.2,2.2,8,11.5])vertical(y,x,frontLine,F);
-   for(const [j,r] of roomData.entries()){
-     const z=r.z<rear?rear+.123:frontLine-.123;
-     const label=y===curb?r.name:['Classroom C','Classroom D','Classroom E','Library','Activity Room','Toilet'][j];
-     sign(label,navy,r.door,y+2.91,z,Math.min(1.9,j===5?1.4:1.9),.23,384,64,r.z<rear?0:Math.PI);
+   const lower=y===curb;
+   // The stair hall (x>3.3) is completely open to the corridor on both
+   // storeys. Only the adjacent room's side wall and safety rails remain.
+   horizontal(y,rear,L,3.3,lower?[[-10.1,1.85],[-1.1,1.85]]:[[1.45,1.85]]);
+   if(lower){
+     horizontal(y,frontLine,L,-2.2,[[-8.5,2.1]]);
+     vertical(y,-5.5,B,rear);
+     vertical(y,-2.2,frontLine,F);
+   }else{
+     horizontal(y,frontLine,L,2.2,[[.45,1.85]]);
    }
-   // Light strips and a distinct corridor floor; upper decor remains empty.
+   horizontal(y,frontLine,2.2,R,[[5.1,1.65],[9.65,1.65],[13.1,1.45]]);
+   vertical(y,3.3,B,rear);
+   for(const x of [2.2,8,11.5])vertical(y,x,frontLine,F);
+   for(const r of lower?groundRooms:upperRooms){
+     const z=r.z<rear?rear+.135:frontLine-.135;
+     sign(r.name,navy,r.door,y+2.91,z,1.45,.23,384,64,r.z<rear?0:Math.PI);
+   }
+   // Light strips and a distinct corridor floor.
    for(const x of [-11,-6,0,6,11])for(const z of [-9.1,-4.22,1.1]){
      // Don't mount fixtures over the open stairwell.
      if(y===curb&&x>=S.start&&z<-7.3)continue;
@@ -138,6 +159,7 @@ export function buildSchool(city,site){
  box(brick,0,roof+.70,m,3.9,1.4,3.5);box(teal,0,roof+1.49,m,4.15,.18,3.72);
  part('round',ivory,0,roof+.82,m+1.79,1.09,.09,1.09,{pitch:Math.PI/2});
  box(navy,0,roof+.95,m+1.86,.065,.28,.045);box(navy,.14,roof+.82,m+1.86,.28,.065,.045);
+ furnishSchool(city,{L,R,B,F,deck,curb,blockers});
  return {bounds,slabs,blockers,roof,roomData};
 }
 export function schoolTraversal(lot,{bounds,slabs,blockers,roof}){
