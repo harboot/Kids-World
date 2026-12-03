@@ -1,5 +1,5 @@
 {
-  "version": "54ea6bde2d8af32de08d557cd55a099023d992852469e290fb8ce6357fd57d93",
+  "version": "1cdcc8158b34053644e77fc5fd91d7f9ce790684aa7e1764c28c71302145ccba",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "1950f2f8315a4abc0eec3bd42edcbbd56027c73b5369c4e3dc206626ac7f15ac"
+      "revision": "86a760629407528350fd3ac8e2b20457f9df3c7ff859d0032428b1c3f8035fa7"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -311,11 +311,15 @@
     },
     {
       "path": "./areas/career-city/school-furnishings.js",
-      "revision": "a1936635fc4f316035dced24dd69a2fbd2050a0028997a26f57f2a1a4c2be305"
+      "revision": "61ac3f19aa6f9cbe85b282c723ef8e48a492c004a71b1877a576f8caa7f7e536"
     },
     {
       "path": "./areas/career-city/school-people.js",
       "revision": "ab9a25c11caf227ebbad548c18ef920469e76ab8eb53d5dfc0365bebd03fe2d2"
+    },
+    {
+      "path": "./areas/career-city/school-special-rooms.js",
+      "revision": "789893384991a1fee4e8d17c4695c34a0ec7cc0e3fda462094bfe57405a3e38d"
     },
     {
       "path": "./areas/career-city/shop-displays.js",
