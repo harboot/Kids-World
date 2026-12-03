@@ -1,5 +1,5 @@
 {
-  "version": "13624b7543fd6c8eb24e780a7bbc69d9eac98f51c42ea1e1332b116e69d37a53",
+  "version": "0a9bb2d0423e8ba288d21085f7f98c5ae1417177f805396ff99e25ee0bebc337",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "6a386999bbb4a0dd4bb33e32eaa9da53c19544629b89719c937bff4ac8dc73c5"
+      "revision": "84496706167b05e48a3a66af5d35945b0a81e9946cb946df95d1c3525ea7d943"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -207,7 +207,7 @@
     },
     {
       "path": "./areas/career-city/hospital.js",
-      "revision": "51136bd9891e74c1e66aa68b826b62025b675a196821f7ee9de73b5c07e25bae"
+      "revision": "ba02c26757a33dd18098afccc25d0ff70a3b3d2752f5d389d854594c362d8a04"
     },
     {
       "path": "./areas/career-city/index.js",
