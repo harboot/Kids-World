@@ -302,12 +302,5 @@ export function addCityLimits(city, limit) {
       collide(station + step / 2, edge, step, 0.3, 2.06);
       collide(edge, station + step / 2, 0.3, step, 2.06);
     }
-    for (let i = 0; i < 10; i++) {
-      const position = (i - 4.5) * 30 + Math.sin(i * 3.9 + side) * 9;
-      part('crown', greens[i % greens.length], position, 1, side * (138 + Math.cos(i * 2.1) * 11),
-        29 + (i % 3) * 6, 14 + (i % 4) * 5, 24 + (i % 4) * 4, { yaw: i * 0.32 });
-      part('crown', greens[(i + 2) % greens.length], side * (138 + Math.sin(i * 2.6) * 10), 1, position + 10,
-        26 + (i % 3) * 5, 14 + (i % 4) * 5, 29 + (i % 3) * 6, { yaw: i * 0.62 });
-    }
   }
 }

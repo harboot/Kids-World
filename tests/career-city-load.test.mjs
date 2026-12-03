@@ -19,6 +19,8 @@ test('Career City imports, builds, resets and updates with real Three.js',async 
   try{visit=await worlds.load('career-city');}
   catch(error){console.error('Career City startup failure:',error,error.cause);throw error;}
   assert.ok(visit?.area);
+  for(const name of ['Career City coastal dry sand','Career City coastal wet sand','Career City coastal shallows','Career City coastal ocean'])
+    assert.ok(visit.scene.getObjectByName(name),name);
   assert.equal(visit.area.missionStatus.missions.length,4);
   assert.equal(visit.scene.getObjectByName('Koi pond fish').children.length,8);
   for(const name of ['Sunset Mart cashier 1','Sunset Mart cashier 2','Sunset Mart stock clerk','Sunset Mart produce clerk'])
