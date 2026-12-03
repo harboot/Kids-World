@@ -47,11 +47,11 @@ const east = Math.PI / 2;
 const west = -east;
 
 export const parkingLots = [
-  { x: 77, z: -76, yaw: north, bays: 7, depth: 18, curbDistance: 12, occupied: [0, 2, 4, 6] },
-  { x: -84, z: -34, yaw: west, bays: 4, depth: 14, curbDistance: 8, occupied: [0, 2] },
-  { x: -79, z: 80, yaw: 0, bays: 7, depth: 14, curbDistance: 8, occupied: [1, 2, 4, 6] },
-  { id: 'sunny-mart', x: 52.4, z: -35.5, yaw: 0, bays: 3, depth: 15, curbDistance: 9.5, occupied: [0, 2] },
-  { id: 'cedar', x: 1.5, z: -66.65, yaw: west, bays: 2, depth: 11.8, curbDistance: 8.5, occupied: [1] },
+  { x: 77, z: -76, yaw: north, bays: 7, depth: 18, curbDistance: 12, occupied: [0, 2, 6], carTypes: ['sedan','suv','station-wagon'] },
+  { x: -84, z: -34, yaw: west, bays: 4, depth: 14, curbDistance: 8, occupied: [0, 2], carTypes: ['hatchback','crossover'] },
+  { x: -79, z: 80, yaw: 0, bays: 7, depth: 14, curbDistance: 8, occupied: [1, 5], carTypes: ['pickup','van'] },
+  { id: 'sunny-mart', x: 52.4, z: -35.5, yaw: 0, bays: 3, depth: 15, curbDistance: 9.5, occupied: [0, 2], carTypes: ['mpv','coupe'] },
+  { id: 'cedar', x: 1.5, z: -66.65, yaw: west, bays: 2, depth: 11.8, curbDistance: 8.5, occupied: [1], carTypes: ['convertible'] },
 ];
 
 // Lots face their local street or pedestrian court. Setbacks vary by frontage.
