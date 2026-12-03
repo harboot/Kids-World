@@ -1,5 +1,5 @@
 {
-  "version": "8b74fcf9da97ec7e0d63d7f60c8331658c5ba8336c9b2c6fbee05a052c923bdd",
+  "version": "f5683594f97c6a9a505a19e47c3cf685de10147800070fc92a1a1f3de7f35f7c",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "06a2d545350e297e6cca1d4182ea07aa7db1132a8a9e40bef251052a4c994153"
+      "revision": "ac0c3d2f10777e1027c90edb44e0dd3d62f69e535efbea1e84dd81f7bf3b2f9d"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -115,7 +115,7 @@
     },
     {
       "path": "./areas/career-city/batches.js",
-      "revision": "6b88706e9b33f0bbe54362f44aba0c613bab359142921075a07e4711c5f0a6c9"
+      "revision": "7f7a1d43e51ab9dd0921579888fefeb03c7e31885884ac9f222c78623c1f150c"
     },
     {
       "path": "./areas/career-city/buildings.js",
@@ -187,7 +187,7 @@
     },
     {
       "path": "./areas/career-city/landscape-details.js",
-      "revision": "8f097e4bd99f8b40a8c5feb30f92dfdf8c889e1a70fbb703cf9d629abcb98fd8"
+      "revision": "f7ebd8c9836e72a96036da6eca78cb9d38cc8f4534c30283d1e38795790aa2b3"
     },
     {
       "path": "./areas/career-city/layout.js",
@@ -207,7 +207,7 @@
     },
     {
       "path": "./areas/career-city/office-rooftop.js",
-      "revision": "cdf1a05a6fb53c500c3d72e3d384cdd588bafa61160b8bb9bb9b1be4b169df96"
+      "revision": "18c0149910725665ec58b8c62158c9348d18380dbaa551c658bb3cccee87f5b3"
     },
     {
       "path": "./areas/career-city/park.js",
@@ -295,7 +295,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-decor.js",
-      "revision": "9081d21ee01f2f5093ac595b6f84bf0ff51d07d6b7ddda0e082e05b8ce756425"
+      "revision": "6d167d715ca658f624160571e2c8686100676447e6ef26789b1b75e710eddd54"
     },
     {
       "path": "./areas/flower-garden/garden-environment.js",
@@ -327,7 +327,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-terrain.js",
-      "revision": "c6eb384762949b03eed1861e52b957d8bd6ef13e88f3c2b3af91817f115957b5"
+      "revision": "f77eb5fb2ce4cf53246f8dbc1f964786eaada4c78fdb4178330f30865ca2b486"
     },
     {
       "path": "./areas/flower-garden/garden-wildlife.js",
@@ -335,7 +335,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "1bd87ce75892660e84a087061c0da0010d0898fe91f1e6143c131b52e0bb9df8"
+      "revision": "bcaf090cd3a134f2e1fa42c23ead6cb4926feabc5045b5564b015c2788abb446"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -1358,16 +1358,36 @@
       "revision": "6294a0ec6cba3966f38160ff15ba01d69530cf5e16cac451968ec64b44c5ee66"
     },
     {
+      "path": "./core/objects/flower-recipes.js",
+      "revision": "38c79aada60dc4b7c5e34ca61df719d4609a975b5bb51b9a8037ba2a6eb7786a"
+    },
+    {
+      "path": "./core/objects/grass-geometries.js",
+      "revision": "2a7f3c614460c04cf63d62dda2320582ac351cabec021c171ba427eb3e98671b"
+    },
+    {
       "path": "./core/objects/index.js",
-      "revision": "4134631f35a46551f612e5ed2f10524e08de933e4a2d81a10caf1a2ce6fea2dc"
+      "revision": "d19c93d54d0a70c2d98f7be8b153c71d16fa619ee25a1ee8696df1f60207d7b6"
+    },
+    {
+      "path": "./core/objects/static-batch.js",
+      "revision": "c210ed3de587bcdff91b4e3ddd3eb8b9b65684017f81895dd0bd9e0dd45449db"
     },
     {
       "path": "./core/objects/tree-batch.js",
-      "revision": "ba2d5dcb9c7c2e7a184c23bd42afacb615f3ddb5ff93e8ff260940798502793b"
+      "revision": "5b960586f9a7cec26b418e42f37db172f32f97802fd7df9635c75bc976e51179"
     },
     {
       "path": "./core/objects/trees.js",
       "revision": "2f0ef1229e308b2e39021ac57b9b4ed199a1477cf614186acc723dd76ab7544f"
+    },
+    {
+      "path": "./core/objects/vegetation-batch.js",
+      "revision": "65c170d3d42c1b079795c4067a6e00849fa4c0210b1479a078cf8a584d2c655b"
+    },
+    {
+      "path": "./core/objects/vegetation.js",
+      "revision": "251bad1c70164dd593ec6cfa329bfbdd90b20244d0e74c430877ec8b7c2122fa"
     },
     {
       "path": "./core/player.js",
