@@ -138,7 +138,7 @@ export function furnishFireStationUpper(city, deck) {
   // TV faces the sofa, with a low media cabinet and a framed screen.
   const mediaX = -9.97, mediaZ = -0.960;
   const mediaBox = (tint, x, y, z, w, h, d) =>
-    mediaBox(tint, mediaX + x + 9.55, y, mediaZ + z + 0.80, w, h, d);
+    box(tint, mediaX + x + 9.55, y, mediaZ + z + 0.80, w, h, d);
   solid(chestnut, mediaX, mediaZ, 2.30, 0.51, 0.55);
   mediaBox(cream, -9.55, 0.545, -0.80, 2.38, 0.07, 0.60);
   for (const x of [-10.27, -8.83]) {
