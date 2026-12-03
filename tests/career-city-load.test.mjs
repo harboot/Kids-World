@@ -450,14 +450,14 @@ test('School roof clock has no coplanar ceiling face, playground legs converge a
 test('School classroom pupils, exhausts and narrow flower borders',async()=>{
  const {schoolPeopleSpecs}=await import('../areas/career-city/school-people.js');
  const {schoolDeck,schoolFlowerBorders,buildSchool}=await import('../areas/career-city/school-campus.js');
- const {schoolDeskRows,schoolClassroomBounds,schoolDeskColumns}=await import('../areas/career-city/school-furnishings.js');
+ const {schoolDeskRows,schoolClassroomBounds,schoolDeskColumns,schoolChildSeat}=await import('../areas/career-city/school-furnishings.js');
  const {sites,siteFootprint,workplaceLots,worldPoint,schoolCampus:c}=await import('../areas/career-city/layout.js');
  const specs=schoolPeopleSpecs(),students=specs.filter(p=>p.role==='student');
  assert.equal(students.length,12);assert.equal(specs.filter(p=>p.role==='teacher').length,2);
  assert.equal(new Set(students.map(p=>p.x+','+p.z)).size,12);
  const {back,front}=siteFootprint(sites.school);
  const columns=schoolClassroomBounds(back+.24,front-.24).flatMap(a=>schoolDeskColumns(...a));
- for(const p of students){assert.ok(schoolDeskRows.some(x=>Math.abs(x+.79-p.x)<1e-6));assert.ok(columns.includes(p.z));}
+ for(const p of students){assert.ok(schoolDeskRows.some(x=>Math.abs(x+schoolChildSeat.offset-p.x)<1e-6));assert.ok(columns.includes(p.z));}
  const parts=[];buildSchool({part:(...p)=>parts.push(p),sign:()=>{},collide:()=>{}},sites.school);
  assert.equal(parts.filter(p=>p[1]===0x637c82&&p[5]===.83&&p[6]===.83).length,4);
  assert.ok(!parts.some(p=>p[1]===0x73a6af&&Math.abs(p[4]-front)<.4&&p[2]>8));
@@ -493,4 +493,28 @@ test('School special rooms have floor-aware decor and unobstructed doorway appro
  for(const [floor,x,z] of [[curb,-10.1,-7.1],[curb,-1.1,-7.1],[curb,5.1,-1.1],[deck,5.1,-1.1],[curb,-8.5,-1.1]]){
    assert.ok(!solids.some(([y,u,v,w,d])=>y===floor&&Math.abs(u-x)<w/2+.34&&Math.abs(v-z)<d/2+.34),'room access '+x+','+z);
  }
+});
+
+test('School child seat and additional room/outdoor NPC animations',async()=>{
+ const {schoolOtherPeopleSpecs,schoolPeopleSpecs,seatSchoolChild}=await import('../areas/career-city/school-people.js');
+ const {schoolChildSeat}=await import('../areas/career-city/school-furnishings.js');
+ const {createHumanoidCharacter}=await import('../core/humanoid/character-builder.js');
+ for(const p of schoolPeopleSpecs().filter(p=>p.role==='student')){
+   const height=p.profile[4],rig=createHumanoidCharacter({body:{height},clothing:{footwear:{style:'boots'}}});
+   seatSchoolChild(rig,height);rig.root.updateMatrixWorld(true);
+   const hip=rig.joints.get('leftHip'),knee=rig.joints.get('leftKnee'),ankle=rig.joints.get('leftAnkle');
+   assert.ok(hip.rotation.x<-1.2&&hip.rotation.x>-1.8);
+   assert.ok(Math.abs(hip.rotation.x+knee.rotation.x)<1e-7);
+   assert.ok(Math.abs(ankle.getWorldPosition(new THREE.Vector3()).y-rig.footClearance)<.04);
+   assert.ok(rig.joints.get('hips').position.y>schoolChildSeat.top);
+   rig.dispose();
+ }
+ const specs=schoolOtherPeopleSpecs();
+ assert.equal(specs.length,18);assert.equal(new Set(specs.map(p=>p.name)).size,18);
+ const {default:city}=await areas['career-city'].loadModule(),scene=new THREE.Scene();
+ const world=city.load({THREE,scene,reducedMotion:()=>false});
+ for(const p of specs)assert.ok(scene.getObjectByName(p.name),p.name);
+ const guard=scene.getObjectByName('School security guard'),before=guard.getObjectByName('head').rotation.y;
+ world.update(.4,guard.position);
+ assert.notEqual(guard.getObjectByName('head').rotation.y,before);
 });

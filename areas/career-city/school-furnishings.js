@@ -4,6 +4,7 @@ import { furnishSpecialRooms } from './school-special-rooms.js';
 // upper-storey objects use the school's existing floor-aware blocker list.
 const wood=0xbc8d62,metal=0x526a76,navy=0x314c5c,white=0xf4f3e6,
  ceramic=0xdbe7e5,teal=0x418e88,blue=0x6597bc,dark=0x364a52;
+export const schoolChildSeat=Object.freeze({top:.30,offset:.67,depth:.36,tableTop:.66});
 export const schoolDeskRows=Object.freeze([-11.25,-8.7,-6.15,-3.60]);
 export function schoolClassroomBounds(B,F){return [[B+.24,-6.05-.16],[-2.40+.16,F-.24]];}
 export function schoolDeskColumns(z0,z1){return [z0+1.08,(z0+z1)/2,z1-1.08];}
@@ -15,20 +16,20 @@ export function furnishSchool({part,collide},{L,R,B,F,deck,curb,blockers}){
  };
  function desk(y,x,z,color=wood){
    // Students face -X. Chairs are behind the desk, leaving the rear aisle.
-   box(color,x,y+.76,z,.65,.09,1.13);
+   const {top,offset,depth,tableTop}=schoolChildSeat;
+   box(color,x,y+tableTop-.045,z,.65,.09,1.13);
    for(const a of [-1,1])for(const b of [-1,1])
-     box(metal,x+a*.25,y+.36,z+b*.46,.075,.72,.075);
-   box(0xc8a57e,x-.25,y+.57,z,.065,.26,.96);
-   const cx=x+.79;
-   box(teal,cx,y+.44,z,.48,.085,.53);
-   box(teal,cx+.21,y+.73,z,.08,.44,.53);
+     box(metal,x+a*.25,y+(tableTop-.09)/2,z+b*.46,.075,tableTop-.09,.075);
+   box(0xc8a57e,x-.25,y+.48,z,.065,.22,.96);
+   const cx=x+offset;
+   box(teal,cx,y+top-.035,z,depth,.07,.49);
+   box(teal,cx+depth/2-.035,y+top+.17,z,.07,.34,.49);
    for(const a of [-1,1])for(const b of [-1,1])
-     box(metal,cx+a*.19,y+.22,z+b*.20,.055,.44,.055);
-   solid(y,x,z,.65,1.13,.81);
-   solid(y,cx,z,.50,.55,.96);
-   // Notebook and pencil, placed above rather than coplanar with tabletop.
-   box(0xf0e3b8,x-.05,y+.815,z-.17,.31,.022,.39);
-   box(0x4f7fa1,x+.14,y+.83,z+.22,.025,.025,.25);
+     box(metal,cx+a*(depth/2-.05),y+(top-.07)/2,z+b*.19,.055,top-.07,.055);
+   solid(y,x,z,.65,1.13,tableTop);
+   solid(y,cx,z,depth,.51,top+.34);
+   box(0xf0e3b8,x-.05,y+tableTop+.012,z-.17,.31,.022,.39);
+   box(0x4f7fa1,x+.14,y+tableTop+.027,z+.22,.025,.025,.25);
  }
  function classroom(z0,z1){
    const y=deck,mid=(z0+z1)/2;
