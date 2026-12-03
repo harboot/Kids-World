@@ -271,3 +271,12 @@ test('expanded koi garden has a larger organic shoreline, clear bridge landings 
  for(const [x,z] of [[22.6,-61.23],[22.6,-53.5],[41,-53.5],[56,-53.5],[56,-58]])
    assert.notEqual(walkElevation(world,{x,z},x,z,0,true),null,'city path at '+x+','+z);
 });
+
+test('Paramedic incidents have separate road checkpoints and crash scenery',async()=>{
+ const {incidents}=await import('../areas/career-city/emergency-layout.js');
+ assert.equal(incidents.paramedic.length,5);
+ for(const p of incidents.paramedic){
+   assert.ok(Math.hypot(p.x-p.checkpoint.x,p.z-p.checkpoint.z)>5);
+   assert.ok(Math.hypot(p.x-p.crash.x,p.z-p.crash.z)>3.8);
+ }
+});

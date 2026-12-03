@@ -42,13 +42,20 @@ export const incidents = {
     return { houseId, x: x + sideX * (halfX + 0.34), z: z + sideZ * (halfZ + 0.34),
       y: 1.25, roadX, roadZ, sideX, sideZ, facadeSpan, floors: house.floors };
   }),
+  // Wreck and casualty occupy one lane; the response beam is in the
+  // opposite lane, leaving an unobstructed vehicle approach.
   paramedic: [
-    { x: -73, z: -12, roadX: -73, roadZ: -17 },
-    { x: 26.2, z: 19.6, roadX: 26.2, roadZ: 25 },
-    { x: 58, z: -11.3, roadX: 58, roadZ: -17 },
-    { x: 89.6, z: 4, roadX: 95, roadZ: 4 },
-    { x: -59, z: 36.2, roadX: -59, roadZ: 31 },
-  ],
+    { roadX:-73, roadZ:-20, yaw:Math.PI/2 },
+    { roadX:22, roadZ:28, yaw:Math.PI/2 },
+    { roadX:65, roadZ:-20, yaw:-Math.PI/2 },
+    { roadX:98, roadZ:4, yaw:0 },
+    { roadX:-55, roadZ:94, yaw:-Math.PI/2 },
+  ].map(({roadX,roadZ,yaw})=>{
+    const c=Math.cos(yaw),s=Math.sin(yaw);
+    const offset=(u,v)=>({x:roadX+c*u+s*v,z:roadZ-s*u+c*v});
+    const crash=offset(-3.05,-3.0),patient=offset(-3.05,1.15),checkpoint=offset(2.8,1.15);
+    return {...patient,roadX,roadZ,yaw,crash:{...crash,yaw:yaw+.12},checkpoint};
+  }),
   police: [
     [[-70, -27], [-74, -25], [-80, -20], [-74, -16], [-66, -18], [-64, -23]],
     [[-58, -26], [-54, -24], [-50, -21], [-55, -17], [-62, -17], [-62, -23]],
