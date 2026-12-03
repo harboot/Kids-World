@@ -324,3 +324,37 @@ test('East business block reserves a larger accessible bike showroom and distinc
  const route=walkingRoutes.find(r=>r.label==='Bike Shop');
  assert.deepEqual(route.points.at(-1),[89.6,0]);
 });
+
+test('street furniture stays outside the carriageway and NPIDIA uses simplified geometry',async()=>{
+ const {addStreetscape,furnitureClearOfRoad}=await import('../areas/career-city/street-furniture.js');
+ const {worldPoint}=await import('../areas/career-city/layout.js');
+ const violations=[];
+ const city={part:()=>{},sign:()=>{},collide:(x,z,w,d,h)=>{
+   if(h>.30&&!furnitureClearOfRoad(x,z,w,d))violations.push({x,z,w,d,h});
+ }};
+ const localCity=lot=>({...city,collide(x,z,w,d,h){
+   const [wx,wz]=worldPoint(lot,x,z),c=Math.abs(Math.cos(lot.yaw)),s=Math.abs(Math.sin(lot.yaw));
+   city.collide(wx,wz,c*w+s*d,s*w+c*d,h);
+ }});
+ addStreetscape(city,localCity);
+ assert.deepEqual(violations,[],'permanent street furniture must stay off road');
+ const {addNpidiaTower}=await import('../areas/career-city/npidia-tower.js');
+ const pieces=[];addNpidiaTower({part:(...p)=>pieces.push(p),sign:()=>{},collide:()=>{}},16,10,15);
+ assert.ok(pieces.length<180,'NPIDIA simplified static instance budget: '+pieces.length);
+});
+test('HARBOOT new exterior preserves lobby and rooftop mission',async()=>{
+ const {addTower}=await import('../areas/career-city/towers.js');
+ const parts=[],names=[];
+ const roof=addTower({part:(...p)=>parts.push(p),collide:()=>{},sign:(...p)=>names.push(p),lettering:()=>{}},7.8,24,10,'slate');
+ assert.ok(roof.deck>30);
+ assert.ok(names.some(p=>p[0]==='HARBOOT'));
+ assert.ok(parts.some(p=>p[1]===0x51bbd7));
+ const {default:city}=await areas['career-city'].loadModule();
+ const scene=new THREE.Scene(),world=city.load({THREE,scene});
+ assert.equal(scene.children.filter(o=>o.name==='HARBOOT 3D lettering').length,2);
+ const up=world.interactions.find(i=>i.label==='Go up to rooftop');
+ let dest;up.act({relocate:p=>{dest=p;}});
+ assert.equal(dest.elevation,roof.deck);
+ assert.equal(world.getGroundHeight(dest.x,dest.z,dest.elevation),roof.deck);
+ assert.ok(world.missionStatus.missions.find(m=>m.id==='rooftop').complete);
+});
