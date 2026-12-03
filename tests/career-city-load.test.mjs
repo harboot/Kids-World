@@ -273,3 +273,33 @@ test('Hospital windows have solid piers at every room partition and no glazing b
    }
  }
 });
+
+test('Arcade plaza keeps its entrance axis clear and northeast parking uses all four shared motorcycle models',async()=>{
+ const {addParkingPlaza}=await import('../areas/career-city/pocket-spaces.js');
+ const {motorcycleParking,addMotorcycleParking}=await import('../areas/career-city/street-furniture.js');
+ const {motorcycleTypes,motorcycleDimensions,createMotorcycleGeometries,renderMotorcycle,createMotorcycleBatch}=await import('../core/objects/index.js');
+ const obstacles=[],kit={part:()=>{},sign:()=>{},collide:(...args)=>obstacles.push(args)};
+ addParkingPlaza(kit);
+ assert.ok(obstacles.length>10);
+ for(const [x,z,w,d] of obstacles)assert.ok(Math.abs(x-.45)-w/2>1.55,'central plaza walkway');
+ obstacles.length=0;addMotorcycleParking(kit);
+ assert.equal(motorcycleParking.length,8);
+ assert.deepEqual([...new Set(motorcycleParking.map(p=>p.type))].sort(),[...motorcycleTypes].sort());
+ for(const p of motorcycleParking){
+   const d=motorcycleDimensions(p.type);
+   assert.ok(Math.abs(p.x)-d.width/2>3.1);
+   assert.ok(p.z-d.length/2>1.9&&p.z+d.length/2<4.4);
+ }
+ const geo=createMotorcycleGeometries(THREE);
+ for(const type of motorcycleTypes){
+   const rows=[];
+   renderMotorcycle({part:(...p)=>rows.push(p)},{type,x:0,z:0});
+   assert.ok(rows.every(r=>geo[r[0]]&&r.slice(2,8).every(Number.isFinite)));
+   assert.equal(rows.filter(r=>r[0]==='motorcycle-wheel'&&r[1]===0x242b30).length,2);
+   assert.ok(geo['motorcycle-'+type].attributes.position.array.every(Number.isFinite));
+ }
+ for(const g of Object.values(geo))g.dispose();
+ const standalone=createMotorcycleBatch(THREE,new THREE.Scene());
+ standalone.add({type:'delivery',x:0,z:0});
+ assert.ok(standalone.finish().length>0);
+});

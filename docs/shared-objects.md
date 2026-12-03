@@ -69,3 +69,25 @@ Existing area batches can register `createCivilianCarGeometries(THREE)` and use
 `renderCivilianCar(kit, options)`. Dimensions are available from
 `civilianCarDimensions(type)`. Career City distributes one of each style across
 its five parking courts. Emergency vehicles retain their area-specific models.
+
+## Shared motorcycles
+
+Four static civilian motorcycle styles: `scooter`, `sport`, `commuter`,
+`delivery`. All have independent silhouettes, two wheels, forks, swingarm,
+handlebars, lights, mirrors, exhaust and kickstand. Delivery adds a cargo box;
+scooters have a step-through body. Local +Z is forward.
+
+```js
+import { createMotorcycleBatch } from '../../core/objects/index.js';
+const bikes=createMotorcycleBatch(THREE,scene,{collide});
+bikes.add({type:'scooter',x:4,z:6,yaw:Math.PI,color:0x549eaa});
+bikes.add({type:'delivery',x:6,z:6});
+bikes.finish();
+```
+
+Options mirror the civilian car API: `base`, `scale`, `yaw`, `color`,
+and `collision` (default true). Register `createMotorcycleGeometries` and
+call `renderMotorcycle` to integrate with existing scene batches.
+`motorcycleDimensions` provides placement clearances. No driving physics
+or animations are included. Career City uses eight bikes in the northeast
+parking court, preserving the existing car bays and middle aisle.
