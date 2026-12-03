@@ -27,7 +27,8 @@ test('Career City imports, builds, resets and updates with real Three.js',async 
     assert.ok(visit.scene.getObjectByName(name),name);
   const {hospitalPeople}=await import('../areas/career-city/hospital-staff.js');
   const {hospitalDeck}=await import('../areas/career-city/hospital.js');
-  assert.equal(hospitalPeople.length,9);
+  assert.equal(hospitalPeople.length,16);
+  assert.equal(visit.scene.getObjectByName('Hospital aquarium fish').children.length,8);
   for(const p of hospitalPeople){
     const npc=visit.scene.getObjectByName(p.name);
     assert.ok(npc,p.name);
@@ -230,4 +231,22 @@ test('Hospital canopy signs are unobstructed and horizontal syringe spans the ro
  const min=Math.min(...axial.map(p=>p[2]-p[6]/2)),max=Math.max(...axial.map(p=>p[2]+p[6]/2));
  assert.ok(max-min>=23&&max-min<=sites.hospital.width);
  assert.ok(parts.filter(p=>p[0]==='box'&&p[1]===0x465c67&&p[3]>9&&p[3]<12).length>=10);
+});
+
+test('Hospital visitor parking and animated aquarium preserve public and ambulance access',async()=>{
+ const {hospitalVisitorParking:p}=await import('../areas/career-city/hospital-decor.js');
+ const {services}=await import('../areas/career-city/emergency-layout.js');
+ const {civilianCarDimensions}=await import('../core/objects/civilian-cars.js');
+ const {default:city}=await areas['career-city'].loadModule(),scene=new THREE.Scene();
+ const world=city.load({THREE,scene,reducedMotion:()=>false}),lot=services.find(s=>s.id==='paramedic').lot;
+ assert.equal(p.length,3);
+ for(const car of p){
+   const d=civilianCarDimensions(car.type);
+   assert.ok(car.x-d.width*.58>1.9&&car.z-d.length/2>4.7&&car.z+d.length/2<12);
+ }
+ const fish=scene.getObjectByName('Hospital aquarium fish');
+ const before=fish.children[0].position.clone();
+ world.update(.3,{x:lot.x+9,y:1.7,z:lot.z});
+ assert.notDeepEqual(fish.children[0].position.toArray(),before.toArray());
+ assert.ok(!world.interactions.some(i=>/^Ask the /i.test(i.label)));
 });

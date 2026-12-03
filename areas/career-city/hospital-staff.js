@@ -1,6 +1,7 @@
 import { createServicePerson, seatActor } from './emergency-people.js';
 import { createEmergencyModels } from './emergency-models.js';
 import { createAnimationDistanceGate } from '../../core/animation-distance.js';
+import { createNpcWalk } from '../../core/humanoid/walk.js';
 import { worldPoint } from './layout.js';
 import { hospitalDeck } from './hospital.js';
 import { curb } from './streets.js';
@@ -17,6 +18,13 @@ export const hospitalPeople=Object.freeze([
  {name:'Hospital ward three patient',role:'patient',x:8.60,z:-8.85,base:hospitalDeck,yaw:0,pose:'rest',female:true,profile:['#9f6e54','#b8ded2','#a1c9bf','#302626',1.60]},
  {name:'Hospital nurse',role:'nurse',x:-6.4,z:-.70,base:hospitalDeck,yaw:0,pose:'typing',seat:.50,female:true,profile:['#ae795b','#67ad9e','#4f8884','#4c322b',1.69]},
  {name:'Hospital consultation doctor',role:'doctor',x:7.6,z:-.70,base:hospitalDeck,yaw:0,pose:'notes',seat:.50,profile:['#e0b18d','#f3eee1','#527481','#705038',1.79]},
+ {name:'Hospital administration assistant',role:'reception',x:4.65,z:-.55,base:curb,yaw:0,pose:'typing',seat:.50,profile:['#94664d','#477f91','#344d5e','#282524',1.72]},
+ {name:'Hospital waiting patient three',role:'patient',x:7.20,z:-2.73,base:curb,yaw:0,pose:'read',seat:.52,profile:['#deb392','#c99169','#536d76','#5c4439',1.69]},
+ {name:'Hospital waiting patient four',role:'patient',x:9.34,z:-2.73,base:curb,yaw:0,pose:'wait',seat:.52,female:true,profile:['#aa7757','#a69ec3','#4e6779','#302726',1.65]},
+ {name:'Hospital outpatient doctor',role:'doctor',x:9.05,z:-7.85,base:curb,yaw:0,pose:'notes',seat:.50,female:true,profile:['#cf9f7b','#f3eee1','#557788','#5a3d30',1.70]},
+ {name:'Hospital ward nurse',role:'nurse',x:-10.45,z:-8.02,base:hospitalDeck,yaw:Math.PI/2,pose:'examine',female:true,profile:['#b68664','#67ad9e','#4f8884','#473027',1.68]},
+ {name:'Hospital visiting patient',role:'patient',x:7.15,z:.0,base:curb,yaw:0,pose:'walk',range:1.75,profile:['#b67f5e','#c5a56e','#536b81','#372b28',1.75]},
+ {name:'Hospital cleaning staff',role:'cleaner',x:2.65,z:-3.5,base:hospitalDeck,yaw:Math.PI,pose:'clean',profile:['#c58f6c','#607d99','#445b69','#493629',1.73]},
 ]);
 
 export function addHospitalStaff(THREE,scene,lot,reducedMotion=()=>false){
@@ -52,11 +60,17 @@ export function addHospitalStaff(THREE,scene,lot,reducedMotion=()=>false){
      paper.rotation.x=-.12;
      for(let i=0;i<3;i++)kit.part(hand,'box',0x77928d,0,(-.19-i*.047)*k,.089*k,.11*k,.009*k,.006*k);
    }
+   if(p.pose==='clean'){
+     const grip=joint('rightElbow');
+     kit.part(grip,'box',0x977b57,.04,-.56,.085,.035,.95,.035);
+     kit.part(grip,'box',0x657d82,.04,-1.05,.085,.31,.13,.15);
+     kit.batchParts(grip);
+   }
    // Keep the props batched per articulated joint, not as extra per-frame work.
    kit.batchParts(chest);kit.batchParts(hand);
    const names=['leftShoulder','rightShoulder','leftElbow','rightElbow','head','chest'];
    const joints=names.map(joint);
-   actors.push({p,root,rig,joints,rest:joints.map(j=>j.rotation.clone()),gate:createAnimationDistanceGate()});
+   actors.push({p,root,rig,joints,rest:joints.map(j=>j.rotation.clone()),gate:createAnimationDistanceGate(),origin:root.position.clone(),walk:p.pose==='walk'?createNpcWalk(rig,{strideScale:.72}):null,travel:0,poseDt:0});
  }
  let elapsed=0;
  function pose(a,t){
@@ -81,6 +95,8 @@ export function addHospitalStaff(THREE,scene,lot,reducedMotion=()=>false){
        ls.rotation.x=-.13;rs.rotation.x=-.13;
        le.rotation.x=-.45+.055*s;re.rotation.x=-.45+.055*c;
        head.rotation.y=.18*Math.sin(t*.65);break;
+     case 'clean':
+       ls.rotation.x=-.36;le.rotation.x=-.67;rs.rotation.x=-.19+.12*c;rs.rotation.y=.24*s;re.rotation.x=-.34;head.rotation.x=.12;break;
      case 'rest':
        // Hands stay by the body, with gentle chest breathing and head motion.
        ls.rotation.x=.025*s;rs.rotation.x=.025*c;
@@ -91,19 +107,27 @@ export function addHospitalStaff(THREE,scene,lot,reducedMotion=()=>false){
  }
  function reset(){
    elapsed=0;
-   actors.forEach((a,i)=>{a.gate(0,null,null,true);pose(a,i*.67);});
+   actors.forEach((a,i)=>{a.gate(0,null,null,true);a.root.position.copy(a.origin);a.root.rotation.y=lot.yaw+a.p.yaw;a.travel=0;a.poseDt=0;if(a.walk)a.walk.reset();else pose(a,i*.67);});
  }
  reset();
  return {
    update(dt,viewer){
      if(!Number.isFinite(dt)||dt<=0||reducedMotion?.())return;
      elapsed+=dt;
-     actors.forEach((a,i)=>{if(a.gate(dt,viewer,a.root.position))pose(a,elapsed+i*.67);});
+     actors.forEach((a,i)=>{
+       if(a.walk){
+         const phase=(elapsed*.48)%(2*a.p.range),offset=phase<a.p.range?phase:2*a.p.range-phase;
+         const [x,z]=worldPoint(lot,a.p.x,a.p.z+offset);
+         a.travel+=Math.hypot(x-a.root.position.x,z-a.root.position.z);a.poseDt+=dt;
+         a.root.position.x=x;a.root.position.z=z;a.root.rotation.y=lot.yaw+(phase<a.p.range?0:Math.PI);
+         if(a.gate(dt,viewer,a.root.position)){a.walk.update(a.travel,a.poseDt);a.travel=0;a.poseDt=0;}
+       }else if(a.gate(dt,viewer,a.root.position))pose(a,elapsed+i*.67);
+     });
    },
    // Seated/resting people already have furniture collision. Only the
    // bedside standing doctor needs his own footprint; height-gate it.
    blocksGround(x,z,radius,feet=0){
-     return actors.some(a=>a.p.pose==='examine'&&Math.abs(feet-a.p.base)<.55&&
+     return actors.some(a=>['examine','walk','clean'].includes(a.p.pose)&&Math.abs(feet-a.p.base)<.55&&
        Math.hypot(x-a.root.position.x,z-a.root.position.z)<radius+.26);
    },reset
  };

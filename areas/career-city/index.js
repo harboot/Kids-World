@@ -13,6 +13,7 @@ import { buildFireStation, fireStationTraversal } from './fire-station.js';
 import { buildPoliceStation, policeStationTraversal } from './police-station.js';
 import { buildHospital, hospitalTraversal } from './hospital.js';
 import { addHospitalStaff } from './hospital-staff.js';
+import { addHospitalDecor } from './hospital-decor.js';
 import { addInfill } from './infill.js';
 import { addMartStaff } from './mart-staff.js';
 import { addMartRooftop } from './mart-rooftop.js';
@@ -128,7 +129,7 @@ export default {
     addStreets(THREE, scene, city);
     addPark(city, park.x, park.z);
     addPublicSpaces(city);
-    let fireStation, policeStation, hospital;
+    let fireStation, policeStation, hospital, hospitalDecor;
     for (const lot of workplaceLots) {
       const station = localCity(lot);
       if (lot.id === 'fire-station') {
@@ -141,6 +142,7 @@ export default {
       }
       if (lot.id === 'hospital') {
         hospital = hospitalTraversal(context, lot, buildHospital(station));
+        hospitalDecor=addHospitalDecor(THREE,scene,station,lot,reducedMotion);
         continue;
       }
       addSite(station, sites[lot.id], 0, 0);
@@ -212,6 +214,7 @@ export default {
         martStaff.update(dt,position);
         hospitalStaff.update(dt,position);
         hospital.update(dt,position);
+        hospitalDecor.update(dt,position);
       },
     };
     emergency.connect(visit);
@@ -220,7 +223,7 @@ export default {
     visit.missionStatus.missions=[...visit.missionStatus.missions,rooftopMission];
     visit.interactions.push(fireStation.interaction,...slateRoof.interactions,...hospital.interactions);
     const { reset, unload } = visit;
-    visit.reset = () => { hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
+    visit.reset = () => { hospitalDecor.reset(); hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
     visit.unload = () => { hospital.reset(); slateRoof.reset(); fireStation.reset(); unload(); };
     return visit;
   },

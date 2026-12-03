@@ -290,11 +290,15 @@ export function buildHospital(city){
  solid(steel,-7.45,-6.75,.08,1.82,1.48);
  box(mint,-7.45,curb+1.06,-6.75,.055,1.55,1.34);
  // Lobby reception, waiting seats, water dispenser and wheelchair.
- desk(3.65,.45,2.9);chair(3.65,-.55);
+ desk(3.65,.45,2.9);chair(3.65,-.55);chair(4.65,-.55);
+ box(navy,4.65,curb+1.24,.35,.48,.38,.10);
+ box(glass,4.65,curb+1.24,.285,.39,.29,.025);
+ box(steel,4.65,curb+1.006,.35,.22,.055,.18);
+ box(dark,4.65,curb+1.012,.15,.36,.035,.14);
  bench(7.20,-2.73);bench(10.05,-2.73);
  plant(11.05,2.65);plant(-4.50,2.55);wheelchair(-5.75,.70);
- solid(0x668791,11.10,.25,.48,.90,.47);
- box(glass,11.10,1.23,.25,.38,.40,.38);
+ solid(0x668791,5.90,2.90,.48,.90,.47);
+ box(glass,5.90,1.23,2.90,.38,.40,.38);
  // Ground outpatient pharmacy and consultation corner.
  desk(9.05,-6.85,2.6);chair(9.05,-7.85);
  cabinet(7.1,B+.27,2.2);cabinet(10.0,B+.27,2.1);
