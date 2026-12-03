@@ -17,24 +17,29 @@ export const services = [
 // on the left and public entrance on the right.
 export const policeParking = { centers: [-3.65,-0.55,2.55], frontOffset: 3.85, spacing: 3.10 };
 
+// Stable lot IDs keep mission references valid when scenery is relocated.
 const fireHouses = [
-  [-81, -47, -1, 0, -96, -46],
-  [-62, -6, 0, -1, -62, -21],
-  [-47, -9, 0, -1, -47, -22],
-  [-20, -4, 0, -1, -22, -18],
-  [84, -40, 1, 0, 97, -40],
+  ['fire-west-home', -1, 0, -96, 1],
+  ['fire-market-west', 0, -1, 0, -21],
+  ['fire-market-rowhouse', 0, -1, 0, -22],
+  ['fire-market-east', 0, -1, -2, -18],
+  ['fire-east-home', 1, 0, 97, 0],
 ];
 
 export const incidents = {
-  firefighter: fireHouses.map(([x, z, sideX, sideZ, roadX, roadZ]) => {
-    const house = infillLots.find(lot => lot.x === x && lot.z === z);
+  firefighter: fireHouses.map(([houseId, sideX, sideZ, roadOffsetX, roadOffsetZ]) => {
+    const house = infillLots.find(lot => lot.id === houseId);
+    if (!house) throw new Error('Fire incident references missing house: ' + houseId);
+    const {x,z}=house;
+    const roadX=sideX ? roadOffsetX : x+roadOffsetX;
+    const roadZ=sideZ ? roadOffsetZ : z+roadOffsetZ;
     const turned = Math.abs(Math.sin(house.yaw)) > 0.5;
     const halfX = (turned ? house.depth : house.width) / 2;
     const halfZ = (turned ? house.width : house.depth) / 2;
     const facadeSpan = 2 * (sideX ? halfZ : halfX);
     // Use the actual wall normal and width rather than the road bearing.
     // Keep the flame origins close to the facade, just outside the wall.
-    return { x: x + sideX * (halfX + 0.34), z: z + sideZ * (halfZ + 0.34),
+    return { houseId, x: x + sideX * (halfX + 0.34), z: z + sideZ * (halfZ + 0.34),
       y: 1.25, roadX, roadZ, sideX, sideZ, facadeSpan, floors: house.floors };
   }),
   paramedic: [

@@ -59,7 +59,7 @@ const infill = [
   ['house', -65, -73, north, 9, 9],
   ['house', -56, -80, north, 8, 9],
   ['house', -74, -62, west, 8, 8],
-  ['house', -81, -47, west, 9, 8],
+  ['house', -81, -47, west, 9, 8, 1, 'fire-west-home'],
   // North and east skyline
   ['rowhouse', 0, -76.5, north, 8.4, 8, 2],
   ['house', 10, -76.5, north, 8.4, 8],
@@ -68,14 +68,14 @@ const infill = [
   ['apartments', 38.2, -74.5, north, 16.4, 12, 8, 'terraces'],
   ['offices', 55.8, -74.5, north, 15, 12, 12, 'beacon'],
   ['offices', 69, -57, east, 15, 11, 8, 'arcade'],
-  ['house', 81.5, -43.5, east, 8, 8],
+  ['house', 81.5, -43.5, east, 8, 8, 1, 'fire-east-home'],
   ['shops', 66, -38, 0, 15, 9, 1, 'CORNER MARKET'],
   ['house', 81.5, -33.5, east, 8, 8],
   // Market neighborhood
-  ['house', -62, -6, 0, 8, 8],
-  ['rowhouse', -47, -9, 0, 9, 6, 2],
+  ['house', -62, -6, 0, 8, 8, 1, 'fire-market-west'],
+  ['rowhouse', -47, -9, 0, 9, 6, 2, 'fire-market-rowhouse'],
   ['house', -33, -5, 0, 8, 8],
-  ['house', -20, -4, 0, 7, 8],
+  ['house', -20, -4, 0, 7, 8, 1, 'fire-market-east'],
   ['rowhouse', -60, 12, 0, 9, 8, 2],
   ['shops', -46, 17, north, 12, 7, 1, 'BAKERY'],
   ['shops', -32, 16, north, 11, 8, 1, 'BOOKSHOP'],
@@ -109,7 +109,7 @@ const infill = [
 ];
 export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1, identity, display]) => ({
   kind, x, z, yaw, width, depth, floors,
-  ...(kind === 'shops' ? { label: identity, display } : { tower: identity }),
+  ...(kind === 'shops' ? { label: identity, display } : kind === 'house' || kind === 'rowhouse' ? { id: identity } : { tower: identity }),
   ...(z === -76.5 && yaw === north && x >= 0 && x <= 20 ? { frontage: 'north-home' } : {}),
   ...(['terraces','beacon'].includes(identity) ? { frontage: 'north-tower' } : {}),
   ...(kind==='house' && x===81.5 && yaw===east ? {frontage:'east-home'} : {}),

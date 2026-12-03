@@ -25,3 +25,19 @@ test('Career City imports, builds, resets and updates with real Three.js',async 
   worlds.reset();
   worlds.update(.016,camera.position);
 });
+
+test('fire incidents resolve by stable lot IDs after residential layout changes',async()=>{
+ const {infillLots}=await import('../areas/career-city/layout.js');
+ const {incidents}=await import('../areas/career-city/emergency-layout.js');
+ assert.equal(incidents.firefighter.length,5);
+ for(const incident of incidents.firefighter){
+   const house=infillLots.find(lot=>lot.id===incident.houseId);
+   assert.ok(house,incident.houseId);
+   assert.ok(Number.isFinite(incident.x)&&Number.isFinite(incident.z));
+ }
+ const east=incidents.firefighter.find(i=>i.houseId==='fire-east-home');
+ const house=infillLots.find(l=>l.id===east.houseId);
+ assert.equal(east.z,house.z);
+ assert.equal(east.roadZ,house.z);
+ assert.equal(east.x,house.x+house.depth/2+.34);
+});
