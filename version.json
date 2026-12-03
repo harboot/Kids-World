@@ -1,5 +1,5 @@
 {
-  "version": "5f66f9edd18ae341a52ea5cbc42a161e729c234169b13012265ac2b949f3618e",
+  "version": "bb49e28d5914c232392c134283a3f243c5b1f8c79dffe423e9f6d02ead4b3efb",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "459c524543e9a36e6a2df8e33d9938fe437c3b973e0aa11dcadeedfae891eeed"
+      "revision": "171d4a34e5437b6010a6b1ec1ac2cdf61123722933d58f7a0552cf0852f00330"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -202,6 +202,10 @@
       "revision": "f7be1bc5c40a8fbc029b2deeee6cd8652f4302a225702048a3a81c3431eacd62"
     },
     {
+      "path": "./areas/career-city/harboot-facade.js",
+      "revision": "39aca2743485223634d4b7474695dd5a450108269e58acc629289b9b8f0cbda2"
+    },
+    {
       "path": "./areas/career-city/hospital-decor.js",
       "revision": "5c99bd7564bad7ea23c8767b7f45d2f0caba36f9012f983dc68a3d091df0d7fc"
     },
@@ -255,7 +259,7 @@
     },
     {
       "path": "./areas/career-city/npidia-tower.js",
-      "revision": "bcc981a2f02d174cb5694e431023cdbb00c55645afade0e8044e6e70551fafab"
+      "revision": "d538128b66ff2b35965ef240f71b87dfa5466ce5c58943b4b815396844ab5932"
     },
     {
       "path": "./areas/career-city/office-lettering.js",
@@ -307,7 +311,7 @@
     },
     {
       "path": "./areas/career-city/street-furniture.js",
-      "revision": "1a928c7089cc18c10f0f8f1e8d7a87c1564e95d1292ca3bd75e557f726e2c4c9"
+      "revision": "3b40adb645a2bd87263575530719b4f523ee28184093d51f71f11ccacf908241"
     },
     {
       "path": "./areas/career-city/streets.js",
@@ -319,7 +323,7 @@
     },
     {
       "path": "./areas/career-city/towers.js",
-      "revision": "6145eeb0d8197597fb1801d0c1e47b9dd588972d5146df86aefa24ec7c6f6e9b"
+      "revision": "42f989c9e07f002e0c9d6115b8a971f242e621367f3c31070edf4af2ec7cf3cc"
     },
     {
       "path": "./areas/career-city/trees.js",
