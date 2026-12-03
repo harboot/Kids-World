@@ -25,7 +25,7 @@ function footprint(x, z, yaw, dimensions) {
     ...(dimensions.extraFootprints ?? []).map(p => ({ ...offset(x,z,yaw,p.x ?? 0,p.z ?? 0), yaw, width:p.width, depth:p.depth }))];
 }
 
-export function canPlaceVehicle(x, z, yaw, { obstacles, own, traversal, width, depth }, dimensions) {
+export function canPlaceVehicle(x, z, yaw, { obstacles, own, traversal, width, depth, collisionGrid }, dimensions) {
   for (const box of footprint(x, z, yaw, dimensions)) {
     for (const u of [-box.width / 2, 0, box.width / 2]) {
       for (const v of [-box.depth / 2, 0, box.depth / 2]) {
@@ -36,7 +36,11 @@ export function canPlaceVehicle(x, z, yaw, { obstacles, own, traversal, width, d
             (traversal.getCeilingHeight?.(p.x, p.z, 0) ?? Infinity) < dimensions.eyeHeight + .25) return false;
       }
     }
-    for (const obstacle of obstacles) {
+    const cos = Math.abs(Math.cos(box.yaw)), sin = Math.abs(Math.sin(box.yaw));
+    const halfX = (box.width * cos + box.depth * sin) / 2;
+    const halfZ = (box.depth * cos + box.width * sin) / 2;
+    const candidates = collisionGrid?.queryBounds(box.x - halfX, box.z - halfZ, box.x + halfX, box.z + halfZ) ?? obstacles;
+    for (const obstacle of candidates) {
       if (own.has(obstacle) || obstacle.height <= .18) continue;
       const other = obstacle.footprint;
       if (other && rectanglesOverlap(box, other)) return false;
@@ -49,10 +53,10 @@ export function canPlaceVehicle(x, z, yaw, { obstacles, own, traversal, width, d
   return true;
 }
 
-export function createVehicleDriving({ THREE, camera, model, obstacles, traversal, width, depth, dimensions, config, label, canBoard = () => true,
+export function createVehicleDriving({ THREE, camera, model, obstacles, traversal, collisionGrid, width, depth, dimensions, config, label, canBoard = () => true,
   reducedMotion = () => false, playCue = () => {}, notify = () => {} }) {
   const { ground } = model;
-  const world = { obstacles, own: new Set(model.ownObstacles), traversal, width, depth };
+  const world = { obstacles, own: new Set(model.ownObstacles), traversal, collisionGrid, width, depth };
   const eye = new THREE.Vector3(), target = new THREE.Vector3();
   const startEye = new THREE.Vector3(), startRotation = new THREE.Quaternion();
   const rotation = new THREE.Quaternion(), matrix = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
@@ -64,8 +68,9 @@ export function createVehicleDriving({ THREE, camera, model, obstacles, traversa
       for (const [u, v] of [[-distance, dimensions.boardZ], [distance, dimensions.boardZ], [-distance, -1.25], [distance, -1.25], [0, -Math.max(2.15, distance)]]) {
         const p = local(u, v);
         if (Math.abs(p.x) > width / 2 - PLAYER_RADIUS || Math.abs(p.z) > depth / 2 - PLAYER_RADIUS) continue;
-        const y = traversal.getGroundHeight?.(p.x, p.z, 0) ?? 0;
-        if (!Number.isFinite(y) || Math.abs(y) > .18 || traversal.blocksGround?.(p.x, p.z, PLAYER_RADIUS, y, ground.position)) continue;
+        const y = traversal.getVehicleExitHeight?.(p.x, p.z) ?? traversal.getGroundHeight?.(p.x, p.z, 0) ?? 0;
+        if (!Number.isFinite(y) || Math.abs(y) > (traversal.getVehicleExitHeight ? 0.225 : 0.18) ||
+            traversal.blocksGround?.(p.x, p.z, PLAYER_RADIUS, y, ground.position)) continue;
         if ((traversal.getCeilingHeight?.(p.x, p.z, y) ?? Infinity) < y + EYE_HEIGHT + .14) continue;
         if (obstacles.some(o => o.height > y + .05 && overlaps(o, p.x, p.z))) continue;
         return { ...p, elevation: y, yaw: wrap(ground.rotation.y + Math.PI), pitch: 0 };

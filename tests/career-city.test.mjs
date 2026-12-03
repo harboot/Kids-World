@@ -25,7 +25,7 @@ test('Career City routes as a public area and resets to its City Park spawn', as
   const visit = await worlds.load(id);
   const { area, definition } = visit;
   assert.ok(Math.hypot(definition.spawn.x - park.x, definition.spawn.z - park.z) < 14);
-  assert.deepEqual(area.missionStatus, { missions: [] });
+  assert.deepEqual(area.missionStatus.missions.map(mission => mission.id), ['firefighter', 'paramedic', 'police']);
   const start = camera.position.clone();
   assert.deepEqual([start.x, start.z], [definition.spawn.x, definition.spawn.z]);
   for (let frame = 0; frame < 30; frame++) player.move(0.02, { x: 0, y: -1 }, visit);
@@ -38,7 +38,8 @@ test('Career City has a connected arterial network and preserves the collision b
   const { default: city } = await areas['career-city'].loadModule();
   const scene = new THREE.Scene();
   const world = city.load({ THREE, scene });
-  assert.equal(world.collisionGrid.staticIndexed, world.obstacles.length);
+  assert.equal(world.collisionGrid.indexed + world.collisionGrid.fallback, world.obstacles.length);
+  assert.equal(world.collisionGrid.dynamicIndexed, 3);
   assert.ok(infillLots.some(lot => lot.floors >= 10));
 
   const connected = new Set(roadEdges[0]);

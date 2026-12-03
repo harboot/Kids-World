@@ -5,6 +5,9 @@ import { createCityBatches } from './batches.js';
 import { addSite } from './buildings.js';
 import { addDaylight } from './daylight.js';
 import { addDistrictDecor } from './district-decor.js';
+import { services } from './emergency-layout.js';
+import { buildEmergencyServices } from './emergency-missions.js';
+import { furnishEmergencyStation } from './emergency-stations.js';
 import { addInfill } from './infill.js';
 import { addLandscapeDetails } from './landscape-details.js';
 import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js';
@@ -17,7 +20,8 @@ import { addCityLimits, addStreets, addTree } from './streets.js';
 
 export default {
   ...metadata,
-  load({ THREE, scene, reducedMotion }) {
+  load(context) {
+    const { THREE, scene, reducedMotion } = context;
     scene.add(new THREE.HemisphereLight(0xfff6d7, 0x9db5aa, 2.0));
     const sun = new THREE.DirectionalLight(0xffefd2, 2.05);
     sun.position.set(-32, 58, 39);
@@ -95,7 +99,12 @@ export default {
     addStreets(THREE, scene, city);
     addPark(city, park.x, park.z);
     addPublicSpaces(city);
-    for (const lot of workplaceLots) addSite(localCity(lot), sites[lot.id], 0, 0);
+    for (const lot of workplaceLots) {
+      const station = localCity(lot);
+      addSite(station, sites[lot.id], 0, 0);
+      const service = services.find(entry => entry.site === lot.id);
+      if (service) furnishEmergencyStation(station, service);
+    }
     for (const [index, lot] of infillLots.entries()) addInfill(localCity(lot), lot, index);
     addStreetscape(city, localCity);
     addDistrictDecor(city, localCity);
@@ -116,12 +125,18 @@ export default {
     addCityLimits(city, metadata.width / 2 - 2);
     finish();
 
-    return {
+    const playerRadius = Math.max(PLAYER_RADIUS, context.playerRadius ?? PLAYER_RADIUS);
+    const emergency = buildEmergencyServices({ ...context, bounds: metadata, obstacles, playerRadius });
+    const visit = {
       ...daylight,
       obstacles,
-      collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: PLAYER_RADIUS }),
-      interactions: [],
-      missionStatus: { missions: [] },
+      collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: playerRadius }),
+      update(dt, position) {
+        daylight.update(dt, position);
+        emergency.update(dt, position);
+      },
     };
+    emergency.connect(visit);
+    return visit;
   },
 };

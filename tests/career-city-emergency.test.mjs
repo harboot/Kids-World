@@ -1,0 +1,310 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import city from '../areas/career-city/index.js';
+import { hospitalBed, hospitalDrop, incidents, services } from '../areas/career-city/emergency-layout.js';
+import { createDynamicMissions } from '../core/dynamic-missions.js';
+import { nearestInteraction } from '../core/interactions.js';
+import { floorHeight, overlaps, walkElevation } from '../core/movement.js';
+import { canPlaceVehicle } from '../core/vehicle-driving.js';
+import { createWorldManager } from '../core/world-manager.js';
+import { areas } from '../game.js';
+import * as THREE from '../vendor/three.module.min.js';
+
+function harness(random = () => 0) {
+  const camera = new THREE.PerspectiveCamera();
+  const scene = new THREE.Scene();
+  const completed = [];
+  const world = city.load({ THREE, scene, camera, random, completeLevel: id => completed.push(id) });
+  const { interactions } = world;
+  const item = label => interactions.find(entry => entry.label === label);
+  const row = id => world.missionStatus.missions.find(entry => entry.id === id);
+  const object = name => scene.getObjectByName(name);
+  const hulls = new Map(services.map(service => {
+    const position = object(service.vehicle).position;
+    return [service.id, world.obstacles.find(obstacle => obstacle.footprint?.x === position.x &&
+      obstacle.footprint.z === position.z)];
+  }));
+  const visit = (x, z) => {
+    camera.position.set(x, 1.72, z);
+    world.update(0, camera.position);
+  };
+  const run = (seconds, input = { x: 0, y: 0 }) => {
+    for (let i = 0; i < Math.ceil(seconds / 0.05); i++) {
+      control?.drive(0.05, input);
+      world.update(0.05, camera.position);
+    }
+  };
+  let control;
+  const board = service => {
+    const action = item('Drive ' + service.vehicle);
+    assert.ok(action.active, service.vehicle + ' is available');
+    visit(action.x, action.z);
+    assert.equal(nearestInteraction(interactions, camera.position), action);
+    action.act({ guideCamera(look, options) {
+      control = options;
+      return position => { control = undefined; visit(position.x, position.z); };
+    } });
+    assert.ok(control, 'CORE driving begins');
+  };
+  const relocateVehicle = (service, x, z, yaw) => {
+    assert.ok(control, 'vehicle must be occupied to synchronize its pose');
+    const collision = { obstacles: world.obstacles, own: new Set([hulls.get(service.id)]),
+      collisionGrid: world.collisionGrid, traversal: {}, width: city.width, depth: city.depth };
+    assert.ok(canPlaceVehicle(x, z, yaw, collision, { ...service, eyeHeight: service.height - 0.45 }),
+      service.vehicle + ' fits the authored staging position');
+    object(service.vehicle).position.set(x, 0, z);
+    object(service.vehicle).rotation.y = yaw;
+    control.drive(0, { x: 0, y: 0 });
+    world.update(0, camera.position);
+  };
+  function faceVehicle(service, yaw) {
+    const model = object(service.vehicle);
+    for (let attempt = 0; attempt < 52; attempt++) {
+      const delta = yaw - model.rotation.y;
+      const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+      if (Math.abs(turn) < 0.012) return;
+      run(0.05, { x: -THREE.MathUtils.clamp(turn / 0.081, -1, 1), y: 0 });
+    }
+    assert.fail(service.vehicle + ' cannot turn at ' + model.position.toArray());
+  }
+  function travel(service, x, z, reverse = false) {
+    const model = object(service.vehicle);
+    const heading = Math.atan2(x - model.position.x, z - model.position.z);
+    faceVehicle(service, heading + (reverse ? Math.PI : 0));
+    for (let attempt = 0; attempt < 550; attempt++) {
+      const forward = Math.sin(heading) * (x - model.position.x) + Math.cos(heading) * (z - model.position.z);
+      if (forward <= 0.055) break;
+      const throttle = Math.min(0.62, Math.max(0.04, forward * 0.14));
+      run(0.05, { x: 0, y: (reverse ? 1 : -1) * throttle });
+    }
+    run(0.45);
+    assert.ok(Math.hypot(x - model.position.x, z - model.position.z) < 0.28,
+      service.vehicle + ' did not reach ' + [x, z] + ' from ' + model.position.toArray());
+  }
+  function tell(label) {
+    const action = item(label);
+    assert.ok(action.active, label);
+    assert.equal(nearestInteraction(interactions, camera.position), action);
+    action.act();
+  }
+  function exit() {
+    assert.ok(control);
+    control.prompt.act();
+    assert.equal(control, undefined, 'CORE found room to exit');
+  }
+  return { world, row, object, completed, item, visit, run, board, relocateVehicle, travel, faceVehicle, tell, exit, camera };
+}
+
+const [fire, medical, police] = services;
+const marker = 'Emergency objective marker';
+
+test('dynamic mission controller allows one incident, avoids immediate repeats, and retains completed rows on reset', () => {
+  const visited = [], clears = [], finished = [];
+  const missions = createDynamicMissions(['a', 'b'].map(id => ({
+    id, title: id, total: 2, points: [1, 2, 3],
+    begin: ({ point }) => visited.push(point), clear: () => clears.push(id),
+  })), { random: () => 0, onFinish: (...args) => finished.push(args) });
+  assert.equal(missions.start('a'), true);
+  assert.equal(missions.start('b'), false);
+  missions.advance('next');
+  assert.equal(missions.rows[0].current, 1);
+  missions.finish();
+  missions.start('a');
+  assert.equal(missions.rows[0].complete, false);
+  missions.reset();
+  assert.equal(missions.rows[0].complete, true);
+  missions.start('b');
+  missions.finish();
+  assert.deepEqual(visited, [1, 2, 1]);
+  assert.deepEqual(clears, ['a', 'a', 'b']);
+  assert.deepEqual(finished, [['a', false], ['b', true]]);
+});
+
+test('every emergency garage can be driven onto the road and dispatch requires actual movement', () => {
+  for (const service of services) {
+    const h = harness();
+    h.board(service);
+    h.run(0.65);
+    assert.equal(h.object(marker).visible, false, 'sitting does not dispatch');
+    h.run(0.42, { x: 1, y: 0 });
+    assert.equal(h.object(marker).visible, false, 'turning in place does not dispatch');
+    h.exit();
+    h.world.reset();
+    h.board(service);
+    h.run(2.8, { x: 0, y: -1 });
+    assert.ok(h.object(service.vehicle).position.z > -24, service.vehicle + ' clears the apron');
+    assert.equal(h.object(marker).visible, true);
+    for (const other of services.filter(other => other !== service)) assert.equal(h.item('Drive ' + other.vehicle).active, false);
+    h.exit();
+    h.world.reset();
+    assert.equal(h.object(marker).visible, false);
+  }
+});
+
+test('Firefighter responds to each of five homes, applies water in stages, and resets for replay', () => {
+  for (const [index, point] of incidents.firefighter.entries()) {
+    const h = harness(() => (index + 0.1) / 5);
+    h.board(fire);
+    h.run(0.7, { x: 0, y: -1 });
+    assert.equal(h.object('House fire').position.x, point.x);
+    assert.equal(h.object('House fire').position.z, point.z);
+    const yaw = point.roadX === -96 || point.roadX === 97 ? 0 : Math.PI / 2;
+    if (index === 0) {
+      h.run(0.8);
+      h.travel(fire, h.object(fire.vehicle).position.x, -20);
+      h.travel(fire, -96, -20);
+      h.travel(fire, point.roadX, point.roadZ);
+    } else h.relocateVehicle(fire, point.roadX, point.roadZ, yaw);
+    h.exit();
+    const pump = h.item('Operate water pump');
+    h.visit(pump.x, pump.z);
+    h.tell('Operate water pump');
+    h.run(2.7);
+    assert.equal(h.object('Fire engine water').visible, true);
+    assert.ok(h.object('House fire').scale.x < 0.65);
+    assert.ok(h.row(fire.id).current > 0);
+    if (index === 0) {
+      h.tell('Stop water pump');
+      const remaining = h.object('House fire').scale.x;
+      h.run(3);
+      assert.equal(h.object('House fire').scale.x, remaining);
+      assert.equal(h.object('Fire engine water').visible, false);
+      h.tell('Operate water pump');
+    }
+    h.run(3);
+    assert.equal(h.row(fire.id).complete, true);
+    assert.equal(h.object('House fire').visible, false);
+    assert.equal(h.object('Fire engine water').visible, false);
+    assert.equal(h.object(marker).visible, false);
+    h.board(fire);
+    h.run(0.7, { x: 0, y: -1 });
+    assert.equal(h.row(fire.id).complete, false);
+    assert.notDeepEqual(h.object('House fire').position.toArray(), [point.x, point.y, point.z]);
+  }
+});
+
+test('Paramedic can load each of five patients, drive them back, and guide the stretcher to Treatment', () => {
+  for (const [index, point] of incidents.paramedic.entries()) {
+    const h = harness(() => (index + 0.1) / 5);
+    h.board(medical);
+    h.run(0.7, { x: 0, y: -1 });
+    const patient = h.object('Injured patient'), stretcher = h.object('Wheeled stretcher');
+    assert.equal(patient.position.x, point.x);
+    assert.equal(patient.position.z, point.z);
+    let loaded = false;
+    if (index === 0) {
+      h.run(0.8);
+      h.travel(medical, h.object(medical.vehicle).position.x, -20);
+      h.travel(medical, point.roadX, -20);
+      h.travel(medical, point.roadX, point.roadZ, true);
+      h.exit();
+      h.visit(point.x, point.z);
+      loaded = h.item('Lift patient onto stretcher').active;
+    } else for (const yaw of [0, Math.PI, Math.PI / 2, -Math.PI / 2]) {
+      h.relocateVehicle(medical, point.roadX, point.roadZ, yaw);
+      h.exit();
+      h.visit(point.x, point.z);
+      if (h.item('Lift patient onto stretcher').active) { loaded = true; break; }
+      h.board(medical);
+    }
+    assert.ok(loaded, 'the ambulance can stage near patient ' + index);
+    h.tell('Lift patient onto stretcher');
+    assert.equal(stretcher.visible, true);
+    h.tell('Load stretcher into ambulance');
+    h.run(2.5);
+    assert.equal(patient.visible, false);
+    assert.equal(stretcher.visible, false);
+    h.board(medical);
+    if (index === 0) {
+      h.travel(medical, point.roadX, -20);
+      h.travel(medical, hospitalDrop.x, -20);
+      h.travel(medical, hospitalDrop.x, hospitalDrop.z, true);
+    } else h.relocateVehicle(medical, hospitalDrop.x, hospitalDrop.z, 0);
+    h.exit();
+    const unloading = h.item('Unload patient at Hospital');
+    h.visit(unloading.x, unloading.z);
+    h.tell('Unload patient at Hospital');
+    assert.equal(stretcher.visible, true);
+    // Navigate around the parked ambulance, through its bay, then cross
+    // the interior to the side of the marked treatment bed.
+    for (const [x, z] of [[-44.3, -34.65], [-44.3, -39.2], [-44.1, -42.1], [-39.8, -45.5], [-31.5, -46.68],
+      [-29.68, -46.68], [-29.68, -48.2]]) {
+      const start = h.camera.position.clone();
+      const steps = Math.ceil(Math.hypot(x - start.x, z - start.z) / 0.21);
+      for (let i = 1; i <= steps; i++) {
+        const nx = start.x + (x - start.x) * i / steps, nz = start.z + (z - start.z) * i / steps;
+        const here = h.camera.position;
+        const feet = floorHeight(h.world, here.x, here.z, 0.2);
+        assert.notEqual(walkElevation(h.world, here, nx, nz, feet, true), null, `Treatment path at ${nx}, ${nz}`);
+        h.visit(nx, nz);
+        h.run(0.05);
+      }
+    }
+    h.run(0.8);
+    assert.ok(Math.hypot(stretcher.position.x - hospitalBed.x, stretcher.position.z - hospitalBed.z) < 2.3);
+    h.tell('Hand patient over to hospital staff');
+    assert.equal(stretcher.visible, false);
+    assert.equal(h.row(medical.id).complete, true);
+  }
+});
+
+test('Police uses five clear Bank loops and finishes only after a nearby on-foot stop request', () => {
+  for (const [index, point] of incidents.police.entries()) {
+    const h = harness(() => (index + 0.1) / 5);
+    h.board(police);
+    h.run(0.7, { x: 0, y: -1 });
+    const suspect = h.object('Bank suspect');
+    assert.ok(Math.hypot(suspect.position.x - point.x, suspect.position.z - point.z) < 2);
+    const stop = h.item('Ask suspect to stop');
+    assert.equal(stop.active, false);
+    const policeCar = h.object(police.vehicle);
+    const vehicle = { obstacles: h.world.obstacles, own: new Set(h.world.obstacles.filter(o => o.footprint?.x === policeCar.position.x)),
+      traversal: {}, width: city.width, depth: city.depth, collisionGrid: h.world.collisionGrid };
+    assert.ok(canPlaceVehicle(-73.5, -19.3, Math.PI / 2, vehicle, { ...police, eyeHeight: 1.6 }));
+    for (const [i, [x, z]] of point.route.entries()) {
+      const [endX, endZ] = point.route[(i + 1) % point.route.length];
+      for (let t = 0; t <= 1; t += 0.04) {
+        const px = x + (endX - x) * t, pz = z + (endZ - z) * t;
+        assert.ok(h.world.collisionGrid.query(px, pz).every(o => o.height < 0.25 || !overlaps(o, px, pz)));
+      }
+    }
+    if (index === 0) {
+      h.run(0.8);
+      h.travel(police, h.object(police.vehicle).position.x, -20);
+      h.travel(police, -61, -20);
+    } else h.relocateVehicle(police, -73.5, -19.3, Math.PI / 2);
+    h.exit();
+    h.visit(-89.5, -19);
+    assert.equal(stop.active, false);
+    h.run(0.2);
+    h.visit(suspect.position.x, suspect.position.z);
+    h.tell('Ask suspect to stop');
+    assert.equal(suspect.visible, true);
+    h.run(0.9);
+    assert.equal(suspect.visible, false);
+    assert.equal(h.row(police.id).complete, true);
+  }
+});
+
+test('leaving Career City during dispatch releases incident visuals and another area loads normally', async t => {
+  const camera = new THREE.PerspectiveCamera();
+  const manager = createWorldManager(THREE, { areas, camera });
+  t.after(manager.unload);
+  const { scene, area } = await manager.load('career-city');
+  const item = area.interactions.find(action => action.label === 'Drive Fire Engine');
+  let control;
+  item.act({ guideCamera(look, options) { control = options; return () => {}; } });
+  for (let i = 0; i < 20; i++) {
+    control.drive(0.05, { x: 0, y: -1 });
+    manager.update(0.05, camera.position);
+  }
+  const fire = scene.getObjectByName('House fire');
+  assert.equal(fire.visible, true);
+  const next = await manager.load('garden');
+  assert.equal(fire.visible, false);
+  assert.equal(scene.children.length, 0);
+  assert.notEqual(next.area.missionStatus, area.missionStatus);
+  const returning = await manager.load('career-city');
+  assert.equal(returning.scene.getObjectByName(marker).visible, false);
+  assert.ok(returning.area.missionStatus.missions.every(row => !row.complete && row.current === 0));
+});

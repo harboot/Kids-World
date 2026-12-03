@@ -1,13 +1,13 @@
 {
-  "version": "367d14a3909bd504f9ebe983bd9555bcd220a7fca7bc8eef92305499b16a0a61",
+  "version": "3a1fbf4a1cc41fa2e8ed0ded0fe4c64fe9a07bf6a23e11f87971edb4a407140a",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "9b2e88d9936412a1981dd46a77b9e72bcb20eab023de9860afcaeae1da36b76a"
+      "revision": "7eecb3a1fb453d5455f49cbb1c0d172b3209e5e1138c9b4bc57f746413ac7633"
     },
     {
       "path": "./area-stats.json",
-      "revision": "8c39223c730da34be10c9de44c7ffda00870e443c8971a1fd24c3d5782f9f2e3"
+      "revision": "aafd8c71f3e717704d439eb82ec5fae4284b6ae34822ecc71c508672827c86ee"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -134,12 +134,40 @@
       "revision": "f1310714e7c753277f35891f781bc7df387b5d35a8310de96eea4314d09fc553"
     },
     {
+      "path": "./areas/career-city/emergency-effects.js",
+      "revision": "72675c740881456c89dbbf13082314619fe024b76de3ae07a05a004047137489"
+    },
+    {
+      "path": "./areas/career-city/emergency-layout.js",
+      "revision": "b4428a011baef02edaf066fbbd8bccba01f968ad97ec4fac6b0d6f80ea690079"
+    },
+    {
+      "path": "./areas/career-city/emergency-missions.js",
+      "revision": "3d3fc996d6a09242842a1cbd7632fa0d217750377e7ef2d6ec5720ea48dd51fc"
+    },
+    {
+      "path": "./areas/career-city/emergency-models.js",
+      "revision": "27390a9523af88993e35512864b9519b3ff39d2eac589157bf2acf5869f850bc"
+    },
+    {
+      "path": "./areas/career-city/emergency-people.js",
+      "revision": "88deab0bcdad7fa97570449c80c3d542cfd587dfcefc4de1cdace799b0925022"
+    },
+    {
+      "path": "./areas/career-city/emergency-stations.js",
+      "revision": "53bda8d42b2a03fd5f55d256fc7d4bd059864b65a8ba1094e2d5a1d40aa96846"
+    },
+    {
+      "path": "./areas/career-city/emergency-vehicles.js",
+      "revision": "bb4697a9c8f4dce135fc80b78cd789899c17173f709081db75e56414f1f5db0e"
+    },
+    {
       "path": "./areas/career-city/facade.js",
       "revision": "6e2cc38ce4640aff05df2c8668d9e0fcc785bc2a3ee2cb85e9760ee4a39811c2"
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "94df820dc28e6695c82eaab76d6f3ea6986975b25aa6a74401a57e58d342a23f"
+      "revision": "f05c5b18088c9dd32d46b93fb5260cadf56d0c59a54b72192e7fa30b04fc70cf"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -155,7 +183,7 @@
     },
     {
       "path": "./areas/career-city/metadata.js",
-      "revision": "4647e38777c059fc3d6f588e170036150ee59dc9282e376f67999fe3c22d16e3"
+      "revision": "ebdd0b3e2927a935a7ec40fd92e8cd767a81555b4c280bfd363f3fe6b418079c"
     },
     {
       "path": "./areas/career-city/park.js",
@@ -1147,7 +1175,7 @@
     },
     {
       "path": "./core/collision-grid.js",
-      "revision": "3f39e8668b7f4eb8fd1c9b8b7804dd9f882def86f0f232d43d4b7492f7fec5f0"
+      "revision": "3fcf34bdd5faadb238f04ab6880a1d367b97aa82cbd524ca144caccc88f5442b"
     },
     {
       "path": "./core/controls.js",
@@ -1160,6 +1188,10 @@
     {
       "path": "./core/drone-view.js",
       "revision": "c10625ed1592cfe4f29ed68dcfd734ad354c362a370b794dc61940a6ff19cfbc"
+    },
+    {
+      "path": "./core/dynamic-missions.js",
+      "revision": "ec234f0e66703f0a5e45e4ef6366c8409c36d8fc5b3a2f3acf790c4e9cf4e0f2"
     },
     {
       "path": "./core/frame-meter.js",
@@ -1319,7 +1351,7 @@
     },
     {
       "path": "./core/vehicle-driving.js",
-      "revision": "ff1b062b6a1f3a5c1b730e7dc5abb84875abf05ec714d1efeaa01e92454a4583"
+      "revision": "4ea5f3a93f2b15a1ff1cefaaa6c47f6bedbac1fd5500c3b0c1538cba1cc422ab"
     },
     {
       "path": "./core/world-manager.js",
