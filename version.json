@@ -1,5 +1,5 @@
 {
-  "version": "50b366917e27d2c684e7a57ddbf213f78b9d533b675751a0c46b735b121f1b02",
+  "version": "559dfb28e99edfe9414b6f55145761e733b2966d08bb20b2c217e066aa3d5a22",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "266d27d80e87ec1a9a4932bbfc942abe25687f71c260250cba4d6bf28eca7a73"
+      "revision": "ec3b5a119edc6d1241e58f7f333eb30c3c0ce9e4f81ae7ee7d3b74477feba6b3"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -1207,7 +1207,7 @@
     },
     {
       "path": "./core/drone-view.js",
-      "revision": "c10625ed1592cfe4f29ed68dcfd734ad354c362a370b794dc61940a6ff19cfbc"
+      "revision": "fef0b736843585a80d64687566b5948d0ca0d7b8fe3613da866da520c477f6a7"
     },
     {
       "path": "./core/dynamic-missions.js",
@@ -1219,7 +1219,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "ae5a3cbf5285067159cef2ca672a0e4ff78f33c8849312335dde0fd7a215ad29"
+      "revision": "c992029bba5cbb3eadf79a4637e0c6cff611f1940ba6cdb70fccd8d5608245ea"
     },
     {
       "path": "./core/geometry.js",
@@ -1383,7 +1383,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "577cf8da7edd50731dc903fda6436257f56215741a3f32c11295ff250b948b32"
+      "revision": "e45b099d597623880ccd2f96cb481356c61dc9624c821723d31e657380082c92"
     },
     {
       "path": "./manifest.webmanifest",
@@ -1419,7 +1419,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "f2c7c8820c071ece908993dac1abd3d95e43147dde6ba08fa4f81b30bc3f8ad5"
+      "revision": "6601990340b0b6e890af486e3de7fdeed5d59352560636677550f3e660c08342"
     },
     {
       "path": "./vendor/three.LICENSE",
