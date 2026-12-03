@@ -3,7 +3,7 @@ const teal = 0x629b97, sage = 0x89a8a3, chestnut = 0x9f6b54;
 const ice = 0xd6dfcf;
 
 export function furnishFireStationUpper(city, deck) {
-  const { part, sign } = city;
+  const { part } = city;
   const blockers = [];
   const box = (tint, x, y, z, w, h, d) => part('box', tint, x, deck + y, z, w, h, d);
   const solid = (tint, x, z, w, h, d) => {
@@ -13,21 +13,19 @@ export function furnishFireStationUpper(city, deck) {
   function partition(x, z, w, d, tint = cream) {
     solid(tint, x, z, w, 2.83, d);
   }
-  function entrance(left, right, x, z, label, width = 1.84) {
+  function entrance(left, right, x, z, width = 1.84) {
     const start = x - width / 2, end = x + width / 2;
     partition((left + start) / 2, z, start - left, 0.19);
     partition((end + right) / 2, z, right - end, 0.19);
     box(ice, x, 2.62, z, width, 0.42, 0.19);
     box(chestnut, x, 2.41, z - 0.113, width + 0.22, 0.10, 0.052);
     box(chestnut, x, 2.41, z + 0.113, width + 0.22, 0.10, 0.052);
-    const facesSouth = z < -2;
-    sign(label, 0x794b3f, x, deck + 2.62, z + (facesSouth ? 0.11 : -0.11), width - 0.16, 0.27, 384, 64,
-      facesSouth ? 0 : Math.PI);
+    for (const side of [-1, 1]) box(chestnut, x + side * (width / 2 + 0.025), 1.20, z, 0.09, 2.40, 0.25);
   }
-  entrance(-11.12, -4.42, -7.8, -3.79, 'LOCKER ROOM');
-  entrance(-4.42, 3.25, -0.2, -3.79, 'SHOWERS & WC', 2.05);
-  entrance(-11.12, -4.42, -7.82, -1.36, 'DAY ROOM');
-  entrance(-4.42, 3.25, -0.45, -1.36, 'BUNK ROOM');
+  entrance(-11.12, -4.42, -7.8, -3.79);
+  entrance(-4.42, 3.25, -0.2, -3.79, 2.05);
+  entrance(-11.12, -4.42, -7.82, -1.36);
+  entrance(-4.42, 3.25, -0.45, -1.36);
   partition(-4.42, -7.34, 0.17, 6.91);
   partition(-4.42, 0.95, 0.17, 4.43);
   partition(3.25, -7.34, 0.17, 6.91);
@@ -47,6 +45,18 @@ export function furnishFireStationUpper(city, deck) {
     box(chestnut, x, 0.44, -6.75, 1.81, 0.11, 0.64);
   }
 
+  // Helmets and neatly folded turnout gear above the lockers.
+  for (const x of [-10.35, -8.93, -7.51, -6.09]) {
+    part('round', 0xe9aa3a, x, deck + 2.12, -10.44, 0.36, 0.20, 0.36);
+    part('round', 0xf6c653, x, deck + 2.025, -10.44, 0.44, 0.045, 0.44);
+    box(ink, x + 0.34, 2.07, -10.43, 0.25, 0.14, 0.37);
+    box(0xe0ba60, x + 0.34, 2.153, -10.43, 0.24, 0.045, 0.36);
+  }
+  for (const z of [-9.1, -8.3]) {
+    box(ink, -10.99, 1.82, z, 0.09, 0.12, 0.65);
+    box(0xc78040, -10.83, 1.40, z, 0.20, 0.65, 0.45);
+    box(0xf1cf73, -10.71, 1.25, z, 0.04, 0.09, 0.44);
+  }
   // A washroom with individual showers and toilets around a wide circulation aisle.
   part('plane', 0xb7d4cc, -0.61, deck + 0.027, -7.41, 7.4, 6.91, 1);
   for (const x of [-3.26, -1.42, 0.42, 2.26]) {
@@ -69,11 +79,26 @@ export function furnishFireStationUpper(city, deck) {
     solid(sage, 2.37, z + 0.77, 1.64, 1.87, 0.12);
   }
   solid(teal, -3.88, -6.63, 0.84, 0.81, 2.16);
-  box(ivory, -3.9, 0.86, -6.63, 0.87, 0.12, 2.22);
-  for (const z of [-7.25, -6.03]) {
-    box(0xa0b9af, -3.75, 0.935, z, 0.44, 0.046, 0.61);
-    box(ink, -4.05, 1.015, z, 0.13, 0.22, 0.075);
-    box(0xaed0d2, -4.283, 1.49, z, 0.053, 0.77, 0.98);
+  // Two visibly recessed sinks, framed mirrors and chrome taps.
+  box(ivory, -4.22, 0.86, -6.63, 0.20, 0.12, 2.22);
+  box(ivory, -3.55, 0.86, -6.63, 0.17, 0.12, 2.22);
+  for (const z of [-7.63, -6.64, -5.63]) box(ivory, -3.88, 0.86, z, 0.52, 0.12, 0.24);
+  for (const z of [-7.14, -6.13]) {
+    box(0xa8b9b6, -3.88, 0.825, z, 0.48, 0.035, 0.72);
+    for (const side of [-1, 1]) box(ivory, -3.88, 0.87, z + side * 0.35, 0.49, 0.10, 0.075);
+    part('round', ink, -3.88, deck + 0.85, z, 0.07, 0.012, 0.07);
+    part('round', 0xb8c9cc, -4.12, deck + 1.02, z, 0.075, 0.28, 0.075);
+    box(0xb8c9cc, -4.01, 1.15, z, 0.27, 0.065, 0.065);
+    box(0xb8c9cc, -3.90, 1.09, z, 0.065, 0.13, 0.065);
+    box(ink, -4.28, 1.52, z, 0.06, 0.85, 0.90);
+    box(0xaed0d2, -4.237, 1.52, z, 0.026, 0.76, 0.81);
+    box(0xe4f4e9, -4.217, 1.72, z, 0.012, 0.055, 0.70);
+  }
+  box(0xeadfc9, -4.25, 1.17, -5.42, 0.12, 0.26, 0.19);
+  box(0x6ca8a5, -4.20, 0.98, -5.42, 0.08, 0.13, 0.13);
+  for (const z of [-8.48, -5.1]) {
+    box(ink, -4.25, 1.24, z, 0.10, 0.08, 0.62);
+    box(ivory, -4.14, 1.09, z, 0.12, 0.35, 0.49);
   }
 
   // Quiet room and shared day room face the front windows.
@@ -95,6 +120,16 @@ export function furnishFireStationUpper(city, deck) {
   box(ink, -5.04, 0.93, 2.42, 0.63, 0.12, 1.49);
   box(teal, -5.1, 1.16, 2.72, 0.39, 0.33, 0.38);
 
+  // Personal items on bunks and day-room coffee table.
+  for (const x of [-3.38, -1.19, 1.0, 2.3]) {
+    box(0x93a8a4, x, 0.78, 1.04, 0.73, 0.12, 0.34);
+    box(ink, x, 0.30, 0.79, 0.66, 0.31, 0.30);
+  }
+  for (const [x, z] of [[-9.72, 1.37], [-9.03, 1.52]]) {
+    part('round', ivory, x, deck + 0.57, z, 0.13, 0.15, 0.13);
+    part('tire', chestnut, x + 0.08, deck + 0.58, z, 0.09, 0.09, 0.09, { yaw: Math.PI / 2 });
+  }
+  box(0x6c7f8e, -5.04, 1.02, 1.99, 0.41, 0.055, 0.31);
   for (const [x, z] of [[-8.3, -7.23], [-0.52, -7.42], [-8.12, 1.53], [-0.44, 1.32], [6.18, -2.6]]) {
     box(ink, x, 3.02, z, 1.83, 0.09, 0.28);
     box(0xffedc7, x, 2.953, z, 1.63, 0.05, 0.21);

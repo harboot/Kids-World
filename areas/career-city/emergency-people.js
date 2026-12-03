@@ -19,10 +19,14 @@ const fireCrew = [
     profile: ['#925b43', '#d87938', '#35434b', '#352424', 1.72] },
   { name: 'Firefighter near the pole', x: 5.12, z: -6.06, yaw: 1.05, base: fireStationDeck,
     profile: ['#daaa87', '#e39a4a', '#4c5658', '#76503c', 1.78] },
-  { name: 'Firefighter in the locker room', x: -7.55, z: -8.59, yaw: -0.9, base: fireStationDeck,
+  { name: 'Firefighter in the locker room', x: -8.6, z: -8.60, yaw: 1.15, base: fireStationDeck, duty: 'chat',
     profile: ['#aa7358', '#d67a31', '#334650', '#3b292c', 1.68] },
-  { name: 'Firefighter in the day room', x: -6.83, z: 1.65, yaw: -1.44, base: fireStationDeck,
+  { name: 'Firefighter seated in the locker room', x: -9.29, z: -6.82, yaw: Math.PI, base: fireStationDeck, duty: 'sit',
     profile: ['#e6b895', '#e49d49', '#47545a', '#6f4537', 1.87] },
+  { name: 'Firefighter locker conversation 2', x: -7.22, z: -8.43, yaw: -1.36, base: fireStationDeck, duty: 'chat',
+    profile: ['#996747', '#dd913d', '#3e505b', '#332a29', 1.76] },
+  { name: 'Firefighter locker conversation 3', x: -7.94, z: -9.24, yaw: 0.04, base: fireStationDeck, duty: 'chat',
+    profile: ['#c88e69', '#e2a34c', '#3c454d', '#51413b', 1.79] },
 ];
 
 function batchUniform(THREE, rig, head, mode, material) {
@@ -111,7 +115,17 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
       const [x, z] = worldPoint(lot, crew.x, crew.z);
       root.position.set(x, crew.base, z);
       root.rotation.y = lot.yaw + crew.yaw;
-      const duty = ['radio', 'inspect', 'patrol', 'locker', 'read'][fireCrew.indexOf(crew)];
+      const duty = crew.duty ?? ['radio', 'inspect', 'patrol'][fireCrew.indexOf(crew)];
+      if (duty === 'sit') {
+        // Seat top is 0.495 m above the deck. Bend both thighs forward and
+        // shins down, adjusting the pelvis instead of sinking the whole rig.
+        rig.joints.get('hips').position.y = 0.58;
+        for (const side of ['left', 'right']) {
+          rig.joints.get(side + 'Hip').rotation.x = -Math.PI / 2;
+          rig.joints.get(side + 'Knee').rotation.x = Math.PI / 2;
+          rig.joints.get(side + 'Ankle').rotation.x = 0;
+        }
+      }
       return { root, head, rig, duty, origin: root.position.clone(), yaw: root.rotation.y,
         walk: duty === 'patrol' ? createNpcWalk(rig, { strideScale: 0.72 }) : null,
         pose: createAnimationDistanceGate() };
@@ -168,7 +182,22 @@ export function stationStaff(THREE, scene, kit, services, reducedMotion, notify)
         };
         set('head', duty === 'read' ? 0.22 + wave * 0.06 : slow * 0.11, slow * 0.18);
         set('chest', duty === 'inspect' ? 0.17 + wave * 0.05 : 0.025 * wave, slow * 0.07);
-        if (duty === 'radio') {
+        if (duty === 'chat') {
+          const speaking = reduced ? 0 : Math.max(0, Math.sin(time * 0.85 + index * 2.1));
+          set('head', 0.06 + slow * 0.12, wave * 0.16);
+          set('chest', 0.025 + speaking * 0.055, slow * 0.075);
+          set('rightShoulder', -0.20 - speaking * (0.43 + 0.14 * wave), 0, 0.16 * speaking);
+          set('rightElbow', -0.35 - speaking * (0.70 + wave * 0.20));
+          set('leftShoulder', -0.15 - speaking * 0.20);
+          set('leftElbow', -0.38 - speaking * 0.30);
+        } else if (duty === 'sit') {
+          set('chest', 0.10 + 0.025 * wave);
+          set('head', slow * 0.08, slow * 0.22);
+          set('leftShoulder', -0.35);
+          set('rightShoulder', -0.32 + slow * 0.08);
+          set('leftElbow', -0.78);
+          set('rightElbow', -0.75 + wave * 0.10);
+        } else if (duty === 'radio') {
           set('rightShoulder', -0.52 + slow * 0.09, 0, 0.1);
           set('rightElbow', -1.57 + wave * 0.11);
           set('leftShoulder', wave * 0.12);

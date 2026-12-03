@@ -294,7 +294,7 @@ test('the connected firehouse has four reachable crew rooms and only Bay 01 can 
       obstacle.footprint?.x === x && obstacle.footprint?.z === z && overlaps(obstacle, x, z)));
   }
   for (const name of ['Firefighter at dispatch', 'Firefighter checking gear', 'Firefighter near the pole',
-    'Firefighter in the locker room', 'Firefighter in the day room']) assert.ok(h.object(name));
+    'Firefighter in the locker room', 'Firefighter seated in the locker room', 'Firefighter locker conversation 2', 'Firefighter locker conversation 3']) assert.ok(h.object(name));
 });
 
 test('Paramedic can load each of five patients, drive them back, and guide the stretcher to Treatment', () => {

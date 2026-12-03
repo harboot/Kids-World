@@ -35,7 +35,6 @@ export function buildFireStation(city) {
   wall(red, 0, back + 0.2, site.width - 0.84, 0.4, roof);
   wall(warm, garageRight, -8.78, 0.34, 4.65, roof);
   wall(warm, garageRight, 0.04, 0.34, 6.9, roof);
-  sign('APPARATUS BAY', 0x864739, garageRight - 0.185, 2.43, -4.84, 2.15, 0.34, 384, 60, -Math.PI / 2);
   let cursor = left + 0.42;
   for (const [index, bay] of openings.slice(0, -1).entries()) {
     const start = bay.x - bay.width / 2, end = bay.x + bay.width / 2;
@@ -46,7 +45,6 @@ export function buildFireStation(city) {
       part('box', warm, bay.x + side * (bay.width / 2 + 0.11), 2.05, front + 0.013, 0.17, 3.88, 0.14);
       part('plane', 0xe8c490, bay.x + side * 1.67, curb + 0.018, 1.0, 0.11, 6.7, 1);
     }
-    sign('BAY 0' + (index + 1), 0x793d34, bay.x, 3.74, back + 0.46, 2.35, 0.37);
     cursor = end;
   }
   wall(red, (cursor + garageRight - 0.42) / 2, front - 0.22, garageRight - 0.42 - cursor, 0.44, roof);
@@ -75,7 +73,6 @@ export function buildFireStation(city) {
     part('box', warm, x, 2.39, back + 0.536, 0.058, 0.58, 0.034);
     part('box', 0xb56047, x, 2.10, back + 0.565, 0.12, 0.18, 0.080);
   }
-  sign('GEAR SERVICE', 0x864739, -3.91, 3.06, back + 0.45, 2.09, 0.34);
 
   const upperRoof = deck + 3.22;
   const doorLeft = 6.37, doorRight = 8.83;
@@ -158,16 +155,15 @@ export function buildFireStation(city) {
   }
   part('pole', 0xd0a451, pole.x, (deck + 1.8 + curb) / 2, pole.z, 0.15, deck + 1.8 - curb, 0.15);
   part('round', 0xd8a86b, pole.x, curb + 0.043, pole.z, 1.36, 0.083, 1.36);
-  sign('FIRE POLE', 0x864739, pole.x, deck + 1.69, opening.back - 0.17, 2.15, 0.34);
   // Dispatch counter downstairs and a small crew bench and noticeboard upstairs.
   wall(dark, 5.25, -3.12, 1.07, 1.65, 1.05);
   part('box', plaster, 5.26, 1.09, -3.14, 1.23, 0.12, 1.79);
   part('box', glass, 5.24, 1.38, -3.55, 0.72, 0.45, 0.135);
-  sign('DISPATCH', 0x7f4339, 5.29, 2.05, -3.73, 1.36, 0.32);
   // Facade depth, roof parapet and a compact hose-drying tower.
   const trim = 0xe9d5b5, brick = 0xa94d40, metal = 0x53666a;
-  for (const x of [-11.12, -5.2, 0.85, 5.25, 11.12]) {
-    part('box', brick, x, deck + 1.6, front + 0.07, 0.34, 2.82, 0.23);
+  for (const x of [-11.12, -5.69, -0.37, 4.975, 11.12]) {
+    part('box', brick, x, deck + 1.64, front + 0.07, 0.34, 2.42, 0.23);
+    part('box', trim, x, deck + 0.43, front + 0.14, 0.46, 0.16, 0.30);
     part('box', trim, x, deck + 2.99, front + 0.16, 0.54, 0.19, 0.35);
   }
   for (const y of [deck + 0.32, upperRoof - 0.12]) {
@@ -216,6 +212,46 @@ export function buildFireStation(city) {
     part('box', 0xe1b65d, -8.0 + i * 0.43, curb + 0.009, front + 1.23, 0.24, 0.018, 0.77, { yaw: -0.45 });
     part('box', 0xe1b65d, -2.1 + i * 0.43, curb + 0.009, front + 1.23, 0.24, 0.018, 0.77, { yaw: -0.45 });
   }
+  // Decorative masonry courses and a small emblem on the solid crew-side wall.
+  for (const y of [0.48, 0.74]) {
+    part('box', 0x91443a, 4.6, y, front + 0.035, 2.8, 0.17, 0.08);
+    part('box', 0x91443a, 10.25, y, front + 0.035, 1.55, 0.17, 0.08);
+  }
+  part('box', trim, 4.64, 2.38, front + 0.055, 1.25, 1.38, 0.14);
+  part('box', dark, 4.64, 2.38, front + 0.137, 1.08, 1.18, 0.06);
+  part('box', 0xe8ae57, 4.64, 2.38, front + 0.184, 0.23, 0.8, 0.04);
+  part('box', 0xe8ae57, 4.64, 2.38, front + 0.211, 0.8, 0.23, 0.035);
+  part('round', 0xb34a39, 4.64, 2.38, front + 0.245, 0.38, 0.055, 0.38, { pitch: Math.PI / 2 });
+  for (const x of [-8.35, -3.03, 2.29, 7.66]) {
+    part('box', trim, x, deck + 2.61, front + 0.12, 4.13, 0.13, 0.25);
+    part('box', 0xc3a789, x, deck + 2.70, front + 0.10, 3.97, 0.065, 0.18);
+    for (const side of [-1, 1]) {
+      part('box', trim, x + side * 1.94, deck + 1.64, front + 0.133, 0.105, 1.60, 0.115);
+    }
+  }
+  // Wall-mounted downpipes, outside the windows and vehicle entrances.
+  for (const x of [left + 0.15, room.right - 0.15]) {
+    part('pole', metal, x, 2.6, front + 0.21, 0.12, 4.65, 0.12);
+    for (const y of [1.1, 3.3]) part('box', dark, x, y, front + 0.18, 0.20, 0.10, 0.19);
+  }
+  // Apparatus equipment: breathing cylinders, rescue axes, extinguishers.
+  for (const x of [-4.47, -3.86, -3.25]) {
+    part('round', 0xc5c4aa, x, 1.49, back + 0.55, 0.25, 0.68, 0.25);
+    part('round', dark, x, 1.87, back + 0.55, 0.16, 0.10, 0.16);
+    for (const y of [1.34, 1.66]) part('box', dark, x, y, back + 0.69, 0.27, 0.07, 0.06);
+  }
+  for (const x of [-0.85, 0.12, 1.08]) {
+    part('box', 0xb88a55, x, 2.17, back + 0.52, 0.075, 0.74, 0.075);
+    part('box', 0xaeb7b7, x + 0.12, 2.50, back + 0.53, 0.32, 0.19, 0.10);
+  }
+  for (const x of [3.55, 8.95]) {
+    part('round', 0xd54838, x, 0.69, back + 0.66, 0.30, 0.72, 0.30);
+    part('box', dark, x, 1.10, back + 0.66, 0.18, 0.10, 0.13);
+    part('box', 0xe9e1c7, x, 0.73, back + 0.82, 0.17, 0.17, 0.025);
+  }
+  part('box', dark, 5.29, 1.21, -2.59, 0.24, 0.13, 0.32);
+  part('pole', dark, 5.34, 1.40, -2.65, 0.025, 0.30, 0.025);
+  part('box', 0xeae1c9, 5.0, 1.17, -2.84, 0.30, 0.035, 0.40);
   const furnished = furnishFireStationUpper(city, deck);
   const perimeter = [
     { x: 0, z: b - 0.05, w: r - l, d: 0.19 }, { x: 0, z: frontDeck + 0.05, w: r - l, d: 0.19 },
