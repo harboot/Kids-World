@@ -1,5 +1,5 @@
 {
-  "version": "44fd7195eb635d00957743ad293f1b0aaa108612a96d4a325903492ceb52f6b6",
+  "version": "1bfea6b4d9576e44049890e21bc5a238a6cebdc85d729b83ea3cc354a4d66ed3",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "0ccde500834cf2615b9e8de9d1d9443dab133a6e10ec05b6d8193cbd082510cb"
+      "revision": "dd234c26edf9097dc0e6a6b72a3ce09323d9e286eac9ba841369210cdd348e3a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -126,6 +126,10 @@
       "revision": "67a077d079378c8790e2be75924cb605475d740177faadfa84f35faf02682c57"
     },
     {
+      "path": "./areas/career-city/cedar-frontage.js",
+      "revision": "b28b32c3ecc4fdbc22bf4bde821ef7929051b85af0fd294f90d611a80bfe3d18"
+    },
+    {
       "path": "./areas/career-city/daylight.js",
       "revision": "18e61be7341f22ce94fc2bee599e7902c0fa4173f395c5a5b6862200552b3776"
     },
@@ -183,7 +187,7 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "90b34e5b4f5f8cd912c220c6a0e56606c6347f4a0678a751911e79aaa8ab5e3a"
+      "revision": "a8da4229eb82f39fd014ef6a99cb2a94bcea061d9011612d92ad858eff5ec37b"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -199,7 +203,7 @@
     },
     {
       "path": "./areas/career-city/layout.js",
-      "revision": "3667b4477b930b1a166d684bf351a1cb947307c4f6fac55f3912c2f56b513841"
+      "revision": "8b4e376d48e656bd01f50e3319aaa72bc12594ed174aed4d7541f82cf461f28a"
     },
     {
       "path": "./areas/career-city/metadata.js",
@@ -207,7 +211,7 @@
     },
     {
       "path": "./areas/career-city/north-frontage.js",
-      "revision": "38c0c824239518f9ffcf91dc881aad8d32b6a7034448450243bd9aa3b230a871"
+      "revision": "f4db81c8f92a1cf48196d1538dfa034bdd5e6f89b99613fb3fb92a18d8c10f2e"
     },
     {
       "path": "./areas/career-city/office-lettering.js",
@@ -259,7 +263,7 @@
     },
     {
       "path": "./areas/career-city/street-furniture.js",
-      "revision": "e95e72d95c41bf9e829b70e1dd3e4c926aa48564c88fbb5e402ed0b144c5f3d6"
+      "revision": "2a7639a1146d8850700dd031eab563af724372f5abce47b17d3e6206e1b1927b"
     },
     {
       "path": "./areas/career-city/streets.js",
