@@ -36,7 +36,7 @@ export function addInfill(city, { kind, width, depth, floors, label, display, to
   } else if (label) {
     addStore(city, width, depth, body, trim, label, display);
   } else {
-    addTower(city, width, depth, floors, tower);
+    return addTower(city, width, depth, floors, tower);
   }
 }
 

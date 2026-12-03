@@ -132,7 +132,7 @@ test('the new workshop facade and bank portico keep their entrances open', async
   }
 });
 
-test('west-facing Slate office has a walkable lobby and closed future elevator', () => {
+test('west-facing Slate office has a walkable lobby and elevator', () => {
   const slate=infillLots.find(lot=>lot.tower==='slate');
   const cedar=infillLots.find(lot=>lot.tower==='cedar');
   assert.equal(slate.yaw,-Math.PI/2);
@@ -140,4 +140,27 @@ test('west-facing Slate office has a walkable lobby and closed future elevator',
   assert.ok(slate.width*slate.depth>2*12*7);
   const [x,z]=worldPoint(slate,0,slate.depth/2);
   assert.ok(x<0&&Math.abs(z-slate.z)<1e-6);
+});
+
+test('HARBOOT rooftop elevator works in both directions and roof railings are height-aware', async () => {
+  const {default:city}=await areas['career-city'].loadModule();
+  const world=city.load({THREE,scene:new THREE.Scene()});
+  const up=world.interactions.find(i=>i.label==='Go up to rooftop');
+  const down=world.interactions.find(i=>i.label==='Go down to lobby');
+  let destination;
+  const relocate=p=>{destination=p;};
+  assert.ok(up.reachable({y:.12+1.68}));
+  assert.ok(!down.reachable({y:.12+1.68}));
+  up.act({relocate});
+  const deck=destination.elevation;
+  assert.ok(deck>30);
+  assert.equal(world.getGroundHeight(destination.x,destination.z,deck),deck);
+  assert.ok(down.reachable({y:deck+1.68}));
+  assert.ok(!up.reachable({y:deck+1.68}));
+  const lot=infillLots.find(l=>l.tower==='slate');
+  const [x,z]=worldPoint(lot,3.5,0);
+  assert.equal(world.blocksGround(x,z,PLAYER_RADIUS,deck,destination),true);
+  assert.equal(world.blocksGround(x,z,PLAYER_RADIUS,.12,destination),false);
+  down.act({relocate});
+  assert.equal(destination.elevation,.12);
 });

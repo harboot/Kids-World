@@ -3,6 +3,7 @@ import { face } from './facade.js';
 import { addSolarPanels } from './roof-details.js';
 import { curb } from './streets.js';
 import { addSlateLobby } from './office-lobby.js';
+import { addSlateRoof } from './office-rooftop.js';
 
 const limestone = 0xd7c7aa;
 const roofSurface = 0xb4b5a7;
@@ -106,6 +107,7 @@ export function addTower(city, width, depth, floors, id) {
       addRoofPlanters(part, shaft.x, podiumTop + 0.04, depth / 2 - gap * 0.42, width * 0.29);
     }
   }
+  if(walkable)return addSlateRoof(city,shaft,top);
   addRoofEdge(part, shaft, top, design.trim);
   addCrown(part, shaft, top, design);
 }

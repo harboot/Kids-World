@@ -11,6 +11,7 @@ import { furnishEmergencyStation } from './emergency-stations.js';
 import { buildFireStation, fireStationTraversal } from './fire-station.js';
 import { buildPoliceStation, policeStationTraversal } from './police-station.js';
 import { addInfill } from './infill.js';
+import { slateRoofTraversal } from './office-rooftop.js';
 import { addLandscapeDetails } from './landscape-details.js';
 import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js';
 import { metadata } from './metadata.js';
@@ -125,7 +126,11 @@ export default {
       const service = services.find(entry => entry.site === lot.id);
       if (service) furnishEmergencyStation(station, service);
     }
-    for (const [index, lot] of infillLots.entries()) addInfill(localCity(lot), lot, index);
+    let slateRoof;
+    for (const [index, lot] of infillLots.entries()) {
+      const result=addInfill(localCity(lot), lot, index);
+      if(lot.tower==='slate')slateRoof=slateRoofTraversal(lot,result);
+    }
     addStreetscape(city, localCity);
     addDistrictDecor(city);
     addPocketSpaces(localCity);
@@ -150,9 +155,9 @@ export default {
     const visit = {
       ...daylight,
       stepCameraDamping: 13,
-      getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args)),
-      getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args)),
-      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args),
+      getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args)),
+      getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args), slateRoof.getCeilingHeight(...args)),
+      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args),
       canDropFrom: (...args) => fireStation.canDropFrom(...args) || policeStation.canDropFrom(...args),
       obstacles,
       collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: playerRadius }),
@@ -163,7 +168,7 @@ export default {
       },
     };
     emergency.connect(visit);
-    visit.interactions.push(fireStation.interaction);
+    visit.interactions.push(fireStation.interaction,...slateRoof.interactions);
     const { reset, unload } = visit;
     visit.reset = () => { fireStation.reset(); reset(); };
     visit.unload = () => { fireStation.reset(); unload(); };

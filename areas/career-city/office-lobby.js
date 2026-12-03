@@ -1,7 +1,7 @@
 import { curb } from './streets.js';
 
 // Local +Z faces the street. Keep these coordinates available for the
-// future elevator/rooftop interaction; no transport is enabled yet.
+// rooftop interaction; both doors share the same local anchor.
 export const slateElevator = Object.freeze({ x: 0, z: -8.1, width: 2.8, depth: 3.0, entranceZ: -6.6 });
 const stone=0xd8d2c5, ivory=0xe9e8df, navy=0x405661, steel=0xaabbbd, glass=0x6c9aa9,
   wood=0xb68c65, teal=0x527f82, graphite=0x35454b, white=0xf5ecda;
@@ -21,7 +21,10 @@ export function addSlateLobby(city, width, depth, design) {
   // A real walkable shell, not a solid tower block behind a decorative door.
   box(stone,0,curb/2,0,width,curb,depth);
   collide(0,0,width,depth,curb);
-  for(const x of [left+t/2,right-t/2])wall(ivory,x,0,t,depth);
+  // Side walls terminate at the corner cladding rather than sharing an
+  // exposed coplanar face with the front mullions.
+  const sideEnd=front-.32;
+  for(const x of [left+t/2,right-t/2])wall(ivory,x,(back+sideEnd)/2,t,sideEnd-back);
   wall(ivory,0,back+t/2,width-2*t,t);
   // Ceiling is the underside of the upper storeys.
   box(white,0,top-.09,0,width-2*t,.18,depth-2*t);
@@ -37,13 +40,13 @@ export function addSlateLobby(city, width, depth, design) {
     const a=door/2+jamb,b=width/2-t,span=b-a,x=side*(a+b)/2;
     wall(stone,x,front-t/2,span,t,curb,curb+.36,false);
     wall(navy,side*(door/2+jamb/2),front-.10,jamb,.28,curb,top);
-    wall(navy,side*(width/2-t/2),front-.10,t,.28,curb,top);
+    wall(navy,side*(width/2-.12),front-.14,.34,.36,curb,top);
     wall(ivory,x,front-t/2,span,t,paneTop,top,false);
     if(city.glaze)city.glaze(x,(curb+.36+paneTop)/2,front-.12,span-.025,paneTop-curb-.36,.055);
     else box(glass,x,(curb+.36+paneTop)/2,front-.12,span-.025,paneTop-curb-.36,.055);
     collide(x,front-.12,span,.18,top);
-    for(const y of [curb+.37,1.45,paneTop])box(navy,x,y,front-.12,span,.065,.11);
-    box(navy,x,(paneTop+curb+.36)/2,front-.12,.07,paneTop-curb-.36,.10);
+    for(const y of [curb+.37,1.45,paneTop])box(navy,x,y,front-.075,span-.025,.065,.13);
+    box(navy,x,(paneTop+curb+.36)/2,front-.055,.07,paneTop-curb-.40,.14);
     // Fixed open door leaves beside the opening, not across its path.
     box(steel,side*1.28,1.42,front+.39,.075,2.60,.66);
     box(navy,side*1.28,1.42,front+.75,.12,2.60,.07);
@@ -114,8 +117,7 @@ export function addSlateLobby(city, width, depth, design) {
     box(0x789caa,x-side*.054,2.1,z,.028,1.22,1.66);
     for(let i=0;i<3;i++)box(white,x-side*.076,2.43-i*.22,z,.015,.075,1.02);
   }
-  // Elevator bank, closed doors for this phase. The cab footprint stays
-  // unobstructed and aligns with the tower above for the rooftop feature.
+  // Closed elevator doors are the interaction point for instant travel.
   const e=slateElevator, ew=e.width, ed=e.depth;
   for(const x of [-ew/2+.10,ew/2-.10])wall(stone,x,e.z,.20,ed);
   wall(stone,0,e.z-ed/2+.10,ew,.20);
