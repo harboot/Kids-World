@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createWorldManager } from '../core/world-manager.js';
 import { createPlayer } from '../core/player.js';
-import { PLAYER_RADIUS } from '../core/movement.js';
+import { PLAYER_RADIUS, walkElevation } from '../core/movement.js';
 import { areas } from '../game.js';
 
 test('Career City imports, builds, resets and updates with real Three.js',async t=>{
@@ -21,6 +21,16 @@ test('Career City imports, builds, resets and updates with real Three.js',async 
   assert.ok(visit?.area);
   assert.equal(visit.area.missionStatus.missions.length,4);
   assert.equal(visit.scene.getObjectByName('Koi pond fish').children.length,8);
+  const {koiGarden:g}=await import('../areas/career-city/layout.js');
+  const {gardenBlocks}=await import('../areas/career-city/koi-garden.js');
+  assert.ok(visit.scene.getObjectByName('Koi garden curved loop'));
+  assert.ok(gardenBlocks(g.x+4,g.z,PLAYER_RADIUS));
+  let from={x:g.x,z:g.z-g.bridgeHalfLength-.5},feet=0;
+  for(let z=from.z;z<=g.z+g.bridgeHalfLength+.5;z+=.1){
+    const next=walkElevation(visit.area,from,g.x,z,feet,true);
+    assert.notEqual(next,null,'expanded bridge center at '+z);
+    from={x:g.x,z};feet=next;
+  }
   worlds.update(.016,camera.position);
   worlds.reset();
   worlds.update(.016,camera.position);

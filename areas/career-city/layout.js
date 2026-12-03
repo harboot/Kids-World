@@ -118,7 +118,7 @@ export const infillLots = infill.map(([kind, x, z, yaw, width, depth, floors = 1
 export const northFrontage = Object.freeze({ sidewalkZ: -86, fenceZ: -85.25, houseFrontZ: -80.5, houseBackZ: -72.5, plotWidth: 10 });
 
 export const eastFrontage=Object.freeze({sidewalkX:90,fenceX:89.35,frontX:85.5,backX:77.5,plotWidth:10});
-export const koiGarden=Object.freeze({x:32,z:-61,width:17.5,depth:10.3,rx:4.7,rz:2.85,bridgeHalfWidth:1.04,bridgeHalfLength:4.35});
+export const koiGarden=Object.freeze({x:41,z:-61,width:34.8,depth:13.4,rx:9.8,rz:3.9,bridgeHalfWidth:1.30,bridgeHalfLength:5.85});
 
 export const footpaths = [
   [[-90, -59], [-85, -59], [-85, -53], [-70, -53], [-70, -62], [-54, -62], [-54, -66], [-54, -86]],
@@ -126,7 +126,7 @@ export const footpaths = [
   // West-facing entrances and a path between the enlarged office and Cedar.
   [[-5, -65.3], [-2.5, -65.3]],
   [[-5, -56.15], [-3, -56.15]],
-  [[-5, -61.23], [22.6, -61.23], [22.6, -53.5], [42, -53.5], [42, -58], [56, -58]],
+  [[-5, -61.23], [22.6, -61.23], [22.6, -53.5], [56, -53.5], [56, -58]],
   [[-72, -12], [-72, 5], [-54, 5], [-30, 5], [-30, 1], [-13, 1]],
   [[-54, 5], [-55, 14], [-55, 20]],
   [[0, -14], [0, -5]],

@@ -250,3 +250,23 @@ test('koi bridge is walkable while water is blocked',async()=>{
  assert.equal(walkElevation(world,{x:g.x+2,z:g.z-4},g.x+2,g.z,0,true),null);
  assert.equal(scene.getObjectByName('Koi pond fish').children.length,8);
 });
+
+test('expanded koi garden has a larger organic shoreline, clear bridge landings and safe perimeter',async()=>{
+ const {koiGarden:g}=await import('../areas/career-city/layout.js');
+ const {pondPoint,pondContains,gardenBlocks,bridgeHeight}=await import('../areas/career-city/koi-garden.js');
+ assert.ok(g.rx>=9&&g.rz>=3.8&&g.width>=30);
+ assert.notEqual(Math.abs(pondPoint(0)[0]),Math.abs(pondPoint(Math.PI)[0]));
+ for(const side of [-1,1]){
+   assert.ok(pondContains(g.x+side*5,g.z));
+   assert.ok(gardenBlocks(g.x+side*5,g.z,PLAYER_RADIUS));
+   assert.equal(gardenBlocks(g.x,g.z+side*g.bridgeHalfLength,PLAYER_RADIUS),false);
+   assert.equal(gardenBlocks(g.x,g.z+side*(g.bridgeHalfLength+.65),PLAYER_RADIUS),false);
+   assert.equal(bridgeHeight(g.z+side*g.bridgeHalfLength),0);
+ }
+ const {default:city}=await areas['career-city'].loadModule();
+ const scene=new THREE.Scene(),world=city.load({THREE,scene});
+ for(const name of ['Koi garden curved loop','Koi garden west entrance','Koi garden east entrance','Koi pond transparent water'])
+   assert.ok(scene.getObjectByName(name),name);
+ for(const [x,z] of [[22.6,-61.23],[22.6,-53.5],[41,-53.5],[56,-53.5],[56,-58]])
+   assert.notEqual(walkElevation(world,{x,z},x,z,0,true),null,'city path at '+x+','+z);
+});
