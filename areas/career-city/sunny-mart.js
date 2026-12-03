@@ -31,14 +31,17 @@ export function addSunnyMart(city,width,depth){
  for(const x of [-2.15,2.15]){
    floor(teal,x,front+2.5,.09,4.5,.102);
  }
+ // Split wall colors into actual adjacent wall sections, not duplicate skins.
  for(const side of [-1,1]){
    const x=side*(width/2-t/2);
-   wall(white,x,-t/2,t,depth-t);
-   box(teal,x+side*.012,1.0,0,t+.04,1.68,depth-.52);
-   box(mint,x+side*.028,3.65,0,t+.068,.20,depth-.52);
+   wall(teal,x,t/2,t,depth-t,curb,1.84,false);
+   wall(white,x,t/2,t,depth-t,1.84,top,false);
+   collide(x,t/2,t,depth-t,top);
+   box(mint,x+side*(t/2+.024),3.65,0,.038,.20,depth-.58);
  }
- wall(white,0,back+t/2,width-2*t,t);
- box(teal,0,1.0,back+t/2-.025,width-2*t,1.68,t+.05);
+ wall(teal,0,back+t/2,width,t,curb,1.84,false);
+ wall(white,0,back+t/2,width,t,1.84,top,false);
+ collide(0,back+t/2,width,t,top);
  // Raised flat roof, distinct parapet and rounded-color canopy band.
  box(white,0,top+.14,0,width+.34,.28,depth+.34);
  box(teal,0,top+.38,front+.10,width+.55,.36,.26);
@@ -61,7 +64,8 @@ export function addSunnyMart(city,width,depth){
    for(const y of [windowBottom,1.65,windowTop])box(deep,cx,y,front-.045,span,.075,.13);
    wall(deep,side*(door/2+.08),front-.10,.16,.30,curb,top);
    // Parked-open glazed door leaves, aligned outside the opening.
-   box(steel,side*(door/2+.23),1.62,front+.40,.08,2.95,.72);
+   for(const y of [.19,3.05])box(steel,side*(door/2+.23),y,front+.40,.08,.12,.72);
+   box(steel,side*(door/2+.23),1.62,front+.065,.08,2.76,.08);
    glaze(side*(door/2+.23),1.62,front+.40,.035,2.57,.55);
    box(deep,side*(door/2+.23),1.62,front+.79,.12,2.95,.08);
    collide(side*(door/2+.23),front+.40,.12,.80,3.10);
@@ -70,15 +74,14 @@ export function addSunnyMart(city,width,depth){
  box(deep,0,3.17,front+.03,door+.32,.16,.29);
  box(teal,0,4.48,front+.12,width-.30,1.42,.24);
  box(gold,0,3.86,front+.26,width-.44,.18,.12);
- sign('SUNNYMART',teal,0,4.54,front+.255,8.8,1.02,768,120);
- // Sun emblem on the main fascia, no external textures.
+ sign('SUNSET MART',teal,0,4.54,front+.275,8.8,1.02,768,120);
+ // Two mountain silhouettes overlap the lower half of a warm setting sun.
  for(const side of [-1,1]){
-   const x=side*5.35;
-   part('round',gold,x,4.55,front+.30,.64,.10,.64,{pitch:Math.PI/2});
-   for(let i=0;i<8;i++){
-     const a=i*Math.PI/4;
-     part('box',gold,x+Math.cos(a)*.47,4.55+Math.sin(a)*.47,front+.355,.22,.085,.06,{roll:a});
-   }
+   const x=side*5.55;
+   part('round',0xffad43,x,4.62,front+.31,.80,.075,.80,{pitch:Math.PI/2});
+   part('roof',0x355a66,x-.25,4.35,front+.39,.91,.59,.18);
+   part('roof',0x527c75,x+.32,4.31,front+.49,.85,.53,.17);
+   box(cream,x,4.04,front+.37,1.35,.045,.06);
  }
  // Broad striped canopy; no posts across the pedestrian entrance.
  box(deep,0,3.49,front+.62,width+.18,.20,1.52);
@@ -90,53 +93,134 @@ export function addSunnyMart(city,width,depth){
  // Floor finish and contrasting central aisle; tile gaps avoid z-fighting.
  floor(0xf3e8cf,0,0,width-2*t,depth-2*t);
  for(let z=-5.5;z<=5.5;z+=1.25)for(let x=-6.75;x<=6.75;x+=1.5)
-   floor((Math.round((z+5.5)/1.25)+Math.round((x+6.75)/1.5))%2?0xeadfca:0xf7efdc,x,z,1.47,1.22,curb+.019);
- floor(0xdce8cd,0,-.2,2.55,12.85,curb+.026);
- floor(deep,0,front-.65,2.7,.85,curb+.031);
- // Open shelving with a simple low-poly product assortment.
- function shelf(x,z,w,d,variant){
-   const h=1.72;
-   solid(wood,x,z,w,h,d*.34);
-   for(const dx of [-w/2+.07,w/2-.07])box(deep,x+dx,curb+h/2,z,.14,h,d);
-   for(let row=0;row<3;row++){
-     const y=curb+.26+row*.54;
-     box(white,x,y,z,w,.075,d);
-     box(teal,x,y+.035,z+d/2+.015,w,.08,.055);
-     for(let i=0;i<Math.floor(w/.32);i++)for(const side of [-1,1]){
-       const px=x-w/2+.21+i*.32,pz=z+side*d*.31;
-       const c=productColors[(i+row+variant+(side>0?2:0))%productColors.length];
-       const hh=.18+.055*((i+variant+row)%3);
-       if((i+row)%3===0)part('pole',c,px,y+.045+hh/2,pz,.14,hh,.14);
-       else box(c,px,y+.045+hh/2,pz,.20,hh,.19);
+   floor((Math.round((z+5.5)/1.25)+Math.round((x+6.75)/1.5))%2?0xeadfca:0xf7efdc,x,z,1.47,1.22,curb+.035);
+ floor(0xdce8cd,0,-.2,2.55,12.85,curb+.06);
+ floor(deep,0,front-.65,2.7,.85,curb+.085);
+ // Product geometry is shared by island shelves, wall racks and chillers.
+ function product(x,y,z,k,face=1){
+   const c=productColors[k%productColors.length],kind=k%6;
+   if(kind===0||kind===3){
+     const h=kind===0?.27:.34;
+     part('pole',c,x,y+h/2,z,.145,h,.145);
+     part('pole',cream,x,y+h+.032,z,.085,.06,.085);
+     part('pole',white,x,y+h*.48,z,.151,.095,.151);
+   }else if(kind===2){
+     part('pole',c,x,y+.12,z,.19,.24,.19);
+     part('pole',steel,x,y+.246,z,.198,.024,.198);
+     part('pole',cream,x,y+.12,z,.198,.085,.198);
+   }else{
+     const w=kind===4?.17:.23,h=kind===4?.32:.25;
+     box(c,x,y+h/2,z,w,h,.18);
+     box(cream,x,y+h*.58,z+face*.096,w*.73,.09,.012);
+     box(kind===5?gold:white,x,y+h*.84,z+face*.104,w*.45,.025,.012);
+   }
+ }
+ function shelf(x,z,w,d,variant,wallSide=0){
+   const h=wallSide?2.55:1.85,th=.14,inner=w-2*th-.032;
+   // End panels, back and shelves occupy separate volumes. Boards stop short
+   // of the uprights and backing; trim sits clear of the white shelf edge.
+   for(const side of [-1,1])box(deep,x+side*(w/2-th/2),curb+h/2,z,th,h,d);
+   const backZ=wallSide?z-wallSide*(d/2-.055):z;
+   box(wood,x,curb+h/2,backZ,inner,h-.045,.10);
+   const rows=wallSide?4:3;
+   for(let row=0;row<rows;row++){
+     const y=curb+.22+row*.55;
+     for(const face of wallSide?[wallSide]:[-1,1]){
+       const sd=wallSide?d-.15:d/2-.08;
+       const pz=wallSide?z+face*.045:z+face*(.06+sd/2);
+       box(white,x,y,pz,inner,.075,sd);
+       const edge=pz+face*(sd/2+.019);
+       box(teal,x,y+.006,edge,inner-.025,.058,.032);
+       for(let i=0;i<Math.floor(inner/.31);i++){
+         const px=x-inner/2+.18+i*.31;
+         product(px,y+.044,pz,variant+i+row*2+(face>0?1:0),face);
+       }
      }
    }
-   collide(x,z,w,d,curb+h);
+   box(deep,x,curb+h+.055,z,w-.015,.09,d-.025);
+   collide(x,z,w,d,curb+h+.10);
  }
  for(const x of [-3.55,3.55])for(const z of [-2.8,.5])shelf(x,z,3.25,1.02,Math.round(x+z+9));
- // Refrigerators line the east wall with colored bottles visible through glass.
- for(const [k,z] of [-4.7,-2.8,-.9].entries()){
-   const x=right-1.0;
-   solid(white,x,z,1.05,2.36,1.65);
-   box(0x477b88,x-.54,1.41,z,.05,1.83,1.45);
-   for(let row=0;row<3;row++)for(let i=0;i<4;i++){
-     const pz=z-.54+i*.36,y=.53+row*.51;
-     part('pole',productColors[(i+row+k)%6],x-.59,y,pz,.13,.28,.13);
-     box(white,x-.63,y-.18,pz,.11,.055,.34);
+ // Back wall: tall racks on either side of the produce sign/central aisle.
+ for(const [i,x] of [-5.65,5.65].entries())shelf(x,back+.67,4.8,.75,i+3,1);
+ // West-wall racks rotate the common shelf geometry into the aisle.
+ function rotatedShelf(x,z,w,d,variant){
+   // Local shelf +Z points toward +X; preserve exact rotated collision bounds.
+   const facade={
+     part(shape,c,u,y,v,a,b,e,options={}){part(shape,c,x+v,y,z-u,a,b,e,{...options,yaw:(options.yaw??0)+Math.PI/2});},
+     collide(u,v,a,b,h){collide(x+v,z-u,b,a,h);}
+   };
+   // A small dedicated wall-rack frame uses the same product palette.
+   const H=2.6,inner=w-.28;
+   for(const s of [-1,1])facade.part('box',deep,s*(w/2-.065),curb+H/2,0,.13,H,d);
+   facade.part('box',wood,0,curb+H/2,-d/2+.055,inner,H-.04,.10);
+   for(let row=0;row<4;row++){
+     const y=curb+.24+row*.55;
+     facade.part('box',white,0,y,.045,inner,.075,d-.15);
+     facade.part('box',teal,0,y+.006,d/2-.01,inner-.025,.058,.032);
+     for(let i=0;i<Math.floor(inner/.30);i++){
+       const u=-inner/2+.18+i*.30,c=productColors[(variant+i+row)%6];
+       if((i+row)%3===0){
+         facade.part('pole',c,u,y+.18,.04,.15,.27,.15);
+         facade.part('pole',cream,u,y+.335,.04,.09,.04,.09);
+       }else{
+         facade.part('box',c,u,y+.19,.04,.22,.28,.18);
+         facade.part('box',cream,u,y+.20,.14,.15,.10,.015);
+       }
+     }
    }
-   glaze(x-.70,1.41,z,.035,1.87,1.46);
-   box(steel,x-.73,1.25,z+.57,.06,.32,.06);
+   facade.part('box',deep,0,curb+H+.055,0,w-.015,.09,d-.025);
+   facade.collide(0,0,w,d,curb+H+.10);
+ }
+ for(const [i,z] of [-4.1,-.9,2.0].entries())rotatedShelf(left+.65,z,2.85,.78,i+1);
+ // Four glass-fronted refrigerated cases: hollow frame, shelves, labels and bottles.
+ for(const [k,z] of [-4.65,-2.78,-.91,.96].entries()){
+   const x=right-.78,w=1.12,d=1.73,h=2.58;
+   box(white,x,curb+.13,z,w,.26,d);
+   box(white,x,curb+h-.13,z,w,.26,d);
+   box(0x477b88,x+w/2-.065,curb+h/2,z,.13,h-.54,d-.28);
+   for(const side of [-1,1])box(white,x,curb+h/2,z+side*(d/2-.065),w,h-.54,.13);
+   for(let row=0;row<4;row++){
+     const y=curb+.36+row*.49;
+     box(white,x-.025,y,z,w-.16,.065,d-.29);
+     for(let i=0;i<5;i++){
+       const pz=z-.59+i*.29,c=productColors[(i+row+k)%6];
+       part('pole',c,x-.14,y+.18,pz,.16,.27,.16);
+       part('pole',cream,x-.14,y+.34,pz,.09,.045,.09);
+       part('pole',white,x-.14,y+.18,pz,.168,.08,.168);
+     }
+   }
+   glaze(x-w/2-.025,curb+h/2,z,.035,h-.53,d-.22);
+   for(const side of [-1,1])box(steel,x-w/2-.055,curb+h/2,z+side*(d/2-.105),.07,h-.46,.08);
+   box(steel,x-w/2-.09,1.38,z+.55,.07,.32,.07);
+   sign(k%2?'DAIRY':'COLD DRINKS',teal,x-w/2-.075,curb+h-.13,z,d-.17,.17,256,48,-Math.PI/2);
+   collide(x,z,w+.18,d,curb+h);
  }
  // Fruit and vegetable crates at the back left; clear central cross-aisle.
  for(const [k,x] of [-6.4,-3.8,3.8,6.3].entries()){
-   const z=back+1.05;
-   solid(wood,x,z,1.9,.78,1.12);
-   box(0x83613f,x,curb+.80,z,1.72,.06,.96);
+   const z=back+2.05;
+   solid(wood,x,z,1.9,.72,1.12);
+   box(0x83613f,x,curb+.745,z,1.72,.035,.96);
+   for(const s of [-1,1]){
+     box(wood,x+s*.895,curb+.84,z,.11,.18,1.12);
+     box(wood,x,curb+.84,z+s*.505,1.68,.18,.11);
+   }
    for(let i=0;i<7;i++){
      const px=x+(i%4-1.5)*.39,pz=z+(Math.floor(i/4)-.5)*.40;
      part('crown',[0xe66243,0x8cb949,0xf0be53,0xe69c46][k],px,curb+.96,pz,.32,.30,.32);
    }
  }
- sign('FRESH PRODUCE',teal,0,3.56,back+t+.025,4.2,.51,512,80);
+ sign('FRESH PRODUCE',teal,0,3.56,back+t+.045,4.2,.51,512,80);
+ sign('SNACKS & GROCERIES',deep,left+t+.065,3.25,-1.6,5.4,.43,512,80,Math.PI/2);
+ sign('CHILLED FOOD',deep,right-t-.065,3.25,-1.8,5.4,.43,512,80,-Math.PI/2);
+ // Small promotion island in the right-front corner, separate from checkout.
+ for(const [i,x] of [-3.8,3.8].entries()){
+   const z=2.65;
+   solid(wood,x,z,1.30,.55,.67);
+   box(cream,x,curb+.58,z,1.34,.045,.72);
+   for(let j=0;j<4;j++)product(x-.44+j*.29,curb+.607,z,i+j+1);
+   sign('SPECIAL OFFER',teal,x,curb+.30,z+.355,1.15,.19,256,48);
+ }
  // Checkout, payment display and small bagging counter near the front.
  for(const [k,x] of [-5.9,5.9].entries()){
    const z=4.1;
@@ -155,16 +239,32 @@ export function addSunnyMart(city,width,depth){
    box(steel,x,top-.08,z,2.5,.12,.47);
    box(0xfff4c8,x,top-.16,z,2.32,.055,.34);
  }
- // Trolley parking outside the glazing, not in the center entry or parking aisle.
- for(const x of [-6.35,-5.65,5.65]){
-   const z=front+2.0;
-   box(steel,x,.72,z,.53,.38,.72);
-   box(deep,x,.98,z-.35,.58,.07,.09);
-   box(steel,x,.35,z,.06,.52,.06);
-   for(const u of [-.20,.20])for(const v of [-.25,.25])
-     part('pole',dark,x+u,.15,z+v,.19,.09,.19,{pitch:Math.PI/2,yaw:Math.PI/2});
-   collide(x,z,.57,.78,1.02);
+ // Wire baskets with open interiors, handles, frames and four wheels.
+ function trolley(x,z){
+   const w=.58,d=.82;
+   box(steel,x,.43,z,w,.055,d);
+   for(const side of [-1,1]){
+     const xx=x+side*(w/2-.025);
+     for(const y of [.49,.70,.91])box(steel,xx,y,z,.036,.035,d);
+     for(let i=0;i<7;i++)box(steel,xx,.70,z-d/2+.07+i*.112,.028,.43,.028);
+     for(const v of [-.30,.30]){
+       box(steel,xx,.28,z+v,.065,.30,.065);
+       part('pole',dark,xx,.12,z+v,.21,.075,.21,{pitch:Math.PI/2,yaw:Math.PI/2});
+       part('pole',cream,xx+side*.045,.12,z+v,.10,.025,.10,{pitch:Math.PI/2,yaw:Math.PI/2});
+     }
+     part('box',steel,xx,.91,z+.47,.045,.34,.045,{pitch:.40});
+   }
+   for(const side of [-1,1]){
+     const zz=z+side*d/2;
+     for(const y of [.49,.70,.91])box(steel,x,y,zz,w-.085,.035,.036);
+     for(let i=0;i<5;i++)box(steel,x-.20+i*.10,.70,zz,.028,.43,.028);
+   }
+   box(teal,x,1.07,z+.54,w+.07,.075,.075);
+   box(steel,x,.28,z,w-.08,.045,.62);
+   collide(x,z,w+.10,d+.26,1.10);
  }
+ for(const x of [-6.8,-5.95,-5.1,5.65])trolley(x,front+2.05);
+ trolley(-6.6,front-1.02);
  // Four front-facing and two back-facing rooftop advertisements.
  const ads=[
    [-6.1,2.9,3.5,'FRESH FRUIT',0xdd7149,0xf6c753,0],

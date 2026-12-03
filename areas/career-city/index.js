@@ -11,6 +11,7 @@ import { furnishEmergencyStation } from './emergency-stations.js';
 import { buildFireStation, fireStationTraversal } from './fire-station.js';
 import { buildPoliceStation, policeStationTraversal } from './police-station.js';
 import { addInfill } from './infill.js';
+import { addMartStaff } from './mart-staff.js';
 import { addNorthFrontage } from './north-frontage.js';
 import { addCedarFrontage } from './cedar-frontage.js';
 import { addEastFrontage } from './east-frontage.js';
@@ -175,6 +176,7 @@ export default {
     addCityLimits(city, metadata.width / 2 - 2);
     const treeAudit=planCityTrees(treeRequests,obstacles);
     for(const t of treeAudit.planted)renderTree(city,t.x,t.z,t.size,t.variant,t.base,t.species);
+    const martStaff=addMartStaff(THREE,scene,city,infillLots.find(l=>l.display==='sunny-mart'),reducedMotion);
     finish();
 
     const playerRadius = Math.max(PLAYER_RADIUS, context.playerRadius ?? PLAYER_RADIUS);
@@ -196,6 +198,7 @@ export default {
         fireStation.update(dt);
         slateRoof.update(dt);
         koiGarden.update(dt,position);
+        martStaff.update(dt,position);
       },
     };
     emergency.connect(visit);
@@ -204,7 +207,7 @@ export default {
     visit.missionStatus.missions=[...visit.missionStatus.missions,rooftopMission];
     visit.interactions.push(fireStation.interaction,...slateRoof.interactions);
     const { reset, unload } = visit;
-    visit.reset = () => { koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
+    visit.reset = () => { martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
     visit.unload = () => { slateRoof.reset(); fireStation.reset(); unload(); };
     return visit;
   },
