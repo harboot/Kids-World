@@ -1,4 +1,4 @@
-import { parkingLots } from './layout.js';
+import { parkingLots, roadEdges, roadHalfWidth } from './layout.js';
 import { renderCivilianCar } from '../../core/objects/civilian-cars.js';
 import { renderMotorcycle } from '../../core/objects/motorcycles.js';
 import { addBench, addCart, addCrate, addPlanter } from './props.js';
@@ -7,6 +7,18 @@ import { addCafeTable } from './shop-displays.js';
 const teal = 0x326b72;
 const cream = 0xffedcb;
 const navy = 0x2c414c;
+
+// AABB clearance from all straight road segments, including intersections.
+export function furnitureClearOfRoad(x,z,w,d,margin=.05){
+  return roadEdges.every(([[ax,az],[bx,bz]])=>{
+    const horizontal=az===bz;
+    const left=Math.min(ax,bx)-(horizontal?0:roadHalfWidth);
+    const right=Math.max(ax,bx)+(horizontal?0:roadHalfWidth);
+    const back=Math.min(az,bz)-(horizontal?roadHalfWidth:0);
+    const front=Math.max(az,bz)+(horizontal?roadHalfWidth:0);
+    return x+w/2+margin<=left||x-w/2-margin>=right||z+d/2+margin<=back||z-d/2-margin>=front;
+  });
+}
 
 export function addStreetscape(city, localCity) {
   for (const [index, lot] of parkingLots.entries()) if(lot.id!=='cedar'){
@@ -19,16 +31,16 @@ export function addStreetscape(city, localCity) {
   addPlayCourt(city, -60, -56);
   addCommunityGarden(city, -30, 70);
   addDistrictFurniture(city, localCity);
-  for (const [x, z] of [[21.1, -28.9], [-17, 22.2], [51.9, 62.5]]) addHydrant(city, x, z);
+  for (const [x, z] of [[21.1, -28.9], [-17, 20.55], [51.9, 62.5]]) addHydrant(city, x, z);
   for (const [x, z] of [[15.1, 36.5], [-55.2, -28.9]]) addMailbox(city, x, z);
   for (const [x, z] of [[17.5, 17.2], [24.3, 18.6]]) addCafeTable(city, x, z, 0, 0xe9a35b);
   for (const [x, z, yaw, label] of [
     [2.6, 19.15, 0, 'CITY PARK'],
-    [47.3, 20.1, Math.PI / 2, 'MARKET STREET'],
+    [51.15, 17.1, Math.PI / 2, 'MARKET STREET'],
   ]) addBanner(localCity({ x, z, yaw }), label);
   addNewspaperStand(localCity({ x: -10.2, z: 38.65, yaw: Math.PI }));
 
-  for (const [x, z, yaw] of [[-55.5, 8, Math.PI / 2], [-12, -2, Math.PI / 2], [57, 65, Math.PI / 2], [73, 23, Math.PI]]) {
+  for (const [x, z, yaw] of [[-55.5, 8, Math.PI / 2], [-12, -2, Math.PI / 2], [57, 65, Math.PI / 2], [73, 20.25, Math.PI]]) {
     const furniture = localCity({ x, z, yaw });
     addBench(furniture, 0, 0);
     addBin(furniture, -1.85, 0.1);
@@ -38,7 +50,7 @@ export function addStreetscape(city, localCity) {
   }
 
   addBikeRack(localCity({ x: -13, z: 11, yaw: Math.PI / 2 }));
-  addBikeRack(localCity({ x: 69, z: 23, yaw: Math.PI }));
+  addBikeRack(localCity({ x: 69, z: 20.25, yaw: Math.PI }));
 }
 
 function addDistrictFurniture(city, localCity) {

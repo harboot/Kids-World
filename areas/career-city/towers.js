@@ -5,6 +5,7 @@ import { curb } from './streets.js';
 import { addSlateLobby } from './office-lobby.js';
 import { addSlateRoof } from './office-rooftop.js';
 import { addNpidiaTower } from './npidia-tower.js';
+import { addHarbootFacade } from './harboot-facade.js';
 
 const limestone = 0xd7c7aa;
 const roofSurface = 0xb4b5a7;
@@ -19,7 +20,7 @@ const designs = {
     balconies: 'center', crown: 'gable',
   },
   slate: {
-    body: 0x8097ad, trim: 0xc1d5d3, glass: 0x3f718c, facade: 'vertical', rise: 3.38, lobby: 4.35,
+    body: 0x344e60, trim: 0xa1b8c8, glass: 0x42788d, facade: 'vertical', rise: 3.38, lobby: 4.35,
     step: { floors: 2, width: 0.8, depth: 0.84, x: -0.058 }, crown: 'mast', solar: true,
   },
   terraces: {
@@ -94,6 +95,10 @@ export function addTower(city, width, depth, floors, id) {
       }
     }
   }
+  if(walkable){
+    addHarbootFacade(city,base,shaft,curb+lobby,podiumTop,top,rise);
+    return addSlateRoof(city,shaft,top,rise);
+  }
   addGroundWindows(face(part, 0, -depth / 2, Math.PI), width, design);
   for (const side of [-1, 1]) {
     addGroundWindows(face(part, side * width / 2, 0, side * Math.PI / 2), depth, design);
@@ -102,24 +107,14 @@ export function addTower(city, width, depth, floors, id) {
   if (step) {
     addRoofEdge(part, base, podiumTop, design.trim);
     const shaftFloors = floors - podiumFloors;
-    if (walkable && shaftFloors > 1) {
-      // The entire top floor is a solid dark crown. Windows and vertical
-      // ribs terminate below it, leaving a clean continuous lettering band.
-      const bandBase = top - rise;
-      addBlock(city, shaft, podiumTop, bandBase, design.body, false);
-      addBlock(city, shaft, bandBase, top, 0x263b4d, false);
-      addUpperFloors(part, shaft, podiumTop, shaftFloors - 1, design);
-    } else {
-      addBlock(city, shaft, podiumTop, top, design.body, !walkable);
-      addUpperFloors(part, shaft, podiumTop, shaftFloors, design);
-    }
+    addBlock(city, shaft, podiumTop, top, design.body);
+    addUpperFloors(part, shaft, podiumTop, shaftFloors, design);
     // Leave the widest setback at the front and reserve it for a planted terrace.
     const gap = depth / 2 - (shaft.z + shaft.depth / 2);
     if (gap > 1.7 && podiumFloors >= 3) {
       addRoofPlanters(part, shaft.x, podiumTop + 0.04, depth / 2 - gap * 0.42, width * 0.29);
     }
   }
-  if(walkable)return addSlateRoof(city,shaft,top,rise);
   addRoofEdge(part, shaft, top, design.trim);
   addCrown(part, shaft, top, design);
 }
