@@ -1,4 +1,4 @@
-import { parkingLots, roadEdges, roadHalfWidth } from './layout.js';
+import { parkingLots, roadEdges, roadHalfWidth, schoolCampus } from './layout.js';
 import { renderCivilianCar } from '../../core/objects/civilian-cars.js';
 import { renderMotorcycle } from '../../core/objects/motorcycles.js';
 import { addBench, addCart, addCrate, addPlanter } from './props.js';
@@ -28,7 +28,7 @@ export function addStreetscape(city, localCity) {
   for (const [x, z, yaw] of [[-87, -10, Math.PI], [52.5, 5, -Math.PI / 2], [8, 18, 0]]) {
     addShelter(localCity({ x, z, yaw }));
   }
-  addPlayCourt(city, -60, -56);
+  addPlayCourt(city, schoolCampus.courtX, schoolCampus.courtZ);
   addCommunityGarden(city, -30, 70);
   addDistrictFurniture(city, localCity);
   for (const [x, z] of [[21.1, -28.9], [-17, 20.55], [51.9, 62.5]]) addHydrant(city, x, z);
@@ -54,7 +54,7 @@ export function addStreetscape(city, localCity) {
 }
 
 function addDistrictFurniture(city, localCity) {
-  const schoolSeat = localCity({ x: -50.6, z: -56.4, yaw: Math.PI / 2 });
+  const schoolSeat = localCity({ x: -27.0, z: -56.4, yaw: Math.PI / 2 });
   addBench(schoolSeat, 0, 0);
 
   for (const [x, z] of [[53.8, 9.4], [66.6, 9.4]]) {
@@ -176,7 +176,7 @@ function addBikeRack({ part, collide }) {
   collide(0, 0, 2.71, 0.95, 0.89);
 }
 
-function addPlayCourt({ part }, x, z) {
+function addPlayCourt({ part, collide }, x, z) {
   part('plane', 0xc28d6d, x, 0.08, z, 17.5, 9.5, 1);
   part('plane', 0x669d92, x, 0.095, z, 16.3, 8.3, 1);
   for (const side of [-1, 1]) {
@@ -187,6 +187,17 @@ function addPlayCourt({ part }, x, z) {
   part('round', cream, x, 0.106, z, 2.5, 0.02, 2.5);
   part('round', 0x669d92, x, 0.128, z, 2.28, 0.02, 2.28);
   part('plane', cream, x, 0.15, z, 0.105, 7.7, 1);
+  // Compact basketball goals face the court. Bases remain outside the lines.
+  for(const side of [-1,1]){
+    const px=x+side*8.20;
+    part('box',navy,px,.18,z,.48,.27,.72);
+    part('pole',navy,px,1.49,z,.13,2.78,.13);
+    part('box',navy,px-side*.43,2.82,z,.87,.12,.12);
+    part('box',cream,px-side*.80,2.85,z,.12,.78,1.15);
+    part('box',0x6e9b99,px-side*.87,2.86,z,.035,.32,.46);
+    part('tire',0xc65b47,px-side*1.11,2.46,z,.51,.51,.51,{pitch:Math.PI/2});
+    collide(px,z,.48,.72,2.9);
+  }
 }
 
 function addCommunityGarden({ part, collide }, x, z) {

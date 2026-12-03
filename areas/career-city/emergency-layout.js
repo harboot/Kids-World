@@ -19,7 +19,7 @@ export const policeParking = { centers: [-3.65,-0.55,2.55], frontOffset: 3.85, s
 
 // Stable lot IDs keep mission references valid when scenery is relocated.
 const fireHouses = [
-  ['fire-west-home', -1, 0, -96, 1],
+  ['fire-west-home', -1, 0, -96, 0],
   ['fire-market-west', 0, -1, 0, -21],
   ['fire-market-rowhouse', 0, -1, 0, -22],
   ['fire-market-east', 0, -1, -2, -18],

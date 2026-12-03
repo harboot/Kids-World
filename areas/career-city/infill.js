@@ -22,6 +22,7 @@ export function addInfill(city, { kind, width, depth, floors, label, display, to
   if(tower==='npidia')return addTower(city,width,depth,floors,tower);
   const { part } = city;
   const residential = kind === 'house' || kind === 'rowhouse';
+  if(frontage==='west-home')variant=4;
   const body = colors[variant % colors.length];
   const trim = roofs[variant % roofs.length];
   const front = depth / 2;

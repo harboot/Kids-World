@@ -3,6 +3,7 @@ import { paintCanvasTexture, rectangleBounds, SURFACE_GAP } from '../../core/geo
 import { PLAYER_RADIUS } from '../../core/movement.js';
 import { createCityBatches } from './batches.js';
 import { addSite } from './buildings.js';
+import { buildSchool, addSchoolCampus, addWestHomes } from './school-campus.js';
 import { addDaylight } from './daylight.js';
 import { addCoastalBackdrop } from './coastal-backdrop.js';
 import { addDistrictDecor } from './district-decor.js';
@@ -145,6 +146,7 @@ export default {
         hospitalDecor=addHospitalDecor(THREE,scene,station,lot,reducedMotion);
         continue;
       }
+      if(lot.id==='school'){buildSchool(station,sites.school);continue;}
       addSite(station, sites[lot.id], 0, 0);
       const service = services.find(entry => entry.site === lot.id);
       if (service) furnishEmergencyStation(station, service);
@@ -160,9 +162,11 @@ export default {
       if(visit.missionStatus.missions.every(row=>row.complete))context.completeLevel?.('career-city');
     }
     for (const [index, lot] of infillLots.entries()) {
-      const result=addInfill(localCity(lot), lot, index);
+      const result=addInfill(localCity(lot), lot, lot.styleSeed??index);
       if(lot.tower==='slate')slateRoof=slateRoofTraversal(lot,result,{hud:context.hud,reducedMotion,onArrive:reachedRooftop});
     }
+    addSchoolCampus(city);
+    addWestHomes(city);
     addNorthFrontage(city);
     addCedarFrontage(city,localCity);
     addEastFrontage(city);

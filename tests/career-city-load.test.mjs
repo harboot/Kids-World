@@ -373,3 +373,30 @@ test('HARBOOT sci-fi exoskeleton has broad diagonal armor and bounded static geo
  assert.ok(parts.length<290,'Static facade instance budget: '+parts.length);
  assert.ok(signs.some(p=>p[0]==='HARBOOT'));
 });
+
+test('northwest school precinct and aligned houses preserve civic sites and access',async()=>{
+ const {schoolCampus:c,sites,workplaceLots,infillLots,siteFootprint}=await import('../areas/career-city/layout.js');
+ const homes=infillLots.filter(l=>l.frontage==='west-home');
+ assert.equal(homes.length,4);
+ assert.ok(homes.every(h=>h.x===-82.5&&h.width===8.4&&h.depth===8&&h.floors===2&&h.yaw===-Math.PI/2));
+ assert.deepEqual([sites.hospital.width,sites.hospital.depth,sites.bank.width,sites.bank.depth],[24,15,23,14]);
+ assert.equal(sites.school.width*sites.school.depth,540);
+ const {default:city}=await areas['career-city'].loadModule(),world=city.load({THREE,scene:new THREE.Scene()});
+ function walk(points){
+   let from={x:points[0][0],z:points[0][1]},feet=.12;
+   for(const [x,z] of points.slice(1)){
+     const a={...from},steps=Math.ceil(Math.hypot(x-a.x,z-a.z)/.1);
+     for(let j=1;j<=steps;j++){
+       const next={x:a.x+(x-a.x)*j/steps,z:a.z+(z-a.z)*j/steps};
+       const y=walkElevation(world,from,next.x,next.z,feet,true);
+       assert.notEqual(y,null,'campus access '+next.x+','+next.z);
+       feet=y;from=next;
+     }
+   }
+ }
+ const lot=workplaceLots.find(l=>l.id==='school'),front=lot.z+siteFootprint(sites.school).front;
+ walk([[c.gateX,c.south+.8],[c.gateX,-61.15],[-39,-61.15],[-39,front-2]]);
+ walk([[c.northGateX,-85.9],[c.northGateX,-81]]);
+ assert.equal(walkElevation(world,{x:c.left+.6,z:-66},c.left,-66,.12,true),null);
+ assert.equal(walkElevation(world,{x:-71,z:c.south-.6},-71,c.south,.12,true),null);
+});

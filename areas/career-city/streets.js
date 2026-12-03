@@ -186,7 +186,7 @@ function paveNetwork(THREE, scene, city, routes, halfWidth, walkWidth, height, c
 
 export function addStreets(THREE, scene, city) {
   const driveways = [
-    ...workplaceLots.map(lot => {
+    ...workplaceLots.filter(lot=>lot.id!=='school').map(lot => {
       const { openings } = siteFootprint(sites[lot.id]);
       const first = openings[0], last = openings.at(-2);
       const left = first.x - first.width / 2;
@@ -265,6 +265,7 @@ export function addStreets(THREE, scene, city) {
         const atNorthEntry=infillLots.some(lot=>{
           if(!lot.frontage)return false;
           const [doorX,doorZ]=worldPoint(lot,lot.frontage.endsWith('-home')?-lot.width*.24:0,lot.depth/2);
+          if(lot.frontage==='west-home')return lampX<doorX&&lampX>doorX-7&&Math.abs(lampZ-doorZ)<1.35;
           if(lot.frontage==='east-home')return lampX>doorX&&lampX<doorX+7&&Math.abs(lampZ-doorZ)<1.35;
           return lampZ<doorZ && lampZ>doorZ-7 && Math.abs(lampX-doorX)<(lot.frontage==='north-home'?1.35:1.9);
         });
