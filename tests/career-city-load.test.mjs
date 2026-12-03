@@ -117,3 +117,38 @@ test('Sunset Mart roof stair works both directions and roof furniture does not b
  assert.equal(world.getGroundHeight(67.1,-40,deck),deck);
  assert.equal(world.blocksGround(67.1,-43.85,PLAYER_RADIUS,deck,{x:67.1,z:-42}),true);
 });
+
+test('Hospital keeps ambulance access and supports the second-floor stair',async()=>{
+ const {hospitalDeck:deck,hospitalStair:s}=await import('../areas/career-city/hospital.js');
+ const {hospitalBed,services}=await import('../areas/career-city/emergency-layout.js');
+ const service=services.find(a=>a.id==='paramedic'),lot=service.lot;
+ const {default:city}=await areas['career-city'].loadModule();
+ const world=city.load({THREE,scene:new THREE.Scene()});
+ const x=lot.x+s.x;
+ let from={x,z:lot.z+s.approach-.05},feet=.12;
+ for(let v=s.approach-.05;v>=s.top-.55;v-=.05){
+   const z=lot.z+v,next=walkElevation(world,from,x,z,feet,true);
+   assert.notEqual(next,null,'Hospital stair ascent at '+v);
+   feet=next;from={x,z};
+ }
+ assert.ok(Math.abs(feet-deck)<1e-5);
+ for(let v=s.top-.5;v<=s.bottom+.55;v+=.05){
+   const z=lot.z+v,next=walkElevation(world,from,x,z,feet,true);
+   assert.notEqual(next,null,'Hospital stair descent at '+v);
+   feet=next;from={x,z};
+ }
+ assert.ok(feet<.225);
+ assert.equal(world.getGroundHeight(lot.x-6,lot.z-6,deck),deck);
+ assert.equal(world.getGroundHeight(lot.x-6,lot.z-6,.12),0);
+ assert.equal(world.blocksGround(lot.x-4.1,lot.z-9,PLAYER_RADIUS,deck),true);
+ assert.equal(world.blocksGround(lot.x-4.1,lot.z-9,PLAYER_RADIUS,.12),false);
+ assert.equal(hospitalBed.x,lot.x+5.6);
+ // Existing patient corridor from ambulance bay towards treatment remains open.
+ for(const [a,b] of [[[service.bayX,-4.2],[service.bayX,-6.75]],[[service.bayX,-6.75],[4.6,-6.75]]]){
+   const len=Math.hypot(b[0]-a[0],b[1]-a[1]);let prev={x:lot.x+a[0],z:lot.z+a[1]},y=.12;
+   for(let i=1;i<=Math.ceil(len/.1);i++){
+     const t=i/Math.ceil(len/.1),x=lot.x+a[0]+(b[0]-a[0])*t,z=lot.z+a[1]+(b[1]-a[1])*t;
+     const next=walkElevation(world,prev,x,z,y,true);assert.notEqual(next,null,'Treatment route '+x+','+z);prev={x,z};y=next;
+   }
+ }
+});
