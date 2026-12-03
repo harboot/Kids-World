@@ -189,7 +189,7 @@ export function buildServiceVehicle(THREE, scene, kit, service, obstacles, playe
 
   const sitesHalfWidth = id === 'paramedic' ? 12 : 11.5;
   function setRearDoors(open) {
-    for (const { door, side } of rearDoors) door.rotation.y = side * (open ? -1.45 : 0);
+    for (const { door, side } of rearDoors) door.rotation.y = open ? -side * 1.45 : 0;
   }
   function reset() {
     for (const { axle } of wheels) axle.rotation.x = 0;
