@@ -60,7 +60,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   // Large, reachable carrots in the foreground of the fixed Rabbit Hill shot.
   const supply = addGroup(THREE, scene, 'Rabbit Hill carrot supply');
   const pilotCarrots = [-.78, 0, .78].map((dx, i) => {
-    const x = 16.5 + dx, z = 7.8;
+    const x = 16.5 + dx, z = 8.8;
     const item = carrot(supply, x, getTerrainHeight(x, z) + .23, z, true);
     item.rotation.set(Math.PI / 2, 0, (i - 1) * .32);
     item.scale.setScalar(2.05);
@@ -75,7 +75,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   // Sampling the actual terrain avoids placing food inside the hill.
   const positions = [], indices = [], columns = 22, rows = 20;
   for (let row = 0; row <= rows; row++) for (let col = 0; col <= columns; col++) {
-    const x = 13.4 + col * .28, z = 8.5 + row * .28;
+    const x = 13.4 + col * .28, z = 9.25 + row * .28;
     positions.push(x, getTerrainHeight(x, z) + .035, z);
     if (row < rows && col < columns) {
       const i = row * (columns + 1) + col, j = i + columns + 1;
@@ -266,7 +266,10 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
           droppedCarrot.scale.setScalar(Math.max(.05, 1.8 * (1 - feedingTime / 2.15)));
           droppedCarrot.visible = feedingTime < 2.15;
         } else food.forEach((item, i) => { item.visible = feedingTime < .68 + i * .29; });
-        if (feedingTime >= 2.55) phase = 'return';
+        if (feedingTime >= 2.55) {
+          if (pilotFeeding) rabbits.forEach(rabbit => { rabbit.pilotStartX = rabbit.x; rabbit.pilotStartZ = rabbit.z; });
+          phase = 'return';
+        }
       }
       rabbits.forEach((rabbit, index) => {
         rabbit.reaction = Math.max(0, rabbit.reaction - dt);
