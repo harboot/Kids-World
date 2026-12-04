@@ -200,6 +200,11 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       notify: message => { if (playing()) missionHud.notify(message); },
       reducedMotion: () => motionPreference.matches,
       isPlayerGrounded: () => player.grounded,
+      guideCamera: (look, options) => {
+        const visit=worlds.active, revision=interactionRevision;
+        if(!playerInput()||player.seated||!visit)return;
+        return guideCamera(look,()=>worlds.active===visit&&visit.state==='active'&&revision===interactionRevision,options);
+      },
       carryPlayer: distance => { if (playing()) player.carryVertically(distance); },
       isLevelComplete: progress.has,
       completeLevel(id) {

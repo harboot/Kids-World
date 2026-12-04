@@ -21,7 +21,7 @@ test('Career City imports, builds, resets and updates with real Three.js',async 
   assert.ok(visit?.area);
   for(const name of ['Career City coastal dry sand','Career City coastal wet sand','Career City coastal shallows','Career City coastal ocean'])
     assert.ok(visit.scene.getObjectByName(name),name);
-  assert.equal(visit.area.missionStatus.missions.length,4);
+  assert.equal(visit.area.missionStatus.missions.length,5);
   assert.equal(visit.scene.getObjectByName('Koi pond fish').children.length,8);
   for(const name of ['Sunset Mart cashier 1','Sunset Mart cashier 2','Sunset Mart stock clerk','Sunset Mart produce clerk','Sunset Mart floor assistant','Sunset Mart cleaner'])
     assert.ok(visit.scene.getObjectByName(name),name);
@@ -600,7 +600,7 @@ test('HARBOOT technician mission restores power in three ordered floor-aware ste
  const cable=click('Reconnect power cable'),replace=click('Replace damaged server'),start=click('Start system');
  const powered=scene.getObjectByName('HARBOOT powered server lights'),holo=scene.getObjectByName('HARBOOT active hologram'),smoke=scene.getObjectByName('HARBOOT server smoke');
  const broken=scene.getObjectByName('HARBOOT damaged server'),bridge=scene.getObjectByName('HARBOOT power cable repaired');
- assert.deepEqual(world.missionStatus.missions.map(r=>r.id),['firefighter','paramedic','police','technician']);
+ assert.deepEqual(world.missionStatus.missions.map(r=>r.id),['firefighter','paramedic','police','technician', 'courier']);
  assert.equal(row.total,3);assert.equal(row.current,0);
  assert.ok(smoke.visible&&broken.visible&&!powered.visible&&!holo.visible&&!bridge.visible);
  replace.act({});start.act({});assert.equal(row.current,0);

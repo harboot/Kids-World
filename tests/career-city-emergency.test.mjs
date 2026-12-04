@@ -284,7 +284,7 @@ test('the connected firehouse has four reachable crew rooms and only Bay 01 can 
   assert.equal(world.getGroundHeight(0.2, -46.4, 0.12), 0, 'upstairs floor stays clear from the apparatus bay');
   assert.equal(world.interactions.filter(item => item.label === 'Drive Fire Engine').length, 2, 'both doors belong to Bay 01');
   assert.ok(!world.interactions.some(item => /ask the firefighter|ask the police officer|drive .*ladder|drive .*tender/i.test(item.label)));
-  assert.equal(world.collisionGrid.dynamicIndexed, 3, 'only the three mission vehicles have moving footprints');
+  assert.equal(world.collisionGrid.dynamicIndexed, 4, 'three emergency vehicles and one courier motorcycle have moving footprints');
   for (const name of ['Reserve ladder engine', 'Fire rescue tender']) {
     const vehicle = h.object(name);
     const { x, z } = vehicle.position;

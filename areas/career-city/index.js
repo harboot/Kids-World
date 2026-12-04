@@ -26,6 +26,7 @@ import { addKoiGarden } from './koi-garden.js';
 import { slateRoofTraversal } from './office-rooftop.js';
 import { addHarbootPeople } from './office-people.js';
 import { createHarbootMission } from './office-mission.js';
+import { createCourierMission } from './courier-mission.js';
 import { addHarbootLetters } from './office-lettering.js';
 import { addLandscapeDetails } from './landscape-details.js';
 import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js';
@@ -192,6 +193,9 @@ export default {
     ];
     for (const [index, [x, z, size]] of groves.entries()) addTree(city, x, z, size, index);
     addCityLimits(city, metadata.width / 2 - 2);
+    const playerRadius = Math.max(PLAYER_RADIUS, context.playerRadius ?? PLAYER_RADIUS);
+    let emergency;
+    const courier=createCourierMission(context,martLot,obstacles,playerRadius,()=>!emergency.busy,finishedNetwork);
     const treeAudit=planCityTrees(treeRequests,obstacles);
     for(const t of treeAudit.planted)renderTree(city,t.x,t.z,t.size,t.variant,t.base,t.species);
     const martStaff=addMartStaff(THREE,scene,city,martLot,reducedMotion);
@@ -199,10 +203,10 @@ export default {
     const schoolPeople=addSchoolPeople(THREE,scene,workplaceLots.find(l=>l.id==='school'),reducedMotion);
     finish();
 
-    const playerRadius = Math.max(PLAYER_RADIUS, context.playerRadius ?? PLAYER_RADIUS);
-    const emergency = buildEmergencyServices({ ...context, bounds: metadata, obstacles, playerRadius,
-      idleHint:()=>technician.hint,
-      completeLevel: id=>{if(technician.row.complete)context.completeLevel?.(id);} });
+    emergency = buildEmergencyServices({ ...context, bounds: metadata, obstacles, playerRadius,
+      canBoardExternal:()=>!courier.busy,
+      idleHint:()=>courier.busy?courier.hint:technician.hint+' · '+courier.hint,
+      completeLevel: finishedNetwork });
     visit = {
       ...daylight,
       treeAudit,
@@ -220,6 +224,7 @@ export default {
         slateRoof.update(dt);
         harbootPeople.update(dt,position);
         technician.update(dt,position);
+        courier.update(dt,position);
         koiGarden.update(dt,position);
         martStaff.update(dt,position);
         hospitalStaff.update(dt,position);
@@ -231,11 +236,12 @@ export default {
     emergency.connect(visit);
     // Copy the array, not the rows: the emergency controller must keep its
     // own three incident definitions and independent completion accounting.
-    visit.missionStatus.missions=[...visit.missionStatus.missions,technician.row];
+    visit.missionStatus.missions=[...visit.missionStatus.missions,technician.row,courier.row];
+    courier.connect(visit);
     visit.interactions.push(fireStation.interaction,...slateRoof.interactions,...technician.interactions,...hospital.interactions);
     const { reset, unload } = visit;
-    visit.reset = () => { technician.reset(); harbootPeople.reset(); schoolPeople.reset(); hospitalDecor.reset(); hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
-    visit.unload = () => { technician.unload(); hospital.reset(); slateRoof.reset(); fireStation.reset(); unload(); };
+    visit.reset = () => { courier.reset(); technician.reset(); harbootPeople.reset(); schoolPeople.reset(); hospitalDecor.reset(); hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
+    visit.unload = () => { courier.unload(); technician.unload(); hospital.reset(); slateRoof.reset(); fireStation.reset(); unload(); };
     return visit;
   },
 };

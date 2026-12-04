@@ -204,18 +204,17 @@ export function addSunnyMart(city,width,depth){
    sign(k%2?'DAIRY':'COLD DRINKS',teal,x-w/2-.075,curb+h-.13,z,d-.17,.17,256,48,-Math.PI/2);
    collide(x,z,w+.18,d,curb+h);
  }
- // Fruit and vegetable crates at the back left; clear central cross-aisle.
- for(const [k,x] of [-6.4,-3.8,3.8,6.3].entries()){
-   const z=back+2.05;
-   solid(wood,x,z,1.9,.72,1.12);
-   box(0x83613f,x,curb+.745,z,1.72,.035,.96);
+ // Compact produce islands between the shopping rows, with a clear center aisle.
+ for(const [k,[x,z]] of [[-1.36,-1.22],[1.36,-1.22],[-1.36,1.18],[1.36,1.18]].entries()){
+   solid(wood,x,z,1.12,.72,1.05);
+   box(0x83613f,x,curb+.745,z,.96,.035,.89);
    for(const s of [-1,1]){
-     box(wood,x+s*.895,curb+.84,z,.11,.18,1.12);
-     box(wood,x,curb+.84,z+s*.505,1.68,.18,.11);
+     box(wood,x+s*.505,curb+.84,z,.11,.18,1.05);
+     box(wood,x,curb+.84,z+s*.47,.90,.18,.11);
    }
    for(let i=0;i<7;i++){
-     const px=x+(i%4-1.5)*.39,pz=z+(Math.floor(i/4)-.5)*.40;
-     part('crown',[0xe66243,0x8cb949,0xf0be53,0xe69c46][k],px,curb+.96,pz,.32,.30,.32);
+     const px=x+(i%4-1.5)*.235,pz=z+(Math.floor(i/4)-.5)*.37;
+     part('crown',[0xe66243,0x8cb949,0xf0be53,0xe69c46][k],px,curb+.96,pz,.22,.24,.24);
    }
  }
  sign('FRESH PRODUCE',teal,0,3.56,back+t+.045,4.2,.51,512,80);
@@ -244,7 +243,7 @@ export function addSunnyMart(city,width,depth){
  }
  // New bakery nook, freezer island, basket stack and a small floral display.
  const bx=-6.35,bz=-5.05;
- // Existing produce crates remain at x +/-3.8 and +/-6; the bakery is in front left.
+ // The bakery remains in the front left, independent of the produce islands.
  const bakeryX=-7.63,bakeryZ=3.62;
  solid(wood,bakeryX,bakeryZ,.65,.82,1.25);
  box(cream,bakeryX,curb+.84,bakeryZ,.69,.055,1.30);

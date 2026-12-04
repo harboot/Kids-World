@@ -11,7 +11,7 @@ export function addMartStaff(THREE,scene,city,lot,reducedMotion=()=>false){
    ['Sunset Mart cashier 1',-5.9,3.63,0,['#b47b55','#e8a34d','#344e56','#392923',1.68],true,'cashier'],
    ['Sunset Mart cashier 2',5.9,3.63,0,['#a66e47','#e8a34d','#344e56','#2e2420',1.78],false,'cashier'],
    ['Sunset Mart stock clerk',-6.18,-.9,Math.PI/2,['#d9a580','#e8a34d','#344e56','#5a382b',1.74],false,'stock'],
-   ['Sunset Mart produce clerk',3.8,-3.72,Math.PI,['#a66d53','#e8a34d','#344e56','#392827',1.65],true,'produce'],
+   ['Sunset Mart produce clerk',1.36,-2.35,0,['#a66d53','#e8a34d','#344e56','#392827',1.65],true,'produce'],
    ['Sunset Mart floor assistant',6.30,-3.5,0,['#a97555','#e8a34d','#344e56','#352b25',1.72],false,'walk'],
    ['Sunset Mart cleaner',-6.25,1.2,0,['#ddb18d','#e8a34d','#344e56','#65452f',1.67],true,'clean'],
  ];

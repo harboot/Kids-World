@@ -17,18 +17,18 @@ export function createDispatchMarker(THREE, kit, scene) {
   };
 }
 
-export function createFireCheckpoint(THREE, scene, name = 'Fire response checkpoint') {
+export function createFireCheckpoint(THREE, scene, name = 'Fire response checkpoint', beamHeight = 42, ringRadius = 1.83) {
   const root = new THREE.Group();
   root.name = name;
   const color = new THREE.Color();
   const glow = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.24, depthWrite: false, fog: false,
     side: THREE.DoubleSide, toneMapped: false });
   const solid = new THREE.MeshBasicMaterial({ toneMapped: false, fog: false });
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.75, 42, 12, 1, true), glow);
-  beam.position.y = 21;
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 42, 8, 1, true), glow);
-  core.position.y = 21;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.83, 0.095, 7, 32).rotateX(-Math.PI / 2), solid);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.75, beamHeight, 12, 1, true), glow);
+  beam.position.y = beamHeight/2;
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, beamHeight, 8, 1, true), glow);
+  core.position.y = beamHeight/2;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(ringRadius, 0.095, 7, 32).rotateX(-Math.PI / 2), solid);
   ring.position.y = 0.12;
   root.add(beam, core, ring);
   root.visible = false;
