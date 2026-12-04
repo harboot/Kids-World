@@ -1,5 +1,5 @@
 {
-  "version": "a739cdee70d71dda3f94e46af4787322bd526d0464a69982db8765366c799e12",
+  "version": "3685dd3165861df97113ebc034c741e8f6c02da7e1294993773796965af86a11",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "ddcd5b9ae5e927c6f7211a2f61fdc88a2546b9f27f5ccd5633f33edd9af8a9e2"
+      "revision": "e2a4e40c4f5593890f875c426d8aabdc7d4335c79ae48aeefa967eb7c240c30c"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -419,7 +419,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "62df26a1ff5ae52afeb8507aaaa3e5b7fea242e257e812fc887a9814e7dbcca6"
+      "revision": "df1a3c58b51802ed5ec4a023c9f8bd235a2d316cc21d5ea18dbffbeb5e4c7315"
     },
     {
       "path": "./areas/flower-garden/garden-scenes.js",
@@ -458,12 +458,16 @@
       "revision": "9dd245c6fb16f575fff8aad40cd6636e24b2190534e770d613cf14b3038fddf8"
     },
     {
+      "path": "./areas/flower-garden/rabbit-hill-decor.js",
+      "revision": "c192831325608060e0da8dd805d44ac04647fa6aae9b0ef61d155c49e6170c5a"
+    },
+    {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
       "revision": "2d7d511b840ff9ba3c235e63d76e2d44d733f9f9562486dc7eda8deaa854994b"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "57074046d6b539b32762549e3d6ea21d3319b6fe93ce62155c97804f0ded6529"
+      "revision": "a42e886ac03ee1a585ac83f1d7764db168ca4e2e3e2ed13bfd2ff379d93816f4"
     },
     {
       "path": "./areas/frozen-castle/activities.js",
@@ -1351,7 +1355,7 @@
     },
     {
       "path": "./core/drag-drop.js",
-      "revision": "e3e1dabe48d203415930852e5c0b419e3788b01ac21a3ccd4a61b13c70493fda"
+      "revision": "f6052c7beeff8ff8a53c04d549d4b262b34c89830a60f59cd0e106e18fbfab49"
     },
     {
       "path": "./core/drone-view.js",
@@ -1367,7 +1371,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "ab34d9e1da99b55951f4629a9f7ccbec007733955859892abfc8639b923f3565"
+      "revision": "ab2cbc09a443e36993108aee397ac0595f6ec4c581551dccd38d1835a10660d5"
     },
     {
       "path": "./core/geometry.js",
@@ -1547,7 +1551,7 @@
     },
     {
       "path": "./core/renderer.js",
-      "revision": "c6ba35fd3c772032a2d43f34fb42a284c8e0e3e4e6580d40ea193fc1a5f4919b"
+      "revision": "c975dd7d0d57f479453f4ec062e56f78f561e383cb5842382fd99e9aa5cafb33"
     },
     {
       "path": "./core/room-occlusion.js",
@@ -1567,7 +1571,7 @@
     },
     {
       "path": "./core/tap-interactions.js",
-      "revision": "3f03b409a014358661b41cb5367b12177cda020d73f9b2f740461d6e07fa97cd"
+      "revision": "91e445b56fbed9d9c78b5c8d57e3e5e63ab2cd290e6034d6b5b5ed51f205201b"
     },
     {
       "path": "./core/vehicle-driving.js",
@@ -1583,7 +1587,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "c5d1b5462ee254261f35596300d84ec7e1519e48bb1b3cf9bf7ef7ab19142a36"
+      "revision": "7fb17bf8634e380adfb589d72e1f67db95f6d96937af3f4d1ad6556964ebf6c4"
     },
     {
       "path": "./manifest.webmanifest",
@@ -1619,7 +1623,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "191a955543fbd8eaff7f390464902ee1bd92f55c4f275680d332d65753323016"
+      "revision": "349e4a9dfcbc98fc6d5c997b39d89be53e61b915b8247fddf67183450263da64"
     },
     {
       "path": "./vendor/three.LICENSE",
