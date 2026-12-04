@@ -69,7 +69,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     trees.push({g,home:g.position.clone()});
     if(movable){
       treeTargets.push({id:'hill-tree-'+treeTargets.length,sceneId:'rabbit-hill',object:g,dragSurface:terrainMesh,constrainPosition:p=>constrainPosition(p,.7)});
-      placement.register(g,1.12*s);
+      placement.register(g,.35*s);
     }
   }
   tree(6.8,-3.25,1.15,true);tree(-7.2,-4.0,.92,true);
@@ -139,12 +139,27 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
       mesh(round,matte(0x8c5836),dx,h,.08,.13,.13,.075,g);
     }batchParts(g);
   }
-  const trayX=0,trayZ=2.95,trayY=ground(trayX,trayZ);
-  const plot=addGroup(THREE,scene,'Planted carrot bed',trayX,trayY,trayZ);
-  mesh(box,matte(0x9b704c),0,.035,0,2.8,.12,1.0,plot);
-  mesh(box,matte(0x795537),0,.10,0,2.64,.055,.86,plot);
-  for(const x of [-.78,0,.78])mesh(round,matte(0x976a45),x,.14,0,.33,.10,.30,plot);
-  placement.register(plot,1.43);
+  const trayX=0,trayZ=2.95;
+  // Three separate soil circles, flush to the rendered terrain.
+  for(const dx of [-.78,0,.78]){
+    const x=trayX+dx,z=trayZ;
+    const geo=new THREE.CircleGeometry(.32,24).rotateX(-Math.PI/2);
+    const pos=geo.attributes.position;
+    // Sample the existing terrain triangles, rather than the analytic hill,
+    // to avoid soil sinking or floating above the low-poly terrain.
+    const ray=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,-1,0));
+    terrainMesh.updateWorldMatrix(true,false);
+    for(let i=0;i<pos.count;i++){
+      const wx=x+pos.getX(i),wz=z+pos.getZ(i);
+      ray.ray.origin.set(wx,10,wz);
+      const y=ray.intersectObject(terrainMesh,false)[0]?.point.y??ground(wx,wz);
+      pos.setXYZ(i,wx-x,y-ground(x,z)+.022,wz-z);
+    }
+    geo.computeVertexNormals();geo.computeBoundingSphere();
+    const patch=addGroup(THREE,scene,'Carrot soil circle',x,ground(x,z),z);
+    mesh(geo,matte(0x986b45),0,0,0,1,1,1,patch);
+    placement.register(patch,.30);
+  }
   // Keep actors and props inside the visible foreground, including on 16:9 displays.
   function constrainPosition(point, margin=0) {
     point.z=THREE.MathUtils.clamp(point.z,-4.5+margin,4.5-margin);

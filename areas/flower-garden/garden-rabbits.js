@@ -62,7 +62,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   const supply = addGroup(THREE, scene, 'Rabbit Hill carrot supply');
   const pilotCarrots = [-.78, 0, .78].map((dx, i) => {
     const x = (layout?.supplyX ?? 16.5) + dx, z = layout?.supplyZ ?? 8.8;
-    const item = carrot(supply, x, getTerrainHeight(x, z) + (layout?.planted ? -.04 : .23), z, !layout?.planted);
+    const item = carrot(supply, x, getTerrainHeight(x, z) + (layout?.planted ? -.11 : .23), z, !layout?.planted);
     item.rotation.set(layout?.planted?0:Math.PI / 2, 0, layout?.planted?0:(i - 1) * .32);
     item.scale.setScalar(2.05);
     return item;
@@ -132,7 +132,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   });
 
   const available = () => !signal?.aborted;
-  for(const r of rabbits)layout?.placement?.register(r.root,.56,()=>r.participating?[r.root.position,new THREE.Vector3(r.x,0,r.z),new THREE.Vector3(r.pilotTargetX,0,r.pilotTargetZ)]:[r.root.position]);
+  for(const r of rabbits)layout?.placement?.register(r.root,.52,()=>r.participating?[r.root.position,new THREE.Vector3(r.x,0,r.z),new THREE.Vector3(r.pilotTargetX,0,r.pilotTargetZ)]:[r.root.position]);
   function constrain(point) { if (layout?.constrainPosition) layout.constrainPosition(point); return point; }
   let phase = 'idle';
   let held = false;
@@ -158,7 +158,11 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
       const a=a0+rabbit.feedAngle*t,dist=r0+(rabbit.feedDistance-r0)*t;
       px=cx+Math.sin(a)*dist;pz=cz+Math.cos(a)*dist;
     }
-    let hop = hopping && !still ? Math.abs(Math.sin(progress * Math.PI * 8)) * .2 : 0;
+    const travel=localFeed?Math.hypot(tx-x,tz-z):Infinity;
+    // Hop only when covering ground. Nearby rabbits eat in place.
+    const moving=hopping && travel>.22;
+    const hops=localFeed?Math.max(1,Math.round(travel/ .45)):8;
+    let hop=moving&&!still?Math.abs(Math.sin(progress*Math.PI*hops)) * Math.min(.2,travel*.24):0;
     const reacting = (phase === 'idle' || phase === 'waiting' || (pilotFeeding && !rabbit.participating)) && rabbit.reaction > 0 && !still;
     if (reacting) {
       const a = (1 - rabbit.reaction / 1.6) * 2 * Math.PI;
@@ -169,8 +173,9 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     root.position.set(px, getTerrainHeight(px, pz) + hop, pz);
     const goingHome = phase === 'return';
     root.rotation.y = reacting ? Math.PI / 2 - (1 - rabbit.reaction / 1.6) * 2 * Math.PI : progress === 0 ? yaw : Math.atan2(tx - x, tz - z) + (goingHome ? Math.PI : 0);
-    if (localFeed && phase === 'eat') root.rotation.y = Math.atan2(droppedCarrot.position.x - px, droppedCarrot.position.z - pz);
-    head.rotation.x = phase === 'eat' && (!pilotFeeding || localFeed) ? .33 + (still ? 0 : Math.sin(elapsed * 14 + i) * .11) : 0;
+    const eating=localFeed&&(phase==='eat'||(phase==='approach'&&progress>=1));
+    if (eating) root.rotation.y = Math.atan2(droppedCarrot.position.x - px, droppedCarrot.position.z - pz);
+    head.rotation.x = (eating||(!pilotFeeding&&phase==='eat')) ? .33 + (still ? 0 : Math.sin(elapsed * 14 + i) * .11) : 0;
     ears.forEach((ear, e) => {
       const side = 2 * e - 1;
       ear.rotation.z = -side * .16 + (still ? 0 : Math.sin(elapsed * 2.6 + i + side) * .055);
@@ -221,12 +226,15 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     for(const r of nearby){
       const sx=r.root.position.x,sz=r.root.position.z,base=Math.atan2(sx-x,sz-z);
       const radius=layout?.feedingRadius??.85;
-      let chosen=null;
-      for(const d of [radius,radius+.25,radius+.5]){
+      const distance=Math.hypot(sx-x,sz-z);
+      // Already within eating reach: turn toward food, don't reposition.
+      let chosen=layout&&distance<=radius+.12
+        ? {to:new THREE.Vector3(sx,getTerrainHeight(sx,sz),sz),turn:0,d:distance,immediate:true}:null;
+      for(const d of chosen?[]:[radius,radius+.25,radius+.5]){
         for(const turn of [0,.32,-.32,.64,-.64,.96,-.96,1.28,-1.28]){
           const p=new THREE.Vector3(x+Math.sin(base+turn)*d,0,z+Math.cos(base+turn)*d),to=constrain(p.clone());
           if(Math.hypot(p.x-to.x,p.z-to.z)>.07)continue;
-          if(layout?.placement&&!layout.placement.free(r.root,to,.56))continue;
+          if(layout?.placement&&!layout.placement.free(r.root,to,.52))continue;
           chosen={to,turn,d};break;
         }
         if(chosen)break;
@@ -234,7 +242,8 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
       if(!chosen)continue;
       r.participating=true;r.pilotStartX=sx;r.pilotStartZ=sz;
       r.pilotTargetX=chosen.to.x;r.pilotTargetZ=chosen.to.z;r.feedAngle=chosen.turn;r.feedDistance=chosen.d;
-      r.reaction=0;r.progress=0;
+      r.reaction=0;r.progress=chosen.immediate?1:0;
+      r.feedDuration=Math.max(.18,Math.hypot(chosen.to.x-sx,chosen.to.z-sz)/1.15);
     }
     if(rabbits.some(r=>r.participating))phase='approach';
   }
@@ -310,7 +319,9 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
           const { progress } = rabbit;
           const x = pilotFeeding ? rabbit.pilotStartX : rabbit.x, z = pilotFeeding ? rabbit.pilotStartZ : rabbit.z;
           const tx = pilotFeeding ? rabbit.pilotTargetX : rabbit.tx, tz = pilotFeeding ? rabbit.pilotTargetZ : rabbit.tz;
-          const next = still ? Number(toward) : THREE.MathUtils.clamp(progress + (toward ? 1 : -1) * dt / (2.28 + i * .24), 0, 1);
+          const noTravel=pilotFeeding&&Math.hypot(tx-x,tz-z)<=.22;
+          const duration=pilotFeeding?(rabbit.feedDuration??1):(2.28+i*.24);
+          const next = still||noTravel ? Number(toward) : THREE.MathUtils.clamp(progress + (toward ? 1 : -1) * dt / duration, 0, 1);
           const t = smooth(next);
           const px = x + (tx - x) * t;
           const pz = z + (tz - z) * t;
