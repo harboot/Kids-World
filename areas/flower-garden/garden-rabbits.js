@@ -74,6 +74,8 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
 
   // Non-rendered terrain-following drop surface: raycast only on release.
   // Sampling the actual terrain avoids placing food inside the hill.
+  let dropSurface = layout?.dropSurface;
+  if (!dropSurface) {
   const positions = [], indices = [], columns = 22, rows = 20;
   for (let row = 0; row <= rows; row++) for (let col = 0; col <= columns; col++) {
     const x = (layout?.dropX ?? 13.4) + col * (layout?.dropWidth ?? 6.16) / columns;
@@ -87,9 +89,10 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   const dropGeometry = new THREE.BufferGeometry();
   dropGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   dropGeometry.setIndex(indices);
-  const dropSurface = new THREE.Mesh(dropGeometry, new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
+  dropSurface = new THREE.Mesh(dropGeometry, new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
   dropSurface.name = 'Rabbit Hill ground drop surface';
   scene.add(dropSurface);
+  }
 
   batchParts(grove);
   batchParts(sign);
@@ -182,7 +185,8 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     const x = hit.point.x, z = hit.point.z;
     selectedCarrot = target.object;
     selectedCarrot.visible = false;
-    droppedCarrot.position.set(x, getTerrainHeight(x, z) + .1, z);
+    droppedCarrot.position.set(x, getTerrainHeight(x, z) + .12, z);
+    droppedCarrot.rotation.set(Math.PI / 2, 0, .35);
     droppedCarrot.visible = true;
     droppedCarrot.scale.setScalar(1.8);
     pilotFeeding = true;
