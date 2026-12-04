@@ -210,7 +210,20 @@ export function createAnimals(THREE, scene, playerRadius, finishMission, playCue
     return overlaps(animal, position.x, position.z, rotation.y, x, z);
   }
 
+  function react(animal, legacy = false) {
+    if (animal.reaction) return false;
+    animal.reaction = animal.cow ? 1.25 : .92;
+    for (const { joint } of animal.legs) joint.rotation.x = 0;
+    playCue?.(animal.cow ? moo : cluck);
+    if (legacy) finishMission(animal.cow ? 'cow' : 'chicken');
+    return true;
+  }
+
   return {
+    tapTargets: animals.map((animal, index) => ({
+      id: 'farm-animal-' + index, sceneId: animal.cow ? 'cow-farm' : 'chicken-farm',
+      object: animal.body, silent: true, onTap: () => react(animal),
+    })),
     reset() {
       for (const animal of animals) {
         animal.reaction = 0;
@@ -228,10 +241,7 @@ export function createAnimals(THREE, scene, playerRadius, finishMission, playCue
         if (!animal.reaction && !animal.greeted && distance <= greetingRadius &&
             Math.abs(player.y - EYE_HEIGHT) < .85) {
           animal.greeted = true;
-          animal.reaction = animal.cow ? 1.25 : .92;
-          for (const { joint } of animal.legs) joint.rotation.x = 0;
-          playCue?.(animal.cow ? moo : cluck);
-          finishMission(animal.cow ? 'cow' : 'chicken');
+          react(animal, true);
         }
         if (!animal.reaction) {
           const applyPose = animal.shouldPose(dt, observer, animal.root.position);

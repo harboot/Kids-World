@@ -10,6 +10,7 @@ import { createMissionHud } from './hud.js';
 import { normalizeMissionStatus } from './missions.js';
 import { createInteractions } from './interactions.js';
 import { createInteractiveSceneManager, validateInteractiveScenes } from './interactive-scenes.js';
+import { createTapInteractions, validateTapTargets } from './tap-interactions.js';
 import { PLAYER_ONLY_LAYER } from './render-layers.js';
 import { createLevelProgress } from './level-progress.js';
 import { PLAYER_RADIUS } from './movement.js';
@@ -214,6 +215,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       view.invalidate();
     },
     onChange(scene, index, count) {
+      tapInteractions.setScene(scene?.id ?? null, worlds.active?.area.tapTargets ?? []);
       if (scene) {
         game.dataset.scene = scene.id;
         game.querySelector('#scene-position').textContent = (index + 1) + ' / ' + count;
@@ -269,6 +271,21 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       }
     },
   });
+  const tapInteractions = createTapInteractions(THREE, {
+    canvas, camera,
+    enabled: () => unlockedInput() && interactiveScenes.active,
+    runAction(target, hit) {
+      try {
+        if (target.onTap({ hit, scene: interactiveScenes.current }) === false) return;
+        if (!target.silent) audio.effect('interact');
+        view.invalidate();
+      } catch (error) {
+        console.error(error);
+        terminate('This interaction could not finish. Reload the game to try again.');
+      }
+    },
+  });
+  window.addEventListener('blur', tapInteractions.cancel);
   const controls = createControls(THREE, {
     game, canvas, joystick, thumb: game.querySelector('#joystick-thumb'),
     playing: unlockedInput, touchMode, seated: () => player.seated && !driveVehicle,
@@ -316,6 +333,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   }
 
   function stopPlaying() {
+    tapInteractions.cancel();
     explorationFade.cancel();
     stopFrames();
     frameMeter.setActive(false);
@@ -407,6 +425,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       if (!unlockedInput() || player.seated || !game.dataset.guidedExploration) return;
       if (interactiveScenes.active) {
         if (interactiveScenes.navigate(direction)) {
+          tapInteractions.cancel();
           controls.clear();
           view.invalidate();
         }
@@ -434,6 +453,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       void area.droneView;
     }
     const scenes = area.interactiveScenes ? validateInteractiveScenes(area.interactiveScenes) : null;
+    if (scenes) validateTapTargets(area.tapTargets ?? [], scenes);
     return { ground, items, scenes, missionStatus: normalizeMissionStatus(area.missionStatus) };
   }
 
@@ -454,6 +474,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
 
   function clearVisitPresentation() {
     interactiveScenes.clear();
+    tapInteractions.clear();
     delete game.dataset.interactiveScenes;
     camera.layers.enable(PLAYER_ONLY_LAYER);
     guidedPointIndex = -1;
@@ -494,6 +515,8 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   }
 
   function disposeView() {
+    tapInteractions.dispose();
+    window.removeEventListener('blur', tapInteractions.cancel);
     try {
       view.dispose();
     } catch (error) {
