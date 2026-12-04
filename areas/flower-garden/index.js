@@ -350,6 +350,8 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     guidedViewpoints: gardenViewpoints,
     interactiveScenes: createGardenScenes(getTerrainHeight),
     tapTargets: [...rabbits.tapTargets, ...orchard.tapTargets, ...animals.tapTargets],
+    dragTargets: orchard.dragTargets,
+    dropZones: orchard.dropZones,
     get missionStatus() { return missionStatus; },
     getGroundHeight(x, z) {
       return Math.max(getTerrainHeight(x, z), bridgeDeckHeight(x, z));

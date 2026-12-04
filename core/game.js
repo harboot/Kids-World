@@ -11,6 +11,7 @@ import { normalizeMissionStatus } from './missions.js';
 import { createInteractions } from './interactions.js';
 import { createInteractiveSceneManager, validateInteractiveScenes } from './interactive-scenes.js';
 import { createTapInteractions, validateTapTargets } from './tap-interactions.js';
+import { createDragDrop, validateDragTargets } from './drag-drop.js';
 import { PLAYER_ONLY_LAYER } from './render-layers.js';
 import { createLevelProgress } from './level-progress.js';
 import { PLAYER_RADIUS } from './movement.js';
@@ -216,6 +217,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     },
     onChange(scene, index, count) {
       tapInteractions.setScene(scene?.id ?? null, worlds.active?.area.tapTargets ?? []);
+      dragDrop.setScene(scene?.id ?? null, worlds.active?.area.dragTargets ?? [], worlds.active?.area.dropZones ?? []);
       if (scene) {
         game.dataset.scene = scene.id;
         game.querySelector('#scene-position').textContent = (index + 1) + ' / ' + count;
@@ -271,8 +273,12 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       }
     },
   });
+  const dragDrop = createDragDrop(THREE, {
+    canvas, camera, invalidate: view.invalidate,
+    onAccepted() { audio.effect('interact'); view.invalidate(); },
+  });
   const tapInteractions = createTapInteractions(THREE, {
-    canvas, camera,
+    canvas, camera, dragDrop,
     enabled: () => unlockedInput() && interactiveScenes.active,
     runAction(target, hit) {
       try {
@@ -453,7 +459,10 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       void area.droneView;
     }
     const scenes = area.interactiveScenes ? validateInteractiveScenes(area.interactiveScenes) : null;
-    if (scenes) validateTapTargets(area.tapTargets ?? [], scenes);
+    if (scenes) {
+      validateTapTargets(area.tapTargets ?? [], scenes);
+      validateDragTargets(area.dragTargets ?? [], area.dropZones ?? [], scenes);
+    }
     return { ground, items, scenes, missionStatus: normalizeMissionStatus(area.missionStatus) };
   }
 
@@ -475,6 +484,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   function clearVisitPresentation() {
     interactiveScenes.clear();
     tapInteractions.clear();
+    dragDrop.clear();
     delete game.dataset.interactiveScenes;
     camera.layers.enable(PLAYER_ONLY_LAYER);
     guidedPointIndex = -1;

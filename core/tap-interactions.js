@@ -60,12 +60,16 @@ export function createTapPicker(THREE, camera) {
   };
 }
 
-export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, threshold = 12 }) {
+export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, threshold = 12 }) {
   const pick = createTapPicker(THREE, camera);
   let targets = [], sceneId = null, press = null;
   const listeners = new AbortController();
   const { signal } = listeners;
   function cancel() {
+    dragDrop?.cancel();
+    releasePress();
+  }
+  function releasePress() {
     const pointerId = press?.id;
     press = null;
     if (pointerId !== undefined && canvas.hasPointerCapture?.(pointerId)) {
@@ -79,19 +83,27 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
     }
     if (press) { cancel(); return; }
     press = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, sceneId };
+    dragDrop?.prepare(event);
     canvas.setPointerCapture?.(event.pointerId);
     event.preventDefault();
   }, { signal });
   canvas.addEventListener('pointermove', event => {
     if (press?.id !== event.pointerId) return;
+    if (!enabled()) { cancel(); return; }
     press.moved ||= tapDistance(event.clientX, event.clientY, press.x, press.y) > threshold;
+    if (press.moved) dragDrop?.move(event);
   }, { signal });
   canvas.addEventListener('pointerup', event => {
     if (press?.id !== event.pointerId) return;
     const start = press;
+    if (!enabled() || start.sceneId !== sceneId) { cancel(); return; }
+    const moved = start.moved || tapDistance(event.clientX, event.clientY, start.x, start.y) > threshold;
+    if (moved) {
+      try { dragDrop?.finish(event); }
+      finally { cancel(); }
+      return;
+    }
     cancel();
-    if (!enabled() || start.sceneId !== sceneId || start.moved ||
-        tapDistance(event.clientX, event.clientY, start.x, start.y) > threshold) return;
     const result = pick(targets, canvas.getBoundingClientRect(), event.clientX, event.clientY,
       event.pointerType === 'touch' ? 8 : 0);
     if (result) runAction(result.target, result.hit);
