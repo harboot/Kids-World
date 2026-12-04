@@ -1,5 +1,5 @@
 {
-  "version": "4410a07dac4f515734685cfe386c54019b66ec3cc4ef70b71f883f3c56eee9cb",
+  "version": "788119e9c53595d8b9f6177e0431dfda781de9f590c5f7f717d2abff668e9fb6",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "f4596d4440fd3f01a2c00eb8b3cf3fc5577c2411e0fa04a0968c49ae84184761"
+      "revision": "ca135f10d9efdca7f8c4983eca9260797f79c7eab9d3f1d5bdc9d8d2c6e3acbe"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -419,7 +419,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "5ba07b1d62bfde09141adcddebff8ca38c6ff5e36ae8ba2e3a00e2c02c8ea29c"
+      "revision": "62a17f461d7065722c84f1543137eb785e2e23b74d2cd78f402be1525966fc7b"
     },
     {
       "path": "./areas/flower-garden/garden-scenes.js",
@@ -455,11 +455,11 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-apples.js",
-      "revision": "1035df154d621a54841625a1ed0f500bc5bdbd6062bf9623d5d7fdc1a9622e28"
+      "revision": "0fcd8e6e359478c0755e477e54a366864ad4d3260bac33358f5e6920b8d92621"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-decor.js",
-      "revision": "ea4aeeac65db33db9d985210d7159498cfa327f4c00615bfb51cd85187da239b"
+      "revision": "23c6aaae4fa79e495f46aaf588c028a1be490bf3d18e1d8b361564bfdca6cad6"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
@@ -467,11 +467,11 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-placement.js",
-      "revision": "89f7462ec7bb4372953199b8fd75760e46c17b9deee5e274cb8b664491b1e934"
+      "revision": "03bd45d2f49299cea0ca1974ba4097ac1173b88f330d31254f5d55d9b4055c75"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "2587810d15c890e1b0a632f7368f40011a97635c0a055a97ea67a0ff0a4972f4"
+      "revision": "4dce8c3c0cb8e9b6c1d5bc06518242f6d93c7191cf7fe1e6276b8986116138b8"
     },
     {
       "path": "./areas/frozen-castle/activities.js",
