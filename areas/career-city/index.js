@@ -102,10 +102,10 @@ export default {
           const [wx,wz]=worldPoint(lot,x,z);
           addHarbootLetters(THREE,scene,wx,y,wz,w,h,lot.yaw+yaw);
         },
-        glaze(x,y,z,w,h,d) {
+        glaze(x,y,z,w,h,d,yaw=0) {
           const [wx,wz]=worldPoint(lot,x,z);
           const mesh=new THREE.Mesh(glassGeometry,lobbyGlass);
-          mesh.position.set(wx,y,wz);mesh.rotation.y=lot.yaw;mesh.scale.set(w,h,d);
+          mesh.position.set(wx,y,wz);mesh.rotation.y=lot.yaw+yaw;mesh.scale.set(w,h,d);
           scene.add(mesh);
         },
         collide(x, z, width, depth, height) {

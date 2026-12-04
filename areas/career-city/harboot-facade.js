@@ -92,7 +92,9 @@ export function addHarbootFacade(city,base,shaft,lobbyTop,podiumTop,top,rise){
    for(const [wall,span] of [[face(part,side*base.width/2,0,side*Math.PI/2),base.depth],[face(part,0,side*base.depth/2,side>0?0:Math.PI),base.width]]){
      const y=(lobbyTop+podiumTop)/2,h=podiumTop-lobbyTop;
      wall('box',obsidian,0,y,.055,span-.24,h-.12,.11);
-     wall('box',glass,0,y,.14,span*.69,h*.73,.08);
+     wall('box',obsidian,0,y,.14,span*.69,h*.73,.08);
+     // Windowless technical floor: opaque vent-like cladding instead of glazing.
+     for(let j=0;j<4;j++)wall('box',0x405b75,0,y+(j-1.5)*.41,.196,span*.60,.11,.045);
      for(const mirror of [-1,1]){
        beam(wall,[mirror*span*.42,lobbyTop+.27],[mirror*span*.30,podiumTop-.28],.58,titanium,.23,.18);
        beam(wall,[mirror*span*.42,lobbyTop+.27],[mirror*span*.30,podiumTop-.28],.24,bright,.345,.04,true);

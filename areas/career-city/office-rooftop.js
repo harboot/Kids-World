@@ -16,21 +16,26 @@ export function addSlateRoof(city, shaft, top, crownHeight = 3.38) {
   };
   const plane=(t,u,v,w,d,y=deck+.012)=>part('plane',t,u,y,v,w,d,1);
   box(0xc6c6b9,x,top+.05,z,width,.10,depth);
-  // A low parapet with raised safety rails; blockers apply only at roof height.
-  for(const edge of [left+.10,right-.10]){
-    solid(ivory,edge,z,.20,.40,depth);
-    blockers.push({x:edge,z,w:.23,d:depth});
-    for(const h of [.75,1.17])box(navy,edge,deck+h,z,.085,.09,depth-.20);
-    const n=Math.ceil((depth-.3)/1.45);
-    for(let i=0;i<=n;i++)box(navy,edge,deck+.78,back+.15+i*(depth-.3)/n,.09,.80,.09);
+  // Clear laminated glass with thin dark base/top rails; only the safety
+  // boundary is solid for navigation. Use the existing glass material.
+  function rail(u,v,length,yaw){
+    const cs=Math.cos(yaw),sn=Math.sin(yaw);
+    const at=d=>[u+cs*d,v-sn*d];
+    const n=Math.ceil(length/2.25),pitch=length/n;
+    const bar=(color,h,w,d)=>part('box',color,u,deck+h,v,w,.075,d,{yaw});
+    bar(navy,.055,length,.085);bar(steel,1.18,length,.09);
+    for(let j=0;j<n;j++){
+      const [px,pz]=at((j+.5)*pitch-length/2);
+      if(city.glaze)city.glaze(px,deck+.61,pz,pitch-.075,1.09,.045,yaw);
+      else part('box',0x9dcbd6,px,deck+.61,pz,pitch-.075,1.09,.045,{yaw});
+    }
+    for(let j=0;j<=n;j++){
+      const [px,pz]=at(j*pitch-length/2);
+      box(navy,px,deck+.62,pz,.065,1.15,.065);
+    }
   }
-  for(const edge of [back+.10,front-.10]){
-    solid(ivory,x,edge,width-.40,.40,.20);
-    blockers.push({x,z:edge,w:width-.10,d:.23});
-    for(const h of [.75,1.17])box(navy,x,deck+h,edge,width-.40,.09,.085);
-    const n=Math.ceil((width-.4)/1.4);
-    for(let i=0;i<=n;i++)box(navy,left+.20+i*(width-.4)/n,deck+.78,edge,.09,.80,.09);
-  }
+  for(const edge of [left+.06,right-.06])rail(edge,z,depth-.12,Math.PI/2);
+  for(const edge of [back+.06,front-.06])rail(x,edge,width-.24,0);
   // Mount solid letters directly into the windowless dark crown, on the
   // two long faces only. The rear of each extrusion meets the wall.
   const nameY=top-crownHeight/2;
@@ -40,9 +45,10 @@ export function addSlateRoof(city, shaft, top, crownHeight = 3.38) {
   }
   // The rooftop elevator is aligned to the ground-floor shaft. The player
   // arrives outside the closed doors and never needs to enter a cabin.
-  const e=slateElevator, ew=e.width+.28, ed=e.depth+.14, ez=e.entranceZ;
-  solid(0xb8c8c8,e.x,e.z,ew,2.88,ed);
-  box(navy,e.x,deck+2.93,e.z,ew+.18,.13,ed+.18);
+  const e=slateElevator, ew=e.width+.12, ed=2.15, ez=e.entranceZ, cabinZ=ez-.09-ed/2;
+  // Shorter enclosure leaves a walkable rear passage, same door anchor.
+  solid(0x34485e,e.x,cabinZ,ew,2.88,ed);
+  box(navy,e.x,deck+2.93,cabinZ,ew+.14,.13,ed+.14);
   box(navy,e.x,deck+1.35,ez+.10,2.49,2.70,.12);
   for(const side of [-1,1]){
     box(steel,side*.55,deck+1.23,ez+.185,1.07,2.38,.045);
@@ -54,82 +60,72 @@ export function addSlateRoof(city, shaft, top, crownHeight = 3.38) {
   box(0x8ed7bd,0,deck+2.80,ez+.222,.34,.10,.02);
   box(steel,1.43,deck+1.20,ez+.19,.18,.36,.08);
   box(0x8ed7bd,1.43,deck+1.18,ez+.24,.09,.09,.025);
-  // Garden beds line the perimeter; a central promenade stays walkable.
-  plane(0x96aa84,x,1.6,width-.75,14.7);
-  plane(0xd7c9ae,0,1.15,1.75,15.1,deck+.025);
-  for(const side of [-1,1]){
-    const u=side>0?right-.77:left+.77;
-    for(const v of [-4.5,-1.0,2.5,6.0,8.4]){
-      solid(ivory,u,v,.87,.34, v===8.4?1.23:2.0);
-      box(0x77664d,u,deck+.355,v,.76,.03,v===8.4?1.12:1.88);
-      for(let i=0;i<5;i++){
-        const offset=(i-2)*.19;
-        renderShrub({part},{x:u+.10*Math.sin(i*2.4),z:v+offset,base:deck+.37,
-          size:.24,species:i%2?'flowering':'round',variant:i});
-        renderFlower({part},{x:u+.06*Math.sin(i),z:v+offset,base:deck+.37,size:.36,
-          species:flowerSpecies[(i+Math.round(v+5))%flowerSpecies.length],variant:i,yaw:i*2.4});
-      }
+  // Furnish only the center strip: the full perimeter is an overlook.
+  plane(0x7d8f9c,x,z,width-.19,depth-.19);
+  plane(0x849b83,x,1.4,1.92,12.6,deck+.024);
+  for(const v of [-4.0,3.55,7.0]){
+    solid(ivory,x,v,1.38,.37,1.42);
+    box(0x77664d,x,deck+.386,v,1.25,.032,1.29);
+    for(let n=0;n<5;n++){
+      const a=n*2.4;
+      renderShrub({part},{x:x+.38*Math.cos(a),z:v+.39*Math.sin(a),base:deck+.41,size:.26,species:'round',variant:n});
+      renderFlower({part},{x:x+.45*Math.cos(a),z:v+.45*Math.sin(a),base:deck+.41,size:.35,species:flowerSpecies[n%flowerSpecies.length],variant:n,yaw:a});
     }
+    if(v===7.0)renderTree({part,collide:()=>{}},x,v,1.45,1,deck+.41,'cherry',{planter:true});
   }
-  function tree(u,v,species,variant){
-    solid(0x9ca89c,u,v,.91,.45,.91);
-    box(0x78694f,u,deck+.46,v,.76,.035,.76);
-    renderTree({part,collide:()=>{}},u,v,1.75,variant,deck+.48,species,{planter:true});
+  // One two-sided central bench island, looking toward both glass edges.
+  const v=-.95;
+  solid(navy,x,v,.85,.44,1.65);
+  for(const s of [-1,1]){
+    box(wood,x+s*.25,deck+.48,v,.46,.09,1.60);
+    box(wood,x+s*.055,deck+.73,v,.07,.38,1.60);
   }
-  tree(left+1.05,-5.8,'cherry',1);tree(right-1.05,9.0,'cypress',2);
-  function bench(u,v,side){
-    for(const offset of [-.64,.64])box(navy,u,deck+.23,v+offset,.43,.42,.10);
-    for(let i=0;i<3;i++)box(wood,u-.19+i*.19,deck+.45,v,.15,.08,1.52);
-    for(const h of [.67,.88])box(wood,u+side*.25,deck+h,v,.075,.15,1.52);
-    for(const offset of [-.64,.64])box(navy,u+side*.25,deck+.70,v+offset,.075,.60,.075);
-    blockers.push({x:u,z:v,w:.57,d:1.55});
-  }
-  bench(left+1.75,.65,-1);bench(right-1.75,4.30,1);
-  // Compact cafe corner with open walking space and city overlook.
-  const tx=left+1.74,tz=7.1;
-  part('pole',navy,tx,deck+.45,tz,.095,.90,.095);
-  part('round',wood,tx,deck+.93,tz,.78,.10,.78);
-  blockers.push({x:tx,z:tz,w:.78,d:.78});
-  for(const v of [tz-.78,tz+.78]){
-    solid(0x78998e,tx,v,.42,.43,.42);
-    box(navy,tx,deck+.65,v+(v<tz?-.17:.17),.42,.43,.08);
-  }
-  part('pole',steel,tx,deck+1.37,tz,.065,2.73,.065);
-  part('roof',0xe5bb82,tx,deck+2.61,tz,1.67,.46,1.67,{yaw:Math.PI/4});
-  for(const side of [-1,1])for(const v of [-3.1,3.5,8.8]){
-    const u=side>0?right-.34:left+.34;
-    box(navy,u,deck+.28,v,.17,.56,.17);
-    box(0xffedb6,u,deck+.61,v,.20,.17,.20);
-    box(navy,u,deck+.72,v,.24,.06,.24);
+  // One small cafe table and two seats, also kept in the center strip.
+  const tz=5.22;
+  part('pole',navy,x,deck+.39,tz,.10,.78,.10);
+  part('round',wood,x,deck+.82,tz,.72,.09,.72);
+  blockers.push({x,z:tz,w:.72,d:.72});
+  for(const s of [-1,1]){
+    const u=x+s*.57;
+    solid(0x548c98,u,tz,.38,.43,.38);
+    box(navy,u+s*.16,deck+.63,tz,.075,.36,.38);
   }
   return {deck,left,right,back,front,blockers};
 }
 
 export function slateRoofTraversal(lot, roof, {hud, reducedMotion=()=>false, onArrive=()=>{}}={}){
-  const {deck,left,right,back,front,blockers}=roof;
+  const {deck,left,right,back,front,blockers,datacenter}=roof;
   const c=Math.cos(lot.yaw),s=Math.sin(lot.yaw);
   const local=(x,z)=>[c*(x-lot.x)-s*(z-lot.z),s*(x-lot.x)+c*(z-lot.z)];
   const within=(u,v)=>u>=left&&u<=right&&v>=back&&v<=front;
   const onRoof=(x,z,feet)=>feet>=deck-.30&&within(...local(x,z));
+  const inDC=(u,v)=>datacenter&&Math.abs(u)<=datacenter.width/2&&Math.abs(v)<=datacenter.depth/2;
+  const dcLevel=feet=>datacenter&&feet>=datacenter.floor-.23&&feet<deck-.30;
+  const hits=(list,u,v,r)=>list.some(g=>Math.hypot(Math.max(0,Math.abs(u-g.x)-g.w/2),Math.max(0,Math.abs(v-g.z)-g.d/2))<r);
   const [x,z]=worldPoint(lot,0,slateElevator.entranceZ+1.35);
   // Three.js camera looks along -Z at yaw zero; the lift opens toward
   // the lot's +Z. Face away from the lift on both arrival floors.
   const yaw=lot.yaw+Math.PI;
-  const elevator=createElevatorTransition({x,z,yaw,lower:curb,upper:deck,upLabel:'Go up to rooftop',downLabel:'Go down to lobby',hud,reducedMotion,onArrive});
+  const elevator=createElevatorTransition({x,z,yaw,lower:curb,upper:deck,stops:datacenter?[{elevation:curb,label:'Go up to datacenter'},{elevation:datacenter.floor,label:'Go up to rooftop'},{elevation:deck,label:'Go down to lobby'}]:undefined,upLabel:'Go up to rooftop',downLabel:'Go down to lobby',hud,reducedMotion,onArrive});
   return {
     ...elevator,
-    getGroundHeight(x,z,feet){return onRoof(x,z,feet)?deck:0;},
+    getGroundHeight(x,z,feet){return onRoof(x,z,feet)?deck:dcLevel(feet)&&inDC(...local(x,z))?datacenter.floor:0;},
     getCeilingHeight(x,z,feet){
       const [u,v]=local(x,z);
+      if(dcLevel(feet)&&inDC(u,v))return datacenter.ceiling;
       if(feet<deck-.30&&Math.abs(u)<=lot.width/2&&Math.abs(v)<=lot.depth/2)return curb+4.35-.18;
       return Infinity;
     },
     blocksGround(x,z,radius,feet,from){
-      if(feet<deck-.30)return false;
       const [u,v]=local(x,z);
+      if(dcLevel(feet)){
+        if(from&&inDC(...local(from.x,from.z))&&(!inDC(u,v)||Math.abs(u)>datacenter.width/2-radius-.24||Math.abs(v)>datacenter.depth/2-radius-.24))return true;
+        return inDC(u,v)&&hits(datacenter.blockers,u,v,radius);
+      }
+      if(feet<deck-.30)return false;
       if(from&&onRoof(from.x,from.z,feet)&&(!within(u,v)||u<left+radius||u>right-radius||v<back+radius||v>front-radius))return true;
       if(!within(u,v))return false;
-      return blockers.some(g=>Math.hypot(Math.max(0,Math.abs(u-g.x)-g.w/2),Math.max(0,Math.abs(v-g.z)-g.d/2))<radius);
+      return hits(blockers,u,v,radius);
     },
   };
 }

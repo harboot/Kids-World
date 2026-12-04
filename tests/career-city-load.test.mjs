@@ -534,3 +534,33 @@ test('HARBOOT lobby redesign preserves original floor, lift and furniture collis
  assert.equal(parts.filter(p=>p[0]==='tire'&&p[8]?.unlit).length,6);
  assert.ok(parts.filter(p=>p[8]?.unlit).length>40);
 });
+
+test('HARBOOT datacenter, transparent roof railing and full perimeter access',async()=>{
+ const {addTower}=await import('../areas/career-city/towers.js');
+ const {infillLots,worldPoint}=await import('../areas/career-city/layout.js');
+ const lot=infillLots.find(l=>l.tower==='slate'),parts=[],panes=[],collisions=[];
+ const roof=addTower({part:(...p)=>parts.push(p),glaze:(...p)=>panes.push(p),collide:(...p)=>collisions.push(p),sign:()=>{},lettering:()=>{}},lot.width,lot.depth,lot.floors,'slate');
+ const dc=roof.datacenter;
+ assert.ok(dc.floor>4&&dc.ceiling<8&&dc.ceiling-dc.floor>2.6);
+ assert.ok(dc.blockers.length>=40);
+ assert.ok(panes.filter(p=>p[1]>roof.deck).length>=20);
+ assert.ok(!panes.some(p=>p[1]>dc.floor&&p[1]<dc.ceiling));
+ const {default:city}=await areas['career-city'].loadModule(),world=city.load({THREE,scene:new THREE.Scene()});
+ const {left,right,back,front,deck}=roof;
+ function walk(points,feet){
+   let [x,z]=worldPoint(lot,...points[0]);let from={x,z};
+   for(const point of points.slice(1)){
+     const [tx,tz]=worldPoint(lot,...point),a={...from},n=Math.ceil(Math.hypot(tx-a.x,tz-a.z)/.08);
+     for(let j=1;j<=n;j++){
+       const x=a.x+(tx-a.x)*j/n,z=a.z+(tz-a.z)*j/n;
+       assert.equal(walkElevation(world,from,x,z,feet,true),feet,'HARBOOT clear route '+x+','+z);from={x,z};
+     }
+   }
+ }
+ walk([[left+.62,back+.58],[right-.62,back+.58],[right-.62,front-.58],[left+.62,front-.58],[left+.62,back+.58]],deck);
+ walk([[0,-5.25],[0,1.5],[-1.4,1.5],[-1.4,8.9]],dc.floor);
+ const [x,z]=worldPoint(lot,3.03,0);
+ assert.equal(world.blocksGround(x,z,.34,dc.floor,{x,z}),true);
+ assert.equal(world.getCeilingHeight(x,z,dc.floor),dc.ceiling);
+ assert.ok(world.interactions.find(i=>i.label==='Go up to datacenter'));
+});
