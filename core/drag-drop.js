@@ -33,6 +33,7 @@ export function createDragDrop(THREE, { canvas, camera, invalidate = () => {}, o
       if (!active(target) || !target.object.visible || !target.object.parent) return false;
       const object = target.object;
       drag = { target, parent: object.parent, position: object.position.clone() };
+      target.dragSurface?.updateWorldMatrix(true, true);
       camera.getWorldDirection(normal);
       plane.setFromNormalAndCoplanarPoint(normal, grab);
       object.getWorldPosition(origin);
@@ -46,10 +47,14 @@ export function createDragDrop(THREE, { canvas, camera, invalidate = () => {}, o
     ndc.set((event.clientX - b.left) / b.width * 2 - 1, 1 - (event.clientY - b.top) / b.height * 2);
     camera.updateWorldMatrix(true, false);
     ray.setFromCamera(ndc, camera);
-    if (ray.ray.intersectPlane(plane, point)) {
-      point.add(offset);
+    const surface = drag.target.dragSurface;
+    const surfaceHit = surface ? ray.intersectObject(surface, true)[0] : null;
+    if (surfaceHit || (!surface && ray.ray.intersectPlane(plane, point))) {
+      if (surfaceHit) point.copy(surfaceHit.point);
+      else point.add(offset);
       drag.target.object.position.copy(drag.parent.worldToLocal(point));
       drag.target.object.updateMatrixWorld(true);
+      drag.target.onDragMove?.();
       invalidate();
     }
     return true;
