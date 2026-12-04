@@ -102,6 +102,11 @@
         <button id="open-drone" class="drone-entry" type="button" hidden>Drone View</button>
         <p id="notice" class="notice" role="status">Loading the garden…</p>
         <a id="area-retry" class="drone-entry" hidden>Reload area</a>
+        <div class="guide guided-guide" aria-label="Guided exploration controls">
+          <div><kbd>‹ / ›</kbd><span>Explore</span></div>
+          <div><kbd>Drag</kbd><span>Look around</span></div>
+          <div><kbd>Tap circle</kbd><span>Interact</span></div>
+        </div>
         <div class="guide desktop-guide" aria-label="Desktop controls">
           <div class="stick-steering"><kbd>W S</kbd><span>Move</span></div>
           <div class="stick-steering"><kbd>A D</kbd><span>Turn</span></div>
@@ -139,7 +144,11 @@
       <fieldset class="control-options">
         <legend>Control mode</legend>
         <label>
-          <input id="controls-one-finger" type="radio" name="controls" value="one-finger" checked>
+          <input id="controls-guided-exploration" type="radio" name="controls" value="guided-exploration" checked>
+          <span><strong>Guided Exploration</strong><small>Use arrows to visit scenic spots. Drag anywhere to look around. One finger controls in areas without guided spots.</small></span>
+        </label>
+        <label>
+          <input id="controls-one-finger" type="radio" name="controls" value="one-finger">
           <span><strong>One finger</strong><small>Joystick or W / S to move. Joystick or A / D to turn.</small></span>
         </label>
         <label>
@@ -158,6 +167,10 @@
       <button id="restart" class="restart-level" type="button" disabled>Restart area</button>
     </dialog>
 
+    <nav class="guided-navigation" aria-label="Guided exploration">
+      <button id="guided-prev" type="button" aria-label="Previous viewpoint">‹</button>
+      <button id="guided-next" type="button" aria-label="Next viewpoint">›</button>
+    </nav>
     <div id="joystick" class="joystick" role="group" aria-label="Movement joystick">
       <span id="joystick-thumb" class="joystick-thumb" aria-hidden="true"></span>
     </div>

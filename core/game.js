@@ -15,8 +15,8 @@ import { createView } from './renderer.js';
 import { AreaInitializationError, areaURL, createWorldManager } from './world-manager.js';
 
 const controlKey = 'kids-world-controls';
-const defaultControls = 'one-finger';
-const controlModes = new Set([defaultControls, 'two-finger']);
+const defaultControls = 'guided-exploration';
+const controlModes = new Set([defaultControls, 'one-finger', 'two-finger']);
 const areaLoadTimeout = 30_000;
 
 function savedControls() {
@@ -83,6 +83,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   const touchDevice = matchMedia('(pointer: coarse)').matches ||
     (navigator.maxTouchPoints > 0 && matchMedia('(hover: none)').matches);
   game.dataset.input = touchDevice ? 'touch' : 'mouse';
+  let guidedPointIndex = -1;
   let controlMode = savedControls();
   syncControlMode();
   settings.querySelector(`#controls-${controlMode}`).checked = true;
@@ -107,8 +108,9 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   const touchMode = () => game.dataset.input === 'touch';
 
   function syncControlMode() {
-    game.dataset.controls = controlMode;
-    joystick.setAttribute('aria-label', controlMode === 'two-finger' ? 'Movement joystick' : 'Movement and steering joystick');
+    const effective = controlMode === 'guided-exploration' && !game.dataset.guidedExploration ? 'one-finger' : controlMode;
+    game.dataset.controls = effective;
+    joystick.setAttribute('aria-label', effective === 'two-finger' ? 'Movement joystick' : 'Movement and steering joystick');
   }
 
   function showError(message) {
@@ -240,7 +242,8 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     game, canvas, joystick, thumb: game.querySelector('#joystick-thumb'),
     playing: playerInput, touchMode, seated: () => player.seated && !driveVehicle,
     driving: () => Boolean(driveVehicle),
-    steeringMode: () => controlMode !== 'two-finger',
+    steeringMode: () => game.dataset.controls === 'one-finger',
+    guidedExploration: () => Boolean(game.dataset.guidedExploration) && !driveVehicle,
     look(dx, dy) { player.look(dx * turnSpeed(), dy * turnSpeed()); },
     interact: interactions.interact,
     jump() { if (player.jump(worlds.active?.area)) audio.effect('jump'); },
@@ -345,6 +348,33 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     player.reset(spawn, worlds.active.area, ground);
   }
 
+  function syncExploration() {
+    const enabled = controlMode === 'guided-exploration' && Boolean(worlds.active?.area.guidedViewpoints?.length);
+    if (enabled) game.dataset.guidedExploration = 'true';
+    else delete game.dataset.guidedExploration;
+    syncControlMode();
+    return enabled;
+  }
+
+  function selectGuidedPoint(index) {
+    const points = worlds.active?.area.guidedViewpoints;
+    if (!game.dataset.guidedExploration || !points?.length || player.seated) return false;
+    guidedPointIndex = ((index % points.length) + points.length) % points.length;
+    const point = points[guidedPointIndex];
+    const yaw = Math.atan2(point.x - point.lookX, point.z - point.lookZ);
+    relocate({ x: point.x, z: point.z, yaw, pitch: point.pitch ?? 0 }, point.elevation);
+    interactions.hide();
+    view.invalidate();
+    return true;
+  }
+
+  for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
+    game.querySelector('#' + id).addEventListener('click', () => {
+      if (!playerInput() || player.seated) return;
+      selectGuidedPoint(guidedPointIndex < 0 ? 0 : guidedPointIndex + direction);
+    });
+  }
+
   function preparePresentation({ definition, area }) {
     const { spawn } = definition;
     const ground = area.getGroundHeight?.(spawn.x, spawn.z, spawn.elevation) ?? 0;
@@ -362,10 +392,15 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     player.reset(definition.spawn, area, ground);
     delete game.dataset.seated;
     interactions.setItems(items);
+    guidedPointIndex = -1;
+    if (syncExploration()) selectGuidedPoint(0);
     missionHud.update(missionStatus);
   }
 
   function clearVisitPresentation() {
+    guidedPointIndex = -1;
+    delete game.dataset.guidedExploration;
+    syncControlMode();
     interactionRevision++;
     guidedCamera = undefined;
     guidedFov = undefined;
@@ -504,7 +539,8 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   settings.addEventListener('change', ({ target }) => {
     if (target.name !== 'controls' || !target.checked || !controlModes.has(target.value)) return;
     controlMode = target.value;
-    syncControlMode();
+    guidedPointIndex = -1;
+    if (syncExploration()) selectGuidedPoint(0);
     controls.clear();
     try {
       localStorage.setItem(controlKey, controlMode);
@@ -693,7 +729,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
         previousFrame = stamp;
         const input = controls.sample(dt);
         if (driveVehicle) driveVehicle(dt, input, moveSpeed());
-        else stepDistance += player.move(dt, input.multiplyScalar(moveSpeed()), visit);
+        else if (!game.dataset.guidedExploration) stepDistance += player.move(dt, input.multiplyScalar(moveSpeed()), visit);
         if (stepDistance >= 1.55) {
           audio.effect('step');
           stepDistance -= 1.55;

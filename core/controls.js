@@ -11,7 +11,7 @@ export function releaseCapture(element, pointerId) {
   }
 }
 
-export function createControls(THREE, { game, canvas, joystick, thumb, playing, seated, touchMode, steeringMode = () => false, driving = () => false, look, jump, interact, pause }) {
+export function createControls(THREE, { game, canvas, joystick, thumb, playing, seated, touchMode, steeringMode = () => false, driving = () => false, guidedExploration = () => false, look, jump, interact, pause }) {
   const keys = new Set();
   const presses = new Map();
   const stickAxis = new THREE.Vector2();
@@ -49,7 +49,7 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
   }
 
   canvas.addEventListener('click', () => {
-    if (!playing() || touchMode() || document.pointerLockElement === canvas) return;
+    if (!playing() || touchMode() || guidedExploration() || document.pointerLockElement === canvas) return;
     // The arrow keys and the interaction button are available without a lock.
     try {
       canvas.requestPointerLock?.()?.catch(() => {});
@@ -83,7 +83,8 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
     if (event.code === 'Space') {
       event.preventDefault();
       if (!event.repeat) {
-        if (touchMode() || !interact()) jump();
+        if (guidedExploration()) interact();
+        else if (touchMode() || !interact()) jump();
       }
       return;
     }
@@ -107,7 +108,7 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
   }
 
   joystick.addEventListener('pointerdown', event => {
-    if (!playing() || seated() || !touchMode() || stickPointer !== null) return;
+    if (!playing() || seated() || guidedExploration() || !touchMode() || stickPointer !== null) return;
     event.preventDefault();
     stickPointer = event.pointerId;
     joystick.setPointerCapture(event.pointerId);
@@ -121,12 +122,12 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
   }
 
   canvas.addEventListener('pointerdown', event => {
-    if (!playing() || !touchMode()) return;
+    if (!playing() || (!touchMode() && !guidedExploration())) return;
     const { pointerId, clientX: x, clientY: y } = event;
     canvas.setPointerCapture(pointerId);
     presses.set(pointerId, { startX: x, startY: y, x, y, moved: false, time: performance.now() });
     const bounds = canvas.getBoundingClientRect();
-    if (lookPointer === null && x >= bounds.left + bounds.width / 2) lookPointer = pointerId;
+    if (lookPointer === null && (guidedExploration() || x >= bounds.left + bounds.width / 2)) lookPointer = pointerId;
   });
 
   function trackPress(event) {
@@ -134,7 +135,7 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
     if (!press) return;
     press.moved ||= Math.hypot(event.clientX - press.startX, event.clientY - press.startY) >= 9;
     if (press.moved && lookPointer === event.pointerId) {
-      const horizontal = !steeringMode() || seated() || driving() ? (event.clientX - press.x) * 0.004 : 0;
+      const horizontal = guidedExploration() || !steeringMode() || seated() || driving() ? (event.clientX - press.x) * 0.004 : 0;
       look(horizontal, (event.clientY - press.y) * 0.004);
       press.x = event.clientX;
       press.y = event.clientY;
@@ -151,7 +152,7 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
   canvas.addEventListener('pointerup', event => {
     const press = trackPress(event);
     releasePress(event);
-    if (playing() && press && !press.moved && performance.now() - press.time < 450) jump();
+    if (playing() && !guidedExploration() && press && !press.moved && performance.now() - press.time < 450) jump();
   });
   canvas.addEventListener('pointercancel', releasePress);
   canvas.addEventListener('lostpointercapture', releasePress);
@@ -164,7 +165,7 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
     const horizontal = Number(keys.has('lookRight')) - Number(keys.has('lookLeft'));
     const vertical = Number(keys.has('lookDown')) - Number(keys.has('lookUp'));
     const activeStick = stickAxis.lengthSq() > 0.01;
-    const steering = steeringMode() && !driving();
+    const steering = !guidedExploration() && steeringMode() && !driving();
     const stickTurn = activeStick && steering ? stickAxis.x * stickTurnSpeed : 0;
     const sideways = Number(keys.has('right')) - Number(keys.has('left'));
     const keyTurn = steering ? sideways * 1.65 : 0;
@@ -173,6 +174,7 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
     mouseDelta.set(0, 0);
     if (dx || dy) look(dx, dy);
 
+    if (guidedExploration()) return motion.set(0, 0);
     const strafe = steering ? 0 : sideways;
     const advance = Number(keys.has('backward')) - Number(keys.has('forward'));
     motion.set(strafe, advance);
