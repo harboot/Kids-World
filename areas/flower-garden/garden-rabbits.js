@@ -136,6 +136,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   let feedingTime = 0;
   let pilotFeeding = false;
   let selectedCarrot = null;
+  let movingGroundCarrot = false;
 
   function pose(rabbit, i, still) {
     if (rabbit.dragging) return;
@@ -198,7 +199,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   }
 
   function inviteNearby() {
-    if (phase !== 'waiting') return;
+    if (phase !== 'waiting' || movingGroundCarrot) return;
     const {x,z}=droppedCarrot.position;
     const nearby=rabbits.filter(r=>!r.dragging && Math.hypot(r.root.position.x-x,r.root.position.z-z)<=(layout?.attractionRadius ?? Infinity));
     if (!nearby.length) return;
@@ -220,7 +221,8 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     onDragState(active){r.dragging=active;if(active)r.reaction=0;},
   })) : [];
   const groundCarrot={id:'move-ground-carrot',sceneId:'rabbit-hill',object:droppedCarrot,
-    enabled:()=>available()&&phase==='waiting'&&droppedCarrot.visible};
+    enabled:()=>available()&&phase==='waiting'&&droppedCarrot.visible,
+    onDragState(active){movingGroundCarrot=active;}};
 
   const nearGround = position => Math.abs(position.y - getTerrainHeight(position.x, position.z) - EYE_HEIGHT) < .65;
   return {
@@ -322,6 +324,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
       feedingTime = 0;
       pilotFeeding = false;
       selectedCarrot = null;
+      movingGroundCarrot = false;
       droppedCarrot.visible = false;
       pilotCarrots.forEach(item => { item.visible = true; });
       food.forEach(item => { item.visible = false; });
