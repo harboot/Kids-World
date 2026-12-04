@@ -90,7 +90,7 @@ export function createCourierMission(context,lot,obstacles,playerRadius,canStart
   const bike=motorcycle(THREE,scene,kit,obstacles,playerRadius,courierParking.x,courierParking.z,0x268c79,true,1);
   for(const [i,x] of [72.5,74.5].entries())motorcycle(THREE,scene,kit,obstacles,playerRadius,x,courierParking.z,[0xe8a13b,0x4f8ec5][i],false,i+2);
   const ring=new THREE.Group();ring.name='Courier order circle';scene.add(ring);
-  const ringMesh=kit.part(ring,'ring',0xffd65c,0,.07,0,2.05,1,2.05,true);
+  kit.part(ring,'ring',0xffd65c,0,.07,0,2.05,1,2.05,true);
   ring.position.set(68.25,0,-29.15);
   const pickup=createFireCheckpoint(THREE,scene,'Courier pickup checkpoint',4.5);
   const delivery=createFireCheckpoint(THREE,scene,'Courier delivery checkpoint');
@@ -100,6 +100,9 @@ export function createCourierMission(context,lot,obstacles,playerRadius,canStart
   const phone=new THREE.Group();phone.name='Courier phone';actor.rig.joints.get('rightHand').add(phone);
   kit.part(phone,'box',0x222f3b,0,-.06,.025,.085,.15,.025);
   kit.part(phone,'box',0x8ce4c7,0,-.06,.041,.065,.12,.009,true);
+  kit.part(phone,'box',0xffffff,0,-.038,.047,.050,.041,.004,true);
+  kit.part(phone,'box',0x278b78,0,-.031,.050,.037,.006,.003,true);
+  kit.part(phone,'box',0x278b78,0,-.043,.050,.026,.005,.003,true);
   const bag=(person,name)=>{
     const g=new THREE.Group();g.name=name;person.rig.joints.get('rightHand').add(g);
     kit.part(g,'box',0xc79763,0,-.12,.07,.24,.28,.20);
@@ -108,7 +111,8 @@ export function createCourierMission(context,lot,obstacles,playerRadius,canStart
   };
   const held=bag(actor,'Courier held order'),received=bag(customer,'Customer received order');
   const row={id:'courier',title:'Courier: Deliver an Order',total:3,current:0,complete:false};
-  let world,driving,phase='idle',target,lastTarget,completed=false,controls=context.guideCamera;
+  let world,driving,phase='idle',target,lastTarget,completed=false;
+  const controls=context.guideCamera;
   const disabledExit={label:'Deliver the order first',active:false};
   function pose(person,point,yaw){
     person.root.position.set(point.x,point.y??0,point.z);person.root.rotation.y=yaw;person.root.visible=true;
@@ -141,19 +145,21 @@ export function createCourierMission(context,lot,obstacles,playerRadius,canStart
         if(canPlaceVehicle(q.x,q.z,p.yaw,placement,dimensions)&&
           !obstacles.some(o=>o.height>.24&&overlaps(o,q.nx,q.nz)))return q;
       }
-      return p;
-    });
-    const choices=candidates.filter(p=>p.yaw!==lastTarget?.yaw||dist(p,lastTarget)>10);
+      return null;
+    }).filter(Boolean);
+    if(!candidates.length)return null;
+    const choices=candidates.filter(p=>!lastTarget||dist(p,lastTarget)>10);
     const pool=choices.length?choices:candidates;
     return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
   }
   function order(position){
     bike.reset();world.collisionGrid.refreshDynamic();target=safeTarget();
+    if(!target){notify('No clear delivery destination. Try again.');return;}
     const p={x:ring.position.x,y:Math.max(0,position.y-EYE_HEIGHT),z:ring.position.z};
     pose(actor,p,Math.PI/2);phone.visible=true;held.visible=false;
     phase='ordering';ring.visible=false;
     if(!cinematic.play({...fades,scenes:[{duration:2.4,camera:shot([p.x+2.2,p.y+1.85,p.z+2.0],[p.x,p.y+1.2,p.z],[p.x+1.65,p.y+1.65,p.z+1.4])}],
-      tracks:[{duration:2.4,update(t){reach(actor,Math.sin(Math.PI*clamp(t*.75)));actor.rig.joints.get('head').rotation.x=.25;}}],
+      tracks:[{duration:2.4,update(t){reach(actor,Math.sin(Math.PI*clamp(t*.75)));actor.rig.joints.get('head').rotation.x=.25;actor.rig.joints.get('rightElbow').rotation.x=-1.4*Math.sin(Math.PI*clamp(t*.75));}}],
       onFinish(){hideProps();phase='pickup';row.complete=false;row.current=1;pickup.show(pick);notify('New order: collect groceries inside Sunset Mart.');}
     },{guideCamera:controls})){reset();return;}
     notify('New order received on your phone!');
@@ -188,7 +194,7 @@ export function createCourierMission(context,lot,obstacles,playerRadius,canStart
     const focus=[(npc.x+from.x)/2,1.15,(npc.z+from.z)/2];
     if(!cinematic.play({...fades,scenes:[{duration:2.8,camera:shot([focus[0]+uz*3.5,2.1,focus[2]-ux*3.5],focus)}],
       tracks:[{duration:2.8,update(t){const a=Math.sin(Math.PI*clamp(t*.95));reach(actor,a);reach(customer,a);if(t>.53){held.visible=false;received.visible=true;}}}],
-      onFinish(){hideProps();lastTarget=target;target=null;phase='done';completed=true;row.current=row.total;row.complete=true;notify('Order delivered! You can now exit the motorcycle.');onComplete();}
+      onFinish(){hideProps();lastTarget=target;target=null;phase='done';completed=true;row.current=row.total;row.complete=true;notify('Order delivered! You can now exit the motorcycle.');onComplete?.();}
     },{guideCamera:driving.guideCinematic})){phase='delivery';actor.root.visible=false;held.visible=false;bike.parcel.visible=true;delivery.show(target);}
     driving.syncCinematic();
   }
