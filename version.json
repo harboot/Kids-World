@@ -1,5 +1,5 @@
 {
-  "version": "3685dd3165861df97113ebc034c741e8f6c02da7e1294993773796965af86a11",
+  "version": "833ea2aa51c6ab2be82206027f555825047277693f5d1a7166f9f9759e226abd",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "e2a4e40c4f5593890f875c426d8aabdc7d4335c79ae48aeefa967eb7c240c30c"
+      "revision": "4e6dadfb1864ccb6d4523a04ba497374de47b974d7e4fbadfbbaed7ba020c269"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -455,11 +455,11 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-apples.js",
-      "revision": "9dd245c6fb16f575fff8aad40cd6636e24b2190534e770d613cf14b3038fddf8"
+      "revision": "a1c1a16ce935f521463633f7b93a94a46f9c45c993031bec5bcd30ef694d501f"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-decor.js",
-      "revision": "c192831325608060e0da8dd805d44ac04647fa6aae9b0ef61d155c49e6170c5a"
+      "revision": "fb6745f7cca30bdbeae37577867cf30bf1f1f364c12d62c848d730ae10abb195"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
@@ -467,7 +467,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "a42e886ac03ee1a585ac83f1d7764db168ca4e2e3e2ed13bfd2ff379d93816f4"
+      "revision": "b893aa54a6bdb296f65baa7b0af970dc1a5915987ab8fae861983864356e2262"
     },
     {
       "path": "./areas/frozen-castle/activities.js",
@@ -1371,7 +1371,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "ab2cbc09a443e36993108aee397ac0595f6ec4c581551dccd38d1835a10660d5"
+      "revision": "5a7d443983a9bb5896ec60e393521316e9931366d858f076a5af3e76fcdc24b3"
     },
     {
       "path": "./core/geometry.js",
@@ -1551,7 +1551,7 @@
     },
     {
       "path": "./core/renderer.js",
-      "revision": "c975dd7d0d57f479453f4ec062e56f78f561e383cb5842382fd99e9aa5cafb33"
+      "revision": "873eea57e4dd9be901164755f6772771ced42ac90cb0ba22a2b4d1fef37b3149"
     },
     {
       "path": "./core/room-occlusion.js",
@@ -1560,6 +1560,10 @@
     {
       "path": "./core/scene-exporter.js",
       "revision": "ca487db9f3f74f7f1379030dcadc8636400a8873342f3ff1693d1677e74aac85"
+    },
+    {
+      "path": "./core/scene-framing.js",
+      "revision": "327662d74e0af7bd5b0f03d5722ac34081581401865fef71ce14859de87fbc2a"
     },
     {
       "path": "./core/spatial-audio.js",
