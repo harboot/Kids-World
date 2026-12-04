@@ -1,5 +1,5 @@
 {
-  "version": "53b455c16c8811c5e8938810cff51e4ae63d9817a492f06e3c8d1ea3f7351a6d",
+  "version": "346d59fbc671bb2b9a270c8058144632cb5ea0e53dbdd4ab2f0b9f67a2afa84d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "07c3a05085edb928e0b44d85bf164c27994d5879ea19405062f03aa032890776"
+      "revision": "7d9b31cd36854317db1e394f8059f9ce3dab52a06005b74cfca67967658a9e31"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -155,7 +155,7 @@
     },
     {
       "path": "./areas/career-city/elevator-transition.js",
-      "revision": "7456c2dfd5f33ad7bfe4acf0cffc1802903a9651957ef795e8fb77c504c12c3f"
+      "revision": "05af8a1ae1a1dddb22d5c119331a2ccdc9ec7e87816e12b1959fa7430116a89e"
     },
     {
       "path": "./areas/career-city/emergency-effects.js",
@@ -203,7 +203,7 @@
     },
     {
       "path": "./areas/career-city/harboot-facade.js",
-      "revision": "6147ce49d8812c894e5d0a6023ce16931ae3dab12228b6d27330c004927ba4b0"
+      "revision": "b9f63a9f287d55c4da88c440f85438fefeba68b515902fd31546b47d5a696f2b"
     },
     {
       "path": "./areas/career-city/hospital-decor.js",
@@ -219,7 +219,7 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "f9f142ac870c006b9baf419ef1526007403911d089fd52455e6a5bb0918be7c8"
+      "revision": "c773e16d85e4f09b3cd222510241d0bcae91dba6b0138775d065878582d41ca3"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -262,16 +262,20 @@
       "revision": "d538128b66ff2b35965ef240f71b87dfa5466ce5c58943b4b815396844ab5932"
     },
     {
+      "path": "./areas/career-city/office-datacenter.js",
+      "revision": "5450607dffdcded59e7fc4b2b63e47862652f5b6e8be2234b4b005290d55c5de"
+    },
+    {
       "path": "./areas/career-city/office-lettering.js",
       "revision": "7ef91aa2f705b507f57f8ed6db7a5381bc773df8b42d28016ccb2a94fb67f051"
     },
     {
       "path": "./areas/career-city/office-lobby.js",
-      "revision": "83f757c6a9fb8a158425e07a33d0a91ae12adf664352b82c7781183de7cac879"
+      "revision": "fa9f555d2072f41c52c4aafb2c61ff343c7f0bb1cb814ccdb6bc55d9462df353"
     },
     {
       "path": "./areas/career-city/office-rooftop.js",
-      "revision": "cd780c97bdfb283e8fc4427ec9a1b7ab79d754a0e2fcd4b8561c4163cb70a91c"
+      "revision": "06a9239c198a220f56907b5ed17eff6c0664aec56214b6901fb51fbd7daef2fb"
     },
     {
       "path": "./areas/career-city/park.js",
@@ -339,7 +343,7 @@
     },
     {
       "path": "./areas/career-city/towers.js",
-      "revision": "091c7e6526cb6cfeeb2ee628e36503b6c537af9088d32b9461befb97517edae9"
+      "revision": "7a0450ba370ced6cc908d6e96a6fe5ee70321c62ea92de1c6a8a1c1439337984"
     },
     {
       "path": "./areas/career-city/trees.js",
