@@ -75,7 +75,7 @@ export function createDragDrop(THREE, { canvas, camera, invalidate = () => {}, o
     const eligible = zones.filter(zone => zone.accepts(target));
     const destination = inside ? pick(eligible, b, x, y, event.pointerType === 'touch' ? 18 : 8) : null;
     restore();
-    if (destination && active(target) && destination.target.onDrop(target) !== false) onAccepted(target, destination.target);
+    if (destination && active(target) && destination.target.onDrop(target, destination.hit) !== false) onAccepted(target, destination.target);
     return true;
   }
   function cancel() { restore(); }

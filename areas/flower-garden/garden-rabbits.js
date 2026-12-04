@@ -10,7 +10,7 @@ const homes = [
 const smooth = t => t * t * (3 - 2 * t);
 
 export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, collision, getTerrainHeight,
-  playerRadius, signal, reducedMotion, feedRabbits, batchParts }) {
+  playerRadius, signal, reducedMotion, feedRabbits, batchParts, playCue }) {
   const soil = matte(0x8f6847);
   const furWhite = matte(0xf5e8d6);
   const stalk = matte(0x619b42);
@@ -57,6 +57,38 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   obstacles.push(collision(tray.x, tray.z, 1.32, .72, feeder.position.y + .29));
   const food = homes.map((_, i) => carrot(feeder, (i - 2) * .219, .281, 0, true));
 
+  // Large, reachable carrots in the foreground of the fixed Rabbit Hill shot.
+  const supply = addGroup(THREE, scene, 'Rabbit Hill carrot supply');
+  const pilotCarrots = [-.78, 0, .78].map((dx, i) => {
+    const x = 16.5 + dx, z = 7.8;
+    const item = carrot(supply, x, getTerrainHeight(x, z) + .23, z, true);
+    item.rotation.set(Math.PI / 2, 0, (i - 1) * .32);
+    item.scale.setScalar(2.05);
+    return item;
+  });
+  const droppedCarrot = carrot(scene, 0, 0, 0, true);
+  droppedCarrot.name = 'Rabbit Hill dropped carrot';
+  droppedCarrot.scale.setScalar(1.8);
+  droppedCarrot.visible = false;
+
+  // Non-rendered terrain-following drop surface: raycast only on release.
+  // Sampling the actual terrain avoids placing food inside the hill.
+  const positions = [], indices = [], columns = 22, rows = 20;
+  for (let row = 0; row <= rows; row++) for (let col = 0; col <= columns; col++) {
+    const x = 13.4 + col * .28, z = 8.5 + row * .28;
+    positions.push(x, getTerrainHeight(x, z) + .035, z);
+    if (row < rows && col < columns) {
+      const i = row * (columns + 1) + col, j = i + columns + 1;
+      indices.push(i, j, i + 1, i + 1, j, j + 1);
+    }
+  }
+  const dropGeometry = new THREE.BufferGeometry();
+  dropGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  dropGeometry.setIndex(indices);
+  const dropSurface = new THREE.Mesh(dropGeometry, new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
+  dropSurface.name = 'Rabbit Hill ground drop surface';
+  scene.add(dropSurface);
+
   batchParts(grove);
   batchParts(sign);
   batchParts(feeder);
@@ -87,7 +119,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     batchParts(body);
     const tx = tray.x + (index - 2) * .67;
     const tz = tray.z + .92 - Math.abs(index - 2) * .075;
-    return { x, z, yaw, tx, tz, root, head, ears, progress: 0, reaction: 0 };
+    return { x, z, yaw, tx, tz, root, head, ears, progress: 0, reaction: 0, pilotStartX: x, pilotStartZ: z, pilotTargetX: tx, pilotTargetZ: tz };
   });
 
   const available = () => !signal?.aborted;
@@ -95,9 +127,13 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   let held = false;
   let elapsed = 0;
   let feedingTime = 0;
+  let pilotFeeding = false;
+  let selectedCarrot = null;
 
   function pose(rabbit, i, still) {
-    const { progress, x, z, tx, tz, yaw, root, head, ears } = rabbit;
+    const { progress, yaw, root, head, ears } = rabbit;
+    const x = pilotFeeding ? rabbit.pilotStartX : rabbit.x, z = pilotFeeding ? rabbit.pilotStartZ : rabbit.z;
+    const tx = pilotFeeding ? rabbit.pilotTargetX : rabbit.tx, tz = pilotFeeding ? rabbit.pilotTargetZ : rabbit.tz;
     const t = smooth(progress);
     const hopping = progress > 0 && progress < 1;
     let px = x + (tx - x) * t;
@@ -113,6 +149,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     root.position.set(px, getTerrainHeight(px, pz) + hop, pz);
     const goingHome = phase === 'return';
     root.rotation.y = reacting ? Math.PI / 2 - (1 - rabbit.reaction / 1.6) * 2 * Math.PI : progress === 0 ? yaw : Math.atan2(tx - x, tz - z) + (goingHome ? Math.PI : 0);
+    if (pilotFeeding && phase === 'eat') root.rotation.y = Math.atan2(droppedCarrot.position.x - px, droppedCarrot.position.z - pz);
     head.rotation.x = phase === 'eat' ? .33 + (still ? 0 : Math.sin(elapsed * 14 + i) * .11) : 0;
     ears.forEach((ear, e) => {
       const side = 2 * e - 1;
@@ -135,6 +172,30 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     food.forEach(item => { item.visible = true; });
   }
 
+  function dropCarrot(target, hit) {
+    if (!available() || phase !== 'idle' || !pilotCarrots.includes(target.object) || !target.object.visible ||
+        !hit?.point || !Number.isFinite(hit.point.x) || !Number.isFinite(hit.point.z)) return false;
+    const x = hit.point.x, z = hit.point.z;
+    selectedCarrot = target.object;
+    selectedCarrot.visible = false;
+    droppedCarrot.position.set(x, getTerrainHeight(x, z) + .1, z);
+    droppedCarrot.visible = true;
+    droppedCarrot.scale.setScalar(1.8);
+    pilotFeeding = true;
+    rabbits.forEach((rabbit, i) => {
+      // Approach from the rabbit's current position, then fan out around food.
+      rabbit.pilotStartX = rabbit.root.position.x;
+      rabbit.pilotStartZ = rabbit.root.position.z;
+      const angle = i * 2 * Math.PI / rabbits.length;
+      rabbit.pilotTargetX = x + Math.sin(angle) * .85;
+      rabbit.pilotTargetZ = z + Math.cos(angle) * .85;
+      rabbit.reaction = 0;
+      rabbit.progress = 0;
+    });
+    phase = 'approach';
+    return true;
+  }
+
   const nearGround = position => Math.abs(position.y - getTerrainHeight(position.x, position.z) - EYE_HEIGHT) < .65;
   return {
     tapTargets: rabbits.map((rabbit, index) => ({
@@ -142,8 +203,15 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
       onTap() {
         if (!available() || phase !== 'idle' || rabbit.reaction > 0) return false;
         rabbit.reaction = 1.6;
+        playCue?.([[79, { duration: .08, level: .10, wave: 'triangle' }], [84, { duration: .10, level: .09, wave: 'triangle' }, .08]]);
       },
     })),
+    dragTargets: pilotCarrots.map((item, index) => ({
+      id: 'rabbit-carrot-' + index, sceneId: 'rabbit-hill', object: item,
+      enabled: () => available() && phase === 'idle' && item.visible,
+    })),
+    dropZones: [{ id: 'rabbit-hill-ground', sceneId: 'rabbit-hill', object: dropSurface,
+      accepts: target => phase === 'idle' && pilotCarrots.includes(target.object), onDrop: dropCarrot }],
     interactions: [
       { ...patch, label: 'Pick carrots', anchorY: .61, radius: 1.9, reachable: nearGround,
         get active() { return available() && !held && phase === 'idle'; }, act: pickCarrots },
@@ -165,7 +233,9 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
         const toward = phase === 'approach';
         let arrived = true;
         rabbits.forEach((rabbit, i) => {
-          const { x, z, tx, tz, progress } = rabbit;
+          const { progress } = rabbit;
+          const x = pilotFeeding ? rabbit.pilotStartX : rabbit.x, z = pilotFeeding ? rabbit.pilotStartZ : rabbit.z;
+          const tx = pilotFeeding ? rabbit.pilotTargetX : rabbit.tx, tz = pilotFeeding ? rabbit.pilotTargetZ : rabbit.tz;
           const next = still ? Number(toward) : THREE.MathUtils.clamp(progress + (toward ? 1 : -1) * dt / (2.28 + i * .24), 0, 1);
           const t = smooth(next);
           const px = x + (tx - x) * t;
@@ -178,12 +248,24 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
           phase = toward ? 'eat' : 'idle';
           if (toward) {
             feedingTime = 0;
-            feedRabbits();
-          } else crops.forEach(item => { item.visible = true; });
+            if (pilotFeeding) playCue?.([[67, { duration: .12, level: .12 }], [72, { duration: .16, level: .12 }, .12]]);
+            else feedRabbits();
+          } else {
+            crops.forEach(item => { item.visible = true; });
+            if (pilotFeeding) {
+              droppedCarrot.visible = false;
+              if (selectedCarrot) selectedCarrot.visible = true;
+              selectedCarrot = null;
+              pilotFeeding = false;
+            }
+          }
         }
       } else if (phase === 'eat') {
         feedingTime += dt;
-        food.forEach((item, i) => { item.visible = feedingTime < .68 + i * .29; });
+        if (pilotFeeding) {
+          droppedCarrot.scale.setScalar(Math.max(.05, 1.8 * (1 - feedingTime / 2.15)));
+          droppedCarrot.visible = feedingTime < 2.15;
+        } else food.forEach((item, i) => { item.visible = feedingTime < .68 + i * .29; });
         if (feedingTime >= 2.55) phase = 'return';
       }
       rabbits.forEach((rabbit, index) => {
@@ -196,6 +278,10 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
       held = false;
       elapsed = 0;
       feedingTime = 0;
+      pilotFeeding = false;
+      selectedCarrot = null;
+      droppedCarrot.visible = false;
+      pilotCarrots.forEach(item => { item.visible = true; });
       food.forEach(item => { item.visible = false; });
       crops.forEach(item => { item.visible = true; });
       rabbits.forEach((rabbit, index) => {

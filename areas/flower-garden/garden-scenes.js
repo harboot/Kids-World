@@ -6,7 +6,7 @@ export function createGardenScenes(ground) {
     target: [tx, ground(tx, tz) + targetHeight, tz],
   });
   return [
-    scene('rabbit-hill', 'Rabbit Hill', 14.3, 5.9, 3.1, 16.5, 11.6, .65),
+    scene('rabbit-hill', 'Rabbit Hill', 16.5, 3.7, 5.3, 16.5, 11.2, .5),
     scene('apple-orchard', 'Apple Orchard', 9.0, 12.5, 2.5, 11.2, 8.25, 1.35),
     scene('cow-farm', 'Cow Farm', -5.35, -3.15, 2.75, -5.35, -7.5, .8),
     scene('chicken-farm', 'Chicken Farm', 5.1, -3.0, 2.55, 5.1, -6.6, .55),
