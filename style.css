@@ -630,3 +630,21 @@ kbd {
 }
 
 #game:not([data-state="paused"]) #pause-reset { display: none; }
+
+/* Guided exploration uses fixed viewpoints and single-pointer camera drag. */
+.guided-guide, .guided-navigation { display: none; }
+#game[data-guided-exploration] :is(.desktop-guide, .touch-guide) { display: none; }
+#game[data-guided-exploration] .guided-guide { display: flex; }
+#game[data-guided-exploration]:not([data-driving]) .joystick { display: none; }
+#game[data-guided-exploration][data-state="playing"]:not([data-seated]):not([data-view="drone"]) .guided-navigation { display: block; }
+.guided-navigation button {
+  position: absolute; z-index: 3; top: 50%; transform: translateY(-50%);
+  width: clamp(56px, 10vw, 72px); height: clamp(64px, 14vh, 84px);
+  display: grid; place-items: center; border-radius: 20px;
+  color: white; background: #253e29d9; border: 2px solid #fffdf3;
+  font: 700 48px/1 system-ui, sans-serif; box-shadow: 0 3px 12px #142f2c55;
+  touch-action: manipulation; cursor: pointer;
+}
+#guided-prev { left: calc(10px + env(safe-area-inset-left)); }
+#guided-next { right: calc(10px + env(safe-area-inset-right)); }
+.guided-navigation button:active { background: var(--accent-strong); }

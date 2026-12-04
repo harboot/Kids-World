@@ -1,3 +1,4 @@
+import { gardenViewpoints } from './garden-viewpoints.js';
 import { createCollisionGrid } from '../../core/collision-grid.js';
 import { PLAYER_RADIUS } from '../../core/movement.js';
 import { spatialBuckets, registerDistanceBatch } from '../../core/object-distance.js';
@@ -345,6 +346,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
   return {
     obstacles,
     collisionGrid,
+    guidedViewpoints: gardenViewpoints,
     get missionStatus() { return missionStatus; },
     getGroundHeight(x, z) {
       return Math.max(getTerrainHeight(x, z), bridgeDeckHeight(x, z));
