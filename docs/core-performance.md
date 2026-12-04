@@ -124,3 +124,7 @@ The grid expands bounds by player radius and indexes every intersected cell. Que
 Phases 2 and 3 are integrated selectively, and all ten existing areas use the Phase 4 collision grid where applicable. The [CORE performance baseline](performance-baseline.md) records each area’s integration, intentional exceptions, verified results and pending manual measurements.
 
 This standard covers Phases 2–4. Room occlusion remains an opt-in for enclosed exhibits with verified apertures and bounds.
+
+## CORE cinematic timelines
+
+Use [core/cinematic.js](../core/cinematic.js) for new camera-led mission sequences; see [CORE cinematic engine](cinematic.md). Scene cameras and timeline tracks reuse existing geometry and rigs. Keep visual changes in area callbacks, with no per-frame asset allocation. Force cinematic-critical poses rather than allowing cosmetic distance gates to delay them. Use the area lifetime signal and cancel active sequences on reset. No new FPS measurements are implied by migration.

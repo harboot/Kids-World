@@ -1,10 +1,11 @@
 import { EYE_HEIGHT } from '../../core/player.js';
+import { createCinematicEngine } from '../../core/cinematic.js';
 import { worldPoint } from './layout.js';
 import { curb } from './streets.js';
 import { slateElevator } from './office-lobby.js';
 
 // Three ordered clicks; lift traversal is independent of mission progress.
-export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},reducedMotion=()=>false},lot,dc,onFinish=()=>{}){
+export function createHarbootMission({THREE,scene,hud,signal,notify=()=>{},playCue=()=>{},reducedMotion=()=>false},lot,dc,onFinish=()=>{}){
  const row={id:'technician',title:'Technician: Restore Network',total:3,current:0,complete:false};
  const root=new THREE.Group();root.name='HARBOOT network recovery';root.position.set(lot.x,0,lot.z);root.rotation.y=lot.yaw;scene.add(root);
  const navy=0x263949,steel=0x9baab3,cyan=0x53f5ff,red=0xf35a4c,orange=0xe9aa54;
@@ -67,10 +68,9 @@ export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},r
    powered.visible=online;
    showHologram(online?1:0);
  }
- function revealRecovery(elapsed){
-   const rackCount=Math.min(racks.length,Math.floor(Math.max(0,elapsed)/3*racks.length));
+ function revealServers(progress){
+   const rackCount=Math.min(racks.length,Math.floor(Math.max(0,progress)*racks.length+1e-9));
    showPower(rackCount?rackEnds[rackCount-1]:ambientCount);
-   showHologram((elapsed-3)/2);
  }
  // Left lift panel, visible from the lobby aisle. Broken pipe ends are
  // capped independently; the missing bridge appears on the first click.
@@ -127,62 +127,42 @@ export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},r
    showOnline(online);
    markers.forEach((m,j)=>m.visible=row.current===j);
  }
- // A dedicated guided camera leaves the player's position and view intact.
- // All shot endpoints are in the clear central aisle, below the ceiling.
- const cinematicCamera=new THREE.PerspectiveCamera(68,1,.05,100);
- const point=(u,y,v)=>{const [x,z]=worldPoint(lot,u,v);return new THREE.Vector3(x,dc.floor+y,z);};
- const shots=[
-   {duration:3,from:point(.40,1.70,-5.0),to:point(.50,1.58,1.25),
-     focusFrom:point(-2.65,1.40,-4.0),focusTo:point(-2.65,1.48,2.4)},
-   {duration:2,from:point(-1.55,2.17,.90),to:point(-1.46,1.91,2.12),
-     focusFrom:point(0,1.47,3.8),focusTo:point(0,1.70,3.8)}
- ];
- const target=new THREE.Vector3();
- let cinematic=null;
+ // CORE owns the clock, camera interpolation, fades and input lifecycle.
+ // HARBOOT only supplies its local choreography and mission state.
+ const cinematic=createCinematicEngine({THREE,hud,signal});
+ const point=(u,y,v)=>{const [x,z]=worldPoint(lot,u,v);return [x,dc.floor+y,z];};
  function finishRecovery(){
    showOnline(true);
    notify('Network restored! All servers are online.');
    playCue([...cue,[940,{duration:.23,level:.13}]]);
    onFinish();
  }
- function drawShot(shot,k){
-   const eased=k*k*(3-2*k);
-   cinematicCamera.position.lerpVectors(shot.from,shot.to,eased);
-   target.lerpVectors(shot.focusFrom,shot.focusTo,eased);
-   cinematicCamera.lookAt(target);
-   cinematicCamera.updateMatrixWorld();
- }
- function startRecoveryCinematic({guideCamera}={}){
-   if(reducedMotion?.()||!guideCamera){finishRecovery();return;}
-   drawShot(shots[0],0);
-   const release=guideCamera(()=>{},{camera:cinematicCamera,fov:68});
-   if(typeof release!=='function'){finishRecovery();return;}
-   cinematic={release,shot:0,elapsed:0,total:0};
-   revealRecovery(0);
-   notify('Starting servers...');
+ const recovery={
+   fadeIn:.18,fadeOut:.22,fov:68,
+   scenes:[
+     {duration:3,camera:{from:point(.40,1.70,-5.0),to:point(.50,1.58,1.25),
+       lookFrom:point(-2.65,1.40,-4.0),lookTo:point(-2.65,1.48,2.4)},
+       onEnter:()=>notify('Starting servers...')},
+     {duration:2,transitionFade:.14,camera:{from:point(-1.55,2.17,.90),to:point(-1.46,1.91,2.12),
+       lookFrom:point(0,1.47,3.8),lookTo:point(0,1.70,3.8)},
+       onEnter:()=>notify('Initializing holographic command center...')}
+   ],
+   tracks:[
+     {start:0,duration:3,update:revealServers},
+     {start:3,duration:2,update:showHologram},
+   ],
+   onFinish:finishRecovery,
+ };
+ function startRecoveryCinematic(controls={}){
+   // Preserve the area's existing accessibility fallback; CORE itself has
+   // no skip, motion-preference or audio features.
+   if(reducedMotion?.()||!controls.guideCamera){finishRecovery();return;}
+   showHologram(0);
+   if(!cinematic.play(recovery,controls)){finishRecovery();return;}
    playCue(cue);
  }
- function stopCinematic(){
-   if(!cinematic)return;
-   const {release}=cinematic;cinematic=null;release();
- }
- function updateCinematic(dt){
-   if(!cinematic)return;
-   if(reducedMotion?.()){stopCinematic();finishRecovery();return;}
-   cinematic.elapsed+=dt;
-   cinematic.total+=dt;
-   revealRecovery(cinematic.total);
-   while(cinematic&&cinematic.elapsed>=shots[cinematic.shot].duration){
-     cinematic.elapsed-=shots[cinematic.shot].duration;
-     cinematic.shot++;
-     if(cinematic.shot===shots.length){stopCinematic();finishRecovery();return;}
-     if(cinematic.shot===1)notify('Initializing holographic command center...');
-   }
-   const shot=shots[cinematic.shot];
-   drawShot(shot,cinematic.elapsed/shot.duration);
- }
  let time=0;
- function reset(){stopCinematic();row.current=0;time=0;apply();updateSmoke(0);}
+ function reset(){cinematic.cancel();row.current=0;time=0;apply();updateSmoke(0);}
  function updateSmoke(t){
    puffs.forEach((p,j)=>{
      const a=(t*.73+j/5)%1,size=.15+a*.28;
@@ -191,14 +171,15 @@ export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},r
    });
  }
  reset();
- return {row,interactions,reset,
+ return {row,interactions,reset,unload(){cinematic.dispose();},
    get hint(){return ['HARBOOT: reconnect the broken power cable beside the lobby lift, or drive an emergency vehicle.',
      'HARBOOT: take the lift and replace the smoking server.',
      'HARBOOT: start the system at the command table.',
      'Network online. Drive an emergency vehicle to take another call, or visit the rooftop.'][row.current];},
    update(dt,viewer){
      if(!Number.isFinite(dt)||dt<=0)return;
-     updateCinematic(dt);
+     if(cinematic.active&&reducedMotion?.()){cinematic.cancel();finishRecovery();}
+     else cinematic.update(dt);
      if(!smoke.visible||reducedMotion?.())return;
      if(viewer&&(Math.hypot(viewer.x-lot.x,viewer.z-lot.z)>26||Math.abs(viewer.y-dc.floor-EYE_HEIGHT)>4))return;
      time+=dt;updateSmoke(time);
