@@ -29,7 +29,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
     return {branch,object,state:'branch',start:new THREE.Vector3(),end:new THREE.Vector3(),elapsed:0};
   });
   const basket=addGroup(THREE,scene,'Draggable apple basket');
-  const home=new THREE.Vector3(-3.3,ground(-3.3,3.65),3.65);
+  const home=new THREE.Vector3(-3.3,ground(-3.3,3.15),3.15);
   const wicker=matte(0xb9793e),rim=matte(0xe7b474);
   mesh(new THREE.CylinderGeometry(.65,.47,.42,16,1,true),wicker,0,.27,0,1,1,1,basket);
   mesh(new THREE.CylinderGeometry(.47,.47,.09,16),wicker,0,.09,0,1,1,1,basket);
@@ -41,7 +41,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
   const stored=slots.map(([x,y,z],i)=>{const f=apple(basket,i);f.position.set(x,y,z);f.scale.setScalar(.86);f.visible=false;return f;});
   const target={id:'hill-apple-basket',sceneId:'rabbit-hill',object:basket,dragSurface:terrainMesh,
     onDragState(active){dragging=active;},onDragMove(){collectNearby();}};
-  let dragging=false,shake=0,count=0,resetTime=0,busy=false;
+  let dragging=false,shake=0,count=0,busy=false;
   const end=new THREE.Vector3();
   function cue(note){playCue?.([[note,{duration:.12,level:.13,wave:'triangle'}]]);}
   function collectNearby(){
@@ -62,7 +62,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
     return true;
   }
   function resetFruit(){
-    busy=false;shake=0;count=0;resetTime=0;tree.rotation.z=0;
+    busy=false;shake=0;count=0;tree.rotation.z=0;
     fruits.forEach(f=>{f.state='branch';f.branch.visible=true;f.object.visible=false;});
     stored.forEach(f=>f.visible=false);
   }
@@ -90,9 +90,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
         }
       }
       if(dragging)collectNearby();
-      if(busy&&fruits.every(f=>f.state==='stored')&&!dragging){
-        resetTime+=dt;if(resetTime>=3)resetFruit();
-      }
+      // Fruit stays on the ground or in the basket until scene reset.
     },reset,
   };
 }

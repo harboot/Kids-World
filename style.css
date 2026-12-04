@@ -668,3 +668,16 @@ kbd {
   #rotate-device strong { font-size:24px; }
   #rotate-device p { margin:0; font-size:16px; }
 }
+
+/* Compact scene controls share one bottom row, leaving the play space open. */
+#game[data-interactive-scenes][data-state="playing"] .guided-navigation {
+  position:absolute; z-index:3; left:50%; bottom:calc(10px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  display:flex; align-items:center; gap:10px; width:max-content;
+}
+#game[data-interactive-scenes] .guided-navigation button {
+  position:static; transform:none; width:44px; height:40px; border-radius:12px; font-size:32px; border-width:1.5px;
+}
+#game[data-interactive-scenes] #guided-prev { order:0; }
+#game[data-interactive-scenes] #scene-position { position:static; transform:none; order:1; padding:5px 12px; }
+#game[data-interactive-scenes] #guided-next { order:2; }
+#sound[aria-pressed="true"] { opacity:.66; }
