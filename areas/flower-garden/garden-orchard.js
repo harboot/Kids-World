@@ -96,6 +96,8 @@ export function addOrchard(THREE, { scene, viewmodel, mesh, box, facet, matte, o
   let appleCount = 0;
   let shakeTime = 0;
   let shaken = false;
+  let regrowTime = 0;
+  let repeatable = false;
 
   function shake() {
     if (shaken) return;
@@ -170,6 +172,15 @@ export function addOrchard(THREE, { scene, viewmodel, mesh, box, facet, matte, o
   ];
 
   return {
+    tapTargets: [{ id: 'apple-tree', sceneId: 'apple-orchard', object: tree, silent: true,
+      onTap() {
+        if (shaken) return false;
+        repeatable = true;
+        regrowTime = 4.5;
+        shake();
+        return true;
+      },
+    }],
     interactions,
     appleTarget: APPLES_TO_DELIVER,
     get collectedApples() { return Math.min(appleCount, APPLES_TO_DELIVER); },
@@ -187,6 +198,15 @@ export function addOrchard(THREE, { scene, viewmodel, mesh, box, facet, matte, o
         (!from || distance < Math.hypot(from.x - treeX, from.z - treeZ));
     },
     update(dt) {
+      if (repeatable) {
+        regrowTime -= dt;
+        if (regrowTime <= 0) {
+          repeatable = false;
+          shaken = false;
+          for (const apple of branchApples) apple.visible = true;
+          for (const fruit of drops) { fruit.mesh.visible = false; fruit.ready = false; fruit.velocity = 0; }
+        }
+      }
       shakeTime = Math.max(0, shakeTime - dt);
       tree.rotation.z = Math.sin(shakeTime * 32) * shakeTime * 0.075;
       tree.rotation.x = Math.cos(shakeTime * 29) * shakeTime * 0.047;
@@ -207,6 +227,8 @@ export function addOrchard(THREE, { scene, viewmodel, mesh, box, facet, matte, o
       moveBasket('reset');
       shakeTime = 0;
       shaken = false;
+      repeatable = false;
+      regrowTime = 0;
       appleCount = 0;
       tree.rotation.set(0, 0, 0);
       for (const apple of branchApples) apple.visible = true;
