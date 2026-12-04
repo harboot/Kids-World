@@ -287,6 +287,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     canvas, camera, dragDrop,
     enabled: () => unlockedInput() && interactiveScenes.active,
     onDoubleTap(x,y) { view.toggleSceneZoom(x,y); },
+    onPan(dx,dy) { view.panSceneZoom(dx,dy); },
     runAction(target, hit) {
       try {
         if (target.onTap({ hit, scene: interactiveScenes.current }) === false) return;
