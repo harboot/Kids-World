@@ -186,7 +186,7 @@ function paveNetwork(THREE, scene, city, routes, halfWidth, walkWidth, height, c
 
 export function addStreets(THREE, scene, city) {
   const driveways = [
-    {x:70.5,z:-27,yaw:0,width:3.2}, // Sunset Mart delivery motorcycle exit
+    {x:70.5,z:-26,yaw:0,width:3.2}, // Sunset Mart delivery motorcycle exit
     ...workplaceLots.filter(lot=>lot.id!=='school').map(lot => {
       const { openings } = siteFootprint(sites[lot.id]);
       const first = openings[0], last = openings.at(-2);
