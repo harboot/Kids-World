@@ -1,5 +1,5 @@
 {
-  "version": "833ea2aa51c6ab2be82206027f555825047277693f5d1a7166f9f9759e226abd",
+  "version": "4410a07dac4f515734685cfe386c54019b66ec3cc4ef70b71f883f3c56eee9cb",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "4e6dadfb1864ccb6d4523a04ba497374de47b974d7e4fbadfbbaed7ba020c269"
+      "revision": "f4596d4440fd3f01a2c00eb8b3cf3fc5577c2411e0fa04a0968c49ae84184761"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -419,7 +419,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "df1a3c58b51802ed5ec4a023c9f8bd235a2d316cc21d5ea18dbffbeb5e4c7315"
+      "revision": "5ba07b1d62bfde09141adcddebff8ca38c6ff5e36ae8ba2e3a00e2c02c8ea29c"
     },
     {
       "path": "./areas/flower-garden/garden-scenes.js",
@@ -455,19 +455,23 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-apples.js",
-      "revision": "a1c1a16ce935f521463633f7b93a94a46f9c45c993031bec5bcd30ef694d501f"
+      "revision": "1035df154d621a54841625a1ed0f500bc5bdbd6062bf9623d5d7fdc1a9622e28"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-decor.js",
-      "revision": "fb6745f7cca30bdbeae37577867cf30bf1f1f364c12d62c848d730ae10abb195"
+      "revision": "ea4aeeac65db33db9d985210d7159498cfa327f4c00615bfb51cd85187da239b"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
       "revision": "2d7d511b840ff9ba3c235e63d76e2d44d733f9f9562486dc7eda8deaa854994b"
     },
     {
+      "path": "./areas/flower-garden/rabbit-hill-placement.js",
+      "revision": "89f7462ec7bb4372953199b8fd75760e46c17b9deee5e274cb8b664491b1e934"
+    },
+    {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "b893aa54a6bdb296f65baa7b0af970dc1a5915987ab8fae861983864356e2262"
+      "revision": "2587810d15c890e1b0a632f7368f40011a97635c0a055a97ea67a0ff0a4972f4"
     },
     {
       "path": "./areas/frozen-castle/activities.js",
