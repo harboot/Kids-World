@@ -1,5 +1,5 @@
 {
-  "version": "b60cb485a5460b742bbf71dc6d9906726d461a525d14e8621484f9d981b380f0",
+  "version": "44aaa174852b0a53540f0da17e865124df7c75766a589116cf89877431394906",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "2957239d8774a2b3f83131acd5196d74293b28745f21b4f767aea47b455366ce"
+      "revision": "25b8af0a4590524807a3ec56fd5ee5bfa48212dadc5f17eaa1c4baa5862ecbd2"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -407,7 +407,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-orchard.js",
-      "revision": "5b631997e35ab2befe0538030f59c5537bb83e1033fd7c1ff81057a647eba2bd"
+      "revision": "97ca6f5dd18d6bef112e3fa33b23a2d2e7a8adec58882df51f42466fd7cfb59a"
     },
     {
       "path": "./areas/flower-garden/garden-panorama.js",
@@ -443,7 +443,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "fcbaf34abf8cbba9dedd8257b4eab0516966e15d0d1002cf28b20216d80eab6f"
+      "revision": "c924da3d1afdbdeb181c8ee12342270ede0212df21852841b17fd48c0b1d47eb"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -1338,6 +1338,10 @@
       "revision": "99704df5913c6effc7b6131bedb06a1ef0c25480cf83653241a3a3e3f5a1d37c"
     },
     {
+      "path": "./core/drag-drop.js",
+      "revision": "b73713550cfe641f6022aee620a9329a4ae73247ccd6a5333f1cad4fbdca9ecf"
+    },
+    {
       "path": "./core/drone-view.js",
       "revision": "fef0b736843585a80d64687566b5948d0ca0d7b8fe3613da866da520c477f6a7"
     },
@@ -1351,7 +1355,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "2aa4111c6c0f20f6b7b62175328639c35fb47e57ab2056d1a4654892f94ffc19"
+      "revision": "c1d663e86eddb08d3d0e6e3dfc4b7746c5a84eee5716d3c8d2fa3918b5c1386a"
     },
     {
       "path": "./core/geometry.js",
@@ -1551,7 +1555,7 @@
     },
     {
       "path": "./core/tap-interactions.js",
-      "revision": "b6148f6034efb3468eee1f65c0158203f82845e9bfbecf3d36dad37bc0506149"
+      "revision": "3f03b409a014358661b41cb5367b12177cda020d73f9b2f740461d6e07fa97cd"
     },
     {
       "path": "./core/vehicle-driving.js",
