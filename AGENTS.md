@@ -2,7 +2,7 @@
 
 ## Kids World interactive scene direction
 
-Landscape-only gameplay. PWA requests landscape; portrait web browsers show a rotate-device gate. New scenes must be authored as independent small 3D compositions with their own environment and fixed camera, not viewpoints on the former exploration map. Keep main interaction targets in the central safe area with room for navigation and HUD; prioritize large touch targets and repeatable tap/drag activities. Migrate one scene at a time; legacy map fallback is temporary. Reuse model builders and CORE interaction engines. Only the active independent scene is rendered and animated; player collision is not applicable to standalone scenes.
+Landscape-only gameplay. PWA requests landscape; portrait web browsers show a rotate-device gate. New scenes must be authored as independent small 3D compositions with their own environment and fixed camera, not viewpoints on the former exploration map. Compose scenes edge-to-edge with distinct foreground, midground and background, and interactive props distributed across left, center and right rather than clustered in the middle. Keep touch targets inside safe screen bounds and clear of HUD; prioritize large touch targets and repeatable tap/drag activities. Use per-scene landscape framing to retain horizontal composition on ultrawide phones rather than stretching the canvas. Migrate one scene at a time; legacy map fallback is temporary. Reuse model builders and CORE interaction engines. Only the active independent scene is rendered and animated; player collision is not applicable to standalone scenes.
 
 ## Procedural 3D models
 
