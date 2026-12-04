@@ -6,7 +6,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
   const tree=addGroup(THREE,scene,'Rabbit Hill apple tree',tx,ty,tz);
   const bark=matte(0x95623d),leaf=matte(0x5da94a),lightLeaf=matte(0x80c455);
   const trunk=new THREE.CylinderGeometry(.19,.39,2.5,10);
-  placement.register(tree,1.35);
+  placement.register(tree,.39);
   const treeHome=tree.position.clone();
   mesh(trunk,bark,0,1.25,0,1,1,1,tree);
   const canopy=addGroup(THREE,tree,'Apple tree crown',0,2.25,0);
@@ -45,7 +45,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
   const target={id:'hill-apple-basket',sceneId:'rabbit-hill',object:basket,dragSurface:terrainMesh,constrainPosition:p=>constrainPosition(p,.45),
     onDragState(active){dragging=active;},onDragMove(){collectNearby();}};
   const treeTarget={id:'move-apple-tree',sceneId:'rabbit-hill',object:tree,dragSurface:terrainMesh,constrainPosition:p=>constrainPosition(p,.8)};
-  placement.register(basket,.68);
+  placement.register(basket,.65);
   for(const f of fruits)placement.register(f.object,.24,()=>f.state==='fall'?[f.end]:f.state==='ground'?[f.object.position]:[]);
   let dragging=false,shake=0,count=0;
   const end=new THREE.Vector3();
