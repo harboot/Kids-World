@@ -1,5 +1,5 @@
 {
-  "version": "b9fa38fa238c71fa79ae73a0047de3f683dd4e716d3e2f381faa75ade2a1bd8b",
+  "version": "874b4ff6415f65ec881471d2802b4088287e2ad824ba1ca45dea8f468aca8b89",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "9f9897ec85bfb320671248f64ffb17734421ab33e72f395245663c575384c845"
+      "revision": "3577fd066eb98747a2018f1dc719a981249ae3c94ab92db38fc94b956283a42a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -419,7 +419,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "62a17f461d7065722c84f1543137eb785e2e23b74d2cd78f402be1525966fc7b"
+      "revision": "629a93fd2b5d506ca7145700b709c92240bd2c21ff4d4cfeb0462ec9d4d785a8"
     },
     {
       "path": "./areas/flower-garden/garden-scenes.js",
@@ -463,7 +463,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
-      "revision": "2d7d511b840ff9ba3c235e63d76e2d44d733f9f9562486dc7eda8deaa854994b"
+      "revision": "fbe1f54f11c917fb6c67a5676a8fee263529661d2014b7405ab4a16883ac6a26"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-placement.js",
@@ -471,7 +471,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "4dce8c3c0cb8e9b6c1d5bc06518242f6d93c7191cf7fe1e6276b8986116138b8"
+      "revision": "bec0a069eccbb91840d842c06053525ade8649192de3e44f2baea0c74f4aa817"
     },
     {
       "path": "./areas/frozen-castle/activities.js",
@@ -1375,7 +1375,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "5a7d443983a9bb5896ec60e393521316e9931366d858f076a5af3e76fcdc24b3"
+      "revision": "40c1983145e8c92dfe637d9ad2ce5291454079bf129f975100d70c7cac10237d"
     },
     {
       "path": "./core/geometry.js",
@@ -1555,7 +1555,7 @@
     },
     {
       "path": "./core/renderer.js",
-      "revision": "873eea57e4dd9be901164755f6772771ced42ac90cb0ba22a2b4d1fef37b3149"
+      "revision": "d33868e92e35d096aa0a43e8768ddf657228b3b71a166b579088060448b99e58"
     },
     {
       "path": "./core/room-occlusion.js",
@@ -1579,7 +1579,7 @@
     },
     {
       "path": "./core/tap-interactions.js",
-      "revision": "91e445b56fbed9d9c78b5c8d57e3e5e63ab2cd290e6034d6b5b5ed51f205201b"
+      "revision": "840e6b90cb38ca6ce00220bfc07c126bbeb5bccf0e53699ceb291bc658f86fc9"
     },
     {
       "path": "./core/vehicle-driving.js",
