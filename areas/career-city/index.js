@@ -235,7 +235,7 @@ export default {
     visit.interactions.push(fireStation.interaction,...slateRoof.interactions,...technician.interactions,...hospital.interactions);
     const { reset, unload } = visit;
     visit.reset = () => { technician.reset(); harbootPeople.reset(); schoolPeople.reset(); hospitalDecor.reset(); hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
-    visit.unload = () => { technician.reset(); hospital.reset(); slateRoof.reset(); fireStation.reset(); unload(); };
+    visit.unload = () => { technician.unload(); hospital.reset(); slateRoof.reset(); fireStation.reset(); unload(); };
     return visit;
   },
 };
