@@ -564,3 +564,31 @@ test('HARBOOT datacenter, transparent roof railing and full perimeter access',as
  assert.equal(world.getCeilingHeight(x,z,dc.floor),dc.ceiling);
  assert.ok(world.interactions.find(i=>i.label==='Go up to datacenter'));
 });
+
+test('HARBOOT staff use fitted 3D helmets, floor-specific placements and animated duties',async()=>{
+ const {harbootPeopleSpecs,addHarbootPeople}=await import('../areas/career-city/office-people.js');
+ const {infillLots,worldPoint}=await import('../areas/career-city/layout.js');
+ const {curb}=await import('../areas/career-city/streets.js');
+ const lot=infillLots.find(l=>l.tower==='slate'),floor=curb+4.35+.12;
+ const specs=harbootPeopleSpecs(floor),scene=new THREE.Scene();
+ assert.equal(specs.filter(p=>p.floor===curb).length,3);
+ assert.equal(specs.filter(p=>p.floor===floor).length,3);
+ const staff=addHarbootPeople(THREE,scene,lot,floor,()=>false);
+ for(const p of specs){
+   const root=scene.getObjectByName(p.name),helmet=root.getObjectByName('HARBOOT fitted sci-fi helmet');
+   assert.ok(helmet&&helmet.children.some(m=>m.geometry?.type==='LatheGeometry'),p.name);
+   assert.ok(helmet.children.some(m=>m.material?.isMeshBasicMaterial));
+   const [x,z]=worldPoint(lot,p.x,p.z);
+   assert.ok(Math.abs(root.position.x-x)<1e-6&&Math.abs(root.position.z-z)<1e-6);
+   assert.equal(root.position.y,p.floor);
+   if(!p.seat){
+     assert.equal(staff.blocksGround(x,z,.34,p.floor),true);
+     assert.equal(staff.blocksGround(x,z,.34,p.floor+3),false);
+   }
+ }
+ const guard=scene.getObjectByName('HARBOOT lobby security'),head=guard.getObjectByName('head'),before=head.rotation.y;
+ staff.update(.5,guard.position);assert.notEqual(head.rotation.y,before);
+ const {default:city}=await areas['career-city'].loadModule(),whole=new THREE.Scene();
+ city.load({THREE,scene:whole});
+ for(const p of specs)assert.ok(whole.getObjectByName(p.name),p.name);
+});

@@ -220,7 +220,7 @@ export function createServicePerson(THREE, kit, parent, id, name, profile = prof
     id: 'career-' + id,
     body: { height, headSize: 1.12, ...(female ? { preset:'female' } : {}) },
     skin: { color: skin },
-    hair: { color: hair, style: id === 'firefighter' && helmet ? 'bald' : id === 'police' ? (female ? 'bun' : 'buzz_cut') : id === 'paramedic' ? 'short' : 'side_parted' },
+    hair: { color: hair, style: (id === 'firefighter' && helmet) || id === 'harboot' ? 'bald' : id === 'police' ? (female ? 'bun' : 'buzz_cut') : id === 'paramedic' ? 'short' : 'side_parted' },
     face: { expression: id === 'suspect' || id === 'inmate' ? 'neutral' : 'smile', ...(female ? { eyeSize:1.08, jawWidth:0.92, chinShape:'round' } : {}) },
     clothing: { top: { style: 'long_sleeve_shirt', color: top, trimColor: top },
       bottom: { style: 'trousers', color: pants }, footwear: { style: 'boots', color: '#343f4a' } },
