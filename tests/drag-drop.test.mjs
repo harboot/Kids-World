@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import { createDragDrop, validateDragTargets } from '../core/drag-drop.js';
+import { createTapInteractions } from '../core/tap-interactions.js';
+
+test('drag follows pointer; invalid drop, cancellation and valid destination restore source', () => {
+  const camera = new THREE.PerspectiveCamera(60, 1, .1, 100);
+  camera.position.z = 5;
+  camera.updateMatrixWorld();
+  const world = new THREE.Group();
+  const parent = new THREE.Group();
+  parent.position.x = -.5;
+  world.add(parent);
+  const source = new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5), new THREE.MeshBasicMaterial());
+  parent.add(source);
+  const basket = new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.7), new THREE.MeshBasicMaterial());
+  basket.position.x = 1.5;
+  world.add(basket);
+  world.updateMatrixWorld(true);
+  const bounds = {left:0,top:0,width:200,height:200};
+  const screen = object => { const p=object.getWorldPosition(new THREE.Vector3()).project(camera); return [(p.x+1)*100,(1-p.y)*100]; };
+  const [sx,sy] = screen(source), [dx,dy] = screen(basket);
+  let held=false, accepted=0, taps=0;
+  const target={id:'fruit',sceneId:'one',object:source,onDragState: v=>held=v};
+  const zone={id:'basket',sceneId:'one',object:basket,accepts:t=>t===target,onDrop:t=>{assert.equal(t.object.position.x,0);accepted++;}};
+  validateDragTargets([target],[zone],[{id:'one'}]);
+  assert.throws(()=>validateDragTargets([target],[{...zone,id:'fruit'}],[{id:'one'}]),TypeError);
+  const canvas=new EventTarget();
+  canvas.getBoundingClientRect=()=>bounds;
+  const drag=createDragDrop(THREE,{canvas,camera});
+  const tap=createTapInteractions(THREE,{canvas,camera,enabled:()=>true,runAction:()=>taps++,dragDrop:drag});
+  drag.setScene('one',[target],[zone]);
+  tap.setScene('one',[{...target,onTap(){}}]);
+  function event(type,x,y) { const e=new Event(type,{cancelable:true}); Object.assign(e,{pointerId:1,clientX:x,clientY:y,button:0,isPrimary:true,pointerType:'mouse'});canvas.dispatchEvent(e); }
+  event('pointerdown',sx,sy);event('pointerup',sx,sy);
+  assert.equal(taps,1);
+  event('pointerdown',sx,sy);event('pointermove',dx,dy);
+  assert.equal(held,true);assert.ok(source.position.x>1);
+  event('pointerup',dx,dy);
+  assert.equal(accepted,1);assert.equal(taps,1);assert.equal(held,false);assert.equal(source.position.x,0);
+  event('pointerdown',sx,sy);event('pointermove',180,180);event('pointerup',180,180);
+  assert.equal(accepted,1);assert.equal(source.position.x,0);
+  event('pointerdown',sx,sy);event('pointermove',dx,dy);tap.cancel();
+  assert.equal(held,false);assert.equal(source.position.x,0);
+  event('pointerup',dx,dy);assert.equal(accepted,1);
+  tap.dispose();drag.clear();
+});
