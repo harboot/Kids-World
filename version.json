@@ -1,5 +1,5 @@
 {
-  "version": "07f3da45054e793e115dcafbbd43f5cedf3fefa98c5faf83dcb00281561463c7",
+  "version": "30ba5c9246572bfa7aa8a81ab9e87971b9e8f5b4188b014218e08bdd2b8f1660",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "99e18c928f4024b8f3d802183f3668b09dedc79e12adb2181a02f0cc102caa4c"
+      "revision": "898e4823870feac2f6dc67fd471dcb29f522cb85bbf67d55907e0c0cdb32143c"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -1319,7 +1319,7 @@
     },
     {
       "path": "./core/cinematic.js",
-      "revision": "dfdeac999cb1ba75431dab0d1ed3029e6c1661bab2ecb6f8260e0e6e06121b0f"
+      "revision": "20f75c3d8c74e3df76f92228475ba9f1f1bcbb8cdfd4c0e5de372fb24d794c9f"
     },
     {
       "path": "./core/collision-grid.js",
@@ -1347,7 +1347,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "e2fb2c34ecc5c2d7a6d1d8b4fb04d762fde1592518d3f2d04a112e1ea74cd74c"
+      "revision": "f14465a0ffd7ee23b30e249d0642ace423722bf2a24fb1033198114dc2034ab5"
     },
     {
       "path": "./core/geometry.js",
@@ -1555,7 +1555,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "1d7766fb766bc16a127182e8813fe218f5def54458b01ae52d3db190384d1413"
+      "revision": "a9514f2d61a8806aa93b2f773167e5576a599f02e659f6bb0be59edc20d6b4e5"
     },
     {
       "path": "./manifest.webmanifest",
@@ -1591,7 +1591,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "ce8442975eb1ce0a26ca078daf07653d55e3ca4118b500a35f40220527b7ebb4"
+      "revision": "2ccb25cfbf2d57135a724af3d4829bd6d6f84c8c016f9172d2879534eebf5ad3"
     },
     {
       "path": "./vendor/three.LICENSE",
