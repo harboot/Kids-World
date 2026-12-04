@@ -1,4 +1,5 @@
 import { gardenViewpoints } from './garden-viewpoints.js';
+import { createGardenScenes } from './garden-scenes.js';
 import { createCollisionGrid } from '../../core/collision-grid.js';
 import { PLAYER_RADIUS } from '../../core/movement.js';
 import { spatialBuckets, registerDistanceBatch } from '../../core/object-distance.js';
@@ -347,6 +348,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     obstacles,
     collisionGrid,
     guidedViewpoints: gardenViewpoints,
+    interactiveScenes: createGardenScenes(getTerrainHeight),
     get missionStatus() { return missionStatus; },
     getGroundHeight(x, z) {
       return Math.max(getTerrainHeight(x, z), bridgeDeckHeight(x, z));
@@ -374,6 +376,24 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
       monkey.update(dt, player);
       cave.update(dt, player);
       for (const gate of gates) gate.update(dt, player);
+    },
+    // Camera is an observer, not a player. Preserve cosmetic distance gates
+    // but do not trigger the legacy proximity missions or animal collisions.
+    updateInteractiveScene(dt, observer) {
+      animals.update(dt, null, observer);
+      birds.update(dt, observer);
+      wildlife.update(dt, observer);
+      panorama.update(dt);
+      wind.update(dt);
+      atmosphere.update(dt, observer);
+      decor.update(dt, observer);
+      orchard.update(dt);
+      pond.update(dt);
+      rabbits.update(dt, null);
+      balloon.update(dt);
+      cabin.update(dt, null);
+      monkey.update(dt, null);
+      for (const gate of gates) gate.update(dt, null);
     },
     reset() {
       completed.clear();

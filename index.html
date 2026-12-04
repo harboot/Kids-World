@@ -102,6 +102,7 @@
         <button id="open-drone" class="drone-entry" type="button" hidden>Drone View</button>
         <p id="notice" class="notice" role="status">Loading the garden…</p>
         <a id="area-retry" class="drone-entry" hidden>Reload area</a>
+        <div class="guide interactive-guide" aria-label="Interactive scenes"><div><kbd>‹ / ›</kbd><span>Change scene</span></div></div>
         <div class="guide guided-guide" aria-label="Guided exploration controls">
           <div><kbd>‹ / ›</kbd><span>Explore</span></div>
           <div><kbd>Drag</kbd><span>Look around</span></div>
@@ -171,6 +172,7 @@
     <nav class="guided-navigation" aria-label="Guided exploration">
       <button id="guided-prev" type="button" aria-label="Previous viewpoint">‹</button>
       <button id="guided-next" type="button" aria-label="Next viewpoint">›</button>
+      <output id="scene-position" class="scene-position" aria-label="Scene number"></output>
     </nav>
     <div id="joystick" class="joystick" role="group" aria-label="Movement joystick">
       <span id="joystick-thumb" class="joystick-thumb" aria-hidden="true"></span>

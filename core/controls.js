@@ -11,7 +11,7 @@ export function releaseCapture(element, pointerId) {
   }
 }
 
-export function createControls(THREE, { game, canvas, joystick, thumb, playing, seated, touchMode, steeringMode = () => false, driving = () => false, guidedExploration = () => false, look, jump, interact, pause }) {
+export function createControls(THREE, { game, canvas, joystick, thumb, playing, seated, touchMode, steeringMode = () => false, driving = () => false, guidedExploration = () => false, fixedScene = () => false, look, jump, interact, pause }) {
   const keys = new Set();
   const presses = new Map();
   const stickAxis = new THREE.Vector2();
@@ -49,7 +49,7 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
   }
 
   canvas.addEventListener('click', () => {
-    if (!playing() || touchMode() || guidedExploration() || document.pointerLockElement === canvas) return;
+    if (!playing() || fixedScene() || touchMode() || guidedExploration() || document.pointerLockElement === canvas) return;
     // The arrow keys and the interaction button are available without a lock.
     try {
       canvas.requestPointerLock?.()?.catch(() => {});
@@ -79,7 +79,7 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
       if (!event.repeat) pause();
       return;
     }
-    if (!playing()) return;
+    if (!playing() || fixedScene()) return;
     if (event.code === 'Space') {
       event.preventDefault();
       if (!event.repeat) {
@@ -108,7 +108,7 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
   }
 
   joystick.addEventListener('pointerdown', event => {
-    if (!playing() || seated() || guidedExploration() || !touchMode() || stickPointer !== null) return;
+    if (!playing() || fixedScene() || seated() || guidedExploration() || !touchMode() || stickPointer !== null) return;
     event.preventDefault();
     stickPointer = event.pointerId;
     joystick.setPointerCapture(event.pointerId);
@@ -122,7 +122,7 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
   }
 
   canvas.addEventListener('pointerdown', event => {
-    if (!playing() || (!touchMode() && !guidedExploration())) return;
+    if (!playing() || fixedScene() || (!touchMode() && !guidedExploration())) return;
     const { pointerId, clientX: x, clientY: y } = event;
     canvas.setPointerCapture(pointerId);
     presses.set(pointerId, { startX: x, startY: y, x, y, moved: false, time: performance.now() });
@@ -162,6 +162,7 @@ export function createControls(THREE, { game, canvas, joystick, thumb, playing, 
   window.addEventListener('blur', clearInput);
 
   function sample(dt) {
+    if (fixedScene()) return motion.set(0, 0);
     const horizontal = Number(keys.has('lookRight')) - Number(keys.has('lookLeft'));
     const vertical = Number(keys.has('lookDown')) - Number(keys.has('lookUp'));
     const activeStick = stickAxis.lengthSq() > 0.01;
