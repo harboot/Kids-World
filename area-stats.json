@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-03T19:02:13.803Z",
+  "updatedAt": "2026-12-04T06:47:18.694Z",
   "summary": {
     "totalAreas": 11,
     "publicAreas": 10,
     "hiddenAreas": 1,
     "totalFiles": 334,
-    "totalBytes": 2795050,
-    "projectBytes": 3912552
+    "totalBytes": 2799077,
+    "projectBytes": 3916579
   },
   "areas": [
     {
@@ -37,10 +37,10 @@
       "depth": 228,
       "mapArea": 51984,
       "missionCount": 4,
-      "folderBytes": 477971,
+      "folderBytes": 481998,
       "totalFiles": 58,
       "jsFiles": 57,
-      "jsBytes": 453509,
+      "jsBytes": 457536,
       "imageFiles": 1,
       "imageBytes": 24462,
       "imageFormats": [

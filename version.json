@@ -1,5 +1,5 @@
 {
-  "version": "02c24b783d112e7fa0dfe5bbec9b337a5566ceb0869db583ee2b21a4c19200cc",
+  "version": "53b455c16c8811c5e8938810cff51e4ae63d9817a492f06e3c8d1ea3f7351a6d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "0942daa863f8e0d194eda8a226ae5cfc7943f0a9e312843ab381b38cc87e845c"
+      "revision": "07c3a05085edb928e0b44d85bf164c27994d5879ea19405062f03aa032890776"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -119,7 +119,7 @@
     },
     {
       "path": "./areas/career-city/batches.js",
-      "revision": "105c89d20a60e6724505937e9ba9a0c9061229c99ef4b828253267de34a0bcb7"
+      "revision": "b9c9a157ac62703b6595a4e64bca79f6c4c41dba05d6c9350ac4a47de4232bbb"
     },
     {
       "path": "./areas/career-city/bike-showroom.js",
@@ -203,7 +203,7 @@
     },
     {
       "path": "./areas/career-city/harboot-facade.js",
-      "revision": "07f8c1399affe3050fcc2f8f2df49ecc96a2e8701fe0f9e6c6eb6b379e0cf1a9"
+      "revision": "6147ce49d8812c894e5d0a6023ce16931ae3dab12228b6d27330c004927ba4b0"
     },
     {
       "path": "./areas/career-city/hospital-decor.js",
@@ -267,7 +267,7 @@
     },
     {
       "path": "./areas/career-city/office-lobby.js",
-      "revision": "836d5bcfc1b845c8f5a8348caf1fa962518223beab8f441f44b8be882a63949c"
+      "revision": "83f757c6a9fb8a158425e07a33d0a91ae12adf664352b82c7781183de7cac879"
     },
     {
       "path": "./areas/career-city/office-rooftop.js",
@@ -339,7 +339,7 @@
     },
     {
       "path": "./areas/career-city/towers.js",
-      "revision": "42f989c9e07f002e0c9d6115b8a971f242e621367f3c31070edf4af2ec7cf3cc"
+      "revision": "091c7e6526cb6cfeeb2ee628e36503b6c537af9088d32b9461befb97517edae9"
     },
     {
       "path": "./areas/career-city/trees.js",
