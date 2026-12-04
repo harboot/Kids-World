@@ -148,3 +148,45 @@ export function createCinematicEngine({THREE, hud, signal}){
     cancel,dispose,
   };
 }
+
+// Short fade-through-black transition for gameplay viewpoint changes.
+// No timers or second camera: the owner advances it from the normal frame loop.
+export function createFadeTransition({ setOpacity, fadeOut = .25, fadeIn = .35 }) {
+  positive(fadeOut, 'Fade out');
+  positive(fadeIn, 'Fade in');
+  let run = null;
+  function cancel() {
+    run = null;
+    setOpacity(0);
+  }
+  return {
+    get active() { return run !== null; },
+    start(switchView) {
+      if (run || typeof switchView !== 'function') return false;
+      run = { switchView, elapsed: 0, covered: false };
+      setOpacity(0);
+      return true;
+    },
+    update(dt) {
+      if (!run || !Number.isFinite(dt) || dt <= 0) return;
+      const current = run;
+      current.elapsed += dt;
+      if (!current.covered) {
+        const t = clamp01(current.elapsed / fadeOut);
+        setOpacity(cinematicEasing.smooth(t));
+        if (t === 1) {
+          current.covered = true;
+          current.elapsed = 0;
+          try { current.switchView(); }
+          catch (error) { cancel(); throw error; }
+        }
+        // Render the changed viewpoint fully covered for at least one frame.
+        return;
+      }
+      const t = clamp01(current.elapsed / fadeIn);
+      if (t === 1) cancel();
+      else setOpacity(1 - cinematicEasing.smooth(t));
+    },
+    cancel,
+  };
+}

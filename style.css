@@ -648,3 +648,7 @@ kbd {
 #guided-prev { left: calc(10px + env(safe-area-inset-left)); }
 #guided-next { right: calc(10px + env(safe-area-inset-right)); }
 .guided-navigation button:active { background: var(--accent-strong); }
+
+/* Fade overlay covers the camera cut and blocks repeated touch input. */
+.guided-fade { position: absolute; inset: 0; z-index: 9999; background: #000; opacity: 0; pointer-events: auto; }
+.guided-fade[hidden] { display: none; }
