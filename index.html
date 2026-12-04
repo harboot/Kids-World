@@ -35,7 +35,15 @@
     <span>A new adventure update is ready.</span>
     <button id="pwa-reload" type="button">Reload to update</button>
   </aside>
-  <section id="rotate-device" aria-label="Landscape mode required"><span aria-hidden="true">↻</span><strong>Turn your device</strong><p>Play in landscape mode.</p></section>
+  <section id="rotate-device" aria-labelledby="rotate-title">
+    <div class="rotate-brand">
+      <div class="pwa-mark" aria-hidden="true"></div>
+      <h1>Kids World</h1>
+    </div>
+    <span aria-hidden="true">↻</span>
+    <strong id="rotate-title">Turn your device</strong>
+    <p>Play in landscape mode.</p>
+  </section>
   <template id="game-shell">
   <main id="game" data-level="garden" data-state="loading" data-input="mouse">
     <canvas id="view" aria-label="3D flower garden"></canvas>
