@@ -80,7 +80,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const trailPos=[],trailIdx=[];
   const segments=44;
   for(let i=0;i<=segments;i++){
-    const t=i/segments,z=6-t*16,x=-.8+2.1*Math.sin(t*3.6),w=.72+.20*Math.sin(t*3);
+    const t=i/segments,z=6-t*16,x=-.8+2.1*Math.sin(t*3.6)-2.7*Math.exp(-(((z-2.95)/2.1)**2)),w=.72+.20*Math.sin(t*3);
     for(const dx of [-w,w])trailPos.push(x+dx,ground(x+dx,z)+.045,z);
     if(i<segments){const j=2*i;trailIdx.push(j,j+2,j+1,j+1,j+2,j+3);}
   }
