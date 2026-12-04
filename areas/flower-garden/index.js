@@ -359,7 +359,11 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     tapTargets: [...rabbitHill.tapTargets, ...orchard.tapTargets, ...animals.tapTargets],
     dragTargets: [...rabbitHill.dragTargets, ...orchard.dragTargets],
     dropZones: [...rabbitHill.dropZones, ...orchard.dropZones],
-    onInteractiveSceneChange(current) { rabbitHill.scene.visible = current?.id === 'rabbit-hill'; },
+    onInteractiveSceneChange(current) {
+      const show = current?.id === 'rabbit-hill';
+      if (!show && rabbitHill.scene.visible) rabbitHill.reset();
+      rabbitHill.scene.visible = show;
+    },
     get missionStatus() { return missionStatus; },
     getGroundHeight(x, z) {
       return Math.max(getTerrainHeight(x, z), bridgeDeckHeight(x, z));

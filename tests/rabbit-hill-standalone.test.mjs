@@ -18,7 +18,7 @@ test('standalone Rabbit Hill uses local world and repeatable interactions in lan
   const canvas={getBoundingClientRect:()=>bounds};
   const screen=p=>{const v=p.clone().project(camera);return {clientX:(v.x+1)*400,clientY:(1-v.y)*225,pointerType:'touch'};};
   const pick=createTapPicker(THREE,camera);
-  for(const t of rabbit.tapTargets){
+  for(const t of rabbit.tapTargets.filter(t=>t.id.startsWith('rabbit-'))){
     const p=t.object.getWorldPosition(new THREE.Vector3());p.y+=.7;
     const at=screen(p);assert.equal(pick(rabbit.tapTargets,bounds,at.clientX,at.clientY,8)?.target,t);
   }

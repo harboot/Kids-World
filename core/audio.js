@@ -123,7 +123,8 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
 
   function syncButton() {
     button.setAttribute('aria-pressed', String(muted));
-    button.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    button.textContent = muted ? '♩̸' : '♪';
+    button.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
     button.title = muted ? 'Unmute sound' : 'Mute sound';
   }
 

@@ -35,6 +35,6 @@ test('Rabbit Hill expanded activities: free carrot drop, tree shake and basket s
   drag.finish(screen(new THREE.Vector3(-3.5,.1,1.65)));tick(5);
   const stored=()=>basket.object.children.filter(x=>x.isGroup&&x.visible).length;
   assert.equal(stored(),5);
-  tick(40);assert.equal(stored(),0);assert.equal(tree.onTap(),true);
+  tick(40);assert.equal(stored(),5);assert.equal(tree.onTap(),false);
   r.reset();assert.equal(stored(),0);assert.equal(carrot.object.visible,true);
 });

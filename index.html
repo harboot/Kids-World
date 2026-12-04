@@ -47,7 +47,8 @@
       </div>
       <p id="mission-toast" class="mission-toast" role="status"></p>
       <div class="hud-actions">
-        <button id="open-settings" class="hud-button" type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog" disabled>⚙︎</button>
+        <button id="open-settings" type="button" hidden disabled>Settings</button>
+        <button id="sound" class="hud-button" type="button" aria-label="Mute sound" aria-pressed="false" hidden>♪</button>
         <button id="choose-level" class="hud-button" type="button" aria-label="Choose area" title="Choose area" aria-haspopup="dialog" disabled>☷</button>
         <button id="fullscreen" class="hud-button" type="button" aria-label="Fullscreen" title="Fullscreen" hidden>⛶</button>
       </div>
@@ -134,7 +135,6 @@
         <h2 id="settings-title">Settings</h2>
         <form method="dialog"><button class="hud-button" aria-label="Close settings" autofocus>×</button></form>
       </header>
-      <button id="sound" class="sound-setting" type="button" aria-label="Mute sound" aria-pressed="false" hidden>Sound: On</button>
       <div class="speed-options">
         <label for="sound-volume">Sound volume <output id="sound-volume-value" for="sound-volume">96%</output></label>
         <input id="sound-volume" type="range" min="0" max="100" step="1" value="96">
