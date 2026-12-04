@@ -196,8 +196,10 @@ export function createWorldManager(THREE, { areas, camera, touch, playerRadius, 
       active = null;
       if (previous) release(previous);
     },
-    update(dt, position, elapsed = dt) {
-      if (active?.state === 'active') active.area.update?.(dt, position, elapsed);
+    update(dt, position, elapsed = dt, { interactiveScene = null } = {}) {
+      if (active?.state !== 'active') return;
+      if (interactiveScene && active.area.updateInteractiveScene) active.area.updateInteractiveScene(dt, position, elapsed, interactiveScene);
+      else active.area.update?.(dt, position, elapsed);
     },
     reset() {
       if (active?.state !== 'active' || pending) return;

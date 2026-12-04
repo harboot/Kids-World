@@ -9,6 +9,8 @@ import { createFrameMeter, isFpsView } from './frame-meter.js';
 import { createMissionHud } from './hud.js';
 import { normalizeMissionStatus } from './missions.js';
 import { createInteractions } from './interactions.js';
+import { createInteractiveSceneManager, validateInteractiveScenes } from './interactive-scenes.js';
+import { PLAYER_ONLY_LAYER } from './render-layers.js';
 import { createLevelProgress } from './level-progress.js';
 import { PLAYER_RADIUS } from './movement.js';
 import { createPlayer } from './player.js';
@@ -109,7 +111,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   const touchMode = () => game.dataset.input === 'touch';
 
   function syncControlMode() {
-    const effective = controlMode === 'guided-exploration' && !game.dataset.guidedExploration ? 'one-finger' : controlMode;
+    const effective = game.dataset.interactiveScenes ? 'guided-exploration' : controlMode === 'guided-exploration' && !game.dataset.guidedExploration ? 'one-finger' : controlMode;
     game.dataset.controls = effective;
     joystick.setAttribute('aria-label', effective === 'two-finger' ? 'Movement joystick' : 'Movement and steering joystick');
   }
@@ -203,6 +205,24 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       for (const button of explorationButtons) button.disabled = explorationFade.active;
     },
   });
+  const interactiveScenes = createInteractiveSceneManager({
+    fade: explorationFade,
+    applyCamera(scene) {
+      camera.position.set(...scene.position);
+      camera.lookAt(...scene.target);
+      camera.updateMatrixWorld();
+      view.invalidate();
+    },
+    onChange(scene, index, count) {
+      if (scene) {
+        game.dataset.scene = scene.id;
+        game.querySelector('#scene-position').textContent = (index + 1) + ' / ' + count;
+      } else {
+        delete game.dataset.scene;
+        game.querySelector('#scene-position').textContent = '';
+      }
+    },
+  });
   const unlockedInput = () => playerInput() && !explorationFade.active;
   const worlds = createWorldManager(THREE, {
     areas, camera, touch: touchDevice, playerRadius: PLAYER_RADIUS, prepare: preparePresentation,
@@ -210,18 +230,18 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       hud: game, isPlaying: playerInput,
       playCue: (notes, source) => { if(!playing())return false; if(source)syncAudioListener(); return audio.playCue(notes,source); },
       setMusicDuck: active => audio.setMusicDuck(playing() && active),
-      notify: message => { if (playing()) missionHud.notify(message); },
+      notify: message => { if (playing() && !interactiveScenes.active) missionHud.notify(message); },
       reducedMotion: () => motionPreference.matches,
       isPlayerGrounded: () => player.grounded,
       guideCamera: (look, options) => {
         const visit=worlds.active, revision=interactionRevision;
-        if(!playerInput()||player.seated||!visit)return;
+        if(!playerInput()||interactiveScenes.active||player.seated||!visit)return;
         return guideCamera(look,()=>worlds.active===visit&&visit.state==='active'&&revision===interactionRevision,options);
       },
-      carryPlayer: distance => { if (playing()) player.carryVertically(distance); },
+      carryPlayer: distance => { if (playing() && !interactiveScenes.active) player.carryVertically(distance); },
       isLevelComplete: progress.has,
       completeLevel(id) {
-        if (!playing()) return;
+        if (!playing() || interactiveScenes.active) return;
         progress.complete(id);
         view.sceneChanged();
       },
@@ -231,7 +251,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     button: game.querySelector('#interaction'),
     glyph: game.querySelector('#interaction-glyph'),
     label: game.querySelector('#interaction-label'),
-    camera, playing: unlockedInput, allowNearby: () => !player.guided, touchMode,
+    camera, playing: () => unlockedInput() && !interactiveScenes.active, allowNearby: () => !player.guided, touchMode,
     runAction(item) {
       const visit = worlds.active;
       const revision = interactionRevision;
@@ -253,6 +273,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     game, canvas, joystick, thumb: game.querySelector('#joystick-thumb'),
     playing: unlockedInput, touchMode, seated: () => player.seated && !driveVehicle,
     driving: () => Boolean(driveVehicle),
+    fixedScene: () => interactiveScenes.active,
     steeringMode: () => game.dataset.controls === 'one-finger',
     guidedExploration: () => Boolean(game.dataset.guidedExploration) && !driveVehicle,
     look(dx, dy) { player.look(dx * turnSpeed(), dy * turnSpeed()); },
@@ -266,7 +287,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
 
   function syncView(url = new URL(location.href)) {
     const visit = worlds.active;
-    route = { drone: isDroneView(url), fps: isFpsView(url) };
+    route = { drone: !interactiveScenes.active && isDroneView(url), fps: isFpsView(url) };
     if (route.drone) {
       explorationFade.cancel();
       drone ??= createDroneView(THREE, {
@@ -283,7 +304,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       controls.releaseMouse();
       interactions.hide();
     } else drone?.stop();
-    droneEntry.hidden = !drone || route.drone;
+    droneEntry.hidden = interactiveScenes.active || !drone || route.drone;
     syncFrameMeter();
   }
 
@@ -362,7 +383,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   }
 
   function syncExploration() {
-    const enabled = controlMode === 'guided-exploration' && Boolean(worlds.active?.area.guidedViewpoints?.length);
+    const enabled = interactiveScenes.active || (controlMode === 'guided-exploration' && Boolean(worlds.active?.area.guidedViewpoints?.length));
     if (enabled) game.dataset.guidedExploration = 'true';
     else delete game.dataset.guidedExploration;
     syncControlMode();
@@ -384,6 +405,13 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
     game.querySelector('#' + id).addEventListener('click', () => {
       if (!unlockedInput() || player.seated || !game.dataset.guidedExploration) return;
+      if (interactiveScenes.active) {
+        if (interactiveScenes.navigate(direction)) {
+          controls.clear();
+          view.invalidate();
+        }
+        return;
+      }
       const visit = worlds.active;
       const next = guidedPointIndex < 0 ? 0 : guidedPointIndex + direction;
       if (explorationFade.start(() => {
@@ -401,25 +429,33 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     const ground = area.getGroundHeight?.(spawn.x, spawn.z, spawn.elevation) ?? 0;
     const items = area.interactions ?? [];
     if (!Number.isFinite(ground) || !Array.isArray(items)) throw new TypeError('Invalid area spawn or interactions.');
-    if (isDroneView(new URL(location.href))) {
+    if (!area.interactiveScenes && isDroneView(new URL(location.href))) {
       // Prepare the area bounds before discarding a working visit.
       void area.droneView;
     }
-    return { ground, items, missionStatus: normalizeMissionStatus(area.missionStatus) };
+    const scenes = area.interactiveScenes ? validateInteractiveScenes(area.interactiveScenes) : null;
+    return { ground, items, scenes, missionStatus: normalizeMissionStatus(area.missionStatus) };
   }
 
-  function prepareVisit({ ground, items, missionStatus }) {
+  function prepareVisit({ ground, items, scenes, missionStatus }) {
     const { definition, area } = worlds.active;
     player.reset(definition.spawn, area, ground);
     delete game.dataset.seated;
-    interactions.setItems(items);
+    interactions.setItems(scenes ? [] : items);
     guidedPointIndex = -1;
-    if (syncExploration()) selectGuidedPoint(0);
-    missionHud.update(missionStatus);
+    if (scenes) {
+      game.dataset.interactiveScenes = 'true';
+      camera.layers.disable(PLAYER_ONLY_LAYER);
+      interactiveScenes.mount(scenes);
+    }
+    if (syncExploration() && !interactiveScenes.active) selectGuidedPoint(0);
+    if (!interactiveScenes.active) missionHud.update(missionStatus);
   }
 
   function clearVisitPresentation() {
-    explorationFade.cancel();
+    interactiveScenes.clear();
+    delete game.dataset.interactiveScenes;
+    camera.layers.enable(PLAYER_ONLY_LAYER);
     guidedPointIndex = -1;
     delete game.dataset.guidedExploration;
     syncControlMode();
@@ -562,7 +598,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     if (target.name !== 'controls' || !target.checked || !controlModes.has(target.value)) return;
     controlMode = target.value;
     guidedPointIndex = -1;
-    if (syncExploration()) selectGuidedPoint(0);
+    if (syncExploration() && !interactiveScenes.active) selectGuidedPoint(0);
     controls.clear();
     try {
       localStorage.setItem(controlKey, controlMode);
@@ -645,7 +681,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     previousFrame = null;
     game.dataset.state = 'playing';
     syncFrameMeter();
-    missionHud.update(worlds.active.area.missionStatus);
+    if (!interactiveScenes.active) missionHud.update(worlds.active.area.missionStatus);
     view.invalidate();
     audio.setPlaying(true);
   }
@@ -744,25 +780,29 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     if (terminal || suspended || document.hidden || visit?.state !== 'active') return;
     try {
       const activePlayer = playerInput();
-      beginCollisionFrame(visit.area, Boolean(route?.fps && activePlayer));
+      if (!interactiveScenes.active) beginCollisionFrame(visit.area, Boolean(route?.fps && activePlayer));
       if (activePlayer) {
         const elapsed = previousFrame === null ? 0 : Math.min(0.25, Math.max(0, (stamp - previousFrame) / 1000));
         const dt = Math.min(elapsed, 0.05);
         previousFrame = stamp;
         if (explorationFade.active) explorationFade.update(dt);
-        const input = controls.sample(dt);
-        if (driveVehicle) driveVehicle(dt, input, moveSpeed());
-        else if (!game.dataset.guidedExploration) stepDistance += player.move(dt, input.multiplyScalar(moveSpeed()), visit);
+        if (!interactiveScenes.active) {
+          const input = controls.sample(dt);
+          if (driveVehicle) driveVehicle(dt, input, moveSpeed());
+          else if (!game.dataset.guidedExploration) stepDistance += player.move(dt, input.multiplyScalar(moveSpeed()), visit);
+        }
         if (stepDistance >= 1.55) {
           audio.effect('step');
           stepDistance -= 1.55;
         }
         syncAudioListener();
-        worlds.update(dt, camera.position, elapsed);
+        worlds.update(dt, camera.position, elapsed, { interactiveScene: interactiveScenes.current });
         syncAudioListener();
         if (worlds.active !== visit || terminal) return;
-        missionHud.update(visit.area.missionStatus);
-        interactions.update();
+        if (!interactiveScenes.active) {
+          missionHud.update(visit.area.missionStatus);
+          interactions.update();
+        }
       }
       drone?.update();
       const viewFov = guidedFov ?? camera.fov;

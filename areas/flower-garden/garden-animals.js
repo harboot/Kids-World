@@ -220,7 +220,7 @@ export function createAnimals(THREE, scene, playerRadius, finishMission, playCue
         place(animal, 0);
       }
     },
-    update(dt, player) {
+    update(dt, player, observer = player) {
       for (const animal of animals) {
         const distance = player ? Math.hypot(player.x - animal.root.position.x, player.z - animal.root.position.z) : Infinity;
         const greetingRadius = animal.cow ? 1.85 : 1.3;
@@ -234,7 +234,7 @@ export function createAnimals(THREE, scene, playerRadius, finishMission, playCue
           finishMission(animal.cow ? 'cow' : 'chicken');
         }
         if (!animal.reaction) {
-          const applyPose = animal.shouldPose(dt, player, animal.root.position);
+          const applyPose = animal.shouldPose(dt, observer, animal.root.position);
           const speed = place(animal, animal.time + dt, player, applyPose);
           animal.cow?.update(dt, speed, 0, applyPose);
           continue;
