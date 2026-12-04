@@ -1,5 +1,5 @@
 {
-  "version": "30ba5c9246572bfa7aa8a81ab9e87971b9e8f5b4188b014218e08bdd2b8f1660",
+  "version": "a8d72a8e02b45d4081549a36b866740637b41e440eaeb51869057c87c0e04d3c",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "898e4823870feac2f6dc67fd471dcb29f522cb85bbf67d55907e0c0cdb32143c"
+      "revision": "690a4f1c463c474b5c2e500b8160215bc6ae926ff56c8705710e3a8001b4047e"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -367,7 +367,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-animals.js",
-      "revision": "e26fc7c346b2b5db0914393f43202e82bee278d9e02de490b3699de2879ea98d"
+      "revision": "afdc8f3bf8058ddc1cca8a421bb9791f31a1a89e4ead1fae8427f89da127fd1b"
     },
     {
       "path": "./areas/flower-garden/garden-balloon.js",
@@ -422,6 +422,10 @@
       "revision": "0501f8606fab31065c5e7f0ab600a0260d771aad007a89c4a7104f7ec1373ae3"
     },
     {
+      "path": "./areas/flower-garden/garden-scenes.js",
+      "revision": "9c77ded01ffb5a65aa6722da8d74756256abf0f10546f6cf4814324e07b39191"
+    },
+    {
       "path": "./areas/flower-garden/garden-shelters.js",
       "revision": "3c349b49cea41bb3f44907d0963190e9bf322dc03a83d312e8db3e89531cb541"
     },
@@ -439,7 +443,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "ee71f3e0cabc1f8eaf7bd411765bfa0165d39eecf8c6ad9cc12826d772342c17"
+      "revision": "c687a0340f525759fe4032a08a1e7f98c91a330b6caa840b9436e00163b62133"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -1327,7 +1331,7 @@
     },
     {
       "path": "./core/controls.js",
-      "revision": "9aa9882f04aac102e0319a73c0a74982302ecb63a8170ef46aeba3ef1e3d1f1b"
+      "revision": "99d85a7bbac9db3785e47fe55771da0b439f6190664ffe336353553e9bf83531"
     },
     {
       "path": "./core/coordinate-picker.js",
@@ -1347,7 +1351,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "f14465a0ffd7ee23b30e249d0642ace423722bf2a24fb1033198114dc2034ab5"
+      "revision": "37e6f83c5486800f6c60910b8f933d686d565ddb436fc7626c1618865066fadf"
     },
     {
       "path": "./core/geometry.js",
@@ -1450,6 +1454,10 @@
       "revision": "8b9305afc7264077d37174f576ba9359d6f50b20e480adbf30edad9395885260"
     },
     {
+      "path": "./core/interactive-scenes.js",
+      "revision": "4d9b4e5f685b1df0a946f13a030668a3b7987b6e0d7f2f8e925c85d15f6490f2"
+    },
+    {
       "path": "./core/level-progress.js",
       "revision": "838a779e32f6dea01ad1361ec94f5ac5cd607926aeba22dfa6375395f53a67d4"
     },
@@ -1547,7 +1555,7 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "3ce45cb233c448f64b27ce98bedbe7d9016d38bb637d93b2ecb103b17b321703"
+      "revision": "b554858485be679c3f05f2fedaf490b0d88318cca6f3c5291ef4a9e49ac9cb2e"
     },
     {
       "path": "./game.js",
@@ -1555,7 +1563,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "a9514f2d61a8806aa93b2f773167e5576a599f02e659f6bb0be59edc20d6b4e5"
+      "revision": "5decfab8e941d59cca706a83c7f3f203989038216057566a2b20fc0d1afef9d8"
     },
     {
       "path": "./manifest.webmanifest",
@@ -1591,7 +1599,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "2ccb25cfbf2d57135a724af3d4829bd6d6f84c8c016f9172d2879534eebf5ad3"
+      "revision": "415c7e47d39680f01839d41b653e3adae934dca9c1e72b456d4f3b1d00bb92dc"
     },
     {
       "path": "./vendor/three.LICENSE",
