@@ -3,6 +3,7 @@ import { renderAreaList } from './area-picker.js';
 import { hasArea, isPublicArea, validateAreaRegistry } from './area-registry.js';
 import { createAudio } from './audio.js';
 import { createControls } from './controls.js';
+import { createFadeTransition } from './cinematic.js';
 import { createDroneView, isDroneView, replaceDroneView } from './drone-view.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
 import { createMissionHud } from './hud.js';
@@ -193,6 +194,16 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   }
   const progress = createLevelProgress(areas);
   const player = createPlayer(THREE, camera);
+  const explorationOverlay = game.querySelector('#guided-fade');
+  const explorationButtons = [...game.querySelectorAll('.guided-navigation button')];
+  const explorationFade = createFadeTransition({
+    setOpacity(opacity) {
+      explorationOverlay.style.opacity = String(opacity);
+      explorationOverlay.hidden = !explorationFade.active;
+      for (const button of explorationButtons) button.disabled = explorationFade.active;
+    },
+  });
+  const unlockedInput = () => playerInput() && !explorationFade.active;
   const worlds = createWorldManager(THREE, {
     areas, camera, touch: touchDevice, playerRadius: PLAYER_RADIUS, prepare: preparePresentation,
     services: {
@@ -220,7 +231,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     button: game.querySelector('#interaction'),
     glyph: game.querySelector('#interaction-glyph'),
     label: game.querySelector('#interaction-label'),
-    camera, playing: playerInput, allowNearby: () => !player.guided, touchMode,
+    camera, playing: unlockedInput, allowNearby: () => !player.guided, touchMode,
     runAction(item) {
       const visit = worlds.active;
       const revision = interactionRevision;
@@ -240,7 +251,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   });
   const controls = createControls(THREE, {
     game, canvas, joystick, thumb: game.querySelector('#joystick-thumb'),
-    playing: playerInput, touchMode, seated: () => player.seated && !driveVehicle,
+    playing: unlockedInput, touchMode, seated: () => player.seated && !driveVehicle,
     driving: () => Boolean(driveVehicle),
     steeringMode: () => game.dataset.controls === 'one-finger',
     guidedExploration: () => Boolean(game.dataset.guidedExploration) && !driveVehicle,
@@ -257,6 +268,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     const visit = worlds.active;
     route = { drone: isDroneView(url), fps: isFpsView(url) };
     if (route.drone) {
+      explorationFade.cancel();
       drone ??= createDroneView(THREE, {
         game, canvas, aspect: () => camera.aspect, enabled: playing, invalidate: view.invalidate,
         exit() { changeDroneView(false); },
@@ -283,6 +295,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   }
 
   function stopPlaying() {
+    explorationFade.cancel();
     stopFrames();
     frameMeter.setActive(false);
     audio.setPlaying(false);
@@ -370,8 +383,16 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
 
   for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
     game.querySelector('#' + id).addEventListener('click', () => {
-      if (!playerInput() || player.seated) return;
-      selectGuidedPoint(guidedPointIndex < 0 ? 0 : guidedPointIndex + direction);
+      if (!unlockedInput() || player.seated || !game.dataset.guidedExploration) return;
+      const visit = worlds.active;
+      const next = guidedPointIndex < 0 ? 0 : guidedPointIndex + direction;
+      if (explorationFade.start(() => {
+        if (worlds.active === visit) selectGuidedPoint(next);
+      })) {
+        controls.clear();
+        interactions.hide();
+        view.invalidate();
+      }
     });
   }
 
@@ -398,6 +419,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   }
 
   function clearVisitPresentation() {
+    explorationFade.cancel();
     guidedPointIndex = -1;
     delete game.dataset.guidedExploration;
     syncControlMode();
@@ -727,6 +749,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
         const elapsed = previousFrame === null ? 0 : Math.min(0.25, Math.max(0, (stamp - previousFrame) / 1000));
         const dt = Math.min(elapsed, 0.05);
         previousFrame = stamp;
+        if (explorationFade.active) explorationFade.update(dt);
         const input = controls.sample(dt);
         if (driveVehicle) driveVehicle(dt, input, moveSpeed());
         else if (!game.dataset.guidedExploration) stepDistance += player.move(dt, input.multiplyScalar(moveSpeed()), visit);
