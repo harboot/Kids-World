@@ -1,5 +1,5 @@
 {
-  "version": "fb56fedfbfbdbe80fd179ae5e69219e06600526c2fe8633418c04054fc54b65c",
+  "version": "fb654ca15683fa202e388efa2779d1e536761c71eebc8c598f3b77047a3e67bf",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "6c629720493b02ef5b2fff202ad34ebd0fb710a4e7e21905015aeeb7d76e0f71"
+      "revision": "4783f271e9e6d79e5943e4cfbee22d1e9f02c371e7279a19d48ab63dbc49abfb"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -263,7 +263,7 @@
     },
     {
       "path": "./areas/career-city/office-datacenter.js",
-      "revision": "d10ed14f8453828bd1b26e62d07e07b4395ca65a175fa8a46bcaa8932d236eef"
+      "revision": "a2919a1a6e5f672de3631f745c15dfd080f19c1a3c96c40e7908b43126121a3c"
     },
     {
       "path": "./areas/career-city/office-lettering.js",
@@ -275,7 +275,7 @@
     },
     {
       "path": "./areas/career-city/office-mission.js",
-      "revision": "b598e89f771c1b8f37f68b5692ac3f048f61c82c760c03953dfb92e1d4376c3b"
+      "revision": "02e6e208f346cded0caf782e139e20bd82b7eb2d5dacdc56b61f00944857ec93"
     },
     {
       "path": "./areas/career-city/office-people.js",
