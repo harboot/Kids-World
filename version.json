@@ -1,5 +1,5 @@
 {
-  "version": "1e938eb11e237eb807491866d7a3d46eb629e311806cc1b82ecb6ecf443816b5",
+  "version": "f9843083a0a0d17aef64f2ab9d521b1051689f659d768110a97ab9cc4e0339f0",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "39d50b316bd63256d827e2e82307295b210586acd992559e147b73b10f7cd5f8"
+      "revision": "b287ed296f4ec3b47fc4eb8fca7ae126d1a529e265d9a850b539c34f73947500"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -143,7 +143,7 @@
     },
     {
       "path": "./areas/career-city/courier-mission.js",
-      "revision": "7a3235b7b32f33e86e5590dd951619c0c75d18e04d9f542747e171bcc1cf6d6b"
+      "revision": "8a531c80ff16ea4f5e4908c69769972a349ecc3cd860d139167b454c0dbf05ad"
     },
     {
       "path": "./areas/career-city/daylight.js",
@@ -163,7 +163,7 @@
     },
     {
       "path": "./areas/career-city/emergency-effects.js",
-      "revision": "63c5441841d96b03a6b4d6da4f69317c96436c200bf1e73804c3a94c4b14b5c9"
+      "revision": "6bd030e52a68442d6cfaaab8023fcb77cce263f8239b419df5d40747436ec7c8"
     },
     {
       "path": "./areas/career-city/emergency-layout.js",
@@ -171,7 +171,7 @@
     },
     {
       "path": "./areas/career-city/emergency-missions.js",
-      "revision": "14296f064f040bfbb8d4661b9dbadc68da9a4268dbc698523eefb56a0f5e1278"
+      "revision": "d0986eae7bd56d0dadcc43965231a7c51d1f0852f76dadafedc88dd468d765ac"
     },
     {
       "path": "./areas/career-city/emergency-models.js",
@@ -799,7 +799,7 @@
     },
     {
       "path": "./areas/military-base/tank-course.js",
-      "revision": "9816a9a3c0b7a207d2193642bfeece89f6aa3e21896fd45fe8b1fd07958101c7"
+      "revision": "ea3daf70bb5341573d26d64075c10abf8da685ccaea023e48580a1129c290a4b"
     },
     {
       "path": "./areas/military-base/tank-driving.js",
@@ -1179,11 +1179,11 @@
     },
     {
       "path": "./areas/waterfall-valley/mission-effects.js",
-      "revision": "4d84cd333ddaad37b6b94a701e3a668a05d84631bf20d26a3ec26970e092c63a"
+      "revision": "29a3038bfafd1f91f35b4ea19de75976dfb3770b2a8ac7d43e55cce2f29e976a"
     },
     {
       "path": "./areas/waterfall-valley/missions.js",
-      "revision": "3903cf06dd5a7da0fbb6b44bafee68337a5a40b90e58d397160f344bbfd0b306"
+      "revision": "a33d1277c167c33b87f06ea355f73e69d5eab7c7ac033c3f0e03b3d1289a2903"
     },
     {
       "path": "./areas/waterfall-valley/outdoor-details.js",
@@ -1450,6 +1450,10 @@
       "revision": "838a779e32f6dea01ad1361ec94f5ac5cd607926aeba22dfa6375395f53a67d4"
     },
     {
+      "path": "./core/mission-checkpoint.js",
+      "revision": "8c307334f2bdc022b0911019aa6a5a4175e1da5829c45d871e2cc3d77d6a8d29"
+    },
+    {
       "path": "./core/missions.js",
       "revision": "87e5f23b3bee4d2dc49f215f49065f5f46013c50597ca74d55333b9bddb31faf"
     },
@@ -1475,11 +1479,11 @@
     },
     {
       "path": "./core/objects/index.js",
-      "revision": "d133f57c4153e0d1d6e742eb5fdaa1686421d3c2679c3932803093e269bfcecd"
+      "revision": "6319c9e0cdbdcb1cb84fbd377094c165124b3565f47d55d76eb06bf552b73452"
     },
     {
       "path": "./core/objects/motorcycles.js",
-      "revision": "042ea165275193d444faf4a15454b5dcaf0111665a6df4bff396747c48ec0d53"
+      "revision": "b21caa75e3e674fd1b89997276fd1496f9bdfd089afb5b2530c3072619070cbf"
     },
     {
       "path": "./core/objects/static-batch.js",

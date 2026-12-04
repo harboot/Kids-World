@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-04T12:17:22.386Z",
+  "updatedAt": "2026-12-04T12:25:06.346Z",
   "summary": {
     "totalAreas": 11,
     "publicAreas": 10,
     "hiddenAreas": 1,
     "totalFiles": 338,
-    "totalBytes": 2839036,
-    "projectBytes": 3964168
+    "totalBytes": 2834238,
+    "projectBytes": 3965463
   },
   "areas": [
     {
@@ -37,10 +37,10 @@
       "depth": 228,
       "mapArea": 51984,
       "missionCount": 5,
-      "folderBytes": 521957,
+      "folderBytes": 518946,
       "totalFiles": 62,
       "jsFiles": 61,
-      "jsBytes": 497495,
+      "jsBytes": 494484,
       "imageFiles": 1,
       "imageBytes": 24462,
       "imageFormats": [
@@ -113,10 +113,10 @@
       "depth": 150,
       "mapArea": 23100,
       "missionCount": 11,
-      "folderBytes": 397647,
+      "folderBytes": 396620,
       "totalFiles": 48,
       "jsFiles": 47,
-      "jsBytes": 374992,
+      "jsBytes": 373965,
       "imageFiles": 1,
       "imageBytes": 22655,
       "imageFormats": [
@@ -189,10 +189,10 @@
       "depth": 176,
       "mapArea": 25344,
       "missionCount": 10,
-      "folderBytes": 234507,
+      "folderBytes": 233747,
       "totalFiles": 28,
       "jsFiles": 27,
-      "jsBytes": 210621,
+      "jsBytes": 209861,
       "imageFiles": 1,
       "imageBytes": 23886,
       "imageFormats": [
