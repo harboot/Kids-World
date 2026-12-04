@@ -189,9 +189,22 @@ export function addSlateLobby(city, width, depth, design) {
   box(steel,1.53,curb+1.20,ez+.08,.24,.48,.13);
   part('round',0x80c8a6,1.53,curb+1.25,ez+.16,.09,.035,.09,{pitch:Math.PI/2});
   part('round',graphite,1.53,curb+1.08,ez+.16,.09,.035,.09,{pitch:Math.PI/2});
-  // Side wall segments visually finish the lift hall; no props in approach.
+  // Side wall segments visually finish the lift hall. Mount the service
+  // panels on their ROOM-facing surface rather than behind the walls.
   for(const side of [-1,1]){
     box(ivory,side*2.45,curb+1.80,ez-.03,1.9,3.60,.20);
     collide(side*2.45,ez-.03,1.9,.20,curb+3.60);
+    box(navy,side*2.45,curb+1.66,ez+.115,1.62,2.62,.09);
+    box(steel,side*2.45,curb+2.92,ez+.18,1.50,.095,.045);
+    light(cyan,side*2.45,curb+2.92,ez+.211,1.40,.045,.025);
+    if(side===1){
+      box(graphite,2.45,curb+1.94,ez+.18,1.26,.96,.055);
+      for(let j=0;j<4;j++){
+        box(0x44647a,2.45,curb+1.62+j*.20,ez+.22,1.05,.13,.028);
+        light(j%2?purple:cyan,2.83,curb+1.62+j*.20,ez+.245,.12,.045,.022);
+      }
+      city.sign('SYSTEM STATUS',navy,2.45,curb+2.59,ez+.204,1.36,.23,512,64);
+      for(let j=0;j<3;j++)box(steel,2.45,curb+.75+j*.15,ez+.205,1.06,.065,.045);
+    }else city.sign('POWER SUPPLY',navy,-2.45,curb+2.59,ez+.204,1.36,.23,512,64);
   }
 }

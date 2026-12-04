@@ -342,7 +342,7 @@ test('street furniture stays outside the carriageway and NPIDIA uses simplified 
  const pieces=[];addNpidiaTower({part:(...p)=>pieces.push(p),sign:()=>{},collide:()=>{}},16,10,15);
  assert.ok(pieces.length<180,'NPIDIA simplified static instance budget: '+pieces.length);
 });
-test('HARBOOT new exterior preserves lobby and rooftop mission',async()=>{
+test('HARBOOT new exterior preserves lobby and rooftop access',async()=>{
  const {addTower}=await import('../areas/career-city/towers.js');
  const parts=[],names=[];
  const roof=addTower({part:(...p)=>parts.push(p),collide:()=>{},sign:(...p)=>names.push(p),lettering:()=>{}},7.8,24,10,'slate');
@@ -357,7 +357,7 @@ test('HARBOOT new exterior preserves lobby and rooftop mission',async()=>{
  let dest;up.act({relocate:p=>{dest=p;}});
  assert.equal(dest.elevation,roof.deck);
  assert.equal(world.getGroundHeight(dest.x,dest.z,dest.elevation),roof.deck);
- assert.ok(world.missionStatus.missions.find(m=>m.id==='rooftop').complete);
+ assert.equal(world.missionStatus.missions.find(m=>m.id==='technician').complete,false);
 });
 
 test('HARBOOT sci-fi exoskeleton has broad diagonal armor and bounded static geometry',async()=>{
@@ -591,4 +591,26 @@ test('HARBOOT staff use fitted 3D helmets, floor-specific placements and animate
  const {default:city}=await areas['career-city'].loadModule(),whole=new THREE.Scene();
  city.load({THREE,scene:whole});
  for(const p of specs)assert.ok(whole.getObjectByName(p.name),p.name);
+});
+
+test('HARBOOT technician mission restores power in three ordered floor-aware steps',async()=>{
+ const {default:city}=await areas['career-city'].loadModule(),scene=new THREE.Scene(),world=city.load({THREE,scene});
+ const row=world.missionStatus.missions.find(m=>m.id==='technician');
+ const click=label=>world.interactions.find(i=>i.label===label);
+ const cable=click('Reconnect power cable'),replace=click('Replace damaged server'),start=click('Start system');
+ const powered=scene.getObjectByName('HARBOOT powered server lights'),holo=scene.getObjectByName('HARBOOT active hologram'),smoke=scene.getObjectByName('HARBOOT server smoke');
+ const broken=scene.getObjectByName('HARBOOT damaged server'),bridge=scene.getObjectByName('HARBOOT power cable repaired');
+ assert.deepEqual(world.missionStatus.missions.map(r=>r.id),['firefighter','paramedic','police','technician']);
+ assert.equal(row.total,3);assert.equal(row.current,0);
+ assert.ok(smoke.visible&&broken.visible&&!powered.visible&&!holo.visible&&!bridge.visible);
+ replace.act({});start.act({});assert.equal(row.current,0);
+ assert.ok(cable.reachable({y:.12+1.68}));assert.ok(!cable.reachable({y:6.27}));
+ cable.act({});assert.equal(row.current,1);assert.ok(bridge.visible&&smoke.visible&&!powered.visible);
+ cable.act({});start.act({});assert.equal(row.current,1);
+ let dest;click('Go up to datacenter').act({relocate:p=>dest=p});
+ assert.ok(replace.reachable({y:dest.elevation+1.68}));assert.ok(!replace.reachable({y:1.80}));
+ replace.act({});assert.equal(row.current,2);assert.ok(!smoke.visible&&!broken.visible&&!powered.visible&&!holo.visible);
+ start.act({});assert.equal(row.current,3);assert.equal(row.complete,true);assert.ok(powered.visible&&holo.visible);
+ start.act({});assert.equal(row.current,3);
+ world.reset();assert.equal(row.current,0);assert.ok(smoke.visible&&!powered.visible&&!holo.visible&&!bridge.visible);
 });
