@@ -1,5 +1,5 @@
 {
-  "version": "f288b15228c2bcc66cb113702a05f99404e431402ae277ba1c7853328e7d4ef1",
+  "version": "4c58974b533e83029224819fe3b72f0a3c5fb8e746ad62221bf2fa66525601e1",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "2674a88b07de53ea81c201fdc4e262616ba667ce0f0955d2e27e5fb731e4d2ca"
+      "revision": "e135346d2dd575a2c72dbd3a483e4a5421ca6200d9ebf65cc8e4e28d921c406a"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -167,7 +167,7 @@
     },
     {
       "path": "./areas/career-city/emergency-missions.js",
-      "revision": "7ca4096d71846de13551588da310ec3a17879356be2524531e8f5c468171993e"
+      "revision": "bd3d5adffa6d861106ec5eb1b06ce426d50efa7736840286e87573dcffb48595"
     },
     {
       "path": "./areas/career-city/emergency-models.js",
@@ -247,7 +247,7 @@
     },
     {
       "path": "./areas/career-city/medical-rescue.js",
-      "revision": "c823b3d3f39d114e86be1da232c24ed6f7e834736afb8fb884a127dca112f585"
+      "revision": "1ed3ebdedab80986a13b2ce1230a6ac099960303ea35a30227ce9591f2024bb2"
     },
     {
       "path": "./areas/career-city/metadata.js",
@@ -1531,7 +1531,7 @@
     },
     {
       "path": "./core/vehicle-driving.js",
-      "revision": "476af91707b255899eb9b7799c4127cae262609aa76a193e0435f614b9908104"
+      "revision": "d57376e8d857c9af1fa1de5e56a86deb7f045afea1fbf205a81f4dcbcb8b4f0b"
     },
     {
       "path": "./core/world-manager.js",
