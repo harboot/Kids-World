@@ -9,7 +9,7 @@ import { createServicePerson } from './emergency-people.js';
 import { worldPoint } from './layout.js';
 import { curb } from './streets.js';
 
-export const courierParking = { x: 70.5, z: -29.2, drivewayZ: -27, width: 3.2 };
+export const courierParking = { x: 70.5, z: -29.2, drivewayZ: -26, width: 3.2 };
 export const courierDestinations = [
   { x:-73,z:-16, nx:-73,nz:-13.1,yaw:Math.PI/2 },
   { x:0,z:24, nx:0,nz:21.1,yaw:Math.PI/2 },
