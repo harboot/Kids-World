@@ -1,5 +1,5 @@
 {
-  "version": "4e3e8d540e29f0eec1e6c1d773df5a650caa74137220f938537c267866a0019f",
+  "version": "dceffa4df7c6ecc3c1b260ba452e1c570ed1f0399b94337138d47489c90d5ee2",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5d77421a19224692f33f8a992b693f378c8567fc4d4406e73278c74075487bc9"
+      "revision": "5c7d3f5ea5218318f94e305b8c9a2b45e99f4d1c92656d3d9742eab1b4318a7f"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -419,7 +419,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "b5d958a129df32e9c11c20bf0213cac4feb9e7f75b5932922948deee91fa31e2"
+      "revision": "2cd202e0d1ea0eeafff792bca665ad2fdcf8b9a030d5f25c7a5aeaf7a499b59a"
     },
     {
       "path": "./areas/flower-garden/garden-scenes.js",
@@ -454,8 +454,12 @@
       "revision": "2169d1b662c5163c0ab58c04977f59fc1f2e9753917cc7a470c4b13a7aaf3777"
     },
     {
+      "path": "./areas/flower-garden/rabbit-hill-apples.js",
+      "revision": "2ca5861baea543e31769c595bab6e63a9f469059fb957d89f64722e714ec3424"
+    },
+    {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "8eab2b9bf03f0da66a84bfee148393c22015227ef3d7b52057cdb8287ba83a12"
+      "revision": "5c3cb491375f813ceb124a34fdabaafc19a3144d14df797805e7b8a4a4cd61c4"
     },
     {
       "path": "./areas/frozen-castle/activities.js",
@@ -1343,7 +1347,7 @@
     },
     {
       "path": "./core/drag-drop.js",
-      "revision": "7408900db660a6b823f27401d498e1fe9341f7ad83857eecb4a0fdc7a0a3d14b"
+      "revision": "e3e1dabe48d203415930852e5c0b419e3788b01ac21a3ccd4a61b13c70493fda"
     },
     {
       "path": "./core/drone-view.js",
