@@ -1,5 +1,5 @@
 {
-  "version": "a8d72a8e02b45d4081549a36b866740637b41e440eaeb51869057c87c0e04d3c",
+  "version": "b60cb485a5460b742bbf71dc6d9906726d461a525d14e8621484f9d981b380f0",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "690a4f1c463c474b5c2e500b8160215bc6ae926ff56c8705710e3a8001b4047e"
+      "revision": "2957239d8774a2b3f83131acd5196d74293b28745f21b4f767aea47b455366ce"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -367,7 +367,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-animals.js",
-      "revision": "afdc8f3bf8058ddc1cca8a421bb9791f31a1a89e4ead1fae8427f89da127fd1b"
+      "revision": "ba6f41048e3a7e1bcdc61f1feaab55295d073f2df58743ff051ebc696a767957"
     },
     {
       "path": "./areas/flower-garden/garden-balloon.js",
@@ -407,7 +407,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-orchard.js",
-      "revision": "e1831eaf50f940c1c6ad24eab3c839d95a71b036234e4c20a5ef6c4d762d3f5f"
+      "revision": "5b631997e35ab2befe0538030f59c5537bb83e1033fd7c1ff81057a647eba2bd"
     },
     {
       "path": "./areas/flower-garden/garden-panorama.js",
@@ -419,7 +419,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "0501f8606fab31065c5e7f0ab600a0260d771aad007a89c4a7104f7ec1373ae3"
+      "revision": "bdf0fe164ac748d9047b953eff8075ba4e91dc0c0050f46ece7b9fa7dc994161"
     },
     {
       "path": "./areas/flower-garden/garden-scenes.js",
@@ -443,7 +443,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "c687a0340f525759fe4032a08a1e7f98c91a330b6caa840b9436e00163b62133"
+      "revision": "fcbaf34abf8cbba9dedd8257b4eab0516966e15d0d1002cf28b20216d80eab6f"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -1351,7 +1351,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "37e6f83c5486800f6c60910b8f933d686d565ddb436fc7626c1618865066fadf"
+      "revision": "2aa4111c6c0f20f6b7b62175328639c35fb47e57ab2056d1a4654892f94ffc19"
     },
     {
       "path": "./core/geometry.js",
@@ -1548,6 +1548,10 @@
     {
       "path": "./core/spatial-geometry.js",
       "revision": "da7abbf8295aa388a8e78c8d87cff10a603ca72b5512fc2db581329b9ae74abb"
+    },
+    {
+      "path": "./core/tap-interactions.js",
+      "revision": "b6148f6034efb3468eee1f65c0158203f82845e9bfbecf3d36dad37bc0506149"
     },
     {
       "path": "./core/vehicle-driving.js",
