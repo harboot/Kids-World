@@ -25,14 +25,16 @@ test('Rabbit Hill expanded activities: free carrot drop, tree shake and basket s
   const crown=tree.object.getWorldPosition(new THREE.Vector3());crown.y+=2.9;
   const hit=screen(crown),pick=createTapPicker(THREE,camera);
   assert.equal(pick(r.tapTargets,bounds,hit.clientX,hit.clientY,8)?.target,tree);
-  assert.equal(tree.onTap(),true);assert.equal(tree.onTap(),false);tick(20);
+  for(let i=0;i<5;i++){assert.equal(tree.onTap(),true);assert.equal(r.scene.children.filter(o=>o.name.startsWith('Fallen apple')&&o.visible).length,i+1);tick(12);}
+  assert.equal(tree.onTap(),false);
   const basket=r.dragTargets.find(t=>t.id==='hill-apple-basket');
   const grab=basket.object.getWorldPosition(new THREE.Vector3());grab.y+=.3;
   drag.prepare(screen(grab));
-  for(const [x,z] of [[-5.55,.05],[-4.45,.65],[-3.25,.15],[-4.9,1.55],[-3.5,1.65]]){
+  const fallen=r.scene.children.filter(o=>o.name.startsWith('Fallen apple')).map(o=>o.position.clone());
+  for(const {x,z} of fallen){
     drag.move(screen(new THREE.Vector3(x,.1,z)));assert.equal(drag.active,true);tick(4);
   }
-  drag.finish(screen(new THREE.Vector3(-3.5,.1,1.65)));tick(5);
+  drag.finish(screen(fallen[fallen.length-1]));tick(5);
   const stored=()=>basket.object.children.filter(x=>x.isGroup&&x.visible).length;
   assert.equal(stored(),5);
   tick(40);assert.equal(stored(),5);assert.equal(tree.onTap(),false);
