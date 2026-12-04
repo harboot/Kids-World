@@ -128,7 +128,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     batchParts(body);
     const tx = tray.x + (index - 2) * .67;
     const tz = tray.z + .92 - Math.abs(index - 2) * .075;
-    return { x, z, yaw, tx, tz, root, head, ears, progress: 0, reaction: 0, participating: false, dragging: false, pilotStartX: x, pilotStartZ: z, pilotTargetX: tx, pilotTargetZ: tz };
+    return { x, z, yaw, tx, tz, root, body, head, ears, progress: 0, reaction: 0, participating: false, dragging: false, pilotStartX: x, pilotStartZ: z, pilotTargetX: tx, pilotTargetZ: tz };
   });
 
   const available = () => !signal?.aborted;
@@ -164,7 +164,11 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     const hops=localFeed?Math.max(1,Math.round(travel/ .45)):8;
     let hop=moving&&!still?Math.abs(Math.sin(progress*Math.PI*hops)) * Math.min(.2,travel*.24):0;
     const reacting = (phase === 'idle' || phase === 'waiting' || (pilotFeeding && !rabbit.participating)) && rabbit.reaction > 0 && !still;
-    if (reacting) {
+    const reactionKind = layout ? i % 3 : 0;
+    const running = reacting && reactionKind === 0;
+    const reactionProgress = 1-rabbit.reaction/1.6;
+    const envelope = reacting ? Math.sin(Math.PI*reactionProgress) : 0;
+    if (running) {
       const a = (1 - rabbit.reaction / 1.6) * 2 * Math.PI;
       px += .38 * Math.sin(a);
       pz += .38 * (1 - Math.cos(a));
@@ -172,13 +176,17 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     }
     root.position.set(px, getTerrainHeight(px, pz) + hop, pz);
     const goingHome = phase === 'return';
-    root.rotation.y = reacting ? Math.PI / 2 - (1 - rabbit.reaction / 1.6) * 2 * Math.PI : progress === 0 ? yaw : Math.atan2(tx - x, tz - z) + (goingHome ? Math.PI : 0);
+    root.rotation.y = running ? Math.PI / 2 - (1 - rabbit.reaction / 1.6) * 2 * Math.PI : progress === 0 ? yaw : Math.atan2(tx - x, tz - z) + (goingHome ? Math.PI : 0);
     const eating=localFeed&&(phase==='eat'||(phase==='approach'&&progress>=1));
     if (eating) root.rotation.y = Math.atan2(droppedCarrot.position.x - px, droppedCarrot.position.z - pz);
     head.rotation.x = (eating||(!pilotFeeding&&phase==='eat')) ? .33 + (still ? 0 : Math.sin(elapsed * 14 + i) * .11) : 0;
+    // Individual repeatable reactions: circle hop, rear up, or groom.
+    rabbit.body.rotation.x = reacting && reactionKind===1 ? -.48*envelope : 0;
+    rabbit.body.position.y = reacting && reactionKind===1 ? .12*envelope : 0;
+    if(reacting && reactionKind===2){head.rotation.x=.48*envelope+.12*Math.sin(reactionProgress*8*Math.PI)*envelope;head.rotation.z=.16*Math.sin(reactionProgress*6*Math.PI)*envelope;}else head.rotation.z=0;
     ears.forEach((ear, e) => {
       const side = 2 * e - 1;
-      ear.rotation.z = -side * .16 + (still ? 0 : Math.sin(elapsed * 2.6 + i + side) * .055);
+      ear.rotation.z = -side * .16 + (still ? 0 : Math.sin(elapsed * 2.6 + i + side) * .055) + (reacting && reactionKind===2 ? side*.22*envelope*Math.sin(reactionProgress*8*Math.PI) : 0);
     });
   }
 

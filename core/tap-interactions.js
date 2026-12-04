@@ -60,7 +60,7 @@ export function createTapPicker(THREE, camera) {
   };
 }
 
-export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, onDoubleTap, threshold = 12 }) {
+export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, onDoubleTap, onPan, threshold = 12 }) {
   const pick = createTapPicker(THREE, camera);
   let targets = [], sceneId = null, press = null, lastTap = null, tapTimer = null;
   function clearTap(){if(tapTimer!==null)clearTimeout(tapTimer);tapTimer=null;lastTap=null;}
@@ -85,7 +85,7 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
       return;
     }
     if (press) { cancel(); return; }
-    press = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, sceneId };
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, sceneId, lastX: event.clientX, lastY: event.clientY, mode: null };
     dragDrop?.prepare(event);
     canvas.setPointerCapture?.(event.pointerId);
     event.preventDefault();
@@ -94,7 +94,13 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
     if (press?.id !== event.pointerId) return;
     if (!enabled()) { cancel(); return; }
     press.moved ||= tapDistance(event.clientX, event.clientY, press.x, press.y) > threshold;
-    if (press.moved) {clearTap();dragDrop?.move(event);}
+    if (press.moved) {
+      clearTap();
+      if (press.mode === null) press.mode = dragDrop?.move(event) ? 'object' : 'pan';
+      else if (press.mode === 'object') dragDrop?.move(event);
+      if (press.mode === 'pan') onPan?.(event.clientX-press.lastX,event.clientY-press.lastY);
+      press.lastX=event.clientX;press.lastY=event.clientY;
+    }
   }, { signal });
   canvas.addEventListener('pointerup', event => {
     if (press?.id !== event.pointerId) return;

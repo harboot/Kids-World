@@ -35,7 +35,44 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
     mesh(round,matte(0x58463d),0,0,0,.055,.055,.23,root);
     return {root,wings,side:i<4?-1:1,phase:i*2.17};
   });
-  let time=0;
+  // A small red squirrel with articulated paws and a bushy tail.
+  const squirrel=addGroup(THREE,scene,'Rabbit Hill squirrel');
+  squirrel.scale.setScalar(1.75);
+  const body=addGroup(THREE,squirrel,'Squirrel body');
+  const coat=matte(0xb76f39),cream=matte(0xe6b67f),dark=matte(0x302924);
+  mesh(round,coat,0,.23,-.04,.16,.20,.28,body);
+  mesh(round,cream,0,.21,.13,.12,.15,.15,body);
+  const head=addGroup(THREE,body,'Squirrel head',0,.37,.15);
+  mesh(round,coat,0,0,0,.15,.16,.145,head);
+  mesh(round,cream,0,-.045,.13,.09,.07,.09,head);
+  mesh(facet,dark,0,-.02,.205,.035,.027,.025,head);
+  const paws=[];
+  for(const side of [-1,1]){
+    mesh(facet,coat,side*.09,.15,-.025,.05,.10,.05,head);
+    mesh(round,dark,side*.115,.035,.09,.025,.032,.024,head);
+    for(const front of [true,false]){
+      const paw=addGroup(THREE,body,'Squirrel paw',side*.11,.15,front?.14:-.19);
+      mesh(round,coat,0,-.07,.025,.065,.10,.11,paw);
+      batchParts(paw);paws.push({paw,side,front});
+    }
+  }
+  const tail=addGroup(THREE,body,'Bushy tail',0,.20,-.27);
+  mesh(round,coat,0,.17,-.13,.18,.30,.18,tail).rotation.x=-.35;
+  mesh(round,matte(0xc98243),0,.42,-.12,.16,.23,.15,tail).rotation.x=.30;
+  batchParts(head);batchParts(body);batchParts(tail);
+  const homeX=-4.6,homeZ=-1.55;
+  let reaction=0,time=0;
+  function squirrelPose(){
+    const p=1-reaction/2, a=p*Math.PI*2;
+    const active=reaction>0&&!reducedMotion?.();
+    const x=homeX+(active?.60*Math.sin(a):0),z=homeZ+(active?.42*(1-Math.cos(a)):0);
+    squirrel.position.set(x,ground(x,z),z);
+    squirrel.rotation.y=active?Math.atan2(.60*Math.cos(a),.42*Math.sin(a)):.45;
+    body.position.y=active?.075*Math.sin(a*5)**2:0;
+    for(const {paw,side,front} of paws)paw.rotation.x=active?.7*Math.sin(a*5+(side===1?Math.PI:0)+(front?0:Math.PI)):0;
+    tail.rotation.z=.13*Math.sin(time*3);
+    head.rotation.x=active?0:.08*Math.sin(time*2);
+  }
   function pose(){
     for(const c of clouds)c.g.position.x=((c.x+time*c.speed+25)%50)-25;
     blades.forEach((b,i)=>{
@@ -51,6 +88,6 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
       for(const w of b.wings)w.g.rotation.z=w.side*Math.sin(time*15+b.phase)*.9;
     }
   }
-  pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  return {update(dt){if(!reducedMotion?.()){time+=dt;pose();}},reset(){time=0;pose();}};
+  pose();squirrelPose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
+  return {tapTargets:[{id:'hill-squirrel',sceneId:'rabbit-hill',object:squirrel,onTap(){if(reaction>0)return false;reaction=2;}}],update(dt){reaction=Math.max(0,reaction-dt);if(!reducedMotion?.()){time+=dt;pose();}squirrelPose();},reset(){time=0;reaction=0;pose();squirrelPose();}};
 }
