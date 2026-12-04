@@ -78,7 +78,12 @@ export function addSlateLobby(city, width, depth, design) {
       light(warm,inner-side*.083,3.63,z,.025,.055,3.52);
     }
     for(const z of [-5.9,3.6,8.3]){
-      for(let n=0;n<5;n++)box(wood,inner-side*.09,2.14,z+n*.17,.12,2.84,.105);
+      for(let n=0;n<5;n++){
+        const v=z+n*.17;
+        // Reception sign owns this wall bay; no wood slats intersect it.
+        if(side===1&&Math.abs(v-7.95)<1.50)continue;
+        box(wood,inner-side*.09,2.14,v,.12,2.84,.105);
+      }
     }
     light(cyan,inner-side*.20,top-.32,0,.095,.065,depth-2*t-.36);
 
@@ -122,9 +127,9 @@ export function addSlateLobby(city, width, depth, design) {
   }
   light(warm,dx,curb+.105,dz+.57,1.87,.055,.035);
   const feature=face(part,width/2-t,7.95,-Math.PI/2);
-  feature('box',navy,0,2.58,.10,2.75,1.80,.10);
-  diamond(feature,0,2.85,.168,.47);
-  city.sign('HARBOOT',navy,width/2-t-.17,2.12,7.95,2.2,.35,512,80,-Math.PI/2);
+  feature('box',navy,0,2.58,.14,2.75,1.80,.10);
+  diamond(feature,0,2.85,.215,.47);
+  city.sign('HARBOOT',navy,width/2-t-.225,2.12,7.95,2.2,.35,512,80,-Math.PI/2);
   box(graphite,dx-.34,curb+1.23,dz-.10,.65,.40,.10);
   box(glass,dx-.34,curb+1.23,dz-.164,.55,.31,.025);
   box(steel,dx-.34,curb+1.025,dz-.10,.22,.09,.20);

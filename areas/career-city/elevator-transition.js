@@ -2,7 +2,7 @@ import { EYE_HEIGHT } from '../../core/player.js';
 
 // Shared closed-door elevator transition: lock input, fade to black, relocate,
 // then fade back in. Both HARBOOT and Hospital use the same timing and effect.
-export function createElevatorTransition({x,z,yaw,lower,upper,upLabel,downLabel,hud,reducedMotion=()=>false,onArrive=()=>{}}){
+export function createElevatorTransition({x,z,yaw,lower,upper,upLabel,downLabel,stops,hud,reducedMotion=()=>false,onArrive=()=>{}}){
   let fade;
   function clearFade(){
     if(!fade)return;
@@ -32,7 +32,7 @@ export function createElevatorTransition({x,z,yaw,lower,upper,upLabel,downLabel,
       }};
   }
   return {
-    interactions:[interaction(upLabel,lower,upper),interaction(downLabel,upper,lower)],
+    interactions:stops ? stops.map((stop,j)=>interaction(stop.label,stop.elevation,stops[(j+1)%stops.length].elevation)) : [interaction(upLabel,lower,upper),interaction(downLabel,upper,lower)],
     update(dt){
       if(!fade)return;
       const f=fade;

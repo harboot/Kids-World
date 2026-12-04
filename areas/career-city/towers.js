@@ -4,6 +4,7 @@ import { addSolarPanels } from './roof-details.js';
 import { curb } from './streets.js';
 import { addSlateLobby } from './office-lobby.js';
 import { addSlateRoof } from './office-rooftop.js';
+import { addHarbootDatacenter } from './office-datacenter.js';
 import { addNpidiaTower } from './npidia-tower.js';
 import { addHarbootFacade } from './harboot-facade.js';
 
@@ -79,9 +80,8 @@ export function addTower(city, width, depth, floors, id) {
   const walkable = id === 'slate';
   if(walkable){
     addSlateLobby(city,width,depth,design);
-    // Upper floors remain scenic volumes. Do not register their full
-    // footprints as ground blockers: that would seal the lobby again.
-    if(podiumTop>curb+lobby)addBlock(city,base,curb+lobby,podiumTop,design.body,false);
+    // The former solid podium becomes the enclosed datacenter. Its floor
+    // and blockers are elevation-aware and never obstruct the lobby.
   }else{
     addBlock(city, base, curb, podiumTop, design.body);
     part('box', limestone, 0, curb + 0.14, 0, width + 0.11, 0.31, depth + 0.11);
@@ -97,7 +97,8 @@ export function addTower(city, width, depth, floors, id) {
   }
   if(walkable){
     addHarbootFacade(city,base,shaft,curb+lobby,podiumTop,top,rise);
-    return addSlateRoof(city,shaft,top,rise);
+    const datacenter=addHarbootDatacenter(city,base,curb+lobby,podiumTop);
+    return {...addSlateRoof(city,shaft,top,rise),datacenter};
   }
   addGroundWindows(face(part, 0, -depth / 2, Math.PI), width, design);
   for (const side of [-1, 1]) {

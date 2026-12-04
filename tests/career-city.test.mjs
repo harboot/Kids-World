@@ -151,8 +151,16 @@ test('HARBOOT rooftop elevator works in both directions and roof railings are he
   const down=world.interactions.find(i=>i.label==='Go down to lobby');
   let destination;
   const relocate=p=>{destination=p;};
-  assert.ok(up.reachable({y:.12+1.68}));
+  const toDC=world.interactions.find(i=>i.label==='Go up to datacenter');
+  assert.ok(toDC.reachable({y:.12+1.68}));
+  assert.ok(!up.reachable({y:.12+1.68}));
   assert.ok(!down.reachable({y:.12+1.68}));
+  toDC.act({relocate});
+  const dc=destination.elevation;
+  assert.ok(dc>4&&dc<8);
+  assert.equal(world.getGroundHeight(destination.x,destination.z,dc),dc);
+  assert.ok(up.reachable({y:dc+1.68}));
+  assert.equal(world.missionStatus.missions.find(row=>row.id==='rooftop').complete,false);
   up.act({relocate});
   const deck=destination.elevation;
   assert.ok(deck>30);
