@@ -24,6 +24,7 @@ import { addCedarFrontage } from './cedar-frontage.js';
 import { addEastFrontage } from './east-frontage.js';
 import { addKoiGarden } from './koi-garden.js';
 import { slateRoofTraversal } from './office-rooftop.js';
+import { addHarbootPeople } from './office-people.js';
 import { addHarbootLetters } from './office-lettering.js';
 import { addLandscapeDetails } from './landscape-details.js';
 import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js';
@@ -152,7 +153,7 @@ export default {
       const service = services.find(entry => entry.site === lot.id);
       if (service) furnishEmergencyStation(station, service);
     }
-    let slateRoof;
+    let slateRoof,harbootPeople;
     const rooftopMission={id:'rooftop',title:'Visit HARBOOT Rooftop',total:1,current:0,complete:false};
     let visit;
     function reachedRooftop(up){
@@ -164,7 +165,10 @@ export default {
     }
     for (const [index, lot] of infillLots.entries()) {
       const result=addInfill(localCity(lot), lot, lot.styleSeed??index);
-      if(lot.tower==='slate')slateRoof=slateRoofTraversal(lot,result,{hud:context.hud,reducedMotion,onArrive:reachedRooftop});
+      if(lot.tower==='slate'){
+        slateRoof=slateRoofTraversal(lot,result,{hud:context.hud,reducedMotion,onArrive:reachedRooftop});
+        harbootPeople=addHarbootPeople(THREE,scene,lot,result.datacenter.floor,reducedMotion);
+      }
     }
     addSchoolCampus(city);
     addWestHomes(city);
@@ -207,7 +211,7 @@ export default {
       stepCameraDamping: 13,
       getGroundHeight: (...args) => Math.max(fireStation.getGroundHeight(...args), policeStation.getGroundHeight(...args), slateRoof.getGroundHeight(...args), koiGarden.getGroundHeight(...args), martRoof.getGroundHeight(...args),hospital.getGroundHeight(...args),school.getGroundHeight(...args)),
       getCeilingHeight: (...args) => Math.min(fireStation.getCeilingHeight(...args), policeStation.getCeilingHeight(...args), slateRoof.getCeilingHeight(...args),martRoof.getCeilingHeight(...args),hospital.getCeilingHeight(...args),school.getCeilingHeight(...args)),
-      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args) || koiGarden.blocksGround(...args) || martRoof.blocksGround(...args) || martStaff.blocksGround(...args) || hospital.blocksGround(...args) || hospitalStaff.blocksGround(...args) || school.blocksGround(...args) || schoolPeople.blocksGround(...args),
+      blocksGround: (...args) => fireStation.blocksGround(...args) || policeStation.blocksGround(...args) || slateRoof.blocksGround(...args) || koiGarden.blocksGround(...args) || martRoof.blocksGround(...args) || martStaff.blocksGround(...args) || hospital.blocksGround(...args) || hospitalStaff.blocksGround(...args) || school.blocksGround(...args) || schoolPeople.blocksGround(...args) || harbootPeople.blocksGround(...args),
       canDropFrom: (...args) => fireStation.canDropFrom(...args) || policeStation.canDropFrom(...args) || hospital.canDropFrom(...args) || school.canDropFrom(...args),
       obstacles,
       collisionGrid: createCollisionGrid(obstacles, { cellSize: 8, radius: playerRadius }),
@@ -216,6 +220,7 @@ export default {
         emergency.update(dt, position);
         fireStation.update(dt);
         slateRoof.update(dt);
+        harbootPeople.update(dt,position);
         koiGarden.update(dt,position);
         martStaff.update(dt,position);
         hospitalStaff.update(dt,position);
@@ -230,7 +235,7 @@ export default {
     visit.missionStatus.missions=[...visit.missionStatus.missions,rooftopMission];
     visit.interactions.push(fireStation.interaction,...slateRoof.interactions,...hospital.interactions);
     const { reset, unload } = visit;
-    visit.reset = () => { schoolPeople.reset(); hospitalDecor.reset(); hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
+    visit.reset = () => { harbootPeople.reset(); schoolPeople.reset(); hospitalDecor.reset(); hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
     visit.unload = () => { hospital.reset(); slateRoof.reset(); fireStation.reset(); unload(); };
     return visit;
   },
