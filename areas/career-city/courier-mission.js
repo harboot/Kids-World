@@ -97,14 +97,14 @@ export function createCourierMission(context,lot,obstacles,playerRadius,canStart
   const [px,pz]=worldPoint(lot,0,-1.22),pick={x:px,z:pz,y:curb};
   const actor=createServicePerson(THREE,kit,scene,'courier','Courier cinematic player',['#d5a17a','#278b78','#344b59','#382921',1.74]);
   const customer=createServicePerson(THREE,kit,scene,'customer','Courier waiting customer',['#a97555','#cc8b55','#465b78','#332624',1.72]);
-  const phone=new THREE.Group();phone.name='Courier phone';actor.rig.joints.get('rightHand').add(phone);
+  const phone=new THREE.Group();phone.name='Courier phone';actor.rig.sockets.get('rightHand').add(phone);
   kit.part(phone,'box',0x222f3b,0,-.06,.025,.085,.15,.025);
   kit.part(phone,'box',0x8ce4c7,0,-.06,.041,.065,.12,.009,true);
   kit.part(phone,'box',0xffffff,0,-.038,.047,.050,.041,.004,true);
   kit.part(phone,'box',0x278b78,0,-.031,.050,.037,.006,.003,true);
   kit.part(phone,'box',0x278b78,0,-.043,.050,.026,.005,.003,true);
   const bag=(person,name)=>{
-    const g=new THREE.Group();g.name=name;person.rig.joints.get('rightHand').add(g);
+    const g=new THREE.Group();g.name=name;person.rig.sockets.get('rightHand').add(g);
     kit.part(g,'box',0xc79763,0,-.12,.07,.24,.28,.20);
     kit.part(g,'box',0xf3dcaa,0,-.12,.178,.055,.28,.012);
     return g;
