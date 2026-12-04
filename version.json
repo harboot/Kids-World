@@ -1,5 +1,5 @@
 {
-  "version": "44aaa174852b0a53540f0da17e865124df7c75766a589116cf89877431394906",
+  "version": "53ea39ec00f8e47678e2c26bee9e5ddadadb2b89f14af8f086e487416f53382d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "25b8af0a4590524807a3ec56fd5ee5bfa48212dadc5f17eaa1c4baa5862ecbd2"
+      "revision": "727fb8923975ce9f696fddd2523232360fcda0ba28bb9bfcd1963fde67e4368e"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -419,11 +419,11 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "bdf0fe164ac748d9047b953eff8075ba4e91dc0c0050f46ece7b9fa7dc994161"
+      "revision": "98ec68a4d03e0a51252d7184cf352a1c6fdbdeb799378773c8c21cdfcf259ce0"
     },
     {
       "path": "./areas/flower-garden/garden-scenes.js",
-      "revision": "9c77ded01ffb5a65aa6722da8d74756256abf0f10546f6cf4814324e07b39191"
+      "revision": "237e3baf55b31e177160f7a548d952f590db8438f4b9aad72a2a0fbc04be73cc"
     },
     {
       "path": "./areas/flower-garden/garden-shelters.js",
@@ -443,7 +443,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "c924da3d1afdbdeb181c8ee12342270ede0212df21852841b17fd48c0b1d47eb"
+      "revision": "502eba728d96d945078e9a9edaf0744f54a26ea24146687179d09c2fe9e16117"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -1339,7 +1339,7 @@
     },
     {
       "path": "./core/drag-drop.js",
-      "revision": "b73713550cfe641f6022aee620a9329a4ae73247ccd6a5333f1cad4fbdca9ecf"
+      "revision": "7408900db660a6b823f27401d498e1fe9341f7ad83857eecb4a0fdc7a0a3d14b"
     },
     {
       "path": "./core/drone-view.js",
