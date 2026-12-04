@@ -1,13 +1,13 @@
 {
-  "version": "b3be6529106e640e7ac9ef3838dcb1a29199df18533fff5b71723a0710a2dd76",
+  "version": "95f7e799394bf7b08456d95c6240849eed4773575ad3a31bbcd0697a965bace7",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "e8e237f688eb6bc588c3c814abd74f616e413f23b90ccf61086b3c453213ea7f"
+      "revision": "cdbafc2e37c051b92ed7c338a0650628d6bb636c41e639e7a18c3a8c7f92cea7"
     },
     {
       "path": "./area-stats.json",
-      "revision": "98b423d5bfdee06926eb06621c0d0e2ee07ca9ee57a180ef4aff912dd82def89"
+      "revision": "95837e084cdea2d31c28de0f050b642fa5af56b517d44ee0353d4e651618b451"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -167,7 +167,7 @@
     },
     {
       "path": "./areas/career-city/emergency-missions.js",
-      "revision": "318814971a3557783b316e07ca76b49a80ffc9f47cfefe13252feed81c50dfbc"
+      "revision": "7ca4096d71846de13551588da310ec3a17879356be2524531e8f5c468171993e"
     },
     {
       "path": "./areas/career-city/emergency-models.js",
@@ -219,7 +219,7 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "37a8896f5909cfb65cce8d8216236172d0d3dd66fe3efa16da99fbd6dc37df27"
+      "revision": "332f87806108d50cf57d6e756cbfe3f49dbf8cd3f45453a8e600397f4102f2b6"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -251,7 +251,7 @@
     },
     {
       "path": "./areas/career-city/metadata.js",
-      "revision": "b3e0618fde05512c6f3454e9272f0cca0aed1bf89ceba3e5f3517e0871b2d8b3"
+      "revision": "154defddbb3bcf2de00baa3943ed4cd149036497d6ce19bcffda3e39717dc1d3"
     },
     {
       "path": "./areas/career-city/north-frontage.js",
@@ -263,7 +263,7 @@
     },
     {
       "path": "./areas/career-city/office-datacenter.js",
-      "revision": "5450607dffdcded59e7fc4b2b63e47862652f5b6e8be2234b4b005290d55c5de"
+      "revision": "d10ed14f8453828bd1b26e62d07e07b4395ca65a175fa8a46bcaa8932d236eef"
     },
     {
       "path": "./areas/career-city/office-lettering.js",
@@ -271,7 +271,11 @@
     },
     {
       "path": "./areas/career-city/office-lobby.js",
-      "revision": "fa9f555d2072f41c52c4aafb2c61ff343c7f0bb1cb814ccdb6bc55d9462df353"
+      "revision": "30393dd2dc0238e91f5b5721666939ad892639bab054be490f49407745e66ba1"
+    },
+    {
+      "path": "./areas/career-city/office-mission.js",
+      "revision": "4b58128d22b15fb0cf9c884ef21335bb0162159059c4175c7dc1ebd0272aca19"
     },
     {
       "path": "./areas/career-city/office-people.js",
