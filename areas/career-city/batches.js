@@ -30,13 +30,14 @@ export function createCityBatches(THREE, scene) {
       .rotateZ(Math.PI / 2).translate(0, 0.25, 0).scale(1, 4 / 3, 2 / Math.sqrt(3)).rotateY(Math.PI / 2),
   };
   const material = new THREE.MeshLambertMaterial({ flatShading: true });
+  const luminousMaterial = new THREE.MeshBasicMaterial();
   const groups = new Map();
   const transform = new THREE.Object3D();
   const tint = new THREE.Color();
 
-  function part(shape, color, x, y, z, width, height, depth, { yaw = 0, pitch = shape === 'plane' ? -Math.PI / 2 : 0, roll = 0, cutoff = 0 } = {}) {
-    const key = shape + ':' + cutoff;
-    if (!groups.has(key)) groups.set(key, { shape, cutoff, entries: [] });
+  function part(shape, color, x, y, z, width, height, depth, { yaw = 0, pitch = shape === 'plane' ? -Math.PI / 2 : 0, roll = 0, cutoff = 0, unlit = false } = {}) {
+    const key = shape + ':' + cutoff + (unlit ? ':unlit' : '');
+    if (!groups.has(key)) groups.set(key, { shape, cutoff, unlit, entries: [] });
     transform.position.set(x, y, z);
     transform.rotation.set(pitch, yaw, roll, 'YXZ');
     transform.scale.set(width, height, depth);
@@ -45,14 +46,14 @@ export function createCityBatches(THREE, scene) {
   }
 
   function finish() {
-    for (const { shape, cutoff, entries } of groups.values()) {
+    for (const { shape, cutoff, unlit, entries } of groups.values()) {
       // Keep dense groups spatial so distant buildings can be frustum-culled.
       // Decorative batches stay spatial even when their instance count is small.
       const buckets = cutoff || entries.length > 32 ? spatialBuckets(entries, ({ x, z }) => [x + cellSize / 2, z + cellSize / 2], cellSize) :
         [entries.map((_, index) => index)];
       for (const bucket of buckets) {
-        const mesh = new THREE.InstancedMesh(geometries[shape], material, bucket.length);
-        mesh.name = 'Career City ' + shape + ' instances';
+        const mesh = new THREE.InstancedMesh(geometries[shape], unlit ? luminousMaterial : material, bucket.length);
+        mesh.name = 'Career City ' + shape + (unlit ? ' luminous' : '') + ' instances';
         bucket.forEach((index, slot) => {
           const { matrix, color } = entries[index];
           mesh.setMatrixAt(slot, matrix);
