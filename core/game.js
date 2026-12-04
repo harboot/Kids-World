@@ -84,6 +84,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   const missionHud = createMissionHud(game);
   const frameMeter = createFrameMeter(game.querySelector('#fps-meter'));
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  const portrait = matchMedia('(orientation: portrait)');
   const theme = document.querySelector('meta[name="theme-color"]');
   const touchDevice = matchMedia('(pointer: coarse)').matches ||
     (navigator.maxTouchPoints > 0 && matchMedia('(hover: none)').matches);
@@ -108,7 +109,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   let stepDistance = 0;
   let finishStartup;
   const ready = new Promise(resolve => { finishStartup = resolve; });
-  const playing = () => !terminal && !suspended && !document.hidden && game.dataset.state === 'playing';
+  const playing = () => !terminal && !suspended && !document.hidden && !portrait.matches && game.dataset.state === 'playing';
   const playerInput = () => playing() && !drone?.camera;
   const touchMode = () => game.dataset.input === 'touch';
 
@@ -216,6 +217,8 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       view.invalidate();
     },
     onChange(scene, index, count) {
+      worlds.active?.area.onInteractiveSceneChange?.(scene);
+      view.sceneChanged();
       tapInteractions.setScene(scene?.id ?? null, worlds.active?.area.tapTargets ?? []);
       dragDrop.setScene(scene?.id ?? null, worlds.active?.area.dragTargets ?? [], worlds.active?.area.dropZones ?? []);
       if (scene) {
@@ -703,7 +706,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   }
 
   function startPlaying(pointerType) {
-    if (terminal || suspended || document.hidden || !worlds.active || !['menu', 'paused'].includes(game.dataset.state)) return;
+    if (terminal || suspended || document.hidden || portrait.matches || !worlds.active || !['menu', 'paused'].includes(game.dataset.state)) return;
     audio.unlock();
     if (game.dataset.state === 'menu' && pointerType) {
       game.dataset.input = pointerType === 'mouse' ? 'mouse' : 'touch';
@@ -758,6 +761,14 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   restart.addEventListener('click', resetArea);
   game.querySelector('#pause-reset').addEventListener('click', () => {
     if (game.dataset.state === 'paused') resetArea();
+  });
+  portrait.addEventListener('change', () => {
+    if (terminal || suspended) return;
+    if (portrait.matches) {
+      if (levelPicker.open) levelPicker.close();
+      if (settings.open) settings.close();
+      if (game.dataset.state === 'playing') menu(true);
+    } else { previousFrame = null; view.invalidate(); }
   });
   document.addEventListener('visibilitychange', () => {
     if (terminal || suspended) return;
@@ -844,7 +855,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
         guidedCamera.fov = viewFov;
         guidedCamera.updateProjectionMatrix();
       }
-      const rendered = view.render(visit.scene, activePlayer, drone?.camera ?? guidedCamera);
+      const rendered = view.render(interactiveScenes.current?.renderScene ?? visit.scene, activePlayer, drone?.camera ?? guidedCamera);
       if (rendered && route?.fps) frameMeter.sample(stamp, () => ({...view.readMetrics(), ...readCollisionMetrics(visit.area)}), visit.scene);
       if (playerInput()) scheduleFrame();
     } catch (error) {

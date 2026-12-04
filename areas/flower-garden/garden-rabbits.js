@@ -1,16 +1,17 @@
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 
-const patch = { x: 11.6, z: 3.5 };
-const tray = { x: 15.24, z: 4.04 };
-const homes = [
+const legacyPatch = { x: 11.6, z: 3.5 };
+const legacyTray = { x: 15.24, z: 4.04 };
+const legacyHomes = [
   [14.24, 10.3, 0xe6daca, -.6], [15.2, 12.9, 0xa38472, .8], [16.8, 14.18, 0xd1baa5, -.95],
   [18.73, 13.93, 0xeae0d2, 2.05], [18.28, 10.9, 0x9a9392, 2.8],
 ];
 const smooth = t => t * t * (3 - 2 * t);
 
 export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, collision, getTerrainHeight,
-  playerRadius, signal, reducedMotion, feedRabbits, batchParts, playCue }) {
+  playerRadius, signal, reducedMotion, feedRabbits, batchParts, playCue, layout }) {
+  const patch = layout?.patch ?? legacyPatch, tray = layout?.tray ?? legacyTray, homes = layout?.homes ?? legacyHomes;
   const soil = matte(0x8f6847);
   const furWhite = matte(0xf5e8d6);
   const stalk = matte(0x619b42);
@@ -60,7 +61,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   // Large, reachable carrots in the foreground of the fixed Rabbit Hill shot.
   const supply = addGroup(THREE, scene, 'Rabbit Hill carrot supply');
   const pilotCarrots = [-.78, 0, .78].map((dx, i) => {
-    const x = 16.5 + dx, z = 8.8;
+    const x = (layout?.supplyX ?? 16.5) + dx, z = layout?.supplyZ ?? 8.8;
     const item = carrot(supply, x, getTerrainHeight(x, z) + .23, z, true);
     item.rotation.set(Math.PI / 2, 0, (i - 1) * .32);
     item.scale.setScalar(2.05);
@@ -75,7 +76,8 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   // Sampling the actual terrain avoids placing food inside the hill.
   const positions = [], indices = [], columns = 22, rows = 20;
   for (let row = 0; row <= rows; row++) for (let col = 0; col <= columns; col++) {
-    const x = 13.4 + col * .28, z = 9.25 + row * .28;
+    const x = (layout?.dropX ?? 13.4) + col * (layout?.dropWidth ?? 6.16) / columns;
+    const z = (layout?.dropZ ?? 9.25) + row * (layout?.dropDepth ?? 5.6) / rows;
     positions.push(x, getTerrainHeight(x, z) + .035, z);
     if (row < rows && col < columns) {
       const i = row * (columns + 1) + col, j = i + columns + 1;
@@ -92,10 +94,12 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   batchParts(grove);
   batchParts(sign);
   batchParts(feeder);
+  if (layout) { grove.visible = false; feeder.visible = false; }
 
   const rabbits = homes.map(([x, z, color, yaw], index) => {
     const fur = matte(color);
     const root = addGroup(THREE, scene, `Hill rabbit ${index + 1}`, x, 0, z);
+    root.scale.setScalar(layout?.rabbitScale ?? 1);
     const body = addGroup(THREE, root, 'Rabbit body');
     part(body, rounded, fur, 0, .3, -.115, .288, .292, .394);
     part(body, facet, furWhite, 0, .43, -.492, .121, .128, .13);
@@ -187,8 +191,9 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
       rabbit.pilotStartX = rabbit.root.position.x;
       rabbit.pilotStartZ = rabbit.root.position.z;
       const angle = i * 2 * Math.PI / rabbits.length;
-      rabbit.pilotTargetX = x + Math.sin(angle) * .85;
-      rabbit.pilotTargetZ = z + Math.cos(angle) * .85;
+      const radius = layout?.feedingRadius ?? .85;
+      rabbit.pilotTargetX = x + Math.sin(angle) * radius;
+      rabbit.pilotTargetZ = z + Math.cos(angle) * radius;
       rabbit.reaction = 0;
       rabbit.progress = 0;
     });

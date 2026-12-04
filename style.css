@@ -658,3 +658,13 @@ kbd {
 #game[data-interactive-scenes] :is(.guided-guide, .mission-hud, .mission-toast, .joystick, .interaction, .control-options, label[for="turn-speed"], #turn-speed, label[for="move-speed"], #move-speed, #open-drone) { display: none !important; }
 #game[data-interactive-scenes] .interactive-guide { display: flex; }
 #game[data-interactive-scenes] .scene-position { display: block; position: absolute; bottom: calc(12px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: #253e29d9; color: white; border-radius: 16px; padding: 5px 14px; font: 700 14px/1.4 system-ui, sans-serif; pointer-events: none; }
+
+/* Kids World is landscape-only. Browser orientation locks are not universal. */
+#rotate-device { display:none; }
+@media (orientation: portrait) {
+  #game, #pwa-splash, #pwa-update { visibility:hidden !important; pointer-events:none !important; }
+  #rotate-device { position:fixed; inset:0; z-index:10000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; text-align:center; background:#e9eedc; color:#253e29; }
+  #rotate-device span { font-size:76px; line-height:1; }
+  #rotate-device strong { font-size:24px; }
+  #rotate-device p { margin:0; font-size:16px; }
+}
