@@ -27,7 +27,7 @@ test('Career City routes as a public area and resets to its City Park spawn', as
   const visit = await worlds.load(id);
   const { area, definition } = visit;
   assert.ok(Math.hypot(definition.spawn.x - park.x, definition.spawn.z - park.z) < 14);
-  assert.deepEqual(area.missionStatus.missions.map(mission => mission.id), ['firefighter', 'paramedic', 'police', 'rooftop']);
+  assert.deepEqual(area.missionStatus.missions.map(mission => mission.id), ['firefighter', 'paramedic', 'police', 'technician']);
   const start = camera.position.clone();
   assert.deepEqual([start.x, start.z], [definition.spawn.x, definition.spawn.z]);
   for (let frame = 0; frame < 30; frame++) player.move(0.02, { x: 0, y: -1 }, visit);
@@ -160,12 +160,12 @@ test('HARBOOT rooftop elevator works in both directions and roof railings are he
   assert.ok(dc>4&&dc<8);
   assert.equal(world.getGroundHeight(destination.x,destination.z,dc),dc);
   assert.ok(up.reachable({y:dc+1.68}));
-  assert.equal(world.missionStatus.missions.find(row=>row.id==='rooftop').complete,false);
+  assert.equal(world.missionStatus.missions.find(row=>row.id==='technician').complete,false);
   up.act({relocate});
   const deck=destination.elevation;
   assert.ok(deck>30);
   assert.ok(Math.abs(destination.yaw-(infillLots.find(l=>l.tower==='slate').yaw+Math.PI))<1e-9);
-  assert.equal(world.missionStatus.missions.find(row=>row.id==='rooftop').complete,true);
+  assert.equal(world.missionStatus.missions.find(row=>row.id==='technician').complete,false);
   assert.equal(world.getGroundHeight(destination.x,destination.z,deck),deck);
   assert.ok(down.reachable({y:deck+1.68}));
   assert.ok(!up.reachable({y:deck+1.68}));
@@ -177,7 +177,7 @@ test('HARBOOT rooftop elevator works in both directions and roof railings are he
   assert.equal(destination.elevation,.12);
 });
 
-test('HARBOOT letters are solid meshes and rooftop mission is repeatable without extra progress', async () => {
+test('HARBOOT letters are solid meshes and rooftop travel does not complete technician mission', async () => {
   const {default:city}=await areas['career-city'].loadModule();
   const scene=new THREE.Scene();
   const world=city.load({THREE,scene});
@@ -192,11 +192,11 @@ test('HARBOOT letters are solid meshes and rooftop mission is repeatable without
   assert.ok(Math.abs(Math.cos(groups[0].rotation.y-groups[1].rotation.y)+1)<1e-8);
   const up=world.interactions.find(i=>i.label==='Go up to rooftop');
   const down=world.interactions.find(i=>i.label==='Go down to lobby');
-  const row=world.missionStatus.missions.find(r=>r.id==='rooftop');
+  const row=world.missionStatus.missions.find(r=>r.id==='technician');
   assert.equal(row.current,0);
   up.act({relocate:()=>{}});down.act({relocate:()=>{}});up.act({relocate:()=>{}});
-  assert.equal(row.current,1);
-  assert.equal(row.complete,true);
+  assert.equal(row.current,0);
+  assert.equal(row.complete,false);
 });
 
 test('Career City trees avoid roads, approaches, paths and other trees', async () => {

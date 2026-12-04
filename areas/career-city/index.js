@@ -25,6 +25,7 @@ import { addEastFrontage } from './east-frontage.js';
 import { addKoiGarden } from './koi-garden.js';
 import { slateRoofTraversal } from './office-rooftop.js';
 import { addHarbootPeople } from './office-people.js';
+import { createHarbootMission } from './office-mission.js';
 import { addHarbootLetters } from './office-lettering.js';
 import { addLandscapeDetails } from './landscape-details.js';
 import { infillLots, park, sites, workplaceLots, worldPoint } from './layout.js';
@@ -153,20 +154,16 @@ export default {
       const service = services.find(entry => entry.site === lot.id);
       if (service) furnishEmergencyStation(station, service);
     }
-    let slateRoof,harbootPeople;
-    const rooftopMission={id:'rooftop',title:'Visit HARBOOT Rooftop',total:1,current:0,complete:false};
+    let slateRoof,harbootPeople,technician;
     let visit;
-    function reachedRooftop(up){
-      if(!up||rooftopMission.complete)return;
-      rooftopMission.current=1;rooftopMission.complete=true;
-      context.notify?.('HARBOOT rooftop reached!');
-      context.playCue?.([[530,{duration:.12,level:.13}],[715,{duration:.13,level:.13}],[905,{duration:.22,level:.12}]]);
+    function finishedNetwork(){
       if(visit.missionStatus.missions.every(row=>row.complete))context.completeLevel?.('career-city');
     }
     for (const [index, lot] of infillLots.entries()) {
       const result=addInfill(localCity(lot), lot, lot.styleSeed??index);
       if(lot.tower==='slate'){
-        slateRoof=slateRoofTraversal(lot,result,{hud:context.hud,reducedMotion,onArrive:reachedRooftop});
+        slateRoof=slateRoofTraversal(lot,result,{hud:context.hud,reducedMotion});
+        technician=createHarbootMission(context,lot,result.datacenter,finishedNetwork);
         harbootPeople=addHarbootPeople(THREE,scene,lot,result.datacenter.floor,reducedMotion);
       }
     }
@@ -204,7 +201,8 @@ export default {
 
     const playerRadius = Math.max(PLAYER_RADIUS, context.playerRadius ?? PLAYER_RADIUS);
     const emergency = buildEmergencyServices({ ...context, bounds: metadata, obstacles, playerRadius,
-      completeLevel: id=>{if(rooftopMission.complete)context.completeLevel?.(id);} });
+      idleHint:()=>technician.hint,
+      completeLevel: id=>{if(technician.row.complete)context.completeLevel?.(id);} });
     visit = {
       ...daylight,
       treeAudit,
@@ -221,6 +219,7 @@ export default {
         fireStation.update(dt);
         slateRoof.update(dt);
         harbootPeople.update(dt,position);
+        technician.update(dt,position);
         koiGarden.update(dt,position);
         martStaff.update(dt,position);
         hospitalStaff.update(dt,position);
@@ -232,11 +231,11 @@ export default {
     emergency.connect(visit);
     // Copy the array, not the rows: the emergency controller must keep its
     // own three incident definitions and independent completion accounting.
-    visit.missionStatus.missions=[...visit.missionStatus.missions,rooftopMission];
-    visit.interactions.push(fireStation.interaction,...slateRoof.interactions,...hospital.interactions);
+    visit.missionStatus.missions=[...visit.missionStatus.missions,technician.row];
+    visit.interactions.push(fireStation.interaction,...slateRoof.interactions,...technician.interactions,...hospital.interactions);
     const { reset, unload } = visit;
-    visit.reset = () => { harbootPeople.reset(); schoolPeople.reset(); hospitalDecor.reset(); hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
-    visit.unload = () => { hospital.reset(); slateRoof.reset(); fireStation.reset(); unload(); };
+    visit.reset = () => { technician.reset(); harbootPeople.reset(); schoolPeople.reset(); hospitalDecor.reset(); hospital.reset(); hospitalStaff.reset(); martStaff.reset(); koiGarden.reset(); slateRoof.reset(); fireStation.reset(); reset(); };
+    visit.unload = () => { technician.reset(); hospital.reset(); slateRoof.reset(); fireStation.reset(); unload(); };
     return visit;
   },
 };

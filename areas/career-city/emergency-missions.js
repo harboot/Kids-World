@@ -49,7 +49,7 @@ function registerActorFootprint(obstacles, width, depth, height) {
 }
 
 export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds, playerRadius,
-  reducedMotion = () => false, playCue = () => {}, notify = () => {}, completeLevel = () => {}, random }) {
+  reducedMotion = () => false, playCue = () => {}, notify = () => {}, completeLevel = () => {}, idleHint = () => 'Drive an emergency vehicle to take a call.', random }) {
   const kit = createEmergencyModels(THREE);
   const fleet = Object.fromEntries(services.map(service => [service.id, {
     service, model: buildServiceVehicle(THREE, scene, kit, service, obstacles, playerRadius),
@@ -93,7 +93,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   let objective = null;
   let world;
   const mission = createDynamicMissions([
-    { id: 'firefighter', title: 'Firefighter', total: 4, points: incidents.firefighter,
+    { id: 'firefighter', title: 'Firefighter: Extinguish Fire', total: 4, points: incidents.firefighter,
       begin({ point }) {
         strength = 1;
         fireCheckpoint = { x: point.roadX, z: point.roadZ };
@@ -102,7 +102,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         notify('Dispatch: a house is on fire.');
       },
       clear() { pumping = false; hoseWait = 0; fireCheckpoint = null; checkpoint.clear(); fire.clear(); } },
-    { id: 'paramedic', title: 'Paramedic', total: 2, points: incidents.paramedic,
+    { id: 'paramedic', title: 'Paramedic: Rescue Crash Victim', total: 2, points: incidents.paramedic,
       begin({ point }) {
         medical.begin(point);
         medicalCheckpoint.show(point.checkpoint);
@@ -117,7 +117,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         fleet.paramedic.driving?.setStation(undefined);
         protectWreck(medical.wreck);protectPatient(patient);
       } },
-    { id: 'police', title: 'Police Officer', total: 2, points: incidents.police,
+    { id: 'police', title: 'Police: Catch the Suspect', total: 2, points: incidents.police,
       begin({ point }) {
         suspect.begin(point);
         policeCheckpoint.show({x:point.x,z:point.z,y:0.03});
@@ -454,7 +454,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
       Object.assign(visit, {
         interactions,
         missionStatus: { missions: mission.rows, get hint() {
-          if (!objective || !viewer) return 'Drive an emergency vehicle to take a call, or take the lift to the HARBOOT rooftop.';
+          if (!objective || !viewer) return idleHint();
           const { position, hint } = objective;
           const meters = distance(position, viewer);
           if (meters < 5) return hint + '.';
