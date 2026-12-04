@@ -35,8 +35,43 @@ export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},r
    }
    return g;
  }
- const powered=batch('HARBOOT powered server lights',dc.powered);
+ // Order the original instance buffer: room lights first, then complete
+ // racks in a spatial wave from the back wall toward the command table.
+ // Changing InstancedMesh.count reveals each rack without extra draw calls
+ // or per-frame matrix/geometry uploads.
+ const racks=[...(dc.rackPower??[])].sort((a,b)=>a.z-b.z||a.x-b.x);
+ const rackIndices=new Set();
+ for(const r of racks)for(let j=r.start;j<r.end;j++)rackIndices.add(j);
+ const orderedPower=dc.powered.filter((_,j)=>!rackIndices.has(j));
+ const ambientCount=orderedPower.length,rackEnds=[];
+ for(const r of racks){
+   orderedPower.push(...dc.powered.slice(r.start,r.end));
+   rackEnds.push(orderedPower.length);
+ }
+ const powered=batch('HARBOOT powered server lights',orderedPower);
+ const powerMesh=powered.children[0]; // All powered entries are boxes.
  const hologram=batch('HARBOOT active hologram',dc.hologram);
+ const hologramPivot=new THREE.Vector3(0,dc.floor+1.10,3.8);
+ function showPower(count){
+   if(powerMesh)powerMesh.count=count;
+   powered.visible=count>0;
+ }
+ function showHologram(progress){
+   const k=Math.max(0,Math.min(1,progress)),scale=k*k*(3-2*k);
+   hologram.visible=k>0;
+   hologram.scale.setScalar(Math.max(.001,scale));
+   hologram.position.copy(hologramPivot).multiplyScalar(1-Math.max(.001,scale));
+ }
+ function showOnline(online){
+   showPower(online?orderedPower.length:0);
+   powered.visible=online;
+   showHologram(online?1:0);
+ }
+ function revealRecovery(elapsed){
+   const rackCount=Math.min(racks.length,Math.floor(Math.max(0,elapsed)/3*racks.length));
+   showPower(rackCount?rackEnds[rackCount-1]:ambientCount);
+   showHologram((elapsed-3)/2);
+ }
  // Left lift panel, visible from the lobby aisle. Broken pipe ends are
  // capped independently; the missing bridge appears on the first click.
  const cable=new THREE.Group();cable.name='HARBOOT power cable repaired';root.add(cable);
@@ -88,7 +123,8 @@ export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},r
    const online=row.current===3;
    row.complete=online;
    cable.visible=row.current>=1;lamp.visible=row.current===0;ready.visible=row.current>=1;
-   damage.visible=smoke.visible=row.current<2;powered.visible=hologram.visible=buttonOn.visible=online;
+   damage.visible=smoke.visible=row.current<2;buttonOn.visible=online;
+   showOnline(online);
    markers.forEach((m,j)=>m.visible=row.current===j);
  }
  // A dedicated guided camera leaves the player's position and view intact.
@@ -96,14 +132,15 @@ export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},r
  const cinematicCamera=new THREE.PerspectiveCamera(68,1,.05,100);
  const point=(u,y,v)=>{const [x,z]=worldPoint(lot,u,v);return new THREE.Vector3(x,dc.floor+y,z);};
  const shots=[
-   {duration:2.35,from:point(.40,1.70,-2.65),to:point(.50,1.58,-.85),
-     focusFrom:point(-2.65,1.40,-.65),focusTo:point(-2.65,1.48,.80)},
-   {duration:2.65,from:point(-1.55,2.17,.90),to:point(-1.46,1.91,2.12),
+   {duration:3,from:point(.40,1.70,-5.0),to:point(.50,1.58,1.25),
+     focusFrom:point(-2.65,1.40,-4.0),focusTo:point(-2.65,1.48,2.4)},
+   {duration:2,from:point(-1.55,2.17,.90),to:point(-1.46,1.91,2.12),
      focusFrom:point(0,1.47,3.8),focusTo:point(0,1.70,3.8)}
  ];
  const target=new THREE.Vector3();
  let cinematic=null;
  function finishRecovery(){
+   showOnline(true);
    notify('Network restored! All servers are online.');
    playCue([...cue,[940,{duration:.23,level:.13}]]);
    onFinish();
@@ -120,8 +157,9 @@ export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},r
    drawShot(shots[0],0);
    const release=guideCamera(()=>{},{camera:cinematicCamera,fov:68});
    if(typeof release!=='function'){finishRecovery();return;}
-   cinematic={release,shot:0,elapsed:0};
-   notify('System online. Verifying server status...');
+   cinematic={release,shot:0,elapsed:0,total:0};
+   revealRecovery(0);
+   notify('Starting servers...');
    playCue(cue);
  }
  function stopCinematic(){
@@ -132,10 +170,13 @@ export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},r
    if(!cinematic)return;
    if(reducedMotion?.()){stopCinematic();finishRecovery();return;}
    cinematic.elapsed+=dt;
+   cinematic.total+=dt;
+   revealRecovery(cinematic.total);
    while(cinematic&&cinematic.elapsed>=shots[cinematic.shot].duration){
      cinematic.elapsed-=shots[cinematic.shot].duration;
      cinematic.shot++;
      if(cinematic.shot===shots.length){stopCinematic();finishRecovery();return;}
+     if(cinematic.shot===1)notify('Initializing holographic command center...');
    }
    const shot=shots[cinematic.shot];
    drawShot(shot,cinematic.elapsed/shot.duration);

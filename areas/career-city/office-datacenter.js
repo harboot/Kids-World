@@ -4,7 +4,7 @@ import { slateElevator } from './office-lobby.js';
 export function addHarbootDatacenter(city,{width,depth},bottom,top){
  const {part,sign}=city, floor=bottom+.12, ceiling=top-.14, h=ceiling-floor,t=.24;
  const navy=0x182b40,metal=0x42556c,steel=0x7891a4,cyan=0x53f5ff,blue=0x2586b7,purple=0xcf70f5;
- const blockers=[],powered=[],hologram=[];
+ const blockers=[],powered=[],hologram=[],rackPower=[];
  const box=(c,x,y,z,w,h,d,o)=>part('box',c,x,y,z,w,h,d,o);
  const lit=(c,x,y,z,w,h,d,o)=>box(c,x,y,z,w,h,d,{...o,unlit:true});
  const poweredPart=(shape,...args)=>powered.push([shape,...args]);
@@ -26,6 +26,7 @@ export function addHarbootDatacenter(city,{width,depth},bottom,top){
  // Server rack fronts face the cold aisle. Rows of removable-looking
  // modules, vents, status LEDs and small status screens, fully opaque backs.
  function rack(x,z,yaw=0){
+   const start=powered.length;
    const w=1.12,d=.83,height=2.43,cs=Math.cos(yaw),sn=Math.sin(yaw);
    const draw=(c,u,y,v,a,b,k,unlit=false)=>(unlit?power:box)(c,x+cs*u+sn*v,y,z-sn*u+cs*v,a,b,k,{yaw});
    draw(navy,0,floor+height/2,0,w,height,d);
@@ -40,6 +41,7 @@ export function addHarbootDatacenter(city,{width,depth},bottom,top){
    }
    for(const u of [-.49,.49])draw(steel,u,floor+height/2,d/2+.056,.045,height-.10,.048);
    draw(cyan,0,floor+height-.06,d/2+.054,.77,.035,.022,true);
+   rackPower.push({x,z,start,end:powered.length});
  }
  for(const s of [-1,1])for(let z=-10.6;z<10;z+=1.36)rack(s*3.03,z,-s*Math.PI/2);
  for(const x of [-2.42,-1.21,0,1.21,2.42])rack(x,10.97,Math.PI);
@@ -86,5 +88,5 @@ export function addHarbootDatacenter(city,{width,depth},bottom,top){
    box(0x6b5052,0,ceiling-.14,z,2.92,.045,.30);
    power(0xd0f6ff,0,ceiling-.168,z,2.80,.025,.28);
  }
- return {floor,ceiling,width,depth,blockers,powered,hologram};
+ return {floor,ceiling,width,depth,blockers,powered,hologram,rackPower};
 }
