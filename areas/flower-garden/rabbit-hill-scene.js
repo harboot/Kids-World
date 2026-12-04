@@ -73,7 +73,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     }
   }
   tree(6.8,-3.25,1.15,true);tree(-7.2,-4.0,.92,true);
-  tree(-7.9,.25,1.35,true);tree(8.0,-.45,1.35,true);
+  tree(-7.7,.25,1.35,true);tree(7.8,-.45,1.35,true);
   tree(8.5,-8,.85);tree(-3.6,-8,.82);tree(-10,-5.5,1.2);tree(10.5,-5.5,1.14);tree(2.8,-10,.94);
   const apples=addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,playCue,reducedMotion,placement,constrainPosition});
   // Broad curved meadow trail creates depth, rather than a stage in empty grass.
@@ -122,15 +122,15 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   }
   batchParts(fence);
   const life=addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground,rand,batchParts,reducedMotion});
-  for(const [x,z,s] of [[-6.8,-4.6,.75],[6.4,-4.9,1],[5.8,1.5,.65],[-6.3,1.9,.65]])
+  for(const [x,z,s] of [[-6.8,-4.6,.75],[6.4,-4.9,1],[8.8,1.7,.65],[-8.9,1.8,.65]])
     for(const dx of [-.4,0,.45]) mesh(round,matte(0x72af57),x+dx*s,ground(x+dx*s,z)+s*.3,z,s*.7,s*.65,s*.63);
-  const burrow=addGroup(THREE,scene,'Rabbit burrow',4.8,ground(4.8,-3.85),-3.85);
+  const burrow=addGroup(THREE,scene,'Rabbit burrow',4.5,ground(4.5,-4.5),-4.5);
   placement.register(burrow,.95);
   mesh(round,matte(0x8eb864),0,.48,0,1.05,.76,.8,burrow);
   mesh(round,matte(0x79583e),0,.34,.55,.48,.50,.18,burrow);
   mesh(round,matte(0x493a2d),0,.32,.68,.36,.38,.12,burrow);
   // A few extra colorful wildflower clumps around the edges.
-  for(const [x,z] of [[-6.8,3.2],[5.4,3.8],[6.6,-.6],[-3.7,-5.2]]){
+  for(const [x,z] of [[-6.8,3.2],[7.2,4.2],[6.6,-.6],[-3.7,-5.2]]){
     const g=addGroup(THREE,scene,'Sunflower clump',x,ground(x,z),z);
     for(let i=0;i<3;i++){
       const dx=(i-1)*.38,h=.63+i*.13;

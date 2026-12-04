@@ -13,7 +13,7 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
   }
   const cyl=new THREE.CylinderGeometry(1,1,1,12),taper=new THREE.CylinderGeometry(1,.72,1,12);
   const cream=matte(0xffedca),pink=matte(0xe77883),wood=matte(0xb57b48),green=matte(0x529b49);
-  prop('picnic-set',4.7,2.1,1.25,g=>{
+  prop('picnic-set',5.0,2.45,1.25,g=>{
     mesh(box,pink,0,.045,0,2.55,.09,1.75,g);
     for(let x=-2;x<=2;x++)for(let z=-1;z<=1;z++)if((x+z)%2===0)
       mesh(box,cream,x*.49,.095,z*.54,.47,.015,.52,g);
@@ -56,11 +56,11 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
       for(const dx of [-.45,.36])mesh(round,cream,x+dx*s,s*1.78,z+.13*s,.08,.035,.08,g);
     }
   });
-  prop('decor-rocks',6.0,-.95,.55,g=>{
+  prop('decor-rocks',5.55,-1.1,.55,g=>{
     mesh(facet,matte(0x9faea0),-.23,.23,0,.40,.32,.35,g);
     mesh(facet,matte(0xb7b9a6),.27,.15,.13,.30,.24,.26,g);
   });
-  prop('decor-crate',-3.8,3.55,.5,g=>{
+  prop('decor-crate',-3.2,3.65,.5,g=>{
     mesh(box,wood,0,.28,0,.79,.53,.65,g);
     for(const y of [.10,.44])mesh(box,cream,0,y,.335,.82,.09,.045,g);
     mesh(box,matte(0x966b42),0,.56,0,.82,.07,.68,g);
