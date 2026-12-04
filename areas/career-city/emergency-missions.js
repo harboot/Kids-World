@@ -1,9 +1,10 @@
 import { collisionCandidates } from '../../core/collision-grid.js';
+import { createMissionCheckpoint } from '../../core/mission-checkpoint.js';
 import { createDynamicMissions } from '../../core/dynamic-missions.js';
 import { createCinematicEngine } from '../../core/cinematic.js';
 import { rectangleBounds } from '../../core/geometry.js';
 import { floorHeight, overlaps } from '../../core/movement.js';
-import { createDispatchMarker, createFireCheckpoint, createFireEffects, createStretcher } from './emergency-effects.js';
+import { createDispatchMarker, createFireEffects, createStretcher } from './emergency-effects.js';
 import { incidents, services, policeParking } from './emergency-layout.js';
 import { createEmergencyModels } from './emergency-models.js';
 import { createServicePerson, createSuspect, stationStaff } from './emergency-people.js';
@@ -69,15 +70,15 @@ export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obst
       obstacles,playerRadius,{x,z:policeService.front+policeParking.frontOffset,yaw:0});
   }
   const marker = createDispatchMarker(THREE, kit, scene);
-  const checkpoint = createFireCheckpoint(THREE, scene);
+  const checkpoint = createMissionCheckpoint(THREE, scene, {name:'Fire response checkpoint'});
   const fire = createFireEffects(THREE, kit, scene);
   const patient = createServicePerson(THREE, kit, scene, 'patient', 'Injured patient').root;
   const stretcher = createStretcher(THREE, kit, scene);
-  const medicalCheckpoint = createFireCheckpoint(THREE, scene, 'Paramedic response checkpoint');
+  const medicalCheckpoint = createMissionCheckpoint(THREE, scene, {name:'Paramedic response checkpoint'});
   const medical = createMedicalRescue(THREE, scene, kit, patient, stretcher, reducedMotion);
   const protectWreck = registerActorFootprint(obstacles, 2.05, 4.40, 1.45);
   const suspect = createSuspect(THREE, kit, scene);
-  const policeCheckpoint = createFireCheckpoint(THREE, scene, 'Police response checkpoint');
+  const policeCheckpoint = createMissionCheckpoint(THREE, scene, {name:'Police response checkpoint'});
   const arrestOfficer = createServicePerson(THREE, kit, scene, 'police', 'Arresting officer');
   const arrestWalk = createNpcWalk(arrestOfficer.rig, { strideScale: 0.76 });
   arrestOfficer.root.visible = false;
@@ -111,7 +112,7 @@ export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obst
         protectWreck(medical.wreck);
         protectPatient(patient,-0.78);
         world.collisionGrid.refreshDynamic();
-        notify('Dispatch: a car accident. Follow the red checkpoint.');
+        notify('Dispatch: a car accident. Follow the yellow checkpoint.');
       },
       clear() {
         medical.clear(); medicalCheckpoint.clear(); medicalReturn=null;
@@ -123,7 +124,7 @@ export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obst
       begin({ point }) {
         suspect.begin(point);
         policeCheckpoint.show({x:point.x,z:point.z,y:0.03});
-        notify('Dispatch: follow the red checkpoint and approach the suspect in the patrol car.');
+        notify('Dispatch: follow the yellow checkpoint and approach the suspect in the patrol car.');
       },
       clear() {
         suspect.clear(); policeCheckpoint.clear(); arrestOfficer.root.visible = false;
@@ -184,12 +185,12 @@ export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obst
   function updateFire(){
     const {point,phase}=mission.active,{model,driving}=fleet.firefighter,truck=model.ground.position;
     if(phase==='return'){
-      objective={position:fireCheckpoint,hint:'Return the fire engine to the amber checkpoint inside Bay 01'};
+      objective={position:fireCheckpoint,hint:'Return the fire engine to the yellow checkpoint inside Bay 01'};
       if(Math.abs(truck.x-fireCheckpoint.x)<.88&&Math.abs(truck.z-fireCheckpoint.z)<1.05&&Math.abs(Math.cos(model.ground.rotation.y))>.93)mission.finish();
       return;
     }
     if(phase!=='respond')return;
-    objective={position:fireCheckpoint,hint:'Drive the fire engine into the red checkpoint'};
+    objective={position:fireCheckpoint,hint:'Drive the fire engine into the yellow checkpoint'};
     fire.update(time,strength,null,reducedMotion()||!viewer||distance(viewer,point)>=109);
     if(!driving.active||distance(truck,fireCheckpoint)>1.85)return;
     const mount=relative(model,cannonMount.x,cannonMount.z,cannonMount.y),heading=turn(mount,point);
@@ -217,8 +218,8 @@ export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obst
       onFinish(){
         fire.clear();model.controls.reset();
         fireCheckpoint={x:model.homeX,y:.12,z:model.homeZ-.55};
-        checkpoint.show(fireCheckpoint,true);mission.advance('return');
-        objective={position:fireCheckpoint,hint:'Return the fire engine to the amber checkpoint inside Bay 01'};
+        checkpoint.show(fireCheckpoint);mission.advance('return');
+        objective={position:fireCheckpoint,hint:'Return the fire engine to the yellow checkpoint inside Bay 01'};
         notify('Fire out. Return the engine to Bay 01.');
       }
     });
@@ -282,7 +283,7 @@ export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obst
       }}],
       onFinish(){
         suspect.clear();root.visible=false;
-        policeReturn={x:model.homeX,y:.12,z:model.homeZ};policeCheckpoint.show(policeReturn,true);
+        policeReturn={x:model.homeX,y:.12,z:model.homeZ};policeCheckpoint.show(policeReturn);
         mission.advance('return');
         objective={position:policeReturn,hint:'Suspect secured. Drive back to the police garage'};
         notify('Suspect secured. Return the patrol car to the police garage.');playCue(dispatchCue);
@@ -295,7 +296,7 @@ export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obst
     const {model,driving}=fleet.police;
     const car=model.ground.position;
     if(mission.active.phase==='return'){
-      objective={position:policeReturn,hint:'Drive the patrol car to the amber checkpoint inside the police garage'};
+      objective={position:policeReturn,hint:'Drive the patrol car to the yellow checkpoint inside the police garage'};
       if(driving.active && Math.abs(car.x-policeReturn.x)<0.88 && Math.abs(car.z-policeReturn.z)<1.05 &&
           Math.abs(Math.cos(model.ground.rotation.y))>0.93)mission.finish();
       return;
@@ -304,7 +305,7 @@ export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obst
     suspect.update(dt,viewer,reducedMotion(),(x,z)=>hulls.some(hull=>overlaps(hull,x,z)));
     const p=suspect.root.position;
     policeCheckpoint.show({x:p.x,z:p.z,y:0.03});
-    objective={position:p,hint:'Follow the red checkpoint and drive close to the running suspect'};
+    objective={position:p,hint:'Follow the yellow checkpoint and drive close to the running suspect'};
     // The vehicle hull is intentionally ignored for the visibility check,
     // but walls and other cars still prevent capture through obstacles.
     if(driving.active&&distance(car,p)<=4.4&&clearBetween(car,p,0.7,model.ownObstacles[0]))beginArrest();
@@ -319,13 +320,13 @@ export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obst
   function updateMedical(){
     const {phase,point}=mission.active,{model,driving}=fleet.paramedic,car=model.ground.position;
     if(phase==='return'){
-      objective={position:medicalReturn,hint:'Return the ambulance to the amber checkpoint inside the Hospital garage'};
+      objective={position:medicalReturn,hint:'Return the ambulance to the yellow checkpoint inside the Hospital garage'};
       if(driving.active&&Math.abs(car.x-medicalReturn.x)<.88&&Math.abs(car.z-medicalReturn.z)<1.05&&Math.abs(Math.cos(model.ground.rotation.y))>.93)mission.finish();
       return;
     }
     medical.updateSmoke(time,!viewer||distance(viewer,point)>105);
     if(phase!=='respond')return;
-    objective={position:point.checkpoint,hint:'Drive the ambulance into the red accident checkpoint'};
+    objective={position:point.checkpoint,hint:'Drive the ambulance into the yellow accident checkpoint'};
     if(!driving.active||distance(car,point.checkpoint)>1.85)return;
     const rear=ambulanceRear(),yaw=model.ground.rotation.y;
     const liftDuration=reducedMotion()?.65:4.4,loadDuration=reducedMotion()?.55:2.4;
@@ -346,7 +347,7 @@ export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obst
         }}],
       onFinish(){
         medical.clear();model.setRearDoors(false);
-        medicalReturn={x:model.homeX,z:model.homeZ,y:.12};medicalCheckpoint.show(medicalReturn,true);
+        medicalReturn={x:model.homeX,z:model.homeZ,y:.12};medicalCheckpoint.show(medicalReturn);
         mission.advance('return');objective={position:medicalReturn,hint:'Patient secured. Return to Hospital'};
         notify('Patient secured. Return to the Hospital garage.');playCue(dispatchCue);
       }

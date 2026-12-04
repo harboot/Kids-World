@@ -5,4 +5,4 @@ export { createGrassTuft, createHillGrassGeometry } from './grass-geometries.js'
 export { flowerSpecies, shrubSpecies, grassSpecies, renderFlower, renderShrub, renderGrass, createVegetationGeometries } from './vegetation.js';
 export { createVegetationBatch } from './vegetation-batch.js';
 export { civilianCarTypes, civilianCarDimensions, renderCivilianCar, createCivilianCarGeometries, createCivilianCarBatch } from './civilian-cars.js';
-export { motorcycleTypes, motorcycleDimensions, renderMotorcycle, createMotorcycleGeometries, createMotorcycleBatch } from './motorcycles.js';
+export { motorcycleTypes, motorcycleDimensions, renderMotorcycle, createMotorcycleGeometries, createMotorcycleBatch, createMotorcycleModel } from './motorcycles.js';

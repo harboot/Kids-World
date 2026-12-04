@@ -4,7 +4,8 @@ import { rectangleBounds } from '../../core/geometry.js';
 import { floorHeight, overlaps } from '../../core/movement.js';
 import { EYE_HEIGHT } from '../../core/player.js';
 import { createEmergencyModels } from './emergency-models.js';
-import { createFireCheckpoint } from './emergency-effects.js';
+import { createMissionCheckpoint } from '../../core/mission-checkpoint.js';
+import { createMotorcycleModel } from '../../core/objects/motorcycles.js';
 import { createServicePerson } from './emergency-people.js';
 import { worldPoint } from './layout.js';
 import { curb } from './streets.js';
@@ -22,49 +23,9 @@ const turn=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
 const clamp=t=>Math.max(0,Math.min(1,t));
 const dimensions={width:.88,depth:2.2,eyeHeight:1.48,groundRelative:true,seatZ:.02,boardX:.95,boardZ:0,trackOffset:.2,pitch:-.18};
 
-function motorcycle(THREE,scene,kit,obstacles,playerRadius,x,z,color,moving,index){
-  const ground=new THREE.Group();ground.name=moving?'Sunset Mart delivery motorcycle':'Sunset Mart parked courier motorcycle '+index;scene.add(ground);
-  const {part,batchParts}=kit, dark=0x303b43,steel=0x9aa9ad;
-  const box=(p,c,u,y,v,w,h,d)=>part(p,'box',c,u,y,v,w,h,d);
-  const wheels=[];
-  for(const v of [-.72,.73]){
-    const pivot=new THREE.Group();pivot.position.set(0,.31,v);ground.add(pivot);
-    const wheel=new THREE.Group();pivot.add(wheel);
-    part(wheel,'wheel',dark,0,0,0,.17,.62,.62);
-    part(wheel,'wheel',steel,0,0,0,.19,.39,.39);
-    box(wheel,dark,0,0,0,.20,.055,.34);
-    box(wheel,dark,0,0,0,.20,.34,.055);
-    wheels.push({pivot,wheel,front:v>0});
-  }
-  box(ground,dark,0,.39,0,.38,.22,1.23);
-  box(ground,color,0,.61,.23,.48,.36,.65);
-  box(ground,steel,0,.52,-.30,.48,.27,.46);
-  box(ground,dark,0,.85,-.13,.42,.14,.72);
-  const front=wheels[1].pivot;
-  for(const u of [-.14,.14]){
-    const fork=box(front,steel,u,.34,-.04,.065,.68,.07);fork.rotation.x=-.16;
-  }
-  box(front,color,0,.48,-.06,.41,.26,.24);
-  box(front,0xffefc6,0,.56,.10,.27,.14,.10);
-  box(front,dark,0,.80,-.16,.64,.065,.075);
-  for(const u of [-.34,.34]){
-    box(front,dark,u,.80,-.16,.12,.075,.085);
-    box(front,steel,u,.93,-.12,.04,.26,.04);
-    box(front,0x71818a,u,1.07,-.12,.15,.09,.075);
-  }
-  box(ground,0xe44848,0,.74,-1.02,.26,.11,.07);
-  box(ground,steel,0,.68,-.75,.62,.09,.68);
-  // Hollow cargo box, with a hinged lid and a visible parcel when open.
-  const cargo=new THREE.Group();cargo.position.set(0,.78,-.70);ground.add(cargo);
-  box(cargo,color,0,.04,0,.70,.08,.66);
-  for(const u of [-.32,.32])box(cargo,color,u,.29,0,.06,.47,.66);
-  for(const v of [-.30,.30])box(cargo,color,0,.29,v,.58,.47,.06);
-  box(cargo,0xffe6a0,0,.32,-.334,.40,.13,.012);
-  const lid=new THREE.Group();lid.position.set(0,.54,-.33);cargo.add(lid);
-  box(lid,color,0,.035,.33,.74,.07,.68);
-  box(lid,dark,0,.035,.65,.18,.08,.04);
-  const parcel=box(cargo,0xb88a55,0,.20,0,.35,.25,.34);parcel.visible=false;
-  batchParts(ground);batchParts(front);batchParts(cargo,[parcel]);batchParts(lid);
+function motorcycle(THREE,scene,obstacles,playerRadius,x,z,color,moving,index){
+  const model=createMotorcycleModel(THREE,{type:'delivery',color,name:moving?'Sunset Mart delivery motorcycle':'Sunset Mart parked courier motorcycle '+index});
+  const ground=model.root;scene.add(ground);
   const footprint={x,z,width:dimensions.width,depth:dimensions.depth,yaw:0};
   const hull={height:1.45,footprint,...(moving?{dynamicCollision:true}:{staticCollision:true}),touches(px,pz){
     const c=Math.cos(footprint.yaw),s=Math.sin(footprint.yaw),dx=px-footprint.x,dz=pz-footprint.z;
@@ -77,23 +38,23 @@ function motorcycle(THREE,scene,kit,obstacles,playerRadius,x,z,color,moving,inde
     Object.assign(footprint,{x:px,z:pz,yaw});
     const c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw));
     Object.assign(hull,rectangleBounds(px,pz,c*dimensions.width+s*dimensions.depth,s*dimensions.width+c*dimensions.depth));
-    for(const w of wheels){w.wheel.rotation.x+=(left+right)/(.62*2);if(w.front)w.pivot.rotation.y=steer*.42;}
+    model.pose(left,right,steer);
   }
-  function reset(){pose(x,z,0);for(const w of wheels)w.wheel.rotation.x=0;lid.rotation.x=0;parcel.visible=false;}
+  function reset(){pose(x,z,0);model.reset();}
   reset();
-  return {ground,ownObstacles:[hull],pose,reset,lid,parcel};
+  return {ground,ownObstacles:[hull],pose,reset,lid:model.lid,parcel:model.parcel};
 }
 
 export function createCourierMission(context,lot,obstacles,playerRadius,canStart,onComplete){
   const {THREE,scene,camera,hud,signal,notify=()=>{},random=Math.random}=context;
   const kit=createEmergencyModels(THREE),cinematic=createCinematicEngine({THREE,hud,signal});
-  const bike=motorcycle(THREE,scene,kit,obstacles,playerRadius,courierParking.x,courierParking.z,0x268c79,true,1);
-  for(const [i,x] of [72.5,74.5].entries())motorcycle(THREE,scene,kit,obstacles,playerRadius,x,courierParking.z,[0xe8a13b,0x4f8ec5][i],false,i+2);
+  const bike=motorcycle(THREE,scene,obstacles,playerRadius,courierParking.x,courierParking.z,0x268c79,true,1);
+  for(const [i,x] of [72.5,74.5].entries())motorcycle(THREE,scene,obstacles,playerRadius,x,courierParking.z,[0xe8a13b,0x4f8ec5][i],false,i+2);
   const ring=new THREE.Group();ring.name='Courier order circle';scene.add(ring);
   kit.part(ring,'ring',0xffd65c,0,.07,0,2.05,1,2.05,true);
   ring.position.set(68.25,0,-29.15);
-  const pickup=createFireCheckpoint(THREE,scene,'Courier pickup checkpoint',4.5,.62);
-  const delivery=createFireCheckpoint(THREE,scene,'Courier delivery checkpoint');
+  const pickup=createMissionCheckpoint(THREE,scene,{name:'Courier pickup checkpoint',radius:.62});
+  const delivery=createMissionCheckpoint(THREE,scene,{name:'Courier delivery checkpoint'});
   const [px,pz]=worldPoint(lot,0,-1.22),pick={x:px,z:pz,y:curb};
   const actor=createServicePerson(THREE,kit,scene,'courier','Courier cinematic player',['#d5a17a','#278b78','#344b59','#382921',1.74]);
   const customer=createServicePerson(THREE,kit,scene,'customer','Courier waiting customer',['#a97555','#cc8b55','#465b78','#332624',1.72]);
@@ -179,7 +140,7 @@ export function createCourierMission(context,lot,obstacles,playerRadius,canStart
         actor.root.visible=false;held.visible=false;bike.lid.rotation.x=0;
         phase='delivery';row.current=2;
         pose(customer,{x:target.nx,y:floorHeight(world,target.nx,target.nz,.22),z:target.nz},turn({x:target.nx,z:target.nz},target));
-        delivery.show(target);notify('Drive to the customer at the red checkpoint.');
+        delivery.show(target);notify('Drive to the customer at the yellow checkpoint.');
         driving.interactions[0].act({guideCamera:controls});
         if(!driving.active)reset();
       }
@@ -209,7 +170,7 @@ export function createCourierMission(context,lot,obstacles,playerRadius,canStart
     // Boarding is automatic after loading, not a free-standing interaction.
     reset();
   },get busy(){return !['idle','done'].includes(phase)||!!driving?.active;},
-  get hint(){return {idle:'Sunset Mart: stand in the yellow courier circle to receive an order.',ordering:'Checking the phone for a new order...',pickup:'Enter Sunset Mart and follow the pickup beam.',loading:'Collecting groceries and loading the motorcycle...',delivery:'Deliver the order at the red roadside checkpoint.',handover:'Handing the order to the customer...',done:'Order delivered. Exit the motorcycle, or return to Sunset Mart for another order.'}[phase];},
+  get hint(){return {idle:'Sunset Mart: stand in the yellow courier circle to receive an order.',ordering:'Checking the phone for a new order...',pickup:'Enter Sunset Mart and follow the pickup beam.',loading:'Collecting groceries and loading the motorcycle...',delivery:'Deliver the order at the yellow roadside checkpoint.',handover:'Handing the order to the customer...',done:'Order delivered. Exit the motorcycle, or return to Sunset Mart for another order.'}[phase];},
   update(dt,position){
     if(!world||!position||!Number.isFinite(dt)||dt<=0)return;
     if(cinematic.active){cinematic.update(dt);driving.syncCinematic();return;}
