@@ -58,3 +58,23 @@ test('one pointer release, drag rejection, fade and scene cleanup', () => {
   assert.equal(actions,1);
   tap.dispose();
 });
+
+test('double tap consumes single action; drag and scene change cancel pending taps', async () => {
+  const {camera,target,bounds}=fixture();
+  const canvas=new EventTarget();canvas.getBoundingClientRect=()=>bounds;
+  let actions=0,zooms=0;
+  const tap=createTapInteractions(THREE,{canvas,camera,enabled:()=>true,runAction:()=>actions++,
+    onDoubleTap(x,y){assert.equal(x,.5);assert.equal(y,.5);zooms++;}});
+  const event=(type,x=60,y=70)=>{
+    const e=new Event(type,{cancelable:true});
+    Object.assign(e,{pointerId:1,clientX:x,clientY:y,button:0,isPrimary:true,pointerType:'touch'});
+    canvas.dispatchEvent(e);
+  };
+  const click=()=>{event('pointerdown');event('pointerup');};
+  tap.setScene('one',[target]);click();click();assert.equal(zooms,1);assert.equal(actions,0);
+  click();tap.setScene('two',[]);await new Promise(resolve=>setTimeout(resolve,320));assert.equal(actions,0);
+  tap.setScene('one',[target]);click();event('pointerdown');event('pointermove',90,70);event('pointerup');
+  await new Promise(resolve=>setTimeout(resolve,320));assert.equal(actions,0);
+  click();await new Promise(resolve=>setTimeout(resolve,320));assert.equal(actions,1);
+  tap.dispose();
+});
