@@ -5,7 +5,7 @@ export function validateInteractiveScenes(scenes) {
   const vector = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
   for (const scene of scenes) {
     if (!scene || typeof scene.id !== 'string' || !scene.id.trim() || ids.has(scene.id) ||
-        !vector(scene.position) || !vector(scene.target) ||
+        !vector(scene.position) || !vector(scene.target) || (scene.renderScene && !scene.renderScene.isScene) ||
         scene.position.every((v, i) => v === scene.target[i])) throw new TypeError('Invalid interactive scene');
     ids.add(scene.id);
   }

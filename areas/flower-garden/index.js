@@ -1,5 +1,6 @@
 import { gardenViewpoints } from './garden-viewpoints.js';
 import { createGardenScenes } from './garden-scenes.js';
+import { createRabbitHillScene } from './rabbit-hill-scene.js';
 import { createCollisionGrid } from '../../core/collision-grid.js';
 import { PLAYER_RADIUS } from '../../core/movement.js';
 import { spatialBuckets, registerDistanceBatch } from '../../core/object-distance.js';
@@ -344,14 +345,21 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     get hint() { return objectives.find(({ id }) => !completed.has(id))?.hint ?? ''; },
   };
   const collisionGrid=createCollisionGrid(obstacles,{cellSize:8,radius:Math.max(PLAYER_RADIUS,playerRadius)});
+  const rabbitHill = createRabbitHillScene(THREE,{touch,signal,reducedMotion,playCue});
+  // The visit owns the child scene for resource disposal, but it is rendered independently.
+  scene.add(rabbitHill.scene);
+  rabbitHill.scene.visible = false;
+  const scenes = createGardenScenes(getTerrainHeight);
+  scenes[0] = rabbitHill.config;
   return {
     obstacles,
     collisionGrid,
     guidedViewpoints: gardenViewpoints,
-    interactiveScenes: createGardenScenes(getTerrainHeight),
-    tapTargets: [...rabbits.tapTargets, ...orchard.tapTargets, ...animals.tapTargets],
-    dragTargets: [...rabbits.dragTargets, ...orchard.dragTargets],
-    dropZones: [...rabbits.dropZones, ...orchard.dropZones],
+    interactiveScenes: scenes,
+    tapTargets: [...rabbitHill.tapTargets, ...orchard.tapTargets, ...animals.tapTargets],
+    dragTargets: [...rabbitHill.dragTargets, ...orchard.dragTargets],
+    dropZones: [...rabbitHill.dropZones, ...orchard.dropZones],
+    onInteractiveSceneChange(current) { rabbitHill.scene.visible = current?.id === 'rabbit-hill'; },
     get missionStatus() { return missionStatus; },
     getGroundHeight(x, z) {
       return Math.max(getTerrainHeight(x, z), bridgeDeckHeight(x, z));
@@ -382,7 +390,8 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     },
     // Camera is an observer, not a player. Preserve cosmetic distance gates
     // but do not trigger the legacy proximity missions or animal collisions.
-    updateInteractiveScene(dt, observer) {
+    updateInteractiveScene(dt, observer, elapsed, current) {
+      if (current?.id === 'rabbit-hill') { rabbitHill.update(dt); return; }
       animals.update(dt, null, observer);
       birds.update(dt, observer);
       wildlife.update(dt, observer);
@@ -400,6 +409,7 @@ function loadGarden({ THREE, scene, viewmodel, camera, touch, playerRadius = .34
     },
     reset() {
       completed.clear();
+      rabbitHill.reset();
       animals.reset();
       birds.reset();
       wildlife.reset();

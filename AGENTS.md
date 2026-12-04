@@ -1,5 +1,9 @@
 # Kids World repository instructions
 
+## Kids World interactive scene direction
+
+Landscape-only gameplay. PWA requests landscape; portrait web browsers show a rotate-device gate. New scenes must be authored as independent small 3D compositions with their own environment and fixed camera, not viewpoints on the former exploration map. Keep main interaction targets in the central safe area with room for navigation and HUD; prioritize large touch targets and repeatable tap/drag activities. Migrate one scene at a time; legacy map fallback is temporary. Reuse model builders and CORE interaction engines. Only the active independent scene is rendered and animated; player collision is not applicable to standalone scenes.
+
 ## Procedural 3D models
 
 Follow [the geometry guidelines](docs/geometry-guidelines.md). Use [faceted low-poly](docs/geometry-guidelines.md#faceted-low-poly) for all new and remodeled 3D models, including characters, animals, props, vehicles, vegetation, buildings, and terrain. Prioritize appealing silhouettes, natural proportions, readable details, and convincing animation. Flat shading is the default; selective smooth shading, curved primitives, and additional subdivisions are allowed when they improve the form. Use the current Coolie model as a reference for animated characters, not as a triangle ceiling.
