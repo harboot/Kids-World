@@ -1,5 +1,5 @@
 {
-  "version": "dceffa4df7c6ecc3c1b260ba452e1c570ed1f0399b94337138d47489c90d5ee2",
+  "version": "a739cdee70d71dda3f94e46af4787322bd526d0464a69982db8765366c799e12",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5c7d3f5ea5218318f94e305b8c9a2b45e99f4d1c92656d3d9742eab1b4318a7f"
+      "revision": "ddcd5b9ae5e927c6f7211a2f61fdc88a2546b9f27f5ccd5633f33edd9af8a9e2"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -419,7 +419,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "2cd202e0d1ea0eeafff792bca665ad2fdcf8b9a030d5f25c7a5aeaf7a499b59a"
+      "revision": "62df26a1ff5ae52afeb8507aaaa3e5b7fea242e257e812fc887a9814e7dbcca6"
     },
     {
       "path": "./areas/flower-garden/garden-scenes.js",
@@ -443,7 +443,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "3df0de392596d82fc4b36ad655874560b4d700dcd71e1f36fb18b0c7380fd02b"
+      "revision": "99c4567677851a71d90c87119e81fd2dbf048d32a74fc392e25c65ef05f63c44"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -455,11 +455,15 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-apples.js",
-      "revision": "2ca5861baea543e31769c595bab6e63a9f469059fb957d89f64722e714ec3424"
+      "revision": "9dd245c6fb16f575fff8aad40cd6636e24b2190534e770d613cf14b3038fddf8"
+    },
+    {
+      "path": "./areas/flower-garden/rabbit-hill-life.js",
+      "revision": "2d7d511b840ff9ba3c235e63d76e2d44d733f9f9562486dc7eda8deaa854994b"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "5c3cb491375f813ceb124a34fdabaafc19a3144d14df797805e7b8a4a4cd61c4"
+      "revision": "57074046d6b539b32762549e3d6ea21d3319b6fe93ce62155c97804f0ded6529"
     },
     {
       "path": "./areas/frozen-castle/activities.js",
@@ -1327,7 +1331,7 @@
     },
     {
       "path": "./core/audio.js",
-      "revision": "53875a0a0ebb9ff4d1f1db9e010a6ef3b939b74c953ffa34cf1c0d95b2ca9ba3"
+      "revision": "be59ab75c1b03a2a047fb7af709f60b3bfb61dd98cc5097a860e26b8b87ae134"
     },
     {
       "path": "./core/cinematic.js",
@@ -1579,7 +1583,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "161c81b7c381678788e6ea815f21e7ae0bb6f216b00fd38ba0e3ec51e24022bd"
+      "revision": "c5d1b5462ee254261f35596300d84ec7e1519e48bb1b3cf9bf7ef7ab19142a36"
     },
     {
       "path": "./manifest.webmanifest",
@@ -1615,7 +1619,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "fb04eaa7cda1c26e5e91e404ffc59279647da0e4de88c7414af52974d14da40e"
+      "revision": "191a955543fbd8eaff7f390464902ee1bd92f55c4f275680d332d65753323016"
     },
     {
       "path": "./vendor/three.LICENSE",
