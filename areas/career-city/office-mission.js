@@ -75,14 +75,14 @@ export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},r
    return {label,x:wx,z:wz,anchorY:floor+anchor,radius:1.30,
      get active(){return row.current===stage;},
      reachable:p=>row.current===stage&&Math.abs(p.y-floor-EYE_HEIGHT)<.45,
-     act(){if(row.current!==stage)return;row.current++;apply();action();}
+     act(controls={}){if(row.current!==stage)return;row.current++;apply();action(controls);}
    };
  }
  const cue=[[520,{duration:.10,level:.12}],[760,{duration:.17,level:.12}]];
  const interactions=[
    interaction('Reconnect power cable',x,slateElevator.entranceZ+.90,curb,1.55,0,()=>{notify('Power cable connected. Take the lift to the datacenter.');playCue(cue);}),
    interaction('Replace damaged server',-1.96,faultZ,dc.floor,1.43,1,()=>{notify('Server replaced. Start the system at the command table.');playCue(cue);}),
-   interaction('Start system',0,2.22,dc.floor,1.10,2,()=>{notify('Network restored! All servers are online.');playCue([...cue,[940,{duration:.23,level:.13}]]);onFinish();})
+   interaction('Start system',0,2.22,dc.floor,1.10,2,startRecoveryCinematic)
  ];
  function apply(){
    const online=row.current===3;
@@ -91,8 +91,57 @@ export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},r
    damage.visible=smoke.visible=row.current<2;powered.visible=hologram.visible=buttonOn.visible=online;
    markers.forEach((m,j)=>m.visible=row.current===j);
  }
+ // A dedicated guided camera leaves the player's position and view intact.
+ // All shot endpoints are in the clear central aisle, below the ceiling.
+ const cinematicCamera=new THREE.PerspectiveCamera(68,1,.05,100);
+ const point=(u,y,v)=>{const [x,z]=worldPoint(lot,u,v);return new THREE.Vector3(x,dc.floor+y,z);};
+ const shots=[
+   {duration:2.35,from:point(.40,1.70,-2.65),to:point(.50,1.58,-.85),
+     focusFrom:point(-2.65,1.40,-.65),focusTo:point(-2.65,1.48,.80)},
+   {duration:2.65,from:point(-1.55,2.17,.90),to:point(-1.46,1.91,2.12),
+     focusFrom:point(0,1.47,3.8),focusTo:point(0,1.70,3.8)}
+ ];
+ const target=new THREE.Vector3();
+ let cinematic=null;
+ function finishRecovery(){
+   notify('Network restored! All servers are online.');
+   playCue([...cue,[940,{duration:.23,level:.13}]]);
+   onFinish();
+ }
+ function drawShot(shot,k){
+   const eased=k*k*(3-2*k);
+   cinematicCamera.position.lerpVectors(shot.from,shot.to,eased);
+   target.lerpVectors(shot.focusFrom,shot.focusTo,eased);
+   cinematicCamera.lookAt(target);
+   cinematicCamera.updateMatrixWorld();
+ }
+ function startRecoveryCinematic({guideCamera}={}){
+   if(reducedMotion?.()||!guideCamera){finishRecovery();return;}
+   drawShot(shots[0],0);
+   const release=guideCamera(()=>{},{camera:cinematicCamera,fov:68});
+   if(typeof release!=='function'){finishRecovery();return;}
+   cinematic={release,shot:0,elapsed:0};
+   notify('System online. Verifying server status...');
+   playCue(cue);
+ }
+ function stopCinematic(){
+   if(!cinematic)return;
+   const {release}=cinematic;cinematic=null;release();
+ }
+ function updateCinematic(dt){
+   if(!cinematic)return;
+   if(reducedMotion?.()){stopCinematic();finishRecovery();return;}
+   cinematic.elapsed+=dt;
+   while(cinematic&&cinematic.elapsed>=shots[cinematic.shot].duration){
+     cinematic.elapsed-=shots[cinematic.shot].duration;
+     cinematic.shot++;
+     if(cinematic.shot===shots.length){stopCinematic();finishRecovery();return;}
+   }
+   const shot=shots[cinematic.shot];
+   drawShot(shot,cinematic.elapsed/shot.duration);
+ }
  let time=0;
- function reset(){row.current=0;time=0;apply();updateSmoke(0);}
+ function reset(){stopCinematic();row.current=0;time=0;apply();updateSmoke(0);}
  function updateSmoke(t){
    puffs.forEach((p,j)=>{
      const a=(t*.73+j/5)%1,size=.15+a*.28;
@@ -107,7 +156,9 @@ export function createHarbootMission({THREE,scene,notify=()=>{},playCue=()=>{},r
      'HARBOOT: start the system at the command table.',
      'Network online. Drive an emergency vehicle to take another call, or visit the rooftop.'][row.current];},
    update(dt,viewer){
-     if(!smoke.visible||reducedMotion?.()||!Number.isFinite(dt)||dt<=0)return;
+     if(!Number.isFinite(dt)||dt<=0)return;
+     updateCinematic(dt);
+     if(!smoke.visible||reducedMotion?.())return;
      if(viewer&&(Math.hypot(viewer.x-lot.x,viewer.z-lot.z)>26||Math.abs(viewer.y-dc.floor-EYE_HEIGHT)>4))return;
      time+=dt;updateSmoke(time);
    }
