@@ -29,7 +29,8 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const mesh = (geo, mat, x,y,z,sx,sy,sz,parent=scene) => addMesh(THREE,parent,geo,mat,x,y,z,sx,sy,sz);
   // Low, gentle hill behind a clear foreground play space.
   const ground = (x,z) => .95 * Math.exp(-((x/4.7)**2 + ((z+2.8)/3.9)**2)) +
-    .18 * Math.exp(-(((x+5)/3)**2 + ((z-1)/4)**2));
+    .18 * Math.exp(-(((x+5)/3)**2 + ((z-1)/4)**2)) +
+    .22 * Math.exp(-(((x-8)/3)**2+((z+1)/3)**2));
   const terrain = new THREE.PlaneGeometry(46,38,46,38).rotateX(-Math.PI/2);
   const v=terrain.attributes.position, colors=[], color=new THREE.Color();
   for(let i=0;i<v.count;i++){
@@ -42,25 +43,44 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const terrainMesh = new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true}));
   scene.add(terrainMesh);
   // Background layers are deliberately unobtrusive, no adjacent scene objects.
-  for(const [x,z,s,h] of [[-13,-13,10,3.8],[-4,-17,10,4],[8,-16,12,4.8],[17,-11,9,3.4]])
-    mesh(round,matte(0x91be77),x,-.8,z,s,h,6);
+  for(const [x,z,s,h,c] of [[-17,-24,11,8,0x9ab5a0],[-5,-26,11,9,0xa2bdab],[9,-25,12,10,0x91b39c],[20,-24,10,8,0xa1bda2],[-13,-13,10,4.1,0x85b773],[-4,-17,10,4.5,0x91be77],[8,-16,12,5.0,0x8fb875],[17,-11,9,3.7,0x88b56d]])
+    mesh(round,matte(c),x,-.8,z,s,h,6);
   function tree(x,z,s) {
     const y=ground(x,z), g=addGroup(THREE,scene,'Meadow tree',x,y,z);
     mesh(box,matte(0xa47a50),0,1.15*s,0,.36*s,2.3*s,.36*s,g);
     for(const [dx,dy,dz,k] of [[0,2.65,0,1],[-.65,2.3,.05,.72],[.6,2.38,.15,.78],[0,3.22,-.18,.67]])
       mesh(round,matte(dy>2.6?0x6aac53:0x4d9747),dx*s,dy*s,dz*s,1.28*s*k,1.02*s*k,1.08*s*k,g);
   }
-  tree(5.5,-2.9,1.22);tree(-7,-5.2,.92);tree(8.5,-8,.85);tree(-3.6,-8,.82);
+  tree(6.5,-2.9,1.25);tree(-7,-5.2,.92);tree(8.5,-8,.85);tree(-3.6,-8,.82);
+  tree(-8.1,.25,1.48);tree(8.5,-.35,1.56);
+  tree(-10,-5.5,1.2);tree(10.5,-5.5,1.14);tree(2.8,-10,.94);
   const apples=addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,playCue,reducedMotion});
   const rand=seededRandom(1847);
   const batchParts=createGardenBatcher(THREE);
+  // Broad curved meadow trail creates depth, rather than a stage in empty grass.
+  const trailPos=[],trailIdx=[];
+  const segments=44;
+  for(let i=0;i<=segments;i++){
+    const t=i/segments,z=6-t*16,x=-.8+2.1*Math.sin(t*3.6),w=.72+.20*Math.sin(t*3);
+    for(const dx of [-w,w])trailPos.push(x+dx,ground(x+dx,z)+.045,z);
+    if(i<segments){const j=2*i;trailIdx.push(j,j+2,j+1,j+1,j+2,j+3);}
+  }
+  const trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new THREE.Float32BufferAttribute(trailPos,3));trailGeo.setIndex(trailIdx);trailGeo.computeVertexNormals();
+  const trail=new THREE.Mesh(trailGeo,new THREE.MeshLambertMaterial({color:0xe7d4a0,side:THREE.DoubleSide}));trail.name='Meadow winding path';scene.add(trail);
   const flowers=addGroup(THREE,scene,'Flower borders');
   const flowerColors=[0xffd24a,0xf58bb3,0xc5a2ed,0xfff5d4];
-  for(const side of [-1,1]) for(let i=0;i<38;i++){
-    const x=side*(4.1+rand()*2.5),z=-4.8+rand()*9.3,y=ground(x,z),h=.18+rand()*.24;
+  for(const side of [-1,1]) for(let i=0;i<56;i++){
+    const x=side*(4.2+rand()*4.0),z=-5.8+rand()*11.0,y=ground(x,z),h=.18+rand()*.24;
     mesh(box,matte(0x549b47),x,y+h/2,z,.04,h,.04,flowers);
     mesh(facet,matte(flowerColors[i%4]),x,y+h,z,.15,.10,.15,flowers);
     mesh(facet,matte(0xf6b942),x,y+h+.065,z,.068,.055,.068,flowers);
+  }
+  // Taller, larger foreground flowers provide a near layer at both frame edges.
+  for(const side of [-1,1])for(let i=0;i<15;i++){
+    const x=side*(4.4+rand()*2.2),z=3.5+rand()*2.0,y=ground(x,z),h=.36+rand()*.34;
+    mesh(box,matte(0x549b47),x,y+h/2,z,.06,h,.06,flowers);
+    for(let k=0;k<5;k++)mesh(round,matte(flowerColors[i%4]),x+Math.cos(k*1.257)*.16,y+h,z+Math.sin(k*1.257)*.16,.13,.055,.13,flowers);
+    mesh(round,matte(0xffd247),x,y+h+.055,z,.10,.065,.10,flowers);
   }
   batchParts(flowers);
   // Small decorative rocks and mushrooms frame the play space.
@@ -95,7 +115,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     }batchParts(g);
   }
   // A shallow wooden carrot tray, separated from the feeding ground.
-  const trayX=0,trayZ=3.55,trayY=ground(trayX,trayZ);
+  const trayX=0,trayZ=2.95,trayY=ground(trayX,trayZ);
   mesh(box,matte(0xc99255),trayX,trayY+.08,trayZ,3.05,.16,.92);
   mesh(box,matte(0xe0b47a),trayX,trayY+.18,trayZ-.47,3.12,.20,.10);
   mesh(box,matte(0xe0b47a),trayX,trayY+.18,trayZ+.47,3.12,.20,.10);
@@ -103,7 +123,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   // Keep actors and props inside the visible foreground, including on 16:9 displays.
   function constrainPosition(point, margin=0) {
     point.z=THREE.MathUtils.clamp(point.z,-3.5+margin,4.5-margin);
-    const side=Math.min(6.5,(10.6-point.z)*.86)-margin;
+    const side=Math.min(6.5,(9.5-point.z)*.86)-margin;
     point.x=THREE.MathUtils.clamp(point.x,-side,side);
     point.y=ground(point.x,point.z);
     return point;
@@ -111,8 +131,8 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const decor=addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition});
   const layout={
     patch:{x:-20,z:-15},tray:{x:20,z:-15},
-    homes:[[-2.55,.7,0xe6daca,.25],[-1.45,-2.0,0xc49c79,.2],[.3,-2.6,0xf7efe2,-.1],[2.35,-1.35,0xa38472,-.35],[2.6,1.05,0xd1baa5,-.4]],
-    rabbitScale:1.55,feedingRadius:1.12,attractionRadius:3.2,supplyX:0,supplyZ:trayZ,
+    homes:[[-3.6,1.25,0xe6daca,.25],[-2.05,-2.15,0xc49c79,.2],[.4,-2.6,0xf7efe2,-.1],[3.45,-1.35,0xa38472,-.35],[3.6,.85,0xd1baa5,-.4]],
+    rabbitScale:1.7,feedingRadius:1.12,attractionRadius:3.2,supplyX:0,supplyZ:trayZ,
     dropSurface:terrainMesh,constrainPosition,
   };
   const rabbits=addRabbits(THREE,{scene,mesh,box,facet,matte,obstacles:[],collision:()=>({}),
@@ -126,7 +146,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
       shadows[i].position.set(p.x,ground(p.x,p.z)+.028,p.z);
     });
   }
-  const config={id:'rabbit-hill',title:'Rabbit Hill',position:[0,5.6,10.6],target:[0,.85,-.45],renderScene:scene};
+  const config={id:'rabbit-hill',title:'Rabbit Hill',position:[0,4.1,9.5],target:[0,.95,-1.7],framing:{referenceAspect:16/9,verticalFov:62,minVerticalFov:48},renderScene:scene};
   rabbits.reset();updateShadows();
   return {scene,config,tapTargets:[...rabbits.tapTargets,...apples.tapTargets],dragTargets:[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets],dropZones:[...rabbits.dropZones,...apples.dropZones,...decor.dropZones],
     update(dt){rabbits.update(dt,null);apples.update(dt);life.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();updateShadows();}};

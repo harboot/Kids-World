@@ -1,6 +1,7 @@
 import { withRoomOcclusion } from './room-occlusion.js';
 import { withDistanceCulling } from './object-distance.js';
 import { PLAYER_ONLY_LAYER } from './render-layers.js';
+import { sceneVerticalFov } from './scene-framing.js';
 
 export function createView(THREE, { game, canvas, fullscreen, touchDevice, contextLost, onInvalidate = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touchDevice, powerPreference: 'high-performance' });
@@ -13,6 +14,15 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   let lost = false;
   let disposed = false;
   let zoomFocus = null;
+  let sceneFrame = null;
+  function applyFrame(width,height) {
+    if(!width||!height)return;
+    const aspect=width/height;
+    camera.aspect=aspect;
+    camera.fov=sceneFrame ? sceneVerticalFov(aspect,sceneFrame) : aspect<1?68:62;
+    applyZoom(width,height);
+    camera.updateProjectionMatrix();
+  }
   function applyZoom(width,height) {
     if (!width || !height) return;
     if (!zoomFocus) { camera.clearViewOffset(); return; }
@@ -42,10 +52,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     if (!width || !height) return;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, touchDevice ? 1.35 : 1.75));
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.fov = camera.aspect < 1 ? 68 : 62;
-    applyZoom(width,height);
-    camera.updateProjectionMatrix();
+    applyFrame(width,height);
     invalidate();
   }
 
@@ -90,6 +97,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
 
   return {
     camera,
+    setSceneFrame(frame) { sceneFrame=frame??null;applyFrame(canvas.clientWidth,canvas.clientHeight);invalidate(); },
     toggleSceneZoom(x,y) { zoomFocus=zoomFocus ? null : {x,y}; applyZoom(canvas.clientWidth,canvas.clientHeight);invalidate(); },
     resetSceneZoom() { zoomFocus=null;camera.clearViewOffset();invalidate(); },
     capture(scene, target) {

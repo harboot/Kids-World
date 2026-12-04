@@ -29,7 +29,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
     return {branch,object,state:'branch',start:new THREE.Vector3(),end:new THREE.Vector3(),elapsed:0};
   });
   const basket=addGroup(THREE,scene,'Draggable apple basket');
-  const home=new THREE.Vector3(-3.3,ground(-3.3,3.15),3.15);
+  const home=new THREE.Vector3(-4.6,ground(-4.6,2.8),2.8);
   const wicker=matte(0xb9793e),rim=matte(0xe7b474);
   mesh(new THREE.CylinderGeometry(.65,.47,.42,16,1,true),wicker,0,.27,0,1,1,1,basket);
   mesh(new THREE.CylinderGeometry(.47,.47,.09,16),wicker,0,.09,0,1,1,1,basket);

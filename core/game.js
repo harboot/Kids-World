@@ -212,6 +212,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     fade: explorationFade,
     applyCamera(scene) {
       view.resetSceneZoom();
+      view.setSceneFrame(scene.framing);
       camera.position.set(...scene.position);
       camera.lookAt(...scene.target);
       camera.updateMatrixWorld();
@@ -507,6 +508,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
 
   function clearVisitPresentation() {
     view.resetSceneZoom();
+    view.setSceneFrame(null);
     interactiveScenes.clear();
     tapInteractions.clear();
     dragDrop.clear();
