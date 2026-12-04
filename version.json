@@ -1,5 +1,5 @@
 {
-  "version": "788119e9c53595d8b9f6177e0431dfda781de9f590c5f7f717d2abff668e9fb6",
+  "version": "b9fa38fa238c71fa79ae73a0047de3f683dd4e716d3e2f381faa75ade2a1bd8b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "ca135f10d9efdca7f8c4983eca9260797f79c7eab9d3f1d5bdc9d8d2c6e3acbe"
+      "revision": "9f9897ec85bfb320671248f64ffb17734421ab33e72f395245663c575384c845"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -1595,7 +1595,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "7fb17bf8634e380adfb589d72e1f67db95f6d96937af3f4d1ad6556964ebf6c4"
+      "revision": "e328294a794db4920ddf53b0eb476081f6d5ccfb2260107c907279076d29ce5f"
     },
     {
       "path": "./manifest.webmanifest",
@@ -1631,7 +1631,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "349e4a9dfcbc98fc6d5c997b39d89be53e61b915b8247fddf67183450263da64"
+      "revision": "7361c7cd5300dfed759c643efbb3e4b131800309303c73af3473d7d0c6a56040"
     },
     {
       "path": "./vendor/three.LICENSE",
