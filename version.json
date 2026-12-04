@@ -1,5 +1,5 @@
 {
-  "version": "f9843083a0a0d17aef64f2ab9d521b1051689f659d768110a97ab9cc4e0339f0",
+  "version": "07f3da45054e793e115dcafbbd43f5cedf3fefa98c5faf83dcb00281561463c7",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b287ed296f4ec3b47fc4eb8fca7ae126d1a529e265d9a850b539c34f73947500"
+      "revision": "99e18c928f4024b8f3d802183f3668b09dedc79e12adb2181a02f0cc102caa4c"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -430,12 +430,16 @@
       "revision": "f77eb5fb2ce4cf53246f8dbc1f964786eaada4c78fdb4178330f30865ca2b486"
     },
     {
+      "path": "./areas/flower-garden/garden-viewpoints.js",
+      "revision": "62643e40c5ae4987eec23f77974b4636d3f10b747e5798b9ff693a63385d2949"
+    },
+    {
       "path": "./areas/flower-garden/garden-wildlife.js",
       "revision": "42150a89909aca74c30b49a6e54fd2f3df0db4c141fe8c731c06bbc349e6a282"
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "bcaf090cd3a134f2e1fa42c23ead6cb4926feabc5045b5564b015c2788abb446"
+      "revision": "ee71f3e0cabc1f8eaf7bd411765bfa0165d39eecf8c6ad9cc12826d772342c17"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -1323,7 +1327,7 @@
     },
     {
       "path": "./core/controls.js",
-      "revision": "df73d2510137e9680d1dc52d4c8925a12537a44b711ab999272bcd93831c4ba5"
+      "revision": "9aa9882f04aac102e0319a73c0a74982302ecb63a8170ef46aeba3ef1e3d1f1b"
     },
     {
       "path": "./core/coordinate-picker.js",
@@ -1343,7 +1347,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "935e5412137649561f5c678c45568849f17cf001b5cee2a59528f1d6d106038b"
+      "revision": "e2fb2c34ecc5c2d7a6d1d8b4fb04d762fde1592518d3f2d04a112e1ea74cd74c"
     },
     {
       "path": "./core/geometry.js",
@@ -1551,7 +1555,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "e45b099d597623880ccd2f96cb481356c61dc9624c821723d31e657380082c92"
+      "revision": "1d7766fb766bc16a127182e8813fe218f5def54458b01ae52d3db190384d1413"
     },
     {
       "path": "./manifest.webmanifest",
@@ -1587,7 +1591,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "6601990340b0b6e890af486e3de7fdeed5d59352560636677550f3e660c08342"
+      "revision": "ce8442975eb1ce0a26ca078daf07653d55e3ca4118b500a35f40220527b7ebb4"
     },
     {
       "path": "./vendor/three.LICENSE",
