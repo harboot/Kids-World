@@ -1,5 +1,6 @@
 import { collisionCandidates } from '../../core/collision-grid.js';
 import { createDynamicMissions } from '../../core/dynamic-missions.js';
+import { createCinematicEngine } from '../../core/cinematic.js';
 import { rectangleBounds } from '../../core/geometry.js';
 import { floorHeight, overlaps } from '../../core/movement.js';
 import { createDispatchMarker, createFireCheckpoint, createFireEffects, createStretcher } from './emergency-effects.js';
@@ -48,9 +49,10 @@ function registerActorFootprint(obstacles, width, depth, height) {
   };
 }
 
-export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds, playerRadius,
+export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obstacles, bounds, playerRadius,
   reducedMotion = () => false, playCue = () => {}, notify = () => {}, completeLevel = () => {}, idleHint = () => 'Drive an emergency vehicle to take a call.', random }) {
   const kit = createEmergencyModels(THREE);
+  const cinematic=createCinematicEngine({THREE,hud,signal});
   const fleet = Object.fromEntries(services.map(service => [service.id, {
     service, model: buildServiceVehicle(THREE, scene, kit, service, obstacles, playerRadius),
     distanceDriven: 0, previous: null, sirenWait: 0,
@@ -86,10 +88,10 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
 
   let time = 0;
   let viewer = camera?.position;
-  let strength = 1, pumping = false, hoseWait = 0;
+  let strength = 1, hoseWait = 0;
   let medicalReturn = null;
   let fireCheckpoint = null;
-  let arrest = null, policeReturn = null;
+  let policeReturn = null;
   let objective = null;
   let world;
   const mission = createDynamicMissions([
@@ -101,7 +103,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         fire.setTarget(point);
         notify('Dispatch: a house is on fire.');
       },
-      clear() { pumping = false; hoseWait = 0; fireCheckpoint = null; checkpoint.clear(); fire.clear(); } },
+      clear() { hoseWait = 0; fireCheckpoint = null; checkpoint.clear(); fire.clear(); } },
     { id: 'paramedic', title: 'Paramedic: Rescue Crash Victim', total: 2, points: incidents.paramedic,
       begin({ point }) {
         medical.begin(point);
@@ -125,7 +127,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
       },
       clear() {
         suspect.clear(); policeCheckpoint.clear(); arrestOfficer.root.visible = false;
-        arrest = null; policeReturn = null;
+        policeReturn = null;
         fleet.police.driving?.setStation(undefined);
       } },
   ], { random, onFinish(id, allComplete) {
@@ -170,60 +172,56 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   }
   const interactions = [...staff.interactions];
 
-  function updateFire(dt) {
-    const { point, phase } = mission.active;
-    const { model, driving } = fleet.firefighter;
-    const truck = model.ground.position;
-    if (phase === 'return') {
-      objective = { position: fireCheckpoint, hint: 'Return the fire engine to the amber checkpoint inside Bay 01' };
-      if (Math.abs(truck.x - fireCheckpoint.x) < 0.88 && Math.abs(truck.z - fireCheckpoint.z) < 1.05 &&
-          Math.abs(Math.cos(model.ground.rotation.y)) > 0.93) {
-        mission.finish();
-      }
+  // All automatic response scenes use CORE's clock and actor tracks.
+  // The vehicle owns the input lease for the whole call, including return.
+  function playResponse(driving,config){
+    if(!cinematic.play(config,{guideCamera:driving.guideCinematic}))
+      throw new Error('Could not acquire the occupied response vehicle for cinematic.');
+    driving.syncCinematic();
+  }
+  const responseFades={fadeIn:.12,fadeOut:.15};
+  const shot=(eye,focus)=>({from:eye,lookFrom:focus});
+  function updateFire(){
+    const {point,phase}=mission.active,{model,driving}=fleet.firefighter,truck=model.ground.position;
+    if(phase==='return'){
+      objective={position:fireCheckpoint,hint:'Return the fire engine to the amber checkpoint inside Bay 01'};
+      if(Math.abs(truck.x-fireCheckpoint.x)<.88&&Math.abs(truck.z-fireCheckpoint.z)<1.05&&Math.abs(Math.cos(model.ground.rotation.y))>.93)mission.finish();
       return;
     }
-    if (phase === 'respond') {
-      objective = { position: fireCheckpoint, hint: 'Drive the fire engine into the red checkpoint' };
-      fire.update(time, strength, null, reducedMotion() || !viewer || distance(viewer, point) >= 109);
-      if (!driving.active || distance(truck, fireCheckpoint) > 1.85) return;
-      const mount = relative(model, cannonMount.x, cannonMount.z, cannonMount.y);
-      checkpoint.clear();
-      pumping = true;
-      hoseWait = 0;
-      driving.setStation({ ...cannonCamera, heading: turn(mount, point), pitch: -0.21 });
-      mission.advance('spraying');
-      notify('Automatic water cannon activated.');
-    }
-    let muzzle = null, aim = point;
-    if (pumping) {
-      // Sweep across the burning facade, perpendicular to the response direction.
-      const sweep = Math.sin(time * 3.4) * (point.facadeSpan ?? 8) * 0.36;
-      const lift = point.floors > 1 ? 1.45 : 0.45;
-      aim = { x: point.x + (point.sideZ ?? 1) * sweep, z: point.z - (point.sideX ?? 0) * sweep,
-        y: point.y + lift * (0.50 + 0.50 * Math.sin(time * 2.1)) };
-      muzzle = model.controls.aim(aim);
-      strength = Math.max(0, strength - dt / 5.4);
-      if (strength <= 0.5 && mission.active.phase === 'spraying') mission.advance('suppression');
-      hoseWait -= dt;
-      if (hoseWait <= 0) {
-        playCue(hoseCue, muzzle);
-        hoseWait = 0.32;
+    if(phase!=='respond')return;
+    objective={position:fireCheckpoint,hint:'Drive the fire engine into the red checkpoint'};
+    fire.update(time,strength,null,reducedMotion()||!viewer||distance(viewer,point)>=109);
+    if(!driving.active||distance(truck,fireCheckpoint)>1.85)return;
+    const mount=relative(model,cannonMount.x,cannonMount.z,cannonMount.y),heading=turn(mount,point);
+    const eye=[mount.x-Math.sin(heading)*cannonCamera.cameraBack,truck.y+cannonCamera.eyeHeight,mount.z-Math.cos(heading)*cannonCamera.cameraBack];
+    const reach=Math.max(1,distance({x:eye[0],z:eye[2]},point));
+    const focus=[point.x,eye[1]-Math.tan(.21)*reach,point.z];
+    checkpoint.clear();hoseWait=0;mission.advance('spraying');
+    objective={position:fireCheckpoint,hideMarker:true,hint:'Automatically extinguishing the fire'};
+    notify('Automatic water cannon activated.');
+    let previous=0;
+    playResponse(driving,{...responseFades,scenes:[{duration:5.4,camera:shot(eye,focus)}],
+      tracks:[{duration:5.4,update(progress,elapsed){
+        const dt=elapsed-previous;previous=elapsed;
+        const sweep=Math.sin(elapsed*3.4)*(point.facadeSpan??8)*.36;
+        const lift=point.floors>1?1.45:.45;
+        const aim={x:point.x+(point.sideZ??1)*sweep,z:point.z-(point.sideX??0)*sweep,
+          y:point.y+lift*(.50+.50*Math.sin(elapsed*2.1))};
+        const muzzle=model.controls.aim(aim);
+        strength=1-progress;
+        if(strength<=.5&&mission.active.phase==='spraying')mission.advance('suppression');
+        hoseWait-=dt;
+        if(hoseWait<=0&&strength>0){playCue(hoseCue,muzzle);hoseWait=.32;}
+        if(strength>0)fire.update(time,strength,muzzle,reducedMotion(),aim);
+      }}],
+      onFinish(){
+        fire.clear();model.controls.reset();
+        fireCheckpoint={x:model.homeX,y:.12,z:model.homeZ-.55};
+        checkpoint.show(fireCheckpoint,true);mission.advance('return');
+        objective={position:fireCheckpoint,hint:'Return the fire engine to the amber checkpoint inside Bay 01'};
+        notify('Fire out. Return the engine to Bay 01.');
       }
-    }
-    if (strength <= 0) {
-      pumping = false;
-      fire.clear();
-      model.controls.reset();
-      driving.setStation(undefined);
-      fireCheckpoint = { x: model.homeX, y: 0.12, z: model.homeZ - 0.55 };
-      checkpoint.show(fireCheckpoint, true);
-      objective = { position: fireCheckpoint, hint: 'Return the fire engine to the amber checkpoint inside Bay 01' };
-      mission.advance('return');
-      notify('Fire out. Return the engine to Bay 01.');
-      return;
-    }
-    fire.update(time, strength, muzzle, reducedMotion(), aim);
-    objective = { position: fireCheckpoint, hideMarker: true, hint: 'Automatically extinguishing the fire' };
+    });
   }
 
   function beginArrest() {
@@ -255,13 +253,41 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     // Side-on composition, with fallbacks that avoid looking through a wall.
     const candidates=[1,-1].map(side=>({x:focus.x-uz*side*4.6-ux*1.2,z:focus.z+ux*side*4.6-uz*1.2}));
     const eye=candidates.find(p=>clearBetween(p,focus,2.4,model.ownObstacles[0]))??candidates[0];
-    const c=Math.cos(model.ground.rotation.y),sn=Math.sin(model.ground.rotation.y);
-    const ex=eye.x-car.x,ez=eye.z-car.z;
-    driving.setStation({parked:true,seatX:c*ex-sn*ez,seatZ:sn*ex+c*ez,
-      eyeHeight:2.55,groundRelative:false,heading:turn(eye,focus),pitch:-0.32});
-    arrest={elapsed:0,from,to,target:{x:target.x,z:target.z}};
+    const targetPoint={x:target.x,z:target.z};
+    const length=reducedMotion()?.6:3.8;
+    const {root,rig}=arrestOfficer;
+    let previous=0,posed=false;
     mission.advance('arresting');
+    objective={position:targetPoint,hideMarker:true,hint:'Suspect is being arrested'};
     notify('Police officer is detaining the suspect.');
+    playResponse(driving,{...responseFades,scenes:[{duration:length,camera:shot([eye.x,2.55,eye.z],[focus.x,1.0,focus.z])}],
+      tracks:[{duration:length,update(t,elapsed){
+        const dt=elapsed-previous;previous=elapsed;
+        if(t<.30){
+          const k=clamp(t/.30,0,1),x=THREE.MathUtils.lerp(from.x,to.x,k),z=THREE.MathUtils.lerp(from.z,to.z,k);
+          const step=Math.hypot(x-root.position.x,z-root.position.z);
+          root.position.set(x,floorHeight(world,x,z,.20),z);
+          arrestWalk.update(step,dt,{still:reducedMotion()});
+        }else{
+          root.position.set(to.x,floorHeight(world,to.x,to.z,.20),to.z);
+          if(!posed){arrestWalk.reset();posed=true;}
+          const joint=rig.joints,reach=Math.sin(clamp((t-.30)/.25,0,1)*Math.PI/2);
+          joint.get('rightShoulder').rotation.x=-.60*reach;
+          joint.get('rightElbow').rotation.x=-.85*reach;
+          joint.get('leftShoulder').rotation.x=-.26*reach;
+          joint.get('leftElbow').rotation.x=-.48*reach;
+          joint.get('head').rotation.x=.08;
+          if(t>=.62)suspect.restrained();
+        }
+      }}],
+      onFinish(){
+        suspect.clear();root.visible=false;
+        policeReturn={x:model.homeX,y:.12,z:model.homeZ};policeCheckpoint.show(policeReturn,true);
+        mission.advance('return');
+        objective={position:policeReturn,hint:'Suspect secured. Drive back to the police garage'};
+        notify('Suspect secured. Return the patrol car to the police garage.');playCue(dispatchCue);
+      }
+    });
     return true;
   }
 
@@ -274,41 +300,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
           Math.abs(Math.cos(model.ground.rotation.y))>0.93)mission.finish();
       return;
     }
-    if(mission.active.phase==='arresting'){
-      const {root,rig}=arrestOfficer;
-      arrest.elapsed+=dt;
-      const t=arrest.elapsed/(reducedMotion()?0.6:3.8);
-      if(t<0.30){
-        const k=clamp(t/0.30,0,1),x=THREE.MathUtils.lerp(arrest.from.x,arrest.to.x,k),
-          z=THREE.MathUtils.lerp(arrest.from.z,arrest.to.z,k);
-        const step=Math.hypot(x-root.position.x,z-root.position.z);
-        root.position.set(x,floorHeight(world,x,z,0.20),z);
-        arrestWalk.update(step,dt,{still:reducedMotion()});
-      }else{
-        root.position.set(arrest.to.x,floorHeight(world,arrest.to.x,arrest.to.z,0.20),arrest.to.z);
-        if(!arrest.posed){arrestWalk.reset();arrest.posed=true;}
-        const joint=rig.joints;
-        const reach=t<0.72?Math.sin(clamp((t-0.30)/0.25,0,1)*Math.PI/2):1;
-        joint.get('rightShoulder').rotation.x=-0.60*reach;
-        joint.get('rightElbow').rotation.x=-0.85*reach;
-        joint.get('leftShoulder').rotation.x=-0.26*reach;
-        joint.get('leftElbow').rotation.x=-0.48*reach;
-        joint.get('head').rotation.x=0.08;
-        if(t>=0.62)suspect.restrained();
-      }
-      objective={position:arrest.target,hideMarker:true,hint:'Suspect is being arrested'};
-      if(t>=1){
-        suspect.clear(); root.visible=false; arrest=null;
-        driving.setStation(undefined);
-        policeReturn={x:model.homeX,y:0.12,z:model.homeZ};
-        policeCheckpoint.show(policeReturn,true);
-        mission.advance('return');
-        objective={position:policeReturn,hint:'Suspect secured. Drive back to the police garage'};
-        notify('Suspect secured. Return the patrol car to the police garage.');
-        playCue(dispatchCue);
-      }
-      return;
-    }
+    if(mission.active.phase==='arresting')return;
     suspect.update(dt,viewer,reducedMotion(),(x,z)=>hulls.some(hull=>overlaps(hull,x,z)));
     const p=suspect.root.position;
     policeCheckpoint.show({x:p.x,z:p.z,y:0.03});
@@ -318,55 +310,47 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
     if(driving.active&&distance(car,p)<=4.4&&clearBetween(car,p,0.7,model.ownObstacles[0]))beginArrest();
   }
 
-  function medicalCamera(focus, yaw, prefer=1){
-    const {model,driving}=fleet.paramedic,car=model.ground.position;
-    const c=Math.cos(yaw),s=Math.sin(yaw);
+  function medicalCamera(focus,yaw,prefer=1){
+    const {model}=fleet.paramedic,c=Math.cos(yaw),s=Math.sin(yaw);
     const candidates=[prefer,-prefer].map(side=>({x:focus.x+c*side*4.4+s*1.1,z:focus.z-s*side*4.4+c*1.1}));
     const eye=candidates.find(p=>clearBetween(p,focus,2.5,model.ownObstacles[0]))??candidates[0];
-    const cy=Math.cos(model.ground.rotation.y),sy=Math.sin(model.ground.rotation.y),dx=eye.x-car.x,dz=eye.z-car.z;
-    driving.setStation({parked:true,seatX:cy*dx-sy*dz,seatZ:sy*dx+cy*dz,eyeHeight:2.65,groundRelative:false,heading:turn(eye,focus),pitch:-.34});
+    return shot([eye.x,2.65,eye.z],[focus.x,1.05,focus.z]);
   }
-  function updateMedical(dt) {
+  function updateMedical(){
     const {phase,point}=mission.active,{model,driving}=fleet.paramedic,car=model.ground.position;
     if(phase==='return'){
       objective={position:medicalReturn,hint:'Return the ambulance to the amber checkpoint inside the Hospital garage'};
-      if(driving.active&&Math.abs(car.x-medicalReturn.x)<.88&&Math.abs(car.z-medicalReturn.z)<1.05&&
-        Math.abs(Math.cos(model.ground.rotation.y))>.93)mission.finish();
+      if(driving.active&&Math.abs(car.x-medicalReturn.x)<.88&&Math.abs(car.z-medicalReturn.z)<1.05&&Math.abs(Math.cos(model.ground.rotation.y))>.93)mission.finish();
       return;
     }
     medical.updateSmoke(time,!viewer||distance(viewer,point)>105);
-    if(phase==='respond'){
-      objective={position:point.checkpoint,hint:'Drive the ambulance into the red accident checkpoint'};
-      if(!driving.active||distance(car,point.checkpoint)>1.85)return;
-      medicalCheckpoint.clear();
-      medical.startLift();
-      medicalCamera(point,point.yaw,1);
-      mission.advance('rescuing');
-      notify('Paramedics are lifting the patient onto the stretcher.');
-      return;
-    }
+    if(phase!=='respond')return;
+    objective={position:point.checkpoint,hint:'Drive the ambulance into the red accident checkpoint'};
+    if(!driving.active||distance(car,point.checkpoint)>1.85)return;
+    const rear=ambulanceRear(),yaw=model.ground.rotation.y;
+    const liftDuration=reducedMotion()?.65:4.4,loadDuration=reducedMotion()?.55:2.4;
+    medicalCheckpoint.clear();medical.startLift();mission.advance('rescuing');
     objective={position:point,hideMarker:true,hint:'Paramedics are rescuing the patient'};
-    if(medical.update(dt)){
-      // Cut to the back of the stationary ambulance for loading. This avoids
-      // carrying the stretcher through the vehicle if it approached in reverse.
-      if(medical.stage==='lift'){
-        const rear=ambulanceRear();
-        medical.startLoad(rear,model.ground.rotation.y);
-        model.setRearDoors(true);
-        medicalCamera(rear,model.ground.rotation.y,1);
-        notify('Loading the patient into the ambulance.');
-      }else{
-        medical.clear();
-        model.setRearDoors(false);
-        driving.setStation(undefined);
-        medicalReturn={x:model.homeX,z:model.homeZ,y:.12};
-        medicalCheckpoint.show(medicalReturn,true);
-        mission.advance('return');
-        objective={position:medicalReturn,hint:'Patient secured. Return to Hospital'};
-        notify('Patient secured. Return to the Hospital garage.');
-        playCue(dispatchCue);
+    notify('Paramedics are lifting the patient onto the stretcher.');
+    let loading=false;
+    playResponse(driving,{...responseFades,
+      scenes:[{duration:liftDuration,camera:medicalCamera(point,point.yaw)},
+        {duration:loadDuration,transitionFade:.12,camera:medicalCamera(rear,yaw)}],
+      tracks:[{duration:liftDuration,update:medical.pose},
+        {start:liftDuration,duration:loadDuration,update(t){
+          if(!loading){
+            loading=true;medical.startLoad(rear,yaw);model.setRearDoors(true);
+            notify('Loading the patient into the ambulance.');
+          }
+          medical.pose(t);
+        }}],
+      onFinish(){
+        medical.clear();model.setRearDoors(false);
+        medicalReturn={x:model.homeX,z:model.homeZ,y:.12};medicalCheckpoint.show(medicalReturn,true);
+        mission.advance('return');objective={position:medicalReturn,hint:'Patient secured. Return to Hospital'};
+        notify('Patient secured. Return to the Hospital garage.');playCue(dispatchCue);
       }
-    }
+    });
   }
 
   function update(dt, position) {
@@ -405,6 +389,8 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
       case 'paramedic': updateMedical(dt); break;
       case 'police': updatePolice(dt); break;
     }
+    cinematic.update(dt);
+    for(const {driving} of Object.values(fleet))driving.syncCinematic();
     if (objective?.hideMarker) marker.clear();
     else if (objective) marker.point(objective.position, time, reducedMotion());
     protectWreck(medical.wreck);
@@ -414,6 +400,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
   }
 
   function reset() {
+    cinematic.cancel();
     mission.reset();
     time = 0;
     objective = null;
@@ -463,6 +450,7 @@ export function buildEmergencyServices({ THREE, scene, camera, obstacles, bounds
         } },
         reset,
         unload() {
+          cinematic.dispose();
           mission.reset();
           marker.clear();
           objective = null;

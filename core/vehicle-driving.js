@@ -84,7 +84,25 @@ export function createVehicleDriving({ THREE, camera, model, obstacles, traversa
   const rotation = new THREE.Quaternion(), matrix = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
   const initialPitch = dimensions.pitch ?? -.32;
   let release, speed = 0, lookYaw = 0, pitch = initialPitch, wantedYaw = 0, wantedPitch = initialPitch, blend = 1, cueTime = 0;
-  let station;
+  let station, cinematicCamera;
+  // Borrow the existing vehicle input lease instead of replacing it with a
+  // second guideCamera lease. The engine drives its own camera; the vehicle
+  // copies the shot into the already active gameplay camera while parked.
+  function syncCinematic(){
+    if(!cinematicCamera)return;
+    camera.position.copy(cinematicCamera.position);
+    camera.quaternion.copy(cinematicCamera.quaternion);
+    camera.updateMatrixWorld();
+  }
+  function guideCinematic(_look,{camera:shot}={}){
+    if(!release||cinematicCamera||!shot)return;
+    cinematicCamera=shot;station={parked:true};speed=0;
+    return ()=>{
+      if(cinematicCamera!==shot)return;
+      cinematicCamera=undefined;
+      setStation(undefined);
+    };
+  }
   function local(u, v) { return offset(ground.position.x, ground.position.z, ground.rotation.y, u, v); }
   function exitPosition() {
     for (const distance of [dimensions.boardX + .10, 2.15, 2.65, 3.15]) {
@@ -119,11 +137,13 @@ export function createVehicleDriving({ THREE, camera, model, obstacles, traversa
     camera.updateMatrixWorld();
   }
   function look(dx, dy) {
+    if(cinematicCamera)return;
     wantedYaw = clamp(wantedYaw - dx, -.95, .95);
     wantedPitch = clamp(wantedPitch - dy, -.60, .15);
   }
   function drive(dt, input, pace = 1) {
     if (!release) return;
+    if(cinematicCamera){syncCinematic();return;}
     if (station?.parked) { cameraPose(dt); return; }
     const throttle = clamp(-input.y, -1, 1), steer = clamp(-input.x, -1, 1);
     const targetSpeed = throttle * (throttle >= 0 ? config.forward : config.reverse) * pace;
@@ -152,7 +172,7 @@ export function createVehicleDriving({ THREE, camera, model, obstacles, traversa
     }
   }
   const exit = { label: 'Exit ' + label, silent: true, act() {
-    if (!release) return;
+    if (!release || cinematicCamera) return;
     const p = exitPosition();
     if (!p) { speed = 0; notify('No clear space to exit the ' + label.toLowerCase() + '. Move to an open area.'); return; }
     const stop = release; release = undefined; speed = 0;
@@ -164,7 +184,7 @@ export function createVehicleDriving({ THREE, camera, model, obstacles, traversa
     get active() { return (getPrompt?.() ?? exit).active !== false; },
     act() { (getPrompt?.() ?? exit).act?.(); } };
   function setStation(next) {
-    if (!release || station === next) return;
+    if (!release || cinematicCamera || station === next) return;
     station = next;
     startEye.copy(camera.position); startRotation.copy(camera.quaternion);
     speed = 0; blend = 0; lookYaw = wantedYaw = 0;
@@ -189,6 +209,6 @@ export function createVehicleDriving({ THREE, camera, model, obstacles, traversa
     reachable(p) { return Math.abs(p.y - EYE_HEIGHT) < .65; },
     act: board,
   }));
-  return { interactions, setStation, cancel() { release = undefined; speed = 0; station = undefined; },
+  return { interactions, setStation, guideCinematic, syncCinematic, cancel() { release = undefined; speed = 0; station = undefined; cinematicCamera=undefined; },
     reset() { this.cancel(); model.reset(); }, get active() { return Boolean(release); }, get position() { return ground.position; } };
 }

@@ -58,11 +58,11 @@ export function createMedicalRescue(THREE,scene,kit,patient,stretcher,reducedMot
    const joints=['hips','chest','leftHip','rightHip','leftKnee','rightKnee','leftShoulder','rightShoulder','leftElbow','rightElbow','head'].map(n=>actor.rig.joints.get(n));
    return {...actor,joints,rot:joints.map(j=>j.rotation.clone()),hipY:joints[0].position.y};
  });
- let point,elapsed=0,stage='idle',load;
+ let point,stage='idle',load;
  function clear(){
    wreck.visible=debris.visible=patient.visible=stretcher.visible=false;
    crew.forEach(a=>a.root.visible=false);
-   stage='idle';elapsed=0;point=null;load=null;
+   stage='idle';point=null;load=null;
  }
  function placePatient(p,yaw,y){
    patient.position.set(p.x,y,p.z);patient.rotation.set(-Math.PI/2,yaw,0,'YXZ');
@@ -99,7 +99,7 @@ export function createMedicalRescue(THREE,scene,kit,patient,stretcher,reducedMot
    updateSmoke(0);
  }
  function startLift(){
-   stage='lift';elapsed=0;stretcher.visible=true;
+   stage='lift';stretcher.visible=true;
    const target=offset(point,point.yaw,1.12,0);
    placeStretcher(target,point.yaw,.02);
    crew.forEach((a,i)=>{
@@ -108,14 +108,14 @@ export function createMedicalRescue(THREE,scene,kit,patient,stretcher,reducedMot
    });
  }
  function startLoad(rear,yaw){
-   stage='load';elapsed=0;load={rear:{...rear},yaw};
+   stage='load';load={rear:{...rear},yaw};
    // Cut to the ambulance rear, with the stretcher aligned to its doors.
    placeStretcher(rear,yaw,.12);placePatient(rear,yaw,.12+.93);
  }
- function update(dt){
-   elapsed+=dt;
+ function pose(progress){
+   const t=clamp(progress);
    if(stage==='lift'){
-     const t=clamp(elapsed/(reducedMotion()?.65:4.4)),lift=ease((t-.26)/.45),slide=ease((t-.42)/.45);
+     const lift=ease((t-.26)/.45),slide=ease((t-.42)/.45);
      const p=offset(point,point.yaw,1.12*slide,0);
      placePatient(p,point.yaw,.34+.68*lift-.07*ease((t-.85)/.15));
      const bend=ease(t/.23)*(1-ease((t-.30)/.45));
@@ -126,7 +126,7 @@ export function createMedicalRescue(THREE,scene,kit,patient,stretcher,reducedMot
      return t>=1;
    }
    if(stage==='load'){
-     const t=clamp(elapsed/(reducedMotion()?.55:2.4)),p=offset(load.rear,load.yaw,0,2.15*ease(t));
+     const p=offset(load.rear,load.yaw,0,2.15*ease(t));
      const y=.12+.42*ease(t);
      placeStretcher(p,load.yaw,y);placePatient(p,load.yaw,y+.93);
      crew.forEach((a,i)=>{
@@ -139,5 +139,5 @@ export function createMedicalRescue(THREE,scene,kit,patient,stretcher,reducedMot
    return false;
  }
  clear();
- return {wreck,begin,clear,startLift,startLoad,update,updateSmoke,get stage(){return stage;}};
+ return {wreck,begin,clear,startLift,startLoad,pose,updateSmoke,get stage(){return stage;}};
 }

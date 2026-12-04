@@ -13,11 +13,11 @@ import { createWorldManager } from '../core/world-manager.js';
 import { areas } from '../game.js';
 import * as THREE from '../vendor/three.module.min.js';
 
-function harness(random = () => 0) {
+function harness(random = () => 0, hud) {
   const camera = new THREE.PerspectiveCamera();
   const scene = new THREE.Scene();
   const completed = [];
-  const world = city.load({ THREE, scene, camera, random, completeLevel: id => completed.push(id) });
+  const world = city.load({ THREE, scene, camera, random, hud, completeLevel: id => completed.push(id) });
   const { interactions } = world;
   const item = label => interactions.find(entry => entry.label === label);
   const row = id => world.missionStatus.missions.find(entry => entry.id === id);
@@ -422,4 +422,22 @@ test('patrol car cabin clears the driving view and three parked cars stay static
   assert.equal(upper.visible,false);
   h.exit();h.run(0.05);
   assert.equal(upper.visible,true);
+});
+
+test('CORE emergency cinematic uses occupied vehicle lease and clears fade on reset',()=>{
+ const elements=new Set();
+ const hud={ownerDocument:{createElement(){return {style:{},setAttribute(){},remove(){elements.delete(this);}};}},appendChild(node){elements.add(node);}};
+ const h=harness(()=>0,hud),point=incidents.firefighter[0];
+ h.board(fire);h.run(.7,{x:0,y:-1});
+ h.relocateVehicle(fire,point.roadX,point.roadZ,0);
+ assert.equal(elements.size,1);assert.ok(h.object('Fire engine water').visible);
+ const parked=h.object(fire.vehicle).position.clone();
+ h.run(.4,{x:1,y:-1});
+ assert.deepEqual(h.object(fire.vehicle).position.toArray(),parked.toArray());
+ assert.equal(h.prompt().active,false);
+ h.world.reset();assert.equal(elements.size,0);
+ assert.equal(h.object('Fire engine water').visible,false);
+ assert.equal(h.object('House fire').visible,false);
+ assert.equal(h.row(fire.id).current,0);
+ h.board(fire);h.run(.7,{x:0,y:-1});assert.equal(h.object(marker).visible,true);
 });
