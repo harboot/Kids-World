@@ -172,9 +172,11 @@
     <div id="guided-fade" class="guided-fade" aria-hidden="true" hidden></div>
     <nav class="guided-navigation" aria-label="Guided exploration">
       <button id="guided-prev" type="button" aria-label="Previous viewpoint">‹</button>
-      <button id="guided-next" type="button" aria-label="Next viewpoint">›</button>
       <output id="scene-position" class="scene-position" aria-label="Scene number"></output>
+      <button id="scene-camera" type="button" aria-label="Take photo" title="Take photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h4l2-3h6l2 3h4v15H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <button id="guided-next" type="button" aria-label="Next viewpoint">›</button>
     </nav>
+    <section id="scene-photo" aria-label="Photo preview" hidden><canvas id="scene-photo-image"></canvas><button id="scene-photo-back" type="button">‹ Back</button></section>
     <div id="joystick" class="joystick" role="group" aria-label="Movement joystick">
       <span id="joystick-thumb" class="joystick-thumb" aria-hidden="true"></span>
     </div>

@@ -110,7 +110,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   let finishStartup;
   const ready = new Promise(resolve => { finishStartup = resolve; });
   const playing = () => !terminal && !suspended && !document.hidden && !portrait.matches && game.dataset.state === 'playing';
-  const playerInput = () => playing() && !drone?.camera;
+  const playerInput = () => playing() && !drone?.camera && !game.dataset.photoPreview;
   const touchMode = () => game.dataset.input === 'touch';
 
   function syncControlMode() {
@@ -211,12 +211,14 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   const interactiveScenes = createInteractiveSceneManager({
     fade: explorationFade,
     applyCamera(scene) {
+      view.resetSceneZoom();
       camera.position.set(...scene.position);
       camera.lookAt(...scene.target);
       camera.updateMatrixWorld();
       view.invalidate();
     },
     onChange(scene, index, count) {
+      closePhoto();
       worlds.active?.area.onInteractiveSceneChange?.(scene);
       view.sceneChanged();
       tapInteractions.setScene(scene?.id ?? null, worlds.active?.area.tapTargets ?? []);
@@ -283,6 +285,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   const tapInteractions = createTapInteractions(THREE, {
     canvas, camera, dragDrop,
     enabled: () => unlockedInput() && interactiveScenes.active,
+    onDoubleTap(x,y) { view.toggleSceneZoom(x,y); },
     runAction(target, hit) {
       try {
         if (target.onTap({ hit, scene: interactiveScenes.current }) === false) return;
@@ -342,6 +345,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   }
 
   function stopPlaying() {
+    closePhoto();
     tapInteractions.cancel();
     explorationFade.cancel();
     stopFrames();
@@ -429,6 +433,23 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     return true;
   }
 
+  function closePhoto(){
+    delete game.dataset.photoPreview;
+    game.querySelector('#scene-photo').hidden=true;
+    const photo=game.querySelector('#scene-photo-image');photo.width=1;photo.height=1;
+    previousFrame=null;
+  }
+  game.querySelector('#scene-camera').addEventListener('click',()=>{
+    if(!unlockedInput()||!interactiveScenes.active)return;
+    tapInteractions.cancel();
+    const scene=interactiveScenes.current?.renderScene??worlds.active?.scene;
+    try{
+      if(!view.capture(scene,game.querySelector('#scene-photo-image')))return;
+      game.dataset.photoPreview='true';game.querySelector('#scene-photo').hidden=false;
+      previousFrame=null;
+    }catch(error){console.warn('Photo preview unavailable',error);}
+  });
+  game.querySelector('#scene-photo-back').addEventListener('click',()=>{closePhoto();view.invalidate();});
   for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
     game.querySelector('#' + id).addEventListener('click', () => {
       if (!unlockedInput() || player.seated || !game.dataset.guidedExploration) return;
@@ -485,6 +506,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   }
 
   function clearVisitPresentation() {
+    view.resetSceneZoom();
     interactiveScenes.clear();
     tapInteractions.clear();
     dragDrop.clear();

@@ -12,6 +12,15 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   let renderPending = true;
   let lost = false;
   let disposed = false;
+  let zoomFocus = null;
+  function applyZoom(width,height) {
+    if (!width || !height) return;
+    if (!zoomFocus) { camera.clearViewOffset(); return; }
+    const factor=.58, w=width*factor,h=height*factor;
+    const x=Math.max(0,Math.min(width-w,zoomFocus.x*width-w/2));
+    const y=Math.max(0,Math.min(height-h,zoomFocus.y*height-h/2));
+    camera.setViewOffset(width,height,x,y,w,h);
+  }
   const listeners = new AbortController();
   const { signal } = listeners;
 
@@ -35,6 +44,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.fov = camera.aspect < 1 ? 68 : 62;
+    applyZoom(width,height);
     camera.updateProjectionMatrix();
     invalidate();
   }
@@ -80,6 +90,16 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
 
   return {
     camera,
+    toggleSceneZoom(x,y) { zoomFocus=zoomFocus ? null : {x,y}; applyZoom(canvas.clientWidth,canvas.clientHeight);invalidate(); },
+    resetSceneZoom() { zoomFocus=null;camera.clearViewOffset();invalidate(); },
+    capture(scene, target) {
+      if (lost || disposed || !scene) return false;
+      const ctx=target.getContext('2d');if(!ctx)return false;
+      // Copy immediately after rendering, before WebGL discards its drawing buffer.
+      renderer.render(scene,camera);
+      target.width=canvas.width;target.height=canvas.height;
+      ctx.drawImage(canvas,0,0);return true;
+    },
     readMetrics() {
       const { render, memory } = renderer.info;
       return { triangles: render.triangles, calls: render.calls,

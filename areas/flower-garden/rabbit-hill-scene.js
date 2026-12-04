@@ -4,6 +4,7 @@ import { addRabbits } from './garden-rabbits.js';
 import { createGardenBatcher } from './garden-batches.js';
 import { addRabbitHillApples } from './rabbit-hill-apples.js';
 import { addRabbitHillLife } from './rabbit-hill-life.js';
+import { addRabbitHillDecor } from './rabbit-hill-decor.js';
 
 // A self-contained landscape composition in its own local coordinates.
 // No geometry, terrain, lighting, or camera positions from the legacy map.
@@ -99,11 +100,20 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   mesh(box,matte(0xe0b47a),trayX,trayY+.18,trayZ-.47,3.12,.20,.10);
   mesh(box,matte(0xe0b47a),trayX,trayY+.18,trayZ+.47,3.12,.20,.10);
   for(const side of [-1,1]) mesh(box,matte(0xe0b47a),trayX+side*1.53,trayY+.18,trayZ,.10,.20,.92);
+  // Keep actors and props inside the visible foreground, including on 16:9 displays.
+  function constrainPosition(point, margin=0) {
+    point.z=THREE.MathUtils.clamp(point.z,-3.5+margin,4.5-margin);
+    const side=Math.min(6.5,(10.6-point.z)*.86)-margin;
+    point.x=THREE.MathUtils.clamp(point.x,-side,side);
+    point.y=ground(point.x,point.z);
+    return point;
+  }
+  const decor=addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition});
   const layout={
     patch:{x:-20,z:-15},tray:{x:20,z:-15},
     homes:[[-2.55,.7,0xe6daca,.25],[-1.45,-2.0,0xc49c79,.2],[.3,-2.6,0xf7efe2,-.1],[2.35,-1.35,0xa38472,-.35],[2.6,1.05,0xd1baa5,-.4]],
     rabbitScale:1.55,feedingRadius:1.12,attractionRadius:3.2,supplyX:0,supplyZ:trayZ,
-    dropSurface:terrainMesh,
+    dropSurface:terrainMesh,constrainPosition,
   };
   const rabbits=addRabbits(THREE,{scene,mesh,box,facet,matte,obstacles:[],collision:()=>({}),
     getTerrainHeight:ground,playerRadius:0,signal,reducedMotion,playCue,feedRabbits:()=>{},batchParts,layout});
@@ -118,6 +128,6 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   }
   const config={id:'rabbit-hill',title:'Rabbit Hill',position:[0,5.6,10.6],target:[0,.85,-.45],renderScene:scene};
   rabbits.reset();updateShadows();
-  return {scene,config,tapTargets:[...rabbits.tapTargets,...apples.tapTargets],dragTargets:[...rabbits.dragTargets,...apples.dragTargets],dropZones:[...rabbits.dropZones,...apples.dropZones],
-    update(dt){rabbits.update(dt,null);apples.update(dt);life.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();updateShadows();}};
+  return {scene,config,tapTargets:[...rabbits.tapTargets,...apples.tapTargets],dragTargets:[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets],dropZones:[...rabbits.dropZones,...apples.dropZones,...decor.dropZones],
+    update(dt){rabbits.update(dt,null);apples.update(dt);life.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();updateShadows();}};
 }

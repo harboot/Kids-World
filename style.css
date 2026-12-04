@@ -681,3 +681,24 @@ kbd {
 #game[data-interactive-scenes] #scene-position { position:static; transform:none; order:1; padding:5px 12px; }
 #game[data-interactive-scenes] #guided-next { order:2; }
 #sound[aria-pressed="true"] { opacity:.66; }
+
+/* Match the more-specific legacy navigation selector, and keep all four controls in one row. */
+#sound { display:none !important; }
+#scene-camera { display:none; }
+#game[data-interactive-scenes][data-guided-exploration][data-state="playing"]:not([data-seated]):not([data-view="drone"]) .guided-navigation {
+  display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; gap:6px;
+}
+#game[data-interactive-scenes] .guided-navigation :is(button,#scene-position) {
+  position:static; transform:none; inset:auto; display:grid; place-items:center;
+  flex:none; height:36px; min-width:42px; border:0; border-radius:18px;
+  background:#253e29d9; color:white; padding:0 11px; box-shadow:none; margin:0;
+}
+#game[data-interactive-scenes] .guided-navigation button {width:42px;font-size:28px;}
+#game[data-interactive-scenes] #scene-position {order:1;width:auto;font-size:14px;}
+#game[data-interactive-scenes] #scene-camera {order:2;}
+#game[data-interactive-scenes] #guided-next {order:3;}
+#game[data-photo-preview] .guided-navigation {visibility:hidden;}
+#scene-photo {position:absolute;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#24352d;padding:12px;}
+#scene-photo-image {max-width:95%;max-height:calc(100% - 50px);object-fit:contain;border:6px solid #fff9e8;border-radius:6px;box-shadow:0 4px 16px #0006;animation:scene-snap .28s ease-out;}
+#scene-photo-back {border:0;border-radius:18px;background:#fff9e8;color:#253e29;font-weight:700;height:36px;padding:0 20px;}
+@keyframes scene-snap {from{filter:brightness(5)}to{filter:brightness(1)}}

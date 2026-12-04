@@ -60,12 +60,15 @@ export function createTapPicker(THREE, camera) {
   };
 }
 
-export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, threshold = 12 }) {
+export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, onDoubleTap, threshold = 12 }) {
   const pick = createTapPicker(THREE, camera);
-  let targets = [], sceneId = null, press = null;
+  let targets = [], sceneId = null, press = null, lastTap = null, tapTimer = null;
+  function clearTap(){if(tapTimer!==null)clearTimeout(tapTimer);tapTimer=null;lastTap=null;}
+  function flushTap(){const tap=lastTap;clearTap();if(tap&&enabled()&&tap.sceneId===sceneId&&tap.result)runAction(tap.result.target,tap.result.hit);}
   const listeners = new AbortController();
   const { signal } = listeners;
   function cancel() {
+    clearTap();
     dragDrop?.cancel();
     releasePress();
   }
@@ -91,7 +94,7 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
     if (press?.id !== event.pointerId) return;
     if (!enabled()) { cancel(); return; }
     press.moved ||= tapDistance(event.clientX, event.clientY, press.x, press.y) > threshold;
-    if (press.moved) dragDrop?.move(event);
+    if (press.moved) {clearTap();dragDrop?.move(event);}
   }, { signal });
   canvas.addEventListener('pointerup', event => {
     if (press?.id !== event.pointerId) return;
@@ -103,10 +106,16 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
       finally { cancel(); }
       return;
     }
-    cancel();
-    const result = pick(targets, canvas.getBoundingClientRect(), event.clientX, event.clientY,
-      event.pointerType === 'touch' ? 8 : 0);
-    if (result) runAction(result.target, result.hit);
+    dragDrop?.cancel();releasePress();
+    const b=canvas.getBoundingClientRect();
+    const result = pick(targets,b,event.clientX,event.clientY,event.pointerType === 'touch' ? 8 : 0);
+    if(!onDoubleTap){if(result)runAction(result.target,result.hit);return;}
+    if(lastTap&&event.timeStamp-lastTap.time<=300&&tapDistance(event.clientX,event.clientY,lastTap.x,lastTap.y)<=32){
+      clearTap();if(b.width&&b.height)onDoubleTap((event.clientX-b.left)/b.width,(event.clientY-b.top)/b.height);return;
+    }
+    if(lastTap)flushTap();
+    lastTap={sceneId,x:event.clientX,y:event.clientY,time:event.timeStamp,result};
+    tapTimer=setTimeout(flushTap,300);
   }, { signal });
   for (const name of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(name, event => {
     if (press?.id === event.pointerId) cancel();
