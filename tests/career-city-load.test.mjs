@@ -614,3 +614,29 @@ test('HARBOOT technician mission restores power in three ordered floor-aware ste
  start.act({});assert.equal(row.current,3);
  world.reset();assert.equal(row.current,0);assert.ok(smoke.visible&&!powered.visible&&!holo.visible&&!bridge.visible);
 });
+
+test('HARBOOT recovery cinematic uses a separate camera, restores control and respects reset/reduced motion',async()=>{
+ const {createHarbootMission}=await import('../areas/career-city/office-mission.js');
+ const {infillLots,worldPoint}=await import('../areas/career-city/layout.js');
+ const lot=infillLots.find(l=>l.tower==='slate'),dc={floor:4.59,ceiling:7.71,powered:[],hologram:[]};
+ const scene=new THREE.Scene(),playerCamera=new THREE.PerspectiveCamera();
+ playerCamera.position.set(1,6.27,2);
+ let finished=0,releases=0,guided=0,still=false,shot;
+ const mission=createHarbootMission({THREE,scene,camera:playerCamera,reducedMotion:()=>still},lot,dc,()=>finished++);
+ const controls={guideCamera(look,opts){
+   guided++;assert.equal(typeof look,'function');shot=opts.camera;
+   assert.notEqual(shot,playerCamera);return ()=>{releases++;};
+ }};
+ function start(){mission.interactions[0].act({});mission.interactions[1].act({});mission.interactions[2].act(controls);}
+ start();assert.equal(mission.row.complete,true);assert.equal(guided,1);assert.equal(finished,0);
+ const initial=shot.position.clone();mission.update(1);
+ assert.ok(shot.position.distanceTo(initial)>.1);
+ mission.update(1.4);
+ const [x,z]=worldPoint(lot,-1.55,.90);
+ assert.ok(Math.hypot(shot.position.x-x,shot.position.z-z)<.1);
+ mission.update(3);assert.equal(releases,1);assert.equal(finished,1);
+ assert.deepEqual(playerCamera.position.toArray(),[1,6.27,2]);
+ mission.update(1);assert.equal(finished,1);
+ mission.reset();start();mission.reset();assert.equal(releases,2);assert.equal(finished,1);assert.equal(mission.row.current,0);
+ still=true;start();assert.equal(guided,2);assert.equal(finished,2);
+});
