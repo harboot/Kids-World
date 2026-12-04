@@ -13,6 +13,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   let renderPending = true;
   let lost = false;
   let disposed = false;
+  const zoomFactor = .58;
   let zoomFocus = null;
   let sceneFrame = null;
   function applyFrame(width,height) {
@@ -23,10 +24,11 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     applyZoom(width,height);
     camera.updateProjectionMatrix();
   }
+  const clampFocus = value => Math.max(zoomFactor/2,Math.min(1-zoomFactor/2,value));
   function applyZoom(width,height) {
     if (!width || !height) return;
     if (!zoomFocus) { camera.clearViewOffset(); return; }
-    const factor=.58, w=width*factor,h=height*factor;
+    const w=width*zoomFactor,h=height*zoomFactor;
     const x=Math.max(0,Math.min(width-w,zoomFocus.x*width-w/2));
     const y=Math.max(0,Math.min(height-h,zoomFocus.y*height-h/2));
     camera.setViewOffset(width,height,x,y,w,h);
@@ -98,7 +100,13 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   return {
     camera,
     setSceneFrame(frame) { sceneFrame=frame??null;applyFrame(canvas.clientWidth,canvas.clientHeight);invalidate(); },
-    toggleSceneZoom(x,y) { zoomFocus=zoomFocus ? null : {x,y}; applyZoom(canvas.clientWidth,canvas.clientHeight);invalidate(); },
+    toggleSceneZoom(x,y) { zoomFocus=zoomFocus ? null : {x:clampFocus(x),y:clampFocus(y)}; applyZoom(canvas.clientWidth,canvas.clientHeight);invalidate(); },
+    panSceneZoom(dx,dy) {
+      if(!zoomFocus || !canvas.clientWidth || !canvas.clientHeight) return false;
+      zoomFocus.x=clampFocus(zoomFocus.x-dx*zoomFactor/canvas.clientWidth);
+      zoomFocus.y=clampFocus(zoomFocus.y-dy*zoomFactor/canvas.clientHeight);
+      applyZoom(canvas.clientWidth,canvas.clientHeight);invalidate();return true;
+    },
     resetSceneZoom() { zoomFocus=null;camera.clearViewOffset();invalidate(); },
     capture(scene, target) {
       if (lost || disposed || !scene) return false;
