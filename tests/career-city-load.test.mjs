@@ -618,7 +618,8 @@ test('HARBOOT technician mission restores power in three ordered floor-aware ste
 test('HARBOOT recovery cinematic uses a separate camera, restores control and respects reset/reduced motion',async()=>{
  const {createHarbootMission}=await import('../areas/career-city/office-mission.js');
  const {infillLots,worldPoint}=await import('../areas/career-city/layout.js');
- const lot=infillLots.find(l=>l.tower==='slate'),dc={floor:4.59,ceiling:7.71,powered:[],hologram:[]};
+ const {addHarbootDatacenter}=await import('../areas/career-city/office-datacenter.js');
+ const lot=infillLots.find(l=>l.tower==='slate'),dc=addHarbootDatacenter({part:()=>{},sign:()=>{}},lot,4.47,7.85);
  const scene=new THREE.Scene(),playerCamera=new THREE.PerspectiveCamera();
  playerCamera.position.set(1,6.27,2);
  let finished=0,releases=0,guided=0,still=false,shot;
@@ -629,14 +630,31 @@ test('HARBOOT recovery cinematic uses a separate camera, restores control and re
  }};
  function start(){mission.interactions[0].act({});mission.interactions[1].act({});mission.interactions[2].act(controls);}
  start();assert.equal(mission.row.complete,true);assert.equal(guided,1);assert.equal(finished,0);
+ const powered=scene.getObjectByName('HARBOOT powered server lights'),mesh=powered.children[0];
+ const holo=scene.getObjectByName('HARBOOT active hologram'),ambient=mesh.count;
+ assert.ok(dc.rackPower.length>30&&ambient<dc.powered.length);
+ assert.equal(holo.visible,false);
+ const racks=[...dc.rackPower].sort((a,b)=>a.z-b.z||a.x-b.x);
+ const step=3/racks.length;
+ mission.update(step*1.01);assert.equal(mesh.count,ambient+racks[0].end-racks[0].start);
+ mission.update(step);assert.equal(mesh.count,ambient+racks[0].end-racks[0].start+racks[1].end-racks[1].start);
  const initial=shot.position.clone();mission.update(1);
  assert.ok(shot.position.distanceTo(initial)>.1);
- mission.update(1.4);
+ assert.ok(mesh.count>ambient&&mesh.count<dc.powered.length&&!holo.visible);
+ mission.update(3-2.01*step-1+1e-8);
  const [x,z]=worldPoint(lot,-1.55,.90);
  assert.ok(Math.hypot(shot.position.x-x,shot.position.z-z)<.1);
- mission.update(3);assert.equal(releases,1);assert.equal(finished,1);
+ assert.equal(mesh.count,dc.powered.length);
+ assert.ok(holo.scale.x<.01);
+ mission.update(1);
+ assert.ok(holo.visible&&holo.scale.x>.45&&holo.scale.x<.55);
+ assert.equal(finished,0);
+ mission.update(1.01);assert.equal(releases,1);assert.equal(finished,1);
+ assert.equal(holo.scale.x,1);assert.equal(mesh.count,dc.powered.length);
  assert.deepEqual(playerCamera.position.toArray(),[1,6.27,2]);
  mission.update(1);assert.equal(finished,1);
  mission.reset();start();mission.reset();assert.equal(releases,2);assert.equal(finished,1);assert.equal(mission.row.current,0);
+ assert.equal(mesh.count,0);assert.equal(holo.visible,false);
  still=true;start();assert.equal(guided,2);assert.equal(finished,2);
+ assert.equal(mesh.count,dc.powered.length);assert.equal(holo.scale.x,1);assert.equal(holo.visible,true);
 });
