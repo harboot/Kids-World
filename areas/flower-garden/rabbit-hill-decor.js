@@ -1,6 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
 
-export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition}){
+export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition,placement}){
   const props=[];
   function prop(id,x,z,margin,build){
     const root=addGroup(THREE,scene,id,x,ground(x,z),z);
@@ -8,6 +8,7 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
     const home=root.position.clone();
     const target={id,sceneId:'rabbit-hill',object:root,dragSurface:terrainMesh,
       constrainPosition:p=>constrainPosition(p,margin)};
+    placement.register(root,margin+.12);
     props.push({target,home});return root;
   }
   const cyl=new THREE.CylinderGeometry(1,1,1,12),taper=new THREE.CylinderGeometry(1,.72,1,12);
@@ -55,7 +56,7 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
       for(const dx of [-.45,.36])mesh(round,cream,x+dx*s,s*1.78,z+.13*s,.08,.035,.08,g);
     }
   });
-  prop('decor-rocks',5.6,-1.65,.55,g=>{
+  prop('decor-rocks',6.0,-.95,.55,g=>{
     mesh(facet,matte(0x9faea0),-.23,.23,0,.40,.32,.35,g);
     mesh(facet,matte(0xb7b9a6),.27,.15,.13,.30,.24,.26,g);
   });
@@ -67,6 +68,6 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
   const dragTargets=props.map(p=>p.target);
   return {dragTargets,dropZones:[{id:'decor-ground',sceneId:'rabbit-hill',object:terrainMesh,
     accepts:t=>dragTargets.includes(t),
-    onDrop(t,hit){t.object.position.copy(t.constrainPosition(hit.point.clone()));return true;}}],
+    onDrop(t,hit){const p=placement.resolve(t.object,hit.point);if(!p)return false;t.object.position.copy(p);return true;}}],
     reset(){for(const p of props)p.target.object.position.copy(p.home);}};
 }

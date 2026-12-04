@@ -62,15 +62,17 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   const supply = addGroup(THREE, scene, 'Rabbit Hill carrot supply');
   const pilotCarrots = [-.78, 0, .78].map((dx, i) => {
     const x = (layout?.supplyX ?? 16.5) + dx, z = layout?.supplyZ ?? 8.8;
-    const item = carrot(supply, x, getTerrainHeight(x, z) + .23, z, true);
-    item.rotation.set(Math.PI / 2, 0, (i - 1) * .32);
+    const item = carrot(supply, x, getTerrainHeight(x, z) + (layout?.planted ? -.04 : .23), z, !layout?.planted);
+    item.rotation.set(layout?.planted?0:Math.PI / 2, 0, layout?.planted?0:(i - 1) * .32);
     item.scale.setScalar(2.05);
     return item;
   });
+  const regrow=pilotCarrots.map(()=>0);
   const droppedCarrot = carrot(scene, 0, 0, 0, true);
   droppedCarrot.name = 'Rabbit Hill dropped carrot';
   droppedCarrot.scale.setScalar(1.8);
   droppedCarrot.visible = false;
+  layout?.placement?.register(droppedCarrot,.35);
 
   // Non-rendered terrain-following drop surface: raycast only on release.
   // Sampling the actual terrain avoids placing food inside the hill.
@@ -130,6 +132,7 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   });
 
   const available = () => !signal?.aborted;
+  for(const r of rabbits)layout?.placement?.register(r.root,.56,()=>r.participating?[r.root.position,new THREE.Vector3(r.x,0,r.z),new THREE.Vector3(r.pilotTargetX,0,r.pilotTargetZ)]:[r.root.position]);
   function constrain(point) { if (layout?.constrainPosition) layout.constrainPosition(point); return point; }
   let phase = 'idle';
   let held = false;
@@ -149,6 +152,12 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     const hopping = progress > 0 && progress < 1;
     let px = x + (tx - x) * t;
     let pz = z + (tz - z) * t;
+    if(localFeed && rabbit.feedAngle!==undefined){
+      const cx=droppedCarrot.position.x,cz=droppedCarrot.position.z;
+      const a0=Math.atan2(x-cx,z-cz),r0=Math.hypot(x-cx,z-cz);
+      const a=a0+rabbit.feedAngle*t,dist=r0+(rabbit.feedDistance-r0)*t;
+      px=cx+Math.sin(a)*dist;pz=cz+Math.cos(a)*dist;
+    }
     let hop = hopping && !still ? Math.abs(Math.sin(progress * Math.PI * 8)) * .2 : 0;
     const reacting = (phase === 'idle' || phase === 'waiting' || (pilotFeeding && !rabbit.participating)) && rabbit.reaction > 0 && !still;
     if (reacting) {
@@ -186,8 +195,11 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   function dropCarrot(target, hit) {
     if (!available() || phase !== 'idle' || !pilotCarrots.includes(target.object) || !target.object.visible ||
         !hit?.point || !Number.isFinite(hit.point.x) || !Number.isFinite(hit.point.z)) return false;
-    const {x,z} = constrain(hit.point.clone());
+    const point=layout?.placement ? layout.placement.resolve(droppedCarrot,hit.point,{radius:.35}) : constrain(hit.point.clone());
+    if(!point)return false;
+    const {x,z}=point;
     selectedCarrot = target.object;
+    if(layout?.planted)regrow[pilotCarrots.indexOf(selectedCarrot)]=layout.regrowSeconds??8;
     selectedCarrot.visible = false;
     droppedCarrot.position.set(x, getTerrainHeight(x, z) + .12, z);
     droppedCarrot.rotation.set(Math.PI / 2, 0, .35);
@@ -205,16 +217,26 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     const nearby=rabbits.filter(r=>!r.dragging && Math.hypot(r.root.position.x-x,r.root.position.z-z)<=(layout?.attractionRadius ?? Infinity));
     if (!nearby.length) return;
     rabbits.forEach(r=>{r.participating=false;});
-    nearby.forEach((r,i)=>{
-      r.participating=true;
-      r.pilotStartX=r.root.position.x;r.pilotStartZ=r.root.position.z;
-      const angle=nearby.length===1 ? Math.atan2(r.pilotStartX-x,r.pilotStartZ-z) : i*2*Math.PI/nearby.length;
-      const radius=layout?.feedingRadius ?? .85;
-      const to=constrain(new THREE.Vector3(x+Math.sin(angle)*radius,0,z+Math.cos(angle)*radius));
-      r.pilotTargetX=to.x;r.pilotTargetZ=to.z;
+    nearby.sort((a,b)=>Math.hypot(a.root.position.x-x,a.root.position.z-z)-Math.hypot(b.root.position.x-x,b.root.position.z-z));
+    for(const r of nearby){
+      const sx=r.root.position.x,sz=r.root.position.z,base=Math.atan2(sx-x,sz-z);
+      const radius=layout?.feedingRadius??.85;
+      let chosen=null;
+      for(const d of [radius,radius+.25,radius+.5]){
+        for(const turn of [0,.32,-.32,.64,-.64,.96,-.96,1.28,-1.28]){
+          const p=new THREE.Vector3(x+Math.sin(base+turn)*d,0,z+Math.cos(base+turn)*d),to=constrain(p.clone());
+          if(Math.hypot(p.x-to.x,p.z-to.z)>.07)continue;
+          if(layout?.placement&&!layout.placement.free(r.root,to,.56))continue;
+          chosen={to,turn,d};break;
+        }
+        if(chosen)break;
+      }
+      if(!chosen)continue;
+      r.participating=true;r.pilotStartX=sx;r.pilotStartZ=sz;
+      r.pilotTargetX=chosen.to.x;r.pilotTargetZ=chosen.to.z;r.feedAngle=chosen.turn;r.feedDistance=chosen.d;
       r.reaction=0;r.progress=0;
-    });
-    phase='approach';
+    }
+    if(rabbits.some(r=>r.participating))phase='approach';
   }
 
   const rabbitDrags=layout ? rabbits.map((r,i)=>({
@@ -238,20 +260,24 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     })),
     dragTargets: [...pilotCarrots.map((item, index) => ({
       id: 'rabbit-carrot-' + index, sceneId: 'rabbit-hill', object: item,
-      enabled: () => available() && phase === 'idle' && item.visible,
+      enabled: () => available() && phase === 'idle' && item.visible && regrow[index]<=0,
+      onDragState(active){if(layout?.planted)item.rotation.x=active?Math.PI/2:0;},
     })), ...rabbitDrags, ...(layout ? [groundCarrot] : [])],
     dropZones: [{ id: 'rabbit-hill-ground', sceneId: 'rabbit-hill', object: dropSurface,
       accepts: target => phase === 'idle' && pilotCarrots.includes(target.object), onDrop: dropCarrot },
       ...(layout ? [{id:'rabbit-reposition-ground',sceneId:'rabbit-hill',object:dropSurface,
         accepts:t=>rabbitDrags.includes(t)&&t.enabled(),
         onDrop(t,hit){
-          const r=rabbits[rabbitDrags.indexOf(t)],{x,z}=constrain(hit.point.clone());
+          const r=rabbits[rabbitDrags.indexOf(t)];
+          const p=layout.placement ? layout.placement.resolve(r.root,hit.point) : constrain(hit.point.clone());
+          if(!p)return false;
+          const {x,z}=p;
           r.x=x;r.z=z;r.reaction=0;r.progress=0;
           pose(r,0,true);inviteNearby();return true;
         }},
         {id:'carrot-reposition-ground',sceneId:'rabbit-hill',object:dropSurface,
           accepts:t=>t===groundCarrot&&phase==='waiting',
-          onDrop(t,hit){const {x,z}=constrain(hit.point.clone());droppedCarrot.position.set(x,getTerrainHeight(x,z)+.12,z);inviteNearby();return true;}}] : [])],
+          onDrop(t,hit){const p=layout.placement ? layout.placement.resolve(droppedCarrot,hit.point) : constrain(hit.point.clone());if(!p)return false;const {x,z}=p;droppedCarrot.position.set(x,getTerrainHeight(x,z)+.12,z);inviteNearby();return true;}}] : [])],
     interactions: [
       { ...patch, label: 'Pick carrots', anchorY: .61, radius: 1.9, reachable: nearGround,
         get active() { return available() && !held && phase === 'idle'; }, act: pickCarrots },
@@ -268,6 +294,12 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
     update(dt, player) {
       if (!available()) return;
       elapsed += dt;
+      if(layout?.planted)pilotCarrots.forEach((item,i)=>{
+        if(regrow[i]<=0)return;
+        regrow[i]=Math.max(0,regrow[i]-dt);
+        const growth=THREE.MathUtils.clamp(1-regrow[i]/((layout.regrowSeconds??8)*.45),0,1);
+        item.visible=growth>0;item.scale.setScalar(2.05*Math.max(.12,growth));
+      });
       const still = reducedMotion?.();
       if (phase === 'waiting') inviteNearby();
       if (phase === 'approach' || phase === 'return') {
@@ -296,10 +328,10 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
             crops.forEach(item => { item.visible = true; });
             if (pilotFeeding) {
               droppedCarrot.visible = false;
-              if (selectedCarrot) selectedCarrot.visible = true;
+              if (selectedCarrot && !layout?.planted) selectedCarrot.visible = true;
               selectedCarrot = null;
               pilotFeeding = false;
-              rabbits.forEach(r=>{r.participating=false;});
+              rabbits.forEach(r=>{r.participating=false;r.feedAngle=undefined;});
             }
           }
         }
@@ -310,7 +342,10 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
           droppedCarrot.visible = feedingTime < 2.15;
         } else food.forEach((item, i) => { item.visible = feedingTime < .68 + i * .29; });
         if (feedingTime >= 2.55) {
-          if (pilotFeeding) rabbits.filter(r=>r.participating).forEach(rabbit => { rabbit.pilotStartX = rabbit.x; rabbit.pilotStartZ = rabbit.z; });
+          if (pilotFeeding) rabbits.filter(r=>r.participating).forEach(rabbit => { rabbit.pilotStartX = rabbit.x; rabbit.pilotStartZ = rabbit.z;
+            const a0=Math.atan2(rabbit.x-droppedCarrot.position.x,rabbit.z-droppedCarrot.position.z);
+            const a1=Math.atan2(rabbit.pilotTargetX-droppedCarrot.position.x,rabbit.pilotTargetZ-droppedCarrot.position.z);
+            rabbit.feedAngle=Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0)); });
           phase = 'return';
         }
       }
@@ -328,14 +363,14 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
       selectedCarrot = null;
       movingGroundCarrot = false;
       droppedCarrot.visible = false;
-      pilotCarrots.forEach(item => { item.visible = true; });
+      pilotCarrots.forEach((item,i) => { item.visible = true;item.scale.setScalar(2.05);regrow[i]=0; });
       food.forEach(item => { item.visible = false; });
       crops.forEach(item => { item.visible = true; });
       rabbits.forEach((rabbit, index) => {
         rabbit.x=homes[index][0];rabbit.z=homes[index][1];
         rabbit.progress = 0;
         rabbit.reaction = 0;
-        rabbit.participating=false;rabbit.dragging=false;
+        rabbit.participating=false;rabbit.dragging=false;rabbit.feedAngle=undefined;
         pose(rabbit, index, true);
       });
     },
