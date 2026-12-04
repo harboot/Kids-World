@@ -92,7 +92,7 @@ export function createCourierMission(context,lot,obstacles,playerRadius,canStart
   const ring=new THREE.Group();ring.name='Courier order circle';scene.add(ring);
   kit.part(ring,'ring',0xffd65c,0,.07,0,2.05,1,2.05,true);
   ring.position.set(68.25,0,-29.15);
-  const pickup=createFireCheckpoint(THREE,scene,'Courier pickup checkpoint',4.5);
+  const pickup=createFireCheckpoint(THREE,scene,'Courier pickup checkpoint',4.5,.62);
   const delivery=createFireCheckpoint(THREE,scene,'Courier delivery checkpoint');
   const [px,pz]=worldPoint(lot,0,-1.22),pick={x:px,z:pz,y:curb};
   const actor=createServicePerson(THREE,kit,scene,'courier','Courier cinematic player',['#d5a17a','#278b78','#344b59','#382921',1.74]);
