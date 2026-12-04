@@ -1,5 +1,5 @@
 {
-  "version": "346d59fbc671bb2b9a270c8058144632cb5ea0e53dbdd4ab2f0b9f67a2afa84d",
+  "version": "b3be6529106e640e7ac9ef3838dcb1a29199df18533fff5b71723a0710a2dd76",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "7d9b31cd36854317db1e394f8059f9ce3dab52a06005b74cfca67967658a9e31"
+      "revision": "98b423d5bfdee06926eb06621c0d0e2ee07ca9ee57a180ef4aff912dd82def89"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -175,7 +175,7 @@
     },
     {
       "path": "./areas/career-city/emergency-people.js",
-      "revision": "62760efbbee4f6aa23bb74a1daa4c306d1632b992a22af6e97807780f02b0fcd"
+      "revision": "d3fb88603d54641a94cfd4ae0452b822a11e42d468c9b9b748fa8db3a71cb089"
     },
     {
       "path": "./areas/career-city/emergency-stations.js",
@@ -219,7 +219,7 @@
     },
     {
       "path": "./areas/career-city/index.js",
-      "revision": "c773e16d85e4f09b3cd222510241d0bcae91dba6b0138775d065878582d41ca3"
+      "revision": "37a8896f5909cfb65cce8d8216236172d0d3dd66fe3efa16da99fbd6dc37df27"
     },
     {
       "path": "./areas/career-city/infill.js",
@@ -272,6 +272,10 @@
     {
       "path": "./areas/career-city/office-lobby.js",
       "revision": "fa9f555d2072f41c52c4aafb2c61ff343c7f0bb1cb814ccdb6bc55d9462df353"
+    },
+    {
+      "path": "./areas/career-city/office-people.js",
+      "revision": "ee25057c1a17042d02d6b50d9ac7d50a3fb868c27705218aee02c0192719c6bb"
     },
     {
       "path": "./areas/career-city/office-rooftop.js",
