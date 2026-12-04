@@ -160,7 +160,7 @@ test('Firefighter automatically sprays at five scenes and completes after parkin
     assert.equal(h.prompt().active, false);
     assert.equal(h.object('House fire').position.x, point.x);
     assert.deepEqual([beam.position.x, beam.position.z], [point.roadX, point.roadZ]);
-    assert.equal(beam.children[0].material.color.getHex(), 0xff3a35);
+    assert.equal(beam.children[0].material.color.getHex(), 0xffd34d);
     const yaw = point.roadX === -96 || point.roadX === 97 ? 0 : Math.PI / 2;
     if (index === 0) {
       h.run(0.8);
@@ -183,7 +183,7 @@ test('Firefighter automatically sprays at five scenes and completes after parkin
     assert.equal(h.object('House fire').visible, false);
     assert.equal(h.object('Fire engine water').visible, false);
     assert.equal(h.prompt().active, false);
-    assert.equal(beam.children[0].material.color.getHex(), 0xffcb5b);
+    assert.equal(beam.children[0].material.color.getHex(), 0xffd34d);
     assert.ok(Math.abs(beam.position.x - home.x) < 0.05);
     if (index === 0) {
       h.travel(fire, truck.position.x, -20);
@@ -309,7 +309,7 @@ test('Paramedic responds to each crash, automatically rescues the patient and re
     h.board(medical);h.run(.7,{x:0,y:-1});
     assert.equal(wreck.visible,true);assert.equal(debris.visible,true);
     assert.equal(patient.visible,true);assert.equal(stretcher.visible,false);
-    assert.equal(beam.visible,true);assert.equal(beam.children[0].material.color.getHex(),0xff3a35);
+    assert.equal(beam.visible,true);assert.equal(beam.children[0].material.color.getHex(),0xffd34d);
     assert.deepEqual([beam.position.x,beam.position.z],[point.checkpoint.x,point.checkpoint.z]);
     assert.equal(h.prompt().active,false);
     assert.ok(h.world.obstacles.some(o=>o.dynamicCollision&&o.footprint?.x===wreck.position.x&&o.height>0));
@@ -329,7 +329,7 @@ test('Paramedic responds to each crash, automatically rescues the patient and re
     assert.ok(crew.every(a=>!a.visible));
     assert.equal(h.row(medical.id).complete,false);
     assert.equal(h.row(medical.id).current,1);
-    assert.equal(beam.visible,true);assert.equal(beam.children[0].material.color.getHex(),0xffcb5b);
+    assert.equal(beam.visible,true);assert.equal(beam.children[0].material.color.getHex(),0xffd34d);
     h.relocateVehicle(medical,home.x,home.z,0);
     assert.equal(h.row(medical.id).complete,true);
     assert.equal(beam.visible,false);
@@ -373,7 +373,7 @@ test('Police captures from the patrol car and completes only after returning to 
     assert.equal(h.row(police.id).current,1);
     assert.equal(h.row(police.id).complete,false);
     assert.equal(beam.visible,true);
-    assert.equal(beam.children[0].material.color.getHex(),0xffcb5b);
+    assert.equal(beam.children[0].material.color.getHex(),0xffd34d);
     assert.equal(h.prompt().active,false);
     h.relocateVehicle(police,home.x,home.z,0);
     assert.equal(h.row(police.id).complete,true);

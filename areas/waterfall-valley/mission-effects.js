@@ -1,3 +1,4 @@
+import { createMissionCheckpoint } from '../../core/mission-checkpoint.js';
 import { seededRandom } from '../../core/random.js';
 import { PLAYER_ONLY_LAYER } from '../../core/render-layers.js';
 
@@ -61,27 +62,13 @@ export function createBursts(THREE, scene, touch) {
   };
 }
 
-export function checkpointBeam(THREE, scene, name, point, base, top, color, width) {
-  const group = new THREE.Group();
-  group.name = name;
-  group.position.set(point.x,point.y,point.z);
-  const height = Math.max(0.4,top-base);
-  const outer = new THREE.Mesh(new THREE.CylinderGeometry(width*0.85,width,height,16,1,true),
-    new THREE.MeshBasicMaterial({
-      color, transparent:true, opacity:0.225, depthWrite:false, side:THREE.DoubleSide, toneMapped:false,
-    }));
-  outer.position.y=(base+top)/2-point.y;
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(width*0.21,width*0.32,height,8,1,true),
-    new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.56,depthWrite:false,toneMapped:false}));
-  core.position.y=outer.position.y;
-  const ring = new THREE.Mesh(new THREE.RingGeometry(width*1.03,width*1.16,28).rotateX(-Math.PI/2),
-    new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.62,depthWrite:false,toneMapped:false}));
-  ring.position.y=base-point.y;
-  group.add(outer,core,ring);
-  group.traverse(node=>node.layers.set(PLAYER_ONLY_LAYER));
-  group.visible=false;
-  scene.add(group);
-  return group;
+export function checkpointBeam(THREE,scene,name,point,base,width){
+ const checkpoint=createMissionCheckpoint(THREE,scene,{name,radius:width*1.16,beamWidth:width,layer:PLAYER_ONLY_LAYER});
+ checkpoint.show(point);
+ // Preserve the mission's anchor coordinates and water/rail surface offset.
+ for(const child of checkpoint.root.children)child.position.y+=base-point.y;
+ checkpoint.clear();
+ return checkpoint.root;
 }
 
 /** Terrain-following marker for collectible or mineable objects. */

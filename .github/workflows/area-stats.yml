@@ -28,7 +28,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - name: Smoke-test Career City before publishing
-        run: node --test tests/cinematic.test.mjs tests/career-city-load.test.mjs tests/career-city-emergency.test.mjs
+        run: node --test tests/cinematic.test.mjs tests/career-city-load.test.mjs tests/career-city-emergency.test.mjs tests/career-city-courier.test.mjs tests/shared-mission-checkpoint.test.mjs
       - run: node scripts/generate-area-stats.mjs
       - run: node scripts/generate-pwa-manifest.mjs
       - run: node scripts/generate-pwa-manifest.mjs --check

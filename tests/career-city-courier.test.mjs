@@ -34,7 +34,7 @@ test('Sunset Mart courier automatically receives, collects, boards, delivers and
   tick(3);assert.ok(row.complete);assert.equal(row.current,row.total);
   assert.equal(lease.prompt.active,true);assert.ok(!customer.visible&&!delivery.visible);
   assert.equal(completed,0,'courier alone cannot complete Career City');
-  world.reset();assert.ok(row.complete&&ring.visible&&!lease?.camera);
+  lease=null;world.reset();assert.ok(row.complete&&ring.visible&&!lease?.camera);
   assert.equal(bike.position.x,courierParking.x);
   world.unload();assert.ok(!ring.visible&&!customer.visible);
 });

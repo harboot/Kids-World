@@ -51,10 +51,10 @@ export function createValleyMissions({
   const entranceVisited=[false,false];
   const trainVisited=[false,false,false];
   const boatBeam=checkpointBeam(THREE,scene,'Boat Ride checkpoint',BOAT_CHECKPOINT,
-    LAKE_LEVEL+0.052,BOAT_CHECKPOINT.y+4.0,0x67dcef,0.99);
+    LAKE_LEVEL+0.052,0.99);
   const rails=trainCheckpoints(mine);
   const railBeams=rails.map((point,i)=>checkpointBeam(THREE,scene,'Mine Train checkpoint '+(i+1),point,
-    point.y+0.23,Math.min(point.y+4.6,getCeilingHeight(point.x,point.z,point.y)-0.12),0xf5b861,0.74));
+    point.y+0.23,0.74));
   let previousBoat=0, previousTrain=0, badgeReported=false, hint='';
 
   function isComplete(id){return byId.get(id).complete;}
