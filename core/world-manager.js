@@ -21,7 +21,7 @@ export function areaURL(url, id) {
   return target;
 }
 
-const visitServices = ['isPlaying', 'playCue', 'setMusicDuck', 'notify', 'carryPlayer', 'completeLevel'];
+const visitServices = ['isPlaying', 'playCue', 'setMusicDuck', 'notify', 'carryPlayer', 'completeLevel', 'guideCamera'];
 
 export class AreaInitializationError extends Error {
   constructor(id, cause) {

@@ -50,7 +50,7 @@ function registerActorFootprint(obstacles, width, depth, height) {
 }
 
 export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obstacles, bounds, playerRadius,
-  reducedMotion = () => false, playCue = () => {}, notify = () => {}, completeLevel = () => {}, idleHint = () => 'Drive an emergency vehicle to take a call.', random }) {
+  reducedMotion = () => false, playCue = () => {}, notify = () => {}, completeLevel = () => {}, idleHint = () => 'Drive an emergency vehicle to take a call.', canBoardExternal = () => true, random }) {
   const kit = createEmergencyModels(THREE);
   const cinematic=createCinematicEngine({THREE,hud,signal});
   const fleet = Object.fromEntries(services.map(service => [service.id, {
@@ -419,11 +419,12 @@ export function buildEmergencyServices({ THREE, scene, camera, hud, signal, obst
   }
 
   return {
+    get busy(){return !!mission.active||Object.values(fleet).some(entry=>entry.driving?.active);},
     connect(visit) {
       world = visit;
       for (const entry of Object.values(fleet)) {
         const { service, model } = entry;
-        const canBoard = () => !Object.values(fleet).some(other => other !== entry && other.driving?.active) &&
+        const canBoard = () => canBoardExternal() && !Object.values(fleet).some(other => other !== entry && other.driving?.active) &&
           (!mission.active || (mission.active.id === service.id &&
             !['rescuing', 'arresting'].includes(mission.active.phase)));
         const traversal = { getVehicleExitHeight: (x, z) => floorHeight(visit, x, z, 0.2) };

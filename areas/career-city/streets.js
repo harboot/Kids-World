@@ -186,6 +186,7 @@ function paveNetwork(THREE, scene, city, routes, halfWidth, walkWidth, height, c
 
 export function addStreets(THREE, scene, city) {
   const driveways = [
+    {x:70.5,z:-27,yaw:0,width:3.2}, // Sunset Mart delivery motorcycle exit
     ...workplaceLots.filter(lot=>lot.id!=='school').map(lot => {
       const { openings } = siteFootprint(sites[lot.id]);
       const first = openings[0], last = openings.at(-2);
@@ -215,6 +216,7 @@ export function addStreets(THREE, scene, city) {
   }
 
   function occupiedByDriveway(x, z) {
+    if(Math.hypot(x-70.5,z+27)<3.0)return true;
     if (parkingLots.some(lot => {
       const [x0, z0] = worldPoint(lot, 0, lot.curbDistance);
       return Math.hypot(x - x0, z - z0) < 3.8;
