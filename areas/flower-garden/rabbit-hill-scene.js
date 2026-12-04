@@ -171,7 +171,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const decor=addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition,placement});
   const layout={
     patch:{x:-20,z:-15},tray:{x:20,z:-15},
-    homes:[[-3.6,1.25,0xe6daca,.25],[-2.05,-2.15,0xc49c79,.2],[.4,-2.6,0xf7efe2,-.1],[3.45,-1.35,0xa38472,-.35],[3.6,.85,0xd1baa5,-.4]],
+    homes:[[-3.6,1.25,0xe6daca,.25],[.4,-2.6,0xf7efe2,-.1],[3.6,.85,0xa38472,-.4]],
     rabbitScale:1.7,feedingRadius:1.12,attractionRadius:3.2,supplyX:0,supplyZ:trayZ,
     dropSurface:terrainMesh,constrainPosition,placement,planted:true,regrowSeconds:8,
   };
@@ -188,6 +188,6 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   }
   const config={id:'rabbit-hill',title:'Rabbit Hill',position:[0,4.1,9.5],target:[0,.95,-1.7],framing:{referenceAspect:16/9,verticalFov:62,minVerticalFov:48},renderScene:scene};
   rabbits.reset();updateShadows();
-  return {scene,config,tapTargets:[...rabbits.tapTargets,...apples.tapTargets],dragTargets:[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets,...treeTargets],dropZones:[...rabbits.dropZones,...apples.dropZones,...decor.dropZones,{id:'hill-tree-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>treeTargets.includes(t),onDrop(t,hit){const p=placement.resolve(t.object,hit.point,{margin:.8});if(!p)return false;t.object.position.copy(p);return true;}}],
+  return {scene,config,tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets],dragTargets:[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets,...treeTargets],dropZones:[...rabbits.dropZones,...apples.dropZones,...decor.dropZones,{id:'hill-tree-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>treeTargets.includes(t),onDrop(t,hit){const p=placement.resolve(t.object,hit.point,{margin:.8});if(!p)return false;t.object.position.copy(p);return true;}}],
     update(dt){rabbits.update(dt,null);apples.update(dt);life.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}};
 }
