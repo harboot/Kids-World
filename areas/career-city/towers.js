@@ -20,7 +20,7 @@ const designs = {
     balconies: 'center', crown: 'gable',
   },
   slate: {
-    body: 0x344e60, trim: 0xa1b8c8, glass: 0x42788d, facade: 'vertical', rise: 3.38, lobby: 4.35,
+    body: 0x152335, trim: 0xa1b8c8, glass: 0x42788d, facade: 'vertical', rise: 3.38, lobby: 4.35,
     step: { floors: 2, width: 0.8, depth: 0.84, x: -0.058 }, crown: 'mast', solar: true,
   },
   terraces: {

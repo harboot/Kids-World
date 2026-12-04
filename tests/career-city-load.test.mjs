@@ -352,6 +352,7 @@ test('HARBOOT new exterior preserves lobby and rooftop mission',async()=>{
  const {default:city}=await areas['career-city'].loadModule();
  const scene=new THREE.Scene(),world=city.load({THREE,scene});
  assert.equal(scene.children.filter(o=>o.name==='HARBOOT 3D lettering').length,2);
+ assert.ok(scene.children.some(o=>o.isInstancedMesh&&o.material.isMeshBasicMaterial&&/luminous/.test(o.name)));
  const up=world.interactions.find(i=>i.label==='Go up to rooftop');
  let dest;up.act({relocate:p=>{dest=p;}});
  assert.equal(dest.elevation,roof.deck);
@@ -370,7 +371,9 @@ test('HARBOOT sci-fi exoskeleton has broad diagonal armor and bounded static geo
  assert.ok(armor.every(p=>p[3]<top-rise));
  const glass=parts.filter(p=>p[1]===0x204c69&&p[3]>podium&&p[6]>rise*3);
  assert.ok(glass.length>=6,'multi-storey vertical glazing');
- assert.ok(parts.length<290,'Static facade instance budget: '+parts.length);
+ assert.ok(parts.length<390,'Static facade instance budget: '+parts.length);
+ assert.ok(parts.filter(p=>p[8]?.unlit&&p[1]===0x53f5ff).length>=40);
+ assert.ok(parts.some(p=>p[8]?.unlit&&p[1]===0xd65aff));
  assert.ok(signs.some(p=>p[0]==='HARBOOT'));
 });
 
@@ -517,4 +520,17 @@ test('School child seat and additional room/outdoor NPC animations',async()=>{
  const guard=scene.getObjectByName('School security guard'),before=guard.getObjectByName('head').rotation.y;
  world.update(.4,guard.position);
  assert.notEqual(guard.getObjectByName('head').rotation.y,before);
+});
+
+test('HARBOOT lobby redesign preserves original floor, lift and furniture collision footprints',async()=>{
+ const {addSlateLobby,slateElevator:e}=await import('../areas/career-city/office-lobby.js');
+ const {curb}=await import('../areas/career-city/streets.js');
+ const parts=[],collisions=[];
+ addSlateLobby({part:(...p)=>parts.push(p),collide:(...p)=>collisions.push(p),sign:()=>{}},7.8,24,{lobby:4.35});
+ assert.ok(parts.every(p=>p.slice(2,8).every(Number.isFinite)&&p.slice(5,8).every(v=>v>0)));
+ assert.ok(collisions.some(p=>p[0]===0&&p[1]===0&&p[2]===7.8&&p[3]===24&&p[4]===curb));
+ assert.ok(collisions.some(p=>p[0]===0&&p[1]===e.entranceZ&&p[2]===e.width));
+ assert.ok(collisions.some(p=>p[0]===2.38&&p[1]===6&&p[2]===2.06&&p[3]===1.03));
+ assert.equal(parts.filter(p=>p[0]==='tire'&&p[8]?.unlit).length,6);
+ assert.ok(parts.filter(p=>p[8]?.unlit).length>40);
 });
