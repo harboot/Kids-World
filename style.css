@@ -366,10 +366,10 @@ kbd {
 #game[data-camera-mode] .guided-navigation,
 #game[data-camera-mode] .hud { visibility:hidden; }
 #scene-camera-controls {position:absolute;z-index:101;bottom:calc(10px + env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;}
-.camera-center {display:flex;align-items:center;justify-content:center;gap:6px;}
+.camera-center {grid-column:2;display:flex;align-items:center;justify-content:center;gap:6px;}
 #scene-camera-controls button {border:0;border-radius:18px;background:#253e29ed;color:white;font-weight:700;height:40px;min-width:42px;padding:0 12px;}
 #scene-camera-prev,#scene-camera-next {font-size:28px;}
-#scene-camera-angle {justify-self:start;background:#253e29ed;color:white;border-radius:18px;padding:8px 12px;font-weight:700;}
-#scene-photo-back {justify-self:end;}
+#scene-photo-back {grid-column:3;justify-self:end;}
+#scene-camera-controls button:disabled {opacity:.55;}
 #scene-photo {padding-bottom:56px;}
 #scene-photo-image {max-height:100%;}
