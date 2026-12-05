@@ -1,1 +1,2 @@
-export const PLAYER_ONLY_LAYER = 1;
+// Compatibility only for unmigrated maps and historical tests. Not part of the Kids World runtime.
+export * from '../legacy/core/render-layers.js';
