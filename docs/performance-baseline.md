@@ -93,3 +93,11 @@ Hardware GPU and physical Android results are pending. The VM exposed no GPU dev
 - Area navigation: root picker, history, failed imports, timeout, WebGL context loss, pause and BFCache.
 - Shared models, audio, statistics, standalone scene export, PWA cache and release.
 - Use `node --test` for the comprehensive regression suite and the release workflow for reproducibility. Do not treat removed exploration mechanics as requirements for new scenes.
+
+
+### Phase 7D — Flower Garden inventory
+The assembled scene retains 248 meshes / 45,638 triangles. Local CPU-only benchmark
+(5 cycles, 1,500 update samples): build median 31.119 ms, update median 0.013 ms,
+update p95 0.044 ms, unload median 0.869 ms. Inventory uses existing roots and
+the CORE shared renderer preview; no extra persistent model or WebGL context.
+GPU/mobile frame timing and touch smoke tests still require a real browser/device.

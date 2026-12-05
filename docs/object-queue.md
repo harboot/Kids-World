@@ -2,7 +2,7 @@
 
 An independent scene may return an optional `objectQueue` array from its factory.
 The live game mounts it on scene change; scenes that omit it are unchanged. The
-exporter and benchmark still build the complete scene. Phase 7D will opt Rabbit Hill in.
+exporter and benchmark still build the complete scene. Phase 7D opts Rabbit Hill in with 16 durable movable roots.
 
 ```js
 import { createQueuedGroundItem } from '../../core/object-queue.js';
@@ -33,3 +33,11 @@ home positions and gated behavior in onPlaced. Use a custom item.place(point, hi
 for specialized object logic; return false to reject without side effects. Preserve
 the normal scene reset for exports and benchmark. The queue doesn't own or dispose
 model geometry/materials, and previews are not persisted.
+
+
+Rabbit Hill uses its existing drop zones to preserve footprint snapping and rabbit
+home updates. Sequence: apple tree, four meadow trees, six decoration groups,
+basket, three rabbits and squirrel. Terrain, path, fence, scenery, planted carrots
+and burrow remain in place. Apples and carrots are repeatable activity items, not
+separate inventory entries. Hidden rabbits are excluded from food attraction and
+their contact shadows are hidden; placed actors remain interactive.
