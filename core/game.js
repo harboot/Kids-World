@@ -135,6 +135,8 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   });
   const interactiveScenes = createInteractiveSceneManager({
     fade: explorationFade,
+    resolveScene: (entry, index) => worlds.active?.sceneSession ? worlds.selectScene(index) : entry,
+    onError(error) { console.error('Scene could not load; keeping current scene.', error); },
     applyCamera(scene) {
       view.resetSceneZoom();
       view.setSceneFrame(scene.framing);
@@ -147,8 +149,9 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       closePhoto();
       worlds.active?.area.onInteractiveSceneChange?.(scene);
       view.sceneChanged();
-      tapInteractions.setScene(scene?.id ?? null, worlds.active?.area.tapTargets ?? []);
-      dragDrop.setScene(scene?.id ?? null, worlds.active?.area.dragTargets ?? [], worlds.active?.area.dropZones ?? []);
+      const targets = worlds.active?.sceneSession?.current ?? worlds.active?.area;
+      tapInteractions.setScene(scene?.id ?? null, targets?.tapTargets ?? []);
+      dragDrop.setScene(scene?.id ?? null, targets?.dragTargets ?? [], targets?.dropZones ?? []);
       if (scene) {
         game.dataset.scene = scene.id;
         game.querySelector('#scene-position').textContent = (index + 1) + ' / ' + count;
@@ -271,7 +274,8 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     });
   }
 
-  function preparePresentation({ area }) {
+  function preparePresentation({ area, sceneSession }) {
+    if (sceneSession) return { scenes: sceneSession.entries };
     const scenes = validateInteractiveScenes(area.interactiveScenes);
     validateTapTargets(area.tapTargets ?? [], scenes);
     validateDragTargets(area.dragTargets ?? [], area.dropZones ?? [], scenes);

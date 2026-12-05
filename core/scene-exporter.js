@@ -60,7 +60,7 @@ async function buildSceneJSON(id, { areas, loadThree, document }) {
     });
     const visit = await world.load(id);
     const { definition } = visit;
-    const scene = visit.area.interactiveScenes[0].renderScene ?? visit.scene;
+    const scene = visit.sceneSession?.current?.config.renderScene ?? visit.area.interactiveScenes?.[0]?.renderScene ?? visit.scene;
     scene.name = definition.title;
     stage = 'serialize the scene';
     return serializeScene(THREE, scene, camera);
