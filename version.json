@@ -1,5 +1,5 @@
 {
-  "version": "54570aa604b8c24f31031d99755fd58757a083774b464f1c4cd4846c596b66e8",
+  "version": "a7c61017e3041288258dd183a590c1c7e583aa4fdd008baee8e7ff81b7a373e7",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "c08c3d4a658d691e67c912c900e01bdeecc447755fc3cab9c9f08614d7ea531d"
+      "revision": "8d95dc3c3529b7e4c3f31aa32f01a1d565e3b31135c54f945d89ca668ca810e1"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -127,11 +127,11 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "89690b0293e27c93d0ab14173fffc7300b27d62b1ecd02df2033b9705dea61f2"
+      "revision": "c83212b3a53dcdc7210efeab8ac3f3f57750b7e18a67e014b07571186b48a08a"
     },
     {
       "path": "./core/object-queue.js",
-      "revision": "89b90dd0855bbb3085c716429eb6f5ff800e7d934086eea818544ee909133b3f"
+      "revision": "05b82150f62e3db319b60ffcf41d4b113662959bb37c1e9bf85fe5d5a258f674"
     },
     {
       "path": "./core/object-spawner.js",
