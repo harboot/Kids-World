@@ -128,3 +128,7 @@ triangles total; idle visible meshes and triangles remain 248 / 55,188.
 Five cycles, 1,500 update samples: build median 31.857 ms, update median
 0.015 ms, P95 0.038 ms, unload median 1.361 ms. Hardware GPU/mobile and
 subjective audio listening validation remain pending.
+
+### Duck Pond — Phase 2A environment
+
+The second Flower Garden scene uses the existing standard camera and arena, lazy scene lifecycle, native frustum culling, shared tree/flower models, batched scenery and an instanced wind update. The continuous pond terrain includes its bank and path as neighboring material bands; water uses one opaque gradient mesh. Only a small local grass batch and three cloud groups animate; distance throttling is not needed in this bounded fixed-camera composition. No legacy collision, additional renderer, or post-processing. Interactive placement, ripple animation and animal models are deferred to later phases. Scene-specific CPU/GPU measurements and visual checks are pending Phase 2F.
