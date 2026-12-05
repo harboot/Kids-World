@@ -29,10 +29,16 @@ function add(parent, tag, text) {
 export function createBenchmarkReport(game, url) {
   const panel = add(game, 'section');
   panel.className = 'benchmark-panel';
-  panel.setAttribute('aria-label', 'Benchmark results');
+  panel.setAttribute('aria-label', 'Benchmark');
   const heading = add(panel, 'h1', 'Scene benchmark');
   const status = add(panel, 'p', 'Preparing benchmark…');
   status.setAttribute('role', 'status');
+  const indicator = add(panel, 'div');
+  indicator.className = 'benchmark-progress';
+  const bar = add(indicator, 'progress');
+  bar.setAttribute('aria-label', 'Benchmark progress');
+  const countdown = add(indicator, 'span');
+  countdown.setAttribute('role', 'timer');
   const links = add(panel, 'div');
   links.className = 'benchmark-actions';
   const back = new URL(url);
@@ -42,12 +48,23 @@ export function createBenchmarkReport(game, url) {
   rerun.href = url.href;
   rerun.hidden = true;
 
+  function stop(message) {
+    status.textContent = message;
+    indicator.hidden = true;
+  }
+
   return {
     title(scene) { heading.textContent = scene + ' benchmark'; },
     status(message) { status.textContent = message; },
+    progress(remaining, total) {
+      if (bar.max !== total) bar.max = total;
+      bar.value = total - remaining;
+      countdown.textContent = remaining + ' s remaining';
+    },
+    stop,
     show(result) {
       panel.dataset.results = 'true';
-      status.textContent = result.status === 'complete' ? 'Benchmark complete' : result.interruption;
+      stop(result.status === 'complete' ? 'Benchmark complete' : result.interruption);
       rerun.hidden = false;
       const urls = [];
       addEventListener('pagehide', event => {

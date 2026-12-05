@@ -54,7 +54,7 @@ export const defaultScenarios = [
 
 // Each completed interval belongs to the workload rendered at its start. The
 // first callback after the deadline closes the last interval without rendering.
-export function runBenchmark({ scenarios, api, render, onPhase, signal }) {
+export function runBenchmark({ scenarios, api, render, onPhase, onProgress, signal }) {
   if (scenarios.reduce((total, scene) => total + scene.durationMs, 0) !== durationMs ||
       scenarios.some(scene => scene.durationMs <= 0)) {
     throw new RangeError('Benchmark scenarios must partition 60 seconds');
@@ -72,6 +72,15 @@ export function runBenchmark({ scenarios, api, render, onPhase, signal }) {
     let phaseIndex = 0;
     let stepIndex = 0;
     let phaseOffset = 0;
+    let lastRemaining;
+
+    // Avoid repainting the indicator for every measured frame.
+    function reportProgress(elapsed, total) {
+      const remaining = Math.ceil((total - elapsed) / 1000);
+      if (remaining === lastRemaining) return;
+      lastRemaining = remaining;
+      onProgress?.(remaining, total / 1000);
+    }
 
     function finish(error) {
       cancelAnimationFrame(request);
@@ -106,6 +115,7 @@ export function runBenchmark({ scenarios, api, render, onPhase, signal }) {
         if (sample && ms > 0) phase.samples.push({ ...sample, ms });
         warmupStart ??= stamp;
         if (stamp - warmupStart < warmupMs) {
+          reportProgress(stamp - warmupStart, warmupMs);
           render(ms, true, false);
         } else {
           measurementStart ??= stamp;
@@ -124,6 +134,7 @@ export function runBenchmark({ scenarios, api, render, onPhase, signal }) {
             stepIndex = 0;
             onPhase(phase.scenario);
           }
+          reportProgress(elapsed, durationMs);
           const { steps = [], tick, animate = true } = phase.scenario;
           const local = stamp - phaseStart;
           while (stepIndex < steps.length && local >= steps[stepIndex].at) {

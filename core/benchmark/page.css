@@ -21,6 +21,17 @@
 }
 .benchmark-panel h1 { font-size: 1.2rem; margin: 0; }
 .benchmark-panel p { margin: .55em 0; }
+.benchmark-progress {
+  display: grid;
+  gap: 4px;
+  min-inline-size: min(14rem, 55vw);
+  font-variant-numeric: tabular-nums;
+}
+.benchmark-progress progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #366748;
+}
 .benchmark-actions { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: .7em 0; }
 .benchmark-actions a { color: #285337; text-underline-offset: .2em; }
 .benchmark-table { overflow-x: auto; }
