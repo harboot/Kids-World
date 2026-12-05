@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
-import {addSnowTerrain} from '../areas/snow-basin/terrain.js';
 import {createTerrain,drawTerrain} from '../areas/flower-garden/garden-terrain.js';
 import {createCollisionGrid} from '../core/collision-grid.js';
 import {overlaps,PLAYER_RADIUS} from '../core/movement.js';
 test('chunked terrain retains ground height and valid material groups',()=>{
- for(const kind of ['snow','garden']){
+ for(const kind of ['garden']){
   const scene=new THREE.Scene();
   let height;
-  if(kind==='snow')height=addSnowTerrain(THREE,scene,64,64).getGroundHeight;
-  else {const terrain=createTerrain(48,48);drawTerrain(THREE,scene,terrain);height=terrain.getTerrainHeight;}
+  {const terrain=createTerrain(48,48);drawTerrain(THREE,scene,terrain);height=terrain.getTerrainHeight;}
   assert.ok(scene.children.length>1);
   const ray=new THREE.Raycaster();
   for(let x=-15;x<=15;x+=2.3)for(let z=-15;z<=15;z+=2.1){

@@ -53,28 +53,11 @@ async function fixture(changes = {}, entries = manifest.files, optionalEntries =
   return { manifest: { version: await versionFor(files, onDemandFiles), files, onDemandFiles }, payloads };
 }
 
-test('checked-in release matches every runtime file and the worker version changes with releases', () => {
-  execFileSync(process.execPath, ['scripts/generate-pwa-manifest.mjs', '--check'], {
-    cwd: root,
-  });
-  const paths = manifest.files.map(file => file.path);
-  for (const path of ['./vendor/three.core.min.js', snowEntry, './stats.html', './area-stats.json', './area-catalog.js']) {
-    assert.ok(paths.includes(path), path);
-  }
-  for (const area of ['arendelle-village', 'flower-garden', 'frozen-castle', 'military-base',
-    'princess-gallery', 'snow-basin', 'wooden-house']) {
-    for (const file of ['metadata.js', 'index.js', 'music.js', area + '.jpg']) {
-      const path = `./areas/${area}/${file}`;
-      assert.ok(paths.includes(path), path);
-    }
-  }
-  assert.ok(!paths.includes(previousSnowEntry));
-  assert.ok(paths.every(path => !path.startsWith('./tests/')));
-  assert.deepEqual(paths.filter(path => path.startsWith('./areas/secret-apartment/')),
-    [hiddenThumbnail]);
-  for (const file of ['metadata.js', 'index.js', 'music.js']) {
-    assert.ok(manifest.onDemandFiles.some(({ path }) => path === './areas/secret-apartment/' + file));
-  }
+test('checked-in release matches active Flower Garden and excludes removed areas', () => {
+  execFileSync(process.execPath, ['scripts/generate-pwa-manifest.mjs', '--check'], { cwd: root });
+  const paths = [...manifest.files, ...manifest.onDemandFiles].map(file => file.path);
+  assert.ok(paths.includes('./areas/flower-garden/index.js'));
+  assert.deepEqual([...new Set(paths.filter(path => path.startsWith('./areas/')).map(path => path.split('/')[2]))], ['flower-garden']);
 });
 
 test('the game entry and pinned Three.js resolve from local modules', async () => {
@@ -99,65 +82,11 @@ async function releaseWorkspace(t) {
   return { fixtureRoot, generate };
 }
 
-test('new hidden files change the release identity without altering mandatory files', async t => {
-  const { fixtureRoot, generate } = await releaseWorkspace(t);
-  const area = join(fixtureRoot, 'areas', 'secret-apartment');
-  await mkdir(join(area, 'tests'), { recursive: true });
-  await writeFile(join(area, 'README.md'), '# Area development notes');
-  await writeFile(join(area, 'tests', 'fixture.json'), '{}');
-  await writeFile(join(area, 'area.test.mjs'), '// Test');
-  assert.doesNotThrow(() => generate('--check'));
-  await writeFile(join(area, 'extra.png'), 'example image bytes');
-  assert.throws(() => generate('--check'), /version\.json is out of date/);
-  assert.equal(await readFile(join(fixtureRoot, 'version.json'), 'utf8'), await readFile(new URL('version.json', root), 'utf8'));
-  generate();
-  assert.doesNotThrow(() => generate('--check'));
-  const generated = JSON.parse(await readFile(join(fixtureRoot, 'version.json'), 'utf8'));
-  assert.deepEqual(generated.files, manifest.files);
-  assert.ok(generated.onDemandFiles.some(file => file.path === './areas/secret-apartment/extra.png'));
-  assert.notEqual(generated.version, manifest.version);
-  assert.ok((await readFile(join(fixtureRoot, 'sw.js'), 'utf8')).includes(generated.version));
-});
-
-test('classifies new public areas and verifies transitive module and asset dependencies', async t => {
-  const { fixtureRoot, generate } = await releaseWorkspace(t);
-  const write = (path, contents) => writeFile(join(fixtureRoot, path), contents);
-  const append = (path, contents) => appendFile(join(fixtureRoot, path), contents);
-  const game = await readFile(join(fixtureRoot, 'game.js'), 'utf8');
-  await write('game.js', game.replace('export const areas = {', `export const areas = {
-  'test-yard': publicArea(areaMetadata['test-yard'], 'test-yard', () => import('./areas/test-yard/index.js')),`));
-  await mkdir(join(fixtureRoot, 'areas/test-yard'));
-  const metadata = (await readFile(join(fixtureRoot, 'areas/snow-basin/metadata.js'), 'utf8')).replace("'snow'", "'test-yard'");
-  await write('areas/test-yard/metadata.js', metadata);
-  await write('areas/test-yard/test-yard.jpg', 'example thumbnail bytes');
-  await write('areas/test-yard/index.js', "export { value } from '../secret-apartment/shared.js';");
-  await write('areas/secret-apartment/shared.js', "export { value } from './transitive.js';");
-  await write('areas/secret-apartment/transitive.js', "export const value = new URL('./shared.png', import.meta.url);");
-  await write('areas/secret-apartment/shared.png', 'example image bytes');
-  await append('areas/secret-apartment/index.js', "\nimport './shared.js';\n");
-  generate();
-  assert.doesNotThrow(() => generate('--check'));
-  const result = JSON.parse(await readFile(join(fixtureRoot, 'version.json'), 'utf8'));
-  const required = new Set(result.files.map(file => file.path));
-  const optional = new Set(result.onDemandFiles.map(file => file.path));
-  for (const path of ['./areas/test-yard/index.js', './areas/test-yard/test-yard.jpg', './areas/test-yard/metadata.js',
-    './areas/secret-apartment/shared.js', './areas/secret-apartment/transitive.js', './areas/secret-apartment/shared.png']) {
-    assert.ok(required.has(path), path);
-    assert.ok(!optional.has(path), path);
-  }
-  assert.ok(optional.has(hiddenEntry));
-
-  await append('areas/test-yard/index.js', "\nimport './missing.js';\n");
-  assert.throws(() => generate(), /Missing release dependency areas\/test-yard\/missing\.js/);
-  await write('areas/test-yard/index.js', "const path = './missing.js'; import(path);");
-  assert.throws(() => generate(), /Cannot verify release dependency in areas\/test-yard\/index\.js/);
-});
-
 test('rejects invalid, duplicate, missing and out-of-scope manifest entries', async () => {
   await validateManifest(manifest);
   await assert.rejects(validateManifest({ version: '1.0.0', files: [] }));
   for (const files of [
-    manifest.files.filter(file => file.path !== snowEntry),
+    manifest.files.filter(file => file.path !== './area-catalog.js'),
     manifest.files.filter(file => file.path !== './area-stats.json'),
     manifest.files.filter(file => file.path !== './stats.html'),
     [...manifest.files, manifest.files.at(-1)],
@@ -165,8 +94,6 @@ test('rejects invalid, duplicate, missing and out-of-scope manifest entries', as
   ]) {
     await assert.rejects(validateManifest({ version: await versionFor(files), files }));
   }
-  const previousFiles = manifest.files.filter(file => !['./stats.html', './area-stats.json'].includes(file.path));
-  await validateManifest({ version: await versionFor(previousFiles), files: previousFiles });
   for (const onDemandFiles of [
     [manifest.files[0], ...manifest.onDemandFiles],
     [...manifest.onDemandFiles, manifest.onDemandFiles.at(-1)],
@@ -179,7 +106,7 @@ test('rejects invalid, duplicate, missing and out-of-scope manifest entries', as
 });
 
 test('keeps releases with the previous Snow Basin layout available as cached fallbacks', async () => {
-  const previousEntries = manifest.files.map(({ path }) => ({ path: path === snowEntry ? previousSnowEntry : path }))
+  const previousEntries = [...manifest.files.map(({ path }) => ({ path })), { path: previousSnowEntry }]
     .sort((a, b) => a.path < b.path ? -1 : Number(a.path > b.path));
   const previous = await fixture({}, previousEntries, null);
   await assert.rejects(validateManifest(previous.manifest), /manifest is incomplete/);
@@ -287,7 +214,7 @@ test('optional files are allowlisted, verified again on reuse, and isolated by r
   const storage = new MemoryStorage();
   const entry = new URL(hiddenEntry, scope).href;
   const assetPath = './areas/secret-apartment/poster.png';
-  const entries = [...manifest.onDemandFiles, { path: assetPath }].sort((a, b) => a.path < b.path ? -1 : 1);
+  const entries = [...manifest.onDemandFiles, { path: hiddenEntry }, { path: assetPath }].sort((a, b) => a.path < b.path ? -1 : 1);
   const original = await fixture({}, manifest.files, entries);
   let network = original;
   let unavailable = false;
@@ -307,7 +234,7 @@ test('optional files are allowlisted, verified again on reuse, and isolated by r
   const progress = [];
   const installed = await cache.install(original.manifest, null, status => progress.push(status));
   assert.equal(requests.length, manifest.files.length);
-  assert.deepEqual(requests.filter(url => url.includes('/secret-apartment/')), [new URL(hiddenThumbnail, scope).href]);
+  assert.deepEqual(requests.filter(url => url.includes('/secret-apartment/')), []);
   assert.equal(progress.at(-1).total, manifest.files.length);
   assert.equal(progress.at(-1).downloaded, manifest.files.length);
 
@@ -343,162 +270,6 @@ test('optional files are allowlisted, verified again on reuse, and isolated by r
   await cache.prune([installed.tag, latest.tag]);
   assert.ok(await cache.read(installed.tag, new URL('game.js', scope)));
   assert.ok(await cache.read(latest.tag, new URL('game.js', scope)));
-});
-
-test('the worker shares a download and serves lazy area modules and versioned statistics offline', async t => {
-  const shell = '<script type="module" src="./pwa/bootstrap.js"></script>';
-  const stats = '<html data-stats-url="./area-stats.json">';
-  const source = await readFile(new URL('game.js', root), 'utf8');
-  const rigPath = './character-lab/humanoid.json';
-  const rig = await readFile(new URL(rigPath, root), 'utf8');
-  const configPath = './areas/kung-fu-hustle/coolie-character.json';
-  const coolieConfig = await readFile(new URL(configPath, root), 'utf8');
-  const files = { './index.html': shell, './stats.html': stats, './game.js': source, [rigPath]: rig, [configPath]: coolieConfig };
-  const firstStats = { revision: 1, updatedAt: '2026-11-23T18:10:00.000Z' };
-  let release = await fixture({ ...files, './area-stats.json': JSON.stringify(firstStats) });
-  const storage = new MemoryStorage();
-  const events = new Map();
-  const client = { id: 'test-client', url: scope.href };
-  let offline = false;
-  const simulatedWorker = {
-    registration: { scope: scope.href },
-    navigator: { get onLine() { return !offline; } },
-    addEventListener(name, listener) { events.set(name, listener); },
-  };
-  const requests = [];
-  const network = async resource => {
-    const url = String(resource);
-    requests.push(url);
-    if (offline) throw new TypeError('Offline');
-    if (url === new URL('version.json', scope).href) return Response.json(release.manifest);
-    const headers = url.endsWith('.json') ? { 'Content-Type': 'application/json' } : {};
-    return new Response(release.payloads.get(url), { headers });
-  };
-  for (const [name, value] of Object.entries({ self: simulatedWorker, caches: storage, fetch: network })) {
-    const original = Object.getOwnPropertyDescriptor(globalThis, name);
-    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
-    t.after(() => {
-      if (original) Object.defineProperty(globalThis, name, original);
-      else delete globalThis[name];
-    });
-  }
-  await import('../pwa/worker.js');
-
-  function prepare(isOffline = false, report = () => {}) {
-    return new Promise((resolve, reject) => {
-      events.get('message')({
-        data: { type: 'prepare', offline: isOffline }, source: client,
-        ports: [{ postMessage(message) {
-          if (message.stage === 'complete') resolve(message.result);
-          else report(message);
-        } }],
-        waitUntil: task => task.catch(reject),
-      });
-    });
-  }
-
-  function request(path, mode = 'navigate') {
-    return new Promise(resolve => events.get('fetch')({
-      request: { method: 'GET', mode, url: new URL(path, scope).href },
-      respondWith: resolve,
-      waitUntil() {},
-    }));
-  }
-
-  const progress = [];
-  const [first, second] = await Promise.all([prepare(false, status => progress.push(status)), prepare()]);
-  assert.equal(progress[0].stage, 'checking');
-  assert.equal(progress[1].completed, 0);
-  assert.equal(progress.at(-1).completed, progress.at(-1).total);
-  assert.ok(progress.slice(1).every(status => status.version === release.manifest.version));
-  assert.equal(first.version, release.manifest.version);
-  assert.equal(first.tag, second.tag);
-  assert.equal(requests.length, release.manifest.files.length + 1);
-  assert.equal((await storage.keys()).length, 1);
-  offline = true;
-  const cached = await prepare(true);
-  assert.equal(cached.tag, first.tag);
-  assert.equal(cached.version, first.version);
-  const response = await request('index.html?area=snow');
-  assert.equal(response.status, 200);
-  assert.ok((await response.text()).includes(assetBase(scope, first.tag).pathname + 'pwa/bootstrap.js'));
-  const gameURL = new URL('game.js', assetBase(scope, first.tag));
-  const game = await (await request(gameURL, 'cors')).text();
-  const loaders = [...game.matchAll(/import\('([^']+\/index\.js)'\)/g)].map(match => match[1]);
-  assert.ok(loaders.includes(snowEntry));
-  assert.ok(loaders.includes(hiddenEntry));
-  assert.ok(loaders.includes('./areas/kung-fu-hustle/index.js'));
-  assert.ok(loaders.includes('./areas/waterfall-valley/index.js'));
-  assert.ok(loaders.includes('./areas/career-city/index.js'));
-  assert.equal(loaders.length, Object.keys(areas).length);
-  for (const path of loaders.filter(path => path !== hiddenEntry)) {
-    const module = await request(new URL(path, gameURL), 'cors');
-    assert.equal(module.status, 200, path);
-    assert.match(module.headers.get('Content-Type'), /javascript/);
-    assert.equal(await module.text(), path);
-  }
-  for (const path of ['./areas/career-city/layout.js', './areas/kung-fu-hustle/coolie-model.js', './core/humanoid/rig.js',
-    './core/humanoid/profile.js', './core/humanoid/pose.js', './core/humanoid/ik.js',
-    './core/humanoid/character-builder.js', './core/humanoid/body.js', './core/humanoid/head.js',
-    './core/humanoid/accessory.js', './core/humanoid/asset-validation.js', './core/humanoid/equipment.js',
-    './core/humanoid/garment.js', './core/humanoid/headwear.js', './core/humanoid/equipment-visibility.js', './core/humanoid/animation.js', './core/humanoid/costume.js', './core/humanoid/animation-library.js',
-    './core/humanoid/animation-controller.js', './core/humanoid/animation-face.js']) {
-    const dependency = await request(new URL(path, gameURL), 'cors');
-    assert.equal(dependency.status, 200, path);
-    assert.match(dependency.headers.get('Content-Type'), /javascript/);
-  }
-  const canonical = await request(new URL(rigPath, gameURL), 'cors');
-  assert.equal(canonical.status, 200);
-  assert.match(canonical.headers.get('Content-Type'), /^application\/json/);
-  assert.deepEqual(await canonical.json(), JSON.parse(rig));
-  const config = await request(new URL(configPath, gameURL), 'cors');
-  assert.equal(config.status, 200);
-  assert.match(config.headers.get('Content-Type'), /^application\/json/);
-  assert.equal((await config.json()).id, 'coolie-porter');
-  const firstData = new URL('area-stats.json', assetBase(scope, first.tag));
-  assert.equal(await (await request('stats.html')).text(), `<html data-stats-url="${firstData.pathname}">`);
-  assert.deepEqual(await (await request(firstData, 'cors')).json(), firstStats);
-  const [, exporterPath] = game.match(/import\('(\.\/core\/scene-exporter\.js)'\)/) ?? [];
-  assert.ok(exporterPath);
-  const exporter = await request(new URL(exporterPath, gameURL), 'cors');
-  assert.equal(exporter.status, 200);
-  assert.match(exporter.headers.get('Content-Type'), /javascript/);
-  const thumbnail = await request(new URL(hiddenThumbnail, firstData), 'cors');
-  assert.equal(thumbnail.status, 200);
-  assert.equal(requests.length, release.manifest.files.length + 1);
-  assert.equal((await storage.keys()).length, 1);
-
-  const hiddenURL = new URL(hiddenEntry, gameURL);
-  assert.equal((await request(hiddenURL, 'cors')).status, 503);
-  offline = false;
-  const fetched = await request(hiddenURL, 'cors');
-  assert.equal(fetched.status, 200);
-  assert.match(fetched.headers.get('Content-Type'), /javascript/);
-  assert.equal(await fetched.text(), hiddenEntry);
-  assert.equal(requests.at(-1), new URL(hiddenEntry, scope).href);
-  offline = true;
-  const downloaded = requests.length;
-  assert.equal(await (await request(hiddenURL, 'cors')).text(), hiddenEntry);
-  assert.equal((await request(new URL('./unlisted.js', gameURL), 'cors')).status, 404);
-  assert.equal(requests.length, downloaded);
-  offline = false;
-  release = await fixture({ ...files, './area-stats.json': '{"revision":2}' });
-  const updateURL = new URL('area-stats.json', scope).href;
-  const validUpdate = release.payloads.get(updateURL);
-  release.payloads.set(updateURL, 'corrupt update');
-  const attempted = [];
-  const fallback = await prepare(false, status => attempted.push(status));
-  assert.ok(attempted.some(status => status.version === release.manifest.version));
-  assert.equal(fallback.status, 'fallback');
-  assert.equal(fallback.tag, first.tag);
-  assert.equal(fallback.version, first.version);
-  release.payloads.set(updateURL, validUpdate);
-  const newPage = await (await request('stats.html')).text();
-  const newData = newPage.match(/data-stats-url="([^"]+)"/)[1];
-  assert.notEqual(newData, firstData.pathname);
-  assert.deepEqual(await (await request(newData, 'cors')).json(), { revision: 2 });
-  assert.deepEqual(await (await request(firstData, 'cors')).json(), firstStats);
-  assert.deepEqual(requests.slice(-2), [new URL('version.json', scope).href, new URL('area-stats.json', scope).href]);
 });
 
 test('ignores incomplete caches and prunes scoped caches while preserving the selected release', async () => {

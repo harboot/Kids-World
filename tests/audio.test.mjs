@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import { createAudio } from '../core/audio.js';
 import { areas } from '../game.js';
 import { music as gardenMusic } from '../areas/flower-garden/music.js';
-import { music as snowMusic } from '../areas/snow-basin/music.js';
-import { music as courtyardMusic } from '../areas/kung-fu-hustle/music.js';
+
+const alternateMusic = { ...gardenMusic, beat: gardenMusic.beat * 1.1 };
 
 class SoundButton extends EventTarget {
   hidden = true;
@@ -143,91 +143,11 @@ function setup(t, { muted = false, failResume = false } = {}) {
   return { contexts, renders, started, storage, AudioContext, tick: () => t.mock.timers.tick(0) };
 }
 
-test('the nine scored areas export distinct local compositions compatible with the generic audio engine', async t => {
-  const folders = { garden: 'flower-garden', snow: 'snow-basin' };
-  const { 'waterfall-valley': valley, 'career-city': careerCity, ...scoredAreas } = areas;
-  assert.equal((await valley.loadModule()).default.music, undefined);
-  assert.equal((await careerCity.loadModule()).default.music, undefined);
-  assert.equal(Object.keys(scoredAreas).length, 9);
-  const { contexts, renders, started, tick } = setup(t);
-  const audio = createAudio(new SoundButton());
-  const compositions = new Set();
-  const audioSequences = new Set();
-
-  audio.unlock();
-  audio.setPlaying(true);
-  for (const [id, area] of Object.entries(scoredAreas)) {
-    const { music } = await import(`../areas/${folders[id] ?? id}/music.js`);
-    assert.equal((await area.loadModule()).default.music, music, id);
-    assert.ok(music.beat > 0 && music.bars.length > 0);
-    compositions.add(JSON.stringify(music.bars));
-
-    audio.setScore(music);
-    tick();
-    const render = renders.at(-1);
-    assert.equal(render.channels, 1);
-    assert.equal(render.sampleRate, 24000);
-    assert.equal(render.length, Math.round(music.beat * (music.beatsPerBar ?? 4) * music.bars.length * render.sampleRate));
-    assert.ok(render.notes.length > 0);
-    for (const [i, note] of render.notes.entries()) {
-      const [, [attackLevel, attackAt], [, releaseAt]] = render.gainNodes[i].gain.changes;
-      assert.ok(['sine', 'triangle', 'sawtooth', 'square'].includes(note.type));
-      assert.ok(note.startTime >= 0 && note.startTime < render.length / render.sampleRate);
-      assert.ok(note.stopTime > note.startTime && note.stopTime === releaseAt);
-      assert.ok(attackLevel > 0 && attackAt > note.startTime && attackAt < releaseAt);
-    }
-    audioSequences.add(JSON.stringify(render.notes.map(note => [note.type, note.startTime, ...note.frequency.changes])));
-    render.finish();
-    await render.done.promise;
-    assert.equal(started.at(-1).buffer.length, render.length);
-    assert.equal(started.at(-1).loop, true);
-    audio.setScore(null);
-    started.at(-1).end();
-  }
-
-  assert.equal(compositions.size, 9);
-  assert.equal(audioSequences.size, 9);
-  assert.equal(renders.length, 9);
-  assert.equal(started.length, 9);
-  assert.equal(contexts.length, 1);
-  const engine = await readFile(new URL('../core/audio.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(engine, /\b(garden|snow|woodenHouse|frozenCastle|arendelle|princessGallery|militaryBase|secretApartment)\b/i);
-});
-
-test('Kung Fu Hustle renders notated durations and sustained notes across bar lines', async t => {
-  const { renders, started, tick } = setup(t);
-  const audio = createAudio(new SoundButton());
-  audio.unlock();
-  audio.setPlaying(true);
-  audio.setScore(courtyardMusic);
-  tick();
-
-  const render = renders.at(-1);
-  const beat = courtyardMusic.beat;
-  const noteEvents = courtyardMusic.bars.reduce((sum, bar) => sum + bar.melody.length, 0);
-  assert.equal(render.notes.length, noteEvents * courtyardMusic.melody.length);
-  assert.equal(render.length, 50 * 24000); // 15 bars × 4 beats @ 72 BPM.
-
-  const first = render.notes[0];
-  assert.ok(Math.abs(first.stopTime - first.startTime - 0.5 * beat) < 1e-9);
-  const held = render.notes[14]; // Last note of bar 1, first timbre.
-  assert.ok(Math.abs(held.startTime - 3.5 * beat) < 1e-9);
-  assert.ok(Math.abs(held.stopTime - held.startTime - 3.5 * beat) < 1e-9);
-  assert.ok(held.stopTime > 4 * beat, 'the tied note crosses into bar 2');
-  assert.ok(held.stopTime < 8 * beat, 'the tied note ends before bar 3');
-
-  // The original area scores still use two-number note tuples.
-  assert.equal(gardenMusic.bars[0].melody[0].length, 2);
-  render.finish();
-  await render.done.promise;
-  assert.equal(started.at(-1).loop, true);
-});
-
 test('switches, pauses, and restarts with a single loop, and never plays an obsolete render', async t => {
   const { contexts, renders, started, tick } = setup(t);
   const audio = createAudio(new SoundButton());
   const original = gardenMusic;
-  const destination = snowMusic;
+  const destination = alternateMusic;
 
   audio.setScore(original);
   audio.setPlaying(true);
@@ -314,7 +234,7 @@ test('mute survives audio instances and preserves generic and area cues when sou
 
 test('unavailable Web Audio APIs and a rejected audio unlock leave playback controls safe', async t => {
   const { contexts, renders, AudioContext, tick } = setup(t, { failResume: true });
-  const score = snowMusic;
+  const score = alternateMusic;
   globalThis.AudioContext = undefined;
   const hiddenButton = new SoundButton();
   const silent = createAudio(hiddenButton);
