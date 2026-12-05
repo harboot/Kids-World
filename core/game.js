@@ -286,6 +286,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   const tapInteractions = createTapInteractions(THREE, {
     canvas, camera, dragDrop,
     enabled: () => unlockedInput() && interactiveScenes.active,
+    observationMode: () => view.sceneZoomed,
     onDoubleTap(x,y) { view.toggleSceneZoom(x,y); },
     onPan(dx,dy) { view.panSceneZoom(dx,dy); },
     runAction(target, hit) {
