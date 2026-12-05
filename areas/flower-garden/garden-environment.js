@@ -1,6 +1,7 @@
 import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { POND, pondDistance } from './garden-terrain.js';
 import { seededRandom } from '../../core/random.js';
+import { cyclePhase } from '../../core/environment-animation.js';
 
 const TAU=Math.PI*2;
 export const BUBBLE_SITE={x:-18.65,z:20.25};
@@ -58,7 +59,7 @@ transformed+=vec3(dot(gardenDelta,gardenX)/max(dot(gardenX,gardenX),.0000001),
 }
 
 export function bubblePose(seed,t,ground,out){
-  const phase=(t/seed.life+seed.phase)%1;
+  const phase=cyclePhase(t,1/seed.life,seed.phase);
   out.x=BUBBLE_SITE.x+seed.dx+.45*Math.sin(phase*TAU+seed.phase*TAU);
   out.z=BUBBLE_SITE.z+seed.dz+.33*Math.cos(phase*TAU+seed.phase*TAU);
   out.y=ground(BUBBLE_SITE.x+seed.dx,BUBBLE_SITE.z+seed.dz)+.30+phase*2.55;
@@ -128,13 +129,13 @@ export function addPondAtmosphere(THREE,{scene,getTerrainHeight:ground,reducedMo
   function poseRipples(t){
     cursor=0;
     ambient.forEach(([x,z],i)=>{
-      const f=(t*.32+i*.37)%1;
+      const f=cyclePhase(t,.32,i*.37);
       ring(x,z,.10+f*.58,.35*Math.sin(Math.PI*f));
     });
     for(const [i,duck] of (waterActors?.ducks??[]).entries()){
       const {x,z}=duck.position,yaw=duck.rotation.y;
       for(let j=0;j<2;j++){
-        const f=(t*.9+j*.5+i*.11)%1;
+        const f=cyclePhase(t,.9,j*.5+i*.11);
         const trail=.14+f*.40;
         ring(x-Math.sin(yaw)*trail,z-Math.cos(yaw)*trail,.13+f*.26,.38*Math.sin(Math.PI*f),1.45,yaw);
       }
