@@ -70,12 +70,6 @@ export function createFrameMeter(label) {
           `Geo ${fmt(metrics.geometries)} · Tex ${fmt(metrics.textures)}`,
           `Camera far ${fmt(metrics.far)}`,
           `Distance batches ${fmt(metrics.distanceCulled)} / ${fmt(metrics.distanceTotal)} culled`,
-          ...(metrics.roomTotal ? [`Rooms ${fmt(metrics.roomCulled)} / ${fmt(metrics.roomTotal)} culled · Meshes ${fmt(metrics.roomMeshes)}`] : []),
-          ...(metrics.collisionTotal !== undefined ? [
-            `Colliders ${fmt(metrics.collisionTotal)} · Indexed ${fmt(metrics.collisionIndexed)} (S ${fmt(metrics.collisionStatic)} / D ${fmt(metrics.collisionDynamic)})`,
-            `Collision candidates ${fmt(metrics.collisionCandidates)} / ${fmt(metrics.collisionBaseline)}`,
-            `Collision tests ${fmt(metrics.collisionChecks)} · Queries ${fmt(metrics.collisionQueries)}`
-          ] : [])
         ].map(line => '\n' + line).join('');
       }
       refreshAt = stamp + refreshMs;

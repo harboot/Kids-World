@@ -8,10 +8,10 @@ import { areas as activeAreas } from '../game.js';
 test('Kids World active registry builds only the independent Rabbit Hill scene', async t => {
   assert.deepEqual(Object.keys(activeAreas), ['garden']);
   const camera = new THREE.PerspectiveCamera();
-  const worlds = createWorldManager(THREE, { areas: activeAreas, camera, sceneOnly: true, services: { reducedMotion: () => false } });
+  const worlds = createWorldManager(THREE, { areas: activeAreas, camera, services: { reducedMotion: () => false } });
   t.after(() => worlds.unload());
   const visit = await worlds.load('garden');
-  assert.equal(visit.viewmodel, null);
+  assert.equal(Object.hasOwn(visit, 'viewmodel'), false);
   assert.deepEqual(visit.area.interactiveScenes.map(scene => scene.id), ['rabbit-hill']);
   const { metadata } = await import('../areas/flower-garden/metadata.js');
   assert.equal(metadata.sceneCount, visit.area.interactiveScenes.length);

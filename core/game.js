@@ -161,7 +161,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   });
   const unlockedInput = () => sceneInput() && !explorationFade.active;
   const worlds = createWorldManager(THREE, {
-    areas, camera, touch: touchDevice, sceneOnly: true, prepare: preparePresentation,
+    areas, camera, touch: touchDevice, prepare: preparePresentation,
     services: {
       isPlaying: sceneInput,
       playCue: (notes, source) => { if (!playing()) return false; if (source) syncAudioListener(); return audio.playCue(notes, source); },
@@ -280,8 +280,6 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
 
   function prepareVisit({ scenes }) {
     game.dataset.interactiveScenes = 'true';
-    game.dataset.guidedExploration = 'true';
-    game.dataset.controls = 'guided-exploration';
     interactiveScenes.mount(scenes);
   }
 
@@ -292,8 +290,6 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     tapInteractions.clear();
     dragDrop.clear();
     delete game.dataset.interactiveScenes;
-    delete game.dataset.guidedExploration;
-    delete game.dataset.controls;
     if (levelPicker.open) levelPicker.close();
     if (settings.open) settings.close();
   }

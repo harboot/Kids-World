@@ -21,7 +21,7 @@ export function areaURL(url, id) {
   return target;
 }
 
-const visitServices = ['isPlaying', 'playCue', 'setMusicDuck', 'notify', 'carryPlayer', 'completeLevel', 'guideCamera'];
+const visitServices = ['isPlaying', 'playCue', 'setMusicDuck'];
 
 export class AreaInitializationError extends Error {
   constructor(id, cause) {
@@ -30,7 +30,7 @@ export class AreaInitializationError extends Error {
   }
 }
 
-export function createWorldManager(THREE, { areas, camera, touch, playerRadius, services, prepare, sceneOnly = false }) {
+export function createWorldManager(THREE, { areas, camera, touch, services, prepare }) {
   let active = null;
   let pending = null;
 
@@ -45,17 +45,16 @@ export function createWorldManager(THREE, { areas, camera, touch, playerRadius, 
   function release(visit, keep) {
     if (visit.state === 'unloading' || visit.state === 'disposed') return;
     visit.state = 'unloading';
-    const { id, area, scene, viewmodel, lifetime, cleanups } = visit;
+    const { id, area, scene, lifetime, cleanups } = visit;
     // Capture attached resources before hooks can remove objects from the scene.
-    const resources = collectResources([scene, viewmodel], camera);
-    if (viewmodel?.parent === camera) cleanupStep(() => viewmodel.removeFromParent(), id);
+    const resources = collectResources([scene], camera);
     if (camera.parent === scene) cleanupStep(() => camera.removeFromParent(), id);
     cleanupStep(() => lifetime.abort(), id);
     cleanupStep(() => area?.unload?.(), id);
     while (cleanups.length) cleanupStep(cleanups.pop(), id);
-    for (const resource of collectResources([scene, viewmodel], camera)) resources.add(resource);
+    for (const resource of collectResources([scene], camera)) resources.add(resource);
 
-    const retained = collectResources(keep ? [keep.scene, keep.viewmodel, camera] : [camera]);
+    const retained = collectResources(keep ? [keep.scene, camera] : [camera]);
     for (const resource of resources) {
       if (retained.has(resource)) continue;
       cleanupStep(() => {
@@ -65,7 +64,6 @@ export function createWorldManager(THREE, { areas, camera, touch, playerRadius, 
       }, id);
     }
     cleanupStep(() => scene.clear(), id);
-    cleanupStep(() => viewmodel?.clear(), id);
     scene.background = scene.environment = null;
     visit.state = 'disposed';
   }
@@ -85,15 +83,14 @@ export function createWorldManager(THREE, { areas, camera, touch, playerRadius, 
   function activate(request, definition) {
     const { id } = request;
     const scene = new THREE.Scene();
-    const viewmodel = sceneOnly ? null : new THREE.Group();
     const lifetime = new AbortController();
     const cleanups = [];
-    const next = { id, definition, scene, viewmodel, lifetime, cleanups, area: null, state: 'loading' };
+    const next = { id, definition, scene, lifetime, cleanups, area: null, state: 'loading' };
     const cameraParent = camera.parent;
     const position = camera.position?.clone();
     const orientation = camera.quaternion?.clone();
     const scale = camera.scale?.clone();
-    const context = { ...services, THREE, scene, camera, viewmodel, touch, playerRadius, signal: lifetime.signal,
+    const context = { ...services, THREE, scene, camera, touch, signal: lifetime.signal,
       onCleanup(cleanup) {
         if (lifetime.signal.aborted) cleanupStep(cleanup, id);
         else cleanups.push(cleanup);
@@ -146,7 +143,6 @@ export function createWorldManager(THREE, { areas, camera, touch, playerRadius, 
     }
     try {
       scene.add(camera);
-      if (viewmodel) camera.add(viewmodel);
     } catch (error) {
       release(next);
       throw error;
