@@ -1,5 +1,5 @@
 {
-  "version": "699aef21eb7d28bc7c244e32169502e753c5b470cee2a311a16b1987fbfd46e0",
+  "version": "a7a419690c74aaf221bb482f9c6daceee927e6074a5b90675dd22c7dc3b323c1",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "e8b5fc447ff4bc91949556611c83fd927aed46e2a56e80b4d2176a342972e4eb"
+      "revision": "44a13ef1925f1976068e78ad667ee80c704902ff59c5049f6e8d2e2df113ef5b"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -19,7 +19,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-extras.js",
-      "revision": "b41ad34af4697b0755070fee80fdf52b3367b4fdb80da3a73a4b238230953d15"
+      "revision": "7591a81c827b588fba408d22aec968747ca6f3d8c0c673aec4d4b8313c8a84bd"
     },
     {
       "path": "./areas/flower-garden/duck-pond-food.js",
@@ -27,7 +27,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-gameplay.js",
-      "revision": "ed51d29a5512544f7bb0c9a0655f3f36f4aee2c489bff3c6b038937c9e2fa360"
+      "revision": "dbb54cfbc82235391b3cc09ab142edaaa8464e8d858af694fdab66fdaf27cc01"
     },
     {
       "path": "./areas/flower-garden/duck-pond-navigation.js",
@@ -39,7 +39,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-scene.js",
-      "revision": "b44daa277d4bdeb08b94f9dfcf230fc615e62679f4e39d21f3b66484fffc2043"
+      "revision": "bf415c785fe3fad0b304a7632cae78b515ebb7f5e3f6ed4c8ba3b11da9cdba0a"
     },
     {
       "path": "./areas/flower-garden/duck-pond-terrain.js",
