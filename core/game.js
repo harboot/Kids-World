@@ -167,7 +167,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       tapInteractions.setScene(scene?.id ?? null, targets?.tapTargets ?? []);
       dragDrop.setScene(scene?.id ?? null, targets?.dragTargets ?? [], targets?.dropZones ?? []);
       queuePanel.mount([]);
-      sceneIntro.mount(scene?targets:null,()=>queuePanel.mount(scene ? targets?.objectQueue ?? [] : []));
+      sceneIntro.mount(scene?targets:null,()=>queuePanel.mount(scene ? targets?.objectQueue ?? [] : [],targets?.tutorial));
       if (scene) {
         game.dataset.scene = scene.id;
         game.querySelector('#scene-position').textContent = (index + 1) + ' / ' + count;

@@ -8,7 +8,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),listeners=new AbortController();
   const opts={signal:listeners.signal},queues=new WeakMap();
   const tutorial=createTutorialEngine({hand});
-  let entries=null,queue=null,press=null,proxy=null;
+  let entries=null,queue=null,press=null,proxy=null, tutorialOptions;
   function removeProxy(){
     if(!proxy)return;
     proxy.removeFromParent();
@@ -26,8 +26,8 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     box.setAttribute('aria-label','Drag next object to the play area');
     view.requestObjectPreview(item.object,preview);
   }
-  function mount(next=[]){
-    cancel();entries=next;queue=null;
+  function mount(next=[],options){
+    cancel();entries=next;queue=null;tutorialOptions=options;
     if(next.length){
       queue=queues.get(next);
       if(!queue){queue=createObjectQueue(next,{onChange:item=>{if(entries===next)show(item);}});queues.set(next,queue);}
@@ -63,11 +63,11 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     proxy.visible=true;proxy.updateMatrixWorld(true);view.invalidate();
   }
   function hint(){
-    if(!entries||!queue?.current||queue.remaining!==entries.length||tutorial.running||press||!enabled())return;
+    if(tutorialOptions===false||!entries||!queue?.current||queue.remaining!==entries.length||tutorial.running||press||!enabled())return;
     const source=box.getBoundingClientRect(),b=canvas.getBoundingClientRect(),item=queue.current;
     if(!source.width||!b.width)return;
     tutorial.start({
-      gesture:'drag',from:{x:source.left+source.width/2,y:source.top+source.height/2},
+      ...tutorialOptions,gesture:'drag',from:{x:source.left+source.width/2,y:source.top+source.height/2},
       to:{x:b.left+b.width*.48,y:b.top+b.height*.68},
       enabled:()=>enabled()&&!press,completed:()=>queue?.current!==item,
     });

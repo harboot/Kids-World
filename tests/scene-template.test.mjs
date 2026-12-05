@@ -31,3 +31,16 @@ test('overrides are independent and invalid configurations rejected',()=>{
   assert.throws(()=>make({framing:{minVerticalFov:90}}),RangeError);
   assert.throws(()=>make({position:[0,.95,-1.7]}),TypeError);
 });
+
+
+test('complete scene template assembles queue, introduction, tutorial and lifecycle',()=>{
+  const t=make(),scene=t.config.renderScene;
+  const object=new THREE.Group(),surface=new THREE.Group();scene.add(object,surface);
+  const dragTargets=[{id:'prop',object,dragSurface:surface}],dropZones=[{object:surface,accepts:()=>true,onDrop:()=>true}];
+  const result=t.complete({dragTargets,dropZones,inventory:{order:['prop'],surface},intro:{},tutorial:{repetitions:2},update(){}});
+  assert.equal(result.scene,scene);assert.equal(result.objectQueue[0].object,object);
+  assert.equal(result.intro.duration,5);assert.equal(result.tutorial.repetitions,2);
+  assert.equal(t.complete().tutorial,false);assert.equal(t.complete().intro,null);
+  assert.throws(()=>t.complete({captureState(){return {};}}),TypeError);
+  assert.throws(()=>t.complete({dragTargets,dropZones,inventory:{order:['absent'],surface}}),TypeError);
+});
