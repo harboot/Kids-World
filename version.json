@@ -1,5 +1,5 @@
 {
-  "version": "f6811491c8d0687633b2a62f6a5e5c453ad13ba02c982bc030895c67dc211c43",
+  "version": "a1e849fbcb77877052a983a4a9a3925f1725f3f4c590a6fcd0d759290ca7d385",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "cb541b06b083d93b5a74c8d02c3564dbcb303cb2d9f6563bafaccc7e8725a510"
+      "revision": "08f090d778b8b4fe8e758a845bf2b8f1e2a3bbf635e71f8b55a8a2005dcc92f7"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -399,7 +399,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-environment.js",
-      "revision": "248424cb8011a7f7ce416ba236f5330626c5a607ba23d2d516775d9bac5509c4"
+      "revision": "a30e6dc057aeeeb4555553edd0be0897efbcd04d269690379751385a35bc066c"
     },
     {
       "path": "./areas/flower-garden/garden-monkey.js",
@@ -419,7 +419,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "629a93fd2b5d506ca7145700b709c92240bd2c21ff4d4cfeb0462ec9d4d785a8"
+      "revision": "12aff0a069ef27965846502b42bc87d22e64a9843743a97c0d9970a1b6c4909b"
     },
     {
       "path": "./areas/flower-garden/garden-scenes.js",
@@ -455,7 +455,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-apples.js",
-      "revision": "0fcd8e6e359478c0755e477e54a366864ad4d3260bac33358f5e6920b8d92621"
+      "revision": "91b28e0f875ea98801e5e2e803654347513516ab1ee988cf0bf1c278b9980539"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-decor.js",
@@ -463,7 +463,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
-      "revision": "1b6f986dca1148831f9fd60a8162bb05e6ea67891d54c68f2ebf5ac759df1c5f"
+      "revision": "028d548f836b2abfed606313eed28726f79162af6e31a0e237171507a6722565"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-placement.js",
@@ -1370,6 +1370,10 @@
       "revision": "ec234f0e66703f0a5e45e4ef6366c8409c36d8fc5b3a2f3acf790c4e9cf4e0f2"
     },
     {
+      "path": "./core/environment-animation.js",
+      "revision": "441f81a1ec37142063236e2a25f4f131a1ef537d95a2505fa7e1f3f98c964c24"
+    },
+    {
       "path": "./core/frame-meter.js",
       "revision": "04d4395cd318d35effe75a1d87f22381e3ea6cf0194ff384e7f88a6394c8df05"
     },
@@ -1498,12 +1502,24 @@
       "revision": "ba4909ef0ed971c6606a48c08f3e743dcf32a146f149034e7aa8581509b11228"
     },
     {
+      "path": "./core/object-animation.js",
+      "revision": "a13d7dbe0f57ac24852a539b01af70edd4e2776689ac0b91effb3769348f8384"
+    },
+    {
+      "path": "./core/object-attraction.js",
+      "revision": "f6c5abafb2eff4dfc8f345082143512c845e4d76f0e7d0c84c235f0e7a9668af"
+    },
+    {
       "path": "./core/object-distance.js",
       "revision": "6294a0ec6cba3966f38160ff15ba01d69530cf5e16cac451968ec64b44c5ee66"
     },
     {
       "path": "./core/object-placement.js",
       "revision": "137477f15b0b4d6aee51ac849dc0710254834d8936dacad64f80ca1a8a4e3fcb"
+    },
+    {
+      "path": "./core/object-spawner.js",
+      "revision": "f04a6dbc324596021fdfa225019e6b61e8d25d8dfa851d9b6e1ddfe8beb87bda"
     },
     {
       "path": "./core/objects/civilian-cars.js",
