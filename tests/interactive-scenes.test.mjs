@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInteractiveSceneManager, validateInteractiveScenes } from '../core/interactive-scenes.js';
 import { createFadeTransition } from '../core/cinematic.js';
-import { createGardenScenes } from '../areas/flower-garden/garden-scenes.js';
+const scenesFixture = () => Array.from({length: 3}, (_, i) => ({id: 'scene-'+i, position:[0,3,8],target:[0,0,i]}));
 
-test('ten garden scenes, unique IDs and finite fixed camera poses', () => {
-  const scenes = createGardenScenes(() => 0);
-  assert.equal(scenes.length, 10);
-  assert.equal(scenes[0].id, 'rabbit-hill');
+test('independent scene fixtures, unique IDs and finite fixed camera poses', () => {
+  const scenes = scenesFixture();
+  assert.equal(scenes.length, 3);
+  assert.equal(scenes[0].id, 'scene-0');
   assert.equal(validateInteractiveScenes(scenes), scenes);
   assert.throws(() => validateInteractiveScenes([scenes[0], scenes[0]]), TypeError);
   assert.throws(() => validateInteractiveScenes([{ id: 'x', position: [0,0,0], target: [0,0,0] }]), TypeError);
@@ -18,14 +18,14 @@ test('scene switching is deferred until black, wraps, and ignores repeated input
   const applied = [];
   const fade = createFadeTransition({ setOpacity: value => { opacity = value; } });
   const manager = createInteractiveSceneManager({ fade, applyCamera: scene => applied.push([scene.id, opacity]) });
-  manager.mount(createGardenScenes(() => 0));
+  manager.mount(scenesFixture());
   assert.equal(manager.index, 0);
   assert.equal(manager.navigate(-1), true);
   assert.equal(manager.navigate(1), false);
   assert.equal(manager.index, 0);
   fade.update(.25);
-  assert.equal(manager.index, 9);
-  assert.deepEqual(applied[1], ['balloon-park', 1]);
+  assert.equal(manager.index, 2);
+  assert.deepEqual(applied[1], ['scene-2', 1]);
   fade.update(.35);
   assert.equal(manager.navigate(1), true);
   fade.update(.25);
@@ -38,6 +38,6 @@ test('scene switching is deferred until black, wraps, and ignores repeated input
   assert.equal(manager.current, null);
   assert.equal(manager.navigate(1), false);
   assert.equal(opacity, 0);
-  manager.mount(createGardenScenes(() => 0));
+  manager.mount(scenesFixture());
   assert.equal(manager.index, 0);
 });

@@ -28,7 +28,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - name: Smoke-test Rabbit Hill before publishing
-        run: node --test tests/cinematic.test.mjs tests/rabbit-hill-load.test.mjs
+        run: node --test tests/cinematic.test.mjs tests/rabbit-hill-load.test.mjs tests/rabbit-hill-pilot.test.mjs tests/interactive-scenes.test.mjs tests/scene-exporter.test.mjs tests/area-picker.test.mjs
       - run: node scripts/generate-area-stats.mjs
       - run: node scripts/generate-pwa-manifest.mjs
       - run: node scripts/generate-pwa-manifest.mjs --check
