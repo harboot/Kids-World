@@ -1,5 +1,5 @@
 {
-  "version": "0c2bf9d6c785d6ca1d191e3e77ee650c36891aacc8607cafe8d0d1d8e9e55434",
+  "version": "f6811491c8d0687633b2a62f6a5e5c453ad13ba02c982bc030895c67dc211c43",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5deb84492efacddc3fbac5ef3980950bcfb2f352b1b5e7d0cb474ace9172a20b"
+      "revision": "cb541b06b083d93b5a74c8d02c3564dbcb303cb2d9f6563bafaccc7e8725a510"
     },
     {
       "path": "./areas/arendelle-village/arendelle-village.jpg",
@@ -459,7 +459,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-decor.js",
-      "revision": "23c6aaae4fa79e495f46aaf588c028a1be490bf3d18e1d8b361564bfdca6cad6"
+      "revision": "d1c444d63e312ac8c30069304f468f47abc49745e83540d0f80efea42415aba3"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
@@ -467,11 +467,11 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-placement.js",
-      "revision": "03bd45d2f49299cea0ca1974ba4097ac1173b88f330d31254f5d55d9b4055c75"
+      "revision": "c089ff55e7ee124e70df8ecac84a5a3e7d1311e1d2a42d09917f18e389bca9e4"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "985819b395c712b0a59fa9e88115ed61d4d622de9f6c186fd5f6e957be37dbae"
+      "revision": "cc8d26c57343e61a5fcd9438ec176663c596889b4721373fe6591cb12598fb9b"
     },
     {
       "path": "./areas/frozen-castle/activities.js",
@@ -1375,7 +1375,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "fdda480f4fe4860a5876439fc77685ee0fe3f6be972000b118b6c5c001fec66e"
+      "revision": "0a7fbe87187a762ce559829e6748fc5792ffbe225a267db0d0b2a55020f5e6e1"
     },
     {
       "path": "./core/geometry.js",
@@ -1502,6 +1502,10 @@
       "revision": "6294a0ec6cba3966f38160ff15ba01d69530cf5e16cac451968ec64b44c5ee66"
     },
     {
+      "path": "./core/object-placement.js",
+      "revision": "137477f15b0b4d6aee51ac849dc0710254834d8936dacad64f80ca1a8a4e3fcb"
+    },
+    {
       "path": "./core/objects/civilian-cars.js",
       "revision": "701c0053f61e70961884355bf855ebba2527aca2744f1404977321ccb0b7f3d9"
     },
@@ -1555,11 +1559,15 @@
     },
     {
       "path": "./core/renderer.js",
-      "revision": "4db2e6a6ccb0971fc4793462d7367d658f97145d7872585ebfa754dd01c5b32b"
+      "revision": "82d3915d07906fe27a873f93801b0b6d9c60c969165cfa6980ebdc02d0d54336"
     },
     {
       "path": "./core/room-occlusion.js",
       "revision": "9d83e0819f7d80e01cf699b348591fbbe29a1efefded00233ea0db58e811c13a"
+    },
+    {
+      "path": "./core/scene-camera.js",
+      "revision": "a49e74469d894a13cf5117b7aa21f1f930b2cd9878d65e2ea9a1e4ccf46fb31a"
     },
     {
       "path": "./core/scene-exporter.js",
