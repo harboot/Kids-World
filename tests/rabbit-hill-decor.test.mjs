@@ -15,7 +15,7 @@ test('rabbit bounds and grouped movable picnic decorations',()=>{
   const pic=r.dragTargets.find(t=>t.id==='picnic-set'),dz=r.dropZones.find(t=>t.id==='decor-ground'),home=pic.object.position.clone();
   assert.equal(dz.onDrop(pic,{point:new THREE.Vector3(-.4,0,-.4)}),true);
   assert.ok(pic.object.position.distanceTo(home)>1);assert.ok(pic.object.children.length>0);
-  assert.equal(r.dragTargets.filter(t=>t.id.startsWith('decor-')).length,4);
+  assert.equal(r.dragTargets.filter(t=>t.id.startsWith('decor-')).length,8);
   r.reset();assert.ok(pic.object.position.distanceTo(home)<.001);
 });
 
@@ -41,4 +41,33 @@ test('both flower pots independently water, follow their root and can be watered
   for(let i=0;i<20;i++)r.update(.1);
   assert.ok(effects.every(e=>!e.visible));assert.equal(pots[0].onTap(),true);
   r.reset();assert.ok(effects.every(e=>!e.visible));
+});
+
+test('two nonblocking flower groups, two shrubs, tree hive and repeatable worm reveal',()=>{
+  const r=createRabbitHillScene(THREE,{signal:{aborted:false},reducedMotion:()=>false});
+  const zone=r.dropZones.find(t=>t.id==='decor-ground');
+  const flowers=r.dragTargets.filter(t=>t.id.startsWith('decor-flower-clump-'));
+  const shrubs=r.dragTargets.filter(t=>t.id.startsWith('decor-shrub-'));
+  assert.equal(flowers.length,2);assert.equal(shrubs.length,2);
+  assert.ok([...flowers,...shrubs].every(t=>r.objectQueue.some(e=>e.id===t.id)));
+  const rock=r.dragTargets.find(t=>t.id==='decor-rocks');
+  const spot=rock.object.position.clone();
+  assert.equal(zone.onDrop(flowers[0],{point:spot}),true);
+  assert.ok(flowers[0].object.position.distanceTo(spot)<1e-6);
+  assert.equal(zone.onDrop(rock,{point:spot}),true);
+  assert.ok(rock.object.position.distanceTo(spot)<1e-6);
+  const lift=r.tapTargets.find(t=>t.id==='lift-decor-rocks'),worm=rock.object.getObjectByName('Worm emerging from soil'),cover=rock.object.getObjectByName('Liftable rock');
+  assert.equal(worm.visible,false);assert.equal(lift.onTap(),true);
+  r.update(1);assert.ok(worm.visible&&cover.position.y>.9);
+  const x=worm.children.at(-1).position.x;r.update(.2);assert.notEqual(worm.children.at(-1).position.x,x);
+  const hive=r.tapTargets.find(t=>t.id==='hill-beehive'),tree=r.dragTargets.find(t=>t.id==='hill-tree-0').object;
+  assert.equal(hive.object.parent,tree);
+  const bees=tree.children.filter(t=>t.name.startsWith('Hive bee '));
+  assert.equal(bees.length,3);assert.ok(bees.every(t=>!t.visible));
+  assert.equal(hive.onTap(),true);r.update(1);assert.ok(bees.every(t=>t.visible));
+  const snapshot=r.captureState();r.reset();assert.ok(bees.every(t=>!t.visible));assert.equal(worm.visible,false);
+  r.restoreState(snapshot);assert.ok(bees.every(t=>t.visible));assert.equal(worm.visible,true);
+  for(let i=0;i<50;i++)r.update(.1);
+  assert.ok(bees.every(t=>!t.visible));assert.equal(worm.visible,false);assert.equal(cover.position.y,0);
+  assert.equal(hive.onTap(),true);assert.equal(lift.onTap(),true);
 });
