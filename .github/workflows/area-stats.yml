@@ -34,6 +34,11 @@ jobs:
       - run: node scripts/generate-pwa-manifest.mjs --check
       - run: node --test tests/area-registry.test.mjs
       - run: node --test tests/area-stats.test.mjs
+      - name: Full regression audit
+        continue-on-error: true
+        run: node --test
+      - name: Benchmark independent scenes
+        run: node scripts/benchmark-scenes.mjs
       - name: Commit generated files and stage the validated release
         id: release
         env:

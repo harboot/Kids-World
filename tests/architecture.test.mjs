@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
-import { SURFACE_GAP } from '../core/geometry.js';
 import { createView } from '../core/renderer.js';
 
 async function javascriptModules(directory) {
@@ -17,7 +16,7 @@ test('Core is independent of the area implementations and registration entry', a
   }
 });
 
-test('area modules leave visibility, the shared HUD, and Drone View to their owners', async () => {
+test('area modules leave visibility, and the shared HUD to their owners', async () => {
   for (const url of await javascriptModules(new URL('../areas/', import.meta.url))) {
     const source = await readFile(url, 'utf8');
     assert.doesNotMatch(source, /['"](?:\.\.\/)+core\/(?:game|renderer|hud|drone-view|coordinate-picker|interaction-clearance)\.js['"]/, url.pathname);
@@ -36,10 +35,11 @@ test('context loss fences renderer calls and renderer disposal is idempotent', t
   let rendered = 0;
   let closed = 0;
   let loss = 0;
-  mockViewEnvironment(t, class {
-    observe() {}
-    disconnect() { observed++; }
-  });
+  for (const [name,value] of Object.entries({window:new EventTarget(), ResizeObserver:class {observe(){} disconnect(){observed++;}}})) {
+    const previous=Object.getOwnPropertyDescriptor(globalThis,name);
+    Object.defineProperty(globalThis,name,{configurable:true,value});
+    t.after(()=>previous?Object.defineProperty(globalThis,name,previous):delete globalThis[name]);
+  }
   class Renderer {
     shadowMap = {};
     renderLists = { dispose() {} };

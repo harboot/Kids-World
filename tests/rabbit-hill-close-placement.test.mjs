@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
-import { createHillPlacement } from '../areas/flower-garden/rabbit-hill-placement.js';
+import { createObjectPlacement as createHillPlacement } from '../core/object-placement.js';
 import { createRabbitHillScene } from '../areas/flower-garden/rabbit-hill-scene.js';
 
 test('touching trunks and rectangular edges are valid but penetration is not',()=>{

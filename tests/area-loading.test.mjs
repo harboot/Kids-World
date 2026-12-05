@@ -17,9 +17,9 @@ test('importing the entry loads the central catalog and each lazy module stays i
   t.after(() => hooks.deregister());
   const { areas } = await import('../game.js');
   assert.deepEqual(loaded, []);
-  assert.equal(areas['secret-apartment'].show, false);
+  assert.deepEqual(Object.keys(areas), ['garden']);
 
-  for (const [id, folder] of [['secret-apartment', 'secret-apartment'], ['snow', 'snow-basin']]) {
+  for (const [id, folder] of [['garden', 'flower-garden']]) {
     loaded.length = 0;
     const module = await areas[id].loadModule();
     assert.equal(module.default.id, id);
@@ -34,6 +34,8 @@ class Element extends EventTarget {
   style = { setProperty() {} };
   dataset = {};
   firstChild = {};
+  textContent = '';
+  querySelectorAll() { return []; }
   children = [];
   elements = new Map();
 
@@ -73,7 +75,7 @@ function gameFixture(t, areas, startingArea, { online = true, preferences = new 
 
   for (const [name, value] of Object.entries({
     window, document, history, location,
-    matchMedia: () => ({ matches: false }),
+    matchMedia: () => Object.assign(new EventTarget(), { matches: false }),
     ResizeObserver: class { observe() {} },
     navigator: { maxTouchPoints: 0, onLine: online },
     requestAnimationFrame(callback) { const id = nextFrame++; frames.set(id, callback); return id; },
@@ -115,7 +117,7 @@ function gameFixture(t, areas, startingArea, { online = true, preferences = new 
 function area(id, loadModule, show = true) {
   return {
     id, title: id, heading: [id, ''], description: id, canvasLabel: id, themeColor: '#000',
-    width: 10, depth: 10, spawn: { x: 0, z: 0 }, show, loadModule,
+    sceneCount: 1, show, loadModule,
   };
 }
 
@@ -124,7 +126,7 @@ function visit(entry, scenes) {
     ...entry,
     load() {
       scenes.push(entry.id);
-      return { obstacles: [], missionStatus: { missions: [] } };
+      return { interactiveScenes: [{id:'fixture',position:[0,3,8],target:[0,0,0]}] };
     },
   };
 }
@@ -215,7 +217,7 @@ test('one frame loop bounds elapsed time and preserves the visit through pause a
   let resets = 0;
   const garden = area('garden', async () => ({
     default: { ...garden, load: () => ({
-      obstacles: [], missionStatus: { missions: [] },
+      interactiveScenes: [{id:'fixture',position:[0,3,8],target:[0,0,0]}],
       update(dt, position, elapsed) { updates.push([dt, elapsed]); },
       reset() { resets++; },
     }) },
@@ -288,7 +290,7 @@ test('context loss cancels an in-flight import and offers a reload without furth
   const scenes = [];
   let unloaded = 0;
   const garden = area('garden', async () => ({
-    default: { ...garden, load: () => ({ obstacles: [], missionStatus: { missions: [] }, unload() { unloaded++; } }) },
+    default: { ...garden, load: () => ({ interactiveScenes: [{id:'fixture',position:[0,3,8],target:[0,0,0]}], unload() { unloaded++; } }) },
   }));
   const snow = area('snow', () => waiting.promise);
   const f = gameFixture(t, { garden, snow }, 'garden');
@@ -310,55 +312,6 @@ test('context loss cancels an in-flight import and offers a reload without furth
   assert.equal(f.reloads, 1);
 });
 
-test('travel clears camera guidance and pointer lock before the next area receives controls', async t => {
-  let finishRide;
-  let oldUpdates = 0;
-  let newUpdates = 0;
-  const garden = area('garden', async () => ({
-    default: {
-      ...garden,
-      load() {
-        return {
-          obstacles: [], missionStatus: { missions: [] },
-          update() { oldUpdates++; },
-          interactions: [{
-            x: 0, z: 0,
-            act({ guideCamera }) { finishRide = guideCamera(); },
-          }],
-        };
-      },
-    },
-  }));
-  const snow = area('snow', async () => ({
-    default: { ...snow, load: () => ({ obstacles: [], missionStatus: { missions: [] }, update() { newUpdates++; } }) },
-  }));
-  const f = gameFixture(t, { garden, snow }, 'garden');
-  await f.ready;
-  f.game.querySelector('#start').click();
-  const canvas = f.game.querySelector('#view');
-  f.document.pointerLockElement = canvas;
-  f.document.exitPointerLock = () => { f.document.pointerLockElement = null; };
-  send(f.document, 'pointerlockchange');
-  send(f.window, 'keydown', { code: 'Space' });
-  assert.equal(f.game.dataset.seated, 'true');
-  assert.equal(typeof finishRide, 'function');
-
-  f.go('snow');
-  assert.equal(f.document.pointerLockElement, null);
-  await setImmediate();
-  finishRide({ x: 3, z: 3 });
-  assert.equal(f.game.dataset.seated, undefined);
-  f.game.querySelector('#start').click();
-  send(f.window, 'keydown', { code: 'KeyW' });
-  f.tick(0);
-  f.tick(16);
-  assert.equal(oldUpdates, 0);
-  assert.equal(newUpdates, 2);
-  assert.equal(f.renders.at(-1).position.x, 0);
-  assert.ok(f.renders.at(-1).position.z < 0);
-  assert.equal(f.game.querySelector('#interaction').hidden, true);
-});
-
 test('a stalled transition times out, ignores restart while pending and restores the last scene', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   t.mock.method(console, 'error', () => {});
@@ -366,7 +319,7 @@ test('a stalled transition times out, ignores restart while pending and restores
   let resets = 0;
   const scenes = [];
   const garden = area('garden', async () => ({
-    default: { ...garden, load: () => ({ obstacles: [], missionStatus: { missions: [] }, reset() { resets++; } }) },
+    default: { ...garden, load: () => ({ interactiveScenes: [{id:'fixture',position:[0,3,8],target:[0,0,0]}], reset() { resets++; } }) },
   }));
   const snow = area('snow', () => slow.promise);
   const f = gameFixture(t, { garden, snow }, 'garden');
@@ -394,7 +347,7 @@ test('hidden scene initialization errors are distinct from unavailable downloads
       ...secret,
       load({ onCleanup }) {
         onCleanup(() => { cleaned++; });
-        return { obstacles: [], missionStatus: null };
+        return { interactiveScenes: [] };
       },
     },
   }), false);
@@ -404,103 +357,6 @@ test('hidden scene initialization errors are distinct from unavailable downloads
   assert.equal(f.game.dataset.state, 'error');
   assert.match(f.game.querySelector('#menu-message').textContent, /secret could not initialize/);
 });
-
-test('settings default to one finger, pause gameplay, and restore a saved control mode', async t => {
-  const garden = area('garden', async () => ({ default: visit(garden, []) }));
-  const preferences = new Map([['kids-world-controls', 'third-person']]);
-  const first = gameFixture(t, { garden }, 'garden', { preferences });
-  await first.ready;
-  assert.equal(first.game.dataset.controls, 'one-finger');
-  first.game.querySelector('#start').click();
-  first.game.querySelector('#open-settings').click();
-  const dialog = first.game.querySelector('#settings');
-  assert.equal(dialog.open, true);
-  assert.equal(first.game.dataset.state, 'paused');
-
-  const change = new Event('change');
-  Object.defineProperty(change, 'target', { value: { name: 'controls', value: 'two-finger', checked: true } });
-  dialog.dispatchEvent(change);
-  assert.equal(first.game.dataset.controls, 'two-finger');
-  assert.equal(preferences.get('kids-world-controls'), 'two-finger');
-
-  const reopened = gameFixture(t, { garden }, 'garden', { preferences });
-  await reopened.ready;
-  assert.equal(reopened.game.dataset.controls, 'two-finger');
-  assert.equal(reopened.game.querySelector('#settings').querySelector('#controls-two-finger').checked, true);
-});
-
-test('speed sliders clamp persisted values and scale keyboard turn and movement independently', async t => {
-  const garden = area('garden', async () => ({ default: visit(garden, []) }));
-  const preferences = new Map([['kids-world-turn-speed', '130'], ['kids-world-move-speed', '45']]);
-  const fixture = gameFixture(t, { garden }, 'garden', { preferences });
-  const { game, window, renders } = fixture;
-  await fixture.ready;
-  const dialog = game.querySelector('#settings');
-  const turn = dialog.querySelector('#turn-speed');
-  const move = dialog.querySelector('#move-speed');
-  assert.equal(turn.value, '100');
-  assert.equal(move.value, '50');
-  assert.equal(dialog.querySelector('#move-speed-value').textContent, '50%');
-
-  turn.value = '50';
-  turn.dispatchEvent(new Event('input'));
-  game.querySelector('#start').click();
-  const key = (event, code) => window.dispatchEvent(Object.assign(new Event(event), { code }));
-  key('keydown', 'ArrowRight');
-  for (let i = 0; i <= 10; i++) fixture.tick(i * 20);
-  assert.ok(Math.abs(renders.at(-1).yaw + .165) < 1e-8);
-  key('keyup', 'ArrowRight');
-
-  const start = renders.at(-1).position;
-  key('keydown', 'KeyW');
-  for (let i = 11; i <= 30; i++) fixture.tick(i * 20);
-  const distance = renders.at(-1).position.distanceTo(start);
-  assert.ok(distance > .75 && distance < .82, `Unexpected movement distance ${distance}`);
-  key('keyup', 'KeyW');
-
-  turn.dispatchEvent(new Event('change'));
-  move.value = '73';
-  move.dispatchEvent(new Event('change'));
-  assert.equal(preferences.get('kids-world-turn-speed'), '50');
-  assert.equal(preferences.get('kids-world-move-speed'), '73');
-  assert.equal(dialog.querySelector('#move-speed-value').textContent, '73%');
-});
-
-test('desktop A and D turn in one-finger mode and strafe in two-finger mode', async t => {
-  const garden = area('garden', async () => ({ default: visit(garden, []) }));
-  const fixture = gameFixture(t, { garden }, 'garden');
-  const { game, window, renders } = fixture;
-  const hold = (event, code) => window.dispatchEvent(Object.assign(new Event(event), { code }));
-  await fixture.ready;
-  assert.equal(game.dataset.input, 'mouse');
-  game.querySelector('#start').click();
-
-  hold('keydown', 'KeyD');
-  for (let i = 0; i <= 10; i++) fixture.tick(i * 20);
-  const oneFinger = renders.at(-1);
-  assert.ok(Math.abs(oneFinger.yaw + .33) < 1e-8);
-  assert.deepEqual(oneFinger.position.toArray(), [0, 1.68, 0]);
-
-  // Change modes with the key held to cover the real settings and pause flow.
-  game.querySelector('#open-settings').click();
-  const dialog = game.querySelector('#settings');
-  const change = new Event('change');
-  Object.defineProperty(change, 'target', { value: { name: 'controls', checked: true, value: 'two-finger' } });
-  dialog.dispatchEvent(change);
-  dialog.close();
-  game.querySelector('#start').click();
-  fixture.tick(220);
-  fixture.tick(240);
-  assert.deepEqual(renders.at(-1).position.toArray(), oneFinger.position.toArray());
-
-  hold('keydown', 'KeyD');
-  for (let i = 13; i <= 23; i++) fixture.tick(i * 20);
-  const twoFinger = renders.at(-1);
-  assert.equal(twoFinger.yaw, oneFinger.yaw);
-  assert.ok(twoFinger.position.x > .55);
-  hold('keyup', 'KeyD');
-});
-
 
 test('root startup opens the public area picker without loading the last area', async t => {
   const scenes = [];

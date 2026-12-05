@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import { createRabbitHillScene } from '../areas/flower-garden/rabbit-hill-scene.js';
-import { createHillPlacement } from '../areas/flower-garden/rabbit-hill-placement.js';
+import { createObjectPlacement as createHillPlacement } from '../core/object-placement.js';
 
 test('local footprint placement snaps or rejects overlap',()=>{
   const placement=createHillPlacement(THREE,p=>{p.x=Math.max(-3,Math.min(3,p.x));p.z=Math.max(-3,Math.min(3,p.z));return p;});
@@ -30,12 +30,13 @@ test('movable tree, planted carrot regrowth and feeding arc',()=>{
   assert.equal(src.object.visible,false);assert.equal(src.enabled(),false);
   const carrot=r.scene.getObjectByName('Rabbit Hill dropped carrot');
   const rabbits=r.tapTargets.filter(t=>t.id.startsWith('rabbit-')).map(t=>t.object);
-  const before=rabbits.map(o=>o.position.clone());
+  let fed=false;
   for(let i=0;i<32;i++){
     r.update(.1);
+    fed ||= rabbits.some(o=>o.getObjectByName('Rabbit head').rotation.x>.15);
     for(const o of rabbits)assert.ok(Math.hypot(o.position.x-carrot.position.x,o.position.z-carrot.position.z)>.87,'rabbit does not walk through food');
   }
-  assert.ok(rabbits.some((o,i)=>o.position.distanceTo(before[i])>.1)||rabbits[4].getObjectByName('Rabbit head').rotation.x>.15);
+  assert.ok(fed,'a nearby rabbit eats during the feeding window');
   assert.equal(src.enabled(),false);
   for(let i=0;i<85;i++)r.update(.1);
   assert.equal(src.object.visible,true);assert.equal(src.enabled(),true);

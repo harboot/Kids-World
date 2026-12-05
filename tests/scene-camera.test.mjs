@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import { createSceneCamera } from '../core/scene-camera.js';
+test('observation zoom pans within bounds and reset restores camera projection',()=>{
+  const camera=new THREE.PerspectiveCamera();
+  const events=[];
+  let dimensions={width:800,height:450};
+  const controller=createSceneCamera(camera,{size:()=>dimensions,onZoomChange:v=>events.push(v)});
+  controller.setFrame({referenceAspect:16/9,verticalFov:62,minVerticalFov:48});
+  assert.equal(controller.pan(10,10),false);
+  controller.toggleZoom(.5,.5);
+  assert.equal(controller.zoomed,true);
+  assert.ok(camera.view.enabled);
+  const before=camera.view.offsetX;
+  assert.equal(controller.pan(80,0),true);
+  assert.ok(camera.view.offsetX<before);
+  controller.pan(-100000,-100000);
+  assert.ok(camera.view.offsetX+camera.view.width<=800+1e-6);
+  assert.ok(camera.view.offsetY+camera.view.height<=450+1e-6);
+  dimensions={width:1000,height:450};
+  controller.resize(1000,450);
+  assert.ok(camera.view.offsetX+camera.view.width<=1000+1e-6);
+  controller.resetZoom();
+  assert.equal(controller.zoomed,false);
+  assert.equal(camera.view.enabled,false);
+  assert.deepEqual(events,[true,false]);
+});
