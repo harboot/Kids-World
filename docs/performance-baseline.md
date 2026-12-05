@@ -152,3 +152,7 @@ Three pooled carrot objects permit independent harvesting and ordered feeding; f
 ### Duck Pond — Phase 2E opening and audio
 
 The standard five-second CORE scene intro previews the assembled set and triggers the existing duck, frog and lily actions, then resets the scene under the final fade before mounting the object queue. First-visit and cancellation behavior remains owned by CORE. An optional scene music score overrides the area score; existing scenes inherit their original music. Pond cues reuse the CORE spatial mixer and cached noise, with a bounded paddle sound and wake from the moving mother. No extra render loop, audio context, asset download or geometry allocation. Audition and device/visual review remain pending Phase 2F.
+
+### Duck Pond — enlarged playset revision
+
+The pond now extends to the camera foreground, with a wide right-hand basin, lengthened far-left bridge, sparse flower borders, and fixed trees outside the placement arena. The seven-item inventory has one mother duck, two ducklings, one frog, two lilies and a bench; a single replenishing food bowl sits on the right bank. Water routing uses the same playable arena limits as placement, caches graph adjacency per route request, and replans around repositioned lilies or stalled waypoints. No new CORE geometry or per-frame render resources are added. Tests exercise foreground projection, fixed tree and food positions, the revised queue, and continuous swimming around moved lilies.

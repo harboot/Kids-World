@@ -13,9 +13,9 @@ const tick=(r,time)=>{for(let i=0;i<Math.round(time*20);i++)r.update(.05);};
 const make=(cues=[])=>createDuckPondScene(THREE,{reducedMotion:()=>false,playCue:n=>cues.push(n)});
 
 test('mother swims and visible ducklings follow without leaving water',()=>{
-  const cues=[],r=make(cues),ducks=['pond-mother-duck','pond-duckling-1','pond-duckling-2','pond-duckling-3'].map(id=>get(r,id));
+  const cues=[],r=make(cues),ducks=['pond-mother-duck','pond-duckling-1','pond-duckling-2'].map(id=>get(r,id));
   const {water}=buildDuckPondTerrain(THREE,{scene:new THREE.Scene(),matte:c=>new THREE.MeshLambertMaterial({color:c})});
-  const homes=ducks.map(d=>d.position.clone()),travel=[0,0,0,0],previous=homes.map(p=>p.clone());
+  const homes=ducks.map(d=>d.position.clone()),travel=[0,0,0],previous=homes.map(p=>p.clone());
   assert.equal(tap(r,'tap-pond-mother-duck'),true);
   for(let n=0;n<200;n++){
     r.update(.05);
@@ -59,10 +59,35 @@ test('food is replenished, attracts nearby ducks and is eaten; hidden ducks rema
   assert.ok(ducks.some((e,i)=>e.object.position.distanceTo(homes[i])>.1));
   assert.equal(floating.visible,false);
   r.reset();const queue=createObjectQueue(r.objectQueue);
-  assert.equal(queue.remaining,11);
+  assert.equal(queue.remaining,7);
   assert.equal(tap(r,'tap-pond-mother-duck'),false);
   assert.equal(zone.onDrop(target,{point:V(p.x,p.z)}),true);tick(r,3);
   assert.ok(floating.visible);
   assert.ok(ducks.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(homes[i])<1e-7));
   queue.close();
+});
+
+test('expanded main basin routes around repositioned lilies without leaving the visible arena',()=>{
+  const r=make(),mother=get(r,'pond-mother-duck'),lilies=['pond-lily-1','pond-lily-2'].map(id=>get(r,id));
+  const ducks=['pond-mother-duck','pond-duckling-1','pond-duckling-2'].map(id=>get(r,id));
+  assert.equal(tap(r,'tap-pond-mother-duck'),true);
+  tick(r,1.5);
+  const before=mother.position.clone(),route=r.captureState().gameplay.actors[0].path;
+  const target=r.dragTargets.find(t=>t.id==='pond-lily-1'),zone=r.dropZones[0];
+  const ahead=route.find(p=>Math.hypot(p.x-before.x,p.z-before.z)>1.4);
+  assert.ok(ahead);
+  assert.equal(zone.onDrop(target,{point:V(ahead.x,ahead.z)}),true);
+  let travelled=0,last=mother.position.clone(),front=false;
+  for(let i=0;i<300;i++){
+    r.update(.05);travelled+=mother.position.distanceTo(last);last.copy(mother.position);
+    front ||= mother.position.z>2.4;
+    ducks.forEach(({position:p},j)=>{
+      const radius=j===0?.65:.43;
+      assert.ok(p.z>=-4.5+radius-1e-6&&p.z<=4.5-radius+1e-6);
+      assert.ok(Math.abs(p.x)<=Math.min(8.5,(9.5-p.z)*.99)-radius+1e-6);
+      for(const lily of lilies)assert.ok(Math.hypot(p.x-lily.position.x,p.z-lily.position.z)>=radius+.38-1e-5);
+    });
+  }
+  assert.ok(travelled>10,'mother must continue moving: '+travelled);
+  assert.ok(front,'mother should visit the expanded foreground');
 });

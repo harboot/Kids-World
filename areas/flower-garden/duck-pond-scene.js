@@ -8,7 +8,7 @@ import { buildMeadowFlower,buildMeadowShrub,createWindBladeGeometry } from '../.
 import { createMeadowTreeGeometries,buildMeadowTree,meadowTreeTrunkRadius } from '../../core/objects/trees.js';
 import { pondMusic,pondSounds,playPondSound } from './duck-pond-audio.js';
 import { addDuckPondGameplay } from './duck-pond-gameplay.js';
-import { addDuckPondObjects } from './duck-pond-objects.js';
+import { addDuckPondObjects,createPondWillow } from './duck-pond-objects.js';
 import { createGardenBatcher } from './garden-batches.js';
 import { buildDuckPondTerrain,pondPoint,pondRadius } from './duck-pond-terrain.js';
 
@@ -41,11 +41,16 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     buildMeadowTree(g,{mesh,matte,round,...treeGeo,batchParts});
     surfacePlacement.collision.register(g,meadowTreeTrunkRadius(s));
   }
-  for(const [x,z,s] of [[-6.9,-4.4,.95],[6.9,-4.8,1.15],[-3.9,-7,.88],[3.5,-7.4,1],[-9,1,.9],[9,1,.95],[-12,-5,1.1],[12,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-10,-10,1.2],[10,-11,1.35],[0,-12,.9]])tree(x,z,s);
+  for(const [x,z,s] of [[-7.4,-5.7,.95],[7.6,-5.8,1.05],[-3.9,-7,.88],[1.4,-8.4,1],[-10,1,.9],[10,1,.95],[-12,-5,1.1],[12,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-10,-10,1.2],[10,-11,1.35],[0,-12,.9]])tree(x,z,s);
 
-  // Low arched promenade bridge across the left part of the pond.
+  const willow=createPondWillow(THREE,{scene,mesh,matte,round,treeGeo,batchParts});
+  willow.position.set(4.45,ground(4.45,-6.1),-6.1);willow.scale.setScalar(1.12);
+  willow.rotation.y=.3;
+  surfacePlacement.collision.register(willow,.49);
+
+  // Long narrow bridge at the far left leaves a generous open main basin.
   const bridge=addGroup(THREE,scene,'Arched wooden bridge');
-  const bx=-2.65,bz=-.65,half=2.75,n=20;
+  const bx=-5.25,bz=.85,half=3.85,n=28;
   const ends=[ground(bx,bz-half),ground(bx,bz+half)];
   const deckY=z=>ends[0]+(ends[1]-ends[0])*(z-bz+half)/(2*half)+.035+.63*Math.max(0,1-((z-bz)/half)**2);
   const beam=(x,y1,z1,y2,z2,width,depth,mat)=>{
@@ -93,21 +98,21 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   const flowers=addGroup(THREE,scene,'Flower and shrub borders');
   const palette=[0xffd553,0xf48cb1,0xc1a4ee,0xfff3d3];
   // Plant on the outer side of the path, leaving the inner banks available for play.
-  for(let i=0;i<78;i++){
-    const a=rand()*Math.PI*2,r=1.64+rand()*.40,[x,z]=pondPoint(a,r);
-    if(z>4.8||Math.abs(x)>9.5||Math.abs(x-bx)<1.05&&Math.abs(z-bz)>1.9)continue;
+  for(let i=0;i<26;i++){
+    const a=rand()*Math.PI*2,r=1.30+rand()*.18,[x,z]=pondPoint(a,r);
+    if(z>4.8||Math.abs(x)>9.5||(x>6.7&&z>0&&z<2.25)||Math.abs(x-bx)<1.05&&Math.abs(z-bz)>1.9)continue;
     const h=.22+rand()*.32;
     buildMeadowFlower(flowers,{mesh,matte,box,facet,round,x,y:ground(x,z),z,h,color:palette[i%4],large:i%7===0});
   }
-  for(const side of [-1,1])for(let i=0;i<38;i++){
+  for(const side of [-1,1])for(let i=0;i<22;i++){
     const x=side*(9.8+rand()*6),z=-8+rand()*15;
     if(i%5===0)buildMeadowShrub(flowers,{mesh,matte,round,ground,x,z,scale:.6+rand()*.5});
     else buildMeadowFlower(flowers,{mesh,matte,box,facet,round,x,y:ground(x,z),z,h:.25+rand()*.28,color:palette[i%4]});
   }
   // Low reed clusters and pebbles form a natural bank at the sides only.
-  for(const a of [.15,.44,2.78,3.22,4.2,5.25]){
+  for(const a of [2.62,3.22,4.2,5.25]){
     const [x,z]=pondPoint(a,1.065);
-    for(let j=0;j<4;j++){
+    for(let j=0;j<3;j++){
       const px=x+(rand()-.5)*.38,pz=z+(rand()-.5)*.32;
       if(pondRadius(px,pz)<1.01)continue;
       const y=ground(px,pz),h=.38+rand()*.35;
@@ -126,8 +131,8 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     batchParts(g);return {g,x,speed:.19+.045*i};
   });
   const blades=[];
-  for(let i=0;i<110;i++){
-    const [x,z]=pondPoint(rand()*Math.PI*2,1.55+rand()*.55);
+  for(let i=0;i<75;i++){
+    const [x,z]=pondPoint(rand()*Math.PI*2,1.32+rand()*.34);
     if(z>5||Math.abs(x-bx)<1.1&&Math.abs(z-bz)>1.8)continue;
     blades.push({x,z,y:ground(x,z),h:.15+rand()*.18,phase:rand()*Math.PI*2,lean:(rand()-.5)*.24});
   }
@@ -142,7 +147,9 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   }
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
   const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement});
-  const gameplay=addDuckPondGameplay(THREE,{scene,objects,mesh,box,round,facet,matte,batchParts,ground,water,placementSurface,surfacePlacement,ripples,reducedMotion,signal,playCue});
+  const {minZ,maxZ}=template.arena;
+  const arenaContains=(x,z,r)=>z>=minZ+r-1e-7&&z<=maxZ-r+1e-7&&Math.abs(x)<=template.horizontalLimit(z)-r+1e-7;
+  const gameplay=addDuckPondGameplay(THREE,{scene,objects,arenaContains,mesh,box,round,facet,matte,batchParts,ground,water,placementSurface,surfacePlacement,ripples,reducedMotion,signal,playCue});
   const previewTap=id=>gameplay.tapTargets.find(t=>t.id===id).onTap();
   return template.complete({
     music:pondMusic,

@@ -39,3 +39,21 @@ test('Duck Pond ambient animation resets and restores scene-owned state',()=>{
   result.restoreState(state);assert.equal(cloud.position.x,next);
   reduced=true;result.update(.5);assert.equal(cloud.position.x,next);
 });
+
+test('expanded pond reaches the foreground, fixed tree trunks stay outside play and food is on right bank',()=>{
+  const r=createDuckPondScene(THREE),scene=r.scene;
+  const camera=new THREE.PerspectiveCamera(62,16/9,.05,1000);
+  camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
+  const [x,z]=pondPoint(Math.PI/2);
+  assert.ok(z>5.5);
+  assert.ok(new THREE.Vector3(x,POND_WATER_Y,z).project(camera).y<-.98);
+  const food=scene.getObjectByName('Duck food supply'),p=food.position;
+  assert.ok(pondRadius(p.x,p.z)>1.03);
+  const projected=p.clone().project(camera);
+  assert.ok(projected.x>.65&&projected.x<.94);
+  assert.ok(r.dragTargets.filter(t=>t.id.startsWith('pond-food-')).length===1);
+  const trees=[...scene.getObjectsByProperty('name','Fixed pond-side tree'),scene.getObjectByName('Fixed large willow')];
+  assert.ok(trees.length>6);
+  for(const {position:{x,z}} of trees)assert.ok(z< -4.5||z>4.5||Math.abs(x)>Math.min(8.5,(9.5-z)*.99));
+  assert.ok(!r.objectQueue.some(e=>e.id.includes('tree')||e.id.includes('willow')));
+});

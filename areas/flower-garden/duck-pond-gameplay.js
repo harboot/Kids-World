@@ -6,14 +6,14 @@ import { createDuckFood } from './duck-pond-food.js';
 import { pondSounds,playPondSound } from './duck-pond-audio.js';
 
 export function addDuckPondGameplay(THREE,options){
-  const {scene,objects,water,surfacePlacement,placementSurface,ripples,round,matte,playCue,reducedMotion=()=>false,signal}=options;
+  const {scene,objects,water,arenaContains,surfacePlacement,placementSurface,ripples,round,matte,playCue,reducedMotion=()=>false,signal}=options;
   const alive=()=>!signal?.aborted,available=(a)=>alive()&&a.root.visible&&!a.dragging;
   const actors=[objects.mother,...objects.ducklings].map((model,i)=>({
     ...model,i,radius:i===0?.65:.43,reach:i===0?.84:.60,speed:i===0?1.30:1.66,
     action:createObjectAction(1.16),dragging:false,path:[],moving:false,blocked:0,reroute:0,goal:null,feeding:false,
   }));
   const mother=actors[0],ignoreDucks=actors.map(a=>a.root);
-  const nav=createPondNavigator(THREE,{water,surfacePlacement,actors});
+  const nav=createPondNavigator(THREE,{water,surfacePlacement,actors,arenaContains});
   const food=createDuckFood(THREE,options);
   const frog=objects.frog, frogDrag=objects.dragTargets.find(t=>t.id==='pond-frog');
   const blooms=objects.lilies.map(lily=>({...lily,value:0,target:0}));
@@ -40,8 +40,11 @@ export function addDuckPondGameplay(THREE,options){
     // Small angular alternatives help a duck pass siblings without overlap.
     for(const offset of [0,.42,-.42,.85,-.85,1.27,-1.27]){
       const dir=angle+offset,x=p.x+Math.sin(dir)*stride,z=p.z+Math.cos(dir)*stride;
-      if(!nav.clear(a,x,z,true)||!nav.line(a,p,{x,z},true))continue;
-      p.set(x,water.height,z);turn(a,dir,dt);a.moving=true;a.blocked=0;
+      if(!nav.line(a,p,{x,z},true))continue;
+      const nextDistance=Math.hypot(x-goal.x,z-goal.z);
+      p.set(x,water.height,z);turn(a,dir,dt);a.moving=true;
+      // Sideways shuffling near the same obstacle also counts as stalled.
+      a.blocked=d-nextDistance<stride*.45?a.blocked+dt:Math.max(0,a.blocked-dt*2);
       return distanceXZ(p,goal)<.075;
     }
     a.moving=false;a.blocked+=dt;turn(a,angle,dt);return false;
@@ -66,13 +69,13 @@ export function addDuckPondGameplay(THREE,options){
     return {x:next.x-Math.sin(yaw)*distance,z:next.z-Math.cos(yaw)*distance};
   }
   function chase(a,goal,dt){
-    if(distanceXZ(a.root.position,goal)<.14){a.path=[];a.moving=false;return;}
+    if(distanceXZ(a.root.position,goal)<.23){a.path=[];a.moving=false;return;}
     a.reroute=Math.max(0,a.reroute-dt);
-    if(nav.line(a,a.root.position,goal)){
+    if(a.blocked<.4&&nav.line(a,a.root.position,goal)){
       a.path=[];move(a,goal,dt);return;
     }
     if(a.reroute===0||a.path.length===0){
-      if(a.reroute===0){a.path=nav.route(a,goal);a.reroute=.65;}
+      if(a.reroute===0){a.path=nav.route(a,goal,{dynamic:true});a.reroute=.8;}
     }
     followRoute(a,dt);
   }
@@ -91,12 +94,26 @@ export function addDuckPondGameplay(THREE,options){
     if(!available(mother)){stopCruise();return;}
     if(mother.path.length){
       followRoute(mother,dt);remember();
-      if(mother.blocked>1.35){mother.path.shift();mother.blocked=0;}
+      mother.reroute=Math.max(0,mother.reroute-dt);
+      if(mother.path.length&&mother.blocked>.65&&mother.reroute===0){
+        // Replan around lilies or siblings instead of repeatedly swimming
+        // into a stale waypoint. Try successive reachable points of the loop.
+        const old=mother.path;let detour=[];
+        for(let i=0;i<Math.min(old.length,3);i++){
+          detour=nav.route(mother,old[i],{exact:true,dynamic:true});
+          if(detour.length){mother.path=[...detour,...old.slice(i+1)];break;}
+        }
+        if(!detour.length){
+          const next=nav.route(mother,old[Math.min(2,old.length-1)],{dynamic:true});
+          mother.path=next.length?[...next,...old.slice(Math.min(3,old.length))]:old.slice(1);
+        }
+        mother.blocked=0;mother.reroute=.9;
+      }
     }else settle+=dt;
     let order=0;
     for(const a of actors.slice(1)){
       if(!available(a))continue;
-      order++;chase(a,behind(1.02*order),dt);
+      order++;chase(a,behind(1.30+1.08*(order-1)),dt);
     }
     if(settle>2.4){stopCruise();if(food.dropped.visible)wait=.15;}
   }
@@ -247,6 +264,16 @@ export function addDuckPondGameplay(THREE,options){
     // Re-routing is done after a drop if the actor was following food.
     const place=target.place;
     target.place=point=>{const accepted=place(point);if(accepted&&food.dropped.visible&&!cruise){feedPhase='waiting';wait=.12;}return accepted;};
+  }
+  for(const b of blooms){
+    const target=objects.dragTargets.find(t=>t.object===b.root),place=target.place;
+    target.place=point=>{
+      const accepted=place(point);
+      if(accepted&&cruise){
+        mother.path=nav.cruise(mother);mother.blocked=0;mother.reroute=0;settle=0;
+      }
+      return accepted;
+    };
   }
   // Dragging the existing food cancels the current feeding approach. The
   // accepted drop re-invites; a canceled drag retries at the original spot.

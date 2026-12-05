@@ -1,15 +1,15 @@
 // Scene-local water routing. Build a small grid only when an action needs a
 // route. Per-frame movement still checks the exact water outline and footprints.
-const STEP=.30,diagonal=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const STEP=.34,diagonal=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-export function createPondNavigator(THREE,{water,surfacePlacement,actors}){
+export function createPondNavigator(THREE,{water,surfacePlacement,actors,arenaContains=()=>true}){
   const ignore=actors.map(a=>a.root),scratch=new THREE.Vector3();
   const xs=water.boundary.map(p=>p[0]),zs=water.boundary.map(p=>p[1]);
   const minX=Math.min(...xs),minZ=Math.min(...zs),cols=Math.ceil((Math.max(...xs)-minX)/STEP)+1,
     rows=Math.ceil((Math.max(...zs)-minZ)/STEP)+1;
   const nodes=Array.from({length:cols*rows},(_,i)=>({x:minX+(i%cols)*STEP,z:minZ+Math.floor(i/cols)*STEP}));
   function clear(actor,x,z,dynamic=false){
-    if(!water.contains(x,z,actor.radius))return false;
+    if(!arenaContains(x,z,actor.radius)||!water.contains(x,z,actor.radius))return false;
     scratch.set(x,water.height,z);
     return surfacePlacement.collision.free(actor.root,scratch,actor.radius,dynamic?[]:ignore);
   }
@@ -18,26 +18,36 @@ export function createPondNavigator(THREE,{water,surfacePlacement,actors}){
     for(let i=1;i<=n;i++){const t=i/n;if(!clear(actor,a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,dynamic))return false;}
     return true;
   }
-  function graph(actor,origin){
-    const pass=nodes.map(p=>clear(actor,p.x,p.z));
+  function graph(actor,origin,dynamic=false){
+    const pass=nodes.map(p=>clear(actor,p.x,p.z,dynamic));
     let start=-1,best=Infinity;
     for(let i=0;i<nodes.length;i++)if(pass[i]){
       const d=dist(origin,nodes[i]);
-      if(d<best&&line(actor,origin,nodes[i])){start=i;best=d;}
+      if(d<best&&line(actor,origin,nodes[i],dynamic)){start=i;best=d;}
     }
     if(start<0)return null;
+    // Cache adjacency within this planning snapshot; a cruise searches the
+    // same graph repeatedly, and the larger pond must not multiply ray checks.
+    const adjacency=new Map();
+    function neighbors(i){
+      if(adjacency.has(i))return adjacency.get(i);
+      const x=i%cols,z=Math.floor(i/cols),list=[];
+      for(const [dx,dz] of diagonal){
+        const nx=x+dx,nz=z+dz;
+        if(nx<0||nx>=cols||nz<0||nz>=rows)continue;
+        const j=nz*cols+nx;
+        if(!pass[j])continue;
+        if(dx&&dz&&(!pass[z*cols+nx]||!pass[nz*cols+x]))continue;
+        if(line(actor,nodes[i],nodes[j],dynamic))list.push(j);
+      }
+      adjacency.set(i,list);return list;
+    }
     function search(source){
       const prev=new Int32Array(nodes.length).fill(-1),queue=[source];prev[source]=source;
       for(let k=0;k<queue.length;k++){
-        const i=queue[k],x=i%cols,z=Math.floor(i/cols);
-        for(const [dx,dz] of diagonal){
-          const nx=x+dx,nz=z+dz;
-          if(nx<0||nx>=cols||nz<0||nz>=rows)continue;
-          const j=nz*cols+nx;
-          if(prev[j]>=0||!pass[j])continue;
-          // No diagonal corner cutting next to a bridge post or a lily.
-          if(dx&&dz&&(!pass[z*cols+nx]||!pass[nz*cols+x]))continue;
-          if(!line(actor,nodes[i],nodes[j]))continue;
+        const i=queue[k];
+        for(const j of neighbors(i)){
+          if(prev[j]>=0)continue;
           prev[j]=i;queue.push(j);
         }
       }
@@ -50,28 +60,28 @@ export function createPondNavigator(THREE,{water,surfacePlacement,actors}){
     }
     return {start,search,trace};
   }
-  function simplify(actor,origin,points){
+  function simplify(actor,origin,points,dynamic=false){
     const out=[];let from=origin,i=0;
     while(i<points.length){
       let j=points.length-1;
-      while(j>i&&!line(actor,from,points[j]))j--;
+      while(j>i&&!line(actor,from,points[j],dynamic))j--;
       out.push({x:points[j].x,z:points[j].z});from=points[j];i=j+1;
     }
     return out;
   }
-  function route(actor,goal,{exact=false}={}){
+  function route(actor,goal,{exact=false,dynamic=false}={}){
     const origin=actor.root.position;
-    if(line(actor,origin,goal))return [{x:goal.x,z:goal.z}];
-    const g=graph(actor,origin);if(!g)return [];
+    if(line(actor,origin,goal,dynamic))return [{x:goal.x,z:goal.z}];
+    const g=graph(actor,origin,dynamic);if(!g)return [];
     const {prev,queue}=g.search(g.start);let end=-1,best=Infinity;
     for(const i of queue){
       const d=dist(nodes[i],goal);
-      if(d<best&&(!exact||line(actor,nodes[i],goal))){end=i;best=d;}
+      if(d<best&&(!exact||line(actor,nodes[i],goal,dynamic))){end=i;best=d;}
     }
     if(end<0)return [];
     const points=[nodes[g.start],...g.trace(prev,g.start,end)];
-    if(line(actor,nodes[end],goal))points.push(goal);
-    return simplify(actor,origin,points);
+    if(line(actor,nodes[end],goal,dynamic))points.push(goal);
+    return simplify(actor,origin,points,dynamic);
   }
   function cruise(actor){
     const origin=actor.root.position,g=graph(actor,origin);if(!g)return [];

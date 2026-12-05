@@ -11,8 +11,8 @@ import {spatialMix} from '../core/spatial-audio.js';
 
 test('five second assembled pond intro animates animals, fades into fresh inventory and does not replay',()=>{
   const cues=[],r=createDuckPondScene(THREE,{playCue:(notes,source)=>cues.push({notes,source}),reducedMotion:()=>false});
-  const home=r.objectQueue.map(e=>e.object.position.clone()),mother=r.objectQueue[2].object;
-  const ducklings=r.objectQueue.slice(3,6).map(e=>e.object);
+  const home=r.objectQueue.map(e=>e.object.position.clone()),mother=r.objectQueue[0].object;
+  const ducklings=r.objectQueue.slice(1,3).map(e=>e.object);
   const splash=r.scene.getObjectByName('Frog splash droplets');
   let queue,ready=0,opacity=0,pose,active=false,swam=false,followed=false,splashed=false;
   const intro=createSceneIntro({setOpacity:a=>opacity=a,setPose:p=>pose=p,setActive:a=>active=a});
@@ -22,15 +22,15 @@ test('five second assembled pond intro animates animals, fades into fresh invent
   for(let i=0;i<90;i++){
     intro.update(.05);r.update(.05);
     if(ready===0){
-      swam ||= mother.position.distanceTo(home[2])>.5;
-      followed ||= ducklings.some((d,j)=>d.position.distanceTo(home[j+3])>.3);
+      swam ||= mother.position.distanceTo(home[0])>.5;
+      followed ||= ducklings.some((d,j)=>d.position.distanceTo(home[j+1])>.3);
       splashed ||= splash.visible;
     }
   }
   // Floating-point accumulation can leave time a fraction below the boundary.
   if(!ready){intro.update(.001);r.update(.001);}
   assert.equal(ready,1);assert.ok(swam&&followed&&splashed);
-  assert.equal(opacity,1);assert.equal(queue.remaining,11);
+  assert.equal(opacity,1);assert.equal(queue.remaining,7);
   assert.ok(r.objectQueue.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(home[i])<1e-8));
   assert.equal(splash.visible,false);
   assert.ok(pose.position.every((x,i)=>Math.abs(x-r.config.position[i])<1e-6));
