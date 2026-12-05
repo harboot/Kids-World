@@ -189,7 +189,7 @@ test('picker and history transitions handle failure and keep the newest destinat
   select('broken');
   assert.equal(game.dataset.state, 'traveling');
   assert.equal(location.searchParams.get('area'), 'garden');
-  assert.equal(game.querySelector('#restart').disabled, true);
+  assert.equal(game.querySelector('#choose-level').disabled, true);
   failed.reject(new Error('module unavailable'));
   await setImmediate();
   assert.equal(game.dataset.state, 'menu');
@@ -258,10 +258,7 @@ test('one frame loop bounds elapsed time and preserves the visit through pause a
   f.tick(90_000);
   assert.equal(updates.length, 3);
   assert.equal(resets, 1);
-  f.game.querySelector('#restart').click();
-  f.game.querySelector('#restart').click();
-  assert.equal(resets, 3);
-  assert.equal(f.frames.size, 1);
+  assert.equal(f.frames.size, 0);
 });
 
 test('a hidden load failure restores the complete working URL and exposes the requested area for reload', async t => {
@@ -312,7 +309,7 @@ test('context loss cancels an in-flight import and offers a reload without furth
   assert.equal(f.reloads, 1);
 });
 
-test('a stalled transition times out, ignores restart while pending and restores the last scene', async t => {
+test('a stalled transition times out, restores the last scene', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   t.mock.method(console, 'error', () => {});
   const slow = Promise.withResolvers();
@@ -325,13 +322,12 @@ test('a stalled transition times out, ignores restart while pending and restores
   const f = gameFixture(t, { garden, snow }, 'garden');
   await f.ready;
   f.go('snow');
-  f.game.querySelector('#restart').click();
   assert.equal(resets, 1);
   t.mock.timers.tick(30_000);
   await setImmediate();
   assert.equal(f.game.dataset.state, 'menu');
   assert.equal(f.location.searchParams.get('area'), 'garden');
-  assert.equal(f.game.querySelector('#restart').disabled, false);
+  assert.equal(f.game.querySelector('#choose-level').disabled, false);
   assert.match(f.game.querySelector('#notice').textContent, /snow could not load/);
   slow.resolve({ default: visit(snow, scenes) });
   await setImmediate();
@@ -372,7 +368,6 @@ test('root startup opens the public area picker without loading the last area', 
   assert.deepEqual(scenes, []);
   assert.deepEqual(f.writes, []);
   assert.ok(f.game.querySelector('#level-picker').open);
-  assert.equal(f.game.querySelector('#restart').disabled, true);
   const cards = f.game.querySelector('#area-list').children;
   assert.deepEqual(cards.map(card => card.dataset.area), ['garden', 'snow']);
   cards[0].click();
@@ -438,3 +433,4 @@ test('legacy garden route is canonicalized to flower-garden without adding a sec
   assert.equal(f.location.searchParams.get('area'),'flower-garden');
   assert.equal(f.game.dataset.level,'flower-garden');
 });
+

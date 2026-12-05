@@ -1,6 +1,6 @@
 // The scene's existing interaction IDs supply the targets for this workload.
 const feedingSpot = [-2.55, 0, 1.25];
-const crateSpot = [-2.6, 0, 2.65];
+const flowerSpot = [-2.6, 0, 2.65];
 const potSpot = [4.2, 0, -.75];
 
 export const rabbitHillScenarios = [
@@ -32,13 +32,13 @@ export const rabbitHillScenarios = [
   {
     id: 'drag-drop', title: 'Drag and drop objects', durationMs: 8000,
     steps: [
-      { at: 250, action: 'Grab decor crate', run: api => api.grab('decor-crate', [0, .28, 0]) },
-      { at: 2500, action: 'Place decor crate', run: api => api.drop(crateSpot) },
+      { at: 250, action: 'Grab pink flower pot', run: api => api.grab('decor-flower-pot', [0, .28, 0]) },
+      { at: 2500, action: 'Place pink flower pot', run: api => api.drop(flowerSpot) },
       { at: 3250, action: 'Grab yellow flower pot', run: api => api.grab('decor-yellow-pot', [0, .3, 0]) },
       { at: 6000, action: 'Place yellow flower pot', run: api => api.drop(potSpot) },
     ],
     tick(api, elapsed) {
-      if (elapsed >= 250 && elapsed < 2500) api.dragToward(crateSpot, (elapsed - 250) / 2250);
+      if (elapsed >= 250 && elapsed < 2500) api.dragToward(flowerSpot, (elapsed - 250) / 2250);
       if (elapsed >= 3250 && elapsed < 6000) api.dragToward(potSpot, (elapsed - 3250) / 2750);
     },
   },

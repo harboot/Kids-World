@@ -24,7 +24,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const settings = game.querySelector('#settings');
   const levelPicker = game.querySelector('#level-picker');
   const areaList = game.querySelector('#area-list');
-  const restart = game.querySelector('#restart');
   const menuMessage = game.querySelector('#menu-message');
   const notice = game.querySelector('#notice');
   const retryArea = game.querySelector('#area-retry');
@@ -58,7 +57,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     startLabel.textContent = 'Reload game';
     start.hidden = false;
     start.disabled = false;
-    restart.disabled = true;
     chooseLevel.disabled = true;
     openSettings.disabled = true;
     retryArea.hidden = true;
@@ -235,11 +233,10 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     stopPlaying();
     start.hidden = false;
     start.disabled = false;
-    restart.disabled = false;
     chooseLevel.disabled = false;
     openSettings.disabled = false;
     startLabel.textContent = paused ? 'Resume playing' : 'Play';
-    menuMessage.textContent = paused ? 'Take a break, then continue exploring.' : worlds.active.definition.description;
+    menuMessage.textContent = paused ? 'Take a break, then continue playing.' : worlds.active.definition.description;
     notice.textContent = '';
     retryArea.hidden = true;
     view.invalidate();
@@ -267,7 +264,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     startLabel.textContent = 'Choose area';
     start.hidden = false;
     start.disabled = false;
-    restart.disabled = true;
     chooseLevel.disabled = false;
     openSettings.disabled = false;
     notice.textContent = '';
@@ -317,20 +313,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     if (settings.open) settings.close();
   }
 
-  function resetArea() {
-    if (terminal || suspended || transition || !worlds.active) return;
-    stopPlaying();
-    clearVisitPresentation();
-    try {
-      prepareVisit(worlds.reset());
-      view.sceneChanged();
-      menu(false);
-    } catch (error) {
-      console.error(error);
-      terminate('This area could not restart. Reload the game to try again.');
-    }
-  }
-
   function cancelTransition() {
     clearTimeout(transition?.timer);
     transition = undefined;
@@ -377,7 +359,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       retryArea.hidden = true;
       start.hidden = true;
       start.disabled = true;
-      restart.disabled = true;
       chooseLevel.disabled = true;
       openSettings.disabled = true;
       notice.textContent = areas[id].loadingMessage ?? `Loading ${areas[id].title}…`;
@@ -503,10 +484,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     if (event.key === 'Escape' && playing()) {
       if (scenePhoto.active) scenePhoto.close({animate:true}); else menu(true);
     }
-  });
-  restart.addEventListener('click', resetArea);
-  game.querySelector('#pause-reset').addEventListener('click', () => {
-    if (game.dataset.state === 'paused') resetArea();
   });
   portrait.addEventListener('change', () => {
     if (terminal || suspended) return;

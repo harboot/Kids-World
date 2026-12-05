@@ -3,7 +3,7 @@ import { validateTapTargets } from './tap-interactions.js';
 import { validateDragTargets } from './drag-drop.js';
 import { validateObjectQueue } from './object-queue.js';
 import { normalizeSceneIntro } from './cinematic.js';
-import { createSceneStateManager } from './scene-state.js';
+import { createSceneStateManager, getQueueIndex } from './scene-state.js';
 import { hasArea, isPublicArea, loadAreaDefinition } from './area-registry.js';
 
 export { isPublicArea } from './area-registry.js';
@@ -111,7 +111,7 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       const entry = entries[index];
       if (!entry) throw new RangeError('Unknown scene index');
       if (current?.index === index) {
-        if (reset && !current.value.objectQueue?.length) current.value.reset?.();
+        if (reset && getQueueIndex(current.value.objectQueue ?? []) === undefined) current.value.reset?.();
         return current.value.config;
       }
       const instance = { index, scene: new THREE.Scene(), lifetime: new AbortController(), cleanups: [], value: null, closed: false };

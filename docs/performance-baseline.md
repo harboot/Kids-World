@@ -110,3 +110,13 @@ Two ordinary movable trees remain, and the wooden crate is removed. The assemble
 
 ### Phase 8D — Scene state and memory
 Previously visited scene graphs are no longer retained. CORE saves plain transforms, queue cursor, cinematic status and scene-owned activity snapshots in page-session memory, then disposes inactive scene resources. A revisit rebuilds and restores the scene. GPU/mobile and full regression measurements are deferred to 8F.
+
+### Phase 8F — CORE regression and cleanup
+
+CPU-only local benchmark (5 cycles, 1,500 samples): 280 meshes, 56,382 triangles;
+248 visible meshes, 55,188 visible triangles; 24 geometries, 40 materials.
+Build median 32.218 ms, update median 0.015 ms, update P95 0.059 ms,
+unload median 1.171 ms. Scene navigation regression exercises 40 switches,
+checks disposal of inactive scene children and preserves queue progress.
+The browser scenario now targets the pink flower pot instead of the removed
+crate. Actual GPU frame timings and physical mobile validation remain pending.

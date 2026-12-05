@@ -93,6 +93,9 @@ test('queue-enabled scenes retain layout and progress across scene navigation', 
   const visit=await worlds.load('flower-garden');
   t.after(()=>worlds.unload());
   const first=visit.sceneSession.current,root=first.objectQueue[0].object;
+  root.position.set(9,0,9);
+  worlds.reset();
+  assert.deepEqual(root.position.toArray(),[0,0,0]);
   const queue=createObjectQueue(first.objectQueue);
   assert.equal(queue.place(queue.current,{point:new THREE.Vector3(3,0,2)}),true);
   markSceneIntroCompleted(first);
@@ -107,6 +110,13 @@ test('queue-enabled scenes retain layout and progress across scene navigation', 
   assert.equal(createObjectQueue(rebuilt.objectQueue).remaining,0);
   assert.equal(hasSceneIntroCompleted(rebuilt),true);
   worlds.reset();assert.deepEqual(rebuilt.objectQueue[0].object.position.toArray(),[3,0,2]);
+  for(let i=0;i<20;i++){
+    const previous=visit.sceneSession.current.config.renderScene;
+    worlds.selectScene(1);assert.equal(previous.children.length,0);
+    const second=visit.sceneSession.current.config.renderScene;
+    worlds.selectScene(0);assert.equal(second.children.length,0);
+    assert.deepEqual(visit.sceneSession.current.objectQueue[0].object.position.toArray(),[3,0,2]);
+  }
   worlds.unload();
   const reloaded=await worlds.load('flower-garden');
   assert.deepEqual(reloaded.sceneSession.current.objectQueue[0].object.position.toArray(),[3,0,2]);
