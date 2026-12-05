@@ -101,3 +101,7 @@ parking court, preserving the existing car bays and middle aisle.
 - `buildMeadowFlower`, `buildMeadowShrub`, `buildMeadowSunflower`, `createWindBladeGeometry`: lightweight meadow variants that preserve Rabbit Hill appearance and existing batching.
 
 The consuming scene supplies its mesh/material factories and owns resources, placement, behavior and reset. No scene-specific props (burrow, picnic, basket, etc.) are promoted solely for the sake of sharing.
+
+## Water playset animals (Phase 2C)
+
+`createPondAnimalGeometries(THREE)` allocates a reusable rounded, faceted and bill geometry kit once per scene. `createDuckModel(THREE, options)` accepts the same caller-owned mesh/material factories as the rabbit model, plus `duckling: true` for yellow juvenile proportions. It returns `root, body, head, wings, feet`. `createFrogModel(THREE, options)` returns `root, body, head, hindLegs, frontLegs`. Both face +Z and anchor at the surface; swimming, hopping, feeding, placement and sound remain scene-owned. Duck Pond's willow, bench and lily models remain local until another scene needs them.
