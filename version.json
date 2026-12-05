@@ -1,13 +1,13 @@
 {
-  "version": "295cf4336ce3268e34e49e23946db9d66b6fdf96151762adcb1b07edd531b424",
+  "version": "1bf533df268d955745010ffe5c12142ec9c5be1ff6cd3f4d4c7f86447db5c4dd",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "359ec51ee9456b0af6a36acee5dfba78c4eabee8d26582b9cbff72718d42dd02"
+      "revision": "a99f20d8727bf0d03fe19799433755c9249fc9b7a4479e651bab885f769183b2"
     },
     {
       "path": "./area-stats.json",
-      "revision": "9fe0a800b619e7614381b0abb7298fe3c615d3d572aa2b9d53bc3b5dc6fff36a"
+      "revision": "2733c9b43756d7c77d6553cf38e6eb0a8e500581bcc93f87494cf8ac78add0bf"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -27,7 +27,7 @@
     },
     {
       "path": "./areas/flower-garden/metadata.js",
-      "revision": "8eece9545ce3bb4c6bea1fb0a1962eb30127ff3a419e1e09440f41e04b65765c"
+      "revision": "7f63e0488def0db19ce9ebe91bb3d938a2311567202f8ebab120a9a9256d6357"
     },
     {
       "path": "./areas/flower-garden/music.js",
@@ -207,11 +207,11 @@
     },
     {
       "path": "./snow.html",
-      "revision": "38e9d3babb9853e143f6c888725b870ab4fc19ad05e311737937460368fd7fda"
+      "revision": "f0aa3b6ef6970b2a4f2b2e4eac5c49b1d33d6809562fea4368582a092d73fb96"
     },
     {
       "path": "./stats.html",
-      "revision": "45cef0d46cd9d4b84fcd320f7708383e4327a377d007b153828968c251f9de64"
+      "revision": "1112fba4bb8dd393fadd76ae34dba613c1e3f8dcd6c43df3026d73fb45920451"
     },
     {
       "path": "./style.css",

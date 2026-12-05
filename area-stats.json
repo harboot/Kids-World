@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-05T01:42:58.647Z",
+  "updatedAt": "2026-12-05T01:59:20.549Z",
   "summary": {
     "totalAreas": 1,
     "publicAreas": 1,
     "hiddenAreas": 0,
     "totalFiles": 28,
-    "totalBytes": 198024,
-    "projectBytes": 3959243
+    "totalBytes": 198041,
+    "projectBytes": 1301087
   },
   "areas": [
     {
@@ -14,14 +14,11 @@
       "name": "Flower Garden",
       "visibility": "Public",
       "thumbnail": "./areas/flower-garden/flower-garden.jpg",
-      "width": 45,
-      "depth": 58,
-      "mapArea": 2610,
-      "missionCount": null,
-      "folderBytes": 198024,
+      "sceneCount": 1,
+      "folderBytes": 198041,
       "totalFiles": 28,
       "jsFiles": 27,
-      "jsBytes": 184464,
+      "jsBytes": 184481,
       "imageFiles": 1,
       "imageBytes": 13560,
       "imageFormats": [
