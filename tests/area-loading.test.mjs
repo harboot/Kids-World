@@ -403,3 +403,28 @@ test('a failed first selection leaves the area menu usable', async t => {
   await setImmediate();
   assert.equal(f.game.dataset.level, 'garden');
 });
+
+test('camera mode and temporary preview keep the active scene animating', async t => {
+  let updates=0;
+  const garden=area('garden',async()=>({default:{...garden,load:()=>({
+    interactiveScenes:[{id:'fixture',position:[0,3,8],target:[0,0,0]}],
+    update(){updates++;}
+  })}}));
+  const f=gameFixture(t,{garden},'garden');
+  await f.ready;
+  const el=id=>f.game.querySelector('#'+id);
+  el('scene-photo-image').getContext=()=>({drawImage(){}});
+  el('start').click();f.tick(16);
+  el('scene-camera').click();
+  assert.equal(f.game.dataset.cameraMode,'true');
+  f.tick(32);assert.equal(updates,2);
+  el('scene-camera-prev').click();f.tick(48);
+  assert.ok(f.renders.at(-1).position.x<0);
+  el('scene-photo-take').click();assert.equal(f.game.dataset.photoPreview,'true');
+  f.tick(64);assert.equal(updates,4);
+  el('scene-photo-back').click();f.tick(80);
+  assert.equal(f.game.dataset.cameraMode,undefined);
+  assert.equal(f.game.dataset.photoPreview,undefined);
+  assert.deepEqual(f.renders.at(-1).position.toArray(),[0,3,8]);
+  assert.equal(updates,5);
+});

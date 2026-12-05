@@ -40,21 +40,67 @@ export function createSceneCamera(camera,{size,onZoomChange=()=>{},invalidate=()
   };
 }
 
-/** Photo preview owns its DOM state; scene/game controls provide current scene. */
-export function createScenePhoto({game,view,onPause=()=>{},onBeforeCapture=()=>{},enabled=()=>true,getScene}){
+/** Three fixed viewpoints, derived from each scene's normal camera pose. */
+export function cameraAnglePose(scene,index) {
+  const [x,y,z]=scene.position, [tx,ty,tz]=scene.target;
+  const angle=(index-1)*Math.PI/8;
+  const dx=x-tx,dz=z-tz;
+  return {position:[tx+dx*Math.cos(angle)+dz*Math.sin(angle),y,tz-dx*Math.sin(angle)+dz*Math.cos(angle)],target:[tx,ty,tz]};
+}
+
+/** Live camera mode, with a single in-memory photo preview. */
+export function createScenePhoto({game,view,enabled=()=>true,getScene,getConfig,onCancelInput=()=>{}}){
   const panel=game.querySelector('#scene-photo'),image=game.querySelector('#scene-photo-image');
+  const controls=game.querySelector('#scene-camera-controls');
+  const photo=game.querySelector('#scene-photo-take'),counter=game.querySelector('#scene-camera-angle');
+  let original=null,index=1;
+  function clearPreview(){
+    delete game.dataset.photoPreview;panel.hidden=true;image.width=1;image.height=1;
+    photo.textContent='PHOTO';photo.setAttribute('aria-label','Take photo');
+  }
+  function pose(config){
+    view.camera.position.set(...config.position);
+    view.camera.lookAt(...config.target);
+    view.camera.updateMatrixWorld();
+    view.invalidate();
+  }
+  function select(next){
+    if(!original)return false;
+    onCancelInput();clearPreview();
+    index=(next+3)%3;
+    pose(cameraAnglePose(original,index));
+    view.resetSceneZoom();view.toggleSceneZoom(.5,.5);
+    counter.textContent=(index+1)+' / 3';
+    return true;
+  }
   function close(){
-    delete game.dataset.photoPreview;panel.hidden=true;image.width=1;image.height=1;onPause();
+    if(!original)return;
+    onCancelInput();clearPreview();controls.hidden=true;
+    delete game.dataset.cameraMode;
+    view.resetSceneZoom();pose(original);original=null;
   }
   function open(){
-    if(!enabled())return false;
-    onBeforeCapture();
+    if(original||!enabled())return false;
+    const config=getConfig();if(!config)return false;
+    original={position:[...config.position],target:[...config.target]};
+    game.dataset.cameraMode='true';controls.hidden=false;
+    return select(1);
+  }
+  function capture(){
+    if(!original)return false;
+    if(game.dataset.photoPreview){clearPreview();view.invalidate();return true;}
+    onCancelInput();
     try{
       if(!view.capture(getScene(),image))return false;
-      game.dataset.photoPreview='true';panel.hidden=false;onPause();return true;
+      game.dataset.photoPreview='true';panel.hidden=false;
+      photo.textContent='LIVE';photo.setAttribute('aria-label','Return to live camera');
+      return true;
     }catch(error){console.warn('Photo preview unavailable',error);return false;}
   }
   game.querySelector('#scene-camera').addEventListener('click',open);
-  game.querySelector('#scene-photo-back').addEventListener('click',()=>{close();view.invalidate();});
-  return {open,close};
+  game.querySelector('#scene-camera-prev').addEventListener('click',()=>select(index-1));
+  game.querySelector('#scene-camera-next').addEventListener('click',()=>select(index+1));
+  photo.addEventListener('click',capture);
+  game.querySelector('#scene-photo-back').addEventListener('click',close);
+  return {open,close,capture,select,get active(){return original!==null;}};
 }
