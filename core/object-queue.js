@@ -6,7 +6,7 @@ export function validateObjectQueue(entries, scene) {
   for(const item of entries){
     if(!item||typeof item.id!=='string'||!item.id.trim()||ids.has(item.id)||
       !item.object?.isObject3D||objects.has(item.object)||!item.surface?.isObject3D||
-      typeof item.place!=='function')throw new TypeError('Invalid queued object');
+      typeof item.place!=='function'||(item.constrainPreview!==undefined&&typeof item.constrainPreview!=='function'))throw new TypeError('Invalid queued object');
     if(scene && (!belongs(item.object,scene)||!belongs(item.surface,scene)))throw new TypeError('Queued object must belong to its scene');
     ids.add(item.id);objects.add(item.object);
   }
@@ -70,7 +70,9 @@ export function createObjectQueueFromDragTargets({order,dragTargets,dropZones,su
     const target=targets.get(id);
     if(!target)throw new TypeError('Unknown queued drag target: '+id);
     const ground=surface??target.dragSurface;
-    return {id,object:target.object,surface:ground,place(point,hit){
+    return {id,object:target.object,surface:ground,
+      constrainPreview:point=>{if(target.constrainPosition)target.constrainPosition(point);else constrainPosition(point,0);return point;},
+      place(point,hit){
       const bounded=boundedPoint(point,constrainPosition,0,edgeTolerance);
       if(!bounded)return false;
       const zone=dropZones.find(z=>z.object===ground&&z.accepts(target));
@@ -82,7 +84,7 @@ export function createObjectQueueFromDragTargets({order,dragTargets,dropZones,su
 
 /** Default ground-placement adapter, using the existing scene collision solver. */
 export function createQueuedGroundItem({id,object,surface,placement,constrainPosition,margin=0,onPlaced=()=>{}}){
-  return {id,object,surface,place(point){
+  return {id,object,surface,constrainPreview:point=>constrainPosition(point,margin),place(point){
     // Reject drops clearly outside the playable arena, not merely outside the terrain.
     const bounded=boundedPoint(point,constrainPosition,margin,STANDARD_OBJECT_QUEUE.edgeTolerance);
     if(!bounded)return false;

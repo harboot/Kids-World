@@ -9,6 +9,14 @@ test('Rabbit Hill queues every durable movable root, preserves activities and re
   const entries=validateObjectQueue(r.objectQueue,r.scene);
   assert.equal(entries.length,13);
   assert.equal(entries.length,r.dragTargets.filter(t=>!t.id.includes('carrot')).length);
+  for(const item of entries){
+    const target=r.dragTargets.find(t=>t.id===item.id);
+    for(const [x,z] of [[100,100],[-100,100],[100,-100],[-100,-100],[0,0]]){
+      const expected=new THREE.Vector3(x,0,z),actual=expected.clone();
+      target.constrainPosition(expected);item.constrainPreview(actual);
+      assert.deepEqual(actual.toArray(),expected.toArray(),item.id);
+    }
+  }
   const queue=createObjectQueue(entries);
   assert.ok(entries.every(e=>!e.object.visible));
   assert.equal(r.tapTargets.find(t=>t.id==='hill-apple-tree').onTap(),false);

@@ -52,13 +52,15 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
       item.object.parent.add(proxy);
     }
     const hit=rayHit(item,x,y);
-    // On terrain use the scene's true scale; otherwise stay under the pointer
-    // on the camera ray, so the model can travel through the sky toward the ground.
+    // Use the same ground constraint as the placed object's drag preview.
+    // A ray fallback still provides a position when the pointer misses terrain;
+    // constrained items never preview outside the playable footprint.
     const b=canvas.getBoundingClientRect();
     if(!b.width||!b.height){proxy.visible=false;return;}
     ndc.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);
     ray.setFromCamera(ndc,camera);
     const point=hit?.point??ray.ray.at(8,new THREE.Vector3());
+    item.constrainPreview?.(point);
     proxy.position.copy(proxy.parent.worldToLocal(point.clone()));
     proxy.visible=true;proxy.updateMatrixWorld(true);view.invalidate();
   }
