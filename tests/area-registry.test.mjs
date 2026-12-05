@@ -7,11 +7,11 @@ import { createGame } from '../core/game.js';
 test('the central registry explicitly declares visibility and identifies all public areas', async () => {
   validateAreaRegistry(areas);
   assert.deepEqual(Object.keys(areas).filter(id => isPublicArea(areas, id)), [
-    'garden',
+    'flower-garden',
   ]);
   assert.equal(hasArea(areas, 'missing'), false);
   assert.equal(hasArea(areas, 'constructor'), false);
-  assert.equal(isPublicArea(areas, ['garden']), false);
+  assert.equal(isPublicArea(areas, ['flower-garden']), false);
   for (const [id, entry] of Object.entries(areas)) {
     assert.equal(entry.id, id);
     assert.equal(entry.load, undefined);
@@ -44,9 +44,9 @@ test('game startup rejects missing, inherited, and non-boolean visibility', asyn
 });
 
 test('registry rejects malformed metadata and loaders with the area and property in the error', () => {
-  const entry = { ...areas.garden, id: 'meadow' };
+  const entry = { ...areas['flower-garden'], id: 'meadow' };
   for (const [property, overrides] of [
-    ['id', { id: 'garden' }],
+    ['id', { id: 'flower-garden' }],
     ['loadModule', { loadModule: null }],
     ['sceneCount', { sceneCount: 0 }],
     ['sceneCount', { sceneCount: 1.5 }],
@@ -68,13 +68,13 @@ test('registry rejects malformed metadata and loaders with the area and property
 });
 
 test('checks the loader promise and the loaded definition before use', async () => {
-  const entry = areas.garden;
+  const entry = areas['flower-garden'];
   const definition = { ...entry, load: () => ({}) };
-  await assert.rejects(loadAreaDefinition('garden', { ...entry, loadModule: () => ({ default: definition }) }),
+  await assert.rejects(loadAreaDefinition('flower-garden', { ...entry, loadModule: () => ({ default: definition }) }),
     /must return a Promise/);
-  await assert.rejects(loadAreaDefinition('garden', { ...entry, loadModule: async () => ({}) }),
+  await assert.rejects(loadAreaDefinition('flower-garden', { ...entry, loadModule: async () => ({}) }),
     /must default-export/);
-  await assert.rejects(loadAreaDefinition('garden', {
+  await assert.rejects(loadAreaDefinition('flower-garden', {
     ...entry, loadModule: async () => ({ default: { ...definition, id: 'snow' } }),
   }), /matching its registry key/);
 });

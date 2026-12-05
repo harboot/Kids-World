@@ -8,7 +8,7 @@ function publicArea(metadata, folder, loadModule) {
 const loadThree = () => import('./vendor/three.module.min.js');
 
 export const areas = {
-  garden: publicArea(areaMetadata['garden'], 'flower-garden', () => import('./areas/flower-garden/index.js')),
+  'flower-garden': publicArea(areaMetadata['flower-garden'], 'flower-garden', () => import('./areas/flower-garden/index.js')),
 
 };
 
@@ -17,7 +17,8 @@ export function startGame(game) {
     game,
     loadThree,
     areas,
-    defaultArea: 'garden',
+    defaultArea: 'flower-garden',
+    areaAliases: { garden: 'flower-garden' },
   });
 }
 
@@ -28,10 +29,14 @@ export async function exportArea(id, sceneIndex) {
 
 export async function startBenchmark(game, url) {
   const { mountBenchmark } = await import('./core/benchmark/page.js');
+  if (url.searchParams.get('area') === 'garden') {
+    url = new URL(url); url.searchParams.set('area', 'flower-garden');
+    history.replaceState(null, '', url);
+  }
   return mountBenchmark({
     game, url, areas, loadThree,
     async loadScenarios(area, scene) {
-      if (area === 'garden' && scene === 'rabbit-hill') {
+      if (area === 'flower-garden' && scene === 'rabbit-hill') {
         const { rabbitHillScenarios } = await import('./areas/flower-garden/benchmark.js');
         return rabbitHillScenarios;
       }

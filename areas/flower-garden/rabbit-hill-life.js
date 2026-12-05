@@ -4,7 +4,7 @@ import { createWindBladeGeometry } from '../../core/objects/vegetation.js';
 import { createObjectAction } from '../../core/object-animation.js';
 import { createEnvironmentClock, wrappedDrift, createInstancedWind } from '../../core/environment-animation.js';
 
-export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground,rand,batchParts,reducedMotion}) {
+export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground,rand,batchParts,reducedMotion,terrainMesh,placement,constrainPosition}) {
   const clouds=[[-12,7.6,-14],[0,8.1,-18],[12,7.3,-13]].map(([x,y,z],i)=>{
     const g=addGroup(THREE,scene,'Moving cloud '+i,x,y,z);
     for(const [dx,dy,s] of [[-1.3,0,.95],[0,.25,1.25],[1.3,-.08,.85],[.45,-.12,1]])
@@ -41,17 +41,22 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
   });
   const {root:squirrel,body,head,paws,tail}=createSquirrelModel(THREE,{parent:scene,mesh,round,facet,matte,batchParts,name:'Rabbit Hill squirrel',scale:1.75});
   const homeX=-4.6,homeZ=-1.55;
+  let dragging=false;
+  squirrel.position.set(homeX,ground(homeX,homeZ),homeZ);
+  squirrel.rotation.y=.45;
+  placement.register(squirrel,.42);
   const reaction=createObjectAction(2),clock=createEnvironmentClock(reducedMotion);
   function squirrelPose(){
-    const time=clock.time,p=reaction.progress, a=p*Math.PI*2;
-    const active=reaction.active&&!reducedMotion?.();
-    const x=homeX+(active?.60*Math.sin(a):0),z=homeZ+(active?.42*(1-Math.cos(a)):0);
-    squirrel.position.set(x,ground(x,z),z);
-    squirrel.rotation.y=active?Math.atan2(.60*Math.cos(a),.42*Math.sin(a)):.45;
-    body.position.y=active?.075*Math.sin(a*5)**2:0;
-    for(const {paw,side,front} of paws)paw.rotation.x=active?.7*Math.sin(a*5+(side===1?Math.PI:0)+(front?0:Math.PI)):0;
+    const time=clock.time;
+    const pose=reaction.active&&!dragging?Math.min(1,reaction.progress*10,(1-reaction.progress)*10):0;
+    const rise=pose*pose*(3-2*pose);
+    body.rotation.x=-.85*rise;
+    body.position.y=.11*rise;
+    body.position.z=-.12*rise;
+    for(const {paw,front} of paws)paw.rotation.x=front?.75*rise:-.35*rise;
+    tail.rotation.x=.65*rise;
     tail.rotation.z=.13*Math.sin(time*3);
-    head.rotation.x=active?0:.08*Math.sin(time*2);
+    head.rotation.x=.25*rise+.04*Math.sin(time*2)*(1-rise);
   }
   function pose(){
     const time=clock.time;
@@ -65,5 +70,12 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
     }
   }
   pose();squirrelPose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  return {tapTargets:[{id:'hill-squirrel',sceneId:'rabbit-hill',object:squirrel,onTap(){return reaction.start();}}],update(dt){reaction.update(dt);if(clock.update(dt))pose();squirrelPose();},reset(){clock.reset();reaction.reset();pose();squirrelPose();}};
+  const dragTarget={id:'move-squirrel',sceneId:'rabbit-hill',object:squirrel,dragSurface:terrainMesh,
+    constrainPosition:p=>constrainPosition(p,.42),
+    onDragState(active){dragging=active;if(active){reaction.reset();squirrelPose();}}};
+  return {tapTargets:[{id:'hill-squirrel',sceneId:'rabbit-hill',object:squirrel,onTap(){return !dragging&&reaction.start();}}],
+    dragTargets:[dragTarget],dropZones:[{id:'squirrel-ground',sceneId:'rabbit-hill',object:terrainMesh,
+      accepts:t=>t===dragTarget,onDrop(t,hit){const p=placement.resolve(squirrel,hit.point,{margin:.42});if(!p)return false;squirrel.position.copy(p);return true;}}],
+    update(dt){reaction.update(dt);if(clock.update(dt))pose();squirrelPose();},
+    reset(){clock.reset();reaction.reset();dragging=false;squirrel.position.set(homeX,ground(homeX,homeZ),homeZ);squirrel.rotation.y=.45;pose();squirrelPose();}};
 }

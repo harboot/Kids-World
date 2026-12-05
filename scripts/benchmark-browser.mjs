@@ -7,7 +7,7 @@ if (!baseURL || !outputDir || !['default', 'software'].includes(backend)) {
   throw new Error('Usage: node scripts/benchmark-browser.mjs BASE_URL OUTPUT_DIR [default|software]');
 }
 const target = new URL(baseURL);
-target.searchParams.set('area', 'garden');
+target.searchParams.set('area', 'flower-garden');
 target.searchParams.set('view', 'benchmark');
 target.searchParams.delete('benchmarkDevice');
 await mkdir(outputDir, { recursive: true });
