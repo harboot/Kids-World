@@ -37,7 +37,10 @@ or animal-state logic is needed.
 
 The queue owns ordering and visibility. A single current model preview is generated
 with the existing renderer (once per item, no second WebGL context, no new texture
-assets). Drag the preview into the play area. The ground adapter clamps out-of-arena drops and uses CORE collision snapping.
+assets). CORE automatically centers each visible model, fitting its largest projected
+dimension to 80% of the square preview. Hidden effects and hidden child groups
+are excluded, and instanced batches are measured per instance. The world
+model scale and drag proxy scale remain unchanged. Drag the preview into the play area. The ground adapter clamps out-of-arena drops and uses CORE collision snapping.
 Releases outside the canvas or over the HUD still cancel. Rejected drops do not advance
 the queue. Previously placed roots remain normal scene objects; tap/drag picking
 ignores hidden roots. The box disappears at completion and is hidden in camera mode.

@@ -89,3 +89,19 @@ test('object previews render once on the same renderer without disposing live mo
   assert.equal(renders.length,4);assert.equal(copies.length,1);
   view.dispose();assert.equal(disposed,0);
 });
+
+
+test('preview ignores hidden descendants and distant inactive instance transforms',async()=>{
+  const {createObjectPreviewCamera}=await import('../core/renderer.js');
+  const model=new THREE.Group(),geometry=new THREE.BoxGeometry(),material=new THREE.MeshBasicMaterial();
+  model.add(new THREE.Mesh(geometry,material));
+  const hidden=new THREE.Group();hidden.visible=false;
+  const effect=new THREE.InstancedMesh(geometry,material,1);
+  effect.setMatrixAt(0,new THREE.Matrix4().makeTranslation(100,100,100));hidden.add(effect);
+  const original=createObjectPreviewCamera(THREE,model,16/9);
+  model.add(hidden);
+  const camera=createObjectPreviewCamera(THREE,model,16/9);
+  assert.equal(camera.left,original.left);assert.equal(camera.top,original.top);
+  assert.deepEqual(camera.position.toArray(),original.position.toArray());
+  assert.equal(hidden.visible,false);
+});
