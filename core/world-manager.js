@@ -2,6 +2,7 @@ import { validateInteractiveScenes } from './interactive-scenes.js';
 import { validateTapTargets } from './tap-interactions.js';
 import { validateDragTargets } from './drag-drop.js';
 import { validateObjectQueue } from './object-queue.js';
+import { normalizeSceneIntro } from './cinematic.js';
 import { hasArea, isPublicArea, loadAreaDefinition } from './area-registry.js';
 
 export { isPublicArea } from './area-registry.js';
@@ -144,6 +145,7 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
         validateTapTargets(value.tapTargets ?? [], [value.config]);
         validateDragTargets(value.dragTargets ?? [], value.dropZones ?? [], [value.config]);
         validateObjectQueue(value.objectQueue ?? [], instance.scene);
+        normalizeSceneIntro(value.intro);
         for (const target of [...(value.tapTargets ?? []), ...(value.dragTargets ?? []), ...(value.dropZones ?? [])]) {
           let root = target.object;
           while (root && root !== instance.scene) root = root.parent;

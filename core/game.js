@@ -139,12 +139,10 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const sceneIntro=createSceneIntro({
     setOpacity(alpha){introOverlay.style.opacity=String(alpha);introOverlay.hidden=alpha===0;view.invalidate();},
     setActive(active){if(active)game.dataset.sceneIntro='true';else delete game.dataset.sceneIntro;},
-    setProgress(scene,t){
-      const config=scene.config;
-      if(!config||motionPreference.matches)return;
-      const [x,y,z]=config.position;
-      camera.position.set(x-.75*(1-t),y+.12*(1-t),z);
-      camera.lookAt(...config.target);
+    setPose(pose){
+      if(motionPreference.matches)return;
+      camera.position.set(...pose.position);
+      camera.lookAt(...pose.target);
       camera.updateMatrixWorld();
     },
   });

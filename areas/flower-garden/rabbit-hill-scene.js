@@ -166,10 +166,11 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     }};
   });
   return {scene,config,tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets],dragTargets,dropZones,objectQueue,
-    intro(time,before){
-      // Familiar animal actions in the assembled scene, staggered during the opening.
-      const actions=[[.55,rabbits.tapTargets[0]],[1.25,rabbits.tapTargets[1]],[1.9,life.tapTargets[0]],[2.35,rabbits.tapTargets[2]]];
-      for(const [at,target] of actions)if(before<at&&time>=at)target.onTap();
-    },
+    intro:{cues:[
+      {at:.55,run:()=>rabbits.tapTargets[0].onTap()},
+      {at:1.25,run:()=>rabbits.tapTargets[1].onTap()},
+      {at:1.9,run:()=>life.tapTargets[0].onTap()},
+      {at:2.35,run:()=>rabbits.tapTargets[2].onTap()},
+    ]},
     update(dt){rabbits.update(dt);apples.update(dt);life.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}};
 }
