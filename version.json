@@ -1,5 +1,5 @@
 {
-  "version": "76e97a061a82ddb1ab440939887bd93427f6ba531462eb49b32a788f1d50b04e",
+  "version": "ff1defbe2ab5f25d2c4520aa9927b58ca1513190b2de766b0e5db56fc3377f9f",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "842f8c3a52c03bfde17d0cce11e3ad2d3165678ba0344bff8a473e6933c56a51"
+      "revision": "ccd82ece5199eddc4f03817d402d2f678d227085410b016e8aee1015d99e2aec"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -167,7 +167,7 @@
     },
     {
       "path": "./core/renderer.js",
-      "revision": "c6f582148a3bb68cd95953b737d3ced3290eead9aec0ecc82e72d46a4d79f92b"
+      "revision": "2d413f5aed31d784a4ed969e9ee071106553c6cf2b153bbc469bd0a383385b48"
     },
     {
       "path": "./core/scene-camera.js",
