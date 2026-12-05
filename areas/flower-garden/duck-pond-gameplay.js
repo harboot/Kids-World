@@ -10,7 +10,7 @@ export function addDuckPondGameplay(THREE,options){
   const alive=()=>!signal?.aborted,available=(a)=>alive()&&a.root.visible&&!a.dragging;
   const actors=[objects.mother,...objects.ducklings].map((model,i)=>({
     ...model,i,radius:i===0?.65:.43,reach:i===0?.84:.60,speed:i===0?1.30:1.66,
-    action:createObjectAction(1.16),dragging:false,path:[],moving:false,blocked:0,reroute:0,goal:null,feeding:false,
+    action:createObjectAction(1.16),greetTurn:0,greetYaw:0,dragging:false,path:[],moving:false,blocked:0,reroute:0,goal:null,feeding:false,
   }));
   const mother=actors[0],ignoreDucks=actors.map(a=>a.root);
   const nav=createPondNavigator(THREE,{water,surfacePlacement,actors,arenaContains,nonBlocking:objects.dragTargets.filter(t=>t.id==='pond-koi').map(t=>t.object)});
@@ -23,17 +23,19 @@ export function addDuckPondGameplay(THREE,options){
   const dummy=new THREE.Object3D();
   let jump=null,splash=null,elapsed=0,cruise=false,settle=0,trail=[],feedPhase='idle',feedTime=0,wait=0;
 
-  let paddleTime=0;
+  let paddleTime=0,bloomTime=0;
   function cue(notes,point){playPondSound(playCue,notes,point);}
   function quack(a){cue(a.i===0?pondSounds.mother:pondSounds.duckling(a.i),a.root.position);}
   function stopActor(a){a.path=[];a.goal=null;a.moving=false;a.feeding=false;a.blocked=0;a.reroute=0;}
   function stopCruise(){cruise=false;settle=0;trail=[];actors.forEach(stopActor);}
   function pauseFood(){if(food.dropped.visible){feedPhase='waiting';wait=.8;feedTime=0;}else feedPhase='idle';}
   function turn(a,angle,dt){
+    if(a.i&&(a.greetTurn>0||a.action.active))return;
     const yaw=a.root.rotation.y,d=Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw));
     a.root.rotation.y=yaw+d*Math.min(1,dt*9);
   }
   function move(a,goal,dt){
+    if(a.i&&(a.greetTurn>0||a.action.active)){a.moving=false;return false;}
     const p=a.root.position,dx=goal.x-p.x,dz=goal.z-p.z,d=Math.hypot(dx,dz);
     if(d<.075){a.moving=false;return true;}
     const stride=Math.min(d,a.speed*dt),angle=Math.atan2(dx,dz);
@@ -69,6 +71,7 @@ export function addDuckPondGameplay(THREE,options){
     return {x:next.x-Math.sin(yaw)*distance,z:next.z-Math.cos(yaw)*distance};
   }
   function chase(a,goal,dt){
+    if(a.greetTurn>0||a.action.active){a.moving=false;return;}
     if(distanceXZ(a.root.position,goal)<.23){a.path=[];a.moving=false;return;}
     a.reroute=Math.max(0,a.reroute-dt);
     if(a.blocked<.4&&nav.line(a,a.root.position,goal)){
@@ -184,13 +187,20 @@ export function addDuckPondGameplay(THREE,options){
     const reduced=reducedMotion(),moving=a.moving&&!a.dragging;
     const flap=a.action.active&&!a.dragging,phase=a.action.progress;
     a.body.position.y=reduced?0:Math.sin(elapsed*(moving?8:2.6)+a.i)*(.019+(moving?.018:0));
-    const eating=feedPhase==='eat'&&a.feeding&&!a.dragging;
+    const eating=feedPhase==='eat'&&a.feeding&&!a.dragging&&!a.greetTurn&&!a.action.active;
     a.head.rotation.x=eating?.34+.23*Math.sin(feedTime*13):flap?.11*Math.sin(phase*Math.PI*3):0;
     for(let i=0;i<2;i++){
       const s=i===0?-1:1;
       a.wings[i].rotation.z=flap?s*(reduced?.20:.70)*Math.sin(phase*Math.PI)*Math.sin(phase*Math.PI*7):0;
       a.feet[i].rotation.x=moving&&!reduced?.36*Math.sin(elapsed*9+i*Math.PI):0;
     }
+  }
+  function poseDragonfly(){
+    const fly=objects.dragonfly,flight=bloomTime?Math.max(0,Math.min(1,bloomTime/.6,(4.65-bloomTime)/.85)):0;
+    const angle=bloomTime*2.8;
+    fly.root.position.set(-.52+(Math.cos(angle)*.9+.52)*flight,.34+flight*.87,Math.sin(angle)*.72*flight);
+    fly.root.rotation.y=flight?angle+Math.PI/2:0;
+    for(const w of fly.wings)w.pivot.rotation.z=flight*w.s*.65*Math.sin(bloomTime*30);
   }
   function poseBloom(b){
     const t=smoothStep(b.value);
@@ -255,7 +265,7 @@ export function addDuckPondGameplay(THREE,options){
     a.dragging=active;
     if(active){
       if(a===mother&&cruise)stopCruise();else stopActor(a);
-      a.action.reset();a.moving=false;poseDuck(a);
+      a.action.reset();a.greetTurn=0;a.moving=false;poseDuck(a);
       if(food.dropped.visible){actors.forEach(stopActor);feedPhase='waiting';wait=.4;}
     }
   }
@@ -282,6 +292,7 @@ export function addDuckPondGameplay(THREE,options){
     if(active){stopCruise();feedPhase='waiting';wait=Infinity;}
     else {feedPhase='waiting';wait=.15;}
   };
+  poseDragonfly();
   const foodTargets=[...food.sourceTargets,food.floatingTarget];
   const zone={id:'duck-pond-food-drop',sceneId:'duck-pond',object:placementSurface,accepts:t=>foodTargets.includes(t),onDrop:dropFood};
   return {
@@ -289,14 +300,15 @@ export function addDuckPondGameplay(THREE,options){
       ...actors.map(a=>({id:a.i===0?'tap-pond-mother-duck':'tap-pond-duckling-'+a.i,sceneId:'duck-pond',object:a.root,silent:true,onTap(){
         if(!available(a))return false;
         if(a.i===0)return startCruise();
-        if(!a.action.start())return false;quack(a);return true;
+        if(a.greetTurn||a.action.active)return false;
+        a.greetTurn=.36;a.greetYaw=a.root.rotation.y;a.moving=false;return true;
       }})),
       {id:'tap-pond-frog',sceneId:'duck-pond',object:frog.root,silent:true,onTap:tapFrog},
       {id:'tap-pond-lily-1',sceneId:'duck-pond',object:objects.lilyGroup,silent:true,onTap(){
         if(!alive()||!objects.lilyGroup.visible)return false;
-        const target=blooms[0].target===1?0:1;
-        for(const b of blooms)b.target=target;
-        cue(pondSounds.bloom(target),objects.lilyGroup.position);return true;
+        if(bloomTime>0)return false;
+        bloomTime=.001;for(const b of blooms)b.target=1;
+        cue(pondSounds.bloom(1),objects.lilyGroup.position);return true;
       }},
     ],
     dragTargets:foodTargets,dropZones:[zone],
@@ -319,35 +331,45 @@ export function addDuckPondGameplay(THREE,options){
         ripples.emit(p.x,p.z,{radius:.44,duration:1.05,strength:.27});
         cue(pondSounds.paddle,p);
       }
-      for(const a of actors){a.action.update(dt);if(a.root.visible)poseDuck(a);}
+      for(const a of actors){
+        if(a.greetTurn>0){
+          a.greetTurn=Math.max(0,a.greetTurn-dt);
+          const p=a.root.position,yaw=Math.atan2(-p.x,9.5-p.z),delta=Math.atan2(Math.sin(yaw-a.greetYaw),Math.cos(yaw-a.greetYaw));
+          a.root.rotation.y=a.greetYaw+delta*smoothStep(1-a.greetTurn/.36);
+          if(!a.greetTurn){a.action.start();quack(a);}
+        }else a.action.update(dt);
+        if(a.root.visible)poseDuck(a);
+      }
+      if(bloomTime>0){
+        bloomTime+=dt;
+        if(bloomTime>=3.6&&blooms[0].target===1){for(const b of blooms)b.target=0;cue(pondSounds.bloom(0),objects.lilyGroup.position);}
+        if(bloomTime>=4.65)bloomTime=0;
+      }
       for(const b of blooms){const direction=Math.sign(b.target-b.value);b.value+=direction*Math.min(Math.abs(b.target-b.value),dt/(reducedMotion()?.32:.95));poseBloom(b);}
-      const fly=objects.dragonfly,open=blooms[0].value;
-      fly.root.position.set(open*Math.cos(elapsed*2.5)*.87,.42+open*.65,open*Math.sin(elapsed*2.5)*.70);
-      fly.root.rotation.y=elapsed*2.5+Math.PI/2;
-      for(const w of fly.wings)w.pivot.rotation.z=open*w.s*.65*Math.sin(elapsed*30);
+      poseDragonfly();
       poseSplash(dt);
     },
     captureState(){
-      return {elapsed,cruise,settle,paddleTime,trail:trail.map(p=>({...p})),feedPhase,feedTime,wait:Number.isFinite(wait)?wait:.15,
+      return {elapsed,cruise,settle,paddleTime,bloomTime,trail:trail.map(p=>({...p})),feedPhase,feedTime,wait:Number.isFinite(wait)?wait:.15,
         food:captureTransform(food.dropped),spawner:food.spawner.snapshot(),jump:jump?{...jump,from:[...jump.from],to:[...jump.to]}:null,
         actors:actors.map(a=>({path:a.path.map(p=>({...p})),goal:a.goal?{...a.goal}:null,feeding:a.feeding,moving:a.moving,
-          blocked:a.blocked,reroute:a.reroute,action:a.action.remaining})),blooms:blooms.map(b=>({value:b.value,target:b.target}))};
+          blocked:a.blocked,reroute:a.reroute,greetTurn:a.greetTurn,greetYaw:a.greetYaw,action:a.action.remaining})),blooms:blooms.map(b=>({value:b.value,target:b.target}))};
     },
     restoreState(state){
       ({elapsed,cruise,settle,trail,feedPhase,feedTime,wait,jump}=state);
-      paddleTime=state.paddleTime??0;
+      paddleTime=state.paddleTime??0;bloomTime=state.bloomTime??0;
       restoreTransform(food.dropped,state.food);food.spawner.restore(state.spawner);
       actors.forEach((a,i)=>{const {action,...fields}=state.actors[i];Object.assign(a,fields);a.dragging=false;a.action.restore(action);poseDuck(a);});
-      blooms.forEach((b,i)=>{Object.assign(b,state.blooms[i]);poseBloom(b);});
+      blooms.forEach((b,i)=>{Object.assign(b,state.blooms[i]);poseBloom(b);});poseDragonfly();
       if(jump)frogHome.fromArray(jump.from);else resetFrogPose();
       splash=null;droplets.visible=false;
     },
     reset(){
-      stopCruise();feedPhase='idle';feedTime=wait=elapsed=paddleTime=0;food.reset();
-      for(const a of actors){a.action.reset();a.dragging=false;poseDuck(a);}
+      stopCruise();feedPhase='idle';feedTime=wait=elapsed=paddleTime=bloomTime=0;food.reset();
+      for(const a of actors){a.action.reset();a.greetTurn=0;a.dragging=false;poseDuck(a);}
       jump=null;splash=null;droplets.visible=false;resetFrogPose();
       for(const b of blooms){b.value=b.target=0;poseBloom(b);}
-      objects.dragonfly.root.position.set(0,.42,0);objects.dragonfly.root.rotation.y=0;for(const w of objects.dragonfly.wings)w.pivot.rotation.z=0;
+      poseDragonfly();
     },
   };
 }
