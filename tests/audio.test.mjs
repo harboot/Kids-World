@@ -320,7 +320,7 @@ test('master volume defaults to 150 percent of old gain, persists and respects m
 });
 test('ducking lowers only music, is idempotent and restores on pause',async t=>{
   const {contexts,renders,tick}=setup(t),audio=createAudio(new SoundButton());
-  audio.unlock();audio.setScore(courtyardMusic);audio.setPlaying(true);audio.setMusicDuck(true);tick();
+  audio.unlock();audio.setScore(gardenMusic);audio.setPlaying(true);audio.setMusicDuck(true);tick();
   renders[0].finish();await renders[0].done.promise;
   const [master,music]=contexts[0].gains;assert.equal(music.gain.value,.55*.22);
   audio.setMusicDuck(false);assert.equal(music.gain.changes.at(-1)[0],.55);
@@ -359,5 +359,5 @@ test('positional cues degrade to mono gain if stereo panning is unavailable',t=>
   contexts[0].createStereoPanner=undefined;
   audio.setListener({x:0,y:1.68,z:0},{x:1,z:0});
   assert.equal(audio.playCue([[60,{duration:.1,level:.1}]],{x:2,z:0,eyeY:1.68,range:5}),true);
-  audio.setScore(courtyardMusic);assert.ok(contexts[0].gains[1].disconnected);
+  audio.setScore(gardenMusic);assert.ok(contexts[0].gains[1].disconnected);
 });
