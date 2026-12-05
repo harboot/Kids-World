@@ -145,7 +145,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   }
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
   const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement,water,ripples,playCue,reducedMotion});
-  const characters=addPondCharacters(THREE,{scene,willow:objects.willow,bridge,bridgePosition:[bx+.18,deckY(.35)+.08,.35],mesh,round,box,matte,batchParts,placementSurface,playCue,reducedMotion});
+  const characters=addPondCharacters(THREE,{scene,willow:objects.willow,bridge,bridgePosition:[bx+.18,deckY(2.85)+.08,2.85],mesh,round,box,matte,batchParts,placementSurface,playCue,reducedMotion});
   const fixedZone={id:'pond-fixed-drop',sceneId:'duck-pond',object:placementSurface,accepts:t=>characters.fixedTargets.includes(t),onDrop:t=>t.place()};
   const {minZ,maxZ}=template.arena;
   const arenaContains=(x,z,r)=>z>=minZ+r-1e-7&&z<=maxZ-r+1e-7&&Math.abs(x)<=template.horizontalLimit(z)-r+1e-7;

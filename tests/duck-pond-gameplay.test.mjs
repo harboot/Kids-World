@@ -34,7 +34,9 @@ test('duckling flaps, frog splashes and returns, lily opens and closes',()=>{
   const wing=child.getObjectByName('Duck wing'),petal=lily.getObjectByName('Lily petal'),start=petal.rotation.x;
   const home=frog.position.clone(),frogTarget=r.dragTargets.find(t=>t.id==='pond-frog');
   assert.equal(tap(r,'tap-pond-duckling-1'),true);
-  r.update(.18);assert.ok(Math.abs(wing.rotation.z)>.01);
+  r.update(.18);assert.equal(Math.abs(wing.rotation.z),0);
+  tick(r,.55);assert.ok(Math.abs(wing.rotation.z)>.01);
+  assert.ok(Math.abs(child.rotation.y-Math.atan2(-child.position.x,9.5-child.position.z))<.01);
   assert.equal(tap(r,'tap-pond-frog'),true);assert.equal(frogTarget.enabled(),false);
   tick(r,.4);assert.ok(frog.position.y>home.y+.2);
   tick(r,.45);assert.ok(r.scene.getObjectByName('Frog splash droplets').visible);
@@ -43,7 +45,7 @@ test('duckling flaps, frog splashes and returns, lily opens and closes',()=>{
   assert.ok(Math.abs(petal.rotation.x-start)>.2);
   markSceneIntroCompleted(r);const rebuilt=make();restoreSceneState(rebuilt,captureSceneState(r));
   assert.ok(Math.abs(get(rebuilt,'pond-lily-1').getObjectByName('Lily petal').rotation.x-petal.rotation.x)<1e-7);
-  assert.equal(tap(r,'tap-pond-lily-1'),true);tick(r,1);
+  tick(r,4);
   assert.ok(Math.abs(petal.rotation.x-start)<1e-7);
   assert.ok(cues.length>=5);
 });
@@ -120,4 +122,19 @@ test('new grouped objects animate and fisherman faces pond until greeted',()=>{
   tick(r,3);
   assert.equal(limbs.scale.x,1);assert.ok(fish.every(f=>f.position.y===0));
   assert.equal(Math.abs(hull.position.y),0);assert.equal(fisherman.rotation.y,idle);
+});
+
+test('dragonfly perches before and after timed flight; koi circle slowly; fisherman is nearer camera',()=>{
+  const r=make(),lily=get(r,'pond-lily-1'),fly=lily.getObjectByName('Lily dragonfly'),perch=fly.position.clone();
+  const fish=get(r,'pond-koi').getObjectByName('Koi 1'),start=fish.position.clone(),yaw=fly.rotation.y;
+  tick(r,1);
+  assert.ok(fly.position.equals(perch)&&fly.rotation.y===yaw);
+  assert.ok(fish.position.distanceTo(start)>.1&&fish.position.distanceTo(start)<.35);
+  assert.ok(Math.abs(Math.hypot(fish.position.x,fish.position.z)-.48)<1e-8);
+  assert.equal(tap(r,'tap-pond-lily-1'),true);tick(r,1.3);
+  assert.ok(fly.position.y>perch.y+.4);
+  tick(r,4);
+  assert.ok(fly.position.equals(perch)&&fly.rotation.y===yaw);
+  assert.ok(lily.getObjectsByProperty('name','Lily blossom').every(b=>b.scale.x===1));
+  assert.ok(get(r,'pond-fisherman').position.z>2.5);
 });
