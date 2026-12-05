@@ -55,8 +55,6 @@
         <span>Kids World <small>Flower Garden</small></span>
       </div>
       <div class="hud-actions">
-        <button id="open-settings" class="hud-button" type="button" disabled aria-label="Settings">⚙</button>
-        <button id="sound" class="hud-button" type="button" aria-label="Mute sound" aria-pressed="false" hidden>♪</button>
         <button id="choose-level" class="hud-button" type="button" aria-label="Choose area" title="Choose area" aria-haspopup="dialog" disabled>☷</button>
         <button id="fullscreen" class="hud-button" type="button" aria-label="Fullscreen" title="Fullscreen" hidden>⛶</button>
       </div>
@@ -76,17 +74,6 @@
         <div class="guide interactive-guide" aria-label="Interactive scenes"><div><kbd>Tap</kbd><span>Play</span></div><div><kbd>Drag</kbd><span>Move objects</span></div><div><kbd>Camera</kbd><span>Zoom &amp; photo</span></div></div>
       </div>
     </section>
-
-    <dialog id="settings" class="game-dialog" aria-labelledby="settings-title">
-      <header class="dialog-header">
-        <h2 id="settings-title">Settings</h2>
-        <form method="dialog"><button class="hud-button" aria-label="Close settings" autofocus>×</button></form>
-      </header>
-      <div class="speed-options">
-        <label for="sound-volume">Sound volume <output id="sound-volume-value" for="sound-volume">96%</output></label>
-        <input id="sound-volume" type="range" min="0" max="100" step="1" value="96">
-      </div>
-    </dialog>
 
     <dialog id="level-picker" class="game-dialog" aria-labelledby="level-picker-title">
       <header class="dialog-header">

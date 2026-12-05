@@ -23,10 +23,11 @@ test('one item at a time, invalid drop stays queued, collision snapping, complet
   const changes=[],q=createObjectQueue(items,{onChange:item=>changes.push(item?.id??null)});
   assert.equal(q.remaining,2);assert.ok(items.every(i=>!i.object.visible));
   assert.equal(q.place(items[1],hit(0,0)),false);
-  assert.equal(q.place(items[0],hit(20,0)),false);
-  assert.equal(q.current,items[0]);assert.equal(q.place(items[0],hit(0,0)),true);
+  assert.equal(q.place(items[0],{point:new THREE.Vector3(NaN,0,0)}),false);
+  assert.equal(q.current,items[0]);assert.equal(q.place(items[0],hit(20,0)),true);
+  assert.equal(items[0].object.position.x,4.5);
   assert.equal(items[0].object.visible,true);assert.equal(q.current,items[1]);
-  assert.equal(q.place(items[1],hit(0,0)),true);
+  assert.equal(q.place(items[1],hit(20,0)),true);
   assert.ok(items[0].object.position.distanceTo(items[1].object.position)>=1-1e-6);
   assert.equal(q.current,null);assert.equal(q.remaining,0);
   q.reset();assert.ok(items.every(i=>!i.object.visible));
@@ -64,11 +65,11 @@ test('HUD drags the current preview, rejects outside drop, hides on final placem
   }
   pointer('pointerup',900,450);assert.equal(accepted,0);assert.equal(scene.getObjectByName('Queue placement preview'),undefined);
   pointer('pointerdown',30,420);active=false;pointer('pointerup',400,225);assert.equal(accepted,0);
-  active=true;pointer('pointerdown',30,420);pointer('pointerup',400,225);
+  active=true;pointer('pointerdown',30,420);pointer('pointerup',799,449);
   assert.equal(accepted,1);assert.equal(previews.length,2);assert.equal(box.hidden,false);
   const position=items[0].object.position.clone();panel.mount([]);panel.mount(items);
   assert.equal(items[0].object.visible,true);assert.ok(items[0].object.position.equals(position));assert.equal(previews.at(-1),items[1].object);
-  pointer('pointerdown',30,420);pointer('pointerup',480,225);
+  pointer('pointerdown',30,420);pointer('pointerup',400,1);
   assert.equal(accepted,2);assert.equal(box.hidden,true);
   panel.mount([]);panel.mount(items);assert.equal(box.hidden,true);
   panel.dispose();
@@ -123,11 +124,9 @@ test('ordered drag targets use existing scene drop zones and reject invalid conf
   const q=createObjectQueue(entries);
   assert.equal(q.current.id,'b');
   assert.equal(q.current.constrainPreview(new THREE.Vector3(10,0,0)).x,3);
-  assert.equal(q.place(q.current,hit(10,0)),false);
-  assert.equal(accepted,0);
-  assert.equal(q.place(q.current,hit(1,2)),true);
+  assert.equal(q.place(q.current,hit(10,0)),true);
   assert.equal(accepted,1);
-  assert.deepEqual(items[1].object.position.toArray(),[1,0,2]);
+  assert.deepEqual(items[1].object.position.toArray(),[4,0,0]);
   assert.equal(q.current.id,'a');
   assert.throws(()=>createObjectQueueFromDragTargets({...options,order:['missing']}),TypeError);
   assert.throws(()=>createObjectQueueFromDragTargets({...options,order:['a','a']}),TypeError);

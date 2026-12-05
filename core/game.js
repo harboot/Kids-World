@@ -20,8 +20,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const start = game.querySelector('#start');
   const startLabel = game.querySelector('#start-label');
   const chooseLevel = game.querySelector('#choose-level');
-  const openSettings = game.querySelector('#open-settings');
-  const settings = game.querySelector('#settings');
   const levelPicker = game.querySelector('#level-picker');
   const areaList = game.querySelector('#area-list');
   const menuMessage = game.querySelector('#menu-message');
@@ -58,7 +56,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     start.hidden = false;
     start.disabled = false;
     chooseLevel.disabled = true;
-    openSettings.disabled = true;
     retryArea.hidden = true;
   }
 
@@ -114,7 +111,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   }
 
   const { camera } = view;
-  const audio = createAudio(game.querySelector('#sound'), settings.querySelector('#sound-volume'), settings.querySelector('#sound-volume-value'));
+  const audio = createAudio();
   const audioRight=new THREE.Vector3(),audioPosition=new THREE.Vector3();
   const audioOrientation=new THREE.Quaternion();
   function syncAudioListener(){
@@ -234,7 +231,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     start.hidden = false;
     start.disabled = false;
     chooseLevel.disabled = false;
-    openSettings.disabled = false;
     startLabel.textContent = paused ? 'Resume playing' : 'Play';
     menuMessage.textContent = paused ? 'Take a break, then continue playing.' : worlds.active.definition.description;
     notice.textContent = '';
@@ -265,7 +261,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     start.hidden = false;
     start.disabled = false;
     chooseLevel.disabled = false;
-    openSettings.disabled = false;
     notice.textContent = '';
     retryArea.hidden = true;
     view.sceneChanged();
@@ -310,7 +305,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     dragDrop.clear();
     delete game.dataset.interactiveScenes;
     if (levelPicker.open) levelPicker.close();
-    if (settings.open) settings.close();
   }
 
   function cancelTransition() {
@@ -355,12 +349,10 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       game.dataset.state = 'traveling';
       stopPlaying();
       if (levelPicker.open) levelPicker.close();
-      if (settings.open) settings.close();
       retryArea.hidden = true;
       start.hidden = true;
       start.disabled = true;
       chooseLevel.disabled = true;
-      openSettings.disabled = true;
       notice.textContent = areas[id].loadingMessage ?? `Loading ${areas[id].title}…`;
       view.invalidate();
 
@@ -414,11 +406,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     }
   }
 
-  openSettings.addEventListener('click', () => {
-    if (openSettings.disabled || settings.open) return;
-    if (playing()) menu(true);
-    settings.showModal();
-  });
   function openAreaPicker() {
     if (levelPicker.open || transition || terminal || game.dataset.state === 'error') return;
     if (!worlds.active && game.dataset.home !== 'true') return;
@@ -489,7 +476,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     if (terminal || suspended) return;
     if (portrait.matches) {
       if (levelPicker.open) levelPicker.close();
-      if (settings.open) settings.close();
       if (game.dataset.state === 'playing') menu(true);
     } else { previousFrame = null; view.invalidate(); }
   });
@@ -511,7 +497,6 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     if (game.dataset.state === 'playing') menu(true);
     else stopPlaying();
     if (levelPicker.open) levelPicker.close();
-    if (settings.open) settings.close();
     if (!event.persisted) {
       clearVisitPresentation();
       worlds.unload();

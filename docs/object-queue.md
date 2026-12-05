@@ -31,14 +31,14 @@ const objectQueue = createObjectQueueFromDragTargets({
 ```
 
 It validates the order and roots, uses the same terrain and drop zones as
-ordinary dragging, and applies the standard .65-unit edge tolerance.
+ordinary dragging, and clamps drops to the nearest arena boundary.
 The scene owns the list order and placement behavior; no duplicate collision
 or animal-state logic is needed.
 
 The queue owns ordering and visibility. A single current model preview is generated
 with the existing renderer (once per item, no second WebGL context, no new texture
-assets). Drag the preview into the play area. The ground adapter rejects clearly
-out-of-bounds drops and uses CORE collision snapping. Rejected drops do not advance
+assets). Drag the preview into the play area. The ground adapter clamps out-of-arena drops and uses CORE collision snapping.
+Releases outside the canvas or over the HUD still cancel. Rejected drops do not advance
 the queue. Previously placed roots remain normal scene objects; tap/drag picking
 ignores hidden roots. The box disappears at completion and is hidden in camera mode.
 Pointer cancellation, pause and scene switching clear the drag proxy. A single temporary 3D clone follows the pointer in the actual scene, clamped to the same playable bounds and target margin as ordinary dragging; the original root becomes visible only on accepted placement. An animated hand demonstrates the gesture without moving any model: three repetitions, five seconds of rest, then repeat until the first accepted drop. The first-visit five-second scene intro previews the assembled playset with animal animations and fades to the inventory at full black. The queue cursor and transforms are captured by CORE Scene State Manager; inactive scene graphs are disposed and rebuilt on return. Refresh starts a new session.
