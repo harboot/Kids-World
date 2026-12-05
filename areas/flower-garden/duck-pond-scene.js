@@ -6,11 +6,12 @@ import { createSceneTemplate } from '../../core/scene-template.js';
 import { createEnvironmentClock,wrappedDrift,createInstancedWind } from '../../core/environment-animation.js';
 import { buildMeadowFlower,buildMeadowShrub,createWindBladeGeometry } from '../../core/objects/vegetation.js';
 import { createMeadowTreeGeometries,buildMeadowTree,meadowTreeTrunkRadius } from '../../core/objects/trees.js';
+import { addDuckPondGameplay } from './duck-pond-gameplay.js';
 import { addDuckPondObjects } from './duck-pond-objects.js';
 import { createGardenBatcher } from './garden-batches.js';
 import { buildDuckPondTerrain,pondPoint,pondRadius } from './duck-pond-terrain.js';
 
-export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion}={}) {
+export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion,signal,playCue}={}) {
   scene.name='Duck Pond standalone scene';
   scene.background=new THREE.Color(0xb8e1f4);
   scene.fog=new THREE.Fog(0xb8e1f4,27,56);
@@ -140,17 +141,18 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   }
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
   const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement});
+  const gameplay=addDuckPondGameplay(THREE,{scene,objects,mesh,box,round,facet,matte,batchParts,ground,water,placementSurface,surfacePlacement,ripples,reducedMotion,signal,playCue});
   return template.complete({
-    dragTargets:objects.dragTargets,dropZones:objects.dropZones,
+    dragTargets:[...objects.dragTargets,...gameplay.dragTargets],dropZones:[...objects.dropZones,...gameplay.dropZones],
     inventory:{order:objects.order,surface:placementSurface},
     // Tapping the pond shows the same bounded ripple used by future actors.
-    tapTargets:[{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
+    tapTargets:[...gameplay.tapTargets,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
       const p=hit?.point;if(!p||!surfacePlacement.allows(p.x,p.z,'water'))return false;
       return ripples.emit(p.x,p.z);
     }}],
-    update(dt){if(clock.update(dt))pose();ripples.update(dt);},
-    reset(){clock.reset();pose();ripples.reset();objects.reset();},
-    captureState(){return {time:clock.time};},
-    restoreState(state){clock.restore(state.time);pose();ripples.setTime(state.time);},
+    update(dt){if(clock.update(dt))pose();gameplay.update(dt);ripples.update(dt);},
+    reset(){clock.reset();pose();ripples.reset();objects.reset();gameplay.reset();},
+    captureState(){return {time:clock.time,gameplay:gameplay.captureState()};},
+    restoreState(state){clock.restore(state.time);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);},
   });
 }

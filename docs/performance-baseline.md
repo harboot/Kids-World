@@ -140,3 +140,7 @@ One opaque gradient water mesh shares the terrain's sampled perimeter. Three amb
 ### Duck Pond — Phase 2C models and inventory
 
 Eleven durable roots use the existing scene queue, preview, state and surface-placement APIs. Duck and frog models share one scene-owned geometry kit and batch compatible static parts within their articulation pivots. Willow, bench and lily geometry are local; repeated lilies reuse geometry and the existing matte material cache. No per-frame model allocation or animal updates are added in this phase. Fixed tree trunks and the bridge are registered with the footprint solver. Full rendered device measurements remain planned for 2F.
+
+### Duck Pond — Phase 2D interactions
+
+Duck locomotion uses a scene-local bounded water grid on action planning, and checks the exact water/footprint constraints during movement. The mother circles the reachable basin; visible ducklings follow sampled trail positions. Food portions respawn immediately using CORE object spawning; nearby animals use CORE attraction positions. Frog spray uses one preallocated instanced mesh plus the existing ripple pool; bloom and articulated poses allocate no geometry per frame. Scene snapshots save plain action, feeding and bloom state; drag cancels animal motion where needed. No global pathfinding or rendering engine was added. Device/visual benchmark remains pending 2F.
