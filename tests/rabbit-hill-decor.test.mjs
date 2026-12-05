@@ -58,7 +58,7 @@ test('two nonblocking flower groups, two shrubs, tree hive and repeatable worm r
   assert.ok(rock.object.position.distanceTo(spot)<1e-6);
   const lift=r.tapTargets.find(t=>t.id==='lift-decor-rocks'),worm=rock.object.getObjectByName('Worm emerging from soil'),cover=rock.object.getObjectByName('Liftable rock');
   assert.equal(worm.visible,false);assert.equal(lift.onTap(),true);
-  r.update(1);assert.ok(worm.visible&&cover.position.y>.9);
+  r.update(1);assert.ok(worm.visible&&cover.position.x<-.9&&Math.abs(cover.position.y)<.25);
   const x=worm.children.at(-1).position.x;r.update(.2);assert.notEqual(worm.children.at(-1).position.x,x);
   const hive=r.tapTargets.find(t=>t.id==='hill-beehive'),tree=r.dragTargets.find(t=>t.id==='hill-tree-0').object;
   assert.equal(hive.object.parent,tree);
@@ -68,6 +68,29 @@ test('two nonblocking flower groups, two shrubs, tree hive and repeatable worm r
   const snapshot=r.captureState();r.reset();assert.ok(bees.every(t=>!t.visible));assert.equal(worm.visible,false);
   r.restoreState(snapshot);assert.ok(bees.every(t=>t.visible));assert.equal(worm.visible,true);
   for(let i=0;i<50;i++)r.update(.1);
-  assert.ok(bees.every(t=>!t.visible));assert.equal(worm.visible,false);assert.equal(cover.position.y,0);
+  assert.ok(bees.every(t=>!t.visible));assert.equal(worm.visible,false);assert.equal(cover.position.x,0);
   assert.equal(hive.onTap(),true);assert.equal(lift.onTap(),true);
+});
+
+test('batched shadows follow large objects and visibility, not picnic or flowers',()=>{
+  const r=createRabbitHillScene(THREE,{signal:{aborted:false},reducedMotion:()=>false});
+  const overlay=r.scene.getObjectByName('Rabbit Hill soft object shadows');
+  assert.ok(overlay.isMesh&&overlay.material.transparent&&!overlay.material.depthWrite);
+  const buffer=overlay.geometry.attributes.position;
+  const values=()=>Array.from(buffer.array);
+  const before=values();
+  const flower=r.dragTargets.find(t=>t.id==='decor-flower-clump-0').object;
+  const picnic=r.dragTargets.find(t=>t.id==='picnic-set').object;
+  flower.position.x+=.5;picnic.position.x+=.5;r.update(0);
+  assert.deepEqual(values(),before);
+  const tree=r.dragTargets.find(t=>t.id==='hill-tree-0').object;
+  tree.position.x+=.5;r.update(0);assert.notDeepEqual(values(),before);
+  tree.visible=false;r.update(0);
+  assert.ok(buffer.array.slice(0,81*3).every(x=>x===0));
+  tree.visible=true;r.update(0);
+  assert.ok(buffer.array.slice(0,81*3).some(x=>x!==0));
+  const rock=r.tapTargets.find(t=>t.id==='lift-decor-rocks');
+  const prior=values();rock.onTap();r.update(.9);
+  assert.notDeepEqual(values(),prior);
+  assert.equal(overlay.geometry.attributes.position,buffer);
 });

@@ -96,7 +96,8 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
   });
   function poseRock(){
     const t=rockTime, lift=Math.min(1,t/.5,Math.max(0,(4-t)/.5));
-    cover.position.y=1.10*lift;cover.position.x=-.32*lift;
+    const slide=lift*lift*(3-2*lift);
+    cover.position.x=slide? -1.05*slide:0;cover.position.y=ground(rock.position.x+cover.position.x,rock.position.z)-ground(rock.position.x,rock.position.z);
     worm.visible=t>=.4&&t<3.5;
     for(let i=0;i<segments.length;i++)segments[i].position.x=Math.sin(t*7-i*.4)*.085*i/6*(reducedMotion?.()?0:1);
   }
@@ -127,6 +128,6 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
     onDrop(t,hit){const prop=props.find(p=>p.target===t);const p=prop?.overlap?constrainPosition(hit.point.clone(),.65):placement.resolve(t.object,hit.point);if(!p)return false;t.object.position.copy(p);return true;}}],
     captureState(){return {rockTime,water:watering.map(e=>e.time)};},
     restoreState(state){rockTime=state?.rockTime??4;poseRock();watering.forEach((e,i)=>{e.time=state?.water?.[i]??waterDuration;poseWater(e);});},
-    update(dt){if(rockTime<4){rockTime=Math.min(4,rockTime+dt);poseRock();}for(const e of watering){if(e.time<waterDuration){e.time=Math.min(waterDuration,e.time+dt);poseWater(e);}}},
+    update(dt){if(rockTime<4){rockTime=Math.min(4,rockTime+dt);poseRock();}else if(cover.position.x!==0)poseRock();for(const e of watering){if(e.time<waterDuration){e.time=Math.min(waterDuration,e.time+dt);poseWater(e);}}},
     reset(){rockTime=4;poseRock();for(const p of props)p.target.object.position.copy(p.home);for(const e of watering){e.time=waterDuration;e.drops.visible=false;}}};
 }
