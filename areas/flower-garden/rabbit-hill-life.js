@@ -10,7 +10,7 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
     for(const [dx,dy,s] of [[-1.3,0,.95],[0,.25,1.25],[1.3,-.08,.85],[.45,-.12,1]])
       mesh(round,matte(0xf8fcff),dx,dy,0,1.3*s,.61*s,.75*s,g);
     batchParts(g);
-    return {g,x,speed:.22+i*.05};
+    return {g,x,initialX:x,y,z,dragging:false,speed:.22+i*.05};
   });
   // Short, locally anchored instanced blades: one matrix update per batch per frame.
   const blade=createWindBladeGeometry(THREE);
@@ -57,10 +57,11 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
     tail.rotation.x=.65*rise;
     tail.rotation.z=.13*Math.sin(time*3);
     head.rotation.x=.25*rise+.04*Math.sin(time*2)*(1-rise);
+    head.rotation.y=reducedMotion?.()?0:Math.sin(reaction.progress*Math.PI*2)*.65*rise;
   }
   function pose(){
     const time=clock.time;
-    for(const c of clouds)c.g.position.x=wrappedDrift(c.x,time,c.speed,-25,25);
+    for(const c of clouds)if(!c.dragging)c.g.position.x=wrappedDrift(c.x,time,c.speed,-25,25);
     poseWind(time);
     for(const b of butterflies){
       const a=time*.65+b.phase,x=b.side*(4.1+1.25*Math.sin(a)),z=-.6+2.35*Math.cos(a*.87+b.phase);
@@ -73,12 +74,16 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
   const dragTarget={id:'move-squirrel',sceneId:'rabbit-hill',object:squirrel,dragSurface:terrainMesh,
     constrainPosition:p=>constrainPosition(p,.42),
     onDragState(active){dragging=active;if(active){reaction.reset();squirrelPose();}}};
+  const cloudTargets=clouds.map((c,i)=>({id:'move-cloud-'+i,sceneId:'rabbit-hill',object:c.g,
+    constrainPosition(p){p.x=Math.max(-25,Math.min(25,p.x));p.y=c.y;p.z=c.z;return p;},
+    onDragState(active){c.dragging=active;},
+    onDropPosition(p){c.x=p.x-clock.time*c.speed;c.g.position.x=p.x;return true;}}));
   return {tapTargets:[{id:'hill-squirrel',sceneId:'rabbit-hill',object:squirrel,onTap(){return squirrel.visible&&!dragging&&reaction.start();}}],
-    dragTargets:[dragTarget],dropZones:[{id:'squirrel-ground',sceneId:'rabbit-hill',object:terrainMesh,
+    dragTargets:[dragTarget,...cloudTargets],dropZones:[{id:'squirrel-ground',sceneId:'rabbit-hill',object:terrainMesh,
       accepts:t=>t===dragTarget,onDrop(t,hit){const p=placement.resolve(squirrel,hit.point,{margin:.42});if(!p)return false;squirrel.position.copy(p);return true;}}],
     update(dt){reaction.update(dt);if(clock.update(dt))pose();squirrelPose();},
-    captureState(){return {time:clock.time,reaction:reaction.remaining};},
-    restoreState(state){clock.restore(state.time);reaction.restore(state.reaction);dragging=false;pose();squirrelPose();},
-    reset(){clock.reset();reaction.reset();dragging=false;squirrel.position.set(homeX,ground(homeX,homeZ),homeZ);squirrel.rotation.y=.45;pose();squirrelPose();}};
+    captureState(){return {time:clock.time,reaction:reaction.remaining,clouds:clouds.map(c=>c.x)};},
+    restoreState(state){clock.restore(state.time);clouds.forEach((c,i)=>{c.x=state.clouds?.[i]??c.initialX;c.dragging=false;});reaction.restore(state.reaction);dragging=false;pose();squirrelPose();},
+    reset(){clock.reset();clouds.forEach(c=>{c.x=c.initialX;c.dragging=false;});reaction.reset();dragging=false;squirrel.position.set(homeX,ground(homeX,homeZ),homeZ);squirrel.rotation.y=.45;pose();squirrelPose();}};
 }
 

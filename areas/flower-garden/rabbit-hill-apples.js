@@ -51,11 +51,14 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
     else playCue?.([[note,{duration:.16,level:.08,attack:.015}],
       [note+7,{duration:.22,level:.05,attack:.015},.065]]);
   }
+  function collect(f){
+    if(!basket.visible||f.state!=='ground'||count>=slots.length)return false;
+    f.state='collect';f.elapsed=0;f.start.copy(f.object.position);f.slot=count++;cue(72+f.slot*2);return true;
+  }
   function collectNearby(){
     for(const f of fruits){
       if(f.state!=='ground'||distanceXZ(f.object.position,basket.position)>1.05)continue;
-      f.state='collect';f.elapsed=0;f.start.copy(f.object.position);f.slot=count++;
-      cue(72+f.slot*2);
+      collect(f);
     }
   }
   function shakeTree(){
@@ -77,10 +80,12 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
   }
   function reset(){dragging=false;basket.position.copy(home);tree.position.copy(treeHome);resetFruit();}
   reset();
+  const fruitTargets=fruits.map((f,i)=>({id:'move-fallen-apple-'+i,sceneId:'rabbit-hill',object:f.object,enabled:()=>f.state==='ground'}));
   return {
     tapTargets:[{id:'hill-apple-tree',sceneId:'rabbit-hill',object:tree,onTap:shakeTree,silent:true}],
-    dragTargets:[target,treeTarget],
-    dropZones:[{id:'hill-basket-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>t===target,
+    dragTargets:[target,treeTarget,...fruitTargets],
+    dropZones:[{id:'hill-apple-basket-drop',sceneId:'rabbit-hill',object:basket,accepts:t=>basket.visible&&fruitTargets.includes(t),onDrop(t,hit){const f=fruits[fruitTargets.indexOf(t)];if(!f||!collect(f))return false;if(hit?.point){f.start.copy(hit.point);f.object.position.copy(hit.point);}return true;}},
+      {id:'hill-basket-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>t===target,
       onDrop(t,hit){const p=placement.resolve(basket,hit.point,{ignore:fruits.filter(f=>f.state==='ground'||f.state==='collect').map(f=>f.object)});if(!p)return false;basket.position.copy(p);collectNearby();return true;}},
       {id:'hill-apple-tree-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>t===treeTarget,onDrop(t,hit){const p=placement.resolve(tree,hit.point,{margin:.85});if(!p)return false;tree.position.copy(p);return true;}}],
     update(dt){

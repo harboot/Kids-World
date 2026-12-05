@@ -80,7 +80,11 @@ export function createDragDrop(THREE, { canvas, camera, invalidate = () => {}, o
     // are raycast, so the object being held cannot block its own destination.
     const eligible = zones.filter(zone => zone.accepts(target));
     const destination = inside ? pick(eligible, b, x, y, event.pointerType === 'touch' ? 18 : 8) : null;
+    // Axis-constrained free-space targets (e.g. clouds) can commit their preview without a ground zone.
+    let freePosition=null;
+    if(inside&&!destination&&typeof target.onDropPosition==='function'){move(event);freePosition=target.object.position.clone();}
     restore();
+    if(freePosition&&active(target)&&target.onDropPosition(freePosition)!==false){invalidate();onAccepted(target,null);return true;}
     if (destination && active(target) && destination.target.onDrop(target, destination.hit) !== false) onAccepted(target, destination.target);
     return true;
   }
@@ -96,3 +100,4 @@ export function createDragDrop(THREE, { canvas, camera, invalidate = () => {}, o
     clear() { cancel(); draggables = []; zones = []; },
   };
 }
+

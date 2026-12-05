@@ -6,7 +6,7 @@ Phase 6E baseline for the toddler-oriented Kids World. The previous exploration-
 
 | Area | Scene | Total meshes | Visible meshes | Total triangles | Visible triangles | Unique mesh geometries | Unique mesh materials |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Flower Garden | Rabbit Hill | 280 | 248 | 56,382 | 55,188 | 24 | 40 |
+| Flower Garden | Rabbit Hill | 286 | 248 | 58,450 | 55,188 | 24 | 41 |
 
 Visible counts exclude hidden ancestors but not camera frustum culling. Instanced triangle counts include instance multiplicity. These are scene graph measures, not renderer draw calls.
 
@@ -144,3 +144,7 @@ Eleven durable roots use the existing scene queue, preview, state and surface-pl
 ### Duck Pond — Phase 2D interactions
 
 Duck locomotion uses a scene-local bounded water grid on action planning, and checks the exact water/footprint constraints during movement. The mother circles the reachable basin; visible ducklings follow sampled trail positions. Food portions respawn immediately using CORE object spawning; nearby animals use CORE attraction positions. Frog spray uses one preallocated instanced mesh plus the existing ripple pool; bloom and articulated poses allocate no geometry per frame. Scene snapshots save plain action, feeding and bloom state; drag cancels animal motion where needed. No global pathfinding or rendering engine was added. Device/visual benchmark remains pending 2F.
+
+### Rabbit Hill — apple, carrot, cloud and squirrel interactions
+
+Three pooled carrot objects permit independent harvesting and ordered feeding; fallen apples reuse existing fruit meshes, cloud dragging reuses the existing cloud roots, and squirrel head motion adds no geometry. CPU-only Node v24.22.3, 1,500 updates: build median 35.741 ms, update median 0.015 ms, P95 0.063 ms, unload median 1.718 ms. Visible mesh/triangle counts are unchanged in the initial scene. GPU/mobile visual measurements remain pending.
