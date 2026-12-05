@@ -117,3 +117,25 @@ export function renderGrass({part},{x,z,base=0,size=.32,species='tuft',variant=0
    }
  }
 }
+
+// Lightweight meadow variants for close-up playsets, using caller-shared geometry.
+export function createWindBladeGeometry(THREE){return new THREE.ConeGeometry(1,1,3);}
+export function buildMeadowFlower(parent,{mesh,matte,box,facet,round,x,y,z,h,color,large=false}){
+  if(!large){
+    mesh(box,matte(0x549b47),x,y+h/2,z,.04,h,.04,parent);
+    mesh(facet,matte(color),x,y+h,z,.15,.10,.15,parent);
+    mesh(facet,matte(0xf6b942),x,y+h+.065,z,.068,.055,.068,parent);
+  }else{
+    mesh(box,matte(0x549b47),x,y+h/2,z,.06,h,.06,parent);
+    for(let k=0;k<5;k++)mesh(round,matte(color),x+Math.cos(k*1.257)*.16,y+h,z+Math.sin(k*1.257)*.16,.13,.055,.13,parent);
+    mesh(round,matte(0xffd247),x,y+h+.055,z,.10,.065,.10,parent);
+  }
+}
+export function buildMeadowShrub(parent,{mesh,matte,round,ground,x,z,scale:s=1}){
+  for(const dx of [-.4,0,.45])mesh(round,matte(0x72af57),x+dx*s,ground(x+dx*s,z)+s*.3,z,s*.7,s*.65,s*.63,parent);
+}
+export function buildMeadowSunflower(parent,{mesh,matte,box,round,x=0,h=.63}){
+  mesh(box,matte(0x4e9145),x,h/2,0,.055,h,.055,parent);
+  for(let j=0;j<8;j++)mesh(round,matte(0xffcf40),x+Math.cos(j*Math.PI/4)*.18,h+Math.sin(j*Math.PI/4)*.18,.02,.12,.12,.07,parent);
+  mesh(round,matte(0x8c5836),x,h,.08,.13,.13,.075,parent);
+}
