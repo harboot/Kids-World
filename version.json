@@ -1,5 +1,5 @@
 {
-  "version": "0996b52d0e3fe36f1925697bbcbaaf40b2d64895dc9e49bc1570ba1e444f76c8",
+  "version": "164a0917b794c61474f4965e891d636cde63446003a8664951b2dbd1574171a3",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "56dd12cc95cbbc7a0e78219acd9f7e7c5b13eb9fe607c58f9754cf50f70b4889"
+      "revision": "75bf72632285015fdaed83c8980861b15d23795541aad563fcacd7cb1cfc4fbf"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -99,7 +99,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "0bf3785a7ddd68653db8300b0c1547003abdab28815dd5d2e54ed96652b718a4"
+      "revision": "bc3c85b6f09385bb873bb6d03f7913de4c4ca8a384bc43a3d9d0cd931a651cb9"
     },
     {
       "path": "./core/geometry.js",
@@ -124,6 +124,14 @@
     {
       "path": "./core/object-placement.js",
       "revision": "137477f15b0b4d6aee51ac849dc0710254834d8936dacad64f80ca1a8a4e3fcb"
+    },
+    {
+      "path": "./core/object-queue-panel.js",
+      "revision": "4ca6aec675af0e425776ac5c7a337d8b6642e651f8024cded0f72c07958f9350"
+    },
+    {
+      "path": "./core/object-queue.js",
+      "revision": "60e13fe936ceaf87980f0f19e0cfdfe909c58630bbae3a6d33ccdd0324844881"
     },
     {
       "path": "./core/object-spawner.js",
@@ -159,7 +167,7 @@
     },
     {
       "path": "./core/renderer.js",
-      "revision": "2e04c25643ddf97213023c349f8354bf8698c9d9bea5aace5a6eaedc24d4eee0"
+      "revision": "c6f582148a3bb68cd95953b737d3ced3290eead9aec0ecc82e72d46a4d79f92b"
     },
     {
       "path": "./core/scene-camera.js",
@@ -187,7 +195,7 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "6675e38b92672e02e04d0282c865b98e1de10c9405f931b1af3fdfb3e0b71b8e"
+      "revision": "9fc7ff480d6364d1329522b16b66f83aa6cddbe18ea927ef3701830e6ed3343e"
     },
     {
       "path": "./game.js",
@@ -195,7 +203,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "d2c2398cbea0e29dc1ff9c72345ed9b6635d978dacb2722391718efa8bcbd113"
+      "revision": "a9f6cd1b268a543190939fe4a39cb99b58985519ef89ba0949e1905441cdf5a6"
     },
     {
       "path": "./manifest.webmanifest",
@@ -231,7 +239,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "6190e590b9b138ff9dc8b2b0dd7b23446ae84be962ae163ecf3f77afb7a01990"
+      "revision": "586dac175fe9918da534ca0e039bedda6c2eff0d0f7af876d880b7e827bcd660"
     },
     {
       "path": "./vendor/three.LICENSE",
