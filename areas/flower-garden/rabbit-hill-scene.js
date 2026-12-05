@@ -1,4 +1,4 @@
-import { buildMeadowFlower, buildMeadowShrub, buildMeadowSunflower } from '../../core/objects/vegetation.js';
+import { buildMeadowFlower, buildMeadowShrub } from '../../core/objects/vegetation.js';
 import { createMeadowTreeGeometries, buildMeadowTree, meadowTreeTrunkRadius } from '../../core/objects/trees.js';
 import { addGroup, addMesh } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
@@ -7,6 +7,7 @@ import { createGardenBatcher } from './garden-batches.js';
 import { addRabbitHillApples } from './rabbit-hill-apples.js';
 import { addRabbitHillLife } from './rabbit-hill-life.js';
 import { buildRabbitHillTerrain, addRabbitHillTrail } from './rabbit-hill-terrain.js';
+import { addRabbitHillHive } from './rabbit-hill-hive.js';
 import { addRabbitHillDecor } from './rabbit-hill-decor.js';
 import { createObjectPlacement } from '../../core/object-placement.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
@@ -64,25 +65,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   batchParts(outer);
   const apples=addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,playCue,reducedMotion,placement,constrainPosition});
   addRabbitHillTrail(THREE,{scene,ground});
-  const flowers=addGroup(THREE,scene,'Flower borders');
-  const flowerColors=[0xffd24a,0xf58bb3,0xc5a2ed,0xfff5d4];
-  for(const side of [-1,1]) for(let i=0;i<22;i++){
-    const x=side*(4.2+rand()*4.0),z=-5.8+rand()*11.0,y=ground(x,z),h=.18+rand()*.24;
-    buildMeadowFlower(flowers,{mesh,matte,box,facet,round,x,y,z,h,color:flowerColors[i%4]});
-  }
-  // Taller, larger foreground flowers provide a near layer at both frame edges.
-  for(const side of [-1,1])for(let i=0;i<6;i++){
-    const x=side*(4.4+rand()*2.2),z=3.5+rand()*2.0,y=ground(x,z),h=.36+rand()*.34;
-    buildMeadowFlower(flowers,{mesh,matte,box,facet,round,x,y,z,h,color:flowerColors[i%4],large:true});
-  }
-  batchParts(flowers);
-  // Small decorative rocks and mushrooms frame the play space.
-  for(const [x,z,s] of [[-8.7,2.8,.48],[8.7,2.4,.4],[5.2,-5.4,.32]]) mesh(facet,matte(0xa9b1a2),x,ground(x,z)+s*.28,z,s,s*.62,s*.8);
-  for(const [x,z,s] of [[-8.4,3.1,.24],[-8.7,3.5,.19],[8.6,3.3,.27]]) {
-    mesh(box,matte(0xffedce),x,ground(x,z)+s*.5,z,s*.44,s,s*.44);
-    mesh(round,matte(0xf17c69),x,ground(x,z)+s,z,s,s*.45,s);
-  }
-  // Background fence, grass tufts, shrubs and a small rabbit burrow.
+  // Background fence and grass tufts.
   const fence=addGroup(THREE,scene,'Wooden meadow fence');
   for(let i=0;i<12;i++){
     const x=-8.25+i*1.5,z=-6.2,y=ground(x,z);
@@ -96,21 +79,6 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   }
   batchParts(fence);
   const life=addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground,rand,batchParts,reducedMotion,terrainMesh,placement,constrainPosition});
-  for(const [x,z,s] of [[-6.8,-4.6,.75],[6.4,-4.9,1],[8.8,1.7,.65],[-8.9,1.8,.65]])
-    buildMeadowShrub(scene,{mesh,matte,round,ground,x,z,scale:s});
-  const burrow=addGroup(THREE,scene,'Rabbit burrow',4.5,ground(4.5,-4.5),-4.5);
-  placement.register(burrow,.95);
-  mesh(round,matte(0x8eb864),0,.48,0,1.05,.76,.8,burrow);
-  mesh(round,matte(0x79583e),0,.34,.55,.48,.50,.18,burrow);
-  mesh(round,matte(0x493a2d),0,.32,.68,.36,.38,.12,burrow);
-  // A few extra colorful wildflower clumps around the edges.
-  for(const [x,z] of [[-6.8,3.2],[6.6,-.6]]){
-    const g=addGroup(THREE,scene,'Sunflower clump',x,ground(x,z),z);
-    for(let i=0;i<3;i++){
-      const dx=(i-1)*.38,h=.63+i*.13;
-      buildMeadowSunflower(g,{mesh,matte,box,round,x:dx,h});
-    }batchParts(g);
-  }
   const trayX=3.5,trayZ=3.65;
   // Three separate soil circles, flush to the rendered terrain.
   for(const dx of [-.78,0,.78]){
@@ -133,7 +101,8 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     placement.register(patch,.30);
   }
   // Keep actors and props inside the visible foreground, including on 16:9 displays.
-  const decor=addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition,placement,playCue});
+  const decor=addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition,placement,playCue,reducedMotion});
+  const hive=addRabbitHillHive(THREE,{tree:treeTargets[0].object,mesh,round,matte,playCue,reducedMotion});
   const layout={
     homes:[[-3.6,1.25,0xe6daca,.25],[.4,-2.6,0xf7efe2,-.1],[3.6,.85,0xa38472,-.4]],
     rabbitScale:1.7,feedingRadius:1.12,attractionRadius:3.2,supplyX:trayX,supplyZ:trayZ,
@@ -157,7 +126,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   // Deterministic inventory: large scenery first, then props, then animals.
   // Consumable carrots and fruit are activities, not inventory entries.
   const orderedIds=['move-apple-tree',...treeTargets.map(t=>t.id),...decor.dragTargets.map(t=>t.id),'hill-apple-basket','move-rabbit-0','move-rabbit-1','move-rabbit-2','move-squirrel'];
-  return template.complete({tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets,...decor.tapTargets],dragTargets,dropZones,
+  return template.complete({tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets,...decor.tapTargets,...hive.tapTargets],dragTargets,dropZones,
     inventory:{order:orderedIds,surface:terrainMesh},
     intro:{cues:[
       {at:.55,run:()=>rabbits.tapTargets[0].onTap()},
@@ -165,7 +134,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
       {at:1.9,run:()=>life.tapTargets[0].onTap()},
       {at:2.35,run:()=>rabbits.tapTargets[2].onTap()},
     ]},
-    captureState(){return {rabbits:rabbits.captureState(),apples:apples.captureState(),life:life.captureState()};},
-    restoreState(state){rabbits.restoreState(state.rabbits);apples.restoreState(state.apples);life.restoreState(state.life);updateShadows();},
-    update(dt){rabbits.update(dt);apples.update(dt);life.update(dt);decor.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}});
+    captureState(){return {rabbits:rabbits.captureState(),apples:apples.captureState(),life:life.captureState(),decor:decor.captureState(),hive:hive.captureState()};},
+    restoreState(state){rabbits.restoreState(state.rabbits);apples.restoreState(state.apples);life.restoreState(state.life);decor.restoreState(state.decor);hive.restoreState(state.hive);updateShadows();},
+    update(dt){rabbits.update(dt);apples.update(dt);life.update(dt);decor.update(dt);hive.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();hive.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}});
 }
