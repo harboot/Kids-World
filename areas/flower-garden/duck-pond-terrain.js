@@ -1,3 +1,4 @@
+import { createWaterSurface } from '../../core/water-surface.js';
 // Scene-owned pond profile. The same outline drives the bank and water mesh.
 const CENTER_Z = -.65;
 export const POND_WATER_Y = .04;
@@ -37,6 +38,7 @@ function geometry(THREE, positions, indices) {
 }
 
 export function buildDuckPondTerrain(THREE,{scene,matte}) {
+  const placementSurface=new THREE.Group();placementSurface.name='Duck Pond placement surfaces';scene.add(placementSurface);
   const pos=[0,pondGround(0,CENTER_Z),CENTER_Z], idx=[];
   const bands=[];
   for(let k=1;k<rings.length;k++){
@@ -56,28 +58,11 @@ export function buildDuckPondTerrain(THREE,{scene,matte}) {
   const geo=geometry(THREE,pos,idx);
   for(const b of bands)geo.addGroup(b.start,b.count,b.material);
   const terrainMesh=new THREE.Mesh(geo,[0x739a75,0xd5c399,0xe5ce9d,0x82be63,0x88c468].map(matte));
-  terrainMesh.name='Duck Pond terrain and looping path';scene.add(terrainMesh);
+  terrainMesh.name='Duck Pond terrain and looping path';placementSurface.add(terrainMesh);
 
-  // Opaque water with a soft depth gradient, exactly meeting the shoreline.
-  // Ripple and surface placement policies are introduced in phase 2B.
-  const wp=[0,POND_WATER_Y,CENTER_Z], wi=[],colors=[];
-  const deep=new THREE.Color(0x459bbd), mid=new THREE.Color(0x65b9cb),edge=new THREE.Color(0x97d8d4);
-  colors.push(deep.r,deep.g,deep.b);
-  for(let k=0;k<2;k++){
-    const c=k===0?mid:edge,r=k===0?.65:1;
-    for(let j=0;j<segments;j++){
-      const [x,z]=pondPoint(j*Math.PI*2/segments,r);
-      wp.push(x,POND_WATER_Y,z);colors.push(c.r,c.g,c.b);
-    }
-    for(let j=0;j<segments;j++){
-      const a=1+k*segments+j,b=1+k*segments+(j+1)%segments;
-      if(k===0)wi.push(0,b,a);
-      else wi.push(a-segments,b-segments,a,b-segments,b,a);
-    }
-  }
-  const waterGeo=geometry(THREE,wp,wi);
-  waterGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-  const waterMesh=new THREE.Mesh(waterGeo,new THREE.MeshLambertMaterial({vertexColors:true}));
-  waterMesh.name='Duck Pond water surface';scene.add(waterMesh);
-  return {ground:pondGround,terrainMesh,waterMesh};
+  const boundary=Array.from({length:segments},(_,j)=>pondPoint(j*Math.PI*2/segments));
+  const water=createWaterSurface(THREE,{parent:placementSurface,boundary,center:[0,CENTER_Z],height:POND_WATER_Y,
+    colors:[0x459bbd,0x65b9cb,0x97d8d4],radii:[0,.65,1]});
+  water.mesh.name='Duck Pond water surface';
+  return {ground:pondGround,terrainMesh,waterMesh:water.mesh,water,placementSurface};
 }

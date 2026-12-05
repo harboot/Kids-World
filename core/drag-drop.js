@@ -52,7 +52,7 @@ export function createDragDrop(THREE, { canvas, camera, invalidate = () => {}, o
     if (surfaceHit || (!surface && ray.ray.intersectPlane(plane, point))) {
       if (surfaceHit) point.copy(surfaceHit.point);
       else point.add(offset);
-      drag.target.constrainPosition?.(point);
+      if(drag.target.constrainPosition?.(point)===null)return true;
       drag.target.object.position.copy(drag.parent.worldToLocal(point));
       drag.target.object.updateMatrixWorld(true);
       drag.target.onDragMove?.();

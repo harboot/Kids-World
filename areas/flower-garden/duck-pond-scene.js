@@ -1,5 +1,7 @@
 import { addGroup,addMesh } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
+import { createWaterRippleEngine } from '../../core/water-surface.js';
+import { createSurfacePlacement } from '../../core/surface-placement.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { createEnvironmentClock,wrappedDrift,createInstancedWind } from '../../core/environment-animation.js';
 import { buildMeadowFlower,buildMeadowShrub,createWindBladeGeometry } from '../../core/objects/vegetation.js';
@@ -18,8 +20,14 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   const matte=c=>{if(!materials.has(c))materials.set(c,new THREE.MeshLambertMaterial({color:c}));return materials.get(c);};
   const mesh=(geo,mat,x,y,z,sx,sy,sz,parent=scene)=>addMesh(THREE,parent,geo,mat,x,y,z,sx,sy,sz);
   const batchParts=createGardenBatcher(THREE),rand=seededRandom(2931);
-  const {ground}=buildDuckPondTerrain(THREE,{scene,matte});
+  const {ground,water}=buildDuckPondTerrain(THREE,{scene,matte});
   const template=createSceneTemplate({id:'duck-pond',title:'Duck Pond',renderScene:scene,ground});
+  const surfacePlacement=createSurfacePlacement(THREE,{constrainArena:template.constrainPosition,ground,water,shoreWidth:.82});
+  const ripples=createWaterRippleEngine(THREE,{parent:scene,water,reducedMotion,ambient:[
+    {x:-.25,z:-1.35,radius:.90,duration:3.8,phase:.32},
+    {x:2.05,z:-.45,radius:.78,duration:3.4,phase:.65},
+    {x:.75,z:.65,radius:.62,duration:4.2,phase:.12},
+  ]});
   // Distant hills and three-sided vegetation frame all CORE photo angles.
   for(const [x,z,s,h,c] of [[-18,-23,10,7,0x98bb9f],[-6,-26,12,8,0x9bc2a6],[8,-24,11,8,0x8fb8a0],[20,-20,11,7,0x95b99e],[-19,-11,8,4,0x82b77a],[19,-11,8,5,0x81b47a]])
     mesh(round,matte(c),x,-.8,z,s,h,6);
@@ -56,6 +64,9 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     }
   }
   batchParts(bridge);
+  // Keep future movable props clear of the bridge's footprint on either surface.
+  const bridgeFootprint=new THREE.Vector3(bx,0,bz);
+  surfacePlacement.collision.register(bridge,{halfX:.76,halfZ:half},()=>[bridgeFootprint]);
 
   // Fence protects the background, leaving the foreground and path open.
   const fence=addGroup(THREE,scene,'Pond garden fence');
@@ -127,9 +138,14 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   }
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
   return template.complete({
-    update(dt){if(clock.update(dt))pose();},
-    reset(){clock.reset();pose();},
+    // Tapping the pond shows the same bounded ripple used by future actors.
+    tapTargets:[{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
+      const p=hit?.point;if(!p||!surfacePlacement.allows(p.x,p.z,'water'))return false;
+      return ripples.emit(p.x,p.z);
+    }}],
+    update(dt){if(clock.update(dt))pose();ripples.update(dt);},
+    reset(){clock.reset();pose();ripples.reset();},
     captureState(){return {time:clock.time};},
-    restoreState(state){clock.restore(state.time);pose();},
+    restoreState(state){clock.restore(state.time);pose();ripples.setTime(state.time);},
   });
 }
