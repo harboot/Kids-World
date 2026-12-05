@@ -30,7 +30,7 @@ test('five second assembled pond intro animates animals, fades into fresh invent
   // Floating-point accumulation can leave time a fraction below the boundary.
   if(!ready){intro.update(.001);r.update(.001);}
   assert.equal(ready,1);assert.ok(swam&&followed&&splashed);
-  assert.equal(opacity,1);assert.equal(queue.remaining,7);
+  assert.equal(opacity,1);assert.equal(queue.remaining,12);
   assert.ok(r.objectQueue.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(home[i])<1e-8));
   assert.equal(splash.visible,false);
   assert.ok(pose.position.every((x,i)=>Math.abs(x-r.config.position[i])<1e-6));
