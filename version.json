@@ -1,5 +1,5 @@
 {
-  "version": "8f6257b2aa3762d76873cdaca76849d4bce26f1d559f1542643713a494465e22",
+  "version": "de187422b18c980028fbcf0a9bcc06787b4255e933e2259ef2e062184f95d165",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "84e6ff000a7d56d67464a5bec94fcdd76e8a68e2d65efcef7acf61b9eda18ba1"
+      "revision": "f1086af029c6781024c80aae321ca95f2eeb7feebf6ddcfd62009c24bbd3fcf1"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -15,27 +15,27 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-food.js",
-      "revision": "397a459f49c71527fb527b62324332a37b01c0bff6319d6adaf347faf6986488"
+      "revision": "a56c033da1983ccb06b898cfd8a12b0c28e44a906112759e7d3418c9cae1fc51"
     },
     {
       "path": "./areas/flower-garden/duck-pond-gameplay.js",
-      "revision": "33df4f23d5080f26391d8086ed73757989cda063094e1f8707a5951a885b13b7"
+      "revision": "2eb4ade5d096f05bfe4853146e024b2739858ae022bf647b588b8eba74c49104"
     },
     {
       "path": "./areas/flower-garden/duck-pond-navigation.js",
-      "revision": "6da8e312740445c21e82d28b3f09ddbad82782c0323b493f6fdca56d3dd7b09d"
+      "revision": "fd5507a2c73ec75899b1acf242a22bbf21dcb0a79e6a9512ce02c57fabb51f33"
     },
     {
       "path": "./areas/flower-garden/duck-pond-objects.js",
-      "revision": "ef992170b15b903212febb99f01d5e6c7850cae14c873bf91089fa42e9682c71"
+      "revision": "59562f8ca8e12500dc826833a17f03c43e9ca20d1ede3b171877f4064cb2c6f5"
     },
     {
       "path": "./areas/flower-garden/duck-pond-scene.js",
-      "revision": "079b8230c67d7cd10012ed383120d952d0602e0304262853fb31b8956eb5b71f"
+      "revision": "34d152a70cb04c7df58c16ee4d9801ac5c7eb3eff190f8b55ed6f44078e3c842"
     },
     {
       "path": "./areas/flower-garden/duck-pond-terrain.js",
-      "revision": "18cbaae37d55a5a0e698883d8a0596016249fde699b12322527d675fa4f37b14"
+      "revision": "52d0eb3f6d55f2cf49b0d9ec609b40e2d5238a5393c9a316c674bc62185f6fbd"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
