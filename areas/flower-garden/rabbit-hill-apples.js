@@ -53,7 +53,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
   }
   function shakeTree(){
     const i=fruits.findIndex(f=>f.state==='branch');
-    if(i<0)return false;
+    if(!tree.visible||i<0)return false;
     const f=fruits[i], [dx,dz]=landing[i];
     const dest=placement.resolve(f.object,new THREE.Vector3(tree.position.x+dx,0,tree.position.z+dz),{radius:.24,margin:.25});
     if(!dest)return false;

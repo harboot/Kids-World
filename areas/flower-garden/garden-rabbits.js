@@ -66,7 +66,7 @@ export function addRabbits(THREE, { scene, mesh, facet, matte, getTerrainHeight,
 
   function inviteNearby() {
     if (phase !== 'waiting' || movingGroundCarrot) return;
-    const nearby=nearbyActors(rabbits,droppedCarrot.position,{radius:layout.attractionRadius??Infinity,position:r=>r.root.position,eligible:r=>!r.dragging});
+    const nearby=nearbyActors(rabbits,droppedCarrot.position,{radius:layout.attractionRadius??Infinity,position:r=>r.root.position,eligible:r=>r.root.visible&&!r.dragging});
     if (!nearby.length) return;
     rabbits.forEach(r=>{r.participating=false;});
     for(const r of nearby){
@@ -98,7 +98,7 @@ export function addRabbits(THREE, { scene, mesh, facet, matte, getTerrainHeight,
     tapTargets: rabbits.map((rabbit, index) => ({
       id: 'rabbit-' + index, sceneId: 'rabbit-hill', object: rabbit.root,
       onTap() {
-        if (!available() || rabbit.dragging || (phase !== 'idle' && phase !== 'waiting' && (!feedingActive || rabbit.participating)) || rabbit.reaction.active) return false;
+        if (!available() || !rabbit.root.visible || rabbit.dragging || (phase !== 'idle' && phase !== 'waiting' && (!feedingActive || rabbit.participating)) || rabbit.reaction.active) return false;
         rabbit.reaction.start();
         playCue?.([[79, { duration: .08, level: .10, wave: 'triangle' }], [84, { duration: .10, level: .09, wave: 'triangle' }, .08]]);
       },
@@ -171,6 +171,7 @@ export function addRabbits(THREE, { scene, mesh, facet, matte, getTerrainHeight,
         }
       }
       rabbits.forEach((rabbit, index) => {
+        if(!rabbit.root.visible)return;
         rabbit.reaction.update(dt);
         pose(rabbit, index, still);
       });

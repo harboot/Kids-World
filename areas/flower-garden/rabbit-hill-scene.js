@@ -136,10 +136,25 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   function updateShadows(){
     rabbits.tapTargets.forEach((t,i)=>{
       const p=t.object.position;
+      shadows[i].visible=t.object.visible;
       shadows[i].position.set(p.x,ground(p.x,p.z)+.028,p.z);
     });
   }
   rabbits.reset();updateShadows();
-  return {scene,config,tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets],dragTargets:[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets,...life.dragTargets,...treeTargets],dropZones:[...rabbits.dropZones,...apples.dropZones,...decor.dropZones,...life.dropZones,{id:'hill-tree-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>treeTargets.includes(t),onDrop(t,hit){const p=placement.resolve(t.object,hit.point,{margin:.8});if(!p)return false;t.object.position.copy(p);return true;}}],
+  const dragTargets=[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets,...life.dragTargets,...treeTargets];
+  const dropZones=[...rabbits.dropZones,...apples.dropZones,...decor.dropZones,...life.dropZones,{id:'hill-tree-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>treeTargets.includes(t),onDrop(t,hit){const p=placement.resolve(t.object,hit.point,{margin:.8});if(!p)return false;t.object.position.copy(p);return true;}}];
+  // Deterministic inventory: large scenery first, then props, then animals.
+  // Consumable carrots and fruit are activities, not inventory entries.
+  const orderedIds=['move-apple-tree',...treeTargets.map(t=>t.id),...decor.dragTargets.map(t=>t.id),'hill-apple-basket','move-rabbit-0','move-rabbit-1','move-rabbit-2','move-squirrel'];
+  const objectQueue=orderedIds.map(id=>{
+    const target=dragTargets.find(t=>t.id===id);
+    return {id,object:target.object,surface:terrainMesh,place(point,hit){
+      const bounded=constrainPosition(point.clone());
+      if(Math.hypot(bounded.x-point.x,bounded.z-point.z)>.65)return false;
+      const zone=dropZones.find(z=>z.accepts(target));
+      return zone ? zone.onDrop(target,{...hit,point:bounded}) : false;
+    }};
+  });
+  return {scene,config,tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets],dragTargets,dropZones,objectQueue,
     update(dt){rabbits.update(dt);apples.update(dt);life.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}};
 }
