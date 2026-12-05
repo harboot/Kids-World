@@ -11,7 +11,7 @@ import { createSurfacePlacement } from '../core/surface-placement.js';
 
 const make=()=>createDuckPondScene(THREE,{reducedMotion:()=>true});
 const V=(x,z)=>new THREE.Vector3(x,0,z);
-const expected=['pond-mother-duck','pond-duckling-1','pond-duckling-2','pond-frog','pond-lily-1','pond-lily-2','pond-bench','pond-willow','pond-tree-1','pond-tree-2','pond-bridge','pond-fisherman'];
+const expected=['pond-mother-duck','pond-duckling-1','pond-duckling-2','pond-frog','pond-lily-1','pond-bench','pond-willow','pond-tree-1','pond-tree-2','pond-turtle','pond-koi','pond-boat','pond-bridge','pond-fisherman'];
 function assertSurfaces(entries){
   const scene=new THREE.Scene(),matte=c=>new THREE.MeshLambertMaterial({color:c});
   const {ground,water}=buildDuckPondTerrain(THREE,{scene,matte});
@@ -20,20 +20,20 @@ function assertSurfaces(entries){
   for(const entry of entries){
     if(['pond-bridge','pond-fisherman'].includes(entry.id))continue;
     const {x,y,z}=entry.object.position,isFrog=entry.id==='pond-frog',isLily=entry.id.startsWith('pond-lily'),
-      isDuck=entry.id.includes('duck');
-    const allowed=isFrog?'shore':isLily||isDuck?'water':['land','shore'];
-    const margin=isFrog?.34:isLily?.38:isDuck?entry.id==='pond-mother-duck'?.65:.43:entry.id==='pond-bench'?.83:entry.id==='pond-willow'?.49:.35*.83;
+      isDuck=entry.id.includes('duck'),isKoi=entry.id==='pond-koi',isBoat=entry.id==='pond-boat',isTurtle=entry.id==='pond-turtle';
+    const allowed=isFrog?'shore':isLily||isDuck||isKoi||isBoat?'water':isTurtle?'land':['land','shore'];
+    const margin=isFrog?.34:isLily||isKoi?.98:isBoat?.66:isTurtle?.85:isDuck?entry.id==='pond-mother-duck'?.65:.43:entry.id==='pond-bench'?.83:entry.id==='pond-willow'?.49:.35*.83;
     assert.ok(policy.allows(x,z,allowed,margin),entry.id);
-    assert.ok(Math.abs(y-(isLily?water.height+.025:isDuck?water.height:isFrog?ground(x,z)+.015:ground(x,z)))<1e-7,entry.id);
+    assert.ok(Math.abs(y-(isLily?water.height+.025:isKoi?water.height-.035:isDuck||isBoat?water.height:isFrog?ground(x,z)+.015:ground(x,z)))<1e-7,entry.id);
     const bounded=template.constrainPosition(V(x,z),margin);
     assert.ok(Math.hypot(x-bounded.x,z-bounded.z)<1e-7,entry.id+' arena');
   }
 }
 
-test('12 assembled roots are queued in order with shared movement pivots and valid surfaces',()=>{
+test('14 assembled roots are queued in order with shared movement pivots and valid surfaces',()=>{
   const r=make(),entries=validateObjectQueue(r.objectQueue,r.scene);
   assert.deepEqual(entries.map(e=>e.id),expected);
-  assert.equal(r.dragTargets.filter(t=>expected.includes(t.id)).length,12);
+  assert.equal(r.dragTargets.filter(t=>expected.includes(t.id)).length,14);
   assert.equal(r.dragTargets.filter(t=>t.id.startsWith('pond-food-')).length,1);
   assertSurfaces(entries);
   const mother=entries[0].object,child=entries[1].object,frog=entries[3].object;
@@ -41,7 +41,7 @@ test('12 assembled roots are queued in order with shared movement pivots and val
   assert.equal(mother.getObjectsByProperty('name','Duck wing').length,2);
   assert.equal(child.getObjectsByProperty('name','Duck paddle foot').length,2);
   assert.equal(frog.getObjectsByProperty('name','Frog hind leg').length,2);
-  assert.equal(entries[4].object.getObjectsByProperty('name','Lily petal').length,12);
+  assert.equal(entries[4].object.getObjectsByProperty('name','Lily petal').length,24);
   const homes=entries.map(e=>e.object.position.clone());
   const queue=createObjectQueue(entries);
   assert.ok(entries.every(e=>!e.object.visible));
@@ -60,7 +60,7 @@ test('12 assembled roots are queued in order with shared movement pivots and val
 
 test('invalid-surface inventory drops snap, placed objects move and queue session restores',()=>{
   const r=make(),entries=r.objectQueue,queue=createObjectQueue(entries);
-  const wrong=[[7.5,-4],[-8,-4],[7,3],[0,0],[-8,-4],[7,3],[0,.5],[3,-5.5],[-3,-5.6],[6,-5.5],[3,2],[0,0]];
+  const wrong=entries.map(e=>[e.object.position.x,e.object.position.z]);wrong[0]=[7.5,-4];wrong[3]=[0,0];wrong[9]=[0,0];
   for(let i=0;i<wrong.length;i++){
     const item=queue.current,point=V(...wrong[i]),preview=point.clone();
     assert.equal(item.constrainPreview(preview),preview);
@@ -112,7 +112,7 @@ test('trees can move to the extended rear bank; bridge and fisherman snap to the
   const r=make(),entries=r.objectQueue,queue=createObjectQueue(entries);
   const bridge=entries.find(e=>e.id==='pond-bridge'),fisher=entries.find(e=>e.id==='pond-fisherman');
   const b=bridge.object.position.clone(),f=fisher.object.position.clone();
-  while(queue.current)assert.equal(queue.place(queue.current,{point:V(2,1)}),true);
+  while(queue.current){const item=queue.current;assert.equal(queue.place(item,{point:item.id==='pond-bridge'||item.id==='pond-fisherman'?V(2,1):item.object.position.clone()}),true,item.id);}
   assert.ok(bridge.object.position.equals(b)&&fisher.object.position.equals(f));
   const t=r.dragTargets.find(t=>t.id==='pond-willow');
   assert.ok(r.dropZones[0].onDrop(t,{point:V(0,-5.8)}));

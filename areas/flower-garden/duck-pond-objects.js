@@ -1,3 +1,4 @@
+import {addPondExtras,createPondDragonfly} from './duck-pond-extras.js';
 import {buildMeadowTree,meadowTreeTrunkRadius} from '../../core/objects/trees.js';
 import { addGroup } from '../../core/geometry.js';
 import { createPondAnimalGeometries,createDuckModel,createFrogModel } from '../../core/objects/pond-animals.js';
@@ -97,7 +98,7 @@ function createBench(THREE,{scene,mesh,matte,box,batchParts}){
 
 // Scene-specific inventory composition. Models are assembled first for export
 // and the intro, then the existing queue hides unplaced items in play.
-export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement}){
+export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement,water,ripples,playCue,reducedMotion}){
   const common={scene,mesh,matte,round,box,treeGeo,batchParts},actorsGeo=createPondAnimalGeometries(THREE);
   const animalOptions={parent:scene,mesh,matte,batchParts,...actorsGeo};
   const targets=[],records=[];
@@ -119,12 +120,13 @@ export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,bat
   const frog=createFrogModel(THREE,{...animalOptions,name:'Pond frog',scale:.98});
   add('pond-frog',frog.root,'shore',.42,6.94,.0,{margin:.34,positionOffset:.015,yaw:-.55});
 
-  const lilyGeo=createLilyGeometries(THREE);
-  const lilies=[[0xe784b3,0xffc3dc,3.8,-1.45],[0xf7e4cc,0xfff7e8,-1.8,2.75]].map(([color,innerColor,x,z],i)=>{
-    const lily=createLily(THREE,{...common,geometries:lilyGeo,name:'Water lily '+(i+1),color,innerColor});
-    add('pond-lily-'+(i+1),lily.root,'water',.38,x,z,{positionOffset:.025,yaw:i*1.15});
-    return lily;
+  const lilyGeo=createLilyGeometries(THREE),lilyGroup=addGroup(THREE,scene,'Two lilies and dragonfly');
+  const lilies=[[0xe784b3,0xffc3dc,-.52,0],[0xf7e4cc,0xfff7e8,.52,.12]].map(([color,innerColor,x,z],i)=>{
+    const lily=createLily(THREE,{...common,scene:lilyGroup,geometries:lilyGeo,name:'Water lily '+(i+1),color,innerColor});
+    lily.root.position.set(x,0,z);return lily;
   });
+  const dragonfly=createPondDragonfly(THREE,{parent:lilyGroup,mesh,matte,round});
+  add('pond-lily-1',lilyGroup,'water',.98,-1.8,2.6,{positionOffset:.025});
   const bench=createBench(THREE,common);
   add('pond-bench',bench,['land','shore'],.83,4.7,-3.55,{yaw:-.35});
   const willow=createPondWillow(THREE,common);willow.scale.setScalar(.90);
@@ -134,10 +136,11 @@ export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,bat
     buildMeadowTree(tree,{mesh,matte,round,...treeGeo,batchParts});
     add('pond-tree-'+i,tree,['land','shore'],meadowTreeTrunkRadius(.83),x,z,{arenaMargin:.45,yaw:i*.4});
   }
+  const extras=addPondExtras(THREE,{...common,add,water,ripples,playCue,reducedMotion});
   const dropZone=surfacePlacement.createDropZone({id:'duck-pond-drop',sceneId:'duck-pond',surface:placementSurface,targets});
   return {
     dragTargets:targets,dropZones:[dropZone],order:targets.map(t=>t.id),
-    mother,ducklings,frog,lilies,willow,
+    mother,ducklings,frog,lilies,lilyGroup,dragonfly,willow,extras,
     reset(){for(const {target,home,yaw} of records){target.object.position.copy(home);target.object.rotation.y=yaw;target.object.updateMatrixWorld(true);}},
   };
 }

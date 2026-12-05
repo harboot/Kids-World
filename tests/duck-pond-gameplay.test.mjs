@@ -59,7 +59,7 @@ test('food is replenished, attracts nearby ducks and is eaten; hidden ducks rema
   assert.ok(ducks.some((e,i)=>e.object.position.distanceTo(homes[i])>.1));
   assert.equal(floating.visible,false);
   r.reset();const queue=createObjectQueue(r.objectQueue);
-  assert.equal(queue.remaining,12);
+  assert.equal(queue.remaining,14);
   assert.equal(tap(r,'tap-pond-mother-duck'),false);
   assert.equal(zone.onDrop(target,{point:V(p.x,p.z)}),true);tick(r,3);
   assert.ok(floating.visible);
@@ -68,7 +68,7 @@ test('food is replenished, attracts nearby ducks and is eaten; hidden ducks rema
 });
 
 test('expanded main basin routes around repositioned lilies without leaving the visible arena',()=>{
-  const r=make(),mother=get(r,'pond-mother-duck'),lilies=['pond-lily-1','pond-lily-2'].map(id=>get(r,id));
+  const r=make(),mother=get(r,'pond-mother-duck'),lilies=['pond-lily-1'].map(id=>get(r,id));
   const ducks=['pond-mother-duck','pond-duckling-1','pond-duckling-2'].map(id=>get(r,id));
   assert.equal(tap(r,'tap-pond-mother-duck'),true);
   tick(r,1.5);
@@ -85,7 +85,7 @@ test('expanded main basin routes around repositioned lilies without leaving the 
       const radius=j===0?.65:.43;
       assert.ok(p.z>=-4.5+radius-1e-6&&p.z<=4.5-radius+1e-6);
       assert.ok(Math.abs(p.x)<=Math.min(8.5,(9.5-p.z)*.99)-radius+1e-6);
-      for(const lily of lilies)assert.ok(Math.hypot(p.x-lily.position.x,p.z-lily.position.z)>=radius+.38-1e-5);
+      for(const lily of lilies)assert.ok(Math.hypot(p.x-lily.position.x,p.z-lily.position.z)>=radius+.98-1e-5);
     });
   }
   assert.ok(travelled>10,'mother must continue moving: '+travelled);
@@ -101,4 +101,23 @@ test('willow shakes and monkey peeks; fisherman waves and returns to fishing',()
   assert.equal(tap(r,'tap-pond-fisherman'),true);
   tick(r,.65);assert.ok(Math.abs(arm.rotation.z)>1);
   tick(r,3);assert.equal(monkey.visible,false);assert.equal(willow.rotation.z,0);assert.equal(Math.abs(arm.rotation.z),0);
+});
+
+test('new grouped objects animate and fisherman faces pond until greeted',()=>{
+  const r=make(),turtle=get(r,'pond-turtle'),koi=get(r,'pond-koi'),boat=get(r,'pond-boat'),lily=get(r,'pond-lily-1');
+  const limbs=turtle.getObjectByName('Turtle retractable limbs'),fish=[1,2,3].map(i=>koi.getObjectByName('Koi '+i));
+  const hull=boat.getObjectByName('Rocking sailboat'),fly=lily.getObjectByName('Lily dragonfly'),blossoms=lily.getObjectsByProperty('name','Lily blossom');
+  const fisherman=get(r,'pond-fisherman'),idle=fisherman.rotation.y;
+  assert.equal(idle,Math.PI/2);
+  for(const id of ['turtle','koi','boat','lily-1','fisherman'])assert.equal(tap(r,'tap-pond-'+id),true,id);
+  tick(r,.65);
+  assert.ok(limbs.scale.x<.3);
+  assert.ok(fish.every(f=>f.position.y>.05));
+  assert.ok(hull.position.y<-.08&&Math.abs(hull.rotation.z)>.05);
+  assert.ok(blossoms.length===2&&blossoms.every(b=>b.scale.x>1.2));
+  assert.ok(fly.position.y>.7);
+  assert.ok(fisherman.rotation.y<idle-.5);
+  tick(r,3);
+  assert.equal(limbs.scale.x,1);assert.ok(fish.every(f=>f.position.y===0));
+  assert.equal(Math.abs(hull.position.y),0);assert.equal(fisherman.rotation.y,idle);
 });
