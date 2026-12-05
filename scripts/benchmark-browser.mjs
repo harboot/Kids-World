@@ -35,6 +35,7 @@ try {
       page.on('pageerror', error => errors.push(error.message));
       console.log(`Running ${name} on Chromium ${browser.version()}`);
       await page.goto(url.href);
+      await page.getByRole('combobox', { name: 'Test' }).selectOption('full');
       await page.getByRole('button', { name: 'Start', exact: true }).click();
       await page.locator('#game:is([data-benchmark="complete"], [data-benchmark="interrupted"])')
         .waitFor({ timeout: 150_000 });
@@ -48,7 +49,7 @@ try {
       const report = JSON.parse(await readFile(paths.json, 'utf8'));
       const failed = report.scenarios.flatMap(phase => phase.actions.filter(action => !action.accepted));
       const csv = await readFile(paths.csv, 'utf8');
-      if (report.status !== 'complete' || report.measuredMs < 60_000 || report.webglContextLosses ||
+      if (report.mode !== 'full' || !Number.isFinite(report.score) || report.status !== 'complete' || report.measuredMs < 60_000 || report.webglContextLosses ||
           report.scenarios.length !== 7 || report.scenarios.some(phase => !phase.frames) ||
           report.lifecycle.resetMs.length !== 5 || failed.length || errors.length ||
           (backend === 'software' && report.environment?.gpu.backend !== 'software') ||

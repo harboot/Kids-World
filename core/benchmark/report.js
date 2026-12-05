@@ -1,3 +1,5 @@
+import { benchmarkProfiles } from './engine.js';
+
 function flatten(object, prefix = '', fields = {}) {
   for (const [key, value] of Object.entries(object)) {
     const name = prefix + key;
@@ -42,13 +44,20 @@ export function createBenchmarkReport(game, url, onStart) {
   countdown.setAttribute('role', 'timer');
   const links = add(panel, 'div');
   links.className = 'benchmark-actions';
+  const profileLabel = add(links, 'label', 'Test ');
+  const profile = add(profileLabel, 'select');
+  for (const [id, { label, durationMs }] of Object.entries(benchmarkProfiles)) {
+    const option = add(profile, 'option', `${label} · ${durationMs / 1000} s`);
+    option.value = id;
+  }
   const start = add(links, 'button', 'Start');
   start.type = 'button';
   start.addEventListener('click', () => {
     start.hidden = true;
+    profileLabel.hidden = true;
     indicator.hidden = false;
     status.textContent = 'Preparing benchmark…';
-    onStart();
+    onStart(profile.value);
   }, { once: true });
   const back = new URL(url);
   for (const key of ['view', 'benchmarkDevice', 'scene']) back.searchParams.delete(key);
@@ -73,7 +82,8 @@ export function createBenchmarkReport(game, url, onStart) {
     stop,
     show(result) {
       panel.dataset.results = 'true';
-      stop(result.status === 'complete' ? 'Benchmark complete' : result.interruption);
+      const mode = benchmarkProfiles[result.mode].label;
+      stop(result.status === 'complete' ? `${mode} test complete` : result.interruption);
       rerun.hidden = false;
       const urls = [];
       addEventListener('pagehide', event => {
@@ -89,47 +99,38 @@ export function createBenchmarkReport(game, url, onStart) {
         link.download = `${result.sceneId ?? 'benchmark'}-${extension === 'json' ? 'report.json' : 'report.csv'}`;
       }
 
-      if (!result.overall) return;
-      const tableWrapper = add(panel, 'div');
-      tableWrapper.className = 'benchmark-table';
-      tableWrapper.tabIndex = 0;
-      tableWrapper.setAttribute('aria-label', 'Measurements by scenario');
-      const table = add(tableWrapper, 'table');
-      const headers = [
-        'Scenario', 'Frames', 'Avg FPS', 'Min FPS', 'Max FPS', '1% low',
-        'Avg ms', 'P95 ms', 'P99 ms', 'Drops (60 Hz)', 'Avg draw calls', 'Avg triangles',
-        'Peak geometries', 'Peak textures', 'Peak JS heap (MiB)', 'Avg CPU render (ms)', 'Actions passed',
-      ];
-      const header = add(add(table, 'thead'), 'tr');
-      headers.forEach(label => { add(header, 'th', label).scope = 'col'; });
-      const body = add(table, 'tbody');
-      for (const row of [{ title: 'Overall', ...result.overall }, ...result.scenarios]) {
-        const tr = add(body, 'tr');
-        add(tr, 'th', row.title).scope = 'row';
-        const heap = row.jsHeapBytes?.peak;
-        [
-          row.frames, row.fps?.average, row.fps?.minimum, row.fps?.maximum, row.fps?.onePercentLow,
-          row.frameTimeMs?.average, row.frameTimeMs?.p95, row.frameTimeMs?.p99, row.estimatedDroppedFrames60Hz,
-          row.drawCalls?.average, row.renderedTriangles?.average, row.geometries?.peak, row.textures?.peak,
-          heap == null ? null : (heap / 1024 ** 2).toFixed(2), row.cpuRenderMs?.average,
-          row.actions?.length ? `${row.actions.filter(action => action.accepted).length}/${row.actions.length}` : null,
-        ].forEach(value => add(tr, 'td', value ?? '—'));
+      const score = add(panel, 'p');
+      score.className = 'benchmark-score';
+      add(score, 'span', 'Final score');
+      add(score, 'strong', result.score === null ? '—' : `${result.score.toFixed(1)} / 100`);
+      if (result.status === 'complete' && result.score === null) add(panel, 'p', 'Some scenario checks did not pass.');
+
+      const { overall, environment, scenarios } = result;
+      if (overall?.fps) {
+        const metrics = add(panel, 'dl');
+        metrics.className = 'benchmark-metrics';
+        for (const [label, value] of [
+          ['Average FPS', overall.fps.average.toFixed(1)],
+          ['1% low FPS', overall.fps.onePercentLow.toFixed(1)],
+          ['P95 frame time', `${overall.frameTimeMs.p95.toFixed(1)} ms`],
+        ]) {
+          const metric = add(metrics, 'div');
+          add(metric, 'dt', label);
+          add(metric, 'dd', value);
+        }
       }
 
-      const { environment, lifecycle } = result;
-      const failed = result.scenarios.flatMap(scenario => scenario.actions
-        .filter(action => !action.accepted).map(action => `${scenario.title} · ${action.action}`));
-      if (failed.length) add(panel, 'p', 'Failed actions · ' + failed.join(', '));
-      add(panel, 'p', `Warm-up ${result.warmupMs / 1000} s · measured ${(result.measuredMs / 1000).toFixed(2)} s · context losses ${result.webglContextLosses}`);
+      const details = add(panel, 'details');
+      add(details, 'summary', 'Test details and score formula');
+      add(details, 'p', `${mode} · ${(result.measuredMs / 1000).toFixed(2)} s measured · ${result.webglContextLosses} context losses`);
+      add(details, 'p', 'The score weights average FPS (50%), 1% low FPS (30%), and P95 frame time (20%). Each part is capped at the 60 FPS target (16.67 ms per frame). Compare results from the same test and resolution.');
       if (environment) {
-        const { gpu, viewport, drawingBuffer, devicePixelRatio, deviceType, userAgent } = environment;
-        add(panel, 'p', `${deviceType} · ${gpu.backend} · ${gpu.renderer ?? 'GPU unavailable'}`);
-        add(panel, 'p', `Viewport ${viewport.width} × ${viewport.height} · buffer ${drawingBuffer.width} × ${drawingBuffer.height} · DPR ${devicePixelRatio}`);
-        add(panel, 'p', userAgent);
+        const { gpu, deviceType, drawingBuffer } = environment;
+        add(details, 'p', `${deviceType} · ${gpu.renderer ?? 'GPU unavailable'} · ${drawingBuffer.width} × ${drawingBuffer.height} buffer`);
       }
-      const resets = lifecycle.resetMs.map(ms => ms.toFixed(2)).join(', ');
-      add(panel, 'p', `Scene load ${lifecycle.loadMs?.toFixed(2) ?? '—'} ms · first render ${lifecycle.firstRenderMs?.toFixed(2) ?? '—'} ms · dispose ${lifecycle.disposalMs?.toFixed(2) ?? '—'} ms · resets (ms) ${resets || '—'}`);
-      add(panel, 'p', 'Frame times use requestAnimationFrame. Drops are estimates against a 60 Hz target. JS heap is browser-reported. GPU memory bytes are unavailable.');
+      const failed = scenarios.flatMap(scenario => scenario.actions
+        .filter(action => action.accepted === false).map(action => `${scenario.title} · ${action.action}`));
+      if (failed.length) add(details, 'p', 'Failed actions · ' + failed.join(', '));
     },
   };
 }

@@ -1,6 +1,8 @@
 const targetFrameMs = 1000 / 60;
-export const warmupMs = 5_000;
-export const durationMs = 60_000;
+export const benchmarkProfiles = {
+  quick: { label: 'Quick', warmupMs: 3_000, durationMs: 20_000 },
+  full: { label: 'Full', warmupMs: 5_000, durationMs: 60_000 },
+};
 
 const round = n => Math.round(n * 1000) / 1000;
 const mean = values => values.reduce((total, value) => total + value, 0) / values.length;
@@ -41,6 +43,19 @@ export function summarizeFrames(samples) {
   };
 }
 
+export function benchmarkScore({ status, webglContextLosses, overall, scenarios }) {
+  if (status !== 'complete' || webglContextLosses || !scenarios.length ||
+      scenarios.some(scenario => !scenario.frames || scenario.actions.some(action => action.accepted !== true))) return null;
+  const ratios = [overall.fps.average / 60, overall.fps.onePercentLow / 60, targetFrameMs / overall.frameTimeMs.p95];
+  const [average, slowest, frameTime] = ratios.map(ratio => Math.min(1, ratio));
+  return Math.round((50 * average + 30 * slowest + 20 * frameTime) * 10) / 10;
+}
+
+export const quickScenarios = [
+  { id: 'idle', title: 'Idle', durationMs: 5000, animate: false },
+  { id: 'animation', title: 'Scene animation', durationMs: 15_000 },
+];
+
 export const defaultScenarios = [
   { id: 'idle', title: 'Idle', durationMs: 15_000, animate: false },
   { id: 'animation', title: 'Scene animation', durationMs: 35_000 },
@@ -54,10 +69,13 @@ export const defaultScenarios = [
 
 // Each completed interval belongs to the workload rendered at its start. The
 // first callback after the deadline closes the last interval without rendering.
-export function runBenchmark({ scenarios, api, render, onPhase, onProgress, signal }) {
+export function runBenchmark({
+  scenarios, api, render, onPhase, onProgress, signal, profile = benchmarkProfiles.full,
+}) {
+  const { durationMs, warmupMs } = profile;
   if (scenarios.reduce((total, scene) => total + scene.durationMs, 0) !== durationMs ||
       scenarios.some(scene => scene.durationMs <= 0)) {
-    throw new RangeError('Benchmark scenarios must partition 60 seconds');
+    throw new RangeError('Benchmark scenarios must span the selected measurement duration');
   }
   const phases = scenarios.map(scenario => ({ scenario, samples: [], actions: [] }));
 
@@ -95,7 +113,7 @@ export function runBenchmark({ scenarios, api, render, onPhase, onProgress, sign
           actions: [
             ...actions,
             ...(scenario.steps ?? []).slice(actions.length).map(({ action }) => ({
-              action, atMs: null, accepted: false,
+              action, atMs: null, accepted: null,
             })),
           ],
           ...summarizeFrames(samples),

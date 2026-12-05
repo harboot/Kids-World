@@ -1,5 +1,5 @@
 {
-  "version": "29f68f60d17830027c59addc23989763a91d28ff43805debfaf29333e72c221f",
+  "version": "c81718e1511c809d9f12acc0b4215a8f1bb2ba12c5a1087a315d49e143c77fed",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "8f3da21991b5214bb9ccf6580cab34c2535f640633fe0dcf17e35bdc9d1855d0"
+      "revision": "88cbbda9576abba86c074ebad9272b75581d5804205917793c89b253fdb262ea"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -377,19 +377,19 @@
     },
     {
       "path": "./core/benchmark/engine.js",
-      "revision": "59449d5496fc9b0e1912734681ce938adc90377fb9b1367dc9fb34fe5ff775a6"
+      "revision": "2a6bc1e91b361c6a7b0e6b7a4f574f10a72b0a11612a6b863e71f88c6daa044a"
     },
     {
       "path": "./core/benchmark/page.css",
-      "revision": "e35b41693b2d9a093d83b8ca357b972d7d670a2ec14237f793e378d2601b66a6"
+      "revision": "f41da5e88e3a315d7d750d194362042e48ee90865304c2fd8310d3d2a1e16f1d"
     },
     {
       "path": "./core/benchmark/page.js",
-      "revision": "e8e568fe93838802e8369605b15a1ba5121e88d99f975818441db6ad3fe1e993"
+      "revision": "74ab04149cf03d5aec5f1785bb553d42d9d0183118c757f2f9866ce7e2d9c891"
     },
     {
       "path": "./core/benchmark/report.js",
-      "revision": "ac6cb6f9b5e9f4c26b5b9abbcd9041b7dca6916b39879b06e2e079a15504bcc6"
+      "revision": "c9bcbd54fc9d0d1aac2ae3a1d463b2a103628ba3fd30815438ca824c5054fef7"
     },
     {
       "path": "./core/benchmark/scene.js",
