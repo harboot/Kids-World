@@ -6,6 +6,7 @@ import { createSceneTemplate } from '../../core/scene-template.js';
 import { createEnvironmentClock,wrappedDrift,createInstancedWind } from '../../core/environment-animation.js';
 import { buildMeadowFlower,buildMeadowShrub,createWindBladeGeometry } from '../../core/objects/vegetation.js';
 import { createMeadowTreeGeometries,buildMeadowTree,meadowTreeTrunkRadius } from '../../core/objects/trees.js';
+import { pondMusic,pondSounds,playPondSound } from './duck-pond-audio.js';
 import { addDuckPondGameplay } from './duck-pond-gameplay.js';
 import { addDuckPondObjects } from './duck-pond-objects.js';
 import { createGardenBatcher } from './garden-batches.js';
@@ -142,13 +143,23 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
   const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement});
   const gameplay=addDuckPondGameplay(THREE,{scene,objects,mesh,box,round,facet,matte,batchParts,ground,water,placementSurface,surfacePlacement,ripples,reducedMotion,signal,playCue});
+  const previewTap=id=>gameplay.tapTargets.find(t=>t.id===id).onTap();
   return template.complete({
+    music:pondMusic,
+    intro:{duration:5,cameraOffset:[-1.15,.85,.6],cues:[
+      {at:.45,run:()=>previewTap('tap-pond-mother-duck')},
+      {at:1.15,run:()=>previewTap('tap-pond-duckling-1')},
+      {at:1.45,run:()=>previewTap('tap-pond-frog')},
+      {at:2.65,run:()=>previewTap('tap-pond-lily-2')},
+    ]},
     dragTargets:[...objects.dragTargets,...gameplay.dragTargets],dropZones:[...objects.dropZones,...gameplay.dropZones],
     inventory:{order:objects.order,surface:placementSurface},
     // Tapping the pond shows the same bounded ripple used by future actors.
     tapTargets:[...gameplay.tapTargets,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
       const p=hit?.point;if(!p||!surfacePlacement.allows(p.x,p.z,'water'))return false;
-      return ripples.emit(p.x,p.z);
+      const accepted=ripples.emit(p.x,p.z);
+      if(accepted)playPondSound(playCue,pondSounds.ripple,p);
+      return accepted;
     }}],
     update(dt){if(clock.update(dt))pose();gameplay.update(dt);ripples.update(dt);},
     reset(){clock.reset();pose();ripples.reset();objects.reset();gameplay.reset();},

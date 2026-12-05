@@ -148,3 +148,7 @@ Duck locomotion uses a scene-local bounded water grid on action planning, and ch
 ### Rabbit Hill — apple, carrot, cloud and squirrel interactions
 
 Three pooled carrot objects permit independent harvesting and ordered feeding; fallen apples reuse existing fruit meshes, cloud dragging reuses the existing cloud roots, and squirrel head motion adds no geometry. CPU-only Node v24.22.3, 1,500 updates: build median 35.741 ms, update median 0.015 ms, P95 0.063 ms, unload median 1.718 ms. Visible mesh/triangle counts are unchanged in the initial scene. GPU/mobile visual measurements remain pending.
+
+### Duck Pond — Phase 2E opening and audio
+
+The standard five-second CORE scene intro previews the assembled set and triggers the existing duck, frog and lily actions, then resets the scene under the final fade before mounting the object queue. First-visit and cancellation behavior remains owned by CORE. An optional scene music score overrides the area score; existing scenes inherit their original music. Pond cues reuse the CORE spatial mixer and cached noise, with a bounded paddle sound and wake from the moving mother. No extra render loop, audio context, asset download or geometry allocation. Audition and device/visual review remain pending Phase 2F.
