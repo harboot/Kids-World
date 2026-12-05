@@ -1,5 +1,5 @@
 {
-  "version": "fd25374736603169c61d8a9b467e80a32b61e8d8ded0b86b382934fe71f9b16e",
+  "version": "98f5108d0072386f11523c4e98602251d39153ad2a93bc681ba5222efc8eade8",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "92af2fb8d04103a118c435b63ed744942904f64416c0625737ae27c7653d31f9"
+      "revision": "18d5dc817ac76f17e24ea4886b2e37782667c6e5dde0d7914934b598a7d31ddb"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -127,7 +127,7 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "33d5b41d2e1dcc7b9b3a62f1166ad5daff29f91d10e5969375972b91c3673779"
+      "revision": "62a5413b7aee4d52730b463e9f4a7c854120ec6391bc12f152c1ef30ee22d294"
     },
     {
       "path": "./core/object-queue.js",
@@ -192,6 +192,10 @@
     {
       "path": "./core/tap-interactions.js",
       "revision": "3b59b471adc0934978b1fdce94332797b9a5f67c96f89025de9810158a15f032"
+    },
+    {
+      "path": "./core/tutorial.js",
+      "revision": "c667c0ac7661f3b50ba8ccc173acf53e7a54cde72ab7c2169e8fa7535e3b8906"
     },
     {
       "path": "./core/world-manager.js",
