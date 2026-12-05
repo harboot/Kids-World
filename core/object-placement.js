@@ -21,16 +21,17 @@ export function createObjectPlacement(THREE, constrain) {
     }
     return true;
   }
-  function resolve(object,point,{radius,margin,ignore=[],maxSearch=2.8}={}){
+  function resolve(object,point,{radius,margin,ignore=[],maxSearch=2.8,constrainPosition=constrain}={}){
     const own=radius===undefined?(entries.get(object)?.shape??shape(.3)):shape(radius);
     const m=margin??extent(own)*.65;
-    const first=constrain(point.clone(),m);
+    const first=constrainPosition(point.clone(),m);
+    if(!first)return null;
     if(free(object,first,own,ignore))return first;
     for(let d=.10;d<=maxSearch+.001;d+=.10){
       const n=Math.max(12,Math.ceil(d*24));
       for(let i=0;i<n;i++){
-        const a=i*Math.PI*2/n,p=constrain(new THREE.Vector3(first.x+Math.cos(a)*d,0,first.z+Math.sin(a)*d),m);
-        if(free(object,p,own,ignore))return p;
+        const a=i*Math.PI*2/n,p=constrainPosition(new THREE.Vector3(first.x+Math.cos(a)*d,0,first.z+Math.sin(a)*d),m);
+        if(p&&free(object,p,own,ignore))return p;
       }
     }
     return null;

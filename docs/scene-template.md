@@ -62,3 +62,5 @@ state remains in paired capture/restore hooks; no extra scene graph is retained.
 
 Rabbit Hill is the reference implementation. New scenes must supply their own
 terrain and models rather than duplicate its content.
+
+For water scenes, see [CORE water surfaces and placement](water-surface.md). Reuse the standard arena constraint with a per-object surface policy, rather than introducing a separate drag engine.

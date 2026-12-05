@@ -63,7 +63,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     ndc.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);
     ray.setFromCamera(ndc,camera);
     const point=hit?.point??ray.ray.at(8,new THREE.Vector3());
-    item.constrainPreview?.(point);
+    if(item.constrainPreview?.(point)===null){proxy.visible=false;view.invalidate();return;}
     proxy.position.copy(proxy.parent.worldToLocal(point.clone()));
     proxy.visible=true;proxy.updateMatrixWorld(true);view.invalidate();
   }

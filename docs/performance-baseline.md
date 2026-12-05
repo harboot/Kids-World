@@ -132,3 +132,7 @@ subjective audio listening validation remain pending.
 ### Duck Pond — Phase 2A environment
 
 The second Flower Garden scene uses the existing standard camera and arena, lazy scene lifecycle, native frustum culling, shared tree/flower models, batched scenery and an instanced wind update. The continuous pond terrain includes its bank and path as neighboring material bands; water uses one opaque gradient mesh. Only a small local grass batch and three cloud groups animate; distance throttling is not needed in this bounded fixed-camera composition. No legacy collision, additional renderer, or post-processing. Interactive placement, ripple animation and animal models are deferred to later phases. Scene-specific CPU/GPU measurements and visual checks are pending Phase 2F.
+
+### Duck Pond — Phase 2B water and placement
+
+One opaque gradient water mesh shares the terrain's sampled perimeter. Three ambient ripple sources and a bounded pool of twelve rings share one geometry; only active rings are visible and no geometry/material allocation occurs per update. Water and ground share a raycast group; surface policy uses sampled polygon distances and the existing arena and footprint solver on input only, not during animation. Reduced motion suppresses cosmetic ripples. Scene state restores ambient time and clears transient rings on revisit. Full visual/mobile review remains planned for Phase 2F.
