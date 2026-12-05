@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createDuckPondScene } from '../areas/flower-garden/duck-pond-scene.js';
 import { pondGround,pondPoint,pondRadius,POND_WATER_Y } from '../areas/flower-garden/duck-pond-terrain.js';
 import { cameraAnglePose } from '../core/scene-camera.js';
+import { createDragDrop } from '../core/drag-drop.js';
 import { STANDARD_SCENE } from '../core/scene-template.js';
 
 test('Duck Pond has continuous shoreline, distinct terrain and fixed environment',()=>{
@@ -74,4 +75,28 @@ test('soft shadows follow movable pond objects and hide unplaced objects',()=>{
   turtle.visible=true;turtle.position.x+=.6;r.update(.05);
   assert.notDeepEqual(Array.from(a.array),collapsed);
   r.reset();assert.deepEqual(Array.from(a.array),initial);
+});
+
+test('pond clouds are horizontally draggable, resume drift and persist until reset',()=>{
+  const r=createDuckPondScene(THREE),targets=r.dragTargets.filter(t=>t.id.startsWith('move-pond-cloud-'));
+  assert.equal(targets.length,3);
+  assert.ok(targets.every(t=>!r.objectQueue.some(e=>e.id===t.id)));
+  const t=targets[1],cloud=t.object,home=cloud.position.clone();
+  const camera=new THREE.PerspectiveCamera(r.config.framing.verticalFov,16/9,.05,1000);
+  camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
+  const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};
+  const drag=createDragDrop(THREE,{canvas,camera});
+  drag.setScene('duck-pond',r.dragTargets,r.dropZones);
+  const screen=cloud.position.clone().project(camera);
+  const start={clientX:(screen.x+1)*480,clientY:(1-screen.y)*270,pointerType:'mouse'};
+  const end={...start,clientX:start.clientX+90,clientY:start.clientY+25};
+  drag.prepare(start);assert.equal(drag.move(end),true);
+  const moved=cloud.position.clone();assert.ok(moved.x>home.x+1);
+  assert.equal(moved.y,home.y);assert.equal(moved.z,home.z);
+  r.update(.5);assert.ok(cloud.position.equals(moved));
+  assert.equal(drag.finish(end),true);assert.ok(cloud.position.equals(moved));
+  r.update(.5);assert.ok(cloud.position.x>moved.x);
+  const state=r.captureState(),saved=cloud.position.clone();
+  r.reset();assert.ok(cloud.position.equals(home));
+  r.restoreState(state);assert.ok(cloud.position.distanceTo(saved)<1e-8);
 });

@@ -133,7 +133,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     const g=addGroup(THREE,scene,'Drifting pond cloud',x,y,z);
     for(const [dx,dy,s] of [[-1.2,0,.85],[0,.28,1.2],[1.2,-.06,.85],[.35,-.16,.94]])
       mesh(round,matte(0xf8fcff),dx,dy,0,s*1.4,s*.65,s*.75,g);
-    batchParts(g);return {g,x,speed:.19+.045*i};
+    batchParts(g);return {g,x,initialX:x,y,z,dragging:false,speed:.19+.045*i};
   });
   const blades=[];
   for(let i=0;i<75;i++){
@@ -147,10 +147,14 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   const clock=createEnvironmentClock(reducedMotion);
   function pose(){
     const time=clock.time;
-    for(const c of clouds)c.g.position.x=wrappedDrift(c.x,time,c.speed,-24,24);
+    for(const c of clouds)if(!c.dragging)c.g.position.x=wrappedDrift(c.x,time,c.speed,-24,24);
     poseWind(time);
   }
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
+  const cloudTargets=clouds.map((c,i)=>({id:'move-pond-cloud-'+i,sceneId:'duck-pond',object:c.g,
+    constrainPosition(p){p.x=Math.max(-24,Math.min(24,p.x));p.y=c.y;p.z=c.z;return p;},
+    onDragState(active){c.dragging=active;},
+    onDropPosition(p){c.x=p.x-clock.time*c.speed;c.g.position.x=p.x;return true;}}));
   const {minZ,maxZ}=template.arena;
   const arenaContains=(x,z,r)=>z>=minZ+r-1e-7&&z<=maxZ-r+1e-7&&Math.abs(x)<=template.horizontalLimit(z)-r+1e-7;
   const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement,water,ripples,playCue,reducedMotion});
@@ -182,7 +186,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       {at:1.45,run:()=>previewTap('tap-pond-frog')},
       {at:2.65,run:()=>previewTap('tap-pond-lily-1')},
     ]},
-    dragTargets:[...objects.dragTargets,...gameplay.dragTargets,...characters.fixedTargets],dropZones:[...objects.dropZones,...gameplay.dropZones,fixedZone],
+    dragTargets:[...objects.dragTargets,...gameplay.dragTargets,...characters.fixedTargets,...cloudTargets],dropZones:[...objects.dropZones,...gameplay.dropZones,fixedZone],
     inventory:{order:[...objects.order,...characters.fixedTargets.map(t=>t.id)],surface:placementSurface},
     // Tapping the pond shows the same bounded ripple used by future actors.
     tapTargets:[...gameplay.tapTargets,...characters.tapTargets,...objects.extras.tapTargets,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
@@ -192,8 +196,8 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       return objects.extras.onWaterTap()||accepted;
     }}],
     update(dt){if(clock.update(dt))pose();gameplay.update(dt);characters.update(dt);objects.extras.update(dt);ripples.update(dt);shadows.update();},
-    reset(){clock.reset();pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();objects.extras.reset();shadows.update();},
-    captureState(){return {time:clock.time,gameplay:gameplay.captureState(),characters:characters.captureState(),extras:objects.extras.captureState()};},
-    restoreState(state){clock.restore(state.time);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);objects.extras.restoreState(state.extras);shadows.update();},
+    reset(){clock.reset();clouds.forEach(c=>{c.x=c.initialX;c.dragging=false;});pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();objects.extras.reset();shadows.update();},
+    captureState(){return {time:clock.time,clouds:clouds.map(c=>c.x),gameplay:gameplay.captureState(),characters:characters.captureState(),extras:objects.extras.captureState()};},
+    restoreState(state){clock.restore(state.time);clouds.forEach((c,i)=>{c.x=state.clouds?.[i]??c.initialX;c.dragging=false;});pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);objects.extras.restoreState(state.extras);shadows.update();},
   });
 }
