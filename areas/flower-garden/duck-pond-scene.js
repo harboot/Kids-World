@@ -1,3 +1,4 @@
+import { createRabbitHillShadows } from './rabbit-hill-shadows.js';
 import { addGroup,addMesh } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createWaterRippleEngine } from '../../core/water-surface.js';
@@ -35,12 +36,13 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   // Distant hills and three-sided vegetation frame all CORE photo angles.
   for(const [x,z,s,h,c] of [[-18,-23,10,7,0x98bb9f],[-6,-26,12,8,0x9bc2a6],[8,-24,11,8,0x8fb8a0],[20,-20,11,7,0x95b99e],[-19,-11,8,4,0x82b77a],[19,-11,8,5,0x81b47a]])
     mesh(round,matte(c),x,-.8,z,s,h,6);
-  const treeGeo=createMeadowTreeGeometries(THREE);
+  const treeGeo=createMeadowTreeGeometries(THREE),shadowSpecs=[];
   function tree(x,z,s){
     const g=addGroup(THREE,scene,'Fixed pond-side tree',x,ground(x,z),z);
     g.scale.setScalar(s);g.rotation.y=rand()*Math.PI*2;
     buildMeadowTree(g,{mesh,matte,round,...treeGeo,batchParts});
     surfacePlacement.collision.register(g,meadowTreeTrunkRadius(s));
+    shadowSpecs.push({object:g,rx:1.40*s,rz:.94*s,dx:.48*s,dz:-.25*s});
   }
   for(const [x,z,s] of [[-7.4,-7.2,.95],[7.6,-7.2,1.05],[-3.9,-7,.88],[1.4,-8.4,1],[-10,1,.9],[10,1,.95],[-12,-5,1.1],[12,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-10,-10,1.2],[10,-11,1.35],[0,-12,.9]])tree(x,z,s);
 
@@ -104,7 +106,12 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   }
   for(const side of [-1,1])for(let i=0;i<22;i++){
     const x=side*(9.8+rand()*6),z=-8+rand()*15;
-    if(i%5===0)buildMeadowShrub(flowers,{mesh,matte,round,ground,x,z,scale:.6+rand()*.5});
+    if(i%5===0){
+      const scale=.6+rand()*.5;
+      buildMeadowShrub(flowers,{mesh,matte,round,ground,x,z,scale});
+      const anchor=addGroup(THREE,scene,'Pond shrub shadow anchor',x,ground(x,z),z);
+      shadowSpecs.push({object:anchor,rx:.91*scale,rz:.59*scale,dx:.16*scale,dz:-.08*scale});
+    }
     else buildMeadowFlower(flowers,{mesh,matte,box,facet,round,x,y:ground(x,z),z,h:.25+rand()*.28,color:palette[i%4]});
   }
   // Low reed clusters and pebbles form a natural bank at the sides only.
@@ -146,10 +153,26 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
   const {minZ,maxZ}=template.arena;
   const arenaContains=(x,z,r)=>z>=minZ+r-1e-7&&z<=maxZ-r+1e-7&&Math.abs(x)<=template.horizontalLimit(z)-r+1e-7;
-  const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement,water,ripples,playCue,reducedMotion,arenaContains});
+  const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement,water,ripples,playCue,reducedMotion});
   const characters=addPondCharacters(THREE,{scene,willow:objects.willow,bridge,bridgePosition:[bx+.18,deckY(2.85)+.08,2.85],mesh,round,box,matte,batchParts,placementSurface,playCue,reducedMotion});
   const fixedZone={id:'pond-fixed-drop',sceneId:'duck-pond',object:placementSurface,accepts:t=>characters.fixedTargets.includes(t),onDrop:t=>t.place()};
   const gameplay=addDuckPondGameplay(THREE,{scene,objects,arenaContains,mesh,box,round,facet,matte,batchParts,ground,water,placementSurface,surfacePlacement,ripples,reducedMotion,signal,playCue});
+  const byId=id=>[...objects.dragTargets,...characters.fixedTargets].find(t=>t.id===id).object;
+  const spec=(id,rx,rz,dx=0,dz=0)=>({object:byId(id),rx,rz,dx,dz});
+  const shadows=createRabbitHillShadows(THREE,{scene,ground,name:'Duck Pond soft object shadows',
+    heightAt:(x,z)=>water.contains(x,z)?water.height+.012:ground(x,z)+.075,
+    objects:[...shadowSpecs,
+      spec('pond-willow',1.85,1.40,.42,-.20),
+      ...[1,2].map(i=>spec('pond-tree-'+i,1.16,.78,.40,-.21)),
+      spec('pond-mother-duck',.71,.55,.10,-.05),
+      ...[1,2].map(i=>spec('pond-duckling-'+i,.43,.34,.07,-.03)),
+      spec('pond-frog',.44,.36,.08,-.04),
+      spec('pond-turtle',.90,.99,.13,-.06),
+      spec('pond-bench',.91,.65,.14,-.10),
+      spec('pond-boat',.49,.75,.08,-.04),
+      spec('pond-bridge',1.15,4.05,.16,-.03),
+      {...spec('pond-fisherman',.31,.42),heightAt:(x,z)=>deckY(z)+.075},
+    ]});
   const previewTap=id=>gameplay.tapTargets.find(t=>t.id===id).onTap();
   return template.complete({
     music:pondMusic,
@@ -166,11 +189,11 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       const p=hit?.point;if(!p||!surfacePlacement.allows(p.x,p.z,'water'))return false;
       const accepted=ripples.emit(p.x,p.z);
       if(accepted)playPondSound(playCue,pondSounds.ripple,p);
-      return objects.extras.onWaterTap(p)||accepted;
+      return objects.extras.onWaterTap()||accepted;
     }}],
-    update(dt){if(clock.update(dt))pose();gameplay.update(dt);characters.update(dt);objects.extras.update(dt);ripples.update(dt);},
-    reset(){clock.reset();pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();objects.extras.reset();},
+    update(dt){if(clock.update(dt))pose();gameplay.update(dt);characters.update(dt);objects.extras.update(dt);ripples.update(dt);shadows.update();},
+    reset(){clock.reset();pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();objects.extras.reset();shadows.update();},
     captureState(){return {time:clock.time,gameplay:gameplay.captureState(),characters:characters.captureState(),extras:objects.extras.captureState()};},
-    restoreState(state){clock.restore(state.time);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);objects.extras.restoreState(state.extras);},
+    restoreState(state){clock.restore(state.time);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);objects.extras.restoreState(state.extras);shadows.update();},
   });
 }

@@ -98,7 +98,7 @@ function createBench(THREE,{scene,mesh,matte,box,batchParts}){
 
 // Scene-specific inventory composition. Models are assembled first for export
 // and the intro, then the existing queue hides unplaced items in play.
-export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement,water,ripples,playCue,reducedMotion,arenaContains}){
+export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement,water,ripples,playCue,reducedMotion}){
   const common={scene,mesh,matte,round,box,treeGeo,batchParts},actorsGeo=createPondAnimalGeometries(THREE);
   const animalOptions={parent:scene,mesh,matte,batchParts,...actorsGeo};
   const targets=[],records=[];
@@ -136,7 +136,7 @@ export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,bat
     buildMeadowTree(tree,{mesh,matte,round,...treeGeo,batchParts});
     add('pond-tree-'+i,tree,['land','shore'],meadowTreeTrunkRadius(.83),x,z,{arenaMargin:.45,yaw:i*.4});
   }
-  const extras=addPondExtras(THREE,{...common,add,water,ripples,playCue,reducedMotion,arenaContains,surfacePlacement});
+  const extras=addPondExtras(THREE,{...common,add,water,ripples,playCue,reducedMotion});
   const dropZone=surfacePlacement.createDropZone({id:'duck-pond-drop',sceneId:'duck-pond',surface:placementSurface,targets});
   return {
     dragTargets:targets,dropZones:[dropZone],order:targets.map(t=>t.id),
