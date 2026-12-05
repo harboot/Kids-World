@@ -418,15 +418,16 @@ test('camera mode and temporary preview keep the active scene animating', async 
   el('scene-camera').click();
   assert.equal(f.game.dataset.cameraMode,'true');
   f.tick(32);assert.equal(updates,2);
-  el('scene-camera-prev').click();f.tick(48);
+  f.tick(282);f.tick(532);f.tick(632);
+  el('scene-camera-prev').click();f.tick(882);f.tick(1132);f.tick(1232);
   assert.ok(f.renders.at(-1).position.x<0);
   el('scene-photo-take').click();assert.equal(f.game.dataset.photoPreview,'true');
-  f.tick(64);assert.equal(updates,4);
-  el('scene-photo-back').click();f.tick(80);
+  const beforePreview=updates;f.tick(1248);assert.equal(updates,beforePreview+1);
+  el('scene-photo-back').click();assert.equal(f.game.dataset.cameraMode,'true');f.tick(1498);f.tick(1748);f.tick(1848);
   assert.equal(f.game.dataset.cameraMode,undefined);
   assert.equal(f.game.dataset.photoPreview,undefined);
   assert.deepEqual(f.renders.at(-1).position.toArray(),[0,3,8]);
-  assert.equal(updates,5);
+  assert.equal(updates,beforePreview+4);
 });
 
 test('legacy garden route is canonicalized to flower-garden without adding a second area',async t=>{

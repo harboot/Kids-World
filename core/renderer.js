@@ -83,6 +83,8 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     setSceneFrame: sceneCamera.setFrame,
     get sceneZoomed() { return sceneCamera.zoomed; },
     toggleSceneZoom: sceneCamera.toggleZoom,
+    setSceneZoomState: sceneCamera.setZoomState,
+    getSceneZoomState: sceneCamera.getZoomState,
     panSceneZoom: sceneCamera.pan,
     resetSceneZoom: sceneCamera.resetZoom,
     capture(scene, target) {

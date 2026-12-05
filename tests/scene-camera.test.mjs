@@ -34,22 +34,37 @@ test('camera mode cycles three actual viewpoints, previews only in memory and re
   const camera=new THREE.PerspectiveCamera();
   const scene={position:[0,4.1,9.5],target:[0,.95,-1.7]};
   camera.position.set(...scene.position);camera.lookAt(...scene.target);
-  let zoom=false,captures=0,cancelled=0;
-  const view={camera,invalidate(){},resetSceneZoom(){zoom=false;},toggleSceneZoom(){zoom=true;},
+  let zoom=false,captures=0,cancelled=0,state={amount:0,x:.5,y:.5};
+  const view={camera,invalidate(){},resetSceneZoom(){zoom=false;state={amount:0,x:.5,y:.5};},getSceneZoomState(){return state;},setSceneZoomState(next){state=next;zoom=next.amount>0;},
     capture(_,image){captures++;image.width=800;image.height=450;return true;}};
   const controller=createScenePhoto({game,view,getScene:()=>({}),getConfig:()=>scene,onCancelInput:()=>cancelled++});
   assert.equal(controller.open(),true);
-  assert.equal(game.dataset.cameraMode,'true');assert.equal(zoom,true);
+  assert.equal(game.dataset.cameraMode,'true');assert.equal(zoom,false);
+  assert.equal(controller.capture(),false);controller.update(.3);assert.ok(state.amount>0&&state.amount<1);controller.update(.3);assert.equal(zoom,true);
   assert.deepEqual(camera.position.toArray(),scene.position);
-  controller.select(0);assert.ok(camera.position.x<0);
-  controller.select(2);assert.ok(camera.position.x>0);
+  controller.select(0);assert.equal(camera.position.x,0);controller.update(.3);assert.ok(camera.position.x<0&&camera.position.x>cameraAnglePose(scene,0).position[0]);controller.update(.3);assert.ok(camera.position.x<0);
+  controller.select(2);controller.update(.6);assert.ok(camera.position.x>0);
   assert.equal(camera.position.y,4.1);
   assert.notDeepEqual(cameraAnglePose(scene,0).position,cameraAnglePose(scene,2).position);
   assert.equal(controller.capture(),true);assert.equal(captures,1);
   assert.equal(game.dataset.photoPreview,'true');
   controller.capture();assert.equal(game.dataset.photoPreview,undefined);
-  controller.capture();controller.select(3);
+  controller.capture();controller.select(3);controller.update(.6);
   assert.equal(game.dataset.photoPreview,undefined);assert.equal(game.querySelector('#scene-photo-image').width,1);
-  controller.close();assert.equal(zoom,false);assert.equal(game.dataset.cameraMode,undefined);
+  controller.close({animate:true});assert.equal(game.dataset.cameraMode,'true');controller.update(.3);assert.ok(state.amount>0&&state.amount<1);controller.update(.3);assert.equal(zoom,false);assert.equal(game.dataset.cameraMode,undefined);
   assert.deepEqual(camera.position.toArray(),scene.position);assert.ok(cancelled>0);
+});
+
+test('partial zoom interpolates the crop and preserves bounds during resize',()=>{
+  const camera=new THREE.PerspectiveCamera();
+  const dimensions={width:800,height:450};
+  const control=createSceneCamera(camera,{size:()=>dimensions});
+  control.setZoomState({amount:.5,x:.95,y:.05});
+  assert.ok(Math.abs(camera.view.width-800*.79)<1e-8);
+  assert.ok(camera.view.offsetX+camera.view.width<=800+1e-8);
+  assert.ok(camera.view.offsetY>=-1e-8);
+  control.setZoomState({amount:1,x:.5,y:.5});
+  assert.ok(Math.abs(camera.view.width-800*.58)<1e-8);
+  control.setZoomState({amount:0});
+  assert.equal(camera.view.enabled,false);
 });

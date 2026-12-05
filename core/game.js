@@ -180,7 +180,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   });
   const tapInteractions = createTapInteractions(THREE, {
     canvas, camera, dragDrop,
-    enabled: () => playing() && !explorationFade.active && !game.dataset.photoPreview && interactiveScenes.active,
+    enabled: () => playing() && !explorationFade.active && !game.dataset.photoPreview && !game.dataset.cameraTransition && interactiveScenes.active,
     observationMode: () => Boolean(game.dataset.cameraMode),
     onPan(dx,dy) { view.panSceneZoom(dx,dy); },
     runAction(target, hit) {
@@ -263,7 +263,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const scenePhoto=createScenePhoto({game,view,enabled:()=>unlockedInput()&&interactiveScenes.active,
     getScene:()=>interactiveScenes.current?.renderScene??worlds.active?.scene,
     getConfig:()=>interactiveScenes.current,
-    onCancelInput:()=>tapInteractions.cancel(),
+    onCancelInput:()=>tapInteractions.cancel(),reducedMotion:()=>motionPreference.matches,
   });
   function closePhoto(){scenePhoto.close();}
   for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
@@ -482,7 +482,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
 
   window.addEventListener('keydown', event => {
     if (event.key === 'Escape' && playing()) {
-      if (scenePhoto.active) closePhoto(); else menu(true);
+      if (scenePhoto.active) scenePhoto.close({animate:true}); else menu(true);
     }
   });
   restart.addEventListener('click', resetArea);
@@ -554,6 +554,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         const dt = Math.min(elapsed, 0.05);
         previousFrame = stamp;
         if (explorationFade.active) explorationFade.update(dt);
+        scenePhoto.update(elapsed);
         syncAudioListener();
         worlds.update(dt, camera.position, elapsed, { interactiveScene: interactiveScenes.current });
         syncAudioListener();
