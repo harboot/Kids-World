@@ -66,6 +66,7 @@ test('Duck Pond has a unified placement surface, irregular boundary and tappable
     assert.ok(Math.abs(snapped.y-(kind==='water'?water.height:ground(snapped.x,snapped.z)))<1e-8);
   }
   const result=createDuckPondScene(THREE,{scene:new THREE.Scene()});
+  result.objectQueue.find(e=>e.id==='pond-koi').object.visible=false;
   const ripple=result.scene.getObjectByName('Water ripples'),tap=result.tapTargets.find(t=>t.id==='duck-pond-water');
   const before=ripple.children.filter(o=>o.visible).length;
   assert.equal(tap.onTap({hit:{point:V(0,-.65)}}),true);
