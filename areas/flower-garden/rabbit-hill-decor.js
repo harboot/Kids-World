@@ -1,4 +1,5 @@
 import { addGroup } from '../../core/geometry.js';
+import { createPlacedDragTarget } from '../../core/object-placement.js';
 
 export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition,placement}){
   const props=[];
@@ -6,10 +7,8 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
     const root=addGroup(THREE,scene,id,x,ground(x,z),z);
     build(root);batchParts(root);
     const home=root.position.clone();
-    const target={id,sceneId:'rabbit-hill',object:root,dragSurface:terrainMesh,
-      constrainPosition:p=>constrainPosition(p,margin)};
     const footprint=id==='picnic-set'?{halfX:1.28,halfZ:.88}:id==='decor-crate'?{halfX:.41,halfZ:.34}:id.includes('pot')?.39:margin;
-    placement.register(root,footprint);
+    const target=createPlacedDragTarget({id,sceneId:'rabbit-hill',object:root,surface:terrainMesh,placement,constrain:constrainPosition,footprint,margin});
     props.push({target,home});return root;
   }
   const cyl=new THREE.CylinderGeometry(1,1,1,12),taper=new THREE.CylinderGeometry(1,.72,1,12);
