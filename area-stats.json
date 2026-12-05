@@ -1,12 +1,15 @@
 {
-  "updatedAt": "2026-12-05T05:21:01.551Z",
+  "updatedAt": "2026-12-05T05:35:54.228Z",
   "summary": {
     "totalAreas": 1,
     "publicAreas": 1,
     "hiddenAreas": 0,
+    "totalScenes": 1,
+    "publicScenes": 1,
+    "hiddenScenes": 0,
     "totalFiles": 14,
     "totalBytes": 55606,
-    "projectBytes": 1148186
+    "projectBytes": 1150364
   },
   "areas": [
     {

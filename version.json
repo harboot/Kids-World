@@ -1,5 +1,5 @@
 {
-  "version": "fdbe587134c4685619229fca2ec55c6fba3f6264d3d34132a8afd600059d188e",
+  "version": "f718cc43b696ec8bb7d2a078741f5292f9fc6ec59de24659201cf329a6c25ebd",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "c5eddcf23c7566806c7a4753728301a7412bbec7534c7ab013eb753609ef9f96"
+      "revision": "1aeaca36ccc0ed515af183fefc5fcbbee77175789fff9733a2486efd68efbca0"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -167,7 +167,7 @@
     },
     {
       "path": "./core/scene-exporter.js",
-      "revision": "e73b2cf9d7ca0c22a7b668fbc0c03a7f544b1900623f4362792f5bca5c78fcd7"
+      "revision": "7b8b31f2bce2781f13cd5bb5dd67b94e5344e4903f038364585142521344c51d"
     },
     {
       "path": "./core/scene-framing.js",
@@ -183,11 +183,11 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "48b1f103109aaeae495e16daa20f0ac5e3412a638fc3e0d3faf321c18e16d009"
+      "revision": "4d25ac3ea1dc14fb81c5071fd07953cc5bbfbc37cd824498c0e1a2a50a110ae2"
     },
     {
       "path": "./game.js",
-      "revision": "f9e98550f5dab384fe49087a5ed48fe33348150b3fdf59e8a60270cc9d0cfe22"
+      "revision": "41b81d1a346dbea9c98bc54e484eac9db71547e9c9b6becc5e9926380d0e5f8b"
     },
     {
       "path": "./index.html",
@@ -223,7 +223,7 @@
     },
     {
       "path": "./stats.html",
-      "revision": "1112fba4bb8dd393fadd76ae34dba613c1e3f8dcd6c43df3026d73fb45920451"
+      "revision": "a1fb52f22cb770e1d532c656b8579a6605340e7505c842da363f342f3e362b95"
     },
     {
       "path": "./style.css",
