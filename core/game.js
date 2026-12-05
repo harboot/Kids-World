@@ -8,6 +8,7 @@ import { createTapInteractions, validateTapTargets } from './tap-interactions.js
 import { createDragDrop, validateDragTargets } from './drag-drop.js';
 import { createView } from './renderer.js';
 import { createScenePhoto } from './scene-camera.js';
+import { createObjectQueuePanel } from './object-queue-panel.js';
 import { AreaInitializationError, areaURL, createWorldManager } from './world-manager.js';
 
 const areaLoadTimeout = 30_000;
@@ -154,6 +155,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       const targets = worlds.active?.sceneSession?.current ?? worlds.active?.area;
       tapInteractions.setScene(scene?.id ?? null, targets?.tapTargets ?? []);
       dragDrop.setScene(scene?.id ?? null, targets?.dragTargets ?? [], targets?.dropZones ?? []);
+      queuePanel.mount(scene ? targets?.objectQueue ?? [] : []);
       if (scene) {
         game.dataset.scene = scene.id;
         game.querySelector('#scene-position').textContent = (index + 1) + ' / ' + count;
@@ -180,7 +182,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   });
   const tapInteractions = createTapInteractions(THREE, {
     canvas, camera, dragDrop,
-    enabled: () => playing() && !explorationFade.active && !game.dataset.photoPreview && !game.dataset.cameraTransition && interactiveScenes.active,
+    enabled: () => playing() && !explorationFade.active && !game.dataset.photoPreview && !game.dataset.cameraTransition && !queuePanel.dragging && interactiveScenes.active,
     observationMode: () => Boolean(game.dataset.cameraMode),
     onPan(dx,dy) { view.panSceneZoom(dx,dy); },
     runAction(target, hit) {
@@ -194,7 +196,10 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       }
     },
   });
-  window.addEventListener('blur', tapInteractions.cancel);
+  const queuePanel=createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled:()=>unlockedInput()&&!dragDrop.active,
+    onAccepted(){audio.effect('interact');}});
+  function cancelInputs(){tapInteractions.cancel();queuePanel.cancel();}
+  window.addEventListener('blur', cancelInputs);
   function syncFrameMeter() {
     frameMeter.setActive(Boolean(route?.fps && sceneInput() && !document.hidden));
   }
@@ -206,7 +211,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
 
   function stopPlaying() {
     closePhoto();
-    tapInteractions.cancel();
+    cancelInputs();
     explorationFade.cancel();
     stopFrames();
     frameMeter.setActive(false);
@@ -263,14 +268,14 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const scenePhoto=createScenePhoto({game,view,enabled:()=>unlockedInput()&&interactiveScenes.active,
     getScene:()=>interactiveScenes.current?.renderScene??worlds.active?.scene,
     getConfig:()=>interactiveScenes.current,
-    onCancelInput:()=>tapInteractions.cancel(),reducedMotion:()=>motionPreference.matches,
+    onCancelInput:cancelInputs,reducedMotion:()=>motionPreference.matches,
   });
   function closePhoto(){scenePhoto.close();}
   for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
     game.querySelector('#' + id).addEventListener('click', () => {
       if (!unlockedInput()) return;
       if (interactiveScenes.navigate(direction)) {
-        tapInteractions.cancel();
+        cancelInputs();
         view.invalidate();
       }
     });
@@ -321,8 +326,8 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   }
 
   function disposeView() {
-    tapInteractions.dispose();
-    window.removeEventListener('blur', tapInteractions.cancel);
+    tapInteractions.dispose();queuePanel.dispose();
+    window.removeEventListener('blur', cancelInputs);
     try {
       view.dispose();
     } catch (error) {
