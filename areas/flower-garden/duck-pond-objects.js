@@ -1,32 +1,36 @@
 import { addGroup } from '../../core/geometry.js';
-import { buildMeadowTree,meadowTreeTrunkRadius } from '../../core/objects/trees.js';
 import { createPondAnimalGeometries,createDuckModel,createFrogModel } from '../../core/objects/pond-animals.js';
 
-function createWillow(THREE,{scene,mesh,matte,round,treeGeo,batchParts}){
-  const root=addGroup(THREE,scene,'Willow tree');
-  const trunk=mesh(treeGeo.trunkGeo,matte(0x906640),0,1.23,0,1.15,.98,1.15,root);
-  trunk.rotation.z=-.09;
-  const wood=matte(0x855f43),leafColors=[0x65a94c,0x82b94f,0x97c864,0x559745];
+// A broad, asymmetrical willow with a tapered forked trunk and soft trailing
+// drapes. Fixed beyond the placement arena instead of occupying a queue slot.
+export function createPondWillow(THREE,{scene,mesh,matte,round,treeGeo,batchParts}){
+  const root=addGroup(THREE,scene,'Fixed large willow');
+  const wood=matte(0x906640),greens=[0x639c49,0x72ad50,0x83b85d,0x96c96a,0x548e43];
+  const trunk=mesh(treeGeo.trunkGeo,wood,-.08,1.30,0,1.25,1.04,1.25,root);
+  trunk.rotation.z=.10;
   for(let i=0;i<5;i++){
     const a=i*Math.PI*2/5;
-    const foot=mesh(round,wood,Math.cos(a)*.22,.10,Math.sin(a)*.22,.32,.14,.21,root);
+    const foot=mesh(round,wood,Math.cos(a)*.25,.10,Math.sin(a)*.25,.39,.15,.23,root);
     foot.rotation.y=-a;
   }
-  // Sweeping canopy with drooping, tapered foliage at multiple elevations.
-  mesh(round,matte(leafColors[2]),0,3.25,-.1,1.02,.68,1.02,root);
+  mesh(round,matte(greens[1]),.03,3.25,0,1.48,.83,1.15,root);
+  mesh(round,matte(greens[3]),-.28,3.68,-.22,1.13,.56,.89,root);
   for(let i=0;i<7;i++){
-    const a=i*Math.PI*2/7,dx=Math.cos(a),dz=Math.sin(a),r=i%2===0?.93:1.09;
-    const branch=mesh(treeGeo.branchGeo,wood,dx*.48,2.22,dz*.48,.98,1.35,.98,root);
-    branch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx,.62,dz).normalize());
-    mesh(round,matte(leafColors[i%4]),dx*r,2.92+(i%3)*.10,dz*r,.83,.59,.77,root);
+    const a=i*Math.PI*2/7+.18,dx=Math.cos(a),dz=Math.sin(a),r=1.16+(i%3)*.12;
+    const branch=mesh(treeGeo.branchGeo,wood,dx*.52,2.43,dz*.48,1.04,1.45,1.04,root);
+    branch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx,.65,dz).normalize());
+    mesh(round,matte(greens[i%4]),dx*r,3.05+(i%3)*.13,dz*r,.97,.62,.86,root);
+    // Overlapping tapered foliage follows the rounded crown downwards;
+    // the low clusters are deliberately smaller and irregular in height.
     for(let j=0;j<3;j++){
-      const b=a+(j-1)*.23,rx=Math.cos(b),rz=Math.sin(b),dist=r+.44+(j===1?.12:0);
-      const low=mesh(round,matte(leafColors[(i+j+1)%4]),rx*dist,2.18-(j===1?.23:0),rz*dist,.32,.86+(j===1?.15:0),.33,root);
-      low.rotation.z=-rx*.13;low.rotation.x=rz*.13;
-      mesh(round,matte(leafColors[(i+j+2)%4]),rx*(dist-.07),1.63-(i%2)*.16,rz*(dist-.07),.23,.55,.25,root);
+      const b=a+(j-1)*.21,rx=Math.cos(b),rz=Math.sin(b),dist=r+.54+(j%2)*.09;
+      const upper=mesh(round,matte(greens[(i+j+1)%5]),rx*dist,2.58-(j%2)*.15,rz*dist,.40,.62,.38,root);
+      upper.rotation.z=rx*.28;upper.rotation.x=-rz*.28;
+      const tip=mesh(round,matte(greens[(i+j+2)%5]),rx*(dist-.13),1.93-(i%3)*.13-(j%2)*.10,rz*(dist-.13),.25,.55,.24,root);
+      tip.rotation.z=rx*.18;tip.rotation.x=-rz*.18;
     }
   }
-  batchParts(root);root.scale.setScalar(.85);
+  batchParts(root);
   return root;
 }
 
@@ -91,7 +95,7 @@ function createBench(THREE,{scene,mesh,matte,box,batchParts}){
 }
 
 // Scene-specific inventory composition. Models are assembled first for export
-// and the future intro, then the existing queue hides unplaced items in play.
+// and the intro, then the existing queue hides unplaced items in play.
 export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement}){
   const common={scene,mesh,matte,round,box,treeGeo,batchParts},actorsGeo=createPondAnimalGeometries(THREE);
   const animalOptions={parent:scene,mesh,matte,batchParts,...actorsGeo};
@@ -104,30 +108,24 @@ export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,bat
     targets.push(target);records.push({target,home:object.position.clone(),yaw});
     return target;
   }
-  const willow=createWillow(THREE,common);
-  add('pond-willow',willow,['land','shore'],.42,5.35,-3.7,{arenaMargin:.85,yaw:.15});
-  const tree=addGroup(THREE,scene,'Meadow tree');tree.scale.setScalar(.92);
-  buildMeadowTree(tree,{mesh,matte,round,...treeGeo,batchParts});
-  add('pond-tree',tree,['land','shore'],meadowTreeTrunkRadius(.92),-5.6,-1.9,{arenaMargin:.75,yaw:-.35});
-
   const mother=createDuckModel(THREE,{...animalOptions,name:'Mother duck',scale:1.13});
-  add('pond-mother-duck',mother.root,'water',.65,1.20,-.95,{yaw:.55});
-  const ducklings=[[.0,-1.22],[-.05,.02],[1.06,.40]].map(([x,z],i)=>{
+  add('pond-mother-duck',mother.root,'water',.65,1.75,.75,{yaw:1.35});
+  const ducklings=[[.43,.75],[-.73,.75]].map(([x,z],i)=>{
     const duck=createDuckModel(THREE,{...animalOptions,name:'Duckling '+(i+1),duckling:true,scale:.73});
-    add('pond-duckling-'+(i+1),duck.root,'water',.43,x,z,{yaw:.45+i*.13});
+    add('pond-duckling-'+(i+1),duck.root,'water',.43,x,z,{yaw:1.35+i*.08});
     return duck;
   });
   const frog=createFrogModel(THREE,{...animalOptions,name:'Pond frog',scale:.98});
-  add('pond-frog',frog.root,'shore',.42,3.75,.95,{margin:.34,positionOffset:.015,yaw:-.55});
+  add('pond-frog',frog.root,'shore',.42,6.94,.0,{margin:.34,positionOffset:.015,yaw:-.55});
 
   const lilyGeo=createLilyGeometries(THREE);
-  const lilies=[[0xe784b3,0xffc3dc,2.95,-.85],[0xf7e4cc,0xfff7e8,2.28,.85],[0xb07bde,0xe2bcf4,-.06,-2.30]].map(([color,innerColor,x,z],i)=>{
+  const lilies=[[0xe784b3,0xffc3dc,3.8,-1.45],[0xf7e4cc,0xfff7e8,-1.8,2.75]].map(([color,innerColor,x,z],i)=>{
     const lily=createLily(THREE,{...common,geometries:lilyGeo,name:'Water lily '+(i+1),color,innerColor});
     add('pond-lily-'+(i+1),lily.root,'water',.38,x,z,{positionOffset:.025,yaw:i*1.15});
     return lily;
   });
   const bench=createBench(THREE,common);
-  add('pond-bench',bench,['land','shore'],.83,2.6,3.25,{yaw:-.35});
+  add('pond-bench',bench,['land','shore'],.83,4.7,-3.55,{yaw:-.35});
   const dropZone=surfacePlacement.createDropZone({id:'duck-pond-drop',sceneId:'duck-pond',surface:placementSurface,targets});
   return {
     dragTargets:targets,dropZones:[dropZone],order:targets.map(t=>t.id),

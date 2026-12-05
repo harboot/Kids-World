@@ -11,8 +11,7 @@ import { createSurfacePlacement } from '../core/surface-placement.js';
 
 const make=()=>createDuckPondScene(THREE,{reducedMotion:()=>true});
 const V=(x,z)=>new THREE.Vector3(x,0,z);
-const expected=['pond-willow','pond-tree','pond-mother-duck','pond-duckling-1','pond-duckling-2','pond-duckling-3',
-  'pond-frog','pond-lily-1','pond-lily-2','pond-lily-3','pond-bench'];
+const expected=['pond-mother-duck','pond-duckling-1','pond-duckling-2','pond-frog','pond-lily-1','pond-lily-2','pond-bench'];
 function assertSurfaces(entries){
   const scene=new THREE.Scene(),matte=c=>new THREE.MeshLambertMaterial({color:c});
   const {ground,water}=buildDuckPondTerrain(THREE,{scene,matte});
@@ -30,18 +29,18 @@ function assertSurfaces(entries){
   }
 }
 
-test('11 assembled roots are queued in order with shared movement pivots and valid surfaces',()=>{
+test('7 assembled roots are queued in order with shared movement pivots and valid surfaces',()=>{
   const r=make(),entries=validateObjectQueue(r.objectQueue,r.scene);
   assert.deepEqual(entries.map(e=>e.id),expected);
-  assert.equal(r.dragTargets.filter(t=>expected.includes(t.id)).length,11);
-  assert.equal(r.dragTargets.filter(t=>t.id.startsWith('pond-food-')).length,3);
+  assert.equal(r.dragTargets.filter(t=>expected.includes(t.id)).length,7);
+  assert.equal(r.dragTargets.filter(t=>t.id.startsWith('pond-food-')).length,1);
   assertSurfaces(entries);
-  const mother=entries[2].object,child=entries[3].object,frog=entries[6].object;
+  const mother=entries[0].object,child=entries[1].object,frog=entries[3].object;
   assert.ok(mother.scale.x>child.scale.x);
   assert.equal(mother.getObjectsByProperty('name','Duck wing').length,2);
   assert.equal(child.getObjectsByProperty('name','Duck paddle foot').length,2);
   assert.equal(frog.getObjectsByProperty('name','Frog hind leg').length,2);
-  assert.equal(entries[7].object.getObjectsByProperty('name','Lily petal').length,12);
+  assert.equal(entries[4].object.getObjectsByProperty('name','Lily petal').length,12);
   const homes=entries.map(e=>e.object.position.clone());
   const queue=createObjectQueue(entries);
   assert.ok(entries.every(e=>!e.object.visible));
@@ -60,7 +59,7 @@ test('11 assembled roots are queued in order with shared movement pivots and val
 
 test('invalid-surface inventory drops snap, placed objects move and queue session restores',()=>{
   const r=make(),entries=r.objectQueue,queue=createObjectQueue(entries);
-  const wrong=[[0,-.65],[1,-.7],[6,1],[-6,-1],[5,-4],[0,4],[.8,-.5],[6,3],[-6,-1],[0,-4],[0,-.65]];
+  const wrong=[[7.5,-4],[-8,-4],[7,3],[0,0],[-8,-4],[7,3],[0,.5]];
   for(let i=0;i<wrong.length;i++){
     const item=queue.current,point=V(...wrong[i]),preview=point.clone();
     assert.equal(item.constrainPreview(preview),preview);

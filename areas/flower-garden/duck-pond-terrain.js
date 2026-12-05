@@ -1,10 +1,12 @@
 import { createWaterSurface } from '../../core/water-surface.js';
 // Scene-owned pond profile. The same outline drives the bank and water mesh.
-const CENTER_Z = -.65;
+// Wider basin with a longer, asymmetric foreground; the water continues
+// beyond the play bounds while CORE still limits where objects may be placed.
+const CENTER_Z = .15, HALF_X=6.15, FRONT_Z=5.65, BACK_Z=3.55;
 export const POND_WATER_Y = .04;
 const rings = [
   [0, -.65], [.55, -.52], [.85, -.28], [1, POND_WATER_Y],
-  [1.10, .17], [1.30, .23], [1.49, .25], [1.72, .29],
+  [1.08, .17], [1.17, .23], [1.28, .25], [1.45, .29],
   [2.05, .32], [2.60, .35], [3.3, .4], [4.4, .3], [6, .2], [9, .15], [15, .15],
 ];
 const segments = 80;
@@ -12,12 +14,13 @@ function outline(a) {
   return 1 + .08*Math.sin(3*a+.6) + .045*Math.cos(5*a-1) + .035*Math.sin(a);
 }
 export function pondRadius(x,z) {
-  const u=x/4.15, v=(z-CENTER_Z)/2.40;
+  const u=x/HALF_X, v=(z-CENTER_Z)/(z>=CENTER_Z?FRONT_Z:BACK_Z);
   return Math.hypot(u,v)/outline(Math.atan2(v,u));
 }
 export function pondPoint(angle,r=1) {
   const s=r*outline(angle);
-  return [4.15*s*Math.cos(angle), CENTER_Z+2.40*s*Math.sin(angle)];
+  const sin=Math.sin(angle);
+  return [HALF_X*s*Math.cos(angle), CENTER_Z+(sin>=0?FRONT_Z:BACK_Z)*s*sin];
 }
 export function pondGround(x,z) {
   const r=pondRadius(x,z);

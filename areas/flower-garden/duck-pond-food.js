@@ -1,12 +1,12 @@
 import { addGroup } from '../../core/geometry.js';
 import { createObjectSpawner } from '../../core/object-spawner.js';
 
-// A fixed foreground tray supplies three draggable portions of duck grain.
-// Restocking is immediate and remains independent of the 11-item inventory.
+// A single fixed grain bowl on the right bank.
+// Restocking is immediate and remains independent of the 7-item inventory.
 export function createDuckFood(THREE,{scene,mesh,box,round,facet,matte,batchParts,ground,water,placementSurface,surfacePlacement}){
-  const tray=addGroup(THREE,scene,'Duck food supply',-.3,ground(-.3,3.66),3.66);
-  mesh(box,matte(0x986442),0,.075,0,2.4,.15,.60,tray);
-  mesh(box,matte(0xd7aa75),0,.16,0,2.34,.025,.55,tray);
+  const tray=addGroup(THREE,scene,'Duck food supply',7.45,ground(7.45,1.2),1.2);
+  mesh(box,matte(0x986442),0,.075,0,.80,.15,.64,tray);
+  mesh(box,matte(0xd7aa75),0,.16,0,.75,.025,.59,tray);
   const bowlGeo=new THREE.CylinderGeometry(.28,.24,.075,16);
   const grains=[0xecc568,0xc89142,0xffdd8c,0xc4a15c];
   function portion(parent,x,y,z,name){
@@ -18,12 +18,12 @@ export function createDuckFood(THREE,{scene,mesh,box,round,facet,matte,batchPart
     }
     batchParts(root);return root;
   }
-  const sources=[-.72,0,.72].map((x,i)=>{
+  const sources=[0].map((x,i)=>{
     mesh(bowlGeo,matte(0xe9c999),x,.206,0,1,1,1,tray);
     return portion(scene,x+tray.position.x,tray.position.y+.25,tray.position.z,'Duck grain portion '+(i+1));
   });
   batchParts(tray);
-  surfacePlacement.collision.register(tray,{halfX:1.22,halfZ:.34});
+  surfacePlacement.collision.register(tray,{halfX:.40,halfZ:.34});
   const spawner=createObjectSpawner(sources,{delay:0});
   const dropped=portion(scene,0,water.height+.026,0,'Floating duck food');
   dropped.visible=false;
