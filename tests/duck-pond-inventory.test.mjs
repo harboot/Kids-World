@@ -33,7 +33,8 @@ function assertSurfaces(entries){
 test('11 assembled roots are queued in order with shared movement pivots and valid surfaces',()=>{
   const r=make(),entries=validateObjectQueue(r.objectQueue,r.scene);
   assert.deepEqual(entries.map(e=>e.id),expected);
-  assert.equal(r.dragTargets.length,11);
+  assert.equal(r.dragTargets.filter(t=>expected.includes(t.id)).length,11);
+  assert.equal(r.dragTargets.filter(t=>t.id.startsWith('pond-food-')).length,3);
   assertSurfaces(entries);
   const mother=entries[2].object,child=entries[3].object,frog=entries[6].object;
   assert.ok(mother.scale.x>child.scale.x);
