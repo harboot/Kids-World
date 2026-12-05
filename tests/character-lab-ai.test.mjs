@@ -257,7 +257,8 @@ test('deployment configuration and PHP backend are excluded from the PWA invento
     path === './character-lab/ai-deployment.json';
   assert.equal([...manifest.files, ...manifest.onDemandFiles].some(goesInRelease), false);
   assert.deepEqual(manifest.files.filter(({ path }) => path.startsWith('./character-lab/')).map(({ path }) => path),
-    ['./character-lab/humanoid.json']);
+    []);
+  assert.ok(manifest.onDemandFiles.some(({ path }) => path === './character-lab/humanoid.json'));
   assert.ok(manifest.onDemandFiles.some(({ path }) => path === './character-lab/asset-registry.js'));
 });
 
