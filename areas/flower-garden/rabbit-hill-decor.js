@@ -7,7 +7,7 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
     const root=addGroup(THREE,scene,id,x,ground(x,z),z);
     build(root);batchParts(root);
     const home=root.position.clone();
-    const footprint=id==='picnic-set'?{halfX:1.28,halfZ:.88}:id==='decor-crate'?{halfX:.41,halfZ:.34}:id.includes('pot')?.39:margin;
+    const footprint=id==='picnic-set'?{halfX:1.28,halfZ:.88}:id.includes('pot')?.39:margin;
     const target=createPlacedDragTarget({id,sceneId:'rabbit-hill',object:root,surface:terrainMesh,placement,constrain:constrainPosition,footprint,margin});
     props.push({target,home});return root;
   }
@@ -59,11 +59,6 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
   prop('decor-rocks',5.55,-1.1,.55,g=>{
     mesh(facet,matte(0x9faea0),-.23,.23,0,.40,.32,.35,g);
     mesh(facet,matte(0xb7b9a6),.27,.15,.13,.30,.24,.26,g);
-  });
-  prop('decor-crate',-3.2,3.65,.5,g=>{
-    mesh(box,wood,0,.28,0,.79,.53,.65,g);
-    for(const y of [.10,.44])mesh(box,cream,0,y,.335,.82,.09,.045,g);
-    mesh(box,matte(0x966b42),0,.56,0,.82,.07,.68,g);
   });
   const dragTargets=props.map(p=>p.target);
   return {dragTargets,dropZones:[{id:'decor-ground',sceneId:'rabbit-hill',object:terrainMesh,

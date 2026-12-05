@@ -48,8 +48,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
       placement.register(g,meadowTreeTrunkRadius(s));
     }
   }
-  tree(6.8,-3.25,1.15,true);tree(-7.2,-4.0,.92,true);
-  tree(-7.7,.25,1.35,true);tree(7.8,-.45,1.35,true);tree(.8,-4.1,.92,true);
+  tree(-7.7,.25,1.35,true);tree(7.8,-.45,1.35,true);
   tree(8.5,-8,.85);tree(-3.6,-8,.82);tree(-10,-5.5,1.2);tree(10.5,-5.5,1.14);tree(2.8,-10,.94);
   // Outer gardens remain fixed, filling the side-camera vistas without taking play space.
   for(const [x,z,s] of [[-12,3,1.2],[-13,-1,1.1],[-11,-7,1.35],[-16,-5,1.45],[-15,5,1.0],[12,3,1.2],[13,-1,1.1],[12,-7,1.25],[16,-5,1.45],[15,5,1.0],[-8,-11,1.1],[9,-12,1.0]])tree(x,z,s);

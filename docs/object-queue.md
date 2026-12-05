@@ -2,7 +2,7 @@
 
 An independent scene may return an optional `objectQueue` array from its factory.
 The live game mounts it on scene change; scenes that omit it are unchanged. The
-exporter and benchmark still build the complete scene. Phase 7D opts Rabbit Hill in with 17 durable movable roots.
+exporter and benchmark still build the complete scene. Phase 7D opts Rabbit Hill in with 13 durable movable roots.
 
 ```js
 import { createQueuedGroundItem } from '../../core/object-queue.js';
@@ -36,7 +36,7 @@ model geometry/materials, and previews are not persisted.
 
 
 Rabbit Hill uses its existing drop zones to preserve footprint snapping and rabbit
-home updates. Sequence: apple tree, five meadow trees, six decoration groups,
+home updates. Sequence: apple tree, two meadow trees, five decoration groups,
 basket, three rabbits and squirrel. Terrain, path, fence, scenery, planted carrots
 and burrow remain in place. Apples and carrots are repeatable activity items, not
 separate inventory entries. Hidden rabbits are excluded from food attraction and

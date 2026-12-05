@@ -6,7 +6,7 @@ Phase 6E baseline for the toddler-oriented Kids World. The previous exploration-
 
 | Area | Scene | Total meshes | Visible meshes | Total triangles | Visible triangles | Unique mesh geometries | Unique mesh materials |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Flower Garden | Rabbit Hill | 290 | 258 | 58,626 | 57,432 | 24 | 40 |
+| Flower Garden | Rabbit Hill | 280 | 248 | 56,382 | 55,188 | 24 | 40 |
 
 Visible counts exclude hidden ancestors but not camera frustum culling. Instanced triangle counts include instance multiplicity. These are scene graph measures, not renderer draw calls.
 
@@ -104,3 +104,6 @@ GPU/mobile frame timing and touch smoke tests still require a real browser/devic
 
 ### Phase 7E — Side-camera scenery and placement polish
 Additional outer trees, flowers, rocks and shrubs plus one queued tree raise the assembled scene to 290 meshes and 58,626 triangles, with unchanged unique geometry/material counts. Local CPU-only benchmark: build median 31.726 ms, update median 0.014 ms, P95 0.041 ms, unload median 1.179 ms (1,500 samples). Only the active scene renders and updates; visited queue-enabled scene instances retain their layout in memory. The temporary drag proxy shares model geometry/materials and is removed on completion/cancel. Real GPU/mobile visual validation remains pending.
+
+### Rabbit Hill reduced inventory
+Two ordinary movable trees remain, and the wooden crate is removed. The assembled scene now has 280 meshes and 56,382 triangles; CPU-only update median 0.014 ms, P95 0.037 ms (1,500 samples). Fixed background trees are unchanged.
