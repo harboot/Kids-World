@@ -1,5 +1,5 @@
 {
-  "version": "02e1d5a729ebc77cbef77b8204e66588ca634b9ce5f4b937699ce72a69b26cad",
+  "version": "6316c31e64035db3745447de3c4b13492ff4cbe31c44b68a52e44d8b22774447",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,15 +7,15 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "19d055c0bebff0306a1f313373fc5f567ca797a74ae4554f50de9d3b6b6a19f3"
+      "revision": "98b7073f73b362c3d7ebbbaa40d4b70ce01b7a01a6888677c2452c65f6eca017"
     },
     {
       "path": "./areas/flower-garden/duck-pond-scene.js",
-      "revision": "58487d15e15cd5de813a05c6505fac9d238900475746d3fd4f663603a7391564"
+      "revision": "3e68be65638988a67c9e86c93567e24fe4f5c260700bbca90128f645ae69f19d"
     },
     {
       "path": "./areas/flower-garden/duck-pond-terrain.js",
-      "revision": "739e693a898345926183806f1fb63df3003aaf24882f8f585c50c71e5004bc10"
+      "revision": "18cbaae37d55a5a0e698883d8a0596016249fde699b12322527d675fa4f37b14"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -95,7 +95,7 @@
     },
     {
       "path": "./core/drag-drop.js",
-      "revision": "f6052c7beeff8ff8a53c04d549d4b262b34c89830a60f59cd0e106e18fbfab49"
+      "revision": "40f7f09923fa96389b49feacfd7c860cce44e5d4d60e5e4cfc3e175f3fe129fd"
     },
     {
       "path": "./core/environment-animation.js",
@@ -131,15 +131,15 @@
     },
     {
       "path": "./core/object-placement.js",
-      "revision": "137477f15b0b4d6aee51ac849dc0710254834d8936dacad64f80ca1a8a4e3fcb"
+      "revision": "5a23a80cdf89d0c480352446004c14f15bd74445cf22e30f4385d03b413362f2"
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "6be72fa4ebdfc05fbbcd4950d142bf300625b6c2d4b54f87277117fbab9e19ae"
+      "revision": "fa2159494b708f57f27b7a4511dcc1cfd8b4eece8b7e8d666aacb6353f935e4f"
     },
     {
       "path": "./core/object-queue.js",
-      "revision": "eb7d395b194da05915be07d40af53590ccddc463388910943cb9b20536a8c9b6"
+      "revision": "9d014b1cebb484d2cc33af2f11b8728850b46cf34c71c9152a626df5bbd1a307"
     },
     {
       "path": "./core/object-spawner.js",
@@ -202,12 +202,20 @@
       "revision": "2976336697237be3003d9a1342b3c34eb7955a7102066947f622312980a20945"
     },
     {
+      "path": "./core/surface-placement.js",
+      "revision": "aef1ae76a3106ad1afaa25ac58a18ce2abd1d07fa579133e36c9ddfa11f2f139"
+    },
+    {
       "path": "./core/tap-interactions.js",
       "revision": "3b59b471adc0934978b1fdce94332797b9a5f67c96f89025de9810158a15f032"
     },
     {
       "path": "./core/tutorial.js",
       "revision": "c667c0ac7661f3b50ba8ccc173acf53e7a54cde72ab7c2169e8fa7535e3b8906"
+    },
+    {
+      "path": "./core/water-surface.js",
+      "revision": "287944b2c6d94dba163868c89689b010d49a7db4274bdef50336d062d236f6e2"
     },
     {
       "path": "./core/world-manager.js",
