@@ -1,4 +1,5 @@
 import { createObjectQueue } from './object-queue.js';
+import { createTutorialEngine } from './tutorial.js';
 
 /** A single real 3D drag proxy in the active scene; the queued root stays hidden until accepted. */
 export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,onAccepted=()=>{}}){
@@ -6,20 +7,16 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     hand=game.querySelector('#object-queue-hand');
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),listeners=new AbortController();
   const opts={signal:listeners.signal},queues=new WeakMap();
-  let entries=null,queue=null,press=null,proxy=null,hintFrame=null;
+  const tutorial=createTutorialEngine({hand});
+  let entries=null,queue=null,press=null,proxy=null;
   function removeProxy(){
     if(!proxy)return;
     proxy.removeFromParent();
     proxy.traverse(node=>{if(node.isInstancedMesh)node.dispose();});
     proxy=null;view.invalidate();
   }
-  function cancelHint(){
-    if(hintFrame!==null)cancelAnimationFrame(hintFrame);
-    hintFrame=null;hand.hidden=true;
-    if(!press)removeProxy();
-  }
   function cancel(){
-    const id=press?.id;press=null;cancelHint();removeProxy();
+    const id=press?.id;press=null;tutorial.cancel();removeProxy();
     if(id!==undefined&&box.hasPointerCapture?.(id)){try{box.releasePointerCapture(id);}catch{}}
   }
   function show(item){
@@ -66,31 +63,19 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     proxy.visible=true;proxy.updateMatrixWorld(true);view.invalidate();
   }
   function hint(){
-    if(!entries||!queue?.current||queue.remaining!==entries.length||hintFrame!==null||press||!enabled()||typeof requestAnimationFrame!=='function')return;
-    if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    if(!entries||!queue?.current||queue.remaining!==entries.length||tutorial.running||press||!enabled())return;
     const source=box.getBoundingClientRect(),b=canvas.getBoundingClientRect(),item=queue.current;
     if(!source.width||!b.width)return;
-    const x0=source.left+source.width/2,y0=source.top+source.height/2,x1=b.left+b.width*.48,y1=b.top+b.height*.68;
-    let start;
-    const gesture=1800,burst=gesture*3,rest=5000;
-    function tick(time){
-      if(!enabled()||queue?.current!==item||press){cancelHint();return;}
-      start??=time;
-      const elapsed=(time-start)%(burst+rest),step=elapsed%gesture;
-      // Three hand-only gestures, then a five-second quiet interval.
-      hand.hidden=elapsed>=burst||step>=1500;
-      if(!hand.hidden){
-        const t=Math.max(0,Math.min(1,(step-300)/1000)),ease=t*t*(3-2*t);
-        hand.style.left=(x0+(x1-x0)*ease)+'px';hand.style.top=(y0+(y1-y0)*ease)+'px';
-      }
-      hintFrame=requestAnimationFrame(tick);
-    }
-    hintFrame=requestAnimationFrame(tick);
+    tutorial.start({
+      gesture:'drag',from:{x:source.left+source.width/2,y:source.top+source.height/2},
+      to:{x:b.left+b.width*.48,y:b.top+b.height*.68},
+      enabled:()=>enabled()&&!press,completed:()=>queue?.current!==item,
+    });
   }
   box.addEventListener('pointerdown',event=>{
     if(!queue?.current||!enabled()||press||event.button!==0||event.isPrimary===false)return;
     if(preview.width<=1)return;
-    cancelHint();
+    tutorial.cancel();
     press={id:event.pointerId,item:queue.current};
     box.setPointerCapture?.(event.pointerId);moveProxy(press.item,event.clientX,event.clientY);event.preventDefault();
   },opts);
