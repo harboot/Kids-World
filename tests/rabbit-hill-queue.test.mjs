@@ -47,3 +47,38 @@ test('Rabbit Hill queues every durable movable root, preserves activities and re
   assert.ok(entries.every(e=>!e.object.visible));
   again.close();
 });
+
+test('all 13 inventory model silhouettes fit the square preview independent of aspect ratio',async()=>{
+  const {createObjectPreviewCamera,OBJECT_PREVIEW_FILL}=await import('../core/renderer.js');
+  const r=createRabbitHillScene(THREE,{touch:true,signal:{aborted:false},reducedMotion:()=>true});
+  const queue=createObjectQueue(r.objectQueue);
+  for(const item of r.objectQueue){
+    const model=item.object.clone(true);model.position.set(0,0,0);model.visible=true;
+    for(const aspect of [16/9,2.4,1]){
+      const camera=createObjectPreviewCamera(THREE,model,aspect);
+      assert.ok(camera,item.id);
+      const bounds=new THREE.Box2(),v=new THREE.Vector3(),instance=new THREE.Matrix4();
+      model.traverseVisible(node=>{
+        if(!node.isMesh)return;
+        const positions=node.geometry.attributes.position;
+        for(let n=0;n<(node.isInstancedMesh?node.count:1);n++){
+          if(node.isInstancedMesh)node.getMatrixAt(n,instance);
+          for(let i=0;i<positions.count;i++){
+            v.fromBufferAttribute(positions,i);
+            if(node.isInstancedMesh)v.applyMatrix4(instance);
+            v.applyMatrix4(node.matrixWorld).project(camera);
+            assert.ok(v.z>=-1&&v.z<=1,item.id+' depth');
+            bounds.expandByPoint(new THREE.Vector2(v.x*Math.max(1,aspect),v.y*Math.max(1,1/aspect)));
+          }
+        }
+      });
+      const size=bounds.getSize(new THREE.Vector2());
+      const fill=Math.max(size.x,size.y)/2;
+      assert.ok(Math.abs(fill-OBJECT_PREVIEW_FILL)<1e-6,item.id+' fill '+fill);
+      const center=bounds.getCenter(new THREE.Vector2());
+      assert.ok(Math.abs(center.x)<1e-6&&Math.abs(center.y)<1e-6,item.id+' center');
+    }
+    model.traverse(node=>{if(node.isInstancedMesh)node.dispose();});
+  }
+  queue.close();
+});
