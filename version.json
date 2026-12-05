@@ -1,5 +1,5 @@
 {
-  "version": "eaa4ab8124a610b1edce5a904aa9ffbc7f1a7729989d6219b2a20fb9e4f6a194",
+  "version": "3a812923d576d58d4cd06a1d107e54469dccc3109925c78b6a50436029fa19c0",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "578388861cacbda17b7f2ab185fef4174294acc383a1c066506e4f81373352e3"
+      "revision": "2d358b242a95fce91678b2189443ece8df8118c958e16e6a717937d89e366247"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -55,7 +55,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "21602a4847d29f1cec68eee9fe81d347704005e7356ba59aeaaa9075c87c6be2"
+      "revision": "1f46ea6383725ca9ec69d216d782fa41a26716132425a1bb760da2ea12bd115f"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
@@ -99,7 +99,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "bc3c85b6f09385bb873bb6d03f7913de4c4ca8a384bc43a3d9d0cd931a651cb9"
+      "revision": "43d156004c02c729046c4cb8441a3152ebe3bd50123c3c4579840bfc332c02c0"
     },
     {
       "path": "./core/geometry.js",
@@ -127,7 +127,7 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "4ca6aec675af0e425776ac5c7a337d8b6642e651f8024cded0f72c07958f9350"
+      "revision": "2d227a26d7f84ba11528c292dc2d905aa0ec3fb22f49f2d2413a59b5dc55c761"
     },
     {
       "path": "./core/object-queue.js",
@@ -195,7 +195,7 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "9fc7ff480d6364d1329522b16b66f83aa6cddbe18ea927ef3701830e6ed3343e"
+      "revision": "400bf5bceaf1dfcddcaf5087421eb13a52619d9f9c8d0d17dc4c45648efc2f5e"
     },
     {
       "path": "./game.js",
@@ -203,7 +203,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "a9f6cd1b268a543190939fe4a39cb99b58985519ef89ba0949e1905441cdf5a6"
+      "revision": "319bfee2020a07c3facacc774104a03a5891485c13656daa8f18f6a9d13791f8"
     },
     {
       "path": "./manifest.webmanifest",
@@ -239,7 +239,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "586dac175fe9918da534ca0e039bedda6c2eff0d0f7af876d880b7e827bcd660"
+      "revision": "c7529bb5fe4d6f597250cd6a81b8b167f2c65836276808b9db9b83299838c67d"
     },
     {
       "path": "./vendor/three.LICENSE",
