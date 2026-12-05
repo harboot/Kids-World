@@ -1,71 +1,14 @@
 {
-  "updatedAt": "2026-12-05T01:07:10.122Z",
+  "updatedAt": "2026-12-05T01:42:58.647Z",
   "summary": {
-    "totalAreas": 11,
-    "publicAreas": 10,
-    "hiddenAreas": 1,
-    "totalFiles": 345,
-    "totalBytes": 2875391,
-    "projectBytes": 4057365
+    "totalAreas": 1,
+    "publicAreas": 1,
+    "hiddenAreas": 0,
+    "totalFiles": 28,
+    "totalBytes": 198024,
+    "projectBytes": 3959243
   },
   "areas": [
-    {
-      "id": "arendelle-village",
-      "name": "Arendelle Village",
-      "visibility": "Public",
-      "thumbnail": "./areas/arendelle-village/arendelle-village.jpg",
-      "width": 84,
-      "depth": 72,
-      "mapArea": 6048,
-      "missionCount": 10,
-      "folderBytes": 184244,
-      "totalFiles": 26,
-      "jsFiles": 25,
-      "jsBytes": 164463,
-      "imageFiles": 1,
-      "imageBytes": 19781,
-      "imageFormats": [
-        "JPG"
-      ]
-    },
-    {
-      "id": "career-city",
-      "name": "Career City",
-      "visibility": "Public",
-      "thumbnail": "./areas/career-city/career-city.jpg",
-      "width": 228,
-      "depth": 228,
-      "mapArea": 51984,
-      "missionCount": 5,
-      "folderBytes": 518946,
-      "totalFiles": 62,
-      "jsFiles": 61,
-      "jsBytes": 494484,
-      "imageFiles": 1,
-      "imageBytes": 24462,
-      "imageFormats": [
-        "JPG"
-      ]
-    },
-    {
-      "id": "frozen-castle",
-      "name": "Frozen Castle",
-      "visibility": "Public",
-      "thumbnail": "./areas/frozen-castle/frozen-castle.jpg",
-      "width": 40,
-      "depth": 60.8,
-      "mapArea": 2432,
-      "missionCount": 6,
-      "folderBytes": 129861,
-      "totalFiles": 15,
-      "jsFiles": 14,
-      "jsBytes": 111301,
-      "imageFiles": 1,
-      "imageBytes": 18560,
-      "imageFormats": [
-        "JPG"
-      ]
-    },
     {
       "id": "garden",
       "name": "Flower Garden",
@@ -74,146 +17,13 @@
       "width": 45,
       "depth": 58,
       "mapArea": 2610,
-      "missionCount": 12,
-      "folderBytes": 217827,
+      "missionCount": null,
+      "folderBytes": 198024,
       "totalFiles": 28,
       "jsFiles": 27,
-      "jsBytes": 204267,
+      "jsBytes": 184464,
       "imageFiles": 1,
       "imageBytes": 13560,
-      "imageFormats": [
-        "JPG"
-      ]
-    },
-    {
-      "id": "kung-fu-hustle",
-      "name": "Kung Fu Hustle",
-      "visibility": "Public",
-      "thumbnail": "./areas/kung-fu-hustle/kung-fu-hustle.jpg",
-      "width": 62,
-      "depth": 44,
-      "mapArea": 2728,
-      "missionCount": 11,
-      "folderBytes": 228703,
-      "totalFiles": 30,
-      "jsFiles": 28,
-      "jsBytes": 206599,
-      "imageFiles": 1,
-      "imageBytes": 21367,
-      "imageFormats": [
-        "JPG"
-      ]
-    },
-    {
-      "id": "military-base",
-      "name": "Military Base",
-      "visibility": "Public",
-      "thumbnail": "./areas/military-base/military-base.jpg",
-      "width": 154,
-      "depth": 150,
-      "mapArea": 23100,
-      "missionCount": 11,
-      "folderBytes": 396620,
-      "totalFiles": 48,
-      "jsFiles": 47,
-      "jsBytes": 373965,
-      "imageFiles": 1,
-      "imageBytes": 22655,
-      "imageFormats": [
-        "JPG"
-      ]
-    },
-    {
-      "id": "princess-gallery",
-      "name": "Princess Gallery",
-      "visibility": "Public",
-      "thumbnail": "./areas/princess-gallery/princess-gallery.jpg",
-      "width": 140,
-      "depth": 120,
-      "mapArea": 16800,
-      "missionCount": 10,
-      "folderBytes": 499244,
-      "totalFiles": 53,
-      "jsFiles": 52,
-      "jsBytes": 476026,
-      "imageFiles": 1,
-      "imageBytes": 23218,
-      "imageFormats": [
-        "JPG"
-      ]
-    },
-    {
-      "id": "secret-apartment",
-      "name": "Secret Apartment — 17E",
-      "visibility": "Hidden",
-      "thumbnail": "./areas/secret-apartment/secret-apartment.jpg",
-      "width": 220,
-      "depth": 84,
-      "mapArea": 18480,
-      "missionCount": 12,
-      "folderBytes": 143692,
-      "totalFiles": 20,
-      "jsFiles": 19,
-      "jsBytes": 124940,
-      "imageFiles": 1,
-      "imageBytes": 18752,
-      "imageFormats": [
-        "JPG"
-      ]
-    },
-    {
-      "id": "snow",
-      "name": "Snow Basin",
-      "visibility": "Public",
-      "thumbnail": "./areas/snow-basin/snow-basin.jpg",
-      "width": 64,
-      "depth": 60,
-      "mapArea": 3840,
-      "missionCount": 10,
-      "folderBytes": 141448,
-      "totalFiles": 19,
-      "jsFiles": 18,
-      "jsBytes": 128891,
-      "imageFiles": 1,
-      "imageBytes": 12557,
-      "imageFormats": [
-        "JPG"
-      ]
-    },
-    {
-      "id": "waterfall-valley",
-      "name": "Hidden Waterfall Valley",
-      "visibility": "Public",
-      "thumbnail": "./areas/waterfall-valley/waterfall-valley.jpg",
-      "width": 144,
-      "depth": 176,
-      "mapArea": 25344,
-      "missionCount": 10,
-      "folderBytes": 233747,
-      "totalFiles": 28,
-      "jsFiles": 27,
-      "jsBytes": 209861,
-      "imageFiles": 1,
-      "imageBytes": 23886,
-      "imageFormats": [
-        "JPG"
-      ]
-    },
-    {
-      "id": "wooden-house",
-      "name": "Wooden House",
-      "visibility": "Public",
-      "thumbnail": "./areas/wooden-house/wooden-house.jpg",
-      "width": 32,
-      "depth": 36,
-      "mapArea": 1152,
-      "missionCount": 11,
-      "folderBytes": 181059,
-      "totalFiles": 16,
-      "jsFiles": 15,
-      "jsBytes": 162767,
-      "imageFiles": 1,
-      "imageBytes": 18292,
       "imageFormats": [
         "JPG"
       ]

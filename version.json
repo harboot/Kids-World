@@ -1,453 +1,33 @@
 {
-  "version": "645a5201fd6d933d9897ea21a5e3fe5658d48bea1bea8da4fb604eda80bd5673",
+  "version": "295cf4336ce3268e34e49e23946db9d66b6fdf96151762adcb1b07edd531b424",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "ee853d5628cc9f187b7b70f6a5f1f6f0fe1b0863cd622f4d153249d6eb650042"
+      "revision": "359ec51ee9456b0af6a36acee5dfba78c4eabee8d26582b9cbff72718d42dd02"
     },
     {
       "path": "./area-stats.json",
-      "revision": "69602525f6848a1c392e1fbdaf0b8d239e6d69baa54a7a7f093ba7eafaa5aa0b"
-    },
-    {
-      "path": "./areas/arendelle-village/arendelle-village.jpg",
-      "revision": "1375473289e2f957a59af2d5fd4530ef61b582d016c52ab0784cd2c75f284f50"
-    },
-    {
-      "path": "./areas/arendelle-village/boat-mission.js",
-      "revision": "97882a0f0d7b4272b7c3187ee0c7cd58a7b14658f4f9e6f9a3f9bb30a2cc558d"
-    },
-    {
-      "path": "./areas/arendelle-village/bridge-signals.js",
-      "revision": "af3394c2a5dd999f1845b8897aeaa86032d22257b84c7462d6556e7fb8a350af"
-    },
-    {
-      "path": "./areas/arendelle-village/buildings.js",
-      "revision": "30e472d9185705bad8ac2d5203f91aa5be752171fbb5ce34f5410cc4d20f9b24"
-    },
-    {
-      "path": "./areas/arendelle-village/butterfly-meadow.js",
-      "revision": "d7a6961b655cc8fad555e62899bf481db99c99ef4207d3b45b880ec7fc77fa8d"
-    },
-    {
-      "path": "./areas/arendelle-village/clearance.js",
-      "revision": "9e16be8396da19d72e9dc612764e6556e80bfb420729f8983374bbaa2989618b"
-    },
-    {
-      "path": "./areas/arendelle-village/clock-mission.js",
-      "revision": "7ba894d572bb05a8ad6822ff18f76bcea98c79e1f565b5e2d56ca65f93589c79"
-    },
-    {
-      "path": "./areas/arendelle-village/decorations.js",
-      "revision": "69c5b59b59120c935ba4b2c742a94548cdddeb334006fe34dc3dec3571d9a11e"
-    },
-    {
-      "path": "./areas/arendelle-village/fishing.js",
-      "revision": "ef1f5c14c8d1479a515cadd9b2be04761cdceef9af4fe04e789aba709d4f98b7"
-    },
-    {
-      "path": "./areas/arendelle-village/fountain.js",
-      "revision": "312a5b4f52889226d8ae30e84a244a3abbe8487d50804480ce5ff7c222b4a750"
-    },
-    {
-      "path": "./areas/arendelle-village/harbor.js",
-      "revision": "51bc4cfe9a7b01c125747ef060544f115608a18cef70c9fd3936e4385be5790c"
-    },
-    {
-      "path": "./areas/arendelle-village/index.js",
-      "revision": "25f1ae7da01337779b808d5ee7c8ff2916cc65cb684f900949178201fa0d0d50"
-    },
-    {
-      "path": "./areas/arendelle-village/interactions.js",
-      "revision": "f0a10adac65de138a9f48cb5edb71d658f06b6ba329ce944769d65d59a0e3839"
-    },
-    {
-      "path": "./areas/arendelle-village/market-missions.js",
-      "revision": "b324f32d93debbb31038d7995eafa8d33c07b851a6e955c9e516d6e1924d5442"
-    },
-    {
-      "path": "./areas/arendelle-village/metadata.js",
-      "revision": "bbb62083acbb30f0bcf789a640c75e3299d06dcf558b617d3d675bb8fdadc70a"
-    },
-    {
-      "path": "./areas/arendelle-village/missions.js",
-      "revision": "d26a447b42ea049400e7ebadce49ac19d2277c7a86365ef32506a59fab1ed0da"
-    },
-    {
-      "path": "./areas/arendelle-village/music.js",
-      "revision": "423d7027f2edd0f0e9deddbdee12c7656eda651819f71d8d7ec2b3998df86488"
-    },
-    {
-      "path": "./areas/arendelle-village/puppet-show.js",
-      "revision": "e81f811c6585ac4b1e6cfe0f11833b5d2b4c5ac0b12fe77b5ddce0927be64822"
-    },
-    {
-      "path": "./areas/arendelle-village/reindeer.js",
-      "revision": "3266b44e4198dee8696f1ef8aa80eff905516a0627faa3ab7a7dbaf7d62fc1ad"
-    },
-    {
-      "path": "./areas/arendelle-village/scenery.js",
-      "revision": "4c672f908ae67a97a51315909ec90d2fd87b88d6bdbbef8f69bb71a515b7baad"
-    },
-    {
-      "path": "./areas/arendelle-village/shop-displays.js",
-      "revision": "546bc21bb40413780e9277cb417fcec67ba7d629910c394ec32299c717c6cd59"
-    },
-    {
-      "path": "./areas/arendelle-village/shop-interiors.js",
-      "revision": "2a22ccc4fa6464795abb6c2380dcd5e26c3b70a9972c28955e01c9789b77ea84"
-    },
-    {
-      "path": "./areas/arendelle-village/terraces.js",
-      "revision": "b402f68063dd9c504d208d2429881ca22274b63c9438b5c26eec7ff7c73f9cac"
-    },
-    {
-      "path": "./areas/arendelle-village/terrain.js",
-      "revision": "f3764595503396f2d921386cd1a92edd469adab389a93e65dc85cd6c6a0fd61b"
-    },
-    {
-      "path": "./areas/arendelle-village/villager-routes.js",
-      "revision": "9b340ff96562c5916e65ad595037318100290d8501c8c4cc4b7451e3faf5f4c5"
-    },
-    {
-      "path": "./areas/arendelle-village/villager.js",
-      "revision": "5a53b8bfbf1b98786207d0d1bbbbfb14691ebcf5d122c4c7f2304d07fecee0cf"
-    },
-    {
-      "path": "./areas/career-city/ambulance.js",
-      "revision": "43526ca0db2a2e29bdcc13b83062ca2e38d2dbbb80888a5c8729d27aabc5cf38"
-    },
-    {
-      "path": "./areas/career-city/batches.js",
-      "revision": "b9c9a157ac62703b6595a4e64bca79f6c4c41dba05d6c9350ac4a47de4232bbb"
-    },
-    {
-      "path": "./areas/career-city/bike-showroom.js",
-      "revision": "9c571481ec395f55de637fbaddfb48ec920054f3eef74701c1aa50ef4b729abd"
-    },
-    {
-      "path": "./areas/career-city/buildings.js",
-      "revision": "ea3e417796740ebda2e5d09808ed6ebe3e9fa43237471b4568a8d37e19b5a9b4"
-    },
-    {
-      "path": "./areas/career-city/career-city.jpg",
-      "revision": "67a077d079378c8790e2be75924cb605475d740177faadfa84f35faf02682c57"
-    },
-    {
-      "path": "./areas/career-city/cedar-frontage.js",
-      "revision": "8c0e36f804aefec25e9c07377cc89a028f63485b47919279fd3447f2fbe5e8cb"
-    },
-    {
-      "path": "./areas/career-city/coastal-backdrop.js",
-      "revision": "d6d68b1cda2022b54c325c746785a890d5830eca16d65ce352834a5e009ea161"
-    },
-    {
-      "path": "./areas/career-city/courier-mission.js",
-      "revision": "8a531c80ff16ea4f5e4908c69769972a349ecc3cd860d139167b454c0dbf05ad"
-    },
-    {
-      "path": "./areas/career-city/daylight.js",
-      "revision": "18e61be7341f22ce94fc2bee599e7902c0fa4173f395c5a5b6862200552b3776"
-    },
-    {
-      "path": "./areas/career-city/district-decor.js",
-      "revision": "64e6d284282a03b74c605cddeead0ba03c834bf26b5c68e107444905cd3f3880"
-    },
-    {
-      "path": "./areas/career-city/east-frontage.js",
-      "revision": "d72d3e8ba50b4bc1208d12f071b90277cc4a35366c1a22c36a51939b0a13d718"
-    },
-    {
-      "path": "./areas/career-city/elevator-transition.js",
-      "revision": "05af8a1ae1a1dddb22d5c119331a2ccdc9ec7e87816e12b1959fa7430116a89e"
-    },
-    {
-      "path": "./areas/career-city/emergency-effects.js",
-      "revision": "6bd030e52a68442d6cfaaab8023fcb77cce263f8239b419df5d40747436ec7c8"
-    },
-    {
-      "path": "./areas/career-city/emergency-layout.js",
-      "revision": "7ebec56cf59f611938a48191a210885b719f454cbaccea79680df28111c91e42"
-    },
-    {
-      "path": "./areas/career-city/emergency-missions.js",
-      "revision": "d0986eae7bd56d0dadcc43965231a7c51d1f0852f76dadafedc88dd468d765ac"
-    },
-    {
-      "path": "./areas/career-city/emergency-models.js",
-      "revision": "27390a9523af88993e35512864b9519b3ff39d2eac589157bf2acf5869f850bc"
-    },
-    {
-      "path": "./areas/career-city/emergency-people.js",
-      "revision": "d3fb88603d54641a94cfd4ae0452b822a11e42d468c9b9b748fa8db3a71cb089"
-    },
-    {
-      "path": "./areas/career-city/emergency-stations.js",
-      "revision": "b9a7bdb08b6fb394cdc1be16d8d39afaa168784fbfa7775b0921881239a3819d"
-    },
-    {
-      "path": "./areas/career-city/emergency-vehicles.js",
-      "revision": "be038af823d89101bee5bfe295e1875c537787e88963a125a2310a351b3db4ed"
-    },
-    {
-      "path": "./areas/career-city/facade.js",
-      "revision": "6e2cc38ce4640aff05df2c8668d9e0fcc785bc2a3ee2cb85e9760ee4a39811c2"
-    },
-    {
-      "path": "./areas/career-city/fire-engine-controls.js",
-      "revision": "540ee0fca8e81998e671ce3fee19a2b8da4a016307ddbb8b675147b3580212c1"
-    },
-    {
-      "path": "./areas/career-city/fire-station-furnishings.js",
-      "revision": "d6e1bc76a0cbd585af090f7a16955cac8699677045beffa19c37e627c05607c0"
-    },
-    {
-      "path": "./areas/career-city/fire-station.js",
-      "revision": "f7be1bc5c40a8fbc029b2deeee6cd8652f4302a225702048a3a81c3431eacd62"
-    },
-    {
-      "path": "./areas/career-city/harboot-facade.js",
-      "revision": "b9f63a9f287d55c4da88c440f85438fefeba68b515902fd31546b47d5a696f2b"
-    },
-    {
-      "path": "./areas/career-city/hospital-decor.js",
-      "revision": "5c99bd7564bad7ea23c8767b7f45d2f0caba36f9012f983dc68a3d091df0d7fc"
-    },
-    {
-      "path": "./areas/career-city/hospital-staff.js",
-      "revision": "505de4d40917fc5a9a1e60bcfb204e20eea16cf49a7f05b41d58d7bfde98205d"
-    },
-    {
-      "path": "./areas/career-city/hospital.js",
-      "revision": "ba02c26757a33dd18098afccc25d0ff70a3b3d2752f5d389d854594c362d8a04"
-    },
-    {
-      "path": "./areas/career-city/index.js",
-      "revision": "43e98a2fc99ee888d61928eb86c22d49c12734402ae280c423eb519b53f333a2"
-    },
-    {
-      "path": "./areas/career-city/infill.js",
-      "revision": "c5c5054552dce2db94028196b1272da87c27ab9b4c4d794a827c328d8eee4567"
-    },
-    {
-      "path": "./areas/career-city/koi-garden.js",
-      "revision": "14601cd92b0ef7503139e035be2aa2ffd483857c37c29389e20575e3b735c03f"
-    },
-    {
-      "path": "./areas/career-city/landscape-details.js",
-      "revision": "f7ebd8c9836e72a96036da6eca78cb9d38cc8f4534c30283d1e38795790aa2b3"
-    },
-    {
-      "path": "./areas/career-city/layout.js",
-      "revision": "c04cbca855ee5d5665c82f5b27b3a682fc9ae82a70b31223c5c18577c7ab2195"
-    },
-    {
-      "path": "./areas/career-city/mart-rooftop.js",
-      "revision": "f47575bb3251d9739b46658a9f361745a90eddc24c0d61408c128c0e9d3940de"
-    },
-    {
-      "path": "./areas/career-city/mart-staff.js",
-      "revision": "95d446d4cc0f1b5edd30c36f64af22fbd9f84d87f39e5020f06be966f64cb65c"
-    },
-    {
-      "path": "./areas/career-city/medical-rescue.js",
-      "revision": "1ed3ebdedab80986a13b2ce1230a6ac099960303ea35a30227ce9591f2024bb2"
-    },
-    {
-      "path": "./areas/career-city/metadata.js",
-      "revision": "b7a3fc59dbe978b449df3cf8ccf09dba5e9bd57e249673876cbe5b1956639c2a"
-    },
-    {
-      "path": "./areas/career-city/north-frontage.js",
-      "revision": "f4db81c8f92a1cf48196d1538dfa034bdd5e6f89b99613fb3fb92a18d8c10f2e"
-    },
-    {
-      "path": "./areas/career-city/npidia-tower.js",
-      "revision": "d538128b66ff2b35965ef240f71b87dfa5466ce5c58943b4b815396844ab5932"
-    },
-    {
-      "path": "./areas/career-city/office-datacenter.js",
-      "revision": "a2919a1a6e5f672de3631f745c15dfd080f19c1a3c96c40e7908b43126121a3c"
-    },
-    {
-      "path": "./areas/career-city/office-lettering.js",
-      "revision": "7ef91aa2f705b507f57f8ed6db7a5381bc773df8b42d28016ccb2a94fb67f051"
-    },
-    {
-      "path": "./areas/career-city/office-lobby.js",
-      "revision": "30393dd2dc0238e91f5b5721666939ad892639bab054be490f49407745e66ba1"
-    },
-    {
-      "path": "./areas/career-city/office-mission.js",
-      "revision": "3ab3925d9c5ace8b87e075ded62bbc8feca1a4a6464777aa4422033e4009ceb1"
-    },
-    {
-      "path": "./areas/career-city/office-people.js",
-      "revision": "ee25057c1a17042d02d6b50d9ac7d50a3fb868c27705218aee02c0192719c6bb"
-    },
-    {
-      "path": "./areas/career-city/office-rooftop.js",
-      "revision": "06a9239c198a220f56907b5ed17eff6c0664aec56214b6901fb51fbd7daef2fb"
-    },
-    {
-      "path": "./areas/career-city/park.js",
-      "revision": "fc1813a9d96a43ab7db6570f49ad1dd8e330d04df46c56bac16d52701f07b29d"
-    },
-    {
-      "path": "./areas/career-city/patrol-car.js",
-      "revision": "e3decbe15487f9f4f4f0a533e5d0e654ecf032e74adc8ea9b6688ef4e1b98554"
-    },
-    {
-      "path": "./areas/career-city/plazas.js",
-      "revision": "913e6b56dba76aec1fc432da2ca6ff819762f160eb5d2a96c2ff7bfbcf95f84c"
-    },
-    {
-      "path": "./areas/career-city/pocket-spaces.js",
-      "revision": "2e8f0228da216eff081b5423c4ecef076e680d802c5a4394db53d9a3692ba732"
-    },
-    {
-      "path": "./areas/career-city/police-station-furnishings.js",
-      "revision": "50e0b765de9a8b8b6696a416cf4c559792fd45c49a48d9412f2c8f1a9083f7ae"
-    },
-    {
-      "path": "./areas/career-city/police-station.js",
-      "revision": "7ae38a02a4c9df791fc3c9e87dc3efb363b2458f33bfa464a7d5df0608359475"
-    },
-    {
-      "path": "./areas/career-city/props.js",
-      "revision": "e0917c31303283ded8516104179cf8423f471b3406626d00f54505687019f68f"
-    },
-    {
-      "path": "./areas/career-city/roof-details.js",
-      "revision": "9aa3a2d11f1f51033a18e10b66723fd09c2beeba0abea078021e5db73d606738"
-    },
-    {
-      "path": "./areas/career-city/school-campus.js",
-      "revision": "6d2585102ecc97280a207858c9fb3723638bccb21348a653d92c79fbff0c25d1"
-    },
-    {
-      "path": "./areas/career-city/school-furnishings.js",
-      "revision": "ae5f4d8297a945e8c0660a27218539a3f5e5439200d4d7c89c0bc7008fa87d00"
-    },
-    {
-      "path": "./areas/career-city/school-people.js",
-      "revision": "66cf7a9c6b96d3f70e51dbce378a8db7201ac7c385ba50e2cb4dfe4edd43dd77"
-    },
-    {
-      "path": "./areas/career-city/school-special-rooms.js",
-      "revision": "789893384991a1fee4e8d17c4695c34a0ec7cc0e3fda462094bfe57405a3e38d"
-    },
-    {
-      "path": "./areas/career-city/shop-displays.js",
-      "revision": "b4ef69c192d2792352af5a0b1d6ba1ce53301c04e68f122adb9938f6408df3c7"
-    },
-    {
-      "path": "./areas/career-city/street-furniture.js",
-      "revision": "6d4c73615290ce7479f74e77c467ebc61a115075f019354770bb641737365d2b"
-    },
-    {
-      "path": "./areas/career-city/streets.js",
-      "revision": "282acb1bec6c927691617a9a039c676c7f9bb10b29b4dfde374636e1da1687bb"
-    },
-    {
-      "path": "./areas/career-city/sunny-mart.js",
-      "revision": "4d8309b3b939e97b41e79f3efb52c3869d02c1bb36df49a2412d50aeb2f43254"
-    },
-    {
-      "path": "./areas/career-city/towers.js",
-      "revision": "7a0450ba370ced6cc908d6e96a6fe5ee70321c62ea92de1c6a8a1c1439337984"
-    },
-    {
-      "path": "./areas/career-city/trees.js",
-      "revision": "3519b800e66173499747985635d343013a825b11263870e312ffc35b17809987"
+      "revision": "9fe0a800b619e7614381b0abb7298fe3c615d3d572aa2b9d53bc3b5dc6fff36a"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
       "revision": "465ff7c6af126999dd22c1f629399b4d5157c83e284dcf0dc83c2cc6f927def0"
     },
     {
-      "path": "./areas/flower-garden/garden-animals.js",
-      "revision": "ba6f41048e3a7e1bcdc61f1feaab55295d073f2df58743ff051ebc696a767957"
-    },
-    {
-      "path": "./areas/flower-garden/garden-balloon.js",
-      "revision": "02ff1f218e2fdf9787be896b511fddb630615117c471f4ee1222d9550fb5d410"
-    },
-    {
       "path": "./areas/flower-garden/garden-batches.js",
       "revision": "03e58b6eddb778c157164bcc5979d3d17b0b734de0390df0207c9c0fb9164375"
     },
     {
-      "path": "./areas/flower-garden/garden-birds.js",
-      "revision": "d7af6d67df02b60da119352d89377e98b28863a7b3e32cdc299c3315944f994b"
-    },
-    {
-      "path": "./areas/flower-garden/garden-cabin-interior.js",
-      "revision": "d8a4a1f8dcccf0ea88e6f4fb83fd64266ce6931ae552c3986ef541e9cb6f1967"
-    },
-    {
-      "path": "./areas/flower-garden/garden-cabin.js",
-      "revision": "0ed703ad7da9aae569955afdf467036caa683c1bd3f60135b86659357400865a"
-    },
-    {
-      "path": "./areas/flower-garden/garden-cave.js",
-      "revision": "73ab1a04ce6d6626af8e75aec54ea11a967f51eb994abadd40497755661e4ce4"
-    },
-    {
-      "path": "./areas/flower-garden/garden-decor.js",
-      "revision": "6d167d715ca658f624160571e2c8686100676447e6ef26789b1b75e710eddd54"
-    },
-    {
-      "path": "./areas/flower-garden/garden-environment.js",
-      "revision": "a30e6dc057aeeeb4555553edd0be0897efbcd04d269690379751385a35bc066c"
-    },
-    {
-      "path": "./areas/flower-garden/garden-monkey.js",
-      "revision": "7514a775c4e409c1ffd7df1928e09c2c3a86b4456d6e6020dcd9cea895ad0eea"
-    },
-    {
-      "path": "./areas/flower-garden/garden-orchard.js",
-      "revision": "97ca6f5dd18d6bef112e3fa33b23a2d2e7a8adec58882df51f42466fd7cfb59a"
-    },
-    {
-      "path": "./areas/flower-garden/garden-panorama.js",
-      "revision": "c16fb3be78f8aba31a0f9c6b61bfd69feccfcb74ae245231449041a47d1b6930"
-    },
-    {
-      "path": "./areas/flower-garden/garden-pond.js",
-      "revision": "4f4ddf7d78241b1798c74d43e564355d98ab9891b64598ab3f2ecd165b3812e1"
-    },
-    {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "30bf1cadf74f28271bd0b61a62cc67d80310bc0383c7da3645c02cd9075f594c"
-    },
-    {
-      "path": "./areas/flower-garden/garden-scenes.js",
-      "revision": "237e3baf55b31e177160f7a548d952f590db8438f4b9aad72a2a0fbc04be73cc"
-    },
-    {
-      "path": "./areas/flower-garden/garden-shelters.js",
-      "revision": "3c349b49cea41bb3f44907d0963190e9bf322dc03a83d312e8db3e89531cb541"
-    },
-    {
-      "path": "./areas/flower-garden/garden-terrain.js",
-      "revision": "f77eb5fb2ce4cf53246f8dbc1f964786eaada4c78fdb4178330f30865ca2b486"
-    },
-    {
-      "path": "./areas/flower-garden/garden-viewpoints.js",
-      "revision": "62643e40c5ae4987eec23f77974b4636d3f10b747e5798b9ff693a63385d2949"
-    },
-    {
-      "path": "./areas/flower-garden/garden-wildlife.js",
-      "revision": "30fcb26c2b33d5e886ec62b0412dc53d9e34d9312e38aff7a9b16b67f7a33492"
+      "revision": "0bf0a9eff1b3f623d3e86ee8e31ee0feac118cf712d06158f0841277bea97828"
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "99c4567677851a71d90c87119e81fd2dbf048d32a74fc392e25c65ef05f63c44"
+      "revision": "02c6b1084295e5784d370b3bad4a47b4d9b0e7ac0f21b6fe72eb7de3ab3a1695"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
-      "revision": "f4f37998d6bb3eef1b6b54075b6108442e33425cadf0cd4669e3ddec11e7b8be"
+      "revision": "8eece9545ce3bb4c6bea1fb0a1962eb30127ff3a419e1e09440f41e04b65765c"
     },
     {
       "path": "./areas/flower-garden/music.js",
@@ -466,852 +46,8 @@
       "revision": "bb670800314a9e8316dab5c11aab9c7c39f0f04b71cdce653b08f48da5189d10"
     },
     {
-      "path": "./areas/flower-garden/rabbit-hill-placement.js",
-      "revision": "c089ff55e7ee124e70df8ecac84a5a3e7d1311e1d2a42d09917f18e389bca9e4"
-    },
-    {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
       "revision": "c8efdf3ea05df66948eb993bfc1a4f7652a83a8cd69bde499c680fb0a0aedc37"
-    },
-    {
-      "path": "./areas/frozen-castle/activities.js",
-      "revision": "636ef547b41115e9513b214619793fd1f62910ea4af8a11474161955de6c17ef"
-    },
-    {
-      "path": "./areas/frozen-castle/decorations.js",
-      "revision": "203814b98895b4f454bffb141a661afdc39dffdb0725a14c7d84276251693911"
-    },
-    {
-      "path": "./areas/frozen-castle/elsa-magic.js",
-      "revision": "a00ea8b4cdb34ac14a4438f16d9155e8dd339ce105297fb5baa09f564e9be9ae"
-    },
-    {
-      "path": "./areas/frozen-castle/frozen-castle.jpg",
-      "revision": "e681ccf349b0e43ebbadcd3a0d071b426124fe71a4077fa0b882f7c9d156e3a6"
-    },
-    {
-      "path": "./areas/frozen-castle/ice-curse.js",
-      "revision": "205f20489c79be9064af0b3274231bf861c61f03d81b62f9f12e21dab032b566"
-    },
-    {
-      "path": "./areas/frozen-castle/index.js",
-      "revision": "b5aab9506b9632b2a1193c4b21c6c58b6a322c37a87d468224ba2c0d7fcfd1ce"
-    },
-    {
-      "path": "./areas/frozen-castle/metadata.js",
-      "revision": "579ec08285fab60b314365427b215417d4033d92aa57b6087f67f9c1b2746730"
-    },
-    {
-      "path": "./areas/frozen-castle/music.js",
-      "revision": "fba26596b593195c595e30783a28e435b024ce81e8c0da07051884941bf9778c"
-    },
-    {
-      "path": "./areas/frozen-castle/npcs.js",
-      "revision": "bb3cfa54f6a051955a1223bf76bf36017487c67aee9cc9a91a72e255e63bd00c"
-    },
-    {
-      "path": "./areas/frozen-castle/palace.js",
-      "revision": "41b9fbbb40e0a70eeab4bb90898080867d886a4dcb15f71b13baf4a2556df18b"
-    },
-    {
-      "path": "./areas/frozen-castle/party-terrace.js",
-      "revision": "4f4e94695f3147118d8027617c30ccfa125eda3af8640c5b4365f6d81df86c74"
-    },
-    {
-      "path": "./areas/frozen-castle/royal-missions.js",
-      "revision": "88f5e81e4e5e6d27f58bb3bf70b58dace0425d957c32108813dd441d4f7f3367"
-    },
-    {
-      "path": "./areas/frozen-castle/snow-terrace.js",
-      "revision": "1f24a50bfe3598716acdea9164fc0321ccc07704fe047ebb61f81800a7118bc2"
-    },
-    {
-      "path": "./areas/frozen-castle/staircase.js",
-      "revision": "7ff170cc549a79aa3e54d2c7ecf7d47fac397df725a245cc6564b8613f4df4bb"
-    },
-    {
-      "path": "./areas/frozen-castle/summit.js",
-      "revision": "7d66604171843c4a83a79193451db49bd663418ff0ffe364e480e24d56edbbb5"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/ambient.js",
-      "revision": "11f75b777edca046e8aa5339cc7c185fc37be1571a730227f44ac902dec553ad"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/axe-gang.js",
-      "revision": "50f18cef11bea9730fa99140cc3a448dc70412afbeb5c49ed2e8b91057aa8bd8"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/coolie-character.json",
-      "revision": "d9b3d7d451fc5ade9dfa99375f4352d0052b29b8bada3677f5b2f3a7cb0f9aa0"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/coolie-model.js",
-      "revision": "4e9d36f69e3dc9326aba2308010673386a7dd9436724cbeb22c6e2a0753f0a07"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/coolie.js",
-      "revision": "b17a274c90584694c07af3bd15adb2e31ed2f8d1594ff93792ca2597a18215de"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/courtyard-arm.js",
-      "revision": "9d6764410a10a4c4c4629293aed063980e752da8a71cc205367f7c133d63bc0e"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/courtyard.js",
-      "revision": "afc18cf6e1df59ed870e2b256a2cafd7000cc655a9950676013bb8f4d08e1146"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/damage.js",
-      "revision": "8aa7696d7ce5efef4c5afe1f41713837f41ca5a7fc96b245e7d25d6833d67326"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/donut.js",
-      "revision": "36654e7015de3ecc9cd20a607946fc4978f746bfce79453115d0ee5cadd61bf8"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/fong.js",
-      "revision": "b9e82490a414aa999b099dc9ecb0a0a72a01e11c8c2846a83e966eda0f95e46e"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/hand-of-god.js",
-      "revision": "690f54dd85605db5f5e6c56855548728507c1e9972ffa9e407515cdad35110a5"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/harpists.js",
-      "revision": "0b5bc3b33b9992e819c9099b62e963532d76b560f1b9557295d2ba35695b5c3a"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/index.js",
-      "revision": "f23e190797d54601933a1e71d03a59d3f39e2522367bdc0c06f2210fe0b5409f"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/kung-fu-hustle.jpg",
-      "revision": "c2b301834d38381cea120f6cf2cdd94925577ccbe5e9035e021180510b8dc298"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/layout.js",
-      "revision": "d3d9e7be727b0bd9c66e3b75086b3adc1b4c4643e341a62a88fddf9dd84d88aa"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/lipstick-girl.js",
-      "revision": "4291af01862e5a3442f4a5f5bf49e44bbc578c48d8bff19b4397be472057e608"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/market.js",
-      "revision": "1467967cbb378875364442ba863fccda06ed9440bedf5cf053ee72ccfffcf395"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/masonry.js",
-      "revision": "c357e7426e1fb8762e7f7147d67994913e3d4eaf54a36e60fa2004428e855b80"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/metadata.js",
-      "revision": "74a65fde63a62239bbb8b39347757b83d1c24b2a328f32272c7ea6fd4e7b3088"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/missions.js",
-      "revision": "2d76831babb5f271907b554c2b799c45ad3cd7b112aa5aea70449a82a902a0a0"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/music.js",
-      "revision": "dd6a0dd5b40f802bf7c64b31679760c6af5d7e8e2600af1c7a8559057dbe8872"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/performance-audio.js",
-      "revision": "c8b55e5c48fd0bee52c2cf45e62782afdf08f0c0f4775f56416502ad8c16a3bd"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/resident-model.js",
-      "revision": "405a8695a1455b64b9a400292d4bcaaf8ede9f50e0c4fffdfbe9ecdd7aa8a61d"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/resident.js",
-      "revision": "05527f88bd295f9ac8ee6ce252b7fb4c79a53e9e5795db3baca2343f9091426b"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/rigid-batching.js",
-      "revision": "fff5492abc4920b5247a90a2e3716b7aa1b9e4a04ba95c31213ccc26224c14af"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/sauce.js",
-      "revision": "10ba1f027087954f20a7a08df5031a0296855594ca5ae8aef9a2be839362e67f"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/scene.js",
-      "revision": "93e8c3c3ddb798bc6f2a7ce6c7432768d82ee55c54e23e1dc785d07f3344ce3b"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/sounds.js",
-      "revision": "36ba30fa216aea3d1c739d18d7792c5055186fe651ad8a9db0555a6e452fd53e"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/tailor.js",
-      "revision": "5826249261492a22f4206df2ae996ea54010ff618711cdd9001d9917a49b8e85"
-    },
-    {
-      "path": "./areas/kung-fu-hustle/the-beast.js",
-      "revision": "2c645bb9e6c5a12018e17b535f7a9baf6ad8d53219cac8c38536e8ee0c458d79"
-    },
-    {
-      "path": "./areas/military-base/actor-barriers.js",
-      "revision": "7575df9fb2004a1ba99af91eafef3b3b010b9f23a29f80efba62cc43b81c745e"
-    },
-    {
-      "path": "./areas/military-base/ambient-patrols.js",
-      "revision": "a2361c987cf664141fa62efa504cfb8eb329c9b3feb39869da44ee10aafe95f3"
-    },
-    {
-      "path": "./areas/military-base/automated-arms.js",
-      "revision": "9faa87b3e306bca7fea5b7b999f4663efc85802553ff9caffb6c9c12ab9684d5"
-    },
-    {
-      "path": "./areas/military-base/barracks.js",
-      "revision": "7697babf7336407af6d423a5a4dc6f553473aef63690aa86034cf1487edd511f"
-    },
-    {
-      "path": "./areas/military-base/buildings.js",
-      "revision": "e06a4d54dd6c14e8b0a3b37796e6d3350f6d52ff2c0ae48f4435f486d53ef067"
-    },
-    {
-      "path": "./areas/military-base/compact-tank.js",
-      "revision": "26359e123c42a12c74230d40b798b5121884b9a82fce50cac3d36f251e3ea6ef"
-    },
-    {
-      "path": "./areas/military-base/decorations.js",
-      "revision": "50ea8817ade5805fe3513d7c04a1e91d5613e9d77b211bc33f80db5285381753"
-    },
-    {
-      "path": "./areas/military-base/drone-docking.js",
-      "revision": "a210bc9c0484b4ad9340df06a39f27e7f0c6a5dd3bc73ec7cffc6b82142aa102"
-    },
-    {
-      "path": "./areas/military-base/energy-flow-pipes.js",
-      "revision": "2b86a0699de5b5b145a349e4a96997dabe39d9eb536820b1384ba75c778d7a04"
-    },
-    {
-      "path": "./areas/military-base/energy-reactor.js",
-      "revision": "9ec6195ecb92708a935a9ad66e1258a96e97f14ed5cb7f8189f3474bfbf65cae"
-    },
-    {
-      "path": "./areas/military-base/exterior-utilities.js",
-      "revision": "b33868ea90b8cc8696ff32d1811c1001172caeff0d2b771f1cef5835245a7670"
-    },
-    {
-      "path": "./areas/military-base/field-hospital.js",
-      "revision": "9685c318acc0b4c825aa6b1ba3e3427d779a3ac0bb2bb7bfb5246d5581703471"
-    },
-    {
-      "path": "./areas/military-base/generator.js",
-      "revision": "f4e7c151a38f210cf13b0543154cac0a9782a9f3f42c5344de58916e68f335a2"
-    },
-    {
-      "path": "./areas/military-base/headquarters-crew.js",
-      "revision": "515c3cea5f33471d9b6270aad137c82a14552d1431e59479d3538e215c411c28"
-    },
-    {
-      "path": "./areas/military-base/headquarters-door.js",
-      "revision": "192240b11a1408e4b9b6bb6a6b3f5ec39fec7b0730a61b35cd63eb523ac2c202"
-    },
-    {
-      "path": "./areas/military-base/headquarters-hologram.js",
-      "revision": "734945caa36ce00cf528ba25645498530c2074d202da14d7101cf3d720537021"
-    },
-    {
-      "path": "./areas/military-base/headquarters-interior.js",
-      "revision": "adeb5147af4e91225af1807ac0092b50e74a41a9e6e5b2e898a625eb1ebc7428"
-    },
-    {
-      "path": "./areas/military-base/helicopter-cabin.js",
-      "revision": "56bc68ffed2f33647f2457cc1e7f2f097ba5e1b731ee25065f3ac6894cebf1d8"
-    },
-    {
-      "path": "./areas/military-base/helicopter-flight.js",
-      "revision": "e10e1cbbc8eed6d2c19a00417669eaf5cf68136e0ee9793f2425e507b35cbdc8"
-    },
-    {
-      "path": "./areas/military-base/helicopter.js",
-      "revision": "4ed8b9956c2ffde13952d7df4a6ae9fc2efe233d346ff10c97bc2127abe0fe0f"
-    },
-    {
-      "path": "./areas/military-base/humanoid.js",
-      "revision": "382461d11952ade272dc9c376db8f1504ac76f33b591256394fe489068340fdf"
-    },
-    {
-      "path": "./areas/military-base/index.js",
-      "revision": "f3c7a0003d02d4951a8068bd7a4ab39095184e54a17a3ec0b4422d27c3ad7199"
-    },
-    {
-      "path": "./areas/military-base/jeep.js",
-      "revision": "743d550eb875c19d1469026082b6f3f76e6e83a94f0c518ebc2e98634a9aeb4c"
-    },
-    {
-      "path": "./areas/military-base/layout.js",
-      "revision": "5455621e65b52891aa0cc8a666fc820aca2724c4bdef093281866c49d5125f8f"
-    },
-    {
-      "path": "./areas/military-base/lighting.js",
-      "revision": "23a1c9cef627813b3a4f2e9522242a3b3290f5b70a8b09f62734ecbbd78057f7"
-    },
-    {
-      "path": "./areas/military-base/medical-recovery-pod.js",
-      "revision": "f7e4dad0478d0becaa3be458fc17faf2ca87b1d8d72af2a861bbdceeac3127df"
-    },
-    {
-      "path": "./areas/military-base/metadata.js",
-      "revision": "73d07c133f3751a25ad4a6bbf74f0d97602e6fd038dd515bbbbecbc9bc5fbff4"
-    },
-    {
-      "path": "./areas/military-base/military-base.jpg",
-      "revision": "16cc28d0983b6d83b1aafb764e7db02e06f11e62fe82cfda3d155f25ba7b27eb"
-    },
-    {
-      "path": "./areas/military-base/mission-props.js",
-      "revision": "bcf447ea23bb94bf3a5ba703395b0980324525f4c3e30eaec448c605014d7e38"
-    },
-    {
-      "path": "./areas/military-base/missions.js",
-      "revision": "45112b465f3a6727264ccd81b5c5608f04f7b4bdb89c4ea4ec6b2f9f5834e1a6"
-    },
-    {
-      "path": "./areas/military-base/music.js",
-      "revision": "bd693a58043af02e4b29c55637d57b7c07b7a011818a9d54c86321b7b98d794b"
-    },
-    {
-      "path": "./areas/military-base/observation-props.js",
-      "revision": "672626a0b9489fedfb76798b88f48f1d456127c22cb28ccca07a11fd1b8315f4"
-    },
-    {
-      "path": "./areas/military-base/observation.js",
-      "revision": "330bd458b36258785eac24a65f09695decc38d1118c4fd42152ef6855e000fb2"
-    },
-    {
-      "path": "./areas/military-base/passing-aircraft.js",
-      "revision": "c19d8a4e76cb74343f33e3a5d7bbb2322256c5d02d5c8b37dcbceaa5a9c70584"
-    },
-    {
-      "path": "./areas/military-base/perimeter.js",
-      "revision": "617a0b7651d44b0bd3ad975d25f0341f60630add6b5fb85aec6e5c541a007c61"
-    },
-    {
-      "path": "./areas/military-base/roads.js",
-      "revision": "998dc1053764bf873a756192450003eaa0bcf28a061e760557dceb166f604b5f"
-    },
-    {
-      "path": "./areas/military-base/robot-hangar.js",
-      "revision": "2ccb5a065a14ba96e03f2bc000202e05372b28b8138197a6e14e76c7d14ad69e"
-    },
-    {
-      "path": "./areas/military-base/robot-maintenance.js",
-      "revision": "45dbec0f654fcf2a0932760e268d49337c753853b9e3c7178cedbbb314a89188"
-    },
-    {
-      "path": "./areas/military-base/scenery.js",
-      "revision": "f269b117dae6a9b52e7426c2cc8af01679220231d49d7d6af1b80368e20bc325"
-    },
-    {
-      "path": "./areas/military-base/soldier-activities.js",
-      "revision": "9b36acff4e3ffb76c93ccce5f919aea13355e54669320fc99061a58b6ea2ca23"
-    },
-    {
-      "path": "./areas/military-base/soldiers.js",
-      "revision": "77b5090c33c8f3602599b8500399e59e29533366a478264f5ea6ca4d7d429bc3"
-    },
-    {
-      "path": "./areas/military-base/supply-depot-interior.js",
-      "revision": "3a82f7027b3cfa584c44b498743141b71c69272b98fcea122e5641b790d187b3"
-    },
-    {
-      "path": "./areas/military-base/supply-forklift.js",
-      "revision": "25591cf572f308a7d6f2a5393c542eeca44af3a171569a25896e2ca4d71f56b8"
-    },
-    {
-      "path": "./areas/military-base/tank-course.js",
-      "revision": "ea3daf70bb5341573d26d64075c10abf8da685ccaea023e48580a1129c290a4b"
-    },
-    {
-      "path": "./areas/military-base/tank-driving.js",
-      "revision": "9b651093e5da4950d66fad69c05047310587071882657d4b8c3617b30c51c1aa"
-    },
-    {
-      "path": "./areas/military-base/terrain.js",
-      "revision": "bf9aa9f44208e38f6c17075bf8ecd3f73e6a1db51986f7c97ad93ad3dde4a652"
-    },
-    {
-      "path": "./areas/military-base/titan-workers.js",
-      "revision": "74a3095a5161b82ee381be605be3fc5e3ede403b8d3727031cbb8ab60b3eff61"
-    },
-    {
-      "path": "./areas/military-base/vehicles.js",
-      "revision": "5b33291576e042f910e89714e4fe06a6dfafc9ce836fee33ce76da6ad0758bd9"
-    },
-    {
-      "path": "./areas/princess-gallery/ariel-character.js",
-      "revision": "77b24c6bb33e871b9ea65508f61e3aee880ca018f5bc8f3eab087154341eadfd"
-    },
-    {
-      "path": "./areas/princess-gallery/ariel-reef.js",
-      "revision": "8eb53a4dd1d2821106dc431761c1903baa14cea8b89ee74be3c267d54bc04279"
-    },
-    {
-      "path": "./areas/princess-gallery/ariel-treasure.js",
-      "revision": "2d4369b1a7fb90d41e82515bad240b493278287a9dea23c548f513d51904e4ec"
-    },
-    {
-      "path": "./areas/princess-gallery/ariel-wreck.js",
-      "revision": "ac98d6d44bb67c561b7a9486ea7895caf6f9e3e4704ab414979e78ae071e9e60"
-    },
-    {
-      "path": "./areas/princess-gallery/ariel.js",
-      "revision": "67fe467032b3063cbe5653ad1728638c1ecd488b8a1a7f5d679e446c8ce4ace6"
-    },
-    {
-      "path": "./areas/princess-gallery/atrium.js",
-      "revision": "a34eadd7f9ded5e15c18900966daccaab9ec6528c36938417586684addbb5149"
-    },
-    {
-      "path": "./areas/princess-gallery/aurora-character.js",
-      "revision": "04dbd1cb62d7da84730d311318309b512dd13428a34ee20105dd69382b920f89"
-    },
-    {
-      "path": "./areas/princess-gallery/aurora-room.js",
-      "revision": "8bf06d5c2d4c7bf9c66735581c5a2a84756a0c9837f2fa6b2d7dbddf008378d4"
-    },
-    {
-      "path": "./areas/princess-gallery/aurora.js",
-      "revision": "a214a76f78fa2e8207e8046da72ca8086fec933a9aca711e701ffa9cd5402478"
-    },
-    {
-      "path": "./areas/princess-gallery/belle-characters.js",
-      "revision": "3a857a89a7d99f9be43bf86375fc570e484cd6715ea5dea0f9571f2b60cfce9f"
-    },
-    {
-      "path": "./areas/princess-gallery/belle-library.js",
-      "revision": "fb8875659c46449eac77e356a362a2a2bc9f6dac6a31bbd378820347abbbe6da"
-    },
-    {
-      "path": "./areas/princess-gallery/belle-tea.js",
-      "revision": "ea4a41e038f1ab947e3d6d3a52e8b748d8eaacb84c741b091f5f11a3958c2530"
-    },
-    {
-      "path": "./areas/princess-gallery/belle.js",
-      "revision": "a1f64f7a7a8c0c570be7ee012812b48ab71bbd128e66d5b4ca4142782c016938"
-    },
-    {
-      "path": "./areas/princess-gallery/cinderella-character.js",
-      "revision": "1a46bd5d0bb9a48f1bc72a5d6488115af8711502ad3c4ce5e80222486bcaa040"
-    },
-    {
-      "path": "./areas/princess-gallery/cinderella.js",
-      "revision": "95677a6c668f76b990dba3cbb0f7c2892b5a449f78ce422c2521fa12597bdf06"
-    },
-    {
-      "path": "./areas/princess-gallery/concessions.js",
-      "revision": "b4f7943711579bb810b65d0fd111c556d0b12470e70a375289324d6948258c92"
-    },
-    {
-      "path": "./areas/princess-gallery/exhibit-facades.js",
-      "revision": "143546b57d14486c72c05b8a2eab67df9e206acc26b900c0f86e038f038508f9"
-    },
-    {
-      "path": "./areas/princess-gallery/exhibits.js",
-      "revision": "861079e9964f2cb87bcb8b40e93246fe5cc44d894d498a58f2d246e386e25c05"
-    },
-    {
-      "path": "./areas/princess-gallery/gallery-humanoid.js",
-      "revision": "ad7f60a8255e01012f5a3744825486e8717f86582ff776cd19509ec24d934c69"
-    },
-    {
-      "path": "./areas/princess-gallery/gallery.js",
-      "revision": "496c1e89e5b770148b8ddc2219e4bc89d456a55ca02003d12e7b452b9cd666eb"
-    },
-    {
-      "path": "./areas/princess-gallery/hanging-decor.js",
-      "revision": "35d5ce118b7c671554bd70f89096dce7276329f46d11554bfc8af2b9d200eb59"
-    },
-    {
-      "path": "./areas/princess-gallery/ice-canopy.js",
-      "revision": "a4cfcddf302fd0c1c0efe041fb1ca5c30cf71c7ecb60a2fb7d802945a8fd808c"
-    },
-    {
-      "path": "./areas/princess-gallery/index.js",
-      "revision": "749e9cd5cbee53084b6809d159a59100cb2bfe3b9b386c577895d2e13f35e422"
-    },
-    {
-      "path": "./areas/princess-gallery/interaction-audio.js",
-      "revision": "918904140a243ded651632da545c086e25038a98c8d1823d8caadde5b5170cab"
-    },
-    {
-      "path": "./areas/princess-gallery/janitor.js",
-      "revision": "3881b5956afa0fa0da86b6ccff747ce1ddd8048fed850847f6b8afd54670b2fa"
-    },
-    {
-      "path": "./areas/princess-gallery/jasmine-carpet.js",
-      "revision": "7353f086a845882b4b7d4f386c12c00d3a6e9b78d77ca8e2341242bc3278c43b"
-    },
-    {
-      "path": "./areas/princess-gallery/jasmine-characters.js",
-      "revision": "dd7d639186015d96956a8700aa9a9efbfc9e3279ccb08b3c4e3d59f2c0ac5eb5"
-    },
-    {
-      "path": "./areas/princess-gallery/jasmine-palace.js",
-      "revision": "9790f7d410b7f11563f0d4db750094697623da39deb2800c6a8f1cbfc3973f5c"
-    },
-    {
-      "path": "./areas/princess-gallery/jasmine.js",
-      "revision": "e787fb810c27eb09327065c1f530d6c7224c44198f466134b6a9d8cdf2e9f6a5"
-    },
-    {
-      "path": "./areas/princess-gallery/metadata.js",
-      "revision": "ae95e591e49b1326fe3e757b4ddea161c8b9ce676f4640d382d8e162dc60b497"
-    },
-    {
-      "path": "./areas/princess-gallery/moana.js",
-      "revision": "362588036a76c4367711155155c4204382b52cb22a288e014b71640525389de1"
-    },
-    {
-      "path": "./areas/princess-gallery/mulan-character.js",
-      "revision": "2dc0dbbf78cea478d4abb5df23d35ceec67e209b5547a56c65c283492bc429ad"
-    },
-    {
-      "path": "./areas/princess-gallery/mulan-garden.js",
-      "revision": "e961030c2af662e8cbf56d5e4aff07c5636bb8878c3060d550e96778ddf6cbab"
-    },
-    {
-      "path": "./areas/princess-gallery/mulan.js",
-      "revision": "a9b9a6aea7a16eb2452bf0809c9df1e243e8dbe70bc60bbac3cd61905946523b"
-    },
-    {
-      "path": "./areas/princess-gallery/music.js",
-      "revision": "cf6f65b8a388419124b474aa6139c820a8dbfac91df5eec932eb3e3ab08276d7"
-    },
-    {
-      "path": "./areas/princess-gallery/parts.js",
-      "revision": "3e80a716210182cedf7f4af492439c7feb5e1381274c0a7e9b63ef3996e3d508"
-    },
-    {
-      "path": "./areas/princess-gallery/preview-display.js",
-      "revision": "15a0eb2725a03547b1f49d76ad4aea03fd766d7a9f558ab766304a27aedb64dc"
-    },
-    {
-      "path": "./areas/princess-gallery/princess-face.js",
-      "revision": "8f7a908c907aa4207ddf7cccc43619ceb10d916698530da6128105613fa49123"
-    },
-    {
-      "path": "./areas/princess-gallery/princess-gallery.jpg",
-      "revision": "dcb2ae9d046ca72b9124b4dbc2f3a89f581ee876e2b6145238ce30572f77dd1d"
-    },
-    {
-      "path": "./areas/princess-gallery/promenade-furniture.js",
-      "revision": "57d99102c931de41063898a2cb418e7492994c1a1c5a6fe5415486ba6e9aa73d"
-    },
-    {
-      "path": "./areas/princess-gallery/public-spaces.js",
-      "revision": "c9428450fe289b1ce10e0fc8580ec6833a905c44bd436a6060b674eb0face0df"
-    },
-    {
-      "path": "./areas/princess-gallery/rapunzel-tower.js",
-      "revision": "7c3516a64780dec9715ba4560b169ea2e1b9e4cad879b4169f493daf1bf18d1e"
-    },
-    {
-      "path": "./areas/princess-gallery/rapunzel.js",
-      "revision": "1ea747abaa9cd800a486069efa134f537bb8fe74c98b814f150c14d5c8d87a87"
-    },
-    {
-      "path": "./areas/princess-gallery/scenic-perimeter.js",
-      "revision": "f90bf6d9df6649d8e5ee66971924446e57698fb6f60ae32c9eb90ddb84c7006d"
-    },
-    {
-      "path": "./areas/princess-gallery/snacks.js",
-      "revision": "8566d3f0abf0596deb3702713359e4648fc3af8f437c3512224d0e4be81b67df"
-    },
-    {
-      "path": "./areas/princess-gallery/snow-white.js",
-      "revision": "882080ec34a7ffedeaa0c06d367ead7ce9296a769de9e1eeaa55a17787d3c28f"
-    },
-    {
-      "path": "./areas/princess-gallery/stroll-routes.js",
-      "revision": "b235370ab7f83feedea4f67049a7c063b9a5bf35e7dc8622486e24a8682980a4"
-    },
-    {
-      "path": "./areas/princess-gallery/tasting.js",
-      "revision": "6c2c76186a7ff0ed235d55e89e1a8f77fec6b79415b45c9cda36dc8b67b9ccb0"
-    },
-    {
-      "path": "./areas/princess-gallery/tiana.js",
-      "revision": "405407dcad41625f05f3bcf7299518e7e95686be47fbdd2746dd9f23a9ca7868"
-    },
-    {
-      "path": "./areas/princess-gallery/ticket-post.js",
-      "revision": "4c834ef316bad23d233282bffd631ee7a41dbe8f7e91ddd59379025a72bb890d"
-    },
-    {
-      "path": "./areas/princess-gallery/visitors.js",
-      "revision": "5e391a1b6aa66289a4b690d4781bcff15131d181077746d1093ec1414b4acae5"
-    },
-    {
-      "path": "./areas/princess-gallery/walkway-lift.js",
-      "revision": "7f4ee699fca728af3dccacc4224f90d22150f90d246fd2176706645da96d0dbb"
-    },
-    {
-      "path": "./areas/princess-gallery/walkway.js",
-      "revision": "c451fc92ac4af453337d6fedc54162e8fdcaf5b9b91e1ee1bb7ff274878710ee"
-    },
-    {
-      "path": "./areas/secret-apartment/secret-apartment.jpg",
-      "revision": "972ec4ddb3403ef55f77114dc0718cbcd114a8e2024c403e6bc6943aca1ec045"
-    },
-    {
-      "path": "./areas/snow-basin/activity.js",
-      "revision": "be88c40eae6751ea637d95a8f0820e2885296079a667c493a4a88c268962834c"
-    },
-    {
-      "path": "./areas/snow-basin/cabin.js",
-      "revision": "bd3d62bc4bcd78d86fec54a00c7c58ff35dd17d1e438086849d29f788e76a2c9"
-    },
-    {
-      "path": "./areas/snow-basin/characters.js",
-      "revision": "171fb21338ff5bc18da69c09529fed566c2d51e7250ce682c91a14bf051e822c"
-    },
-    {
-      "path": "./areas/snow-basin/ice-tower.js",
-      "revision": "55b4693fb923ee8100de1d5b6b62fdb075de20c102239261f3bf17ca092c10d9"
-    },
-    {
-      "path": "./areas/snow-basin/index.js",
-      "revision": "5d896b2684a26114194a6783be11515ad381e77f5be1bc8f32ad705dceb57cae"
-    },
-    {
-      "path": "./areas/snow-basin/kristoff.js",
-      "revision": "9afc579f046876993a852cb968fec46d08f894ac6492bf63eb5ff91ef022ebfd"
-    },
-    {
-      "path": "./areas/snow-basin/marshmallow.js",
-      "revision": "46ecb987e8c405e9df6257639b1d7ca7746ae2eb3f6268817c4cfafd890682ab"
-    },
-    {
-      "path": "./areas/snow-basin/metadata.js",
-      "revision": "f1880c02219dbee3a81af90c97686af60975c5540254cf616ba39dd85ca3f8b8"
-    },
-    {
-      "path": "./areas/snow-basin/music.js",
-      "revision": "67cd67ae1031011e32a9cefeeb8e455fec4ba796b0f4851eec497e04511ba8ae"
-    },
-    {
-      "path": "./areas/snow-basin/olaf-nose.js",
-      "revision": "c29f08cb391e3fe5631fa4e9f091ea5a27c49b38de4b0cc907bad95e1343f75f"
-    },
-    {
-      "path": "./areas/snow-basin/props.js",
-      "revision": "8335e4df013909e66ad5fe33bb94746767f94439c3a64b750e5cdd829beb6f71"
-    },
-    {
-      "path": "./areas/snow-basin/scenery.js",
-      "revision": "85aa1da823cefdac724c8f7dffa82d885745d430456367457abfa73982c6d024"
-    },
-    {
-      "path": "./areas/snow-basin/skating.js",
-      "revision": "1f6218f4d2b6820464adaf09650df9da8b69abbe9cf1c1914b62322c0f5e0252"
-    },
-    {
-      "path": "./areas/snow-basin/slide-ride.js",
-      "revision": "cd754cdc604cbf40033a2acdc4ded20d5853d170d0b91500ca7a5123c53ca345"
-    },
-    {
-      "path": "./areas/snow-basin/slide.js",
-      "revision": "a75b33d9d97ee171a8f054323f7067e7670e47616f6edde807c6f5a5c6f8b295"
-    },
-    {
-      "path": "./areas/snow-basin/snow-basin.jpg",
-      "revision": "ecb3e8c685ecc423255c3d47b4f6f03527250037fe5aab94bf90ecf64c3f51eb"
-    },
-    {
-      "path": "./areas/snow-basin/snowball-controls.js",
-      "revision": "ec9e0945f4c633d08fd69c66e15a0c78f82786b661da24afbb35b09b1eea9e71"
-    },
-    {
-      "path": "./areas/snow-basin/terrain.js",
-      "revision": "518b67ab8ed5e5efa47087549cb3b5b2c726373a702d0d2aa91d7e4acd419aac"
-    },
-    {
-      "path": "./areas/snow-basin/trolls.js",
-      "revision": "38d469d4d4c2d537d14f870e45b085a11105aa3a0b3c4650fe2e25d0fa323151"
-    },
-    {
-      "path": "./areas/waterfall-valley/boat.js",
-      "revision": "1507e4f85263c4f9231e63370d216bbc1d690814cd92e1d2f97c1729d4d8210b"
-    },
-    {
-      "path": "./areas/waterfall-valley/campfire.js",
-      "revision": "65d8cfe355cc3dbfee67f3eb1c48d01f8ece1c5458c664bae9b5de5c131716bb"
-    },
-    {
-      "path": "./areas/waterfall-valley/caverns.js",
-      "revision": "a0fcc6783cd66465970c6d90c21c99dacf9c8620d062b29c2be719b4fe501dc1"
-    },
-    {
-      "path": "./areas/waterfall-valley/characters.js",
-      "revision": "37a9b1297809aef4d93d97b9831f7aa4d29bfd95e72ea803d9b42a5f8279ad74"
-    },
-    {
-      "path": "./areas/waterfall-valley/detail-kit.js",
-      "revision": "f8c3fd1cfdb550db1c2d4d9998fa3a22d346341ffd2c106c996b6b73058a263d"
-    },
-    {
-      "path": "./areas/waterfall-valley/detail-props.js",
-      "revision": "b7153cfbec1d609fe13846a35eae37612a3f147bf489e2391e24d912fd77fd7c"
-    },
-    {
-      "path": "./areas/waterfall-valley/detail-sites.js",
-      "revision": "6caa4280143a7b88219fc98d5ba467ab3357768829529a55c7db53255b7a91c2"
-    },
-    {
-      "path": "./areas/waterfall-valley/field-interactions.js",
-      "revision": "31b8099bc605f72b97fa6779f5c0cdd4be14ac5758e73f931c34361566853909"
-    },
-    {
-      "path": "./areas/waterfall-valley/flying-fox.js",
-      "revision": "da006753006842c95fd091ade4c4f402d8a1b1a1ffd2fd12577ce2b75c24cf32"
-    },
-    {
-      "path": "./areas/waterfall-valley/index.js",
-      "revision": "aaf7802f9917c009668930fdbaa2c0989610563a906f07279335156d16397c87"
-    },
-    {
-      "path": "./areas/waterfall-valley/landform.js",
-      "revision": "90cb2debdb721f54edecaaf7af502d4929c2f66a4db43a00d2d00c5290f3b5b1"
-    },
-    {
-      "path": "./areas/waterfall-valley/lift-layout.js",
-      "revision": "3095869c8c6922ee35d353261944f282952bf561ca7d37f567ca3672a1838ed8"
-    },
-    {
-      "path": "./areas/waterfall-valley/lift.js",
-      "revision": "a03b715a7235fc94d28558b3b7bbc6cc84c240c21ac0477350789717eb8cc3e9"
-    },
-    {
-      "path": "./areas/waterfall-valley/metadata.js",
-      "revision": "766704516527cfaaa4a0dd718470d39a9e17269593d5d285b160b1ea65f74052"
-    },
-    {
-      "path": "./areas/waterfall-valley/mine-details.js",
-      "revision": "de206469597c55ff34f8af3247fdd94f55e5ff113ee15b2e8cb1e8d5df9e7d9c"
-    },
-    {
-      "path": "./areas/waterfall-valley/mine-layout.js",
-      "revision": "17fcc14dee13786244fa37946624de3adb7d724206e39b72388bca48479df5e1"
-    },
-    {
-      "path": "./areas/waterfall-valley/mine-power.js",
-      "revision": "f96d7c1627121ff3d0945055429d9bcc0640eaf2109f1244b15fc3bae16faaaf"
-    },
-    {
-      "path": "./areas/waterfall-valley/mission-effects.js",
-      "revision": "29a3038bfafd1f91f35b4ea19de75976dfb3770b2a8ac7d43e55cce2f29e976a"
-    },
-    {
-      "path": "./areas/waterfall-valley/missions.js",
-      "revision": "a33d1277c167c33b87f06ea355f73e69d5eab7c7ac033c3f0e03b3d1289a2903"
-    },
-    {
-      "path": "./areas/waterfall-valley/outdoor-details.js",
-      "revision": "c1bc0aed365a8423f901a934d5ef776aeecbfbaf00cbf8e65810f6e52e7176a4"
-    },
-    {
-      "path": "./areas/waterfall-valley/outdoors.js",
-      "revision": "46385d03e4e2f135dd17ac82ed2fc0e69b08d22daad765b4e18e22f0697ac10b"
-    },
-    {
-      "path": "./areas/waterfall-valley/rail-route.js",
-      "revision": "7fddf7a177f7ae6892ff04f91b773c8b0eec220a0d3f973e3d8a047c37b75de6"
-    },
-    {
-      "path": "./areas/waterfall-valley/ride.js",
-      "revision": "0bfc1e01c880a38a6e078475534f99413b7e8fa4efeeda0b33653f1e2346a3b0"
-    },
-    {
-      "path": "./areas/waterfall-valley/structures.js",
-      "revision": "4fbf14669c93fab4023e2b97cd7b8a455ba2c907b3cfa1cd585fa2cfb6777f80"
-    },
-    {
-      "path": "./areas/waterfall-valley/train.js",
-      "revision": "85676f907dd2e6cb46ce0b9a314a88ffc005d1af2d467abc09e97c8cfa1e690f"
-    },
-    {
-      "path": "./areas/waterfall-valley/water.js",
-      "revision": "cf270df7698c0615846f040109092f99600dc726d1c73aac33b78bdb87db6963"
-    },
-    {
-      "path": "./areas/waterfall-valley/waterfall-valley.jpg",
-      "revision": "d9f5de912afc1c92031d01aa6f685eed5551c3174a956d67937c4738ea648717"
-    },
-    {
-      "path": "./areas/waterfall-valley/wildlife.js",
-      "revision": "d2d5cd34c17ae3a8cd61c331c0b87ad7d6414d30b397303e03d341ff8300cd11"
-    },
-    {
-      "path": "./areas/wooden-house/cleaning.js",
-      "revision": "19ade4f2e7fd42421cecc689621e9bcf1e3d3428cb6d5ca5602d4f21ca279206"
-    },
-    {
-      "path": "./areas/wooden-house/clearance.js",
-      "revision": "9e16be8396da19d72e9dc612764e6556e80bfb420729f8983374bbaa2989618b"
-    },
-    {
-      "path": "./areas/wooden-house/family-effects.js",
-      "revision": "6bc9d2832a53882e7e72613660048d2e6e9d51febfb200d600486a03af752903"
-    },
-    {
-      "path": "./areas/wooden-house/family-humanoid.js",
-      "revision": "7a1c969f2787070560ac9a3fb8c11edd35a0e2e1174161211a3626ddc17ed420"
-    },
-    {
-      "path": "./areas/wooden-house/family.js",
-      "revision": "02e9cd4bcb9c6339c43076940553845de961c543ddf5ed0fb2499d1ac9d2a5a7"
-    },
-    {
-      "path": "./areas/wooden-house/furniture.js",
-      "revision": "79e81874ff4ab97f9ecea75db77e4d374db721965850e44e64045fa5c460a8ba"
-    },
-    {
-      "path": "./areas/wooden-house/garden.js",
-      "revision": "a60ad19ea6f93053aa303b9fa9f9eed6e9b6fb751aa9d5bcc56c5f34c2701a34"
-    },
-    {
-      "path": "./areas/wooden-house/index.js",
-      "revision": "d78cdfdba3cec55f3c07680eac93c2d8ed012d3f366911be74c61a07527b3df3"
-    },
-    {
-      "path": "./areas/wooden-house/interior.js",
-      "revision": "ad3fa5184bc3faba83d7af26259783ae89ae5f8fc0f8f3a0458d30a64a6d431c"
-    },
-    {
-      "path": "./areas/wooden-house/layout.js",
-      "revision": "7b04b14925dc039007e3f426e287b8296287494c217c140f6714d8b923fcf725"
-    },
-    {
-      "path": "./areas/wooden-house/metadata.js",
-      "revision": "15191c9d95c73fdfb2e2bc4984fbf7ef9e0da931140e92d47ba9cfa5f3af7496"
-    },
-    {
-      "path": "./areas/wooden-house/music.js",
-      "revision": "b60d4bd55d36f22b3e1afd59a99f44e2f99d04e178cbdc71edeb492470e83bc3"
-    },
-    {
-      "path": "./areas/wooden-house/neighborhood.js",
-      "revision": "508bfd2b361be8a6d64db153bc89bc252f1f79ffd97ea82e4de862ccc92f98fa"
-    },
-    {
-      "path": "./areas/wooden-house/playground.js",
-      "revision": "84fd0ec698758782ba24b67fdcd7c90d6040429c270bd32cfaa89f6fe71382ac"
-    },
-    {
-      "path": "./areas/wooden-house/upstairs-decor.js",
-      "revision": "1a5eca45bd71473813f98e370ef547d6745a26c9469ee21a5978f6a43d27b365"
-    },
-    {
-      "path": "./areas/wooden-house/wooden-house.jpg",
-      "revision": "bc78128ff3e239c9e6810300f1fe95f1dc5826497dbe7b519481b05d4951b06d"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -1322,16 +58,8 @@
       "revision": "b27df2db398c99e96cdd44cb6e307c720bda68b5d734da43d0dc53507440f0d7"
     },
     {
-      "path": "./character-lab/humanoid.json",
-      "revision": "05e8da04b968798e45fc8cf50763ad5abe5de26496c9f1a79fe26b6d17954c20"
-    },
-    {
-      "path": "./core/animation-distance.js",
-      "revision": "520eb073a99617320285fb4e598429fa778759a4907de3419b58674669a05f2f"
-    },
-    {
       "path": "./core/area-picker.js",
-      "revision": "9a504839f7cd34bb7882c10e029087aa7c9119e212da66381c81977bf63361bd"
+      "revision": "0b9548fb695f210a0b91282bd50e4bc775ad479e93ff0c9b80505a6f6ea8f9e4"
     },
     {
       "path": "./core/area-registry.js",
@@ -1346,28 +74,8 @@
       "revision": "20f75c3d8c74e3df76f92228475ba9f1f1bcbb8cdfd4c0e5de372fb24d794c9f"
     },
     {
-      "path": "./core/collision-grid.js",
-      "revision": "3fcf34bdd5faadb238f04ab6880a1d367b97aa82cbd524ca144caccc88f5442b"
-    },
-    {
-      "path": "./core/controls.js",
-      "revision": "99d85a7bbac9db3785e47fe55771da0b439f6190664ffe336353553e9bf83531"
-    },
-    {
-      "path": "./core/coordinate-picker.js",
-      "revision": "99704df5913c6effc7b6131bedb06a1ef0c25480cf83653241a3a3e3f5a1d37c"
-    },
-    {
       "path": "./core/drag-drop.js",
       "revision": "f6052c7beeff8ff8a53c04d549d4b262b34c89830a60f59cd0e106e18fbfab49"
-    },
-    {
-      "path": "./core/drone-view.js",
-      "revision": "fef0b736843585a80d64687566b5948d0ca0d7b8fe3613da866da520c477f6a7"
-    },
-    {
-      "path": "./core/dynamic-missions.js",
-      "revision": "ec234f0e66703f0a5e45e4ef6366c8409c36d8fc5b3a2f3acf790c4e9cf4e0f2"
     },
     {
       "path": "./core/environment-animation.js",
@@ -1379,127 +87,15 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "0a7fbe87187a762ce559829e6748fc5792ffbe225a267db0d0b2a55020f5e6e1"
+      "revision": "e5435b2c8484c5ac513f01b08e9b3dff51d5d8eb38d2d946465bd2bd949bd203"
     },
     {
       "path": "./core/geometry.js",
       "revision": "98cc457fd52fffedfde4991329bae9ce4ad5eef03050efcd3c5b43366dc1cb78"
     },
     {
-      "path": "./core/hud.js",
-      "revision": "5b65fdd1baa1230c2a8a33d0b246564f7decaea286cd1f8e1853db37fc0e8fac"
-    },
-    {
-      "path": "./core/humanoid/accessory.js",
-      "revision": "466da5c57760ba40885e05984b316d0bdaedd30ef27c6c25155cefbb1d6cd60f"
-    },
-    {
-      "path": "./core/humanoid/animation-controller.js",
-      "revision": "6a0d570bc02a767281273a31a21a35a91855709b56c5ba15e0e8e8347368b788"
-    },
-    {
-      "path": "./core/humanoid/animation-face.js",
-      "revision": "c1b7eecc25f67f809b687004d121dfcf6c575ab5e904b63e7345106652f085d6"
-    },
-    {
-      "path": "./core/humanoid/animation-library.js",
-      "revision": "43225e35689a7b260554cfb1c025bd0c3d0f740c7c63419d62a2d6537cad514d"
-    },
-    {
-      "path": "./core/humanoid/animation.js",
-      "revision": "211c4a65119da70343842bf2ff1590cb03f20220b87a92136a7ab973d347d78d"
-    },
-    {
-      "path": "./core/humanoid/asset-validation.js",
-      "revision": "5848f2921eb002d8b64346f45470654103e6b39cdf026c36b3aa0300e36f4a24"
-    },
-    {
-      "path": "./core/humanoid/body.js",
-      "revision": "ab076e09314447a10928c913df03f2773860d7fb2a73aead2e0a7ae8965ded71"
-    },
-    {
-      "path": "./core/humanoid/character-builder.js",
-      "revision": "7a2a1cee7d362cc53308258c6b48f71daa50105ae666b11b8480348f8341f92a"
-    },
-    {
-      "path": "./core/humanoid/character-config.js",
-      "revision": "db6ab5a364eb025f44ed0644ce4459548d4c5a7e74c2fb476267d2d9e81392c4"
-    },
-    {
-      "path": "./core/humanoid/costume.js",
-      "revision": "106fe04d53d5a963914987708ce74a355c14913d8339beaa33f0e3b9548954f1"
-    },
-    {
-      "path": "./core/humanoid/equipment-visibility.js",
-      "revision": "bb2c122e1ba2198991459b034b4dcc92dcd0137672a0f55a4e546adc2d8ceacd"
-    },
-    {
-      "path": "./core/humanoid/equipment.js",
-      "revision": "0acce1520aac2f0009d7941294a9556a73705d4e15a82de02dffbc5041dc828d"
-    },
-    {
-      "path": "./core/humanoid/garment.js",
-      "revision": "4fa70c2d656118404fc89c9526ba13630ce3515235bab71447ff819b653d389e"
-    },
-    {
-      "path": "./core/humanoid/geometry.js",
-      "revision": "1f3a41927bb3df2d449d6cd263d12d270216acf12b769fc29607f915d44fff8d"
-    },
-    {
-      "path": "./core/humanoid/head.js",
-      "revision": "e7711addd49dd73dc762b81bdedc6308e0b9ae98c78b99d83b8fc7372ff3db44"
-    },
-    {
-      "path": "./core/humanoid/headwear.js",
-      "revision": "34825b72d5a77cb731b8d9e6e9ad240d90ef1f7edd389c185ee2071e301236de"
-    },
-    {
-      "path": "./core/humanoid/ik.js",
-      "revision": "73fe270285e70bdaa53be5f7cd4d54a590a385f9caf6e335b4d97d59c8ec26a3"
-    },
-    {
-      "path": "./core/humanoid/materials.js",
-      "revision": "61e2857b6fd078af84bd6ec0b4fbf9ff561a9b743bfc7aa8ebc986ea9f5f2732"
-    },
-    {
-      "path": "./core/humanoid/pose.js",
-      "revision": "7023bacfcc2fe17eac7a84f6e231b527f6b1754fe02a18f3ba344bd9cd802eb0"
-    },
-    {
-      "path": "./core/humanoid/profile.js",
-      "revision": "4f762596b1022987cec3b800378f984f2c4c6a932dd151a7f65ce47db115d5fc"
-    },
-    {
-      "path": "./core/humanoid/rig.js",
-      "revision": "284025933b9aa6ff8ee8d5933cb6f56c918539815bddf862348a0645d9d51880"
-    },
-    {
-      "path": "./core/humanoid/walk.js",
-      "revision": "abeac7e65f26cc45c3946090c101523a8a4f6082832c644c42d3f3556015eb56"
-    },
-    {
-      "path": "./core/interactions.js",
-      "revision": "8b9305afc7264077d37174f576ba9359d6f50b20e480adbf30edad9395885260"
-    },
-    {
       "path": "./core/interactive-scenes.js",
       "revision": "7f8f15047a3ec91274f6ce5777053d840b2b8f7fdcc8bd1476957844099ca0a2"
-    },
-    {
-      "path": "./core/level-progress.js",
-      "revision": "838a779e32f6dea01ad1361ec94f5ac5cd607926aeba22dfa6375395f53a67d4"
-    },
-    {
-      "path": "./core/mission-checkpoint.js",
-      "revision": "8c307334f2bdc022b0911019aa6a5a4175e1da5829c45d871e2cc3d77d6a8d29"
-    },
-    {
-      "path": "./core/missions.js",
-      "revision": "87e5f23b3bee4d2dc49f215f49065f5f46013c50597ca74d55333b9bddb31faf"
-    },
-    {
-      "path": "./core/movement.js",
-      "revision": "ba4909ef0ed971c6606a48c08f3e743dcf32a146f149034e7aa8581509b11228"
     },
     {
       "path": "./core/object-animation.js",
@@ -1522,24 +118,12 @@
       "revision": "f04a6dbc324596021fdfa225019e6b61e8d25d8dfa851d9b6e1ddfe8beb87bda"
     },
     {
-      "path": "./core/objects/civilian-cars.js",
-      "revision": "701c0053f61e70961884355bf855ebba2527aca2744f1404977321ccb0b7f3d9"
-    },
-    {
       "path": "./core/objects/flower-recipes.js",
       "revision": "38c79aada60dc4b7c5e34ca61df719d4609a975b5bb51b9a8037ba2a6eb7786a"
     },
     {
       "path": "./core/objects/grass-geometries.js",
       "revision": "2a7f3c614460c04cf63d62dda2320582ac351cabec021c171ba427eb3e98671b"
-    },
-    {
-      "path": "./core/objects/index.js",
-      "revision": "27eb284830805da3d62daf5697fef0096bbdc409e9c29e28cb6f60072f4136b5"
-    },
-    {
-      "path": "./core/objects/motorcycles.js",
-      "revision": "b21caa75e3e674fd1b89997276fd1496f9bdfd089afb5b2530c3072619070cbf"
     },
     {
       "path": "./core/objects/rabbits.js",
@@ -1550,44 +134,20 @@
       "revision": "3dc89869cf0c683f4ce634ce38402796e3c2332ba774ad80d9a476dff05f2e81"
     },
     {
-      "path": "./core/objects/static-batch.js",
-      "revision": "c210ed3de587bcdff91b4e3ddd3eb8b9b65684017f81895dd0bd9e0dd45449db"
-    },
-    {
-      "path": "./core/objects/tree-batch.js",
-      "revision": "5b960586f9a7cec26b418e42f37db172f32f97802fd7df9635c75bc976e51179"
-    },
-    {
       "path": "./core/objects/trees.js",
       "revision": "4e0d3f2df654058020bab9cc486b390c7e69795599b756f48cf9f805ea2b08af"
-    },
-    {
-      "path": "./core/objects/vegetation-batch.js",
-      "revision": "65c170d3d42c1b079795c4067a6e00849fa4c0210b1479a078cf8a584d2c655b"
     },
     {
       "path": "./core/objects/vegetation.js",
       "revision": "c7d947634abce598abbbc5a08a4e52efb3602a2c7d62dc59f60ff7569fbaa556"
     },
     {
-      "path": "./core/player.js",
-      "revision": "1425a705439b0ff651f888568312d1f94ac6195f2c4402e5f8070d391048f251"
-    },
-    {
       "path": "./core/random.js",
       "revision": "e5d9abe5101eefca34b96f55621dfdc2f74d3202716b0b132793e5c86b921806"
     },
     {
-      "path": "./core/render-layers.js",
-      "revision": "a7fe3a828d9e1ef611de320f63e80c3a1fb3eaae88415d295c15f468b6e00785"
-    },
-    {
       "path": "./core/renderer.js",
-      "revision": "82d3915d07906fe27a873f93801b0b6d9c60c969165cfa6980ebdc02d0d54336"
-    },
-    {
-      "path": "./core/room-occlusion.js",
-      "revision": "9d83e0819f7d80e01cf699b348591fbbe29a1efefded00233ea0db58e811c13a"
+      "revision": "8fcdde06de48d485361f779ada6a031209802d23dc2c87b90bbe5fb59c7f8600"
     },
     {
       "path": "./core/scene-camera.js",
@@ -1595,7 +155,7 @@
     },
     {
       "path": "./core/scene-exporter.js",
-      "revision": "ca487db9f3f74f7f1379030dcadc8636400a8873342f3ff1693d1677e74aac85"
+      "revision": "892a6de765c77f865faaf89b71ebd5b21d9224faec21b4d3d11161b5820a4c78"
     },
     {
       "path": "./core/scene-framing.js",
@@ -1606,28 +166,20 @@
       "revision": "2976336697237be3003d9a1342b3c34eb7955a7102066947f622312980a20945"
     },
     {
-      "path": "./core/spatial-geometry.js",
-      "revision": "da7abbf8295aa388a8e78c8d87cff10a603ca72b5512fc2db581329b9ae74abb"
-    },
-    {
       "path": "./core/tap-interactions.js",
       "revision": "8afedca158ce5d92a868a2081f7bf07a9249b1725ba2f3ab7ea43c79d0a0f2ba"
     },
     {
-      "path": "./core/vehicle-driving.js",
-      "revision": "d57376e8d857c9af1fa1de5e56a86deb7f045afea1fbf205a81f4dcbcb8b4f0b"
-    },
-    {
       "path": "./core/world-manager.js",
-      "revision": "b554858485be679c3f05f2fedaf490b0d88318cca6f3c5291ef4a9e49ac9cb2e"
+      "revision": "25ec986f3c95e5e10dde6f11119f6db0f4969ff7441f35e71d2828eeb676d9e1"
     },
     {
       "path": "./game.js",
-      "revision": "c0f27ce32da965d98d53cecf7040393943d70905edc95b0281c0b0fc029dfba0"
+      "revision": "f9e98550f5dab384fe49087a5ed48fe33348150b3fdf59e8a60270cc9d0cfe22"
     },
     {
       "path": "./index.html",
-      "revision": "00d945286500b366c204ec4316a5bc474b3a5bc7b92410af6f7a4b21d4fc9a92"
+      "revision": "160c045e38dfede82b1d7107f01421f06f8fdb8849f3c92062078d9e777d0318"
     },
     {
       "path": "./manifest.webmanifest",
@@ -1680,82 +232,6 @@
   ],
   "onDemandFiles": [
     {
-      "path": "./areas/secret-apartment/basement-props.js",
-      "revision": "2e822bb684cfdd631e413548b84c104e774acf88fb2ad344ca395a814f050476"
-    },
-    {
-      "path": "./areas/secret-apartment/basement.js",
-      "revision": "26f7985800725e25901c9948e694eff0b71f62962da3409bdd230bc08c7ab5ff"
-    },
-    {
-      "path": "./areas/secret-apartment/car-door.js",
-      "revision": "7116112899878b866d03b1217396fe7e100df92124e8c812cecec7a791d4ff2d"
-    },
-    {
-      "path": "./areas/secret-apartment/cinematic.js",
-      "revision": "3cf6a9048e95e3e6f425869ef5de413d7283aea0adaec71fe4727b53d665df22"
-    },
-    {
-      "path": "./areas/secret-apartment/corridor.js",
-      "revision": "13374a63957185e2999363a3cd8c3c30dc1cd3fd29f552ffedb83f72e805bd71"
-    },
-    {
-      "path": "./areas/secret-apartment/elevator.js",
-      "revision": "e89769fe7259dda2606ab0b4593cc3d127d2978527bd242294cee431ad0db436"
-    },
-    {
-      "path": "./areas/secret-apartment/floor17.js",
-      "revision": "1ec2fed06072e6f4d32cf67a4e926f2af467c4a96c49af51233ae31108f465c7"
-    },
-    {
-      "path": "./areas/secret-apartment/floor8.js",
-      "revision": "4bcc2a1fe25dc7d083af3ff11e75ee4cee361de051ba37b967915265aaffd38c"
-    },
-    {
-      "path": "./areas/secret-apartment/geometry.js",
-      "revision": "93a97976b1f3e2d09660fda716854dae24e6c28e220d90463930c0171105003a"
-    },
-    {
-      "path": "./areas/secret-apartment/gym.js",
-      "revision": "e824751e567da4c1374c637b456baab9bb79ba4cdf0b69ebd1b27f047a7a4cd4"
-    },
-    {
-      "path": "./areas/secret-apartment/index.js",
-      "revision": "fcfde41c3290bf65add0e2dc02442d33565c47c440b2bd3fe05dc1cf5579beda"
-    },
-    {
-      "path": "./areas/secret-apartment/metadata.js",
-      "revision": "8c30ad0ef6c872018d4d9ab647a695589bc150373fe3bb337240efb6a4600de9"
-    },
-    {
-      "path": "./areas/secret-apartment/missions.js",
-      "revision": "0a6d58a686e56ab30cf4b6d24e1d8b839a58675a3342790d3eb317a2b6c0730d"
-    },
-    {
-      "path": "./areas/secret-apartment/music.js",
-      "revision": "9c2f79dbdd26098b3d711db67df0a1b658cc3d083f8b26a85512ab57f6be8c96"
-    },
-    {
-      "path": "./areas/secret-apartment/pool.js",
-      "revision": "f275ed6087c04e6254c7f3862809a5f42387cf7059f60386871bcb9843a8f9ff"
-    },
-    {
-      "path": "./areas/secret-apartment/sedan-details.js",
-      "revision": "367237f96bdffef7767ef9cfe07a1ae4c2d7c174b4800707f7212264e1d1d159"
-    },
-    {
-      "path": "./areas/secret-apartment/terrace-doors.js",
-      "revision": "e52aadf9b0ce73ad0fdb2c924c086c0b2c3dd3c7078296481da62f24bbedb061"
-    },
-    {
-      "path": "./areas/secret-apartment/terrace-props.js",
-      "revision": "77f60cb09b94f8e6563e8c46cfbb81c7705ee9971981665dbf17919f241d2c4c"
-    },
-    {
-      "path": "./areas/secret-apartment/unit17e.js",
-      "revision": "c5f56317b7c6259ed3e199ab1d34fe5c43a06ee71effe11b1027bb606b09c016"
-    },
-    {
       "path": "./character-lab/ai-client.js",
       "revision": "4b43a868f48df3ab67db42815173a0a6a9e4066f0a80f518ee76110e3e233821"
     },
@@ -1794,6 +270,10 @@
     {
       "path": "./character-lab/headwear.js",
       "revision": "f9022ad322adb7aa06180a9de35d5a4d26906f8a7e54fcc7ecb2c3de8faef168"
+    },
+    {
+      "path": "./character-lab/humanoid.json",
+      "revision": "05e8da04b968798e45fc8cf50763ad5abe5de26496c9f1a79fe26b6d17954c20"
     },
     {
       "path": "./character-lab/lab.css",
@@ -1874,6 +354,86 @@
     {
       "path": "./character-lab/viewer.js",
       "revision": "b20e9d24cfad9ec7ba46e9d06f823b2fc685010aeb8cc624ab497ddf3f655d7d"
+    },
+    {
+      "path": "./core/humanoid/accessory.js",
+      "revision": "466da5c57760ba40885e05984b316d0bdaedd30ef27c6c25155cefbb1d6cd60f"
+    },
+    {
+      "path": "./core/humanoid/animation-controller.js",
+      "revision": "6a0d570bc02a767281273a31a21a35a91855709b56c5ba15e0e8e8347368b788"
+    },
+    {
+      "path": "./core/humanoid/animation-face.js",
+      "revision": "c1b7eecc25f67f809b687004d121dfcf6c575ab5e904b63e7345106652f085d6"
+    },
+    {
+      "path": "./core/humanoid/animation-library.js",
+      "revision": "43225e35689a7b260554cfb1c025bd0c3d0f740c7c63419d62a2d6537cad514d"
+    },
+    {
+      "path": "./core/humanoid/animation.js",
+      "revision": "211c4a65119da70343842bf2ff1590cb03f20220b87a92136a7ab973d347d78d"
+    },
+    {
+      "path": "./core/humanoid/asset-validation.js",
+      "revision": "5848f2921eb002d8b64346f45470654103e6b39cdf026c36b3aa0300e36f4a24"
+    },
+    {
+      "path": "./core/humanoid/body.js",
+      "revision": "ab076e09314447a10928c913df03f2773860d7fb2a73aead2e0a7ae8965ded71"
+    },
+    {
+      "path": "./core/humanoid/character-builder.js",
+      "revision": "7a2a1cee7d362cc53308258c6b48f71daa50105ae666b11b8480348f8341f92a"
+    },
+    {
+      "path": "./core/humanoid/character-config.js",
+      "revision": "db6ab5a364eb025f44ed0644ce4459548d4c5a7e74c2fb476267d2d9e81392c4"
+    },
+    {
+      "path": "./core/humanoid/equipment-visibility.js",
+      "revision": "bb2c122e1ba2198991459b034b4dcc92dcd0137672a0f55a4e546adc2d8ceacd"
+    },
+    {
+      "path": "./core/humanoid/equipment.js",
+      "revision": "0acce1520aac2f0009d7941294a9556a73705d4e15a82de02dffbc5041dc828d"
+    },
+    {
+      "path": "./core/humanoid/garment.js",
+      "revision": "4fa70c2d656118404fc89c9526ba13630ce3515235bab71447ff819b653d389e"
+    },
+    {
+      "path": "./core/humanoid/geometry.js",
+      "revision": "1f3a41927bb3df2d449d6cd263d12d270216acf12b769fc29607f915d44fff8d"
+    },
+    {
+      "path": "./core/humanoid/head.js",
+      "revision": "e7711addd49dd73dc762b81bdedc6308e0b9ae98c78b99d83b8fc7372ff3db44"
+    },
+    {
+      "path": "./core/humanoid/headwear.js",
+      "revision": "34825b72d5a77cb731b8d9e6e9ad240d90ef1f7edd389c185ee2071e301236de"
+    },
+    {
+      "path": "./core/humanoid/ik.js",
+      "revision": "73fe270285e70bdaa53be5f7cd4d54a590a385f9caf6e335b4d97d59c8ec26a3"
+    },
+    {
+      "path": "./core/humanoid/materials.js",
+      "revision": "61e2857b6fd078af84bd6ec0b4fbf9ff561a9b743bfc7aa8ebc986ea9f5f2732"
+    },
+    {
+      "path": "./core/humanoid/profile.js",
+      "revision": "4f762596b1022987cec3b800378f984f2c4c6a932dd151a7f65ce47db115d5fc"
+    },
+    {
+      "path": "./core/humanoid/rig.js",
+      "revision": "284025933b9aa6ff8ee8d5933cb6f56c918539815bddf862348a0645d9d51880"
+    },
+    {
+      "path": "./core/humanoid/walk.js",
+      "revision": "abeac7e65f26cc45c3946090c101523a8a4f6082832c644c42d3f3556015eb56"
     },
     {
       "path": "./move.html",
