@@ -10,6 +10,7 @@ export function createObjectAction(duration){
     start({restart=false}={}){if(remaining>0&&!restart)return false;remaining=duration;return true;},
     update(dt){if(Number.isFinite(dt)&&dt>0)remaining=Math.max(0,remaining-dt);},
     reset(){remaining=0;},
+    restore(value){remaining=Math.max(0,Math.min(duration,value));},
   };
 }
 export function advanceProgress(progress,dt,duration,direction=1){

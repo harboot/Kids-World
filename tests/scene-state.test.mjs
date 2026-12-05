@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import {createRabbitHillScene} from '../areas/flower-garden/rabbit-hill-scene.js';
+import {createObjectQueue} from '../core/object-queue.js';
+import {createSceneStateManager,markSceneIntroCompleted,hasSceneIntroCompleted} from '../core/scene-state.js';
+
+test('rebuilt Rabbit Hill retains partial queue, rabbit home and collected fruit',()=>{
+  const make=()=>createRabbitHillScene(THREE,{touch:true,signal:{aborted:false},reducedMotion:()=>true});
+  const scene=make(),queue=createObjectQueue(scene.objectQueue);
+  const locations=[[-4,-3],[-6,0],[6,0],[-2,1],[-5,2],[5,1],[-3,-1],[3,-1],[-2,3],[-1,0]];
+  for(const [x,z] of locations)assert.equal(queue.place(queue.current,{point:new THREE.Vector3(x,0,z)}),true);
+  markSceneIntroCompleted(scene);
+  const tree=scene.tapTargets.find(t=>t.id==='hill-apple-tree');
+  assert.equal(tree.onTap(),true);for(let i=0;i<10;i++)scene.update(.1);
+  const apple=scene.scene.getObjectByName('Fallen apple 0');
+  assert.equal(apple.visible,true);
+  const basket=scene.dragTargets.find(t=>t.id==='hill-apple-basket'),zone=scene.dropZones.find(z=>z.id==='hill-basket-ground');
+  assert.equal(zone.onDrop(basket,{point:apple.position.clone()}),true);
+  for(let i=0;i<5;i++)scene.update(.1);
+  assert.equal(apple.visible,false);
+  const states=createSceneStateManager();states.save('flower-garden','rabbit-hill',scene);
+  const rebuilt=make();states.restore('flower-garden','rabbit-hill',rebuilt);
+  const restored=createObjectQueue(rebuilt.objectQueue);
+  assert.equal(restored.remaining,3);assert.equal(hasSceneIntroCompleted(rebuilt),true);
+  assert.equal(restored.current.id,'move-rabbit-1');
+  const rabbit=rebuilt.dragTargets.find(t=>t.id==='move-rabbit-0').object,home=rabbit.position.clone();
+  rebuilt.update(.1);assert.ok(rabbit.position.distanceTo(home)<1e-6);
+  assert.equal(rebuilt.scene.getObjectByName('Fallen apple 0').visible,false);
+  assert.equal(rebuilt.tapTargets.find(t=>t.id==='hill-apple-tree').onTap(),true);
+  assert.equal(rebuilt.scene.getObjectByName('Fallen apple 1').visible,true);
+});

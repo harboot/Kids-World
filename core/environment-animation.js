@@ -5,6 +5,7 @@ export function createEnvironmentClock(reducedMotion=()=>false){
     get time(){return time;},
     update(dt){if(reducedMotion?.()||!Number.isFinite(dt)||dt<=0)return false;time+=dt;return true;},
     reset(){time=0;},
+    restore(value){time=value;},
   };
 }
 export function wrappedDrift(origin,time,speed,min,max){

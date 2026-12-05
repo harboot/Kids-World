@@ -77,6 +77,8 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
     dragTargets:[dragTarget],dropZones:[{id:'squirrel-ground',sceneId:'rabbit-hill',object:terrainMesh,
       accepts:t=>t===dragTarget,onDrop(t,hit){const p=placement.resolve(squirrel,hit.point,{margin:.42});if(!p)return false;squirrel.position.copy(p);return true;}}],
     update(dt){reaction.update(dt);if(clock.update(dt))pose();squirrelPose();},
+    captureState(){return {time:clock.time,reaction:reaction.remaining};},
+    restoreState(state){clock.restore(state.time);reaction.restore(state.reaction);dragging=false;pose();squirrelPose();},
     reset(){clock.reset();reaction.reset();dragging=false;squirrel.position.set(homeX,ground(homeX,homeZ),homeZ);squirrel.rotation.y=.45;pose();squirrelPose();}};
 }
 

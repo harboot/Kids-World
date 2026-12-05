@@ -1,3 +1,4 @@
+import {captureTransform,restoreTransform} from '../../core/scene-state.js';
 import { createOrchardTreeModel } from '../../core/objects/trees.js';
 import { addGroup } from '../../core/geometry.js';
 import { createObjectAction } from '../../core/object-animation.js';
@@ -94,6 +95,14 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
       }
       if(dragging)collectNearby();
       // Fruit stays on the ground or in the basket until scene reset.
+    },
+    captureState(){return {count,shake:shake.remaining,stored:stored.map(f=>f.visible),
+      fruits:fruits.map(f=>({state:f.state,elapsed:f.elapsed,slot:f.slot,start:f.start.toArray(),end:f.end.toArray(),branch:f.branch.visible,object:captureTransform(f.object)}))};},
+    restoreState(state){
+      dragging=false;count=state.count;shake.restore(state.shake);
+      stored.forEach((f,i)=>f.visible=state.stored[i]);
+      fruits.forEach((f,i)=>{const data=state.fruits[i];f.state=data.state;f.elapsed=data.elapsed;f.slot=data.slot;
+        f.start.fromArray(data.start);f.end.fromArray(data.end);f.branch.visible=data.branch;restoreTransform(f.object,data.object);});
     },reset,
   };
 }

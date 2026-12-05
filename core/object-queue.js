@@ -1,3 +1,4 @@
+import { getQueueIndex, setQueueIndex, clearQueueIndex } from './scene-state.js';
 // Sequential, scene-owned objects. Only the current item can be placed.
 export function validateObjectQueue(entries, scene) {
   if(!Array.isArray(entries))throw new TypeError('Expected object queue');
@@ -22,7 +23,7 @@ export function createObjectQueue(entries,{onChange=()=>{}}={}){
   const current=()=>closed?null:items[index]??null;
   function reset(){
     if(closed)return;
-    index=0;
+    index=0;setQueueIndex(entries,index);
     items.forEach((item,i)=>{item.object.position.copy(initial[i].position);item.object.visible=false;item.object.updateMatrixWorld(true);});
     onChange(current());
   }
@@ -35,16 +36,18 @@ export function createObjectQueue(entries,{onChange=()=>{}}={}){
       item.object.position.copy(before);item.object.visible=false;item.object.updateMatrixWorld(true);return false;
     }
     item.object.visible=true;item.object.updateMatrixWorld(true);
-    index++;onChange(current());return true;
+    index++;setQueueIndex(entries,index);onChange(current());return true;
   }
   function close(){
     if(closed)return;
-    closed=true;
+    closed=true;clearQueueIndex(entries);
     // The scene owns these roots and resources. Never dispose them here.
     items.forEach((item,i)=>{if(i>=index)item.object.visible=initial[i].visible;});
     onChange(null);
   }
-  reset();
+  const saved=getQueueIndex(entries);
+  if(saved===undefined)reset();
+  else {index=saved;onChange(current());}
   return {get current(){return current();},get remaining(){return closed?0:items.length-index;},place,reset,close};
 }
 
