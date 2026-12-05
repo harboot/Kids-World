@@ -1,5 +1,5 @@
 {
-  "version": "1bf533df268d955745010ffe5c12142ec9c5be1ff6cd3f4d4c7f86447db5c4dd",
+  "version": "16794fc854234c6e147d2da7da8e0f25ed21216371ca56c7d73ee66b6531ef71",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "2733c9b43756d7c77d6553cf38e6eb0a8e500581bcc93f87494cf8ac78add0bf"
+      "revision": "9019d855d4dc9e3ef8ec45f9cb01353338be9a7f1a1fa537109b46ffe59cabb7"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
