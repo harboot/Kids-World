@@ -3,15 +3,9 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { addGroup, addMesh, paintCanvasTexture, rectangleBounds } from '../core/geometry.js';
 import { seededRandom } from '../core/random.js';
-import { createScenery } from '../areas/arendelle-village/scenery.js';
 
-test('centered bounds use the original axis edges and retain village quarter-turn footprints', () => {
+test('centered bounds use the original axis edges', () => {
   assert.deepEqual(rectangleBounds(-2, 4, 6, 3), { left: -5, right: 1, front: 2.5, back: 5.5 });
-  const obstacles = [];
-  const kit = createScenery(THREE, new THREE.Scene(), null, obstacles);
-  const house = kit.group('House', 10, 2, 20, Math.PI / 2);
-  kit.solid(house, 6, 4, 5, 2, 1);
-  assert.deepEqual(obstacles, [{ left: 9, right: 13, front: 15, back: 21, height: 7, staticCollision: true }]);
 });
 
 test('mesh and group placement retain local transforms and use the supplied resources', () => {

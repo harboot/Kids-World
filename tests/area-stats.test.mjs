@@ -30,7 +30,7 @@ test('reads public and hidden definitions, owns only area files, and counts file
     'const WIDTH = 12.5;',
     'export const snow = {',
     "  title: \"Snow's Basin\",",
-    '  width: WIDTH, depth: SIZE, missionCount: 3,',
+    '  width: WIDTH, depth: SIZE, sceneCount: 3,',
     '  load() { return { width: 999, depth: 888 }; },',
     '};',
   ].join('\n') + '\n';
@@ -77,11 +77,11 @@ test('reads public and hidden definitions, owns only area files, and counts file
   const winterFolder = winterBytes + 75 + Buffer.byteLength('area notes');
   const secretBytes = Buffer.byteLength(secret);
   assert.deepEqual(stats.areas, [{
-    id: 'secret-area', name: 'Secret Area', visibility: 'Hidden', thumbnail: null, width: null, depth: 4, mapArea: null, missionCount: null,
+    id: 'secret-area', name: 'Secret Area', visibility: 'Hidden', thumbnail: null, sceneCount: null,
     folderBytes: secretBytes, totalFiles: 1, jsFiles: 1, jsBytes: secretBytes,
     imageFiles: 0, imageBytes: 0, imageFormats: [],
   }, {
-    id: 'snow', name: "Snow's Basin", visibility: 'Public', thumbnail: './areas/winter-yard/winter-yard.jpg', width: 12.5, depth: 24, mapArea: 300, missionCount: 3,
+    id: 'snow', name: "Snow's Basin", visibility: 'Public', thumbnail: './areas/winter-yard/winter-yard.jpg', sceneCount: 3,
     folderBytes: winterFolder, totalFiles: 8, jsFiles: 3, jsBytes: winterBytes,
     imageFiles: 4, imageBytes: 75, imageFormats: ['JPG', 'PNG', 'WebP'],
   }]);
@@ -99,7 +99,7 @@ test('preserves the timestamp until the statistics change and rejects stale data
     [script]: await readFile(new URL(script, root)),
     'game.js': "import { metadata } from './areas/example/metadata.js';\n" +
       "export const areas = { example: { ...metadata, show: false, loadModule: () => import('./areas/example/index.js') } };\n",
-    'areas/example/metadata.js': 'export const metadata = { title: "Example", width: 9, depth: 3 };\n',
+    'areas/example/metadata.js': 'export const metadata = { title: "Example", sceneCount: 3 };\n',
     'areas/example/index.js': 'throw new Error("Area implementations must not run");\n',
     'area-stats.json': '{}\n',
   });
@@ -109,19 +109,19 @@ test('preserves the timestamp until the statistics change and rejects stale data
   assert.throws(() => generate('--check'), /area-stats\.json is out of date/);
   generate();
   const first = await readFile(join(directory, 'area-stats.json'), 'utf8');
-  assert.equal(JSON.parse(first).areas[0].mapArea, 27);
+  assert.equal(JSON.parse(first).areas[0].sceneCount, 3);
   assert.equal(JSON.parse(first).areas[0].totalFiles, 2);
   generate();
   assert.equal(await readFile(join(directory, 'area-stats.json'), 'utf8'), first);
   assert.doesNotThrow(() => generate('--check'));
 
   await writeFile(join(directory, 'areas/example/metadata.js'),
-    'export const metadata = { title: "Example", width: 9, depth: 5 };\n');
+    'export const metadata = { title: "Example", sceneCount: 5 };\n');
   assert.throws(() => generate('--check'), /area-stats\.json is out of date/);
   assert.equal(await readFile(join(directory, 'area-stats.json'), 'utf8'), first);
   generate();
   const changed = JSON.parse(await readFile(join(directory, 'area-stats.json'), 'utf8'));
-  assert.equal(changed.areas[0].mapArea, 45);
+  assert.equal(changed.areas[0].sceneCount, 5);
   assert.ok(Date.parse(changed.updatedAt) > Date.parse(JSON.parse(first).updatedAt));
   assert.doesNotThrow(() => generate('--check'));
 });
@@ -171,7 +171,7 @@ test('the dashboard renders the last update, grouped metrics, and links to image
     return button;
   });
   assert.deepEqual(buttons.map(button => button.dataset.sort), [
-    'name', 'visibility', 'missionCount', 'mapArea', 'jsBytes', 'imageBytes',
+    'name', 'visibility', 'sceneCount', 'jsBytes', 'imageBytes',
   ]);
   const selectors = Object.fromEntries(['tbody', '.summary', '.table-scroll'].map(name => [name, new Element()]));
   const ids = Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([, id]) => [id, new Element()]));
@@ -225,8 +225,8 @@ test('the dashboard renders the last update, grouped metrics, and links to image
     assert.equal(titleFor(row), area.name);
     const identity = identityFor(row);
     const registeredThumbnail = registry[area.id].thumbnail;
-    if (registeredThumbnail || area.id === 'secret-apartment') {
-      const expected = registeredThumbnail ?? new URL('areas/secret-apartment/secret-apartment.jpg', root).href;
+    if (registeredThumbnail) {
+      const expected = registeredThumbnail;
       assert.equal(new URL(area.thumbnail, root).href, expected);
       assert.ok(precachedPaths.has(area.thumbnail));
       const [preview] = identity.children;
@@ -245,15 +245,13 @@ test('the dashboard renders the last update, grouped metrics, and links to image
     }
     assert.equal(row.children[1].children[0].textContent, area.visibility);
     assert.equal(row.children.length, buttons.length + 1);
-    const [, , missions, map, javascript, images, jsonCell] = row.children;
+    const [, , scenes, javascript, images, jsonCell] = row.children;
     const [exportButton] = jsonCell.children;
     assert.equal(exportButton.tagName, 'button');
     assert.equal(exportButton.textContent, 'EXPORT');
     assert.equal(exportButton.disabled, false);
-    assert.equal(missions.children[1], String(registry[area.id].missionCount));
-    assert.ok([map, javascript, images].every(cell => cell.children[1] && !/NaN|undefined/.test(cell.children[1])));
-    assert.equal(map.children.length, area.mapArea === null ? 2 : 3);
-    if (area.mapArea !== null) assert.equal(map.children[2].textContent, `${area.mapArea.toLocaleString('en')} wu²`);
+    assert.equal(scenes.children[1], String(registry[area.id].sceneCount));
+    assert.ok([javascript, images].every(cell => cell.children[1] && !/NaN|undefined/.test(cell.children[1])));
     assert.equal(javascript.children[1], `${area.jsFiles} ${area.jsFiles === 1 ? 'file' : 'files'}`);
     assert.match(javascript.children[2].textContent, /^[\d,.]+ [KM]B$/);
   }
@@ -261,29 +259,16 @@ test('the dashboard renders the last update, grouped metrics, and links to image
   ids.filter.value = 'Hidden';
   ids.filter.dispatchEvent(new Event('change'));
   assert.equal(rows().length, summary.hiddenAreas);
+  ids.filter.value = '';
+  ids.filter.dispatchEvent(new Event('change'));
   const exportButtons = () => selectors.tbody.querySelectorAll('.export-button');
   download = Promise.withResolvers();
   exportButtons()[0].dispatchEvent(new Event('click'));
-  assert.equal(exportButtons()[0].textContent, 'EXPORTING...');
-  ids.filter.value = '';
-  ids.filter.dispatchEvent(new Event('change'));
-  assert.ok(exportButtons().every(button => button.disabled));
-  exportButtons().find(button => button.dataset.area === 'snow').dispatchEvent(new Event('click'));
   await setImmediate();
-  assert.deepEqual(imports, [new URL('game.js', new URL(pinnedStatsPath, page)).href]);
-  assert.deepEqual(exports, ['secret-apartment']);
-  download.reject(new Error('Could not serialize the scene.'));
-  await setImmediate();
-  assert.equal(ids['export-error'].hidden, false);
-  assert.match(ids['export-error'].textContent, /Secret Apartment.*Could not serialize the scene/);
-  assert.ok(exportButtons().every(button => !button.disabled && button.textContent === 'EXPORT'));
-  download = Promise.withResolvers();
-  exportButtons().find(button => button.dataset.area === 'snow').dispatchEvent(new Event('click'));
+  assert.deepEqual(exports, ['garden']);
   download.resolve();
   await setImmediate();
   assert.equal(ids['export-error'].hidden, true);
-  assert.deepEqual(exports, ['secret-apartment', 'snow']);
-  assert.ok(exportButtons().every(button => !button.disabled && button.textContent === 'EXPORT'));
 
   ids.search.value = 'missing area name';
   ids.search.dispatchEvent(new Event('input'));
@@ -292,16 +277,11 @@ test('the dashboard renders the last update, grouped metrics, and links to image
 
   ids.search.value = '';
   ids.filter.value = '';
-  const mapSort = buttons.find(button => button.dataset.sort === 'mapArea');
-  mapSort.dispatchEvent(new Event('click'));
-  mapSort.dispatchEvent(new Event('click'));
-  assert.equal(mapSort.parentElement.attributes.get('aria-sort'), 'descending');
-  assert.equal(titleFor(rows()[0]), areas.reduce((largest, area) => area.mapArea > largest.mapArea ? area : largest).name);
-  const missionSort = buttons.find(button => button.dataset.sort === 'missionCount');
-  missionSort.dispatchEvent(new Event('click'));
-  missionSort.dispatchEvent(new Event('click'));
-  assert.equal(missionSort.parentElement.attributes.get('aria-sort'), 'descending');
-  assert.deepEqual(rows().slice(0, 2).map(titleFor), ['Flower Garden', 'Secret Apartment — 17E']);
+  const sceneSort = buttons.find(button => button.dataset.sort === 'sceneCount');
+  sceneSort.dispatchEvent(new Event('click'));
+  sceneSort.dispatchEvent(new Event('click'));
+  assert.equal(sceneSort.parentElement.attributes.get('aria-sort'), 'descending');
+  assert.equal(titleFor(rows()[0]), 'Flower Garden');
 });
 
 

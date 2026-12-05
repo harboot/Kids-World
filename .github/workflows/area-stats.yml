@@ -27,11 +27,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - name: Smoke-test Career City before publishing
-        run: node --test tests/cinematic.test.mjs tests/career-city-load.test.mjs tests/career-city-emergency.test.mjs tests/career-city-courier.test.mjs tests/shared-mission-checkpoint.test.mjs
+      - name: Smoke-test Rabbit Hill before publishing
+        run: node --test tests/cinematic.test.mjs tests/rabbit-hill-load.test.mjs
       - run: node scripts/generate-area-stats.mjs
       - run: node scripts/generate-pwa-manifest.mjs
       - run: node scripts/generate-pwa-manifest.mjs --check
+      - run: node --test tests/area-stats.test.mjs
       - name: Commit generated files and stage the validated release
         id: release
         env:

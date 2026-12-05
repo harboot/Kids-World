@@ -5,7 +5,6 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createHumanoidCharacter } from '../core/humanoid/character-builder.js';
 import { createCharacter } from '../character-lab/character.js';
 import { createAnimationPlayer } from '../character-lab/animation-engine.js';
-import { buildCoolie } from '../areas/kung-fu-hustle/coolie.js';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
 const sample = path => read('character-lab/samples/' + path + '.json');
@@ -199,30 +198,6 @@ test('part hooks replace individual meshes, recalculate clearance and obey indep
   assert.equal(geometryDisposals,1);
   assert.equal(materialDisposals,1);
   assert.ok(part(another,'leftAnkle','boot upper'));
-});
-
-test('Coolie uses shared limbs and fitted sole contacts with his own head and vest', t => {
-  const scene = new THREE.Scene();
-  const { rig } = buildCoolie(THREE,scene,{solid(){}});
-  t.after(rig.dispose);
-  const reference = create(t,rig.config);
-  assert.equal(rig.config.id,'coolie-porter');
-  assert.equal(rig.joints.size,18);
-  assert.equal(rig.sockets.size,9);
-  for (const [joint,name] of [['leftShoulder','upper arm'],['rightElbow','forearm'],['rightWrist','grip palm'],
-    ['leftHip','shorts'],['rightKnee','exposed shin'],['leftAnkle','shoe upper']]) {
-    assert.deepEqual(part(rig,joint,name).geometry.attributes.position.array,
-      part(reference,joint,name).geometry.attributes.position.array);
-  }
-  const head = part(rig,'head','Coolie head');
-  const exposed = new THREE.Color('#b77c55');
-  const paint = head.geometry.attributes.color;
-  assert.ok(Array.from({length:paint.count}, (_, i) => i).some(i =>
-    Math.abs(paint.getX(i)-exposed.r) < 1e-6 && Math.abs(paint.getY(i)-exposed.g) < 1e-6 &&
-    Math.abs(paint.getZ(i)-exposed.b) < 1e-6));
-  assert.ok(part(rig,'chest','Coolie faceted body'));
-  near(floor(rig),.005);
-  near(floor(rig,'right'),.005);
 });
 
 test('female preset fits the shared body and clothing without changing joint IDs', t => {

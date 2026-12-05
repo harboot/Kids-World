@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { civilianCarTypes,civilianCarDimensions,createCivilianCarGeometries,renderCivilianCar,createCivilianCarBatch } from '../core/objects/index.js';
-import { parkingLots } from '../areas/career-city/layout.js';
 
 test('ten shared civilian types have distinct bodies and finite geometry',()=>{
  const geo=createCivilianCarGeometries(THREE);
@@ -19,11 +18,6 @@ test('ten shared civilian types have distinct bodies and finite geometry',()=>{
    assert.equal(collisions.length,1);
  }
  for(const g of Object.values(geo))g.dispose();
-});
-test('Career City parks exactly one of each civilian type with spare bays',()=>{
- const types=parkingLots.flatMap(l=>l.carTypes);
- assert.deepEqual([...types].sort(),[...civilianCarTypes].sort());
- for(const l of parkingLots){assert.equal(l.occupied.length,l.carTypes.length);assert.ok(l.occupied.length<l.bays);}
 });
 test('shared civilian batch supports yaw, scale, paint and optional collisions',()=>{
  const scene=new THREE.Scene(),collisions=[];

@@ -184,7 +184,7 @@
   </header>
   <main class="wrap">
     <h1>Area Statistics</h1>
-    <p class="description">Map dimensions, area file sizes and total website source size.</p>
+    <p class="description">Scene counts, area file sizes and total website source size.</p>
     <dl class="summary" aria-label="Area summary" hidden>
       <div><dt>Last Update</dt><dd id="last-update"></dd></div>
       <div><dt>Public / Hidden Areas</dt><dd id="visibility-counts"></dd></div>
@@ -212,8 +212,7 @@
             <tr role="row">
               <th role="columnheader" scope="col" aria-sort="ascending"><button type="button" data-sort="name">Area Name <span class="sort-icon" aria-hidden="true">↑</span></button></th>
               <th role="columnheader" scope="col"><button type="button" data-sort="visibility">Visibility <span class="sort-icon" aria-hidden="true">↕</span></button></th>
-              <th role="columnheader" scope="col"><button type="button" data-sort="missionCount">Missions <span class="sort-icon" aria-hidden="true">↕</span></button></th>
-              <th role="columnheader" scope="col"><button type="button" data-sort="mapArea" title="Sort by map area">Map Dimensions <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+              <th role="columnheader" scope="col"><button type="button" data-sort="sceneCount">Scenes <span class="sort-icon" aria-hidden="true">↕</span></button></th>
               <th role="columnheader" scope="col"><button type="button" data-sort="jsBytes">JS Size <span class="sort-icon" aria-hidden="true">↕</span></button></th>
               <th role="columnheader" scope="col"><button type="button" data-sort="imageBytes">Image Size <span class="sort-icon" aria-hidden="true">↕</span></button></th>
               <th role="columnheader" scope="col" class="json-heading">JSON</th>
@@ -240,7 +239,6 @@
       ? `${number.format(bytes / 1_000_000)} MB`
       : `${number.format(bytes / 1_000)} KB`;
     const units = value => value === null ? unavailable : number.format(value);
-    const squareUnits = value => value === null ? unavailable : `${units(value)} wu²`;
 
     const search = document.getElementById('search');
     const filter = document.getElementById('filter');
@@ -355,12 +353,9 @@
       visibility.setAttribute('role', 'cell');
       visibility.append(badge);
 
-      const dimensions = area.width === null && area.depth === null
-        ? unavailable : `${units(area.width)} × ${units(area.depth)} wu`;
       const files = `${number.format(area.jsFiles)} ${area.jsFiles === 1 ? 'file' : 'files'}`;
       for (const [heading, main, detail] of [
-        ['Missions', units(area.missionCount), ''],
-        ['Map Dimensions', dimensions, area.mapArea === null ? '' : squareUnits(area.mapArea)],
+        ['Scenes', units(area.sceneCount), ''],
         ['JS Size', files, size(area.jsBytes)],
         ['Image Size', size(area.imageBytes)],
       ]) {
@@ -394,7 +389,7 @@
         (!filter.value || area.visibility === filter.value)).sort(compareAreas);
       body.replaceChildren(...matching.map(areaRow));
       status.textContent = matching.length
-        ? `Showing ${number.format(matching.length)} of ${number.format(areas.length)} areas · wu = world units`
+        ? `Showing ${number.format(matching.length)} of ${number.format(areas.length)} areas`
         : 'No areas match your search and visibility filter.';
       for (const button of sortButtons) {
         const active = button.dataset.sort === sortBy;

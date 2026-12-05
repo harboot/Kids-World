@@ -136,7 +136,7 @@ function publicVisibility(tokens, file) {
     const properties = fields({ open: '{', items: items.slice(3) }, file);
     const visibility = properties.get('show');
     if (visibility?.length === 1 && visibility[0] === 'true' &&
-        !['title', 'width', 'depth'].some(field => properties.has(field))) return 'Public';
+        !['title', 'sceneCount', 'width', 'depth'].some(field => properties.has(field))) return 'Public';
   }
   throw new Error(`Could not verify publicArea visibility in ${file}`);
 }
@@ -263,23 +263,20 @@ export async function readAreaSources(root) {
     const entry = entryPath ?? metadataPath;
     const exportName = fromCatalog ? 'metadata' : imported.name;
     const metadata = fields(definition((await readModule(metadataPath)).bindings, exportName, metadataPath), metadataPath);
-    const [title, rawWidth, rawDepth, rawMissionCount] = await Promise.all(
-      ['title', 'width', 'depth', 'missionCount'].map(field => properties?.has(field)
+    const [title, rawSceneCount] = await Promise.all(
+      ['title', 'sceneCount'].map(field => properties?.has(field)
         ? resolveValue(properties.get(field), 'game.js', readModule)
         : resolveValue(metadata.get(field), metadataPath, readModule)),
     );
     if (typeof title !== 'string' || !title.trim()) throw new Error(`Could not read the area title in ${metadataPath}`);
-    const width = Number.isFinite(rawWidth) && rawWidth > 0 ? rawWidth : null;
-    const depth = Number.isFinite(rawDepth) && rawDepth > 0 ? rawDepth : null;
-    const mapArea = width !== null && depth !== null && Number.isFinite(width * depth) ? width * depth : null;
     const directory = folder ?? (posix.dirname(entry) === 'areas' ? entry.slice(0, -extname(entry).length) : posix.dirname(entry));
     const thumbnailPath = posix.join(directory, posix.basename(directory) + '.jpg');
     const thumbnailFile = folder ? null : await lstat(join(root, thumbnailPath)).catch(error => {
       if (error.code !== 'ENOENT') throw error;
     });
     const thumbnail = folder || thumbnailFile?.isFile() ? './' + thumbnailPath : null;
-    const missionCount = Number.isInteger(rawMissionCount) && rawMissionCount >= 0 ? rawMissionCount : null;
-    areas.push({ id, name: title, visibility, thumbnail, width, depth, mapArea, missionCount, entry, directory, metadataPath });
+    const sceneCount = Number.isInteger(rawSceneCount) && rawSceneCount >= 0 ? rawSceneCount : null;
+    areas.push({ id, name: title, visibility, thumbnail, sceneCount, entry, directory, metadataPath });
   }
   return areas;
 }
