@@ -1,5 +1,6 @@
 import { createAnimationDistanceGate } from '../../core/animation-distance.js';
 import { POND } from './garden-terrain.js';
+import { createCompactSquirrelModel } from '../../core/objects/squirrels.js';
 const TAU=Math.PI*2, ease=t=>t*t*(3-2*t);
 export const FROG_PADS=[[-10.8,15],[-10.65,16.05]];
 export function duckPose(i,t,out){
@@ -148,24 +149,7 @@ export function addGardenWildlife(THREE,{scene,getTerrainHeight:ground,reducedMo
     ...[-1,1].flatMap(s=>[[0x55933f,s*.16,.07,-.05,.09,.07,.15],[0x70ac46,s*.11,.03,.14,.065,.035,.11],
       [0xc5df80,s*.105,.265,.14,.065,.065,.065],[0x302924,s*.105,.275,.194,.025,.029,.018]])
   ]);
-  const squirrel=group('Apple tree squirrel');
-  const squirrelBody=group('Squirrel animated body',squirrel);
-  model(squirrelBody,'squirrel-body',[
-    [0xb76f39,0,.16,0,.13,.15,.24],[0xe6b67f,0,.14,.14,.105,.11,.15],[0xb76f39,0,.26,.19,.12,.13,.11],[0xe6b67f,0,.22,.27,.08,.06,.065],
-    ...[-1,1].flatMap(s=>[[0x96562d,s*.075,.39,.17,.038,.075,.038,'facet'],[0x302924,s*.09,.29,.25,.023,.025,.021]])
-  ]);
-  const squirrelLegs=[];
-  for(const side of [-1,1])for(const front of [true,false]){
-    const leg=group(front?'Squirrel foreleg':'Squirrel hindleg',squirrelBody);
-    leg.position.set(side*.095,front?.14:.13,front?.14:-.13);
-    model(leg,front?'squirrel-foreleg':'squirrel-hindleg',[
-      [0xb76f39,0,-.054,0,front?.042:.063,.069,.049],
-      [0x96562d,0,-.103,.031,.049,.031,.071]
-    ]);
-    squirrelLegs.push({leg,side,front});
-  }
-  const tail=group('Bushy squirrel tail',squirrelBody);tail.position.set(0,.17,-.19);
-  model(tail,'squirrel-tail',[[0xa96232,0,.17,-.10,.14,.25,.14,'round',-.35],[0xc37e40,0,.35,-.08,.13,.20,.13,'round',.25]]);
+  const {root:squirrel,body:squirrelBody,legs:squirrelLegs,tail}=createCompactSquirrelModel({parent:root,group,model,name:'Apple tree squirrel'});
   const sheep=[];
   for(let i=0;i<2;i++){
     const g=group('Hill sheep '+(i+1)),wool=i?0xe7d9c0:0xf3ecdc;

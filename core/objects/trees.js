@@ -1,3 +1,4 @@
+import { addGroup } from '../geometry.js';
 // Shared procedural tree models, independent of areas.
 export const treeSpecies=Object.freeze(['oak','pine','cherry','maple','cypress','palm']);
 const palette={
@@ -63,4 +64,39 @@ function createTreeFrond(THREE){
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
   g.computeVertexNormals();return g;
+}
+
+/** Movable meadow tree variant. Shared geometries are allocated once per scene. */
+export function createMeadowTreeGeometries(THREE){
+  return {trunkGeo:new THREE.CylinderGeometry(.18,.35,2.5,9),branchGeo:new THREE.CylinderGeometry(.10,.17,1.35,7)};
+}
+export const meadowTreeTrunkRadius=scale=>.35*scale;
+export function buildMeadowTree(g,{mesh,matte,round,trunkGeo,branchGeo,batchParts=()=>{}}){
+  mesh(trunkGeo,matte(0xa4774f),0,1.25,0,1,1,1,g).rotation.z=.055;
+  for(const side of [-1,1]){
+    mesh(branchGeo,matte(0x946844),side*.36,1.9,0,1,1,1,g).rotation.z=-side*.60;
+    mesh(round,matte(0xa4774f),side*.19,.13,.13,.32,.17,.29,g);
+  }
+  for(const [dx,dy,dz,sx,sy,sz,c] of [
+    [0,2.65,0,1.05,1.07,.95,0x559b45],[-.82,2.55,.02,.86,.83,.80,0x4b9644],
+    [.80,2.75,.08,.89,.91,.84,0x65ae4c],[.18,3.47,-.18,.79,.82,.73,0x80bf59],
+    [-.48,3.13,-.52,.77,.77,.72,0x69b44f],[.25,2.62,.69,.80,.67,.63,0x73b950]])
+    mesh(round,matte(c),dx,dy,dz,sx,sy,sz,g);
+  batchParts(g);
+ }
+
+/** Orchard tree with a separate crown pivot for scene-specific animation. */
+export function createOrchardTreeModel(THREE,{parent,mesh,box,round,matte,name='Orchard tree',x=0,y=0,z=0}){
+  const tree=addGroup(THREE,parent,name,x,y,z);
+  const bark=matte(0x95623d),leaf=matte(0x5da94a),lightLeaf=matte(0x80c455);
+  const trunk=new THREE.CylinderGeometry(.19,.39,2.5,10);
+  mesh(trunk,bark,0,1.25,0,1,1,1,tree);
+  const canopy=addGroup(THREE,tree,'Apple tree crown',0,2.25,0);
+  for(const side of [-1,1]){
+    const b=mesh(box,bark,side*.48,.03,0,.24,1.25,.25,canopy);b.rotation.z=-side*.65;
+  }
+  for(const [x,y,z,s] of [[0,1.05,-.25,1.3],[-1,.55,-.1,.95],[1,.6,-.05,1.0],[0,.32,.45,.92],[0,1.58,-.45,.82],[-.7,1.23,-.5,.85],[.78,1.20,-.45,.78]])
+    mesh(round,y>1?lightLeaf:leaf,x,y,z,s,s*.86,s*.72,canopy);
+  for(const side of [-1,1])mesh(round,bark,side*.25,.12,.16,.34,.17,.30,tree);
+  return {tree,canopy,bark,lightLeaf,trunkRadius:.39};
 }

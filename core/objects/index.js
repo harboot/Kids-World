@@ -6,3 +6,7 @@ export { flowerSpecies, shrubSpecies, grassSpecies, renderFlower, renderShrub, r
 export { createVegetationBatch } from './vegetation-batch.js';
 export { civilianCarTypes, civilianCarDimensions, renderCivilianCar, createCivilianCarGeometries, createCivilianCarBatch } from './civilian-cars.js';
 export { motorcycleTypes, motorcycleDimensions, renderMotorcycle, createMotorcycleGeometries, createMotorcycleBatch, createMotorcycleModel } from './motorcycles.js';
+export { createRabbitModel } from './rabbits.js';
+export { createSquirrelModel, createCompactSquirrelModel } from './squirrels.js';
+export { createMeadowTreeGeometries, buildMeadowTree, meadowTreeTrunkRadius, createOrchardTreeModel } from './trees.js';
+export { createWindBladeGeometry, buildMeadowFlower, buildMeadowShrub, buildMeadowSunflower } from './vegetation.js';

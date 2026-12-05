@@ -1,5 +1,6 @@
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
 import { EYE_HEIGHT } from '../../core/player.js';
+import { createRabbitModel } from '../../core/objects/rabbits.js';
 import { nearbyActors, findAttractionPosition } from '../../core/object-attraction.js';
 import { createObjectSpawner } from '../../core/object-spawner.js';
 import { createObjectAction, smoothStep as smooth, advanceProgress } from '../../core/object-animation.js';
@@ -16,12 +17,9 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   playerRadius, signal, reducedMotion, feedRabbits, batchParts, playCue, layout }) {
   const patch = layout?.patch ?? legacyPatch, tray = layout?.tray ?? legacyTray, homes = layout?.homes ?? legacyHomes;
   const soil = matte(0x8f6847);
-  const furWhite = matte(0xf5e8d6);
   const stalk = matte(0x619b42);
   const jade = matte(0x507839);
   const carrotOrange = matte(0xe78331);
-  const pink = matte(0xdba8a5);
-  const eyes = matte(0x302727);
   const rootShape = new THREE.ConeGeometry(1, 1, 7);
   const rounded = new THREE.SphereGeometry(1, 9, 7);
   const rim = matte(0xb08558);
@@ -105,30 +103,8 @@ export function addRabbits(THREE, { scene, mesh, box, facet, matte, obstacles, c
   if (layout) { grove.visible = false; feeder.visible = false; }
 
   const rabbits = homes.map(([x, z, color, yaw], index) => {
-    const fur = matte(color);
-    const root = addGroup(THREE, scene, `Hill rabbit ${index + 1}`, x, 0, z);
-    root.scale.setScalar(layout?.rabbitScale ?? 1);
-    const body = addGroup(THREE, root, 'Rabbit body');
-    part(body, rounded, fur, 0, .3, -.115, .288, .292, .394);
-    part(body, facet, furWhite, 0, .43, -.492, .121, .128, .13);
-    const head = addGroup(THREE, body, 'Rabbit head', 0, .472, .194);
-    part(head, rounded, fur, 0, .105, .02, .216, .229, .206);
-    part(head, rounded, furWhite, 0, .035, .17, .148, .108, .098);
-    part(head, facet, pink, 0, .09, .249, .057, .043, .039);
-    const ears = [];
-    for (const side of [-1, 1]) {
-      part(body, rounded, fur, side * .224, .133, -.14, .132, .127, .226);
-      part(body, rounded, furWhite, side * .109, .08, .221, .086, .073, .137);
-      part(head, rounded, eyes, side * .162, .16, .151, .05, .052, .038);
-      part(head, rounded, furWhite, side * .163, .178, .181, .016, .015, .011);
-      const ear = addGroup(THREE, head, 'Rabbit ear', side * .12, .246, -.004);
-      part(ear, rounded, fur, 0, .18, 0, .082, .247, .074);
-      part(ear, rounded, pink, 0, .2, .053, .051, .181, .027);
-      batchParts(ear);
-      ears.push(ear);
-    }
-    batchParts(head);
-    batchParts(body);
+    const {root,body,head,ears}=createRabbitModel(THREE,{parent:scene,mesh,facet,rounded,matte,batchParts,
+      name:`Hill rabbit ${index+1}`,x,z,color,scale:layout?.rabbitScale??1});
     const tx = tray.x + (index - 2) * .67;
     const tz = tray.z + .92 - Math.abs(index - 2) * .075;
     return { x, z, yaw, tx, tz, root, body, head, ears, progress: 0, reaction: createObjectAction(1.6), participating: false, dragging: false, pilotStartX: x, pilotStartZ: z, pilotTargetX: tx, pilotTargetZ: tz };

@@ -1,3 +1,5 @@
+import { buildMeadowFlower, buildMeadowShrub, buildMeadowSunflower } from '../../core/objects/vegetation.js';
+import { createMeadowTreeGeometries, buildMeadowTree, meadowTreeTrunkRadius } from '../../core/objects/trees.js';
 import { addGroup, addMesh } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { addRabbits } from './garden-rabbits.js';
@@ -51,26 +53,15 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const constrainPosition=createGroundPlacement({ground,minZ:-4.5,maxZ:4.5,horizontalLimit:z=>Math.min(8.5,(9.5-z)*.99)});
   const placement=createObjectPlacement(THREE,constrainPosition);
   const trees=[],treeTargets=[];
-  const trunkGeo=new THREE.CylinderGeometry(.18,.35,2.5,9);
-  const branchGeo=new THREE.CylinderGeometry(.10,.17,1.35,7);
+  const treeGeometries=createMeadowTreeGeometries(THREE);
   function tree(x,z,s,movable=false){
     const g=addGroup(THREE,scene,'Meadow tree '+trees.length,x,ground(x,z),z);
     g.scale.setScalar(s);
-    mesh(trunkGeo,matte(0xa4774f),0,1.25,0,1,1,1,g).rotation.z=.055;
-    for(const side of [-1,1]){
-      mesh(branchGeo,matte(0x946844),side*.36,1.9,0,1,1,1,g).rotation.z=-side*.60;
-      mesh(round,matte(0xa4774f),side*.19,.13,.13,.32,.17,.29,g);
-    }
-    for(const [dx,dy,dz,sx,sy,sz,c] of [
-      [0,2.65,0,1.05,1.07,.95,0x559b45],[-.82,2.55,.02,.86,.83,.80,0x4b9644],
-      [.80,2.75,.08,.89,.91,.84,0x65ae4c],[.18,3.47,-.18,.79,.82,.73,0x80bf59],
-      [-.48,3.13,-.52,.77,.77,.72,0x69b44f],[.25,2.62,.69,.80,.67,.63,0x73b950]])
-      mesh(round,matte(c),dx,dy,dz,sx,sy,sz,g);
-    batchParts(g);
+    buildMeadowTree(g,{mesh,matte,round,...treeGeometries,batchParts});
     trees.push({g,home:g.position.clone()});
     if(movable){
       treeTargets.push({id:'hill-tree-'+treeTargets.length,sceneId:'rabbit-hill',object:g,dragSurface:terrainMesh,constrainPosition:p=>constrainPosition(p,.7)});
-      placement.register(g,.35*s);
+      placement.register(g,meadowTreeTrunkRadius(s));
     }
   }
   tree(6.8,-3.25,1.15,true);tree(-7.2,-4.0,.92,true);
@@ -91,16 +82,12 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const flowerColors=[0xffd24a,0xf58bb3,0xc5a2ed,0xfff5d4];
   for(const side of [-1,1]) for(let i=0;i<22;i++){
     const x=side*(4.2+rand()*4.0),z=-5.8+rand()*11.0,y=ground(x,z),h=.18+rand()*.24;
-    mesh(box,matte(0x549b47),x,y+h/2,z,.04,h,.04,flowers);
-    mesh(facet,matte(flowerColors[i%4]),x,y+h,z,.15,.10,.15,flowers);
-    mesh(facet,matte(0xf6b942),x,y+h+.065,z,.068,.055,.068,flowers);
+    buildMeadowFlower(flowers,{mesh,matte,box,facet,round,x,y,z,h,color:flowerColors[i%4]});
   }
   // Taller, larger foreground flowers provide a near layer at both frame edges.
   for(const side of [-1,1])for(let i=0;i<6;i++){
     const x=side*(4.4+rand()*2.2),z=3.5+rand()*2.0,y=ground(x,z),h=.36+rand()*.34;
-    mesh(box,matte(0x549b47),x,y+h/2,z,.06,h,.06,flowers);
-    for(let k=0;k<5;k++)mesh(round,matte(flowerColors[i%4]),x+Math.cos(k*1.257)*.16,y+h,z+Math.sin(k*1.257)*.16,.13,.055,.13,flowers);
-    mesh(round,matte(0xffd247),x,y+h+.055,z,.10,.065,.10,flowers);
+    buildMeadowFlower(flowers,{mesh,matte,box,facet,round,x,y,z,h,color:flowerColors[i%4],large:true});
   }
   batchParts(flowers);
   // Small decorative rocks and mushrooms frame the play space.
@@ -124,7 +111,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   batchParts(fence);
   const life=addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground,rand,batchParts,reducedMotion});
   for(const [x,z,s] of [[-6.8,-4.6,.75],[6.4,-4.9,1],[8.8,1.7,.65],[-8.9,1.8,.65]])
-    for(const dx of [-.4,0,.45]) mesh(round,matte(0x72af57),x+dx*s,ground(x+dx*s,z)+s*.3,z,s*.7,s*.65,s*.63);
+    buildMeadowShrub(scene,{mesh,matte,round,ground,x,z,scale:s});
   const burrow=addGroup(THREE,scene,'Rabbit burrow',4.5,ground(4.5,-4.5),-4.5);
   placement.register(burrow,.95);
   mesh(round,matte(0x8eb864),0,.48,0,1.05,.76,.8,burrow);
@@ -135,9 +122,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     const g=addGroup(THREE,scene,'Sunflower clump',x,ground(x,z),z);
     for(let i=0;i<3;i++){
       const dx=(i-1)*.38,h=.63+i*.13;
-      mesh(box,matte(0x4e9145),dx,h/2,0,.055,h,.055,g);
-      for(let j=0;j<8;j++)mesh(round,matte(0xffcf40),dx+Math.cos(j*Math.PI/4)*.18,h+Math.sin(j*Math.PI/4)*.18,.02,.12,.12,.07,g);
-      mesh(round,matte(0x8c5836),dx,h,.08,.13,.13,.075,g);
+      buildMeadowSunflower(g,{mesh,matte,box,round,x:dx,h});
     }batchParts(g);
   }
   const trayX=0,trayZ=2.95;
