@@ -25,3 +25,16 @@ export async function exportArea(id, sceneIndex) {
   const { downloadAreaScene } = await import('./core/scene-exporter.js');
   return downloadAreaScene(id, { areas, loadThree, document, sceneIndex });
 }
+
+export async function startBenchmark(game, url) {
+  const { mountBenchmark } = await import('./core/benchmark/page.js');
+  return mountBenchmark({
+    game, url, areas, loadThree,
+    async loadScenarios(area, scene) {
+      if (area === 'garden' && scene === 'rabbit-hill') {
+        const { rabbitHillScenarios } = await import('./areas/flower-garden/benchmark.js');
+        return rabbitHillScenarios;
+      }
+    },
+  });
+}

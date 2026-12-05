@@ -296,12 +296,12 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       if (active?.state !== 'active' || pending || !active.sceneSession) return null;
       return active.sceneSession.select(index);
     },
-    reset() {
+    reset(sceneIndex = 0) {
       if (active?.state !== 'active' || pending) return;
       const visit = active;
       visit.state = 'ready';
       try {
-        return resetVisit(visit);
+        return resetVisit(visit, sceneIndex);
       } finally {
         if (active === visit) visit.state = 'active';
       }

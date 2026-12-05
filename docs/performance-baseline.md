@@ -20,7 +20,65 @@ Run `node scripts/benchmark-scenes.mjs`. The script loads each scene individuall
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Rabbit Hill | 32.227 ms | 0.013 ms | 0.041 ms | 0.883 ms | 1,500 |
 
-Timing is machine-specific, not a hard budget. CPU updates exclude actual GPU render, browser event loop and compositing. No FPS or draw-call claim can be inferred. GPU benchmark and real mobile device validation remain pending; run the [FPS view](https://harboot.github.io/Kids-World/?area=garden&view=fps) in landscape, record rolling P95, triangles, calls and device/GPU, then repeat during zoom, pan, feeding, drag and reset.
+These historical Node timings cover CPU updates at a simulated timestep. Use the browser run below for rendered frame cadence and WebGL counters.
+
+## Browser benchmark protocol
+
+Open the [Rabbit Hill benchmark](https://kids.harboot.com/?area=garden&view=benchmark) in a visible landscape tab. The run starts automatically with a 5-second warm-up and measures a 60-second workload. The results page shows overall and per-scenario metrics and exports JSON and CSV. Keep the viewport fixed. A hidden tab, portrait rotation, viewport change, or WebGL context loss interrupts the run and labels the partial report.
+
+Rabbit Hill is the reference scene for subsequent comparisons. The phases run in order: idle (8 s), animal and environment animation (9 s), feeding (10 s), apple tree (9 s), prop drag-and-drop (8 s), maximum zoom and pan (8 s), and five in-place resets (8 s). Idle renders a frozen pose every frame. Animated phases use the gameplay timestep caps and run the scene's existing actions, ray-based drag-and-drop, camera and reset APIs. The feeding phase checks that the rabbit starts eating. The apple phase restores the starting layout so a carrot from feeding cannot block the fruit landing area. The runner drives those APIs directly and omits game audio and DOM pointer delivery. For other CORE scenes, select `&scene=2` for the second scene, for example. Scenes without a custom workload get the CORE idle, animation and reset phases. To register a custom workload, add a lazy scene profile in `startBenchmark` in `game.js`. Give each phase an ID, title and duration. The durations must total 60 seconds. Use timed `steps` for discrete actions and `tick` for continuous input through the CORE benchmark scene API.
+
+Frame intervals use consecutive `requestAnimationFrame` timestamps, attributed to the preceding render. The first callback at or after the deadline closes the last interval. Average FPS is the reciprocal of mean frame time, and 1% low is the reciprocal of mean frame time across the slowest 1% of intervals (rounded up to a whole sample). P95 and P99 use nearest rank. Estimated drops use `max(0, round(interval / 16.667 ms) - 1)` per interval against a fixed 60 Hz target. Treat this as a frame budget estimate. Renderer counts reflect the active camera after culling. CPU render time is measured around the renderer call, including submission and distance culling. Scene load includes the area module and scene activation. First render, final disposal and in-place resets have separate timers. The JS heap is the browser's estimate for the page, including benchmark instrumentation, when available. WebGL provides geometry and texture counts, and the report treats GPU memory bytes as unavailable.
+
+### Reproduce with Playwright
+
+```sh
+npm ci
+npx playwright install chromium
+python3 -m http.server 8765
+# In a second terminal, run each matrix sequentially.
+node scripts/benchmark-browser.mjs http://127.0.0.1:8765/ /tmp/kids-world-results default
+node scripts/benchmark-browser.mjs http://127.0.0.1:8765/ /tmp/kids-world-results software
+```
+
+Set `CHROMIUM_PATH` for an existing Chromium binary. The software matrix explicitly selects SwiftShader. Classify the default matrix by the reported backend and verified host hardware. The Pixel 7 Playwright profile changes viewport, DPR and touch settings on the host. For a physical Android run, open the URL in landscape with `&benchmarkDevice=physical` and record the actual model, browser version, GPU, refresh rate and thermal conditions with the export. Compare future results using matched backend, browser, viewport, DPR and workload.
+
+### Recorded results
+
+5 December 2026 (WIB), release `35945059e965`. One run per profile on Chromium 156.0.8078.79 headless via Playwright 1.65.2. The Linux x86-64 Cloud VM had a two-vCPU quota and 8 GiB memory limit. Both runs used ANGLE/Vulkan SwiftShader (Subzero). Chromium also reported SwiftShader in a WebGL 2 probe with default launch flags.
+
+| Device class | Viewport (CSS px) | Drawing buffer (px) | Device DPR | Antialias | Raw reports |
+| --- | ---: | ---: | ---: | --- | --- |
+| Desktop · software | 1280 × 720 | 1280 × 720 | 1 | On | [JSON](benchmark-results/desktop-software.json) · [CSV](benchmark-results/desktop-software.csv) |
+| Pixel 7 emulation · software | 863 × 360 | 1165 × 486 | 2.625 | Off | [JSON](benchmark-results/mobile-emulation-software.json) · [CSV](benchmark-results/mobile-emulation-software.csv) |
+
+Hardware GPU and physical Android results are pending. The VM exposed no GPU device or physical Android connection. The mobile emulation timings describe the host under an emulated viewport, DPR and touch profile.
+
+| Device class | Frames | FPS avg / min / max / 1% low | Frame ms avg / P95 / P99 | Est. drops (60 Hz) | Calls avg / peak | Triangles avg / peak |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Desktop · software | 271 | 4.51 / 1.50 / 60.24 / 1.55 | 221.95 / 433.30 / 616.60 | 3,338 | 208.0 / 210.0 | 43,627 / 44,168 |
+| Pixel 7 emulation · software | 505 | 8.41 / 1.94 / 60.24 / 2.67 | 118.91 / 216.70 / 266.70 | 3,098 | 206.6 / 210.0 | 43,463 / 44,168 |
+
+| Device class | Measured (s) | Load / first render / dispose (ms) | Reset range (ms) | Peak geometries / textures | Peak JS heap (MiB) | Context losses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Desktop · software | 60.148 | 330.30 / 93.10 / 45.10 | 0.10–0.90 | 24 / 0 | 11.52 | 0 |
+| Pixel 7 emulation · software | 60.048 | 152.30 / 83.50 / 18.80 | 0.20–0.70 | 24 / 0 | 11.81 | 0 |
+
+| Scenario | Desktop FPS avg | Desktop P95 ms | Desktop calls avg | Emulation FPS avg | Emulation P95 ms | Emulation calls avg |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Idle | 4.73 | 383.30 | 210.0 | 8.29 | 200.00 | 210.0 |
+| Animal and environment animation | 4.41 | 449.90 | 210.0 | 8.65 | 233.30 | 210.0 |
+| Rabbit feeding | 4.54 | 450.00 | 210.0 | 8.53 | 216.60 | 209.3 |
+| Apple tree interaction | 4.47 | 416.60 | 210.0 | 8.86 | 200.10 | 210.0 |
+| Drag and drop objects | 4.74 | 416.70 | 210.0 | 9.00 | 200.10 | 210.0 |
+| Maximum zoom and camera pan | 3.93 | 583.30 | 192.4 | 6.67 | 383.30 | 178.9 |
+| Repeated scene reset | 4.71 | 400.00 | 210.0 | 8.79 | 216.70 | 210.0 |
+
+### Bottlenecks and follow-up
+
+- **Investigate software rendering and frame delivery first.** Desktop idle P95 was 383.3 ms with animation frozen, and animal/environment animation P95 was 449.9 ms. Desktop averaged 221.95 ms per frame with 1.95 ms spent in the measured CPU render call. Use a Chrome trace on a hardware GPU to attribute rasterization, scheduling and compositing time. Zoom and pan had the highest P95 in both profiles despite reducing draw calls. Trace that phase at fixed framing, then vary DPR and antialiasing independently to test sensitivity to pixel cost.
+- **Draw-call count is the first scene-level optimization candidate.** Desktop submitted 208.0 calls per frame for about 43,627 triangles. Profile static props and decorative materials for compatible batching or instancing. Preserve interactive targets so the same suite can compare the change.
+- **Lifecycle was inexpensive compared with steady rendering.** Both runs released all renderer-tracked geometries and textures by disposal. Use the current resets as the reference and rerun the full workload if scene build or allocation behavior changes.
 
 ## Regression checklist
 

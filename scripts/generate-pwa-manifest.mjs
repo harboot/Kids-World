@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { validateAreaRegistry } from '../core/area-registry.js';
 import { sha256, validateManifest, versionFor } from '../pwa/release.js';
 import { readAreaSources } from './generate-area-stats.mjs';
-import { moduleDependencies, staticMetadata } from './pwa-dependencies.mjs';
+import { isBenchmarkAsset, moduleDependencies, staticMetadata } from './pwa-dependencies.mjs';
 
 const root = new URL('../', import.meta.url);
 const roots = ['areas', 'assets', 'core', 'pwa', 'vendor'];
@@ -34,7 +34,12 @@ const sources = new Map(await Promise.all(inventory.map(async path => [path, awa
 const metadata = {};
 const registry = {};
 const mandatory = new Set(inventory.filter(path => !path.startsWith('areas/') && !path.startsWith('core/') && !standalone.has(path)));
-const optional = new Set(standalone);
+const benchmarkEntries = moduleDependencies(sources.get('game.js').toString('utf8'), 'game.js', areas,
+  { includeBenchmark: true }).filter(isBenchmarkAsset);
+for (const path of benchmarkEntries) {
+  if (!sources.has(path)) throw new Error(`Missing benchmark entry ${path}`);
+}
+const optional = new Set([...standalone, ...benchmarkEntries]);
 const owners = new Set();
 
 for (const { id, visibility, thumbnail, entry, directory, metadataPath } of areas) {
