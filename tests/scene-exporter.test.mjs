@@ -42,7 +42,7 @@ test('active scene exports use the registered lazy loaders and round-trip throug
   assert.equal(threeLoads, 0);
 
   for (const [id, filename, names] of [
-    ['flower-garden', 'flower-garden.json', []],
+    ['flower-garden', 'flower-garden-rabbit-hill.json', []],
   ]) {
     await downloadAreaScene(id, options);
     const download = downloads.at(-1);
@@ -68,7 +68,7 @@ test('active scene exports use the registered lazy loaders and round-trip throug
 
 test('exports preserve baked geometry, transforms, layers and textures and dispose repeated and failed visits', async t => {
   const { document, downloads, urls } = browser(t);
-  const metadata = areas['flower-garden'];
+  const metadata = {...areas['flower-garden'], sceneCount:1};
   let failure;
   let disposed = [];
   let expectedVertices;
