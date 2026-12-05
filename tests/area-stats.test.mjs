@@ -222,7 +222,7 @@ test('the dashboard renders the last update, grouped metrics, and links to image
   const titleFor = row => linkFor(row).textContent;
   assert.equal(rows().length, areas.length);
   for (const area of areas) {
-    const row = rows().find(row => linkFor(row).href === `./?area=${encodeURIComponent(area.id)}`);
+    const row = rows().find(row => linkFor(row).href === `./index.html?area=${encodeURIComponent(area.id)}`);
     assert.ok(row, area.id);
     assert.equal(titleFor(row), area.name);
     const identity = identityFor(row);
@@ -267,7 +267,7 @@ test('the dashboard renders the last update, grouped metrics, and links to image
   download = Promise.withResolvers();
   exportButtons()[0].dispatchEvent(new Event('click'));
   await setImmediate();
-  assert.deepEqual(exports, [['garden', 0]]);
+  assert.deepEqual(exports, [['flower-garden', 0]]);
   download.resolve();
   await setImmediate();
   assert.equal(ids['export-error'].hidden, true);
