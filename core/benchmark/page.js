@@ -21,15 +21,14 @@ export async function mountBenchmark({ game, url, areas, loadThree, loadScenario
   stylesheet.href = new URL('./page.css', import.meta.url);
   document.head.append(stylesheet);
   game.dataset.state = 'playing';
-  game.dataset.benchmark = 'loading';
+  game.dataset.benchmark = 'ready';
   document.title = 'Kids World — Scene benchmark';
-  const ui = createBenchmarkReport(game, url);
+  const ui = createBenchmarkReport(game, url, start);
   const portrait = matchMedia('(orientation: portrait)');
   const areaId = url.searchParams.get('area');
   const sceneNumber = url.searchParams.get('scene') ?? '1';
   const device = url.searchParams.get('benchmarkDevice');
 
-  // Let the release shell remove its splash before a landscape run starts.
   async function execute() {
     const lifetimes = new AbortController();
     const run = new AbortController();
@@ -117,10 +116,11 @@ export async function mountBenchmark({ game, url, areas, loadThree, loadScenario
     game.dataset.benchmark = result.status;
   }
 
-  setTimeout(() => {
+  function start() {
+    game.dataset.benchmark = 'loading';
     execute().catch(error => {
       ui.stop(error.message);
       game.dataset.benchmark = 'interrupted';
     });
-  }, 0);
+  }
 }

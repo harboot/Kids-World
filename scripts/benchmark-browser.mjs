@@ -35,6 +35,7 @@ try {
       page.on('pageerror', error => errors.push(error.message));
       console.log(`Running ${name} on Chromium ${browser.version()}`);
       await page.goto(url.href);
+      await page.getByRole('button', { name: 'Start', exact: true }).click();
       await page.locator('#game:is([data-benchmark="complete"], [data-benchmark="interrupted"])')
         .waitFor({ timeout: 150_000 });
       const paths = {};
