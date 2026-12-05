@@ -1,5 +1,5 @@
 {
-  "version": "164a0917b794c61474f4965e891d636cde63446003a8664951b2dbd1574171a3",
+  "version": "eaa4ab8124a610b1edce5a904aa9ffbc7f1a7729989d6219b2a20fb9e4f6a194",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "75bf72632285015fdaed83c8980861b15d23795541aad563fcacd7cb1cfc4fbf"
+      "revision": "578388861cacbda17b7f2ab185fef4174294acc383a1c066506e4f81373352e3"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -19,7 +19,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "3a910e39e8feb2b2e2107797fa9f41dc8513123b0676515b70d3c6264fc6e5bf"
+      "revision": "1bec0e7e6efdbab37bed4e109a88774255f15c751a11be416d316558c24134eb"
     },
     {
       "path": "./areas/flower-garden/index.js",
@@ -35,7 +35,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-apples.js",
-      "revision": "a992f7226bc9ce90ab1e644d0ec02e311c179a74d8c420751cb0ef5113942c19"
+      "revision": "b1e91f7eb8220e5af5ed26e177b4f74fb7315af7b48ab75a7616df25e640529e"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-carrots.js",
@@ -47,7 +47,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
-      "revision": "1e9095d09ebfea9d1593823cb6a857ffe32591bca0eca06407ae47a1bcb978df"
+      "revision": "6a7efc685e30109a60018a71422d5d1bb16116a2b1a3a9111518005eb38a5547"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-rabbit-pose.js",
@@ -55,7 +55,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "4b6159b45c60867f25a7db2d264da66d4fcfc131f0c72ff267577f3a770d74e1"
+      "revision": "21602a4847d29f1cec68eee9fe81d347704005e7356ba59aeaaa9075c87c6be2"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
