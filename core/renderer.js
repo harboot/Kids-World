@@ -1,12 +1,9 @@
-import { withRoomOcclusion } from './room-occlusion.js';
 import { withDistanceCulling } from './object-distance.js';
-import { PLAYER_ONLY_LAYER } from './render-layers.js';
 import { createSceneCamera } from './scene-camera.js';
 
 export function createView(THREE, { game, canvas, fullscreen, touchDevice, contextLost, onInvalidate = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touchDevice, powerPreference: 'high-performance' });
   const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
-  camera.layers.enable(PLAYER_ONLY_LAYER);
   const distanceStats = {total:0, culled:0};
   const roomStats = {total:0, culled:0};
   const viewer = new THREE.Vector3();
@@ -118,28 +115,11 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
       observer.disconnect?.();
       renderer.dispose?.();
     },
-    render(scene, playing, activeCamera = camera) {
+    render(scene, playing) {
       if (lost || disposed || !scene || !(playing || renderPending)) return false;
       renderPending = false;
-      if (activeCamera === camera && camera.parent === scene) {
-        camera.getWorldPosition(viewer);
-        withDistanceCulling(scene, viewer, () => withRoomOcclusion(scene,camera,() => renderer.render(scene,camera),roomStats), distanceStats);
-      } else if (activeCamera === camera) {
-        distanceStats.total = distanceStats.culled = 0;
-        roomStats.total = roomStats.culled = 0;
-        renderer.render(scene, camera);
-      } else {
-        distanceStats.total = distanceStats.culled = 0;
-        roomStats.total = roomStats.culled = 0;
-        const fog = scene.fog;
-        // Distance fog is tuned for the player at ground level.
-        scene.fog = null;
-        try {
-          renderer.render(scene, activeCamera);
-        } finally {
-          scene.fog = fog;
-        }
-      }
+      camera.getWorldPosition(viewer);
+      withDistanceCulling(scene, viewer, () => renderer.render(scene, camera), distanceStats);
       return true;
     },
   };

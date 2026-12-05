@@ -7,7 +7,7 @@ import { readAreaSources } from './generate-area-stats.mjs';
 import { moduleDependencies, staticMetadata } from './pwa-dependencies.mjs';
 
 const root = new URL('../', import.meta.url);
-const roots = ['areas', 'assets', 'core', 'pwa', 'vendor'];
+const roots = ['areas', 'assets', 'core', 'legacy', 'pwa', 'vendor'];
 const catalogPath = 'area-catalog.js';
 const entryFiles = ['area-stats.json', 'game.js', 'index.html', 'manifest.webmanifest', 'snow.html', 'stats.html', 'style.css'];
 const developmentDirs = new Set(['docs', 'test', 'tests', '__tests__', 'node_modules']);
@@ -33,7 +33,7 @@ const inventory = [...entryFiles, ...standalone, ...(await Promise.all(roots.map
 const sources = new Map(await Promise.all(inventory.map(async path => [path, await readFile(new URL(path, root))])));
 const metadata = {};
 const registry = {};
-const mandatory = new Set(inventory.filter(path => !path.startsWith('areas/') && !standalone.has(path)));
+const mandatory = new Set(inventory.filter(path => !path.startsWith('areas/') && !path.startsWith('core/') && !path.startsWith('legacy/') && !standalone.has(path)));
 const optional = new Set(standalone);
 const owners = new Set();
 
@@ -47,9 +47,7 @@ for (const { id, visibility, thumbnail, entry, directory, metadataPath } of area
   const definition = staticMetadata(sources.get(metadataPath).toString('utf8'), metadataPath);
   Object.defineProperty(metadata, id, { value: definition, enumerable: true });
   Object.defineProperty(registry, id, { value: { ...definition, show, loadModule() {} }, enumerable: true });
-  for (const path of inventory) {
-    if (path.startsWith(directory + '/')) (show ? mandatory : optional).add(path);
-  }
+  for (const path of [entry, metadataPath]) (show ? mandatory : optional).add(path);
   if (show && !sources.has(thumbnail?.slice(2))) {
     throw new Error(`Missing public thumbnail for area "${id}": ${thumbnail}`);
   }

@@ -1,6 +1,6 @@
 import { isPublicArea } from './area-registry.js';
 
-export function renderAreaList(list, { areas, progress, current, select }) {
+export function renderAreaList(list, { areas, current, select }) {
   const document = list.ownerDocument;
   const cards = [];
   for (const [id, area] of Object.entries(areas)) {
@@ -25,22 +25,6 @@ export function renderAreaList(list, { areas, progress, current, select }) {
     title.textContent = area.title;
     card.append(title);
 
-    if (area.showMissionCount && Number.isInteger(area.missionCount) && area.missionCount > 0) {
-      const total = document.createElement('span');
-      total.className = 'area-card-mission-count';
-      total.textContent = `${area.missionCount} ${area.missionCount === 1 ? 'mission' : 'missions'}`;
-      card.append(total);
-    }
-
-    if (progress.has(id)) {
-      const badge = document.createElement('span');
-      badge.className = 'area-card-completion';
-      const mark = document.createElement('span');
-      mark.setAttribute('aria-hidden', 'true');
-      mark.textContent = '✓';
-      badge.append(mark, 'Missions complete');
-      card.append(badge);
-    }
     card.addEventListener('click', () => select(id));
     cards.push(card);
   }
