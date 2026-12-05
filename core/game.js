@@ -1,7 +1,7 @@
 import { renderAreaList } from './area-picker.js';
 import { hasArea, isPublicArea, validateAreaRegistry } from './area-registry.js';
 import { createAudio } from './audio.js';
-import { createFadeTransition } from './cinematic.js';
+import { createFadeTransition, createSceneIntro } from './cinematic.js';
 import { createFrameMeter, isFpsView } from './frame-meter.js';
 import { createInteractiveSceneManager, validateInteractiveScenes } from './interactive-scenes.js';
 import { createTapInteractions, validateTapTargets } from './tap-interactions.js';
@@ -135,6 +135,19 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       for (const button of explorationButtons) button.disabled = explorationFade.active || (button.id !== 'scene-camera' && Number(game.querySelector('#scene-position').textContent.split('/')[1]) <= 1);
     },
   });
+  const introOverlay=game.querySelector('#scene-intro-fade');
+  const sceneIntro=createSceneIntro({
+    setOpacity(alpha){introOverlay.style.opacity=String(alpha);introOverlay.hidden=alpha===0;view.invalidate();},
+    setActive(active){if(active)game.dataset.sceneIntro='true';else delete game.dataset.sceneIntro;},
+    setProgress(scene,t){
+      const config=scene.config;
+      if(!config||motionPreference.matches)return;
+      const [x,y,z]=config.position;
+      camera.position.set(x-.75*(1-t),y+.12*(1-t),z);
+      camera.lookAt(...config.target);
+      camera.updateMatrixWorld();
+    },
+  });
   const interactiveScenes = createInteractiveSceneManager({
     fade: explorationFade,
     resolveScene: (entry, index) => worlds.active?.sceneSession ? worlds.selectScene(index) : entry,
@@ -155,8 +168,8 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       const targets = worlds.active?.sceneSession?.current ?? worlds.active?.area;
       tapInteractions.setScene(scene?.id ?? null, targets?.tapTargets ?? []);
       dragDrop.setScene(scene?.id ?? null, targets?.dragTargets ?? [], targets?.dropZones ?? []);
-      queuePanel.mount(scene ? targets?.objectQueue ?? [] : []);
-      if(scene && playing())queuePanel.hint();
+      queuePanel.mount([]);
+      sceneIntro.mount(scene?targets:null,()=>queuePanel.mount(scene ? targets?.objectQueue ?? [] : []));
       if (scene) {
         game.dataset.scene = scene.id;
         game.querySelector('#scene-position').textContent = (index + 1) + ' / ' + count;
@@ -167,7 +180,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       }
     },
   });
-  const unlockedInput = () => sceneInput() && !explorationFade.active && !game.dataset.cameraMode;
+  const unlockedInput = () => sceneInput() && !explorationFade.active && !sceneIntro.active && !game.dataset.cameraMode;
   const worlds = createWorldManager(THREE, {
     areas, camera, touch: touchDevice, prepare: preparePresentation,
     services: {
@@ -183,7 +196,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   });
   const tapInteractions = createTapInteractions(THREE, {
     canvas, camera, dragDrop,
-    enabled: () => playing() && !explorationFade.active && !game.dataset.photoPreview && !game.dataset.cameraTransition && !queuePanel.dragging && interactiveScenes.active,
+    enabled: () => playing() && !explorationFade.active && !sceneIntro.active && !game.dataset.photoPreview && !game.dataset.cameraTransition && !queuePanel.dragging && interactiveScenes.active,
     observationMode: () => Boolean(game.dataset.cameraMode),
     onPan(dx,dy) { view.panSceneZoom(dx,dy); },
     runAction(target, hit) {
@@ -327,7 +340,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   }
 
   function disposeView() {
-    tapInteractions.dispose();queuePanel.dispose();
+    sceneIntro.cancel();tapInteractions.dispose();queuePanel.dispose();
     window.removeEventListener('blur', cancelInputs);
     try {
       view.dispose();
@@ -563,6 +576,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         previousFrame = stamp;
         if (explorationFade.active) explorationFade.update(dt);
         scenePhoto.update(elapsed);
+        if(!explorationFade.active)sceneIntro.update(elapsed);
         queuePanel.hint();
         syncAudioListener();
         worlds.update(dt, camera.position, elapsed, { interactiveScene: interactiveScenes.current });

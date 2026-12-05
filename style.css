@@ -381,3 +381,6 @@ kbd {
 #pause-reset[hidden],#restart[hidden] {display:none!important;}
 #game:not([data-state="playing"]) #object-queue,#game[data-camera-mode] #object-queue {display:none;}
 
+
+#game[data-scene-intro][data-state="playing"] :is(.hud,.guided-navigation,#object-queue,#object-queue-hand) {visibility:hidden;}
+#game:not([data-state="playing"]) #scene-intro-fade {display:none;}

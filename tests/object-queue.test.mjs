@@ -69,7 +69,7 @@ test('HUD drags the current preview, rejects outside drop, hides on final placem
 });
 
 
-test('hand tutorial demonstrates 3D drag once without consuming an item',()=>{
+test('hand tutorial repeats three gestures then rests five seconds until first accepted drop',()=>{
   const {scene,items}=fixture();
   class Element extends EventTarget {hidden=true;width=1;height=1;style={};setAttribute(){}getBoundingClientRect(){return {left:20,top:340,width:100,height:100};}}
   const game=new Element(),elements=new Map();
@@ -85,12 +85,22 @@ test('hand tutorial demonstrates 3D drag once without consuming an item',()=>{
     const panel=createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled:()=>true});
     panel.mount(items);panel.hint();
     callback(0);callback(900);
-    assert.ok(scene.getObjectByName('Queue placement preview'));
-    assert.equal(game.querySelector('#object-queue-hand').hidden,false);
-    callback(2600);
-    assert.equal(game.querySelector('#object-queue-hand').hidden,true);
+    const hand=game.querySelector('#object-queue-hand');
+    assert.equal(hand.hidden,false);
     assert.equal(scene.getObjectByName('Queue placement preview'),undefined);
+    callback(1700);assert.equal(hand.hidden,true);
+    callback(2400);assert.equal(hand.hidden,false);
+    callback(4200);assert.equal(hand.hidden,false);
+    callback(5400);assert.equal(hand.hidden,true);
+    callback(10399);assert.equal(hand.hidden,true);
+    callback(10400);assert.equal(hand.hidden,false);
     assert.ok(items.every(i=>!i.object.visible));
+    const box=game.querySelector('#object-queue');
+    function pointer(type,x,y){box.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{pointerId:1,button:0,isPrimary:true,clientX:x,clientY:y}));}
+    pointer('pointerdown',70,390);pointer('pointerup',900,450);
+    panel.hint();assert.ok(callback);
+    pointer('pointerdown',70,390);pointer('pointerup',400,225);
+    assert.equal(items[0].object.visible,true);
     panel.hint();assert.equal(callback,null);
     panel.dispose();
   }finally{globalThis.requestAnimationFrame=oldRequest;globalThis.cancelAnimationFrame=oldCancel;}
