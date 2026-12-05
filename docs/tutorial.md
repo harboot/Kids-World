@@ -1,0 +1,22 @@
+# CORE universal tutorial (Phase 8C)
+
+`createTutorialEngine({hand})` displays a screen-space hand without moving
+objects or simulating input. It is reusable for drag and tap hints.
+
+```js
+tutorial.start({
+  gesture: 'drag',
+  from: {x: 80, y: 400},
+  to: {x: 320, y: 250},
+  enabled: () => controlsUnlocked,
+  completed: () => firstActionSucceeded,
+});
+```
+
+Tap uses only `from` and a press pulse. Coordinates are viewport CSS pixels.
+Defaults: three gestures of 1.8 seconds, followed by five seconds of rest.
+Override `repetitions`, `gestureMs` or `restMs` as needed. The caller
+owns the success predicate and cancels on scene changes, pause, camera mode
+or user interaction. Reduced-motion preference suppresses animation.
+Rabbit Hill uses the tutorial through the object queue panel; a rejected
+drop allows another hint, while the first accepted drop stops it permanently.
