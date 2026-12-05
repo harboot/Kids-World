@@ -107,3 +107,6 @@ Additional outer trees, flowers, rocks and shrubs plus one queued tree raise the
 
 ### Rabbit Hill reduced inventory
 Two ordinary movable trees remain, and the wooden crate is removed. The assembled scene now has 280 meshes and 56,382 triangles; CPU-only update median 0.014 ms, P95 0.037 ms (1,500 samples). Fixed background trees are unchanged.
+
+### Phase 8D — Scene state and memory
+Previously visited scene graphs are no longer retained. CORE saves plain transforms, queue cursor, cinematic status and scene-owned activity snapshots in page-session memory, then disposes inactive scene resources. A revisit rebuilds and restores the scene. GPU/mobile and full regression measurements are deferred to 8F.

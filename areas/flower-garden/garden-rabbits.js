@@ -1,3 +1,4 @@
+import {captureTransform,restoreTransform} from '../../core/scene-state.js';
 import { addGroup } from '../../core/geometry.js';
 import { createRabbitModel } from '../../core/objects/rabbits.js';
 import { nearbyActors, findAttractionPosition } from '../../core/object-attraction.js';
@@ -174,6 +175,20 @@ export function addRabbits(THREE, { scene, mesh, facet, matte, getTerrainHeight,
         if(!rabbit.root.visible)return;
         rabbit.reaction.update(dt);
         pose(rabbit, index, still);
+      });
+    },
+    captureState(){
+      return {phase,elapsed,feedingTime,feedingActive,carrot:captureTransform(droppedCarrot),spawner:spawner.snapshot(),
+        rabbits:rabbits.map(r=>({x:r.x,z:r.z,progress:r.progress,participating:r.participating,
+          feedStartX:r.feedStartX,feedStartZ:r.feedStartZ,feedTargetX:r.feedTargetX,feedTargetZ:r.feedTargetZ,
+          feedAngle:r.feedAngle,feedDistance:r.feedDistance,feedDuration:r.feedDuration,reaction:r.reaction.remaining}))};
+    },
+    restoreState(state){
+      ({phase,elapsed,feedingTime,feedingActive}=state);movingGroundCarrot=false;
+      restoreTransform(droppedCarrot,state.carrot);spawner.restore(state.spawner);
+      rabbits.forEach((r,i)=>{
+        const {reaction,...fields}=state.rabbits[i];Object.assign(r,fields);r.dragging=false;r.reaction.restore(reaction);
+        if(r.root.visible)pose(r,i,reducedMotion?.());
       });
     },
     reset() {

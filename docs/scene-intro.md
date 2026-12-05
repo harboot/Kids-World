@@ -22,6 +22,6 @@ the full scene preview. Cues use seconds from intro start, before the gameplay
 reveal. CORE validates and sorts cues, applies camera interpolation, locks
 gameplay controls, and initializes the queue at full black. The scene owns the
 animations and its reset implementation; no duplicative models are needed.
-Reduced motion keeps the normal camera. An already visited scene instance is
+Reduced motion keeps the normal camera. The session state records completed introductions, so rebuilt scenes are
 not introduced again. Export and benchmark use the assembled scene without
 playing its intro.

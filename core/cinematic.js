@@ -1,3 +1,4 @@
+import { hasSceneIntroCompleted, markSceneIntroCompleted } from './scene-state.js';
 // Area-owned cinematic player. Uses the normal world update and guideCamera
 // contract; never moves the gameplay camera, schedules timers or owns actors.
 const clamp01 = n => Math.max(0, Math.min(1, n));
@@ -220,7 +221,6 @@ export function sceneIntroPose(scene,config,t){
 
 // Only completed first visits are remembered; revisiting keeps the scene state.
 export function createSceneIntro({setOpacity,setActive=()=>{},setPose=()=>{}}){
-  const seen=new WeakSet();
   let run=null;
   function cancel(){
     if(run&&!run.ready)run.scene.reset?.();
@@ -229,7 +229,7 @@ export function createSceneIntro({setOpacity,setActive=()=>{},setPose=()=>{}}){
   function mount(scene,onReady){
     cancel();
     const config=normalizeSceneIntro(scene?.intro);
-    if(!config||seen.has(scene)){onReady();return;}
+    if(!config||hasSceneIntroCompleted(scene)){onReady();return;}
     run={scene,config,onReady,time:0,cue:0,ready:false,started:false};
   }
   function update(dt){
@@ -243,7 +243,7 @@ export function createSceneIntro({setOpacity,setActive=()=>{},setPose=()=>{}}){
       if(r.time>=c.revealAt){
         setOpacity(1);
         r.scene.reset?.();
-        r.ready=true;seen.add(r.scene);r.onReady();
+        r.ready=true;markSceneIntroCompleted(r.scene);r.onReady();
         // Keep the arena change covered for one rendered frame.
         return;
       }

@@ -3,6 +3,7 @@ import { validateTapTargets } from './tap-interactions.js';
 import { validateDragTargets } from './drag-drop.js';
 import { validateObjectQueue } from './object-queue.js';
 import { normalizeSceneIntro } from './cinematic.js';
+import { createSceneStateManager } from './scene-state.js';
 import { hasArea, isPublicArea, loadAreaDefinition } from './area-registry.js';
 
 export { isPublicArea } from './area-registry.js';
@@ -38,6 +39,7 @@ export class AreaInitializationError extends Error {
 export function createWorldManager(THREE, { areas, camera, touch, services, prepare }) {
   let active = null;
   let pending = null;
+  const sceneStates=createSceneStateManager();
 
   function cleanupStep(action, id) {
     try {
@@ -47,7 +49,7 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
     }
   }
 
-  function release(visit, keep) {
+  function release(visit, keep, persist=false) {
     if (visit.state === 'unloading' || visit.state === 'disposed') return;
     visit.state = 'unloading';
     const { id, area, scene, lifetime, cleanups } = visit;
@@ -55,7 +57,7 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
     const resources = collectResources([scene], camera);
     if (camera.parent === scene) cleanupStep(() => camera.removeFromParent(), id);
     cleanupStep(() => lifetime.abort(), id);
-    cleanupStep(() => visit.sceneSession?.close(), id);
+    cleanupStep(() => visit.sceneSession?.close(persist), id);
     cleanupStep(() => area?.unload?.(), id);
     while (cleanups.length) cleanupStep(cleanups.pop(), id);
     for (const resource of collectResources([scene], camera)) resources.add(resource);
@@ -84,11 +86,8 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       throw new TypeError('Expected unique scene factories matching sceneCount');
     }
     let current = null;
-    const retainedScenes=new Map();
-    function park(instance,keep){
-      if(!instance)return;
-      if(instance.value.objectQueue?.length){instance.scene.visible=false;retainedScenes.set(instance.index,instance);}
-      else closeScene(instance,keep);
+    function save(instance){
+      if(instance)sceneStates.save(visit.id,entries[instance.index].id,instance.value);
     }
     function closeScene(instance, keep, dispose = true) {
       if (!instance || instance.closed) return;
@@ -99,7 +98,7 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       while (instance.cleanups.length) cleanupStep(instance.cleanups.pop(), visit.id);
       if (!dispose) return; // World release already owns these resources.
       for (const resource of collectResources([instance.scene], camera)) resources.add(resource);
-      const retained = collectResources([keep?.scene, ...Array.from(retainedScenes.values(),x=>x.scene), camera, active === visit ? null : active?.scene]);
+      const retained = collectResources([keep?.scene, camera, active === visit ? null : active?.scene]);
       for (const resource of resources) if (!retained.has(resource)) cleanupStep(() => {
         if (resource.isInstancedMesh && resource.morphTexture) resource.morphTexture = null;
         resource.dispose?.();
@@ -114,13 +113,6 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       if (current?.index === index) {
         if (reset && !current.value.objectQueue?.length) current.value.reset?.();
         return current.value.config;
-      }
-      const cached=retainedScenes.get(index);
-      if(cached){
-        retainedScenes.delete(index);
-        const previous=current;current=cached;cached.scene.visible=true;
-        park(previous,cached);
-        return cached.value.config;
       }
       const instance = { index, scene: new THREE.Scene(), lifetime: new AbortController(), cleanups: [], value: null, closed: false };
       const scoped = { ...context, scene: instance.scene, signal: instance.lifetime.signal,
@@ -152,6 +144,8 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
           if (!root) throw new TypeError('Interaction target must belong to its scene');
         }
         value.reset?.();
+        sceneStates.restore(visit.id,entry.id,value);
+        save(current);
       } catch (error) {
         closeScene(instance, current);
         throw error;
@@ -159,14 +153,14 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       const previous = current;
       visit.scene.add(instance.scene);
       current = instance;
-      park(previous, instance);
+      closeScene(previous,instance);
       return instance.value.config;
     }
     return {
       entries,
       get current() { return current?.value ?? null; },
       select,
-      close() { closeScene(current, null, false); for(const instance of retainedScenes.values())closeScene(instance,null,false);retainedScenes.clear();current = null; },
+      close(persist=false) { try{if(persist)save(current);}finally{closeScene(current,null,false);current=null;} },
     };
   }
 
@@ -243,7 +237,7 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
 
     const previous = active;
     active = null;
-    if (previous) release(previous, next);
+    if (previous) release(previous, next, true);
     if (pending !== request) {
       release(next, active);
       return null;
@@ -301,7 +295,7 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       cancelLoad();
       const previous = active;
       active = null;
-      if (previous) release(previous);
+      if (previous) release(previous, undefined, true);
     },
     update(dt, position, elapsed = dt, { interactiveScene = null } = {}) {
       if (active?.state !== 'active') return;
