@@ -5,7 +5,6 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touchDevice, powerPreference: 'high-performance' });
   const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
   const distanceStats = {total:0, culled:0};
-  const roomStats = {total:0, culled:0};
   const viewer = new THREE.Vector3();
   let renderPending = true;
   let lost = false;
@@ -98,8 +97,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
       const { render, memory } = renderer.info;
       return { triangles: render.triangles, calls: render.calls,
         geometries: memory.geometries, textures: memory.textures, far: camera.far,
-        distanceTotal: distanceStats.total, distanceCulled: distanceStats.culled,
-        roomTotal: roomStats.total, roomCulled: roomStats.culled, roomMeshes: roomStats.meshes ?? 0 };
+        distanceTotal: distanceStats.total, distanceCulled: distanceStats.culled };
     },
     invalidate,
     sceneChanged() {

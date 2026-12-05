@@ -33,7 +33,7 @@ const THREE = { Scene: Node, Group: Node };
 function registered(id, area) {
   const metadata = {
     id, title: id, heading: [id, ''], description: id, themeColor: '#000', canvasLabel: id,
-    width: 10, depth: 10, spawn: { x: 0, z: 0 },
+    sceneCount: 1,
   };
   return { ...metadata, show: true, loadModule: async () => ({ default: { ...metadata, ...area } }) };
 }
@@ -50,7 +50,7 @@ function areaFixture(name, events) {
     show: true,
     disposed,
     target,
-    load({ scene, viewmodel, signal }) {
+    load({ scene, signal }) {
       events.push(`${name} load`);
       const geometry = resource('geometry');
       const texture = { ...resource('texture'), isTexture: true };
@@ -65,7 +65,7 @@ function areaFixture(name, events) {
       const light = Object.assign(new Node(), { shadow: resource('shadow') });
       scene.add(instance);
       scene.add(light);
-      viewmodel.add(carried);
+      scene.add(carried);
       target.addEventListener('ping', () => events.push(`${name} ping`), { signal });
 
       const interactions = [{ x: 0, z: 0, label: name }];
@@ -89,7 +89,7 @@ function areaFixture(name, events) {
   };
 }
 
-test('area travel unloads the old world and attaches only the new world and viewmodel', async () => {
+test('area travel unloads the old world and attaches only the new world', async () => {
   const events = [];
   const garden = areaFixture('garden', events);
   const snow = areaFixture('snow', events);
@@ -111,9 +111,8 @@ test('area travel unloads the old world and attaches only the new world and view
   assert.deepEqual(events, ['garden load', 'garden reset', 'garden reset', 'snow load', 'snow reset', 'garden unload']);
   assert.deepEqual(garden.disposed.sort(), ['geometry', 'instance', 'material', 'shadow', 'texture']);
   assert.equal(firstVisit.scene.children.length, 0);
-  assert.equal(firstVisit.viewmodel.children.length, 0);
   assert.equal(camera.parent, second.scene);
-  assert.deepEqual(camera.children, [second.viewmodel]);
+  assert.deepEqual(camera.children, []);
   assert.equal(second.area.interactions[0].label, 'snow');
   assert.notEqual(second.area.obstacles, firstVisit.area.obstacles);
 
@@ -148,9 +147,9 @@ test('a failed load cleans up its resources and leaves the current world availab
     areas: {
       garden: registered('garden', areaFixture('garden', [])),
       broken: registered('broken', {
-        load({ viewmodel, signal }) {
+        load({ scene, signal }) {
           signal.addEventListener('abort', () => { aborted = true; });
-          viewmodel.add(Object.assign(new Node(), { geometry: { dispose() { disposed = true; } } }));
+          scene.add(Object.assign(new Node(), { geometry: { dispose() { disposed = true; } } }));
           throw new Error('broken');
         },
       }),
@@ -161,7 +160,7 @@ test('a failed load cleans up its resources and leaves the current world availab
   await assert.rejects(worlds.load('broken'), /broken/);
   assert.equal(worlds.active, garden);
   assert.equal(camera.parent, garden.scene);
-  assert.deepEqual(camera.children, [garden.viewmodel]);
+  assert.deepEqual(camera.children, []);
   assert.ok(aborted);
   assert.ok(disposed);
 });
@@ -307,8 +306,8 @@ test('keeps shared scene, shader, render target, and camera resources until thei
         },
       }),
       snow: registered('snow', {
-        load({ viewmodel }) {
-          viewmodel.add(Object.assign(new Node(), {
+        load({ scene }) {
+          scene.add(Object.assign(new Node(), {
             geometry,
             material: resource('snow material', { uniforms: { inputs: { value: [image, attachment] } } }),
           }));
@@ -338,7 +337,7 @@ test('failed preparation aborts and cleans the candidate, preserving resources a
     camera: new Node(),
     services: {
       playCue: () => events.push('sound'),
-      completeLevel: () => events.push('completed'),
+      setMusicDuck: () => events.push('completed'),
     },
     prepare(visit) {
       if (visit.id === 'snow') throw new Error('preflight failed');
@@ -356,7 +355,7 @@ test('failed preparation aborts and cleans the candidate, preserving resources a
           rejectedServices = context;
           context.scene.add(Object.assign(new Node(), { geometry: shared, material: temp }));
           context.onCleanup(() => events.push('candidate cleanup'));
-          context.completeLevel();
+          context.setMusicDuck();
           return {};
         },
       }),
@@ -367,11 +366,11 @@ test('failed preparation aborts and cleans the candidate, preserving resources a
   assert.equal(worlds.active, old);
   assert.equal(rejectedServices.signal.aborted, true);
   rejectedServices.playCue();
-  rejectedServices.completeLevel();
+  rejectedServices.setMusicDuck();
   oldServices.playCue();
   assert.deepEqual(events, ['candidate cleanup', 'temporary disposed', 'sound']);
   worlds.unload();
-  oldServices.completeLevel();
+  oldServices.setMusicDuck();
   assert.deepEqual(events, ['candidate cleanup', 'temporary disposed', 'sound', 'shared disposed']);
 });
 

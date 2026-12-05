@@ -51,7 +51,7 @@ async function buildSceneJSON(id, { areas, loadThree, document }) {
     const THREE = await loadThree();
     const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
     world = createWorldManager(THREE, {
-      areas, camera, touch: false, sceneOnly: true,
+      areas, camera, touch: false,
       services: {
         isPlaying: inactive,
         playCue: noop,

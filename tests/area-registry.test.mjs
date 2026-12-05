@@ -7,10 +7,8 @@ import { createGame } from '../core/game.js';
 test('the central registry explicitly declares visibility and identifies all public areas', async () => {
   validateAreaRegistry(areas);
   assert.deepEqual(Object.keys(areas).filter(id => isPublicArea(areas, id)), [
-    'garden', 'snow', 'wooden-house', 'frozen-castle', 'arendelle-village', 'princess-gallery', 'military-base', 'kung-fu-hustle', 'waterfall-valley', 'career-city',
+    'garden',
   ]);
-  assert.equal(areas['secret-apartment'].show, false);
-  assert.equal(hasArea(areas, 'secret-apartment'), true);
   assert.equal(hasArea(areas, 'missing'), false);
   assert.equal(hasArea(areas, 'constructor'), false);
   assert.equal(isPublicArea(areas, ['garden']), false);
@@ -50,12 +48,9 @@ test('registry rejects malformed metadata and loaders with the area and property
   for (const [property, overrides] of [
     ['id', { id: 'garden' }],
     ['loadModule', { loadModule: null }],
-    ['width', { width: 0 }],
-    ['depth', { depth: Infinity }],
-    ['spawn.x', { spawn: { x: '0', z: 0 } }],
-    ['spawn.z', { spawn: { x: 0 } }],
-    ['spawn.yaw', { spawn: { x: 0, z: 0, yaw: NaN } }],
-    ['spawn.elevation', { spawn: { x: 0, z: 0, elevation: null } }],
+    ['sceneCount', { sceneCount: 0 }],
+    ['sceneCount', { sceneCount: 1.5 }],
+    ['sceneCount', { sceneCount: undefined }],
     ['title', { title: '' }],
     ['description', { description: ' ' }],
     ['canvasLabel', { canvasLabel: false }],
@@ -63,13 +58,12 @@ test('registry rejects malformed metadata and loaders with the area and property
     ['heading', { heading: ['One'] }],
     ['heading', { heading: ['', ' '] }],
     ['loadingMessage', { loadingMessage: {} }],
-    ['completionRevision', { completionRevision: -1 }],
   ]) {
     assert.throws(() => validateAreaRegistry({ meadow: { ...entry, ...overrides } }), error =>
       error instanceof TypeError && error.message.includes('Area "meadow"') && error.message.includes(`"${property}"`));
   }
   assert.doesNotThrow(() => validateAreaRegistry({
-    meadow: { ...entry, heading: ['Meadow', ''], spawn: { x: 0, z: 0 } },
+    meadow: { ...entry, heading: ['Meadow', ''] },
   }));
 });
 
