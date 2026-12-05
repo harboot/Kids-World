@@ -8,7 +8,8 @@ import { addRabbitHillApples } from './rabbit-hill-apples.js';
 import { addRabbitHillLife } from './rabbit-hill-life.js';
 import { buildRabbitHillTerrain, addRabbitHillTrail } from './rabbit-hill-terrain.js';
 import { addRabbitHillDecor } from './rabbit-hill-decor.js';
-import { createObjectPlacement, createGroundPlacement } from '../../core/object-placement.js';
+import { createObjectPlacement } from '../../core/object-placement.js';
+import { createSceneTemplate } from '../../core/scene-template.js';
 
 // A self-contained landscape composition in its own local coordinates.
 // No geometry, terrain, lighting, or camera positions from the legacy map.
@@ -33,7 +34,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const { ground, terrainMesh } = buildRabbitHillTerrain(THREE,{scene,mesh,round,matte});
   const rand=seededRandom(1847);
   const batchParts=createGardenBatcher(THREE);
-  const constrainPosition=createGroundPlacement({ground,minZ:-4.5,maxZ:4.5,horizontalLimit:z=>Math.min(8.5,(9.5-z)*.99)});
+  const { config, constrainPosition } = createSceneTemplate({id:'rabbit-hill',title:'Rabbit Hill',renderScene:scene,ground});
   const placement=createObjectPlacement(THREE,constrainPosition);
   const trees=[],treeTargets=[];
   const treeGeometries=createMeadowTreeGeometries(THREE);
@@ -138,7 +139,6 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
       shadows[i].position.set(p.x,ground(p.x,p.z)+.028,p.z);
     });
   }
-  const config={id:'rabbit-hill',title:'Rabbit Hill',position:[0,4.1,9.5],target:[0,.95,-1.7],framing:{referenceAspect:16/9,verticalFov:62,minVerticalFov:48},renderScene:scene};
   rabbits.reset();updateShadows();
   return {scene,config,tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets],dragTargets:[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets,...treeTargets],dropZones:[...rabbits.dropZones,...apples.dropZones,...decor.dropZones,{id:'hill-tree-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>treeTargets.includes(t),onDrop(t,hit){const p=placement.resolve(t.object,hit.point,{margin:.8});if(!p)return false;t.object.position.copy(p);return true;}}],
     update(dt){rabbits.update(dt);apples.update(dt);life.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}};
