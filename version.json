@@ -1,5 +1,5 @@
 {
-  "version": "065ad917bda1aa8426fd6293cc66a4ff9640dcfd717beedf7f840bfc3ebf7ec8",
+  "version": "abbd9ce3f8b942e90f324537563d806bd2ec5bd66d1cff3f0b9216839ea3474e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b1ca80e972245c3e2008a4cdc1b9552c51f67885ec81576e8c837b355ed6faa0"
+      "revision": "1e3cd03798ba629c8507835063a8721169e5c77482d5bc69207e701939bdc9ac"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -23,7 +23,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "02c6b1084295e5784d370b3bad4a47b4d9b0e7ac0f21b6fe72eb7de3ab3a1695"
+      "revision": "f0dd57793bb658f4aa2d809af01bde072f37508fa73e98a3ebe9bc798d6f55a3"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -47,7 +47,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "c8efdf3ea05df66948eb993bfc1a4f7652a83a8cd69bde499c680fb0a0aedc37"
+      "revision": "8d7a15f0337fc8b0d785c179010e3b3996ae491aa57b16d952a137b6234f5595"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -87,7 +87,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "581d231a3c83a4cc5c842cda8d96e54386d393c6512b28de168904d8c953b388"
+      "revision": "412d9e97fb528f095d20549c4175bd9821d96bfc6f00b7f8eb93605b13a1da5e"
     },
     {
       "path": "./core/geometry.js",
@@ -95,7 +95,7 @@
     },
     {
       "path": "./core/interactive-scenes.js",
-      "revision": "7f8f15047a3ec91274f6ce5777053d840b2b8f7fdcc8bd1476957844099ca0a2"
+      "revision": "a252b6faa0682e3d055c2a037524699d294116b1d01b51520d05ac5e5c1a004a"
     },
     {
       "path": "./core/object-animation.js",
@@ -155,7 +155,7 @@
     },
     {
       "path": "./core/scene-exporter.js",
-      "revision": "3860d94b95b8df29ae255b8d0c9db7e22867e7b6c9031f8fe80aca39057d2bad"
+      "revision": "e73b2cf9d7ca0c22a7b668fbc0c03a7f544b1900623f4362792f5bca5c78fcd7"
     },
     {
       "path": "./core/scene-framing.js",
@@ -171,7 +171,7 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "ea2210d8258a3f582bea093bbc741ec82c519c32e3c4572d4baf363c2a4f4050"
+      "revision": "48b1f103109aaeae495e16daa20f0ac5e3412a638fc3e0d3faf321c18e16d009"
     },
     {
       "path": "./game.js",
