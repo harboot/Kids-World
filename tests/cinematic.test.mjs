@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
-import { createCinematicEngine, createSceneIntro } from '../core/cinematic.js';
+import { createCinematicEngine, createSceneIntro, normalizeSceneIntro, sceneIntroPose } from '../core/cinematic.js';
 
 function harness(){
   const controller=new AbortController(),elements=new Set();
@@ -76,7 +76,7 @@ test('CORE cinematic handles large dt, missing guides and exceptions without lea
 
 test('scene intro shows assembled scene for five seconds, initializes queue under black and never replays on revisit',()=>{
   const opacities=[],active=[],calls=[];
-  const scene={objectQueue:[{}],intro(t,before){calls.push(['animal',t,before]);},reset(){calls.push('reset');}};
+  const scene={objectQueue:[{}],intro:{cues:[{at:1,run(){calls.push('animal');}}]},reset(){calls.push('reset');}};
   const intro=createSceneIntro({setOpacity:a=>opacities.push(a),setActive:a=>active.push(a)});
   intro.mount(scene,()=>calls.push('queue'));
   assert.equal(intro.active,true);assert.equal(calls.length,0);
@@ -89,4 +89,18 @@ test('scene intro shows assembled scene for five seconds, initializes queue unde
   intro.update(.5);assert.equal(intro.active,false);assert.equal(opacities.at(-1),0);
   intro.mount(scene,()=>calls.push('revisit'));
   assert.equal(intro.active,false);assert.equal(calls.at(-1),'revisit');
+});
+
+
+test('scene intro defaults, custom timings, ordered cues and camera pose',()=>{
+  const defaults=normalizeSceneIntro({});
+  assert.equal(defaults.duration,5);assert.equal(defaults.revealAt,4.5);
+  assert.deepEqual(sceneIntroPose({position:[0,4,9],target:[0,1,0]},defaults,1).position,[0,4,9]);
+  assert.throws(()=>normalizeSceneIntro({duration:1}),RangeError);
+  assert.throws(()=>normalizeSceneIntro({cues:[{at:5,run(){}}]}),TypeError);
+  assert.equal(normalizeSceneIntro(false),null);
+  const calls=[],scene={intro:{duration:3,cues:[{at:2,run:()=>calls.push(2)},{at:0,run:()=>calls.push(0)}]},reset(){}};
+  const intro=createSceneIntro({setOpacity(){}});
+  intro.mount(scene,()=>calls.push('ready'));intro.update(2.5);
+  assert.deepEqual(calls,[0,2,'ready']);intro.update(.5);assert.equal(intro.active,false);
 });

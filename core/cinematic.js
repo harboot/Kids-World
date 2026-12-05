@@ -192,9 +192,34 @@ export function createFadeTransition({ setOpacity, fadeOut = .25, fadeIn = .35 }
 }
 
 
-// First-visit playset preview. The scene keeps its normal camera/update loop;
-// the inventory is initialized at full black, then revealed for gameplay.
-export function createSceneIntro({setOpacity,setActive=()=>{},setProgress=()=>{}}){
+// Standard opening: fade in, preview the complete playset, fade to gameplay.
+export const STANDARD_SCENE_INTRO=Object.freeze({
+  duration:5,fadeIn:.5,fadeOut:.5,gameplayFade:.5,
+  cameraOffset:Object.freeze([-.75,.12,0]),
+});
+
+export function normalizeSceneIntro(definition){
+  if(definition==null||definition===false)return null;
+  if(typeof definition!=='object'||Array.isArray(definition))throw new TypeError('Expected scene intro configuration');
+  const config={...STANDARD_SCENE_INTRO,...definition};
+  const {duration,fadeIn,fadeOut,gameplayFade,cameraOffset}=config;
+  if(![duration,fadeIn,fadeOut,gameplayFade].every(n=>Number.isFinite(n)&&n>0)||
+    fadeIn+fadeOut+gameplayFade>=duration)throw new RangeError('Invalid scene intro timing');
+  if(!Array.isArray(cameraOffset)||cameraOffset.length!==3||!cameraOffset.every(Number.isFinite))
+    throw new TypeError('Invalid scene intro camera offset');
+  const revealAt=duration-gameplayFade;
+  const cues=config.cues??[];
+  if(!Array.isArray(cues)||cues.some(cue=>!cue||!Number.isFinite(cue.at)||cue.at<0||cue.at>=revealAt||typeof cue.run!=='function'))
+    throw new TypeError('Invalid scene intro cue');
+  return {...config,cameraOffset:[...cameraOffset],cues:[...cues].sort((a,b)=>a.at-b.at),revealAt};
+}
+
+export function sceneIntroPose(scene,config,t){
+  return {position:scene.position.map((v,i)=>v+config.cameraOffset[i]*(1-cinematicEasing.smooth(clamp01(t)))),target:[...scene.target]};
+}
+
+// Only completed first visits are remembered; revisiting keeps the scene state.
+export function createSceneIntro({setOpacity,setActive=()=>{},setPose=()=>{}}){
   const seen=new WeakSet();
   let run=null;
   function cancel(){
@@ -203,30 +228,29 @@ export function createSceneIntro({setOpacity,setActive=()=>{},setProgress=()=>{}
   }
   function mount(scene,onReady){
     cancel();
-    if(!scene?.objectQueue?.length||typeof scene.intro!=='function'||seen.has(scene.objectQueue)){
-      onReady();return;
-    }
-    run={scene,onReady,time:0,ready:false,started:false};
+    const config=normalizeSceneIntro(scene?.intro);
+    if(!config||seen.has(scene)){onReady();return;}
+    run={scene,config,onReady,time:0,cue:0,ready:false,started:false};
   }
   function update(dt){
     if(!run||!Number.isFinite(dt)||dt<0)return;
-    const r=run;
+    const r=run,c=r.config;
     if(!r.started){r.started=true;setActive(true);setOpacity(1);}
-    const before=r.time;r.time=Math.min(5,r.time+dt);
+    r.time=Math.min(c.duration,r.time+dt);
     if(!r.ready){
-      setProgress(r.scene,cinematicEasing.smooth(clamp01(r.time/4.5)));
-      r.scene.intro(Math.min(r.time,4.5),before);
-      if(r.time>=4.5){
+      if(r.scene.config)setPose(sceneIntroPose(r.scene.config,c,r.time/c.revealAt));
+      while(r.cue<c.cues.length&&c.cues[r.cue].at<=r.time)c.cues[r.cue++].run();
+      if(r.time>=c.revealAt){
         setOpacity(1);
         r.scene.reset?.();
-        r.ready=true;seen.add(r.scene.objectQueue);r.onReady();
+        r.ready=true;seen.add(r.scene);r.onReady();
         // Keep the arena change covered for one rendered frame.
         return;
       }
     }
-    const alpha=r.time<.5?1-r.time/.5:r.time<4?0:r.time<4.5?(r.time-4)/.5:1-(r.time-4.5)/.5;
+    const alpha=r.time<c.fadeIn?1-r.time/c.fadeIn:r.time<c.revealAt-c.fadeOut?0:r.time<c.revealAt?(r.time-c.revealAt+c.fadeOut)/c.fadeOut:1-(r.time-c.revealAt)/c.gameplayFade;
     setOpacity(clamp01(alpha));
-    if(r.time>=5){run=null;setOpacity(0);setActive(false);}
+    if(r.time>=c.duration){run=null;setOpacity(0);setActive(false);}
   }
   return {mount,update,cancel,get active(){return run!==null;}};
 }
