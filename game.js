@@ -21,7 +21,7 @@ export function startGame(game) {
   });
 }
 
-export async function exportArea(id) {
+export async function exportArea(id, sceneIndex) {
   const { downloadAreaScene } = await import('./core/scene-exporter.js');
-  return downloadAreaScene(id, { areas, loadThree, document });
+  return downloadAreaScene(id, { areas, loadThree, document, sceneIndex });
 }

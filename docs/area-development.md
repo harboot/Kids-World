@@ -12,3 +12,5 @@ Kids World uses independent fixed-camera playsets. See `areas/flower-garden/inde
 Run `node --test`, `node scripts/generate-area-stats.mjs`, `node scripts/generate-pwa-manifest.mjs` and `node scripts/generate-pwa-manifest.mjs --check` before publication.
 
 Rabbit Hill example: the scene composes terrain, local props and actors. `garden-rabbits.js` owns feeding and drag state, `rabbit-hill-rabbit-pose.js` owns scene-specific poses, and `rabbit-hill-carrots.js` builds local produce. The reusable articulated rabbit model remains in `core/objects/rabbits.js`; do not move scene-specific assets into CORE by default.
+
+Statistics aggregate registered scene counts (total, public and hidden) without constructing scene geometry. The stats page exports one selected scene at a time, in factory order, as a standalone Three.js ObjectLoader JSON. `exportArea(id, sceneIndex)` uses zero-based indices, builds only that scene, and disposes its resources after export. The default single-scene API retains the previous filename; explicit selection includes the scene ID.

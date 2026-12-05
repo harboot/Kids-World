@@ -44,7 +44,7 @@ function serializeScene(THREE, scene, camera) {
   }
 }
 
-async function buildSceneJSON(id, { areas, loadThree, document }) {
+async function buildSceneJSON(id, { areas, loadThree, sceneIndex }) {
   let world;
   let stage = 'initialize the scene';
   try {
@@ -58,12 +58,13 @@ async function buildSceneJSON(id, { areas, loadThree, document }) {
         reducedMotion: () => true,
       },
     });
-    const visit = await world.load(id);
+    const visit = await world.load(id, { sceneIndex });
     const { definition } = visit;
-    const scene = visit.sceneSession?.current?.config.renderScene ?? visit.area.interactiveScenes?.[0]?.renderScene ?? visit.scene;
-    scene.name = definition.title;
+    const config = visit.sceneSession?.current?.config ?? visit.area.interactiveScenes?.[sceneIndex];
+    const scene = config?.renderScene ?? visit.scene;
+    scene.name = config?.title ?? definition.title;
     stage = 'serialize the scene';
-    return serializeScene(THREE, scene, camera);
+    return { json: serializeScene(THREE, scene, camera), sceneId: config?.id ?? `scene-${sceneIndex + 1}` };
   } catch (cause) {
     throw new Error(`Could not ${stage}. ${cause?.message ?? String(cause)}`, { cause });
   } finally {
@@ -71,14 +72,17 @@ async function buildSceneJSON(id, { areas, loadThree, document }) {
   }
 }
 
-export async function downloadAreaScene(id, { areas, loadThree, document }) {
+export async function downloadAreaScene(id, { areas, loadThree, document, sceneIndex }) {
   if (exporting) throw new Error('A scene export is already running.');
   if (!hasArea(areas, id)) throw new Error(`Unknown area: ${id}`);
+  const index = sceneIndex ?? 0;
+  if (!Number.isSafeInteger(index) || index < 0 || index >= areas[id].sceneCount) throw new RangeError('Unknown scene index');
   exporting = true;
   try {
-    const json = await buildSceneJSON(id, { areas, loadThree, document });
+    const { json, sceneId } = await buildSceneJSON(id, { areas, loadThree, sceneIndex: index });
     const link = document.createElement('a');
-    link.download = `${areas[id].slug ?? id}.json`;
+    const suffix = sceneIndex === undefined && areas[id].sceneCount === 1 ? '' : `-${sceneId.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+    link.download = `${areas[id].slug ?? id}${suffix}.json`;
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
     try {
       link.href = url;

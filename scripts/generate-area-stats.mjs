@@ -302,12 +302,14 @@ export async function generateAreaStats(root) {
     areas.push({ ...area, ...await fileStats(root, paths) });
   }
   const summary = {
-    totalAreas: areas.length, publicAreas: 0, hiddenAreas: 0, totalFiles: 0,
+    totalAreas: areas.length, publicAreas: 0, hiddenAreas: 0, totalScenes: 0, publicScenes: 0, hiddenScenes: 0, totalFiles: 0,
     totalBytes: 0, projectBytes: await projectSize(root),
   };
   for (const area of areas) {
-    if (area.visibility === 'Public') summary.publicAreas++;
-    else summary.hiddenAreas++;
+    const scenes = area.sceneCount ?? 0;
+    summary.totalScenes += scenes;
+    if (area.visibility === 'Public') { summary.publicAreas++; summary.publicScenes += scenes; }
+    else { summary.hiddenAreas++; summary.hiddenScenes += scenes; }
     summary.totalFiles += area.totalFiles;
     summary.totalBytes += area.folderBytes;
   }
