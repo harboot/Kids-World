@@ -116,7 +116,7 @@ test('new grouped objects animate and fisherman faces pond until greeted',()=>{
   assert.equal(r.tapTargets.find(t=>t.id==='duck-pond-water').onTap({hit:{point:V(3,-1)}}),true);
   tick(r,.65);
   assert.ok(limbs.scale.x<.3);
-  assert.ok(fish.every(f=>f.position.y>.05));
+  assert.ok(fish[0].position.y>.05&&fish.slice(1).every(f=>f.position.y===0));
   assert.ok(hull.position.y<-.08&&Math.abs(hull.rotation.z)>.05);
   assert.ok(blossoms.length===2&&blossoms.every(b=>b.scale.x>1.2));
   assert.ok(fly.position.y>.7);
@@ -141,7 +141,7 @@ test('dragonfly perches before and after timed flight; koi circle slowly; fisher
   assert.ok(get(r,'pond-fisherman').position.z>2.5);
 });
 
-test('water click makes koi jump then swim toward the selected water point',()=>{
+test('water click makes koi jump one by one without moving the group',()=>{
   const r=make(),koi=get(r,'pond-koi'),origin=koi.position.clone(),goal=V(3,-1);
   const waterTap=r.tapTargets.find(t=>t.id==='duck-pond-water');
   assert.equal(tap(r,'tap-pond-koi'),false);
@@ -149,8 +149,16 @@ test('water click makes koi jump then swim toward the selected water point',()=>
   tick(r,.65);
   assert.ok(koi.position.equals(origin));
   assert.ok(koi.getObjectByName('Koi 1').position.y>.1);
-  tick(r,5);
-  assert.ok(Math.hypot(koi.position.x-goal.x,koi.position.z-goal.z)<.4);
+  const fish=[1,2,3].map(i=>koi.getObjectByName('Koi '+i)),jumped=new Set();
+  for(let i=0;i<65;i++){
+    r.update(.05);
+    const airborne=fish.filter(f=>f.position.y>.001);
+    assert.ok(airborne.length<=1);
+    airborne.forEach(f=>jumped.add(f));
+    assert.ok(koi.position.equals(origin));
+  }
+  assert.equal(jumped.size,3);
+  assert.ok(fish.every(f=>f.position.y===0));
   const target=r.dragTargets.find(t=>t.id==='pond-koi');
   assert.equal(waterTap.onTap({hit:{point:V(-2,-1)}}),true);
   assert.equal(target.place(V(3,-1)),true);

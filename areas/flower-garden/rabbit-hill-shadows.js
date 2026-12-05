@@ -1,7 +1,7 @@
 // One batched, soft shadow overlay for selected large objects only.
 // Fixed tessellation conforms to the meadow; hidden queue roots collapse their
 // patch. Buffers and texture are allocated once, and only moving patches change.
-export function createRabbitHillShadows(THREE,{scene,ground,objects}){
+export function createRabbitHillShadows(THREE,{scene,ground,objects,name='Rabbit Hill soft object shadows',heightAt=(x,z)=>ground(x,z)+.075}){
   const size=32,pixels=new Uint8Array(size*size*4);
   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
     const r=Math.hypot((i+.5)/size*2-1,(j+.5)/size*2-1);
@@ -22,11 +22,11 @@ export function createRabbitHillShadows(THREE,{scene,ground,objects}){
   geometry.setAttribute('position',attr);geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));geometry.setIndex(indices);
   const material=new THREE.MeshBasicMaterial({map:texture,color:0x30492a,transparent:true,opacity:.40,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   const overlay=new THREE.Mesh(geometry,material);
-  overlay.name='Rabbit Hill soft object shadows';overlay.frustumCulled=false;scene.add(overlay);
+  overlay.name=name;overlay.frustumCulled=false;scene.add(overlay);
   const cache=objects.map(()=>({x:NaN,z:NaN,visible:null})),p=new THREE.Vector3();
   function update(){
     let changed=false;
-    objects.forEach(({object,rx,rz,dx=0,dz=0},k)=>{
+    objects.forEach(({object,rx,rz,dx=0,dz=0,heightAt:objectHeight=heightAt},k)=>{
       let visible=true;for(let node=object;node;node=node.parent)if(!node.visible){visible=false;break;}
       if(visible)object.getWorldPosition(p);
       const x=visible?p.x+dx:0,z=visible?p.z+dz:0,c=cache[k];
@@ -35,7 +35,7 @@ export function createRabbitHillShadows(THREE,{scene,ground,objects}){
       for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
         const v=(k*stride+j*(n+1)+i)*3;
         const wx=visible?x+(i/n*2-1)*rx:0,wz=visible?z+(j/n*2-1)*rz:0;
-        positions[v]=wx;positions[v+1]=visible?ground(wx,wz)+.075:0;positions[v+2]=wz;
+        positions[v]=wx;positions[v+1]=visible?objectHeight(wx,wz):0;positions[v+2]=wz;
       }
     });
     if(changed)attr.needsUpdate=true;

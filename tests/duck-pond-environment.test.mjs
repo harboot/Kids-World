@@ -61,3 +61,17 @@ test('expanded pond reaches the foreground, fixed tree trunks stay outside play 
   for(const {position:{x,z}} of trees)assert.ok(z< -6.2||z>4.5||Math.abs(x)>Math.min(9.5,(9.5-z)*1.12));
   assert.equal(r.objectQueue.filter(e=>e.id.includes('tree')||e.id.includes('willow')).length,3);
 });
+
+test('soft shadows follow movable pond objects and hide unplaced objects',()=>{
+  const r=createDuckPondScene(THREE),overlay=r.scene.getObjectByName('Duck Pond soft object shadows');
+  assert.ok(overlay?.isMesh&&overlay.material.transparent);
+  assert.equal(overlay.material.depthWrite,false);
+  const a=overlay.geometry.attributes.position,initial=Array.from(a.array);
+  const turtle=r.objectQueue.find(e=>e.id==='pond-turtle').object;
+  turtle.visible=false;r.update(.05);
+  const collapsed=Array.from(a.array);
+  assert.notDeepEqual(collapsed,initial);
+  turtle.visible=true;turtle.position.x+=.6;r.update(.05);
+  assert.notDeepEqual(Array.from(a.array),collapsed);
+  r.reset();assert.deepEqual(Array.from(a.array),initial);
+});
