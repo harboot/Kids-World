@@ -10,3 +10,5 @@ Kids World uses independent fixed-camera playsets. See `areas/flower-garden/inde
 - Use relative imports and module-relative asset URLs so PWA dependency checks can resolve the complete graph.
 
 Run `node --test`, `node scripts/generate-area-stats.mjs`, `node scripts/generate-pwa-manifest.mjs` and `node scripts/generate-pwa-manifest.mjs --check` before publication.
+
+Rabbit Hill example: the scene composes terrain, local props and actors. `garden-rabbits.js` owns feeding and drag state, `rabbit-hill-rabbit-pose.js` owns scene-specific poses, and `rabbit-hill-carrots.js` builds local produce. The reusable articulated rabbit model remains in `core/objects/rabbits.js`; do not move scene-specific assets into CORE by default.
