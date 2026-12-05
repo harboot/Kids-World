@@ -12,23 +12,31 @@ export function validateInteractiveScenes(scenes) {
   return scenes;
 }
 
-export function createInteractiveSceneManager({ applyCamera, fade, onChange = () => {} }) {
+export function createInteractiveSceneManager({ applyCamera, fade, onChange = () => {}, resolveScene = scene => scene, onError = error => { throw error; } }) {
   let scenes = [];
   let index = -1;
+  let current = null;
   function select(next) {
     if (!scenes.length) return false;
-    index = ((next % scenes.length) + scenes.length) % scenes.length;
-    applyCamera(scenes[index]);
-    onChange(scenes[index], index, scenes.length);
+    const selected = ((next % scenes.length) + scenes.length) % scenes.length;
+    let scene;
+    try { scene = resolveScene(scenes[selected], selected); }
+    catch (error) { onError(error); return false; }
+    if (!scene) return false;
+    index = selected;
+    current = scene;
+    applyCamera(scene);
+    onChange(scene, index, scenes.length);
     return true;
   }
   return {
     get active() { return index >= 0; },
-    get current() { return scenes[index] ?? null; },
+    get current() { return current; },
     get index() { return index; },
     get count() { return scenes.length; },
     mount(next) {
-      validateInteractiveScenes(next);
+      if (!Array.isArray(next) || !next.length) throw new TypeError('Expected interactive scenes');
+      if (!next.every(scene => typeof scene?.build === 'function')) validateInteractiveScenes(next);
       fade.cancel();
       scenes = next.slice();
       select(0);
@@ -41,6 +49,7 @@ export function createInteractiveSceneManager({ applyCamera, fade, onChange = ()
       fade.cancel();
       scenes = [];
       index = -1;
+      current = null;
       onChange(null, -1, 0);
     },
   };

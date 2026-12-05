@@ -41,3 +41,24 @@ test('scene switching is deferred until black, wraps, and ignores repeated input
   manager.mount(scenesFixture());
   assert.equal(manager.index, 0);
 });
+
+test('lazy navigation resolves only at black and preserves the current scene on failure', () => {
+  let opacity=0;
+  const attempted=[], errors=[];
+  const fade=createFadeTransition({setOpacity:v=>{opacity=v;}});
+  const entries=scenesFixture().map(config=>({id:config.id,build:()=>config}));
+  const manager=createInteractiveSceneManager({fade,applyCamera(){},
+    resolveScene(entry){attempted.push([entry.id,opacity]);if(entry.id==='scene-1')throw Error('failed');return entry.build();},
+    onError:error=>errors.push(error.message)});
+  manager.mount(entries);
+  manager.navigate(1);
+  assert.equal(attempted.length,1);
+  fade.update(.25);
+  assert.deepEqual(attempted,[['scene-0',0],['scene-1',1]]);
+  assert.equal(manager.current.id,'scene-0');
+  assert.deepEqual(errors,['failed']);
+  fade.update(.35);
+  manager.navigate(-1);
+  fade.update(.25);
+  assert.equal(manager.current.id,'scene-2');
+});

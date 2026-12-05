@@ -1,3 +1,6 @@
+import { validateInteractiveScenes } from './interactive-scenes.js';
+import { validateTapTargets } from './tap-interactions.js';
+import { validateDragTargets } from './drag-drop.js';
 import { hasArea, isPublicArea, loadAreaDefinition } from './area-registry.js';
 
 export { isPublicArea } from './area-registry.js';
@@ -50,6 +53,7 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
     const resources = collectResources([scene], camera);
     if (camera.parent === scene) cleanupStep(() => camera.removeFromParent(), id);
     cleanupStep(() => lifetime.abort(), id);
+    cleanupStep(() => visit.sceneSession?.close(), id);
     cleanupStep(() => area?.unload?.(), id);
     while (cleanups.length) cleanupStep(cleanups.pop(), id);
     for (const resource of collectResources([scene], camera)) resources.add(resource);
@@ -68,6 +72,87 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
     visit.state = 'disposed';
   }
 
+  // Scene factories allocate only when selected. Keep the previous scene alive until
+  // the candidate has built and validated successfully.
+  function createSceneSession(visit, context) {
+    const entries = visit.area.sceneFactories;
+    if (!Array.isArray(entries) || entries.length !== visit.definition.sceneCount ||
+        new Set(entries.map(entry => entry?.id)).size !== entries.length ||
+        entries.some(entry => !entry || typeof entry.id !== 'string' || !entry.id.trim() || typeof entry.build !== 'function')) {
+      throw new TypeError('Expected unique scene factories matching sceneCount');
+    }
+    let current = null;
+    function closeScene(instance, keep, dispose = true) {
+      if (!instance || instance.closed) return;
+      instance.closed = true;
+      const resources = collectResources([instance.scene], camera);
+      cleanupStep(() => instance.lifetime.abort(), visit.id);
+      cleanupStep(() => instance.value?.unload?.(), visit.id);
+      while (instance.cleanups.length) cleanupStep(instance.cleanups.pop(), visit.id);
+      if (!dispose) return; // World release already owns these resources.
+      for (const resource of collectResources([instance.scene], camera)) resources.add(resource);
+      const retained = collectResources([keep?.scene, camera, active === visit ? null : active?.scene]);
+      for (const resource of resources) if (!retained.has(resource)) cleanupStep(() => {
+        if (resource.isInstancedMesh && resource.morphTexture) resource.morphTexture = null;
+        resource.dispose?.();
+      }, visit.id);
+      cleanupStep(() => instance.scene.removeFromParent(), visit.id);
+      cleanupStep(() => instance.scene.clear(), visit.id);
+      instance.scene.background = instance.scene.environment = null;
+    }
+    function select(index, reset = false) {
+      const entry = entries[index];
+      if (!entry) throw new RangeError('Unknown scene index');
+      if (current?.index === index) {
+        if (reset) current.value.reset?.();
+        return current.value.config;
+      }
+      const instance = { index, scene: new THREE.Scene(), lifetime: new AbortController(), cleanups: [], value: null, closed: false };
+      const scoped = { ...context, scene: instance.scene, signal: instance.lifetime.signal,
+        onCleanup(fn) {
+          if (instance.closed) cleanupStep(fn, visit.id);
+          else instance.cleanups.push(fn);
+        },
+      };
+      for (const key of visitServices) if (typeof context[key] === 'function') {
+        scoped[key] = (...args) => current === instance && !instance.closed && context[key](...args);
+      }
+      try {
+        const value = instance.value = entry.build(scoped);
+        if (value?.then) {
+          Promise.resolve(value).catch(error => console.error(error));
+          throw new TypeError('Scene factory must build synchronously');
+        }
+        if (value?.config?.id !== entry.id || value.config.renderScene !== instance.scene) {
+          throw new TypeError('Scene factory must return its own scene and matching config');
+        }
+        validateInteractiveScenes([value.config]);
+        validateTapTargets(value.tapTargets ?? [], [value.config]);
+        validateDragTargets(value.dragTargets ?? [], value.dropZones ?? [], [value.config]);
+        for (const target of [...(value.tapTargets ?? []), ...(value.dragTargets ?? []), ...(value.dropZones ?? [])]) {
+          let root = target.object;
+          while (root && root !== instance.scene) root = root.parent;
+          if (!root) throw new TypeError('Interaction target must belong to its scene');
+        }
+        value.reset?.();
+      } catch (error) {
+        closeScene(instance, current);
+        throw error;
+      }
+      const previous = current;
+      visit.scene.add(instance.scene);
+      current = instance;
+      closeScene(previous, instance);
+      return instance.value.config;
+    }
+    return {
+      entries,
+      get current() { return current?.value ?? null; },
+      select,
+      close() { closeScene(current, null, false); current = null; },
+    };
+  }
+
   function cancelLoad() {
     if (!pending) return;
     const request = pending;
@@ -76,6 +161,7 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
   }
 
   function resetVisit(visit) {
+    if (visit.sceneSession) visit.sceneSession.select(0, true);
     visit.area.reset?.();
     return prepare?.(visit);
   }
@@ -122,6 +208,9 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       }
       if (!next.area || typeof next.area !== 'object') {
         throw new TypeError(`Area "${id}" must return a visit from its synchronous load function.`);
+      }
+      if (next.area.sceneFactories) {
+        next.sceneSession = createSceneSession(next, context);
       }
       next.presentation = resetVisit(next);
       next.state = 'ready';
@@ -194,8 +283,13 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
     },
     update(dt, position, elapsed = dt, { interactiveScene = null } = {}) {
       if (active?.state !== 'active') return;
-      if (interactiveScene && active.area.updateInteractiveScene) active.area.updateInteractiveScene(dt, position, elapsed, interactiveScene);
+      if (active.sceneSession) active.sceneSession.current?.update?.(dt, position, elapsed);
+      else if (interactiveScene && active.area.updateInteractiveScene) active.area.updateInteractiveScene(dt, position, elapsed, interactiveScene);
       else active.area.update?.(dt, position, elapsed);
+    },
+    selectScene(index) {
+      if (active?.state !== 'active' || pending || !active.sceneSession) return null;
+      return active.sceneSession.select(index);
     },
     reset() {
       if (active?.state !== 'active' || pending) return;

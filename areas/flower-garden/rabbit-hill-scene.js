@@ -11,8 +11,7 @@ import { createObjectPlacement, createGroundPlacement } from '../../core/object-
 
 // A self-contained landscape composition in its own local coordinates.
 // No geometry, terrain, lighting, or camera positions from the legacy map.
-export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, playCue }) {
-  const scene = new THREE.Scene();
+export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, playCue, scene = new THREE.Scene() }) {
   scene.name = 'Rabbit Hill standalone scene';
   scene.background = new THREE.Color(0xb9e5f4);
   scene.fog = new THREE.Fog(0xb9e5f4, 26, 58);
