@@ -17,6 +17,7 @@ import { createLevelProgress } from './level-progress.js';
 import { PLAYER_RADIUS } from './movement.js';
 import { createPlayer } from './player.js';
 import { createView } from './renderer.js';
+import { createScenePhoto } from './scene-camera.js';
 import { AreaInitializationError, areaURL, createWorldManager } from './world-manager.js';
 
 const controlKey = 'kids-world-controls';
@@ -436,23 +437,11 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     return true;
   }
 
-  function closePhoto(){
-    delete game.dataset.photoPreview;
-    game.querySelector('#scene-photo').hidden=true;
-    const photo=game.querySelector('#scene-photo-image');photo.width=1;photo.height=1;
-    previousFrame=null;
-  }
-  game.querySelector('#scene-camera').addEventListener('click',()=>{
-    if(!unlockedInput()||!interactiveScenes.active)return;
-    tapInteractions.cancel();
-    const scene=interactiveScenes.current?.renderScene??worlds.active?.scene;
-    try{
-      if(!view.capture(scene,game.querySelector('#scene-photo-image')))return;
-      game.dataset.photoPreview='true';game.querySelector('#scene-photo').hidden=false;
-      previousFrame=null;
-    }catch(error){console.warn('Photo preview unavailable',error);}
+  const scenePhoto=createScenePhoto({game,view,enabled:()=>unlockedInput()&&interactiveScenes.active,
+    getScene:()=>interactiveScenes.current?.renderScene??worlds.active?.scene,
+    onBeforeCapture:()=>tapInteractions.cancel(),onPause:()=>{previousFrame=null;},
   });
-  game.querySelector('#scene-photo-back').addEventListener('click',()=>{closePhoto();view.invalidate();});
+  function closePhoto(){scenePhoto.close();}
   for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
     game.querySelector('#' + id).addEventListener('click', () => {
       if (!unlockedInput() || player.seated || !game.dataset.guidedExploration) return;
