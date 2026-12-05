@@ -89,12 +89,13 @@ export async function mountBenchmark({ game, url, areas, loadThree, loadScenario
         if (screenSize() !== initialSize) interrupt('The viewport changed during the benchmark. Run again at a fixed size.');
       }, { signal });
       game.dataset.benchmark = 'warming-up';
-      ui.status('Warming up for 5 seconds…');
+      ui.status('Warming up…');
       result = await runBenchmark({
         scenarios, api: scene.api, render: scene.render, signal: run.signal,
+        onProgress: ui.progress,
         onPhase(phase) {
           game.dataset.benchmark = 'running';
-          ui.status(phase.title + ' · 60-second benchmark');
+          ui.status('Measuring · ' + phase.title);
         },
       });
     } catch (error) {
@@ -118,7 +119,7 @@ export async function mountBenchmark({ game, url, areas, loadThree, loadScenario
 
   setTimeout(() => {
     execute().catch(error => {
-      ui.status(error.message);
+      ui.stop(error.message);
       game.dataset.benchmark = 'interrupted';
     });
   }, 0);

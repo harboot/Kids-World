@@ -38,19 +38,21 @@ function fakeFrames(t) {
 
 test('benchmark excludes warm-up, closes each frame at the next timestamp and tracks skipped workload', async t => {
   const frame = fakeFrames(t);
-  const phases = [], renders = [];
+  const phases = [], renders = [], progress = [];
   const result = runBenchmark({
     scenarios: [
       { id: 'idle', durationMs: 30_000, animate: false, steps: [{ at: 100, action: 'test', run: () => true }] },
       { id: 'active', durationMs: 30_000 },
     ],
     onPhase: phase => phases.push(phase.id),
+    onProgress: (remaining, total) => progress.push([remaining, total]),
     signal: new AbortController().signal,
     render: (ms, animate, measure) => { renders.push({ animate, measure }); return {}; },
   });
   for (const stamp of [0, 2000, 5000, 35000, 65020]) frame(stamp);
   const report = await result;
   assert.equal(report.measuredMs, 60_020);
+  assert.deepEqual(progress, [[5, 5], [3, 5], [60, 60], [30, 60]]);
   assert.deepEqual(phases, ['idle', 'active']);
   assert.deepEqual(renders, [
     { animate: true, measure: false }, { animate: true, measure: false },
