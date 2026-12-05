@@ -1,5 +1,5 @@
 {
-  "version": "af3b6a214ae82ca9925241d2b5f2859087ae3af68bf6f8aea7c4c30741f0fa7f",
+  "version": "699aef21eb7d28bc7c244e32169502e753c5b470cee2a311a16b1987fbfd46e0",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "89d43aba5e7acc76aa761e0b642860f7f0c8b199fa2f1ce86751826ea470c8a5"
+      "revision": "e8b5fc447ff4bc91949556611c83fd927aed46e2a56e80b4d2176a342972e4eb"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -79,7 +79,11 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-decor.js",
-      "revision": "3fedea0d05997c6e5e979428f57a25fa31eac660591b35269ad9189519ba64ae"
+      "revision": "9169355de25acb79030b1997f9b680fa8ef9523137ef39055ec9b26457423cda"
+    },
+    {
+      "path": "./areas/flower-garden/rabbit-hill-hive.js",
+      "revision": "1e0a110bfeebc3472d16e54bdbb6693507b894cf2e9157871f25c844699921f7"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
@@ -91,7 +95,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "c88c11747bd45d2fff072fa3bc5ec3576e2fef550b89f3682f00de0faed0d988"
+      "revision": "ddc4fbe9c209b29202c759d7a4eda94ec75d43d646af2facf126ab6e0417b469"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
