@@ -15,8 +15,8 @@
   overflow-wrap: anywhere;
 }
 .benchmark-panel[data-results] {
-  width: auto;
-  inset-block-end: calc(10px + env(safe-area-inset-bottom));
+  width: min(38rem, 100%);
+  max-height: calc(100% - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   overflow: auto;
 }
 .benchmark-panel h1 { font-size: 1.2rem; margin: 0; }
@@ -45,7 +45,22 @@
   cursor: pointer;
 }
 .benchmark-actions a { color: #285337; text-underline-offset: .2em; }
-.benchmark-table { overflow-x: auto; }
-.benchmark-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.benchmark-table :is(th, td) { padding: 6px 8px; border-bottom: 1px solid #dce3ce; text-align: right; }
-.benchmark-table th:first-child { text-align: left; min-width: 10rem; }
+.benchmark-actions select { font: inherit; color: inherit; }
+.benchmark-score { display: grid; gap: 2px; }
+.benchmark-score strong {
+  font-size: clamp(1.6rem, 5vw, 2.5rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.benchmark-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: .8rem 0;
+}
+.benchmark-metrics dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.benchmark-panel summary { cursor: pointer; }

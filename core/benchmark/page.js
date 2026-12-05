@@ -1,5 +1,5 @@
 import { hasArea } from '../area-registry.js';
-import { defaultScenarios, durationMs, runBenchmark, warmupMs } from './engine.js';
+import { benchmarkProfiles, benchmarkScore, defaultScenarios, quickScenarios, runBenchmark } from './engine.js';
 import { createBenchmarkReport } from './report.js';
 import { createBenchmarkScene } from './scene.js';
 
@@ -29,7 +29,9 @@ export async function mountBenchmark({ game, url, areas, loadThree, loadScenario
   const sceneNumber = url.searchParams.get('scene') ?? '1';
   const device = url.searchParams.get('benchmarkDevice');
 
-  async function execute() {
+  async function execute(mode) {
+    const profile = benchmarkProfiles[mode];
+    const { warmupMs, durationMs } = profile;
     const lifetimes = new AbortController();
     const run = new AbortController();
     const { signal } = lifetimes;
@@ -71,7 +73,8 @@ export async function mountBenchmark({ game, url, areas, loadThree, loadScenario
       lifecycle.loadMs = performance.now() - loadStart;
       ui.title(config.title);
       document.title = config.title + ' benchmark — Kids World';
-      const scenarios = await loadScenarios(areaId, config.id) ?? defaultScenarios;
+      const scenarios = mode === 'quick' ? quickScenarios :
+        await loadScenarios(areaId, config.id) ?? defaultScenarios;
       run.signal.throwIfAborted();
       const firstRenderStart = performance.now();
       scene.render(0, false, false);
@@ -90,7 +93,7 @@ export async function mountBenchmark({ game, url, areas, loadThree, loadScenario
       game.dataset.benchmark = 'warming-up';
       ui.status('Warming up…');
       result = await runBenchmark({
-        scenarios, api: scene.api, render: scene.render, signal: run.signal,
+        scenarios, api: scene.api, render: scene.render, signal: run.signal, profile,
         onProgress: ui.progress,
         onPhase(phase) {
           game.dataset.benchmark = 'running';
@@ -109,16 +112,17 @@ export async function mountBenchmark({ game, url, areas, loadThree, loadScenario
     }
 
     const report = {
-      schemaVersion: 1, startedAt, areaId, sceneId: config?.id ?? null, sceneTitle: config?.title ?? null,
+      schemaVersion: 2, scoreVersion: 1, mode, startedAt, areaId, sceneId: config?.id ?? null, sceneTitle: config?.title ?? null,
       warmupMs, durationMs, environment: environment ?? null, lifecycle, webglContextLosses, ...result,
     };
+    report.score = benchmarkScore(report);
     ui.show(report);
     game.dataset.benchmark = result.status;
   }
 
-  function start() {
+  function start(mode) {
     game.dataset.benchmark = 'loading';
-    execute().catch(error => {
+    execute(mode).catch(error => {
       ui.stop(error.message);
       game.dataset.benchmark = 'interrupted';
     });

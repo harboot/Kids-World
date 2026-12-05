@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { runBenchmark, summarizeFrames } from '../core/benchmark/engine.js';
+import { benchmarkProfiles, benchmarkScore, quickScenarios, runBenchmark, summarizeFrames } from '../core/benchmark/engine.js';
 import { toBenchmarkCsv } from '../core/benchmark/report.js';
 
 test('benchmark FPS, percentiles and dropped intervals use rendered frame cadence', () => {
@@ -59,7 +59,7 @@ test('benchmark excludes warm-up, closes each frame at the next timestamp and tr
     { animate: false, measure: true }, { animate: true, measure: true },
   ]);
   assert.deepEqual(report.scenarios.map(scenario => scenario.sampledMs), [30000, 30020]);
-  assert.deepEqual(report.scenarios[0].actions, [{ action: 'test', atMs: null, accepted: false }]);
+  assert.deepEqual(report.scenarios[0].actions, [{ action: 'test', atMs: null, accepted: null }]);
 });
 
 test('benchmark stops on interruption and reports only completed intervals', async t => {
@@ -76,6 +76,41 @@ test('benchmark stops on interruption and reports only completed intervals', asy
   assert.equal(report.interruption, 'Context lost');
   assert.equal(report.measuredMs, 20);
   assert.equal(report.overall.frames, 1);
+});
+
+test('Quick runs only idle and animation for 20 seconds after a 3-second warm-up', async t => {
+  const frame = fakeFrames(t);
+  const phases = [];
+  const result = runBenchmark({
+    profile: benchmarkProfiles.quick,
+    scenarios: quickScenarios,
+    onPhase: phase => phases.push(phase.id),
+    render: () => ({}),
+    signal: new AbortController().signal,
+  });
+  for (const stamp of [0, 2999, 3000, 7999, 8000, 23000]) frame(stamp);
+  const report = await result;
+  assert.equal(report.status, 'complete');
+  assert.equal(report.measuredMs, 20_000);
+  assert.deepEqual(phases, ['idle', 'animation']);
+});
+
+test('the score caps each component at 60 FPS and requires a valid workload', () => {
+  const report = {
+    status: 'complete', webglContextLosses: 0,
+    overall: { fps: { average: 100, onePercentLow: 30 }, frameTimeMs: { p95: 1000 / 30 } },
+    scenarios: [{ frames: 120, actions: [{ accepted: true }] }],
+  };
+  assert.equal(benchmarkScore(report), 75);
+  assert.equal(benchmarkScore({
+    ...report, overall: { fps: { average: 120, onePercentLow: 100 }, frameTimeMs: { p95: 10 } },
+  }), 100);
+  assert.equal(benchmarkScore({ ...report, status: 'interrupted' }), null);
+  assert.equal(benchmarkScore({ ...report, webglContextLosses: 1 }), null);
+  for (const accepted of [false, null]) {
+    assert.equal(benchmarkScore({ ...report, scenarios: [{ frames: 120, actions: [{ accepted }] }] }), null);
+  }
+  assert.equal(benchmarkScore({ ...report, scenarios: [{ frames: 0, actions: [] }] }), null);
 });
 
 test('benchmark assets remain on demand and CSV exports quote values', async () => {
