@@ -1,4 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
+import { createSquirrelModel } from '../../core/objects/squirrels.js';
+import { createWindBladeGeometry } from '../../core/objects/vegetation.js';
 import { createObjectAction } from '../../core/object-animation.js';
 import { createEnvironmentClock, wrappedDrift, createInstancedWind } from '../../core/environment-animation.js';
 
@@ -11,7 +13,7 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
     return {g,x,speed:.22+i*.05};
   });
   // Short, locally anchored instanced blades: one matrix update per batch per frame.
-  const blade=new THREE.ConeGeometry(1,1,3);
+  const blade=createWindBladeGeometry(THREE);
   const blades=[];
   for(let i=0;i<100;i++){
     const x=(rand()-.5)*19,z=-6+rand()*13;
@@ -37,31 +39,7 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
     mesh(round,matte(0x58463d),0,0,0,.055,.055,.23,root);
     return {root,wings,side:i<4?-1:1,phase:i*2.17};
   });
-  // A small red squirrel with articulated paws and a bushy tail.
-  const squirrel=addGroup(THREE,scene,'Rabbit Hill squirrel');
-  squirrel.scale.setScalar(1.75);
-  const body=addGroup(THREE,squirrel,'Squirrel body');
-  const coat=matte(0xb76f39),cream=matte(0xe6b67f),dark=matte(0x302924);
-  mesh(round,coat,0,.23,-.04,.16,.20,.28,body);
-  mesh(round,cream,0,.21,.13,.12,.15,.15,body);
-  const head=addGroup(THREE,body,'Squirrel head',0,.37,.15);
-  mesh(round,coat,0,0,0,.15,.16,.145,head);
-  mesh(round,cream,0,-.045,.13,.09,.07,.09,head);
-  mesh(facet,dark,0,-.02,.205,.035,.027,.025,head);
-  const paws=[];
-  for(const side of [-1,1]){
-    mesh(facet,coat,side*.09,.15,-.025,.05,.10,.05,head);
-    mesh(round,dark,side*.115,.035,.09,.025,.032,.024,head);
-    for(const front of [true,false]){
-      const paw=addGroup(THREE,body,'Squirrel paw',side*.11,.15,front?.14:-.19);
-      mesh(round,coat,0,-.07,.025,.065,.10,.11,paw);
-      batchParts(paw);paws.push({paw,side,front});
-    }
-  }
-  const tail=addGroup(THREE,body,'Bushy tail',0,.20,-.27);
-  mesh(round,coat,0,.17,-.13,.18,.30,.18,tail).rotation.x=-.35;
-  mesh(round,matte(0xc98243),0,.42,-.12,.16,.23,.15,tail).rotation.x=.30;
-  batchParts(head);batchParts(body);batchParts(tail);
+  const {root:squirrel,body,head,paws,tail}=createSquirrelModel(THREE,{parent:scene,mesh,round,facet,matte,batchParts,name:'Rabbit Hill squirrel',scale:1.75});
   const homeX=-4.6,homeZ=-1.55;
   const reaction=createObjectAction(2),clock=createEnvironmentClock(reducedMotion);
   function squirrelPose(){
