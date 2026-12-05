@@ -41,12 +41,12 @@ assets). Drag the preview into the play area. The ground adapter rejects clearly
 out-of-bounds drops and uses CORE collision snapping. Rejected drops do not advance
 the queue. Previously placed roots remain normal scene objects; tap/drag picking
 ignores hidden roots. The box disappears at completion and is hidden in camera mode.
-Pointer cancellation, pause and scene switching clear the drag proxy. A single temporary 3D clone follows the pointer in the actual scene; the original root becomes visible only on accepted placement. An animated hand demonstrates the gesture without moving any model: three repetitions, five seconds of rest, then repeat until the first accepted drop. The first-visit five-second scene intro previews the assembled playset with animal animations and fades to the inventory at full black. The queue cursor and transforms are captured by CORE Scene State Manager; inactive scene graphs are disposed and rebuilt on return. Refresh starts a new session.
+Pointer cancellation, pause and scene switching clear the drag proxy. A single temporary 3D clone follows the pointer in the actual scene, clamped to the same playable bounds and target margin as ordinary dragging; the original root becomes visible only on accepted placement. An animated hand demonstrates the gesture without moving any model: three repetitions, five seconds of rest, then repeat until the first accepted drop. The first-visit five-second scene intro previews the assembled playset with animal animations and fades to the inventory at full black. The queue cursor and transforms are captured by CORE Scene State Manager; inactive scene graphs are disposed and rebuilt on return. Refresh starts a new session.
 
 Scene author responsibilities: register all footprints with the same placement
 solver; select only independent roots, not both a parent and its child; avoid
 autonomously revealing queued roots or moving them after placement; synchronize actor
-home positions and gated behavior in onPlaced. Use a custom item.place(point, hit)
+home positions and gated behavior in onPlaced. For custom queue entries, provide constrainPreview(point) to constrain the dragged proxy in place, and use item.place(point, hit)
 for specialized object logic; return false to reject without side effects. Preserve
 the normal scene reset for exports and benchmark. The queue doesn't own or dispose
 model geometry/materials, and previews are not persisted.

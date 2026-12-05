@@ -56,6 +56,12 @@ test('HUD drags the current preview, rejects outside drop, hides on final placem
   pointer('pointerdown',30,420);assert.equal(panel.dragging,true);
   const proxy=scene.getObjectByName('Queue placement preview');assert.ok(proxy?.isMesh);assert.equal(items[0].object.visible,false);
   pointer('pointermove',400,225);assert.equal(proxy.visible,true);
+  for(const [x,y] of [[-100,225],[900,225],[400,-100],[400,600],[799,449]]){
+    pointer('pointermove',x,y);
+    assert.ok(Math.abs(proxy.position.x)<=4.5);
+    assert.ok(Math.abs(proxy.position.z)<=3.5);
+    assert.equal(proxy.position.y,0);
+  }
   pointer('pointerup',900,450);assert.equal(accepted,0);assert.equal(scene.getObjectByName('Queue placement preview'),undefined);
   pointer('pointerdown',30,420);active=false;pointer('pointerup',400,225);assert.equal(accepted,0);
   active=true;pointer('pointerdown',30,420);pointer('pointerup',400,225);
@@ -108,7 +114,7 @@ test('hand tutorial repeats three gestures then rests five seconds until first a
 
 test('ordered drag targets use existing scene drop zones and reject invalid configuration',()=>{
   const {scene,items,surface}=fixture();
-  const dragTargets=items.map(i=>({id:i.id,object:i.object,dragSurface:surface}));
+  const dragTargets=items.map(i=>({id:i.id,object:i.object,dragSurface:surface,constrainPosition:p=>{p.x=Math.max(-3,Math.min(3,p.x));}}));
   let accepted=0;
   const dropZones=[{object:surface,accepts:()=>true,onDrop(t,hit){t.object.position.copy(hit.point);accepted++;return true;}}];
   const options={dragTargets,dropZones,constrainPosition:p=>{p.x=Math.max(-4,Math.min(4,p.x));return p;}};
@@ -116,6 +122,7 @@ test('ordered drag targets use existing scene drop zones and reject invalid conf
   validateObjectQueue(entries,scene);
   const q=createObjectQueue(entries);
   assert.equal(q.current.id,'b');
+  assert.equal(q.current.constrainPreview(new THREE.Vector3(10,0,0)).x,3);
   assert.equal(q.place(q.current,hit(10,0)),false);
   assert.equal(accepted,0);
   assert.equal(q.place(q.current,hit(1,2)),true);
