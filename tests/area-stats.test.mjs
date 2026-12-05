@@ -248,7 +248,13 @@ test('the dashboard renders the last update, grouped metrics, and links to image
     assert.equal(row.children[1].children[0].textContent, area.visibility);
     assert.equal(row.children.length, buttons.length + 1);
     const [, , scenes, javascript, images, jsonCell] = row.children;
-    const [exportButton] = jsonCell.children;
+    const exportButton = jsonCell.children.at(-1);
+    if (area.sceneCount > 1) {
+      const picker = jsonCell.children[0];
+      assert.equal(picker.tagName, 'select');
+      assert.deepEqual(picker.children.map(option => option.textContent),
+        Array.from({length:area.sceneCount}, (_,i)=>`Scene ${i+1}`));
+    } else assert.equal(jsonCell.children.length, 1);
     assert.equal(exportButton.tagName, 'button');
     assert.equal(exportButton.textContent, 'EXPORT');
     assert.equal(exportButton.disabled, false);
