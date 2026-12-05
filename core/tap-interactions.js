@@ -60,15 +60,12 @@ export function createTapPicker(THREE, camera) {
   };
 }
 
-export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, onDoubleTap, onPan, observationMode = () => false, threshold = 12 }) {
+export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, onPan, observationMode = () => false, threshold = 12 }) {
   const pick = createTapPicker(THREE, camera);
-  let targets = [], sceneId = null, press = null, lastTap = null, tapTimer = null;
-  function clearTap(){if(tapTimer!==null)clearTimeout(tapTimer);tapTimer=null;lastTap=null;}
-  function flushTap(){const tap=lastTap;clearTap();if(tap&&enabled()&&!observationMode()&&tap.sceneId===sceneId&&tap.result)runAction(tap.result.target,tap.result.hit);}
+  let targets = [], sceneId = null, press = null;
   const listeners = new AbortController();
   const { signal } = listeners;
   function cancel() {
-    clearTap();
     dragDrop?.cancel();
     releasePress();
   }
@@ -96,7 +93,6 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
     if (!enabled()) { cancel(); return; }
     press.moved ||= tapDistance(event.clientX, event.clientY, press.x, press.y) > threshold;
     if (press.moved) {
-      clearTap();
       if (press.mode === null) press.mode = dragDrop?.move(event) ? 'object' : 'pan';
       else if (press.mode === 'object') dragDrop?.move(event);
       if (press.mode === 'pan') onPan?.(event.clientX-press.lastX,event.clientY-press.lastY);
@@ -109,20 +105,14 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
     if (!enabled() || start.sceneId !== sceneId) { cancel(); return; }
     const moved = start.moved || tapDistance(event.clientX, event.clientY, start.x, start.y) > threshold;
     if (moved) {
-      try { dragDrop?.finish(event); }
+      try { if(!observationMode()) dragDrop?.finish(event); }
       finally { cancel(); }
       return;
     }
     dragDrop?.cancel();releasePress();
     const b=canvas.getBoundingClientRect();
     const result = observationMode() ? null : pick(targets,b,event.clientX,event.clientY,event.pointerType === 'touch' ? 8 : 0);
-    if(!onDoubleTap){if(result)runAction(result.target,result.hit);return;}
-    if(lastTap&&event.timeStamp-lastTap.time<=300&&tapDistance(event.clientX,event.clientY,lastTap.x,lastTap.y)<=32){
-      clearTap();if(b.width&&b.height)onDoubleTap((event.clientX-b.left)/b.width,(event.clientY-b.top)/b.height);return;
-    }
-    if(lastTap)flushTap();
-    lastTap={sceneId,x:event.clientX,y:event.clientY,time:event.timeStamp,result};
-    tapTimer=setTimeout(flushTap,300);
+    if(result) runAction(result.target,result.hit);
   }, { signal });
   for (const name of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(name, event => {
     if (press?.id === event.pointerId) cancel();

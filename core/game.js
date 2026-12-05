@@ -47,7 +47,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   let finishStartup;
   const ready = new Promise(resolve => { finishStartup = resolve; });
   const playing = () => !terminal && !suspended && !document.hidden && !portrait.matches && game.dataset.state === 'playing';
-  const sceneInput = () => playing() && !game.dataset.photoPreview;
+  const sceneInput = () => playing();
 
   function showError(message) {
     delete game.dataset.home;
@@ -138,6 +138,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
     resolveScene: (entry, index) => worlds.active?.sceneSession ? worlds.selectScene(index) : entry,
     onError(error) { console.error('Scene could not load; keeping current scene.', error); },
     applyCamera(scene) {
+      closePhoto();
       view.resetSceneZoom();
       view.setSceneFrame(scene.framing);
       camera.position.set(...scene.position);
@@ -162,7 +163,7 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
       }
     },
   });
-  const unlockedInput = () => sceneInput() && !explorationFade.active;
+  const unlockedInput = () => sceneInput() && !explorationFade.active && !game.dataset.cameraMode;
   const worlds = createWorldManager(THREE, {
     areas, camera, touch: touchDevice, prepare: preparePresentation,
     services: {
@@ -178,9 +179,8 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   });
   const tapInteractions = createTapInteractions(THREE, {
     canvas, camera, dragDrop,
-    enabled: () => unlockedInput() && interactiveScenes.active,
-    observationMode: () => view.sceneZoomed,
-    onDoubleTap(x,y) { view.toggleSceneZoom(x,y); },
+    enabled: () => playing() && !explorationFade.active && !game.dataset.photoPreview && interactiveScenes.active,
+    observationMode: () => Boolean(game.dataset.cameraMode),
     onPan(dx,dy) { view.panSceneZoom(dx,dy); },
     runAction(target, hit) {
       try {
@@ -261,7 +261,8 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
 
   const scenePhoto=createScenePhoto({game,view,enabled:()=>unlockedInput()&&interactiveScenes.active,
     getScene:()=>interactiveScenes.current?.renderScene??worlds.active?.scene,
-    onBeforeCapture:()=>tapInteractions.cancel(),onPause:()=>{previousFrame=null;},
+    getConfig:()=>interactiveScenes.current,
+    onCancelInput:()=>tapInteractions.cancel(),
   });
   function closePhoto(){scenePhoto.close();}
   for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
@@ -479,7 +480,9 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
   }
 
   window.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && playing() && !game.dataset.photoPreview) menu(true);
+    if (event.key === 'Escape' && playing()) {
+      if (scenePhoto.active) closePhoto(); else menu(true);
+    }
   });
   restart.addEventListener('click', resetArea);
   game.querySelector('#pause-reset').addEventListener('click', () => {

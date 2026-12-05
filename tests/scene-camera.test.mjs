@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
-import { createSceneCamera } from '../core/scene-camera.js';
+import { createSceneCamera, createScenePhoto, cameraAnglePose } from '../core/scene-camera.js';
 test('observation zoom pans within bounds and reset restores camera projection',()=>{
   const camera=new THREE.PerspectiveCamera();
   const events=[];
@@ -25,4 +25,31 @@ test('observation zoom pans within bounds and reset restores camera projection',
   assert.equal(controller.zoomed,false);
   assert.equal(camera.view.enabled,false);
   assert.deepEqual(events,[true,false]);
+});
+
+test('camera mode cycles three actual viewpoints, previews only in memory and restores normal view',()=>{
+  class Element extends EventTarget {hidden=true;dataset={};setAttribute(){}}
+  const elements=new Map(),game=new Element();
+  game.querySelector=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
+  const camera=new THREE.PerspectiveCamera();
+  const scene={position:[0,4.1,9.5],target:[0,.95,-1.7]};
+  camera.position.set(...scene.position);camera.lookAt(...scene.target);
+  let zoom=false,captures=0,cancelled=0;
+  const view={camera,invalidate(){},resetSceneZoom(){zoom=false;},toggleSceneZoom(){zoom=true;},
+    capture(_,image){captures++;image.width=800;image.height=450;return true;}};
+  const controller=createScenePhoto({game,view,getScene:()=>({}),getConfig:()=>scene,onCancelInput:()=>cancelled++});
+  assert.equal(controller.open(),true);
+  assert.equal(game.dataset.cameraMode,'true');assert.equal(zoom,true);
+  assert.deepEqual(camera.position.toArray(),scene.position);
+  controller.select(0);assert.ok(camera.position.x<0);
+  controller.select(2);assert.ok(camera.position.x>0);
+  assert.equal(camera.position.y,4.1);
+  assert.notDeepEqual(cameraAnglePose(scene,0).position,cameraAnglePose(scene,2).position);
+  assert.equal(controller.capture(),true);assert.equal(captures,1);
+  assert.equal(game.dataset.photoPreview,'true');
+  controller.capture();assert.equal(game.dataset.photoPreview,undefined);
+  controller.capture();controller.select(3);
+  assert.equal(game.dataset.photoPreview,undefined);assert.equal(game.querySelector('#scene-photo-image').width,1);
+  controller.close();assert.equal(zoom,false);assert.equal(game.dataset.cameraMode,undefined);
+  assert.deepEqual(camera.position.toArray(),scene.position);assert.ok(cancelled>0);
 });

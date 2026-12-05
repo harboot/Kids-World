@@ -74,7 +74,7 @@
         <button id="pause-reset" class="secondary-button" type="button">Reset</button>
         <p id="notice" class="notice" role="status">Loading the garden…</p>
         <a id="area-retry" class="secondary-button" hidden>Reload area</a>
-        <div class="guide interactive-guide" aria-label="Interactive scenes"><div><kbd>Tap</kbd><span>Play</span></div><div><kbd>Drag</kbd><span>Move objects</span></div><div><kbd>Double tap</kbd><span>Zoom</span></div></div>
+        <div class="guide interactive-guide" aria-label="Interactive scenes"><div><kbd>Tap</kbd><span>Play</span></div><div><kbd>Drag</kbd><span>Move objects</span></div><div><kbd>Camera</kbd><span>Zoom &amp; photo</span></div></div>
       </div>
     </section>
 
@@ -102,10 +102,19 @@
     <nav class="guided-navigation" aria-label="Scene navigation">
       <button id="guided-prev" type="button" aria-label="Previous scene">‹</button>
       <output id="scene-position" class="scene-position" aria-label="Scene number"></output>
-      <button id="scene-camera" type="button" aria-label="Take photo" title="Take photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h4l2-3h6l2 3h4v15H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <button id="scene-camera" type="button" aria-label="Open camera" title="Open camera"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h4l2-3h6l2 3h4v15H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button id="guided-next" type="button" aria-label="Next scene">›</button>
     </nav>
-    <section id="scene-photo" aria-label="Photo preview" hidden><canvas id="scene-photo-image"></canvas><button id="scene-photo-back" type="button">‹ Back</button></section>
+    <section id="scene-photo" aria-label="Temporary photo preview" hidden><canvas id="scene-photo-image"></canvas></section>
+    <nav id="scene-camera-controls" aria-label="Camera controls" hidden>
+      <output id="scene-camera-angle" aria-live="polite">2 / 3</output>
+      <div class="camera-center">
+        <button id="scene-camera-prev" type="button" aria-label="Previous camera angle">‹</button>
+        <button id="scene-photo-take" type="button" aria-label="Take photo">PHOTO</button>
+        <button id="scene-camera-next" type="button" aria-label="Next camera angle">›</button>
+      </div>
+      <button id="scene-photo-back" type="button">BACK</button>
+    </nav>
   </main>
   </template>
 </body>

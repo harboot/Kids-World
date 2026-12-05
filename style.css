@@ -361,3 +361,15 @@ kbd {
 #scene-viewfinder span::before,#scene-viewfinder span::after {content:"";position:absolute;background:#fffe;top:50%;left:50%;transform:translate(-50%,-50%);}
 #scene-viewfinder span::before {width:36px;height:2px;}
 #scene-viewfinder span::after {width:2px;height:36px;}
+
+/* Camera mode uses a separate control row; gameplay continues behind the viewfinder. */
+#game[data-camera-mode] .guided-navigation,
+#game[data-camera-mode] .hud { visibility:hidden; }
+#scene-camera-controls {position:absolute;z-index:101;bottom:calc(10px + env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px;}
+.camera-center {display:flex;align-items:center;justify-content:center;gap:6px;}
+#scene-camera-controls button {border:0;border-radius:18px;background:#253e29ed;color:white;font-weight:700;height:40px;min-width:42px;padding:0 12px;}
+#scene-camera-prev,#scene-camera-next {font-size:28px;}
+#scene-camera-angle {justify-self:start;background:#253e29ed;color:white;border-radius:18px;padding:8px 12px;font-weight:700;}
+#scene-photo-back {justify-self:end;}
+#scene-photo {padding-bottom:56px;}
+#scene-photo-image {max-height:100%;}
