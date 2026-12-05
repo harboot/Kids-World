@@ -1,8 +1,15 @@
 import { addGroup } from '../../core/geometry.js';
 import { createPlacedDragTarget } from '../../core/object-placement.js';
 
-export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition,placement}){
-  const props=[];
+export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition,placement,playCue}){
+  const props=[],watering=[];
+  const droplet=new THREE.Object3D();
+  const waterDuration=1.8;
+  const waterCue=[
+    [84,{wave:'noise',filter:'bandpass',q:.65,endPitch:75,duration:1.1,attack:.08,level:.12}],
+    [91,{wave:'noise',q:.8,endPitch:82,duration:.9,attack:.06,level:.075},.55],
+    [76,{duration:.18,level:.045},.18],[79,{duration:.22,level:.045},.5],
+  ];
   function prop(id,x,z,margin,build){
     const root=addGroup(THREE,scene,id,x,ground(x,z),z);
     build(root);batchParts(root);
@@ -35,7 +42,7 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
     mesh(box,cream,1.0,.42,-.52,.34,.045,.41,g);
   });
   function flowerPot(id,x,z,color){
-    prop(id,x,z,.45,g=>{
+    const root=prop(id,x,z,.45,g=>{
       mesh(taper,matte(0xc8784b),0,.26,0,.35,.50,.35,g);
       mesh(cyl,matte(0xe4955a),0,.50,0,.39,.10,.39,g);
       mesh(cyl,matte(0x795135),0,.56,0,.30,.035,.30,g);
@@ -46,6 +53,12 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
         mesh(round,matte(0xffd454),dx,.56+h,.07,.085,.085,.06,g);
       }
     });
+    // One preallocated, instanced shower per pot. Parent-local positions follow
+    // the pot when it is moved; idle effects never render.
+    const drops=new THREE.InstancedMesh(round,matte(0x69cef0),12);
+    drops.name=id+' watering droplets';drops.visible=false;drops.frustumCulled=false;
+    root.add(drops);
+    const effect={id,root,drops,time:waterDuration};watering.push(effect);
   }
   flowerPot('decor-flower-pot',-5.8,1.9,0xef86b0);
   flowerPot('decor-yellow-pot',5.8,.55,0xffd344);
@@ -60,9 +73,28 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
     mesh(facet,matte(0x9faea0),-.23,.23,0,.40,.32,.35,g);
     mesh(facet,matte(0xb7b9a6),.27,.15,.13,.30,.24,.26,g);
   });
+  function poseWater(e){
+    e.drops.visible=e.root.visible&&e.time<waterDuration;
+    if(!e.drops.visible)return;
+    for(let i=0;i<12;i++){
+      const t=(e.time*2.1+i/12)%1,a=i*2.399963;
+      const radius=.07+.24*t;
+      droplet.position.set(Math.cos(a)*radius,1.76-1.22*t,Math.sin(a)*radius+.05);
+      droplet.scale.set(.038,.085,.038);
+      droplet.updateMatrix();e.drops.setMatrixAt(i,droplet.matrix);
+    }
+    e.drops.instanceMatrix.needsUpdate=true;
+  }
+  const tapTargets=watering.map(e=>({id:'water-'+e.id,sceneId:'rabbit-hill',object:e.root,silent:true,onTap(){
+    if(!e.root.visible||e.time<waterDuration)return false;
+    e.time=0;poseWater(e);
+    playCue?.(waterCue,{x:e.root.position.x,eyeY:e.root.position.y+.6,z:e.root.position.z,range:24,floorTolerance:8});
+    return true;
+  }}));
   const dragTargets=props.map(p=>p.target);
-  return {dragTargets,dropZones:[{id:'decor-ground',sceneId:'rabbit-hill',object:terrainMesh,
+  return {tapTargets,dragTargets,dropZones:[{id:'decor-ground',sceneId:'rabbit-hill',object:terrainMesh,
     accepts:t=>dragTargets.includes(t),
     onDrop(t,hit){const p=placement.resolve(t.object,hit.point);if(!p)return false;t.object.position.copy(p);return true;}}],
-    reset(){for(const p of props)p.target.object.position.copy(p.home);}};
+    update(dt){for(const e of watering){if(e.time<waterDuration){e.time=Math.min(waterDuration,e.time+dt);poseWater(e);}}},
+    reset(){for(const p of props)p.target.object.position.copy(p.home);for(const e of watering){e.time=waterDuration;e.drops.visible=false;}}};
 }

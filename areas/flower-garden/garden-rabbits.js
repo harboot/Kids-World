@@ -101,7 +101,7 @@ export function addRabbits(THREE, { scene, mesh, facet, matte, getTerrainHeight,
       onTap() {
         if (!available() || !rabbit.root.visible || rabbit.dragging || (phase !== 'idle' && phase !== 'waiting' && (!feedingActive || rabbit.participating)) || rabbit.reaction.active) return false;
         rabbit.reaction.start();
-        playCue?.([[79, { duration: .08, level: .10, wave: 'triangle' }], [84, { duration: .10, level: .09, wave: 'triangle' }, .08]]);
+        playCue?.([[69+index*2, { endPitch: 76+index*2, duration: .13, level: .08 }], [81+index*2, { duration: .18, level: .055 }, .10]]);
       },
     })),
     dragTargets: [...plantedCarrots.map((item, index) => ({
@@ -148,7 +148,10 @@ export function addRabbits(THREE, { scene, mesh, facet, matte, getTerrainHeight,
           phase = toward ? 'eat' : 'idle';
           if (toward) {
             feedingTime = 0;
-            playCue?.([[67, { duration: .12, level: .12 }], [72, { duration: .16, level: .12 }, .12]]);
+            playCue?.([[82,{wave:'noise',q:1.1,endPitch:71,duration:.13,level:.10}],
+              [79,{wave:'noise',q:1.2,duration:.12,level:.085},.22],
+              [76,{wave:'noise',q:1,endPitch:67,duration:.14,level:.075},.47],
+              [72,{duration:.18,level:.055},.65]]);
           } else {
             if (feedingActive) {
               droppedCarrot.visible = false;

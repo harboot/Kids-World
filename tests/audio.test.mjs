@@ -371,3 +371,13 @@ test('gameplay without sound settings uses default volume and ignores old mute p
   assert.equal(contexts[0].gains[0].gain.value,.96);
   assert.equal(audio.effect('interact'),true);
 });
+
+test('sound toggle alone restores mute but does not restore obsolete volume setting',t=>{
+  const {contexts,storage}=setup(t,{muted:true});
+  storage.set('kids-world-volume','0');
+  const button=new SoundButton();const audio=createAudio(button);
+  audio.unlock();assert.equal(contexts.length,0);
+  button.click();assert.equal(contexts[0].gains[0].gain.value,.96);
+  assert.equal(button.attributes.get('aria-pressed'),'false');
+  button.click();assert.equal(button.attributes.get('aria-pressed'),'true');
+});

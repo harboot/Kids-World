@@ -120,3 +120,11 @@ unload median 1.171 ms. Scene navigation regression exercises 40 switches,
 checks disposal of inactive scene children and preserves queue progress.
 The browser scenario now targets the pink flower pot instead of the removed
 crate. Actual GPU frame timings and physical mobile validation remain pending.
+
+### Rabbit Hill watering and audio polish
+Two pooled instanced droplet meshes are attached to the movable flower pots
+and remain invisible when idle. Local CPU benchmark: 282 meshes / 58,302
+triangles total; idle visible meshes and triangles remain 248 / 55,188.
+Five cycles, 1,500 update samples: build median 31.857 ms, update median
+0.015 ms, P95 0.038 ms, unload median 1.361 ms. Hardware GPU/mobile and
+subjective audio listening validation remain pending.

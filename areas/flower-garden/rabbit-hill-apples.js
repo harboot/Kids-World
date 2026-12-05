@@ -44,7 +44,13 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
   let dragging=false,count=0;
   const shake=createObjectAction(.85);
   const end=new THREE.Vector3();
-  function cue(note){playCue?.([[note,{duration:.12,level:.13,wave:'triangle'}]]);}
+  function cue(note){
+    if(note===48)playCue?.([[83,{wave:'noise',q:.7,endPitch:72,duration:.32,level:.10,attack:.035}]]);
+    else if(note===55)playCue?.([[55,{endPitch:43,duration:.12,level:.14,attack:.006}],
+      [69,{wave:'noise',duration:.08,level:.035},.015]]);
+    else playCue?.([[note,{duration:.16,level:.08,attack:.015}],
+      [note+7,{duration:.22,level:.05,attack:.015},.065]]);
+  }
   function collectNearby(){
     for(const f of fruits){
       if(f.state!=='ground'||distanceXZ(f.object.position,basket.position)>1.05)continue;

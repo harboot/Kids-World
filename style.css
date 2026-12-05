@@ -80,6 +80,8 @@ button:focus-visible { outline: 3px solid #377b65; outline-offset: 3px; }
   font: 23px/1 system-ui, sans-serif;
 }
 .hud-button:hover:not(:disabled) { background: #fff; }
+#sound {font-size:20px;}
+#sound[aria-pressed="true"] {opacity:.72;}
 .menu {
   position: absolute;
   z-index: 2;
