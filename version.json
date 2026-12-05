@@ -1,13 +1,21 @@
 {
-  "version": "ff1defbe2ab5f25d2c4520aa9927b58ca1513190b2de766b0e5db56fc3377f9f",
+  "version": "02e1d5a729ebc77cbef77b8204e66588ca634b9ce5f4b937699ce72a69b26cad",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "053a9647605300e1ccba9e9cd6cdb716c9e2517a2c5cef80cb1758dea603f8cd"
+      "revision": "f2c070cffc4aed520958eb4d378784c09f49a50fd147374b6ccc84bbbf1c00a2"
     },
     {
       "path": "./area-stats.json",
-      "revision": "ccd82ece5199eddc4f03817d402d2f678d227085410b016e8aee1015d99e2aec"
+      "revision": "19d055c0bebff0306a1f313373fc5f567ca797a74ae4554f50de9d3b6b6a19f3"
+    },
+    {
+      "path": "./areas/flower-garden/duck-pond-scene.js",
+      "revision": "58487d15e15cd5de813a05c6505fac9d238900475746d3fd4f663603a7391564"
+    },
+    {
+      "path": "./areas/flower-garden/duck-pond-terrain.js",
+      "revision": "739e693a898345926183806f1fb63df3003aaf24882f8f585c50c71e5004bc10"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -23,11 +31,11 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "f0dd57793bb658f4aa2d809af01bde072f37508fa73e98a3ebe9bc798d6f55a3"
+      "revision": "689543e067a023e0c667f395a0767f64a99e4de2d0bab1a8bc7fd0ce8e63f966"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
-      "revision": "cd1a9f7cfd3c73e59d3d48325e82e8fc0b5dd943e8894f1720dc1e55367bade7"
+      "revision": "ff9fd46c55497b093e6ec71bc931e4d67edaef2820f09a0ee0b82957f81766ce"
     },
     {
       "path": "./areas/flower-garden/music.js",
