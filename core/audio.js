@@ -60,8 +60,8 @@ function tone(context, destination, at, pitch, { endPitch = pitch, duration, lev
 
 const jumpCue = [[60, { endPitch: 77, duration: 0.17, level: 0.22, wave: 'triangle' }]];
 const interactCue = [
-  [53, { endPitch: 46, duration: 0.065, level: 0.24, attack: 0.004, wave: 'triangle' }],
-  [79, { duration: 0.135, level: 0.15 }, 0.035],
+  [57, { endPitch: 52, duration: 0.095, level: 0.13, attack: 0.008, wave: 'sine' }],
+  [76, { duration: 0.16, level: 0.08 }, 0.045],
 ];
 
 const stepCue = [
@@ -105,7 +105,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   // Headless gameplay has fixed default audio; legacy controls may opt in to preferences.
   if (button || volumeSlider) try {
     muted = localStorage.getItem(muteKey) === '1';
-    const saved = localStorage.getItem(volumeKey);
+    const saved = volumeSlider ? localStorage.getItem(volumeKey) : null;
     if (saved != null && saved !== '' && Number.isFinite(Number(saved))) volume = Math.max(0, Math.min(100, Math.round(Number(saved))));
   } catch {
     // The sound control still works when storage is unavailable.
@@ -125,7 +125,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   function syncButton() {
     if(!button)return;
     button.setAttribute('aria-pressed', String(muted));
-    button.textContent = muted ? '♩̸' : '♪';
+    button.textContent = muted ? '🔇' : '🔊';
     button.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
     button.title = muted ? 'Unmute sound' : 'Mute sound';
   }

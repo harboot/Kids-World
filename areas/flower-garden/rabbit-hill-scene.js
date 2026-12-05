@@ -133,7 +133,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     placement.register(patch,.30);
   }
   // Keep actors and props inside the visible foreground, including on 16:9 displays.
-  const decor=addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition,placement});
+  const decor=addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition,placement,playCue});
   const layout={
     homes:[[-3.6,1.25,0xe6daca,.25],[.4,-2.6,0xf7efe2,-.1],[3.6,.85,0xa38472,-.4]],
     rabbitScale:1.7,feedingRadius:1.12,attractionRadius:3.2,supplyX:trayX,supplyZ:trayZ,
@@ -157,7 +157,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   // Deterministic inventory: large scenery first, then props, then animals.
   // Consumable carrots and fruit are activities, not inventory entries.
   const orderedIds=['move-apple-tree',...treeTargets.map(t=>t.id),...decor.dragTargets.map(t=>t.id),'hill-apple-basket','move-rabbit-0','move-rabbit-1','move-rabbit-2','move-squirrel'];
-  return template.complete({tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets],dragTargets,dropZones,
+  return template.complete({tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets,...decor.tapTargets],dragTargets,dropZones,
     inventory:{order:orderedIds,surface:terrainMesh},
     intro:{cues:[
       {at:.55,run:()=>rabbits.tapTargets[0].onTap()},
@@ -167,5 +167,5 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     ]},
     captureState(){return {rabbits:rabbits.captureState(),apples:apples.captureState(),life:life.captureState()};},
     restoreState(state){rabbits.restoreState(state.rabbits);apples.restoreState(state.apples);life.restoreState(state.life);updateShadows();},
-    update(dt){rabbits.update(dt);apples.update(dt);life.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}});
+    update(dt){rabbits.update(dt);apples.update(dt);life.update(dt);decor.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}});
 }

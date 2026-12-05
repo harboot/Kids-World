@@ -19,3 +19,26 @@ test('rabbit bounds and grouped movable picnic decorations',()=>{
   r.reset();assert.ok(pic.object.position.distanceTo(home)<.001);
 });
 
+
+test('both flower pots independently water, follow their root and can be watered repeatedly',()=>{
+  const cues=[];
+  const r=createRabbitHillScene(THREE,{touch:true,signal:{aborted:false},reducedMotion:()=>false,playCue:(notes,source)=>cues.push({notes,source})});
+  const pots=r.tapTargets.filter(t=>t.id.startsWith('water-decor-'));
+  assert.equal(pots.length,2);
+  const effects=pots.map(t=>t.object.getObjectByName(t.id.slice(6)+' watering droplets'));
+  assert.ok(effects.every(e=>e.isInstancedMesh&&!e.visible));
+  pots[0].object.visible=false;assert.equal(pots[0].onTap(),false);
+  pots[0].object.visible=true;assert.equal(pots[0].onTap(),true);
+  assert.equal(pots[0].onTap(),false);assert.equal(effects[0].visible,true);assert.equal(effects[1].visible,false);
+  assert.equal(pots[1].onTap(),true);assert.equal(effects[1].visible,true);
+  assert.equal(cues.length,2);assert.equal(cues[0].notes[0][1].wave,'noise');
+  assert.ok(Number.isFinite(cues[0].source.eyeY));
+  const before=new THREE.Matrix4(),after=new THREE.Matrix4();effects[0].getMatrixAt(0,before);
+  r.update(.2);effects[0].getMatrixAt(0,after);assert.notDeepEqual(before.elements,after.elements);
+  const target=r.dragTargets.find(t=>t.object===pots[0].object),zone=r.dropZones.find(z=>z.id==='decor-ground');
+  assert.equal(zone.onDrop(target,{point:new THREE.Vector3(0,0,1)}),true);
+  assert.equal(effects[0].parent,target.object);
+  for(let i=0;i<20;i++)r.update(.1);
+  assert.ok(effects.every(e=>!e.visible));assert.equal(pots[0].onTap(),true);
+  r.reset();assert.ok(effects.every(e=>!e.visible));
+});

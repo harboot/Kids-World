@@ -111,7 +111,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   }
 
   const { camera } = view;
-  const audio = createAudio();
+  const audio = createAudio(game.querySelector('#sound'));
   const audioRight=new THREE.Vector3(),audioPosition=new THREE.Vector3();
   const audioOrientation=new THREE.Quaternion();
   function syncAudioListener(){
