@@ -6,7 +6,7 @@ Phase 6E baseline for the toddler-oriented Kids World. The previous exploration-
 
 | Area | Scene | Total meshes | Visible meshes | Total triangles | Visible triangles | Unique mesh geometries | Unique mesh materials |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Flower Garden | Rabbit Hill | 293 | 230 | 56,070 | 50,872 | 25 | 43 |
+| Flower Garden | Rabbit Hill | 291 | 228 | 59,582 | 54,384 | 25 | 43 |
 
 Visible counts exclude hidden ancestors but not camera frustum culling. Instanced triangle counts include instance multiplicity. These are scene graph measures, not renderer draw calls.
 
@@ -168,3 +168,7 @@ The inventory now contains 14 roots: two lilies and dragonfly share one movable 
 ### Rabbit Hill — meadow inventory and wildlife activities
 
 Two nonblocking flower clusters and two shrubs replace fixed in-arena vegetation. Outer scenery remains fixed; grass, trail, fence and carrot supply remain. Three pooled bees follow a tree-local orbit, and a segmented worm and lifting rock reuse prebuilt meshes. CPU-only Node v24.22.3: 1,500 samples, build median 28.666 ms, update median 0.014 ms, P95 0.036 ms, unload median 1.163 ms. Visible mesh and triangle counts decreased versus the preceding complete composition; device/visual checks remain pending.
+
+### Rabbit Hill — selective soft shadows and sliding rock
+
+One batched transparent terrain-conforming overlay replaces the three opaque rabbit contact meshes and adds shadows for trees, rocks, rabbits, squirrel and shrubs. Flower and picnic props have no shadow. A shared radial texture and preallocated vertex buffer keep the overlay to one mesh; patches update only when their source moves or changes visibility. The rock slides horizontally with terrain height correction. CPU-only Node v24.22.3: 1,500 samples, build median 33.837 ms, update median 0.019 ms, P95 0.071 ms, unload median 1.119 ms. Rendered device/visual validation remains pending.

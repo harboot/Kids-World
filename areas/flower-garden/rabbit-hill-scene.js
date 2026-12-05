@@ -7,6 +7,7 @@ import { createGardenBatcher } from './garden-batches.js';
 import { addRabbitHillApples } from './rabbit-hill-apples.js';
 import { addRabbitHillLife } from './rabbit-hill-life.js';
 import { buildRabbitHillTerrain, addRabbitHillTrail } from './rabbit-hill-terrain.js';
+import { createRabbitHillShadows } from './rabbit-hill-shadows.js';
 import { addRabbitHillHive } from './rabbit-hill-hive.js';
 import { addRabbitHillDecor } from './rabbit-hill-decor.js';
 import { createObjectPlacement } from '../../core/object-placement.js';
@@ -21,11 +22,10 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   scene.add(new THREE.HemisphereLight(0xfff7e3, 0x8da56b, 2.25));
   const sun = new THREE.DirectionalLight(0xffeac3, 2.1);
   sun.position.set(-5, 12, 8);
-  // The renderer caches shadow maps; static contact shadows are cheaper here.
+  // Selective terrain-conforming blob shadows avoid real-time shadow maps.
   scene.add(sun);
   const box = new THREE.BoxGeometry(), facet = new THREE.IcosahedronGeometry(1,0);
   const round = new THREE.IcosahedronGeometry(1,1);
-  const circle = new THREE.CircleGeometry(1,24).rotateX(-Math.PI/2);
   const materials = new Map();
   const matte = color => {
     if (!materials.has(color)) materials.set(color,new THREE.MeshLambertMaterial({color}));
@@ -110,18 +110,20 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   };
   const rabbits=addRabbits(THREE,{scene,mesh,facet,matte,
     getTerrainHeight:ground,signal,reducedMotion,playCue,batchParts,layout});
-  // Soft, opaque contact discs follow actors without real-time shadows.
-  const shadowMat=new THREE.MeshLambertMaterial({color:0x76ad5a});
-  const shadows=rabbits.tapTargets.map(()=>mesh(circle,shadowMat,0,0,0,.48,1,.34));
-  function updateShadows(){
-    rabbits.tapTargets.forEach((t,i)=>{
-      const p=t.object.position;
-      shadows[i].visible=t.object.visible;
-      shadows[i].position.set(p.x,ground(p.x,p.z)+.028,p.z);
-    });
-  }
-  rabbits.reset();updateShadows();
   const dragTargets=[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets,...life.dragTargets,...treeTargets];
+  const byId=id=>dragTargets.find(t=>t.id===id).object;
+  const rock=byId('decor-rocks');
+  const shadows=createRabbitHillShadows(THREE,{scene,ground,objects:[
+    ...trees.map(({g})=>({object:g,rx:1.40*g.scale.x,rz:.94*g.scale.x,dx:.48*g.scale.x,dz:-.25*g.scale.x})),
+    {object:byId('move-apple-tree'),rx:1.70,rz:1.15,dx:.55,dz:-.28},
+    ...rabbits.tapTargets.map(t=>({object:t.object,rx:.65,rz:.48,dx:.12,dz:-.06})),
+    {object:byId('move-squirrel'),rx:.58,rz:.43,dx:.12,dz:-.06},
+    {object:rock.getObjectByName('Liftable rock'),rx:.73,rz:.56,dx:.10,dz:-.06},
+    {object:rock,rx:.39,rz:.33,dx:.55,dz:.16},
+    ...[0,1].map(i=>({object:byId('decor-shrub-'+i),rx:.91,rz:.59,dx:.16,dz:-.08})),
+  ]});
+  const updateShadows=shadows.update;
+  rabbits.reset();updateShadows();
   const dropZones=[...rabbits.dropZones,...apples.dropZones,...decor.dropZones,...life.dropZones,{id:'hill-tree-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>treeTargets.includes(t),onDrop(t,hit){const p=placement.resolve(t.object,hit.point,{margin:.8});if(!p)return false;t.object.position.copy(p);return true;}}];
   // Deterministic inventory: large scenery first, then props, then animals.
   // Consumable carrots and fruit are activities, not inventory entries.
