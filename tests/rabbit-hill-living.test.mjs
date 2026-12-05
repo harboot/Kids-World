@@ -15,7 +15,7 @@ test('rabbit movement, radius feeding, waiting carrot and living meadow',()=>{
   assert.ok(rabbits[0].object.position.distanceTo(before[0])<.001);
   for(let i=0;i<100;i++)r.update(.1);
   assert.equal(source.object.visible,true);
-  const camera=new THREE.PerspectiveCamera(62,16/9,.07,115);
+  const camera=new THREE.PerspectiveCamera(r.config.framing.verticalFov,16/9,.07,115);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   r.scene.updateMatrixWorld(true);
   const screen=p=>{const v=p.clone().project(camera);return {clientX:(v.x+1)*400,clientY:(1-v.y)*225,pointerType:'touch'};};
@@ -40,3 +40,4 @@ test('rabbit movement, radius feeding, waiting carrot and living meadow',()=>{
   r.update(1);assert.ok(cloud.position.x!==x);assert.ok(butterfly.position.distanceTo(old)>.01);
   r.reset();assert.equal(rd.object.position.x,before[0].x);
 });
+

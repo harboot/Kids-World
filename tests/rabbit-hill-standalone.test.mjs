@@ -11,7 +11,7 @@ test('standalone Rabbit Hill uses local world and repeatable interactions in lan
   assert.equal(rabbit.config.renderScene,rabbit.scene);
   validateInteractiveScenes([rabbit.config]);
   validateDragTargets(rabbit.dragTargets,rabbit.dropZones,[rabbit.config]);
-  const camera=new THREE.PerspectiveCamera(62,16/9,.07,115);
+  const camera=new THREE.PerspectiveCamera(rabbit.config.framing.verticalFov,16/9,.07,115);
   camera.position.set(...rabbit.config.position);camera.lookAt(...rabbit.config.target);camera.updateMatrixWorld();
   rabbit.scene.updateMatrixWorld(true);
   const bounds={left:0,top:0,width:800,height:450};
@@ -34,3 +34,4 @@ test('standalone Rabbit Hill uses local world and repeatable interactions in lan
     assert.equal(t.object.visible,true);
   }
 });
+

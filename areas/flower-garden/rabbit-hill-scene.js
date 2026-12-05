@@ -35,7 +35,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const { ground, terrainMesh } = buildRabbitHillTerrain(THREE,{scene,mesh,round,matte});
   const rand=seededRandom(1847);
   const batchParts=createGardenBatcher(THREE);
-  const template=createSceneTemplate({id:'rabbit-hill',title:'Rabbit Hill',renderScene:scene,ground});
+  const template=createSceneTemplate({id:'rabbit-hill',title:'Rabbit Hill',renderScene:scene,ground,framing:{verticalFov:68},arena:{maxHalfWidth:9.5,taper:1.12}});
   const {constrainPosition}=template;
   const placement=createObjectPlacement(THREE,constrainPosition);
   const trees=[],treeTargets=[];
@@ -67,15 +67,10 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   addRabbitHillTrail(THREE,{scene,ground});
   // Background fence and grass tufts.
   const fence=addGroup(THREE,scene,'Wooden meadow fence');
-  for(let i=0;i<12;i++){
-    const x=-8.25+i*1.5,z=-6.2,y=ground(x,z);
+  for(let i=0;i<13;i++){
+    const x=-9+i*1.5,z=-6.2,y=ground(x,z);
     mesh(box,matte(0xd6ad79),x,y+.55,z,.16,1.1,.17,fence);
-    if(i<11) for(const h of [.35,.76]) mesh(box,matte(0xe5c291),x+.75,ground(x+.75,z)+h,z,1.48,.13,.12,fence);
-  }
-  for(const side of [-1,1])for(let i=0;i<6;i++){
-    const x=side*9.35,z=-6.2+i*1.55,y=ground(x,z);
-    mesh(box,matte(0xd6ad79),x,y+.36,z,.15,.72,.15,fence);
-    if(i<5)mesh(box,matte(0xe5c291),x,ground(x,z+.775)+.43,z+.775,.12,.13,1.50,fence);
+    if(i<12) for(const h of [.35,.76]) mesh(box,matte(0xe5c291),x+.75,ground(x+.75,z)+h,z,1.48,.13,.12,fence);
   }
   batchParts(fence);
   const life=addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground,rand,batchParts,reducedMotion,terrainMesh,placement,constrainPosition});

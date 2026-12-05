@@ -5,7 +5,7 @@ import { createSceneTemplate, STANDARD_SCENE } from '../core/scene-template.js';
 import { createRabbitHillScene } from '../areas/flower-garden/rabbit-hill-scene.js';
 
 const make = overrides => createSceneTemplate({id:'test',title:'Test',renderScene:new THREE.Scene(),ground:(x,z)=>x+z,...overrides});
-test('standard camera and perspective arena match Rabbit Hill',()=>{
+test('standard camera and perspective arena with Rabbit Hill wide override',()=>{
   const t=make();
   assert.deepEqual(t.config.position,[0,4.1,9.5]);
   assert.deepEqual(t.config.target,[0,.95,-1.7]);
@@ -18,7 +18,7 @@ test('standard camera and perspective arena match Rabbit Hill',()=>{
   const r=createRabbitHillScene(THREE,{touch:true,signal:{aborted:false},reducedMotion:()=>false,playCue:()=>{}});
   assert.deepEqual(r.config.position,t.config.position);
   assert.deepEqual(r.config.target,t.config.target);
-  assert.deepEqual(r.config.framing,t.config.framing);
+  assert.deepEqual(r.config.framing,{...t.config.framing,verticalFov:68});
 });
 test('overrides are independent and invalid configurations rejected',()=>{
   const t=make({position:[0,5,10],arena:{maxHalfWidth:6},framing:{verticalFov:60}});

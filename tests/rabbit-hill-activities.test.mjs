@@ -33,7 +33,7 @@ test('fallen apple can be dragged into the basket and cannot be collected twice'
   s.dragTargets.find(t=>t.id==='decor-mushrooms').object.position.x=6;
   assert.equal(apple.enabled(),false);assert.equal(tree.onTap(),true);
   step(s,1);assert.equal(apple.enabled(),true);
-  const camera=new THREE.PerspectiveCamera(62,16/9,.07,115);
+  const camera=new THREE.PerspectiveCamera(s.config.framing.verticalFov,16/9,.07,115);
   camera.position.set(...s.config.position);camera.lookAt(...s.config.target);camera.updateMatrixWorld();
   s.scene.updateMatrixWorld(true);
   const screen=p=>{const v=p.clone().project(camera);return {clientX:(v.x+1)*400,clientY:(1-v.y)*225,pointerType:'touch'};};
@@ -46,7 +46,7 @@ test('fallen apple can be dragged into the basket and cannot be collected twice'
 });
 test('cloud drag changes only x, persists across restore, and squirrel looks both ways',()=>{
   const s=make(),cloud=s.dragTargets.find(t=>t.id==='move-cloud-1'),home=cloud.object.position.clone();
-  const camera=new THREE.PerspectiveCamera(62,16/9,.07,115);
+  const camera=new THREE.PerspectiveCamera(s.config.framing.verticalFov,16/9,.07,115);
   camera.position.set(...s.config.position);camera.lookAt(...s.config.target);camera.updateMatrixWorld();s.scene.updateMatrixWorld(true);
   const screen=p=>{const v=p.clone().project(camera);return {clientX:(v.x+1)*400,clientY:(1-v.y)*225,pointerType:'touch'};};
   const drag=createDragDrop(THREE,{canvas:{getBoundingClientRect:()=>({left:0,top:0,width:800,height:450})},camera});

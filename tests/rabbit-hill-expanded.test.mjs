@@ -7,7 +7,7 @@ import { createDragDrop, validateDragTargets } from '../core/drag-drop.js';
 
 test('Rabbit Hill expanded activities: free carrot drop, tree shake and basket sweep', () => {
   const r=createRabbitHillScene(THREE,{touch:true,signal:{aborted:false},reducedMotion:()=>false,playCue:()=>{}});
-  const camera=new THREE.PerspectiveCamera(62,16/9,.07,115);
+  const camera=new THREE.PerspectiveCamera(r.config.framing.verticalFov,16/9,.07,115);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   r.scene.updateMatrixWorld(true);
   const bounds={left:0,top:0,width:800,height:450},canvas={getBoundingClientRect:()=>bounds};
@@ -40,3 +40,4 @@ test('Rabbit Hill expanded activities: free carrot drop, tree shake and basket s
   tick(40);assert.equal(stored(),5);assert.equal(tree.onTap(),false);
   r.reset();assert.equal(stored(),0);assert.equal(carrot.object.visible,true);
 });
+
