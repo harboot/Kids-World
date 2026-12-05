@@ -1,5 +1,6 @@
 import { addGroup, SURFACE_GAP } from '../../core/geometry.js';
-import { EYE_HEIGHT } from '../../core/player.js';
+// Legacy garden pickup height; independent scenes do not use player movement.
+const EYE_HEIGHT = 1.68;
 import { createRabbitModel } from '../../core/objects/rabbits.js';
 import { nearbyActors, findAttractionPosition } from '../../core/object-attraction.js';
 import { createObjectSpawner } from '../../core/object-spawner.js';
