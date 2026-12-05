@@ -1,7 +1,7 @@
 import { withRoomOcclusion } from './room-occlusion.js';
 import { withDistanceCulling } from './object-distance.js';
 import { PLAYER_ONLY_LAYER } from './render-layers.js';
-import { sceneVerticalFov } from './scene-framing.js';
+import { createSceneCamera } from './scene-camera.js';
 
 export function createView(THREE, { game, canvas, fullscreen, touchDevice, contextLost, onInvalidate = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !touchDevice, powerPreference: 'high-performance' });
@@ -13,26 +13,11 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   let renderPending = true;
   let lost = false;
   let disposed = false;
-  const zoomFactor = .58;
-  let zoomFocus = null;
-  let sceneFrame = null;
-  function applyFrame(width,height) {
-    if(!width||!height)return;
-    const aspect=width/height;
-    camera.aspect=aspect;
-    camera.fov=sceneFrame ? sceneVerticalFov(aspect,sceneFrame) : aspect<1?68:62;
-    applyZoom(width,height);
-    camera.updateProjectionMatrix();
-  }
-  const clampFocus = value => Math.max(zoomFactor/2,Math.min(1-zoomFactor/2,value));
-  function applyZoom(width,height) {
-    if (!width || !height) return;
-    if (!zoomFocus) { camera.clearViewOffset(); return; }
-    const w=width*zoomFactor,h=height*zoomFactor;
-    const x=Math.max(0,Math.min(width-w,zoomFocus.x*width-w/2));
-    const y=Math.max(0,Math.min(height-h,zoomFocus.y*height-h/2));
-    camera.setViewOffset(width,height,x,y,w,h);
-  }
+  const sceneCamera=createSceneCamera(camera,{
+    size:()=>({width:canvas.clientWidth,height:canvas.clientHeight}),
+    onZoomChange(active){if(active)game.dataset.sceneZoom='true';else delete game.dataset.sceneZoom;},
+    invalidate,
+  });
   const listeners = new AbortController();
   const { signal } = listeners;
 
@@ -54,7 +39,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     if (!width || !height) return;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, touchDevice ? 1.35 : 1.75));
     renderer.setSize(width, height, false);
-    applyFrame(width,height);
+    sceneCamera.resize(width,height);
     invalidate();
   }
 
@@ -99,16 +84,11 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
 
   return {
     camera,
-    setSceneFrame(frame) { sceneFrame=frame??null;applyFrame(canvas.clientWidth,canvas.clientHeight);invalidate(); },
-    get sceneZoomed() { return zoomFocus !== null; },
-    toggleSceneZoom(x,y) { zoomFocus=zoomFocus ? null : {x:clampFocus(x),y:clampFocus(y)}; if(zoomFocus)game.dataset.sceneZoom='true';else delete game.dataset.sceneZoom; applyZoom(canvas.clientWidth,canvas.clientHeight);invalidate(); },
-    panSceneZoom(dx,dy) {
-      if(!zoomFocus || !canvas.clientWidth || !canvas.clientHeight) return false;
-      zoomFocus.x=clampFocus(zoomFocus.x-dx*zoomFactor/canvas.clientWidth);
-      zoomFocus.y=clampFocus(zoomFocus.y-dy*zoomFactor/canvas.clientHeight);
-      applyZoom(canvas.clientWidth,canvas.clientHeight);invalidate();return true;
-    },
-    resetSceneZoom() { zoomFocus=null;delete game.dataset.sceneZoom;camera.clearViewOffset();invalidate(); },
+    setSceneFrame: sceneCamera.setFrame,
+    get sceneZoomed() { return sceneCamera.zoomed; },
+    toggleSceneZoom: sceneCamera.toggleZoom,
+    panSceneZoom: sceneCamera.pan,
+    resetSceneZoom: sceneCamera.resetZoom,
     capture(scene, target) {
       if (lost || disposed || !scene) return false;
       const ctx=target.getContext('2d');if(!ctx)return false;
