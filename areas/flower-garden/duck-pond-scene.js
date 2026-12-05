@@ -8,7 +8,8 @@ import { buildMeadowFlower,buildMeadowShrub,createWindBladeGeometry } from '../.
 import { createMeadowTreeGeometries,buildMeadowTree,meadowTreeTrunkRadius } from '../../core/objects/trees.js';
 import { pondMusic,pondSounds,playPondSound } from './duck-pond-audio.js';
 import { addDuckPondGameplay } from './duck-pond-gameplay.js';
-import { addDuckPondObjects,createPondWillow } from './duck-pond-objects.js';
+import { addPondCharacters } from './duck-pond-characters.js';
+import { addDuckPondObjects } from './duck-pond-objects.js';
 import { createGardenBatcher } from './garden-batches.js';
 import { buildDuckPondTerrain,pondPoint,pondRadius } from './duck-pond-terrain.js';
 
@@ -24,7 +25,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   const mesh=(geo,mat,x,y,z,sx,sy,sz,parent=scene)=>addMesh(THREE,parent,geo,mat,x,y,z,sx,sy,sz);
   const batchParts=createGardenBatcher(THREE),rand=seededRandom(2931);
   const {ground,water,placementSurface}=buildDuckPondTerrain(THREE,{scene,matte});
-  const template=createSceneTemplate({id:'duck-pond',title:'Duck Pond',renderScene:scene,ground});
+  const template=createSceneTemplate({id:'duck-pond',title:'Duck Pond',renderScene:scene,ground,arena:{minZ:-6.2}});
   const surfacePlacement=createSurfacePlacement(THREE,{constrainArena:template.constrainPosition,ground,water,shoreWidth:.82});
   const ripples=createWaterRippleEngine(THREE,{parent:scene,water,reducedMotion,ambient:[
     {x:-.25,z:-1.35,radius:.90,duration:3.8,phase:.32},
@@ -41,12 +42,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     buildMeadowTree(g,{mesh,matte,round,...treeGeo,batchParts});
     surfacePlacement.collision.register(g,meadowTreeTrunkRadius(s));
   }
-  for(const [x,z,s] of [[-7.4,-5.7,.95],[7.6,-5.8,1.05],[-3.9,-7,.88],[1.4,-8.4,1],[-10,1,.9],[10,1,.95],[-12,-5,1.1],[12,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-10,-10,1.2],[10,-11,1.35],[0,-12,.9]])tree(x,z,s);
-
-  const willow=createPondWillow(THREE,{scene,mesh,matte,round,treeGeo,batchParts});
-  willow.position.set(4.45,ground(4.45,-6.1),-6.1);willow.scale.setScalar(1.12);
-  willow.rotation.y=.3;
-  surfacePlacement.collision.register(willow,.49);
+  for(const [x,z,s] of [[-7.4,-7.2,.95],[7.6,-7.2,1.05],[-3.9,-7,.88],[1.4,-8.4,1],[-10,1,.9],[10,1,.95],[-12,-5,1.1],[12,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-10,-10,1.2],[10,-11,1.35],[0,-12,.9]])tree(x,z,s);
 
   // Long narrow bridge at the far left leaves a generous open main basin.
   const bridge=addGroup(THREE,scene,'Arched wooden bridge');
@@ -72,10 +68,12 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       if(i===1||i===2)mesh(box,matte(0x936644),x,(y+ground(x,z))/2,z,.17,y-ground(x,z),.18,bridge);
     }
   }
-  batchParts(bridge);
+  for(const child of bridge.children){child.position.x-=bx;child.position.z-=bz;}
+  bridge.position.set(bx,0,bz);batchParts(bridge);
   // Keep future movable props clear of the bridge's footprint on either surface.
   const bridgeFootprint=new THREE.Vector3(bx,0,bz);
-  surfacePlacement.collision.register(bridge,{halfX:.76,halfZ:half},()=>[bridgeFootprint]);
+  const reservedBridge=new THREE.Object3D();scene.add(reservedBridge);
+  surfacePlacement.collision.register(reservedBridge,{halfX:.76,halfZ:half},()=>[bridgeFootprint]);
 
   // Fence protects the background, leaving the foreground and path open.
   const fence=addGroup(THREE,scene,'Pond garden fence');
@@ -147,6 +145,8 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   }
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
   const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement});
+  const characters=addPondCharacters(THREE,{scene,willow:objects.willow,bridge,bridgePosition:[bx+.18,deckY(.35)+.08,.35],mesh,round,box,matte,batchParts,placementSurface,playCue,reducedMotion});
+  const fixedZone={id:'pond-fixed-drop',sceneId:'duck-pond',object:placementSurface,accepts:t=>characters.fixedTargets.includes(t),onDrop:t=>t.place()};
   const {minZ,maxZ}=template.arena;
   const arenaContains=(x,z,r)=>z>=minZ+r-1e-7&&z<=maxZ-r+1e-7&&Math.abs(x)<=template.horizontalLimit(z)-r+1e-7;
   const gameplay=addDuckPondGameplay(THREE,{scene,objects,arenaContains,mesh,box,round,facet,matte,batchParts,ground,water,placementSurface,surfacePlacement,ripples,reducedMotion,signal,playCue});
@@ -159,18 +159,18 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       {at:1.45,run:()=>previewTap('tap-pond-frog')},
       {at:2.65,run:()=>previewTap('tap-pond-lily-2')},
     ]},
-    dragTargets:[...objects.dragTargets,...gameplay.dragTargets],dropZones:[...objects.dropZones,...gameplay.dropZones],
-    inventory:{order:objects.order,surface:placementSurface},
+    dragTargets:[...objects.dragTargets,...gameplay.dragTargets,...characters.fixedTargets],dropZones:[...objects.dropZones,...gameplay.dropZones,fixedZone],
+    inventory:{order:[...objects.order,...characters.fixedTargets.map(t=>t.id)],surface:placementSurface},
     // Tapping the pond shows the same bounded ripple used by future actors.
-    tapTargets:[...gameplay.tapTargets,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
+    tapTargets:[...gameplay.tapTargets,...characters.tapTargets,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
       const p=hit?.point;if(!p||!surfacePlacement.allows(p.x,p.z,'water'))return false;
       const accepted=ripples.emit(p.x,p.z);
       if(accepted)playPondSound(playCue,pondSounds.ripple,p);
       return accepted;
     }}],
-    update(dt){if(clock.update(dt))pose();gameplay.update(dt);ripples.update(dt);},
-    reset(){clock.reset();pose();ripples.reset();objects.reset();gameplay.reset();},
-    captureState(){return {time:clock.time,gameplay:gameplay.captureState()};},
-    restoreState(state){clock.restore(state.time);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);},
+    update(dt){if(clock.update(dt))pose();gameplay.update(dt);characters.update(dt);ripples.update(dt);},
+    reset(){clock.reset();pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();},
+    captureState(){return {time:clock.time,gameplay:gameplay.captureState(),characters:characters.captureState()};},
+    restoreState(state){clock.restore(state.time);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);},
   });
 }

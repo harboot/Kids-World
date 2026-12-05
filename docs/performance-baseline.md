@@ -156,3 +156,7 @@ The standard five-second CORE scene intro previews the assembled set and trigger
 ### Duck Pond — enlarged playset revision
 
 The pond now extends to the camera foreground, with a wide right-hand basin, lengthened far-left bridge, sparse flower borders, and fixed trees outside the placement arena. The seven-item inventory has one mother duck, two ducklings, one frog, two lilies and a bench; a single replenishing food bowl sits on the right bank. Water routing uses the same playable arena limits as placement, caches graph adjacency per route request, and replans around repositioned lilies or stalled waypoints. No new CORE geometry or per-frame render resources are added. Tests exercise foreground projection, fixed tree and food positions, the revised queue, and continuous swimming around moved lilies.
+
+### Duck Pond — trees, bridge and fisherman
+
+The rear placement bound extends to z=-6.2. Three movable trees return to the queue; fixed-position bridge and fisherman are also queued, giving twelve items. A reserved bridge footprint protects the eventual bridge location. Willow shake, monkey peek and fisherman wave use local pivots, existing meshes and short update-driven actions; snapshots preserve the action timers. No additional animation loop or frame-time geometry allocation.

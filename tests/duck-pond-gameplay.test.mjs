@@ -59,7 +59,7 @@ test('food is replenished, attracts nearby ducks and is eaten; hidden ducks rema
   assert.ok(ducks.some((e,i)=>e.object.position.distanceTo(homes[i])>.1));
   assert.equal(floating.visible,false);
   r.reset();const queue=createObjectQueue(r.objectQueue);
-  assert.equal(queue.remaining,7);
+  assert.equal(queue.remaining,12);
   assert.equal(tap(r,'tap-pond-mother-duck'),false);
   assert.equal(zone.onDrop(target,{point:V(p.x,p.z)}),true);tick(r,3);
   assert.ok(floating.visible);
@@ -90,4 +90,15 @@ test('expanded main basin routes around repositioned lilies without leaving the 
   }
   assert.ok(travelled>10,'mother must continue moving: '+travelled);
   assert.ok(front,'mother should visit the expanded foreground');
+});
+
+test('willow shakes and monkey peeks; fisherman waves and returns to fishing',()=>{
+  const r=make(),willow=get(r,'pond-willow'),monkey=r.scene.getObjectByName('Peekaboo monkey');
+  const arm=r.scene.getObjectByName('Fisherman waving arm');
+  assert.equal(monkey.visible,false);
+  assert.equal(tap(r,'tap-pond-willow'),true);
+  tick(r,.65);assert.ok(monkey.visible);assert.ok(Math.abs(willow.rotation.z)>.01);
+  assert.equal(tap(r,'tap-pond-fisherman'),true);
+  tick(r,.65);assert.ok(Math.abs(arm.rotation.z)>1);
+  tick(r,3);assert.equal(monkey.visible,false);assert.equal(willow.rotation.z,0);assert.equal(Math.abs(arm.rotation.z),0);
 });

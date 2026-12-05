@@ -52,8 +52,8 @@ test('expanded pond reaches the foreground, fixed tree trunks stay outside play 
   const projected=p.clone().project(camera);
   assert.ok(projected.x>.65&&projected.x<.94);
   assert.ok(r.dragTargets.filter(t=>t.id.startsWith('pond-food-')).length===1);
-  const trees=[...scene.getObjectsByProperty('name','Fixed pond-side tree'),scene.getObjectByName('Fixed large willow')];
+  const trees=[...scene.getObjectsByProperty('name','Fixed pond-side tree'),];
   assert.ok(trees.length>6);
-  for(const {position:{x,z}} of trees)assert.ok(z< -4.5||z>4.5||Math.abs(x)>Math.min(8.5,(9.5-z)*.99));
-  assert.ok(!r.objectQueue.some(e=>e.id.includes('tree')||e.id.includes('willow')));
+  for(const {position:{x,z}} of trees)assert.ok(z< -6.2||z>4.5||Math.abs(x)>Math.min(8.5,(9.5-z)*.99));
+  assert.equal(r.objectQueue.filter(e=>e.id.includes('tree')||e.id.includes('willow')).length,3);
 });

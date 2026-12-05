@@ -1,10 +1,11 @@
+import {buildMeadowTree,meadowTreeTrunkRadius} from '../../core/objects/trees.js';
 import { addGroup } from '../../core/geometry.js';
 import { createPondAnimalGeometries,createDuckModel,createFrogModel } from '../../core/objects/pond-animals.js';
 
 // A broad, asymmetrical willow with a tapered forked trunk and soft trailing
-// drapes. Fixed beyond the placement arena instead of occupying a queue slot.
+// drapes. Movable within the land and shore placement bounds.
 export function createPondWillow(THREE,{scene,mesh,matte,round,treeGeo,batchParts}){
-  const root=addGroup(THREE,scene,'Fixed large willow');
+  const root=addGroup(THREE,scene,'Movable large willow');
   const wood=matte(0x906640),greens=[0x639c49,0x72ad50,0x83b85d,0x96c96a,0x548e43];
   const trunk=mesh(treeGeo.trunkGeo,wood,-.08,1.30,0,1.25,1.04,1.25,root);
   trunk.rotation.z=.10;
@@ -126,10 +127,17 @@ export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,bat
   });
   const bench=createBench(THREE,common);
   add('pond-bench',bench,['land','shore'],.83,4.7,-3.55,{yaw:-.35});
+  const willow=createPondWillow(THREE,common);willow.scale.setScalar(.90);
+  add('pond-willow',willow,['land','shore'],.49,3.1,-5.25,{arenaMargin:.6,yaw:.12});
+  for(const [i,x,z] of [[1,-3.5,-5.25],[2,6.7,-4.6]]){
+    const tree=addGroup(THREE,scene,'Movable meadow tree '+i);tree.scale.setScalar(.83);
+    buildMeadowTree(tree,{mesh,matte,round,...treeGeo,batchParts});
+    add('pond-tree-'+i,tree,['land','shore'],meadowTreeTrunkRadius(.83),x,z,{arenaMargin:.45,yaw:i*.4});
+  }
   const dropZone=surfacePlacement.createDropZone({id:'duck-pond-drop',sceneId:'duck-pond',surface:placementSurface,targets});
   return {
     dragTargets:targets,dropZones:[dropZone],order:targets.map(t=>t.id),
-    mother,ducklings,frog,lilies,
+    mother,ducklings,frog,lilies,willow,
     reset(){for(const {target,home,yaw} of records){target.object.position.copy(home);target.object.rotation.y=yaw;target.object.updateMatrixWorld(true);}},
   };
 }
