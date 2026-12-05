@@ -4,7 +4,24 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createWorldManager } from '../core/world-manager.js';
 import { createPlayer } from '../core/player.js';
 import { PLAYER_RADIUS, walkElevation } from '../core/movement.js';
-import { areas } from '../game.js';
+import { areas as activeAreas } from '../game.js';
+import { metadata as cityMetadata } from '../areas/career-city/metadata.js';
+
+// This historical smoke suite exercises the retained source, not the active playset registry.
+const areas = { 'career-city': { ...cityMetadata, show: true, loadModule: () => import('../areas/career-city/index.js') } };
+
+test('Kids World active registry builds only the independent Rabbit Hill scene', async t => {
+  assert.deepEqual(Object.keys(activeAreas), ['garden']);
+  const camera = new THREE.PerspectiveCamera();
+  const worlds = createWorldManager(THREE, { areas: activeAreas, camera, sceneOnly: true, services: { reducedMotion: () => false } });
+  t.after(() => worlds.unload());
+  const visit = await worlds.load('garden');
+  assert.equal(visit.viewmodel, null);
+  assert.deepEqual(visit.area.interactiveScenes.map(scene => scene.id), ['rabbit-hill']);
+  assert.ok(visit.area.tapTargets.length >= 3);
+  worlds.update(.016, camera.position, .016, { interactiveScene: visit.area.interactiveScenes[0] });
+  worlds.reset();
+});
 
 test('Career City imports, builds, resets and updates with real Three.js',async t=>{
   const camera=new THREE.PerspectiveCamera();
