@@ -1,5 +1,5 @@
 {
-  "version": "f718cc43b696ec8bb7d2a078741f5292f9fc6ec59de24659201cf329a6c25ebd",
+  "version": "bb31f71b98f022a89bf0eef854fdb3dfec2d05f83d320252d9729fa85508e158",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "1aeaca36ccc0ed515af183fefc5fcbbee77175789fff9733a2486efd68efbca0"
+      "revision": "8a70d6e26d4c7a11671a07ea8fb630c5b8688fa910063a078501df754b69a65d"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -55,7 +55,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "c8377b9439fcc7837bdf7d809fa07eb407e7b7552818c3d244b5273fa77959ea"
+      "revision": "4de3f1072ce0f5e57f1f3f9cf1f0dc0cea3b570c29fc9a37770257f060ac0bf3"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
@@ -172,6 +172,10 @@
     {
       "path": "./core/scene-framing.js",
       "revision": "327662d74e0af7bd5b0f03d5722ac34081581401865fef71ce14859de87fbc2a"
+    },
+    {
+      "path": "./core/scene-template.js",
+      "revision": "6938182ff7fb0b9969d4f666fb37baa77c1af47555454e8ceacee8a986308313"
     },
     {
       "path": "./core/spatial-audio.js",
