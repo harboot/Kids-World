@@ -1,5 +1,5 @@
 {
-  "version": "6316c31e64035db3745447de3c4b13492ff4cbe31c44b68a52e44d8b22774447",
+  "version": "1ac7ad6b81e8cc217e5531ba69b7b75ae23bb485ca3e933c385bf15248782b08",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,11 +7,15 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "98b7073f73b362c3d7ebbbaa40d4b70ce01b7a01a6888677c2452c65f6eca017"
+      "revision": "e5fd782ca821c6d40f62b47f83d74d7852b96f510da28bc9c31268b321a5185b"
+    },
+    {
+      "path": "./areas/flower-garden/duck-pond-objects.js",
+      "revision": "ef992170b15b903212febb99f01d5e6c7850cae14c873bf91089fa42e9682c71"
     },
     {
       "path": "./areas/flower-garden/duck-pond-scene.js",
-      "revision": "3e68be65638988a67c9e86c93567e24fe4f5c260700bbca90128f645ae69f19d"
+      "revision": "e24a31d377321690e9a5303e818839c590069b5ea3a19c3cb645c0aef1b62244"
     },
     {
       "path": "./areas/flower-garden/duck-pond-terrain.js",
@@ -152,6 +156,10 @@
     {
       "path": "./core/objects/grass-geometries.js",
       "revision": "2a7f3c614460c04cf63d62dda2320582ac351cabec021c171ba427eb3e98671b"
+    },
+    {
+      "path": "./core/objects/pond-animals.js",
+      "revision": "49cd4f2747e81dfb43f61bab20ca509b07d5cd0ee2d45e50fc237ce779b3b65d"
     },
     {
       "path": "./core/objects/rabbits.js",
