@@ -1,4 +1,6 @@
 import { addGroup } from '../../core/geometry.js';
+import { createObjectAction } from '../../core/object-animation.js';
+import { createEnvironmentClock, wrappedDrift, createInstancedWind } from '../../core/environment-animation.js';
 
 export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground,rand,batchParts,reducedMotion}) {
   const clouds=[[-12,7.6,-14],[0,8.1,-18],[12,7.3,-13]].map(([x,y,z],i)=>{
@@ -20,7 +22,7 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
   const grass=new THREE.InstancedMesh(blade,matte(0x5fa34e),blades.length);
   grass.name='Wind animated meadow grass';grass.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(grass);
-  const dummy=new THREE.Object3D();
+  const poseWind=createInstancedWind(THREE,grass,blades);
   const wingShape=new THREE.SphereGeometry(1,8,5);
   const butterflies=Array.from({length:8},(_,i)=>{
     const root=addGroup(THREE,scene,'Flying butterfly '+i);
@@ -61,10 +63,10 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
   mesh(round,matte(0xc98243),0,.42,-.12,.16,.23,.15,tail).rotation.x=.30;
   batchParts(head);batchParts(body);batchParts(tail);
   const homeX=-4.6,homeZ=-1.55;
-  let reaction=0,time=0;
+  const reaction=createObjectAction(2),clock=createEnvironmentClock(reducedMotion);
   function squirrelPose(){
-    const p=1-reaction/2, a=p*Math.PI*2;
-    const active=reaction>0&&!reducedMotion?.();
+    const time=clock.time,p=reaction.progress, a=p*Math.PI*2;
+    const active=reaction.active&&!reducedMotion?.();
     const x=homeX+(active?.60*Math.sin(a):0),z=homeZ+(active?.42*(1-Math.cos(a)):0);
     squirrel.position.set(x,ground(x,z),z);
     squirrel.rotation.y=active?Math.atan2(.60*Math.cos(a),.42*Math.sin(a)):.45;
@@ -74,13 +76,9 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
     head.rotation.x=active?0:.08*Math.sin(time*2);
   }
   function pose(){
-    for(const c of clouds)c.g.position.x=((c.x+time*c.speed+25)%50)-25;
-    blades.forEach((b,i)=>{
-      const lean=b.lean+.22*Math.sin(time*2.1+b.x*.65+b.z*.33+b.phase*.3);
-      dummy.position.set(b.x+Math.sin(lean)*b.h*.35,b.y+b.h*.46,b.z);
-      dummy.rotation.set(.06*Math.sin(time*1.7+b.phase),0,-lean);
-      dummy.scale.set(.065,b.h,.065);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);
-    });grass.instanceMatrix.needsUpdate=true;
+    const time=clock.time;
+    for(const c of clouds)c.g.position.x=wrappedDrift(c.x,time,c.speed,-25,25);
+    poseWind(time);
     for(const b of butterflies){
       const a=time*.65+b.phase,x=b.side*(4.1+1.25*Math.sin(a)),z=-.6+2.35*Math.cos(a*.87+b.phase);
       b.root.position.set(x,ground(x,z)+.8+.25*Math.sin(a*2.6),z);
@@ -89,5 +87,5 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
     }
   }
   pose();squirrelPose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  return {tapTargets:[{id:'hill-squirrel',sceneId:'rabbit-hill',object:squirrel,onTap(){if(reaction>0)return false;reaction=2;}}],update(dt){reaction=Math.max(0,reaction-dt);if(!reducedMotion?.()){time+=dt;pose();}squirrelPose();},reset(){time=0;reaction=0;pose();squirrelPose();}};
+  return {tapTargets:[{id:'hill-squirrel',sceneId:'rabbit-hill',object:squirrel,onTap(){return reaction.start();}}],update(dt){reaction.update(dt);if(clock.update(dt))pose();squirrelPose();},reset(){clock.reset();reaction.reset();pose();squirrelPose();}};
 }
