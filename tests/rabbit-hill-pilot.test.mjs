@@ -52,3 +52,23 @@ test('carrot feeding consumes a planted carrot and returns rabbits to their home
   assert.equal(target.object.visible,true);
   assert.ok(rabbit.position.distanceTo(home)<1e-6);
 });
+
+test('squirrel can be moved, stands for two seconds and retains its placed location',()=>{
+  const hill=createRabbitHillScene(THREE,{signal:new AbortController().signal,reducedMotion:()=>false});
+  const tap=hill.tapTargets.find(t=>t.id==='hill-squirrel');
+  const drag=hill.dragTargets.find(t=>t.id==='move-squirrel');
+  const zone=hill.dropZones.find(z=>z.id==='squirrel-ground');
+  assert.equal(tap.object,drag.object);
+  const home=tap.object.position.clone();
+  assert.equal(zone.onDrop(drag,{point:new THREE.Vector3(0,0,2)}),true);
+  const moved=tap.object.position.clone();assert.ok(moved.distanceTo(home)>1);
+  const body=tap.object.getObjectByName('Squirrel body');
+  assert.equal(tap.onTap(),true);hill.update(.25);assert.ok(body.rotation.x<-.5);
+  hill.update(1.5);assert.ok(body.rotation.x<-.5);hill.update(.25);assert.ok(Math.abs(body.rotation.x)<1e-8);
+  assert.deepEqual(tap.object.position.toArray(),moved.toArray());
+  hill.reset();assert.deepEqual(tap.object.position.toArray(),home.toArray());
+  const soil=hill.scene.children.filter(o=>o.name==='Carrot soil circle');
+  assert.ok(soil.every(o=>o.position.x>2.5));
+  const carrots=hill.dragTargets.filter(t=>/^rabbit-carrot-\d+$/.test(t.id));
+  assert.ok(carrots.every((t,i)=>Math.abs(t.object.position.x-soil[i].position.x)<1e-6));
+});

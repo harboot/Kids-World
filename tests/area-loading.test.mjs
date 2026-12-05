@@ -17,9 +17,9 @@ test('importing the entry loads the central catalog and each lazy module stays i
   t.after(() => hooks.deregister());
   const { areas } = await import('../game.js');
   assert.deepEqual(loaded, []);
-  assert.deepEqual(Object.keys(areas), ['garden']);
+  assert.deepEqual(Object.keys(areas), ['flower-garden']);
 
-  for (const [id, folder] of [['garden', 'flower-garden']]) {
+  for (const [id, folder] of [['flower-garden', 'flower-garden']]) {
     loaded.length = 0;
     const module = await areas[id].loadModule();
     assert.equal(module.default.id, id);
@@ -54,7 +54,7 @@ class Element extends EventTarget {
   click() { this.dispatchEvent(new Event('click')); }
 }
 
-function gameFixture(t, areas, startingArea, { online = true, preferences = new Map() } = {}) {
+function gameFixture(t, areas, startingArea, { online = true, preferences = new Map(), areaAliases = {} } = {}) {
   const window = new EventTarget();
   const document = new Element();
   document.createElement = () => new Element();
@@ -97,7 +97,7 @@ function gameFixture(t, areas, startingArea, { online = true, preferences = new 
   }
 
   return {
-    ready: createGame({ game, loadThree: async () => ({ ...THREE, WebGLRenderer }), areas, defaultArea: 'garden' }),
+    ready: createGame({ game, loadThree: async () => ({ ...THREE, WebGLRenderer }), areas, defaultArea: Object.keys(areas)[0], areaAliases }),
     game, location, writes, frames, renders, window, document,
     get disposed() { return disposed; },
     get reloads() { return reloads; },
@@ -427,4 +427,13 @@ test('camera mode and temporary preview keep the active scene animating', async 
   assert.equal(f.game.dataset.photoPreview,undefined);
   assert.deepEqual(f.renders.at(-1).position.toArray(),[0,3,8]);
   assert.equal(updates,5);
+});
+
+test('legacy garden route is canonicalized to flower-garden without adding a second area',async t=>{
+  const garden=area('flower-garden',async()=>({default:visit(garden,[])}));
+  const f=gameFixture(t,{'flower-garden':garden},'garden',{areaAliases:{garden:'flower-garden'}});
+  await f.ready;
+  assert.equal(f.location.pathname.endsWith('/index.html'),true);
+  assert.equal(f.location.searchParams.get('area'),'flower-garden');
+  assert.equal(f.game.dataset.level,'flower-garden');
 });

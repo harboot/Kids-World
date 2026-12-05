@@ -24,7 +24,7 @@ These historical Node timings cover CPU updates at a simulated timestep. Use the
 
 ## Browser benchmark protocol
 
-Open the [Rabbit Hill benchmark](https://kids.harboot.com/?area=garden&view=benchmark) in a visible landscape tab. Set the viewport, choose a test, then select **Start**. The results page shows the final score, average FPS, 1% low FPS, and P95 frame time. JSON and CSV exports include per-scenario metrics.
+Open the [Rabbit Hill benchmark](https://kids.harboot.com/?area=flower-garden&view=benchmark) in a visible landscape tab. Set the viewport, choose a test, then select **Start**. The results page shows the final score, average FPS, 1% low FPS, and P95 frame time. JSON and CSV exports include per-scenario metrics.
 
 - **Quick (default)** measures 5 seconds idle and 15 seconds of scene animation after a 3-second warm-up.
 - **Full** runs the reference workload below after a 5-second warm-up. The Playwright runner selects Full.

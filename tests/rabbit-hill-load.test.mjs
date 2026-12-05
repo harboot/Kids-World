@@ -6,11 +6,11 @@ import { areas as activeAreas } from '../game.js';
 
 
 test('Kids World active registry builds only the independent Rabbit Hill scene', async t => {
-  assert.deepEqual(Object.keys(activeAreas), ['garden']);
+  assert.deepEqual(Object.keys(activeAreas), ['flower-garden']);
   const camera = new THREE.PerspectiveCamera();
   const worlds = createWorldManager(THREE, { areas: activeAreas, camera, services: { reducedMotion: () => false } });
   t.after(() => worlds.unload());
-  const visit = await worlds.load('garden');
+  const visit = await worlds.load('flower-garden');
   assert.equal(Object.hasOwn(visit, 'viewmodel'), false);
   assert.deepEqual(visit.sceneSession.entries.map(scene => scene.id), ['rabbit-hill']);
   const { metadata } = await import('../areas/flower-garden/metadata.js');
@@ -47,12 +47,12 @@ test('lazy scene factories isolate lifetime, targets, updates and resources; fai
       };
     },
   });
-  const metadata = {...activeAreas.garden, sceneCount:3};
+  const metadata = {...activeAreas['flower-garden'], sceneCount:3};
   const entries = [factory('one'), factory('two'), factory('bad', true)];
   const entry = {...metadata, loadModule: async () => ({ default: {...metadata, load:()=>({sceneFactories:entries})} })};
-  const worlds = createWorldManager(THREE,{areas:{garden:entry},camera:new THREE.PerspectiveCamera()});
+  const worlds = createWorldManager(THREE,{areas:{'flower-garden':entry},camera:new THREE.PerspectiveCamera()});
   t.after(()=>worlds.unload());
-  const visit = await worlds.load('garden');
+  const visit = await worlds.load('flower-garden');
   assert.deepEqual(calls.filter(x=>x.startsWith('build')), ['build one']);
   const first = visit.sceneSession.current;
   worlds.update(.01);

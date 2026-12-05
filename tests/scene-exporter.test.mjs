@@ -42,7 +42,7 @@ test('active scene exports use the registered lazy loaders and round-trip throug
   assert.equal(threeLoads, 0);
 
   for (const [id, filename, names] of [
-    ['garden', 'flower-garden.json', []],
+    ['flower-garden', 'flower-garden.json', []],
   ]) {
     await downloadAreaScene(id, options);
     const download = downloads.at(-1);
@@ -59,7 +59,7 @@ test('active scene exports use the registered lazy loaders and round-trip throug
       assert.doesNotMatch(object.name, / clearance$/);
     });
   }
-  assert.deepEqual(loaded, ['garden']);
+  assert.deepEqual(loaded, ['flower-garden']);
   assert.equal(threeLoads, 1);
   assert.equal(urls.size, 1);
   t.mock.timers.tick(1000);
@@ -68,7 +68,7 @@ test('active scene exports use the registered lazy loaders and round-trip throug
 
 test('exports preserve baked geometry, transforms, layers and textures and dispose repeated and failed visits', async t => {
   const { document, downloads, urls } = browser(t);
-  const metadata = areas.garden;
+  const metadata = areas['flower-garden'];
   let failure;
   let disposed = [];
   let expectedVertices;
@@ -110,9 +110,9 @@ test('exports preserve baked geometry, transforms, layers and textures and dispo
     },
   };
   const ready = Promise.withResolvers();
-  const options = { areas: { garden: entry }, loadThree: () => ready.promise, document };
-  const first = downloadAreaScene('garden', options);
-  await assert.rejects(downloadAreaScene('garden', options), /already running/);
+  const options = { areas: { 'flower-garden': entry }, loadThree: () => ready.promise, document };
+  const first = downloadAreaScene('flower-garden', options);
+  await assert.rejects(downloadAreaScene('flower-garden', options), /already running/);
   ready.resolve(THREE);
   await first;
   const expectedDisposals = ['cleanup', 'geometry', 'helper', 'marker', 'material', 'texture', 'unload'];
@@ -135,14 +135,14 @@ test('exports preserve baked geometry, transforms, layers and textures and dispo
   for (const stage of ['initialize', 'serialize']) {
     disposed = [];
     failure = stage;
-    await assert.rejects(downloadAreaScene('garden', options), new RegExp(`Could not ${stage} the scene`));
+    await assert.rejects(downloadAreaScene('flower-garden', options), new RegExp(`Could not ${stage} the scene`));
     assert.deepEqual(disposed.sort(), expectedDisposals.filter(name => name !== 'unload' || stage === 'serialize'));
     assert.equal(signal.aborted, true);
     assert.equal(downloads.length, 1);
   }
   disposed = [];
   failure = undefined;
-  await downloadAreaScene('garden', options);
+  await downloadAreaScene('flower-garden', options);
   assert.deepEqual(disposed.sort(), expectedDisposals);
   assert.equal(downloads.length, 2);
   t.mock.timers.tick(1000);
@@ -152,7 +152,7 @@ test('exports preserve baked geometry, transforms, layers and textures and dispo
 test('export selects only the requested independent scene and disposes it after serialization', async t => {
   const {document, downloads} = browser(t);
   const builds = [], disposed = [];
-  const metadata = {...areas.garden, sceneCount:2};
+  const metadata = {...areas['flower-garden'], sceneCount:2};
   const entry = {...metadata, loadModule:async()=>({default:{...metadata, load:()=>({
     sceneFactories:['first','second'].map(id=>({id,build({scene,signal}){
       builds.push(id);
@@ -163,16 +163,16 @@ test('export selects only the requested independent scene and disposes it after 
         unload(){assert.ok(signal.aborted);}};
     }}))
   })}})};
-  const options={areas:{garden:entry},loadThree:async()=>THREE,document};
-  await assert.rejects(downloadAreaScene('garden',{...options,sceneIndex:2}),/Unknown scene index/);
+  const options={areas:{'flower-garden':entry},loadThree:async()=>THREE,document};
+  await assert.rejects(downloadAreaScene('flower-garden',{...options,sceneIndex:2}),/Unknown scene index/);
   assert.deepEqual(builds,[]);
-  await downloadAreaScene('garden',{...options,sceneIndex:1});
+  await downloadAreaScene('flower-garden',{...options,sceneIndex:1});
   assert.deepEqual(builds,['second']);
   assert.deepEqual(disposed,['second']);
   assert.equal(downloads[0].filename,'flower-garden-second.json');
   const scene=await new THREE.ObjectLoader().parseAsync(JSON.parse(await downloads[0].blob.text()));
   assert.equal(scene.name,'second');
-  await downloadAreaScene('garden',{...options,sceneIndex:0});
+  await downloadAreaScene('flower-garden',{...options,sceneIndex:0});
   assert.deepEqual(builds,['second','first']);
   assert.deepEqual(disposed,['second','first']);
   t.mock.timers.tick(1000);

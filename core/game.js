@@ -12,7 +12,7 @@ import { AreaInitializationError, areaURL, createWorldManager } from './world-ma
 
 const areaLoadTimeout = 30_000;
 
-export async function createGame({ game, loadThree, areas, defaultArea }) {
+export async function createGame({ game, loadThree, areas, defaultArea, areaAliases = {} }) {
   validateAreaRegistry(areas);
 
   const canvas = game.querySelector('#view');
@@ -78,9 +78,10 @@ export async function createGame({ game, loadThree, areas, defaultArea }) {
 
   // Only an explicit route selects an area; remembered areas never choose startup.
   function requestedArea(url) {
-    const explicit = url.searchParams.get('area');
+    const canonical = id => Object.hasOwn(areaAliases,id) ? areaAliases[id] : id;
+    const explicit = canonical(url.searchParams.get('area'));
     if (hasArea(areas, explicit)) return explicit;
-    const arrival = url.searchParams.get('arrive');
+    const arrival = canonical(url.searchParams.get('arrive'));
     return isPublicArea(areas, arrival) ? arrival : null;
   }
   const initialArea = requestedArea(new URL(location.href));

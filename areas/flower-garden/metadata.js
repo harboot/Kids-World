@@ -1,5 +1,5 @@
 export const metadata = {
-  id: 'garden',
+  id: 'flower-garden',
   title: 'Flower Garden',
   heading: ['Flower', 'Garden'],
   description: 'Play with rabbits and a squirrel, feed the animals, and arrange the garden.',

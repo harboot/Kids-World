@@ -16,14 +16,14 @@ test('the picker lists only the active area with thumbnail and no mission badges
   const list = new Element();
   list.ownerDocument = { createElement: () => new Element() };
   const selected = [];
-  renderAreaList(list, { areas, current: 'garden', select: id => selected.push(id) });
+  renderAreaList(list, { areas, current: 'flower-garden', select: id => selected.push(id) });
   assert.equal(list.children.length, 1);
   const card = list.children[0];
-  assert.equal(card.dataset.area, 'garden');
+  assert.equal(card.dataset.area, 'flower-garden');
   assert.equal(card.attributes.get('aria-current'), 'location');
   assert.equal(card.children.length, 2);
   assert.equal(card.children[1].textContent, 'Flower Garden');
   assert.ok(card.children[0].src.endsWith('/flower-garden/flower-garden.jpg'));
   card.dispatchEvent(new Event('click'));
-  assert.deepEqual(selected, ['garden']);
+  assert.deepEqual(selected, ['flower-garden']);
 });
