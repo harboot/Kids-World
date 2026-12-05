@@ -1,7 +1,8 @@
+import {createPondNavigator} from './duck-pond-navigation.js';
 import {addGroup} from '../../core/geometry.js';
 
 // All moving parts are local pivots; the placed roots never change position.
-export function addPondExtras(THREE,{scene,mesh,matte,round,box,facet=round,batchParts,add,water,ripples,playCue,reducedMotion=()=>false}){
+export function addPondExtras(THREE,{scene,mesh,matte,round,box,facet=round,batchParts,add,water,ripples,playCue,arenaContains,surfacePlacement,reducedMotion=()=>false}){
   const turtle=addGroup(THREE,scene,'Large turtle'),green=matte(0x76a851),shell=matte(0x526d36);
   mesh(round,matte(0xb49b59),0,.19,0,.65,.19,.78,turtle);
   mesh(round,shell,0,.37,0,.62,.42,.74,turtle);
@@ -46,7 +47,7 @@ export function addPondExtras(THREE,{scene,mesh,matte,round,box,facet=round,batc
     mesh(round,matte(0xe9a16a),0,-.015,.385,.075,.035,.028,root);
     batchParts(root);root.rotation.y=i*.7;fish.push({root,tail,x,z,yaw:i*.7});
   }
-  add('pond-koi',koi,'water',.98,1.1,-1.5,{positionOffset:-.035});
+  const koiTarget=add('pond-koi',koi,'water',.98,1.1,-1.5,{positionOffset:-.035});
 
   const boat=addGroup(THREE,scene,'Toy sailboat'),body=addGroup(THREE,boat,'Rocking sailboat');
   mesh(round,matte(0xbe8552),0,.12,0,.34,.17,.65,body);
@@ -57,7 +58,29 @@ export function addPondExtras(THREE,{scene,mesh,matte,round,box,facet=round,batc
   sm.position.set(0,.42,0);body.add(sm);
   batchParts(body);add('pond-boat',boat,'water',.66,3.8,1.85);
 
-  let times=[0,0,0],clock=0;
+  let times=[0,0,0],clock=0,path=[];
+  const placeKoi=koiTarget.place;
+  koiTarget.place=point=>{const placed=placeKoi(point);if(placed){path=[];times[1]=0;}return placed;};
+  const actor={root:koi,radius:.98};
+  const nav=createPondNavigator(THREE,{water,surfacePlacement,actors:[actor],arenaContains});
+  function onWaterTap(point){
+    if(!koi.visible)return false;
+    const goal=koiTarget.constrainPosition(point.clone());
+    path=goal?nav.route(actor,goal):[];
+    times[1]=.001;emit(koi);return true;
+  }
+  function swim(dt){
+    if(!koi.visible){path=[];return;}
+    if(times[1]||!path.length)return;
+    const p=path[0],dx=p.x-koi.position.x,dz=p.z-koi.position.z,d=Math.hypot(dx,dz);
+    const step=Math.min(d,1.15*dt);
+    if(d>0){
+      const x=koi.position.x+dx*step/d,z=koi.position.z+dz*step/d;
+      if(!nav.clear(actor,x,z)){path=[];return;}
+      koi.position.x=x;koi.position.z=z;
+    }
+    if(d<=step+1e-7)path.shift();
+  }
   const roots=[turtle,koi,boat];
   function emit(root){ripples?.emit(root.position.x,root.position.z,{radius:.7,duration:1.1,strength:.55});}
   function pose(){
@@ -78,11 +101,11 @@ export function addPondExtras(THREE,{scene,mesh,matte,round,box,facet=round,batc
     body.rotation.x=.12*k*Math.cos(times[2]*7);body.position.y=-.19*k;
   }
   pose();
-  return {tapTargets:roots.map((root,i)=>({id:['tap-pond-turtle','tap-pond-koi','tap-pond-boat'][i],sceneId:'duck-pond',object:root,onTap(){
-    if(!root.visible)return false;times[i]=.001;if(i)emit(root);return true;
+  return {onWaterTap,tapTargets:roots.map((root,i)=>({id:['tap-pond-turtle','tap-pond-koi','tap-pond-boat'][i],sceneId:'duck-pond',object:root,active:i!==1,onTap(){
+    if(!root.visible||i===1)return false;times[i]=.001;if(i)emit(root);return true;
   }})),update(dt){if(!reducedMotion())clock+=dt;const old=times[1];times=times.map((t,i)=>t&&t+dt<[2.4,1.4,1.8][i]?t+dt:0);
-    if(koi.visible&&old>0&&[.85,1.07,1.29].some(at=>old<at&&old+dt>=at))emit(koi);pose();
-  },reset(){times=[0,0,0];clock=0;pose();},captureState(){return {times:[...times],clock};},restoreState(s){times=s?.times??[0,0,0];clock=s?.clock??0;pose();}};
+    if(koi.visible&&old>0&&[.85,1.07,1.29].some(at=>old<at&&old+dt>=at))emit(koi);swim(dt);pose();
+  },reset(){times=[0,0,0];clock=0;path=[];pose();},captureState(){return {times:[...times],clock,path:path.map(p=>({...p}))};},restoreState(s){times=s?.times??[0,0,0];clock=s?.clock??0;path=s?.path?.map(p=>({...p}))??[];pose();}};
 }
 
 export function createPondDragonfly(THREE,{parent,mesh,matte,round}){
