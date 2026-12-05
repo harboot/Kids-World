@@ -91,3 +91,13 @@ call `renderMotorcycle` to integrate with existing scene batches.
 `motorcycleDimensions` provides placement clearances. No driving physics
 or animations are included. Career City uses eight bikes in the northeast
 parking court, preserving the existing car bays and middle aisle.
+
+## Interactive playset models (Phase 4)
+
+- `createRabbitModel(THREE, options)`: returns root, body, head and ears for independent animation.
+- `createSquirrelModel(THREE, options)`: returns root, body, head, paws and tail. `createCompactSquirrelModel` preserves the legacy vertex-colored segment variant.
+- `createMeadowTreeGeometries` and `buildMeadowTree`: movable tree with shared geometry per scene; use `meadowTreeTrunkRadius(scale)` for its solid footprint.
+- `createOrchardTreeModel`: returns tree, crown pivot, materials and trunk radius. Fruit, shaking, drops and collection remain area-owned.
+- `buildMeadowFlower`, `buildMeadowShrub`, `buildMeadowSunflower`, `createWindBladeGeometry`: lightweight meadow variants that preserve Rabbit Hill appearance and existing batching.
+
+The consuming scene supplies its mesh/material factories and owns resources, placement, behavior and reset. No scene-specific props (burrow, picnic, basket, etc.) are promoted solely for the sake of sharing.
