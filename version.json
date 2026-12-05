@@ -1,5 +1,5 @@
 {
-  "version": "261b87bab2d3e8016bed9741f17c04822aa2ac26b6dd561a3cb47ea7a518c90b",
+  "version": "76e97a061a82ddb1ab440939887bd93427f6ba531462eb49b32a788f1d50b04e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b1baf6497125a39eaaca048a0ce9b844227994bcf326e07ae93d897afca030b0"
+      "revision": "842f8c3a52c03bfde17d0cce11e3ad2d3165678ba0344bff8a473e6933c56a51"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -19,7 +19,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "fa085769df920dabf199b1155de27739b6a6311ea9cefdb19431829f33a52d16"
+      "revision": "d876e13381457e498c233bf61a99407ed0e73cb8977aed33afc22738f219eef2"
     },
     {
       "path": "./areas/flower-garden/index.js",
@@ -31,11 +31,11 @@
     },
     {
       "path": "./areas/flower-garden/music.js",
-      "revision": "2169d1b662c5163c0ab58c04977f59fc1f2e9753917cc7a470c4b13a7aaf3777"
+      "revision": "c72983d096bdfaf97536b2e0fb0f288fbdff662ab75623b6ff0696e276e918a5"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-apples.js",
-      "revision": "3433334fae6245c8a07b27b61690eaad3af648b4e3d0ef2392d71c5f0c9a8684"
+      "revision": "ba0339efbdc1947de3081a12a527018319959612e9a2055486c5e7fd43aa2526"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-carrots.js",
@@ -43,7 +43,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-decor.js",
-      "revision": "cb689f3910125ccd072734842d06bdb2c5b5ad22224cad02bf05232e33eeb915"
+      "revision": "3fedea0d05997c6e5e979428f57a25fa31eac660591b35269ad9189519ba64ae"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
@@ -55,7 +55,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "e8a0aae3c5df335eab5ef2398f4cc76ccf8285ea340eb0a395045caf63b0902d"
+      "revision": "c88c11747bd45d2fff072fa3bc5ec3576e2fef550b89f3682f00de0faed0d988"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
@@ -79,7 +79,7 @@
     },
     {
       "path": "./core/audio.js",
-      "revision": "1e776e131903368963d9375594c2918f2b3cae9c1dc6f5a789c9aa989bd069f6"
+      "revision": "007bc089b0b090457298cab5c07750c289f4d702565467e8e4d6245f88d2cfb4"
     },
     {
       "path": "./core/cinematic.js",
@@ -99,7 +99,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "322dd20b94b5edaf7cd05115f1fcf617c9b140caa69cc1703ad573f8e3367bd2"
+      "revision": "5d3558dbd8b4ee0189842cdc5356b11ab310e40ac49c57a124e2503d460ba916"
     },
     {
       "path": "./core/geometry.js",
@@ -211,7 +211,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "d5fc004042c8d08ed404c81a7cd0f58f9383073d4e6011fee9043ef2b0b6129e"
+      "revision": "2429a3e193fe99d7e3bf7618b14c40301831da97a54f7171382ef4c27ecabbb8"
     },
     {
       "path": "./manifest.webmanifest",
@@ -247,7 +247,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "84a921a1987159514cf98b9937526c49a97af46fe366fc468be8065c8e795f28"
+      "revision": "fc00456bf1e97c3454c33845a3edba57da796656504c61372b9ca423397296f1"
     },
     {
       "path": "./vendor/three.LICENSE",
