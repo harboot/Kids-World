@@ -10,7 +10,8 @@ import { roadRoutes } from '../areas/career-city/layout.js';
 import { floorHeight, overlaps, walkElevation } from '../core/movement.js';
 import { canPlaceVehicle } from '../core/vehicle-driving.js';
 import { createWorldManager } from '../core/world-manager.js';
-import { areas } from '../game.js';
+import { areas as activeAreas } from '../game.js';
+const areas = { ...activeAreas, 'career-city': { ...city, show: true, loadModule: async () => ({ default: city }) } };
 import * as THREE from '../vendor/three.module.min.js';
 
 function harness(random = () => 0, hud) {
