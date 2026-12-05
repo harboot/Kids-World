@@ -127,6 +127,7 @@
     .visibility { display: inline-block; padding: .18rem .52rem; border-radius: 1rem; font-weight: 700; }
     .public { background: #e2eedc; color: #2c542f; }
     .hidden { background: #f2e9db; color: #6c4b2b; }
+    .scene-picker { display: block; width: 100%; margin-bottom: .35rem; padding: .3rem; font: inherit; color: inherit; }
     .export-button {
       min-width: 7rem;
       min-height: 2.5rem;
@@ -188,6 +189,8 @@
     <dl class="summary" aria-label="Area summary" hidden>
       <div><dt>Last Update</dt><dd id="last-update"></dd></div>
       <div><dt>Public / Hidden Areas</dt><dd id="visibility-counts"></dd></div>
+      <div><dt>Total Scenes</dt><dd id="total-scenes"></dd></div>
+      <div><dt>Public / Hidden Scenes</dt><dd id="scene-counts"></dd></div>
       <div><dt>Total Area Files</dt><dd id="total-files"></dd></div>
       <div><dt>Total Size</dt><dd id="total-size"></dd></div>
     </dl>
@@ -250,6 +253,7 @@
     let sortBy = 'name';
     let ascending = true;
     let exportingArea = null;
+    const selectedScenes = new Map();
 
     function updateExportButton(button) {
       const processing = exportingArea === button.dataset.area;
@@ -259,7 +263,7 @@
         processing ? `Exporting ${button.dataset.name} JSON` : `Export ${button.dataset.name} JSON`);
     }
 
-    async function downloadScene(area) {
+    async function downloadScene(area, sceneIndex) {
       if (exportingArea !== null) return;
       exportingArea = area.id;
       exportError.hidden = true;
@@ -268,11 +272,11 @@
       try {
         // Cached statistics and their game modules share the same versioned directory.
         const { exportArea } = await import(new URL('game.js', new URL(statsPath, document.baseURI)).href);
-        await exportArea(area.id);
+        await exportArea(area.id, sceneIndex);
       } catch (error) {
         console.error('Kids World could not export the area scene.', error);
         exportError.hidden = false;
-        exportError.textContent = `Could not export ${area.name}. ${error.message}`;
+        exportError.textContent = `Could not export ${area.name}, scene ${sceneIndex + 1}. ${error.message}`;
       } finally {
         exportingArea = null;
         updateButtons();
@@ -286,6 +290,8 @@
     function showSummary(summary, updatedAt) {
       const values = {
         'visibility-counts': `${number.format(summary.publicAreas)} / ${number.format(summary.hiddenAreas)}`,
+        'total-scenes': number.format(summary.totalScenes),
+        'scene-counts': `${number.format(summary.publicScenes)} / ${number.format(summary.hiddenScenes)}`,
         'total-files': number.format(summary.totalFiles),
         'total-size': size(summary.projectBytes),
       };
@@ -378,7 +384,21 @@
       exportButton.dataset.area = area.id;
       exportButton.dataset.name = area.name;
       updateExportButton(exportButton);
-      exportButton.addEventListener('click', () => downloadScene(area));
+      if (area.sceneCount > 1) {
+        const picker = document.createElement('select');
+        picker.className = 'scene-picker';
+        picker.setAttribute('aria-label', `Scene to export from ${area.name}`);
+        for (let index = 0; index < area.sceneCount; index++) {
+          const option = document.createElement('option');
+          option.value = String(index);
+          option.textContent = `Scene ${index + 1}`;
+          picker.append(option);
+        }
+        picker.value = String(selectedScenes.get(area.id) ?? 0);
+        picker.addEventListener('change', () => selectedScenes.set(area.id, Number(picker.value)));
+        exportCell.append(picker);
+      }
+      exportButton.addEventListener('click', () => downloadScene(area, selectedScenes.get(area.id) ?? 0));
       exportCell.append(exportButton);
       return row;
     }

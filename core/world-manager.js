@@ -160,8 +160,9 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
     request.cancel();
   }
 
-  function resetVisit(visit) {
-    if (visit.sceneSession) visit.sceneSession.select(0, true);
+  function resetVisit(visit, sceneIndex = 0) {
+    if (visit.sceneSession) visit.sceneSession.select(sceneIndex, true);
+    else if (sceneIndex !== 0 && !visit.area.interactiveScenes?.[sceneIndex]) throw new RangeError('Unknown scene index');
     visit.area.reset?.();
     return prepare?.(visit);
   }
@@ -212,7 +213,7 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       if (next.area.sceneFactories) {
         next.sceneSession = createSceneSession(next, context);
       }
-      next.presentation = resetVisit(next);
+      next.presentation = resetVisit(next, request.sceneIndex);
       next.state = 'ready';
     } catch (error) {
       discard();
@@ -241,12 +242,16 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
     return next;
   }
 
-  function load(id) {
+  function load(id, { sceneIndex = 0 } = {}) {
     if (!hasArea(areas, id)) return Promise.reject(new Error(`Unknown area: ${String(id)}`));
-    if (pending?.id === id) return pending.promise;
+    if (!Number.isSafeInteger(sceneIndex) || sceneIndex < 0 ||
+        (Number.isSafeInteger(areas[id].sceneCount) && sceneIndex >= areas[id].sceneCount)) {
+      return Promise.reject(new RangeError('Unknown scene index'));
+    }
+    if (pending?.id === id && pending.sceneIndex === sceneIndex) return pending.promise;
 
     cancelLoad();
-    const request = { id };
+    const request = { id, sceneIndex };
     const canceled = new Promise(resolve => { request.cancel = () => resolve(null); });
     pending = request;
     // The browser may still finish the import. Its result cannot build a stale scene.

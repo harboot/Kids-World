@@ -86,7 +86,7 @@ test('reads public and hidden definitions, owns only area files, and counts file
     imageFiles: 4, imageBytes: 75, imageFormats: ['JPG', 'PNG', 'WebP'],
   }]);
   assert.deepEqual(stats.summary, {
-    totalAreas: 2, publicAreas: 1, hiddenAreas: 1, totalFiles: 9,
+    totalAreas: 2, publicAreas: 1, hiddenAreas: 1, totalScenes: 3, publicScenes: 3, hiddenScenes: 0, totalFiles: 9,
     totalBytes: winterFolder + secretBytes,
     projectBytes: winterFolder + secretBytes + 4 * Buffer.byteLength('excluded') + 1024 + Buffer.byteLength('body{}') + (await readFile(join(directory,'game.js'))).length,
   });
@@ -185,7 +185,7 @@ test('the dashboard renders the last update, grouped metrics, and links to image
     URL,
     async importGame(url) {
       imports.push(url);
-      return { exportArea(id) { exports.push(id); return download.promise; } };
+      return { exportArea(id, index) { exports.push([id, index]); return download.promise; } };
     },
     document: {
       baseURI: page.href,
@@ -209,6 +209,8 @@ test('the dashboard renders the last update, grouped metrics, and links to image
   assert.equal(updated.textContent, '24 Nov 2026');
   assert.equal(updated.children[0].textContent, '01:10 WIB');
   assert.equal(ids['visibility-counts'].textContent, `${summary.publicAreas} / ${summary.hiddenAreas}`);
+  assert.equal(ids['total-scenes'].textContent, String(summary.totalScenes));
+  assert.equal(ids['scene-counts'].textContent, `${summary.publicScenes} / ${summary.hiddenScenes}`);
   assert.match(html, /<dt>Total Size<\/dt>/);
   assert.ok(summary.projectBytes > summary.totalBytes);
   assert.match(ids['total-size'].textContent, /^[\d,.]+ [KM]B$/);
@@ -265,7 +267,7 @@ test('the dashboard renders the last update, grouped metrics, and links to image
   download = Promise.withResolvers();
   exportButtons()[0].dispatchEvent(new Event('click'));
   await setImmediate();
-  assert.deepEqual(exports, ['garden']);
+  assert.deepEqual(exports, [['garden', 0]]);
   download.resolve();
   await setImmediate();
   assert.equal(ids['export-error'].hidden, true);
@@ -306,4 +308,31 @@ test('all area thumbnails fit the 480 × 270 JPEG and 25 KB budget', async () =>
     }
     assert.deepEqual(dimensions, [480, 270], thumbnail);
   }
+});
+
+test('multi-scene dashboard exports the chosen scene and preserves selection across sorting', async () => {
+  const html = await readFile(new URL('stats.html', root), 'utf8');
+  const script = html.match(/<script type="module">([\s\S]+)<\/script>/)[1].replace('await import(', 'await importGame(');
+  const selectors = Object.fromEntries(['tbody','.summary','.table-scroll'].map(name=>[name,new Element()]));
+  const ids = Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(([,id])=>[id,new Element()]));
+  const exported=[];
+  const area={id:'garden',name:'Flower Garden',visibility:'Public',thumbnail:null,sceneCount:3,jsFiles:2,jsBytes:100,imageBytes:0};
+  await runInNewContext(`(async()=>{${script}\n})()`,{
+    console:{error(){}},URL,
+    async importGame(){return {exportArea(id,index){exported.push([id,index]);}}},
+    document:{baseURI:'https://example.test/stats.html',documentElement:{dataset:{statsUrl:'./area-stats.json'}},
+      createElement:tagName=>Object.assign(new Element(),{tagName}),getElementById:id=>ids[id],
+      querySelector:selector=>selectors[selector],querySelectorAll:()=>[]},
+    fetch:()=>Promise.resolve(Response.json({areas:[area],summary:{publicAreas:1,hiddenAreas:0,totalScenes:3,publicScenes:3,hiddenScenes:0,totalFiles:2,projectBytes:100}})),
+  });
+  const getPicker=()=>selectors.tbody.querySelectorAll('.scene-picker')[0];
+  const picker=getPicker();
+  assert.deepEqual(picker.children.map(o=>o.textContent),['Scene 1','Scene 2','Scene 3']);
+  picker.value='2';
+  picker.dispatchEvent(new Event('change'));
+  ids.search.dispatchEvent(new Event('input'));
+  assert.equal(getPicker().value,'2');
+  selectors.tbody.querySelectorAll('.export-button')[0].dispatchEvent(new Event('click'));
+  await setImmediate();
+  assert.deepEqual(exported,[['garden',2]]);
 });

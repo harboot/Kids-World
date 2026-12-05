@@ -50,7 +50,7 @@ test('active scene exports use the registered lazy loaders and round-trip throug
     assert.equal(download.blob.type, 'application/json');
     const scene = await loader.parseAsync(JSON.parse(await download.blob.text()));
     assert.equal(scene.isScene, true);
-    assert.equal(scene.name, registry[id].title);
+    assert.equal(scene.name, 'Rabbit Hill');
     assert.ok(scene.background.isColor);
     assert.ok(scene.children.some(child => child.isLight));
     for (const name of names) assert.ok(scene.getObjectByName(name), name);
@@ -147,4 +147,33 @@ test('exports preserve baked geometry, transforms, layers and textures and dispo
   assert.equal(downloads.length, 2);
   t.mock.timers.tick(1000);
   assert.equal(urls.size, 0);
+});
+
+test('export selects only the requested independent scene and disposes it after serialization', async t => {
+  const {document, downloads} = browser(t);
+  const builds = [], disposed = [];
+  const metadata = {...areas.garden, sceneCount:2};
+  const entry = {...metadata, loadModule:async()=>({default:{...metadata, load:()=>({
+    sceneFactories:['first','second'].map(id=>({id,build({scene,signal}){
+      builds.push(id);
+      const geometry=new THREE.BoxGeometry();
+      geometry.addEventListener('dispose',()=>disposed.push(id));
+      scene.add(new THREE.Mesh(geometry,new THREE.MeshBasicMaterial()));
+      return {config:{id,title:id,position:[0,3,8],target:[0,0,0],renderScene:scene},
+        unload(){assert.ok(signal.aborted);}};
+    }}))
+  })}})};
+  const options={areas:{garden:entry},loadThree:async()=>THREE,document};
+  await assert.rejects(downloadAreaScene('garden',{...options,sceneIndex:2}),/Unknown scene index/);
+  assert.deepEqual(builds,[]);
+  await downloadAreaScene('garden',{...options,sceneIndex:1});
+  assert.deepEqual(builds,['second']);
+  assert.deepEqual(disposed,['second']);
+  assert.equal(downloads[0].filename,'flower-garden-second.json');
+  const scene=await new THREE.ObjectLoader().parseAsync(JSON.parse(await downloads[0].blob.text()));
+  assert.equal(scene.name,'second');
+  await downloadAreaScene('garden',{...options,sceneIndex:0});
+  assert.deepEqual(builds,['second','first']);
+  assert.deepEqual(disposed,['second','first']);
+  t.mock.timers.tick(1000);
 });
