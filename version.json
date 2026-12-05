@@ -1,5 +1,5 @@
 {
-  "version": "98f5108d0072386f11523c4e98602251d39153ad2a93bc681ba5222efc8eade8",
+  "version": "d47fcdb94bc37aebd02094b1cc49d4ca2542b815fca94b640a3d5324a01a2a66",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "18d5dc817ac76f17e24ea4886b2e37782667c6e5dde0d7914934b598a7d31ddb"
+      "revision": "501bc30f113fd17cf09b2370bdf5be40d567a37d6bbc2264a5df1df3b2d76498"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -19,7 +19,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "1bec0e7e6efdbab37bed4e109a88774255f15c751a11be416d316558c24134eb"
+      "revision": "fa085769df920dabf199b1155de27739b6a6311ea9cefdb19431829f33a52d16"
     },
     {
       "path": "./areas/flower-garden/index.js",
@@ -35,7 +35,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-apples.js",
-      "revision": "b1e91f7eb8220e5af5ed26e177b4f74fb7315af7b48ab75a7616df25e640529e"
+      "revision": "3433334fae6245c8a07b27b61690eaad3af648b4e3d0ef2392d71c5f0c9a8684"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-carrots.js",
@@ -47,7 +47,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
-      "revision": "6a7efc685e30109a60018a71422d5d1bb16116a2b1a3a9111518005eb38a5547"
+      "revision": "8761e08d530d0cc17813b0634578fb912fea69f746787e8472ece86537c4e4a2"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-rabbit-pose.js",
@@ -55,7 +55,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "f5e771eec9744f4a2b0a073bd24801f8581cd4c43852b980e64d96711fe89287"
+      "revision": "e4b0a1cf420af6ac98655eddda55199f152d62a17877ca219ec1268b06def694"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
@@ -83,7 +83,7 @@
     },
     {
       "path": "./core/cinematic.js",
-      "revision": "fc4da097f7a6b8558520389b7859b9f9b6ee2fea73ce7edd4ed6e5848e486cfb"
+      "revision": "366f0332c36c65624889fea40edc6a0be2d14c7a97ddb024fb21c44fd70ab8c7"
     },
     {
       "path": "./core/drag-drop.js",
@@ -91,7 +91,7 @@
     },
     {
       "path": "./core/environment-animation.js",
-      "revision": "441f81a1ec37142063236e2a25f4f131a1ef537d95a2505fa7e1f3f98c964c24"
+      "revision": "1efc04b8b7aa1815e139e423ab78200594999f6c6df7d9960ff7f953a0c91538"
     },
     {
       "path": "./core/frame-meter.js",
@@ -111,7 +111,7 @@
     },
     {
       "path": "./core/object-animation.js",
-      "revision": "a13d7dbe0f57ac24852a539b01af70edd4e2776689ac0b91effb3769348f8384"
+      "revision": "83d54c55621f95ac37d522e320172469f09323fe32eb8d7ad4b6ae843a80f471"
     },
     {
       "path": "./core/object-attraction.js",
@@ -131,11 +131,11 @@
     },
     {
       "path": "./core/object-queue.js",
-      "revision": "cbf27f3fbb62139c46488fb0809d0d03bb57aca42d95a6ce4a136efd738e74a1"
+      "revision": "89b90dd0855bbb3085c716429eb6f5ff800e7d934086eea818544ee909133b3f"
     },
     {
       "path": "./core/object-spawner.js",
-      "revision": "f04a6dbc324596021fdfa225019e6b61e8d25d8dfa851d9b6e1ddfe8beb87bda"
+      "revision": "19437114acf8590b19572229c2c748008728bf901795f0a0f3a037552d166e0a"
     },
     {
       "path": "./core/objects/flower-recipes.js",
@@ -182,6 +182,10 @@
       "revision": "327662d74e0af7bd5b0f03d5722ac34081581401865fef71ce14859de87fbc2a"
     },
     {
+      "path": "./core/scene-state.js",
+      "revision": "3d42b6e085038e7b46919924bde6e09cc8b776af7f256c9d5964b485080af9f0"
+    },
+    {
       "path": "./core/scene-template.js",
       "revision": "6938182ff7fb0b9969d4f666fb37baa77c1af47555454e8ceacee8a986308313"
     },
@@ -199,7 +203,7 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "c40ab8759dda107b79d7bca117ff7edcb9a56da94d72e38973ebbf0896865492"
+      "revision": "da678cd1925958ebed769137fd61b8e7c93deead599564a4099d46785f648440"
     },
     {
       "path": "./game.js",
