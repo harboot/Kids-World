@@ -136,3 +136,7 @@ The second Flower Garden scene uses the existing standard camera and arena, lazy
 ### Duck Pond — Phase 2B water and placement
 
 One opaque gradient water mesh shares the terrain's sampled perimeter. Three ambient ripple sources and a bounded pool of twelve rings share one geometry; only active rings are visible and no geometry/material allocation occurs per update. Water and ground share a raycast group; surface policy uses sampled polygon distances and the existing arena and footprint solver on input only, not during animation. Reduced motion suppresses cosmetic ripples. Scene state restores ambient time and clears transient rings on revisit. Full visual/mobile review remains planned for Phase 2F.
+
+### Duck Pond — Phase 2C models and inventory
+
+Eleven durable roots use the existing scene queue, preview, state and surface-placement APIs. Duck and frog models share one scene-owned geometry kit and batch compatible static parts within their articulation pivots. Willow, bench and lily geometry are local; repeated lilies reuse geometry and the existing matte material cache. No per-frame model allocation or animal updates are added in this phase. Fixed tree trunks and the bridge are registered with the footprint solver. Full rendered device measurements remain planned for 2F.

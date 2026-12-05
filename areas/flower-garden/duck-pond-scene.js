@@ -5,7 +5,8 @@ import { createSurfacePlacement } from '../../core/surface-placement.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { createEnvironmentClock,wrappedDrift,createInstancedWind } from '../../core/environment-animation.js';
 import { buildMeadowFlower,buildMeadowShrub,createWindBladeGeometry } from '../../core/objects/vegetation.js';
-import { createMeadowTreeGeometries,buildMeadowTree } from '../../core/objects/trees.js';
+import { createMeadowTreeGeometries,buildMeadowTree,meadowTreeTrunkRadius } from '../../core/objects/trees.js';
+import { addDuckPondObjects } from './duck-pond-objects.js';
 import { createGardenBatcher } from './garden-batches.js';
 import { buildDuckPondTerrain,pondPoint,pondRadius } from './duck-pond-terrain.js';
 
@@ -20,7 +21,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   const matte=c=>{if(!materials.has(c))materials.set(c,new THREE.MeshLambertMaterial({color:c}));return materials.get(c);};
   const mesh=(geo,mat,x,y,z,sx,sy,sz,parent=scene)=>addMesh(THREE,parent,geo,mat,x,y,z,sx,sy,sz);
   const batchParts=createGardenBatcher(THREE),rand=seededRandom(2931);
-  const {ground,water}=buildDuckPondTerrain(THREE,{scene,matte});
+  const {ground,water,placementSurface}=buildDuckPondTerrain(THREE,{scene,matte});
   const template=createSceneTemplate({id:'duck-pond',title:'Duck Pond',renderScene:scene,ground});
   const surfacePlacement=createSurfacePlacement(THREE,{constrainArena:template.constrainPosition,ground,water,shoreWidth:.82});
   const ripples=createWaterRippleEngine(THREE,{parent:scene,water,reducedMotion,ambient:[
@@ -36,6 +37,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     const g=addGroup(THREE,scene,'Fixed pond-side tree',x,ground(x,z),z);
     g.scale.setScalar(s);g.rotation.y=rand()*Math.PI*2;
     buildMeadowTree(g,{mesh,matte,round,...treeGeo,batchParts});
+    surfacePlacement.collision.register(g,meadowTreeTrunkRadius(s));
   }
   for(const [x,z,s] of [[-6.9,-4.4,.95],[6.9,-4.8,1.15],[-3.9,-7,.88],[3.5,-7.4,1],[-9,1,.9],[9,1,.95],[-12,-5,1.1],[12,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-10,-10,1.2],[10,-11,1.35],[0,-12,.9]])tree(x,z,s);
 
@@ -137,14 +139,17 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     poseWind(time);
   }
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
+  const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement});
   return template.complete({
+    dragTargets:objects.dragTargets,dropZones:objects.dropZones,
+    inventory:{order:objects.order,surface:placementSurface},
     // Tapping the pond shows the same bounded ripple used by future actors.
     tapTargets:[{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
       const p=hit?.point;if(!p||!surfacePlacement.allows(p.x,p.z,'water'))return false;
       return ripples.emit(p.x,p.z);
     }}],
     update(dt){if(clock.update(dt))pose();ripples.update(dt);},
-    reset(){clock.reset();pose();ripples.reset();},
+    reset(){clock.reset();pose();ripples.reset();objects.reset();},
     captureState(){return {time:clock.time};},
     restoreState(state){clock.restore(state.time);pose();ripples.setTime(state.time);},
   });
