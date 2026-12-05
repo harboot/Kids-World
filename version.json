@@ -1,5 +1,5 @@
 {
-  "version": "25671a0cac2828ffa50298c40bbbb8a1251152592482b8c7b15799124fea5636",
+  "version": "54570aa604b8c24f31031d99755fd58757a083774b464f1c4cd4846c596b66e8",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "40bddd6dd84e5972e0d206dc162dc24d132178c9baf03569fce17cfd7453b2a1"
+      "revision": "c08c3d4a658d691e67c912c900e01bdeecc447755fc3cab9c9f08614d7ea531d"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -99,7 +99,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "1c792ec93db21daf17bed3ffebf706133d8a2c1ecdea8259ba5b8ca4eaa63914"
+      "revision": "8f1110b90223ce8f04002e26e4ed3f572de8c38ffe54cc6b148af642c9d2e438"
     },
     {
       "path": "./core/geometry.js",
@@ -203,7 +203,7 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "da678cd1925958ebed769137fd61b8e7c93deead599564a4099d46785f648440"
+      "revision": "8034ad4501e40ade3a1edd86afc2581e798ba7b189c15e66107244c703e20c60"
     },
     {
       "path": "./game.js",
@@ -211,7 +211,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "c839d538e762857c6d11b9bfc641db1618ccb20820e0f95c1f85b92934ceea42"
+      "revision": "bf29a6b6ea61bf9add5dee4ba9efce4db66b446b0541cc5a78407c30021eda70"
     },
     {
       "path": "./manifest.webmanifest",
@@ -247,7 +247,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "ae990ddc6ae117fefc52005c19ff8848d800e0bb5adfea3c0af99fdfee659391"
+      "revision": "2030565a7ec57bd5d3f6f4dedaca00f4c740af948b48d2b8d5f8a202f477683e"
     },
     {
       "path": "./vendor/three.LICENSE",
@@ -265,7 +265,7 @@
   "onDemandFiles": [
     {
       "path": "./areas/flower-garden/benchmark.js",
-      "revision": "56eea9b65dcafc9fe2feabcb6a4f17fe893f36440af3d2dd37846351fb2c09c0"
+      "revision": "15841d1c9260c17f581e84376d9ce1a73c2fab1ee5560362b07aaac339897d6a"
     },
     {
       "path": "./character-lab/ai-client.js",
