@@ -2,8 +2,8 @@
 // route. Per-frame movement still checks the exact water outline and footprints.
 const STEP=.34,diagonal=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-export function createPondNavigator(THREE,{water,surfacePlacement,actors,arenaContains=()=>true}){
-  const ignore=actors.map(a=>a.root),scratch=new THREE.Vector3();
+export function createPondNavigator(THREE,{water,surfacePlacement,actors,arenaContains=()=>true,nonBlocking=[]}){
+  const ignore=[...actors.map(a=>a.root),...nonBlocking],scratch=new THREE.Vector3();
   const xs=water.boundary.map(p=>p[0]),zs=water.boundary.map(p=>p[1]);
   const minX=Math.min(...xs),minZ=Math.min(...zs),cols=Math.ceil((Math.max(...xs)-minX)/STEP)+1,
     rows=Math.ceil((Math.max(...zs)-minZ)/STEP)+1;
@@ -11,7 +11,7 @@ export function createPondNavigator(THREE,{water,surfacePlacement,actors,arenaCo
   function clear(actor,x,z,dynamic=false){
     if(!arenaContains(x,z,actor.radius)||!water.contains(x,z,actor.radius))return false;
     scratch.set(x,water.height,z);
-    return surfacePlacement.collision.free(actor.root,scratch,actor.radius,dynamic?[]:ignore);
+    return surfacePlacement.collision.free(actor.root,scratch,actor.radius,dynamic?nonBlocking:ignore);
   }
   function line(actor,a,b,dynamic=false){
     const length=dist(a,b),n=Math.max(1,Math.ceil(length/(STEP*.48)));

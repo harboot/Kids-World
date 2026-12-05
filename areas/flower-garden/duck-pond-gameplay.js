@@ -13,7 +13,7 @@ export function addDuckPondGameplay(THREE,options){
     action:createObjectAction(1.16),dragging:false,path:[],moving:false,blocked:0,reroute:0,goal:null,feeding:false,
   }));
   const mother=actors[0],ignoreDucks=actors.map(a=>a.root);
-  const nav=createPondNavigator(THREE,{water,surfacePlacement,actors,arenaContains});
+  const nav=createPondNavigator(THREE,{water,surfacePlacement,actors,arenaContains,nonBlocking:objects.dragTargets.filter(t=>t.id==='pond-koi').map(t=>t.object)});
   const food=createDuckFood(THREE,options);
   const frog=objects.frog, frogDrag=objects.dragTargets.find(t=>t.id==='pond-frog');
   const blooms=objects.lilies.map(lily=>({...lily,value:0,target:0}));
@@ -195,6 +195,7 @@ export function addDuckPondGameplay(THREE,options){
   function poseBloom(b){
     const t=smoothStep(b.value);
     for(const p of b.petals)p.pivot.rotation.x=p.closed+(p.open-p.closed)*t;
+    b.blossom.scale.setScalar(1+.52*t);
   }
 
   function startFrog(){
@@ -265,8 +266,8 @@ export function addDuckPondGameplay(THREE,options){
     const place=target.place;
     target.place=point=>{const accepted=place(point);if(accepted&&food.dropped.visible&&!cruise){feedPhase='waiting';wait=.12;}return accepted;};
   }
-  for(const b of blooms){
-    const target=objects.dragTargets.find(t=>t.object===b.root),place=target.place;
+  for(const root of [objects.lilyGroup,...objects.dragTargets.filter(t=>t.id==='pond-boat'||t.id==='pond-koi').map(t=>t.object)]){
+    const target=objects.dragTargets.find(t=>t.object===root),place=target.place;
     target.place=point=>{
       const accepted=place(point);
       if(accepted&&cruise){
@@ -291,10 +292,12 @@ export function addDuckPondGameplay(THREE,options){
         if(!a.action.start())return false;quack(a);return true;
       }})),
       {id:'tap-pond-frog',sceneId:'duck-pond',object:frog.root,silent:true,onTap:tapFrog},
-      ...blooms.map((b,i)=>({id:'tap-pond-lily-'+(i+1),sceneId:'duck-pond',object:b.root,silent:true,onTap(){
-        if(!alive()||!b.root.visible)return false;
-        b.target=b.target===1?0:1;cue(pondSounds.bloom(b.target),b.root.position);return true;
-      }})),
+      {id:'tap-pond-lily-1',sceneId:'duck-pond',object:objects.lilyGroup,silent:true,onTap(){
+        if(!alive()||!objects.lilyGroup.visible)return false;
+        const target=blooms[0].target===1?0:1;
+        for(const b of blooms)b.target=target;
+        cue(pondSounds.bloom(target),objects.lilyGroup.position);return true;
+      }},
     ],
     dragTargets:foodTargets,dropZones:[zone],
     update(dt){
@@ -318,6 +321,10 @@ export function addDuckPondGameplay(THREE,options){
       }
       for(const a of actors){a.action.update(dt);if(a.root.visible)poseDuck(a);}
       for(const b of blooms){const direction=Math.sign(b.target-b.value);b.value+=direction*Math.min(Math.abs(b.target-b.value),dt/(reducedMotion()?.32:.95));poseBloom(b);}
+      const fly=objects.dragonfly,open=blooms[0].value;
+      fly.root.position.set(open*Math.cos(elapsed*2.5)*.87,.42+open*.65,open*Math.sin(elapsed*2.5)*.70);
+      fly.root.rotation.y=elapsed*2.5+Math.PI/2;
+      for(const w of fly.wings)w.pivot.rotation.z=open*w.s*.65*Math.sin(elapsed*30);
       poseSplash(dt);
     },
     captureState(){
@@ -340,6 +347,7 @@ export function addDuckPondGameplay(THREE,options){
       for(const a of actors){a.action.reset();a.dragging=false;poseDuck(a);}
       jump=null;splash=null;droplets.visible=false;resetFrogPose();
       for(const b of blooms){b.value=b.target=0;poseBloom(b);}
+      objects.dragonfly.root.position.set(0,.42,0);objects.dragonfly.root.rotation.y=0;for(const w of objects.dragonfly.wings)w.pivot.rotation.z=0;
     },
   };
 }

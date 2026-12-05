@@ -144,7 +144,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     poseWind(time);
   }
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement});
+  const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement,water,ripples,playCue,reducedMotion});
   const characters=addPondCharacters(THREE,{scene,willow:objects.willow,bridge,bridgePosition:[bx+.18,deckY(.35)+.08,.35],mesh,round,box,matte,batchParts,placementSurface,playCue,reducedMotion});
   const fixedZone={id:'pond-fixed-drop',sceneId:'duck-pond',object:placementSurface,accepts:t=>characters.fixedTargets.includes(t),onDrop:t=>t.place()};
   const {minZ,maxZ}=template.arena;
@@ -157,20 +157,20 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       {at:.45,run:()=>previewTap('tap-pond-mother-duck')},
       {at:1.15,run:()=>previewTap('tap-pond-duckling-1')},
       {at:1.45,run:()=>previewTap('tap-pond-frog')},
-      {at:2.65,run:()=>previewTap('tap-pond-lily-2')},
+      {at:2.65,run:()=>previewTap('tap-pond-lily-1')},
     ]},
     dragTargets:[...objects.dragTargets,...gameplay.dragTargets,...characters.fixedTargets],dropZones:[...objects.dropZones,...gameplay.dropZones,fixedZone],
     inventory:{order:[...objects.order,...characters.fixedTargets.map(t=>t.id)],surface:placementSurface},
     // Tapping the pond shows the same bounded ripple used by future actors.
-    tapTargets:[...gameplay.tapTargets,...characters.tapTargets,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
+    tapTargets:[...gameplay.tapTargets,...characters.tapTargets,...objects.extras.tapTargets,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
       const p=hit?.point;if(!p||!surfacePlacement.allows(p.x,p.z,'water'))return false;
       const accepted=ripples.emit(p.x,p.z);
       if(accepted)playPondSound(playCue,pondSounds.ripple,p);
       return accepted;
     }}],
-    update(dt){if(clock.update(dt))pose();gameplay.update(dt);characters.update(dt);ripples.update(dt);},
-    reset(){clock.reset();pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();},
-    captureState(){return {time:clock.time,gameplay:gameplay.captureState(),characters:characters.captureState()};},
-    restoreState(state){clock.restore(state.time);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);},
+    update(dt){if(clock.update(dt))pose();gameplay.update(dt);characters.update(dt);objects.extras.update(dt);ripples.update(dt);},
+    reset(){clock.reset();pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();objects.extras.reset();},
+    captureState(){return {time:clock.time,gameplay:gameplay.captureState(),characters:characters.captureState(),extras:objects.extras.captureState()};},
+    restoreState(state){clock.restore(state.time);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);objects.extras.restoreState(state.extras);},
   });
 }

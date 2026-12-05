@@ -43,7 +43,7 @@ export function addPondCharacters(THREE,{scene,willow,bridge,bridgePosition,mesh
   rodArm.rotation.x=-.85;rodArm.rotation.z=.36;
   mesh(round,shirt,0,-.13,0,.10,.16,.10,rodArm);
   mesh(round,skin,0,-.35,0,.08,.16,.08,rodArm);
-  const rod=addGroup(THREE,fisher,'Fishing rod',.32,.61,.28);
+  const rod=addGroup(THREE,fisher,'Fishing rod',.32,.61,.28);rod.rotation.y=-Math.PI/2;
   const pole=mesh(box,matte(0x805a38),.60,.30,0,1.38,.035,.035,rod);pole.rotation.z=.46;
   const tip=new THREE.Vector3(1.22,.61,0);
   const lineHeight=bridgePosition[1]+.61+.61-.06;
@@ -51,19 +51,24 @@ export function addPondCharacters(THREE,{scene,willow,bridge,bridgePosition,mesh
   mesh(round,matte(0xee674e),tip.x,tip.y-lineHeight,0,.055,.08,.055,rod);
   batchParts(fisher);
   let shake=0,greet=0;
+  const idleYaw=Math.PI/2,cameraYaw=Math.atan2(-bridgePosition[0],9.5-bridgePosition[2]);
   function pose(){
     const t=shake/2.8;
     willow.rotation.z=shake?(reducedMotion()?.035:.12)*Math.sin(shake*12)*Math.sin(Math.PI*t):0;
     monkey.visible=shake>.32&&shake<2.6;
     monkey.position.z=.65+Math.min(1,Math.max(0,(shake-.32)*3),Math.max(0,(2.6-shake)*3))*1.45;
     const k=greet?Math.min(1,greet*5,(2.4-greet)*5):0;
-    wave.rotation.z=-2.25*k;elbow.rotation.z=k*(.35+.45*Math.sin(greet*12));
+    fisher.rotation.y=idleYaw+(cameraYaw-idleYaw)*k;
+    wave.rotation.z=-1.75*k;wave.rotation.x=-.25*k;
+    elbow.rotation.z=-k*(.75+.38*Math.sin(greet*13));
+    rod.rotation.y=-fisher.rotation.y;
   }
   function activate(root,kind){
     if(!root.visible)return false;
     if(kind==='shake')shake=.001;else greet=.001;
     playCue?.([[kind==='shake'?74:79,{wave:'triangle',duration:.16,level:.08}]]);pose();return true;
   }
+  pose();
   const fixed=(id,object)=>{const home=object.position.clone();return {id,sceneId:'duck-pond',object,dragSurface:placementSurface,enabled:()=>false,constrainPosition:p=>p.copy(home),place(){if(object.visible)return false;object.position.copy(home);return true;}};};
   const fixedTargets=[fixed('pond-bridge',bridge),fixed('pond-fisherman',fisher)];
   return {fixedTargets,tapTargets:[

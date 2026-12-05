@@ -160,3 +160,7 @@ The pond now extends to the camera foreground, with a wide right-hand basin, len
 ### Duck Pond — trees, bridge and fisherman
 
 The rear placement bound extends to z=-6.2. Three movable trees return to the queue; fixed-position bridge and fisherman are also queued, giving twelve items. A reserved bridge footprint protects the eventual bridge location. Willow shake, monkey peek and fisherman wave use local pivots, existing meshes and short update-driven actions; snapshots preserve the action timers. No additional animation loop or frame-time geometry allocation.
+
+### Duck Pond — grouped pond life
+
+The inventory now contains 14 roots: two lilies and dragonfly share one movable group, and three koi share one root, plus a land-only turtle and a rocking sailboat. Fish are nonblocking for swimming navigation while the grouped lilies and boat retain placement collision. Local pivots animate retraction, staggered koi leaps, sailboat rocking, expanding blossoms, dragonfly flight and the fisherman turning/waving; state uses plain timers. No per-frame geometry allocation.
