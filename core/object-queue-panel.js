@@ -44,7 +44,10 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     ndc.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);
     camera.updateWorldMatrix(true,false);item.surface.updateWorldMatrix(true,true);
     ray.setFromCamera(ndc,camera);
-    return ray.intersectObject(item.surface,true)[0]??null;
+    const hit=ray.intersectObject(item.surface,true)[0];
+    // A release over the playable canvas may miss the terrain (e.g. sky).
+    // Use the same ray fallback as the 3D preview for constrained queue entries.
+    return hit??(requireCanvas&&item.constrainPreview?{point:ray.ray.at(8,new THREE.Vector3())}:null);
   }
   function moveProxy(item,x,y){
     if(!proxy){

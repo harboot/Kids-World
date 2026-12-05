@@ -51,18 +51,11 @@ export function createObjectQueue(entries,{onChange=()=>{}}={}){
   return {get current(){return current();},get remaining(){return closed?0:items.length-index;},place,reset,close};
 }
 
-export const STANDARD_OBJECT_QUEUE=Object.freeze({edgeTolerance:.65});
-
-function boundedPoint(point,constrainPosition,margin,edgeTolerance){
-  const bounded=constrainPosition(point.clone(),margin);
-  return Math.hypot(bounded.x-point.x,bounded.z-point.z)<=edgeTolerance?bounded:null;
-}
-
 /** Scene authors supply only the ordered draggable IDs; existing drop zones own
  * collision, actor homes and other scene-specific placement behavior. */
-export function createObjectQueueFromDragTargets({order,dragTargets,dropZones,surface,constrainPosition,edgeTolerance=STANDARD_OBJECT_QUEUE.edgeTolerance}){
+export function createObjectQueueFromDragTargets({order,dragTargets,dropZones,surface,constrainPosition}){
   if(!Array.isArray(order)||!Array.isArray(dragTargets)||!Array.isArray(dropZones)||
-    typeof constrainPosition!=='function'||!Number.isFinite(edgeTolerance)||edgeTolerance<0)
+    typeof constrainPosition!=='function')
     throw new TypeError('Invalid object queue configuration');
   const targets=new Map(dragTargets.map(target=>[target.id,target]));
   if(targets.size!==dragTargets.length)throw new TypeError('Duplicate drag target ID');
@@ -73,8 +66,7 @@ export function createObjectQueueFromDragTargets({order,dragTargets,dropZones,su
     return {id,object:target.object,surface:ground,
       constrainPreview:point=>{if(target.constrainPosition)target.constrainPosition(point);else constrainPosition(point,0);return point;},
       place(point,hit){
-      const bounded=boundedPoint(point,constrainPosition,0,edgeTolerance);
-      if(!bounded)return false;
+      const bounded=constrainPosition(point.clone(),0);
       const zone=dropZones.find(z=>z.object===ground&&z.accepts(target));
       return zone?zone.onDrop(target,{...hit,point:bounded}):false;
     }};
@@ -85,9 +77,8 @@ export function createObjectQueueFromDragTargets({order,dragTargets,dropZones,su
 /** Default ground-placement adapter, using the existing scene collision solver. */
 export function createQueuedGroundItem({id,object,surface,placement,constrainPosition,margin=0,onPlaced=()=>{}}){
   return {id,object,surface,constrainPreview:point=>constrainPosition(point,margin),place(point){
-    // Reject drops clearly outside the playable arena, not merely outside the terrain.
-    const bounded=boundedPoint(point,constrainPosition,margin,STANDARD_OBJECT_QUEUE.edgeTolerance);
-    if(!bounded)return false;
+    // Clamp to the arena, then use the same collision solver as ordinary placement.
+    const bounded=constrainPosition(point.clone(),margin);
     const result=placement.resolve(object,bounded,{margin});
     if(!result)return false;
     object.position.copy(object.parent.worldToLocal(result.clone()));

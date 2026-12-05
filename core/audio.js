@@ -102,7 +102,8 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   const OfflineContext = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
   let muted = false;
   let volume = defaultVolume, ducked = false;
-  try {
+  // Headless gameplay has fixed default audio; legacy controls may opt in to preferences.
+  if (button || volumeSlider) try {
     muted = localStorage.getItem(muteKey) === '1';
     const saved = localStorage.getItem(volumeKey);
     if (saved != null && saved !== '' && Number.isFinite(Number(saved))) volume = Math.max(0, Math.min(100, Math.round(Number(saved))));
@@ -122,6 +123,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
   let rendering = false;
 
   function syncButton() {
+    if(!button)return;
     button.setAttribute('aria-pressed', String(muted));
     button.textContent = muted ? '♩̸' : '♪';
     button.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
@@ -165,7 +167,7 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
       else context.resume().then(syncMusic, () => {});
     } catch {
       if (!context) opening?.close?.().catch(() => {});
-      button.hidden = true;
+      if(button)button.hidden = true;
     }
   }
 
@@ -326,10 +328,10 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
 
   if (AudioContext) {
     syncButton();
-    button.hidden = false;
+    if(button)button.hidden = false;
     syncVolume();
     volumeSlider?.addEventListener('input', () => setVolume(volumeSlider.value));
-    button.addEventListener('click', () => {
+    button?.addEventListener('click', () => {
       muted = !muted;
       try {
         localStorage.setItem(muteKey, muted ? '1' : '0');
@@ -346,3 +348,4 @@ export function createAudio(button, volumeSlider, volumeDisplay) {
 
   return { unlock, setScore, setPlaying, effect, playCue, setVolume, setMusicDuck, setListener };
 }
+

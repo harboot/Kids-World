@@ -361,3 +361,13 @@ test('positional cues degrade to mono gain if stereo panning is unavailable',t=>
   assert.equal(audio.playCue([[60,{duration:.1,level:.1}]],{x:2,z:0,eyeY:1.68,range:5}),true);
   audio.setScore(gardenMusic);assert.ok(contexts[0].gains[1].disconnected);
 });
+
+
+test('gameplay without sound settings uses default volume and ignores old mute preferences',t=>{
+  const {contexts,storage}=setup(t,{muted:true});
+  storage.set('kids-world-volume','0');
+  const audio=createAudio();
+  audio.unlock();audio.setPlaying(true);
+  assert.equal(contexts[0].gains[0].gain.value,.96);
+  assert.equal(audio.effect('interact'),true);
+});

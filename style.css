@@ -195,23 +195,6 @@ kbd {
 .dialog-header h2 { margin: 0; font-size: 22px; }
 .dialog-header .hud-button { box-shadow: none; }
 
-#settings { width: min(400px, calc(100% - 24px)); }
-.speed-options { display: grid; gap: 4px; margin-top: 16px; }
-.speed-options label { display: flex; justify-content: space-between; align-items: baseline; font-weight: 750; }
-.speed-options output { color: var(--muted); font-variant-numeric: tabular-nums; }
-.speed-options input { width: 100%; height: 30px; margin: 0 0 4px; accent-color: var(--accent); }
-.sound-setting {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #ffffff80;
-}
-.sound-setting { width: 100%; margin-top: 12px; font-weight: 750; }
-
 .area-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -316,10 +299,8 @@ kbd {
 #game[data-interactive-scenes] #guided-prev { order:0; }
 #game[data-interactive-scenes] #scene-position { position:static; transform:none; order:1; padding:5px 12px; }
 #game[data-interactive-scenes] #guided-next { order:2; }
-#sound[aria-pressed="true"] { opacity:.66; }
 
 /* Keep all four scene controls in one row. */
-#sound { display:none !important; }
 #scene-camera { display:none; }
 #game[data-interactive-scenes][data-state="playing"] .guided-navigation {
   display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; gap:6px;
