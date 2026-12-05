@@ -1,3 +1,4 @@
+import { createOrchardTreeModel } from '../../core/objects/trees.js';
 import { addGroup } from '../../core/geometry.js';
 import { createObjectAction } from '../../core/object-animation.js';
 import { distanceXZ } from '../../core/object-attraction.js';
@@ -5,19 +6,9 @@ import { distanceXZ } from '../../core/object-attraction.js';
 // Area-owned activity: tap a fruit tree, sweep a ground-following basket over apples.
 export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,playCue,reducedMotion,placement,constrainPosition}) {
   const tx=-4.5,tz=-1.8,ty=ground(tx,tz);
-  const tree=addGroup(THREE,scene,'Rabbit Hill apple tree',tx,ty,tz);
-  const bark=matte(0x95623d),leaf=matte(0x5da94a),lightLeaf=matte(0x80c455);
-  const trunk=new THREE.CylinderGeometry(.19,.39,2.5,10);
-  placement.register(tree,.39);
+  const {tree,canopy,bark,lightLeaf,trunkRadius}=createOrchardTreeModel(THREE,{parent:scene,mesh,box,round,matte,name:'Rabbit Hill apple tree',x:tx,y:ty,z:tz});
+  placement.register(tree,trunkRadius);
   const treeHome=tree.position.clone();
-  mesh(trunk,bark,0,1.25,0,1,1,1,tree);
-  const canopy=addGroup(THREE,tree,'Apple tree crown',0,2.25,0);
-  for(const side of [-1,1]){
-    const b=mesh(box,bark,side*.48,.03,0,.24,1.25,.25,canopy);b.rotation.z=-side*.65;
-  }
-  for(const [x,y,z,s] of [[0,1.05,-.25,1.3],[-1,.55,-.1,.95],[1,.6,-.05,1.0],[0,.32,.45,.92],[0,1.58,-.45,.82],[-.7,1.23,-.5,.85],[.78,1.20,-.45,.78]])
-    mesh(round,y>1?lightLeaf:leaf,x,y,z,s,s*.86,s*.72,canopy);
-  for(const side of [-1,1])mesh(round,bark,side*.25,.12,.16,.34,.17,.30,tree);
   const red=matte(0xe9503e),gold=matte(0xf4b84b);
   function apple(parent,i){
     const g=addGroup(THREE,parent,'Apple '+i);
