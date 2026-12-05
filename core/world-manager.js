@@ -30,7 +30,7 @@ export class AreaInitializationError extends Error {
   }
 }
 
-export function createWorldManager(THREE, { areas, camera, touch, playerRadius, services, prepare }) {
+export function createWorldManager(THREE, { areas, camera, touch, playerRadius, services, prepare, sceneOnly = false }) {
   let active = null;
   let pending = null;
 
@@ -48,7 +48,7 @@ export function createWorldManager(THREE, { areas, camera, touch, playerRadius, 
     const { id, area, scene, viewmodel, lifetime, cleanups } = visit;
     // Capture attached resources before hooks can remove objects from the scene.
     const resources = collectResources([scene, viewmodel], camera);
-    if (viewmodel.parent === camera) cleanupStep(() => viewmodel.removeFromParent(), id);
+    if (viewmodel?.parent === camera) cleanupStep(() => viewmodel.removeFromParent(), id);
     if (camera.parent === scene) cleanupStep(() => camera.removeFromParent(), id);
     cleanupStep(() => lifetime.abort(), id);
     cleanupStep(() => area?.unload?.(), id);
@@ -65,7 +65,7 @@ export function createWorldManager(THREE, { areas, camera, touch, playerRadius, 
       }, id);
     }
     cleanupStep(() => scene.clear(), id);
-    cleanupStep(() => viewmodel.clear(), id);
+    cleanupStep(() => viewmodel?.clear(), id);
     scene.background = scene.environment = null;
     visit.state = 'disposed';
   }
@@ -85,7 +85,7 @@ export function createWorldManager(THREE, { areas, camera, touch, playerRadius, 
   function activate(request, definition) {
     const { id } = request;
     const scene = new THREE.Scene();
-    const viewmodel = new THREE.Group();
+    const viewmodel = sceneOnly ? null : new THREE.Group();
     const lifetime = new AbortController();
     const cleanups = [];
     const next = { id, definition, scene, viewmodel, lifetime, cleanups, area: null, state: 'loading' };
@@ -146,7 +146,7 @@ export function createWorldManager(THREE, { areas, camera, touch, playerRadius, 
     }
     try {
       scene.add(camera);
-      camera.add(viewmodel);
+      if (viewmodel) camera.add(viewmodel);
     } catch (error) {
       release(next);
       throw error;
@@ -240,7 +240,7 @@ function collectResources(roots, excluded) {
   }
 
   function collect(object) {
-    if (object === excluded) return;
+    if (!object || object === excluded) return;
     if (object.geometry) resources.add(object.geometry);
     if (object.isInstancedMesh) {
       resources.add(object);
