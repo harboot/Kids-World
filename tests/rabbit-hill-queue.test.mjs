@@ -8,7 +8,7 @@ test('Rabbit Hill queues every durable movable root, preserves activities and re
   const r=createRabbitHillScene(THREE,{touch:true,signal:{aborted:false},reducedMotion:()=>true});
   const entries=validateObjectQueue(r.objectQueue,r.scene);
   assert.equal(entries.length,13);
-  assert.equal(entries.length,r.dragTargets.filter(t=>!t.id.includes('carrot')).length);
+  assert.equal(entries.length,r.dragTargets.filter(t=>!t.id.includes('carrot')&&!t.id.startsWith('move-cloud-')&&!t.id.startsWith('move-fallen-apple-')).length);
   for(const item of entries){
     const target=r.dragTargets.find(t=>t.id===item.id);
     for(const [x,z] of [[100,100],[-100,100],[100,-100],[-100,-100],[0,0]]){

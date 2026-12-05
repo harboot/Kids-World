@@ -13,7 +13,7 @@ test('landscape framing preserves horizontal composition and distributes playabl
   for(const aspect of [16/9,2.16,2.4]){
     const c=new THREE.PerspectiveCamera(sceneVerticalFov(aspect,r.config.framing),aspect,.07,115);
     c.position.set(...r.config.position);c.lookAt(...r.config.target);c.updateMatrixWorld();
-    const points=r.dragTargets.filter(t=>t.object.visible).map(t=>{
+    const points=r.dragTargets.filter(t=>t.object.visible&&!t.id.startsWith('move-cloud-')).map(t=>{
       const p=t.object.getWorldPosition(new THREE.Vector3());
       if(t.id.startsWith('move-rabbit'))p.y+=.7;
       return p.project(c);
@@ -24,3 +24,4 @@ test('landscape framing preserves horizontal composition and distributes playabl
     assert.ok(points.some(p=>Math.abs(p.x)<.15),'center play zone');
   }
 });
+
