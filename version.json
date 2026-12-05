@@ -1,5 +1,5 @@
 {
-  "version": "c81718e1511c809d9f12acc0b4215a8f1bb2ba12c5a1087a315d49e143c77fed",
+  "version": "de312be8dd8609eadb077ad89f6f938bdebd635b4c4d61d451a0de6fe9e40dc6",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "88cbbda9576abba86c074ebad9272b75581d5804205917793c89b253fdb262ea"
+      "revision": "0017a219d06c6076e8eaab3a5d66fa553cbd00a26fdc1ef33fb8b412e0ab2595"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -99,7 +99,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "412d9e97fb528f095d20549c4175bd9821d96bfc6f00b7f8eb93605b13a1da5e"
+      "revision": "65b4b5a1a752fa3f5d9f753245f9338fc6e67be23fcca6b3e2227619fd857e28"
     },
     {
       "path": "./core/geometry.js",
@@ -163,7 +163,7 @@
     },
     {
       "path": "./core/scene-camera.js",
-      "revision": "a49e74469d894a13cf5117b7aa21f1f930b2cd9878d65e2ea9a1e4ccf46fb31a"
+      "revision": "03447d9428f3be4b61a607f51924e4611e058039ce096bac757c72dfca8e8ae6"
     },
     {
       "path": "./core/scene-exporter.js",
@@ -183,7 +183,7 @@
     },
     {
       "path": "./core/tap-interactions.js",
-      "revision": "8afedca158ce5d92a868a2081f7bf07a9249b1725ba2f3ab7ea43c79d0a0f2ba"
+      "revision": "3b59b471adc0934978b1fdce94332797b9a5f67c96f89025de9810158a15f032"
     },
     {
       "path": "./core/world-manager.js",
@@ -195,7 +195,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "d5eae6cc93d2bcb8f02d9bb25b57e19a74731863477e7903c4d605579eb6253e"
+      "revision": "29ba46bcadd9f0cca95e37118605924ecef3cf2190261484434e462768418dc1"
     },
     {
       "path": "./manifest.webmanifest",
@@ -231,7 +231,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "e6cad509346987710db98011cb6b07fecadd5060e414106ff756a22154aa7b4b"
+      "revision": "0ce81983ed5c09d52d5c3080806a027b7e00beb5d087cc6b1b87073ece98f27a"
     },
     {
       "path": "./vendor/three.LICENSE",
