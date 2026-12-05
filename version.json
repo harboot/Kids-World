@@ -1,5 +1,5 @@
 {
-  "version": "1c7e9c6060d11667375f916192e8628458a744713b59df478a34373a6344b75b",
+  "version": "af3b6a214ae82ca9925241d2b5f2859087ae3af68bf6f8aea7c4c30741f0fa7f",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b5b4d2d169529bbada58726cb8ff2578e149062de871ac83c636fad39b9c1068"
+      "revision": "89d43aba5e7acc76aa761e0b642860f7f0c8b199fa2f1ce86751826ea470c8a5"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -15,7 +15,11 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-characters.js",
-      "revision": "7f8907ef5d77a9518a74268a3c15e6464dbf618108e33d47806affbd1c37b3c2"
+      "revision": "a236b73639100bf52af82595e9b360db4d083990c8a67b00d340e6f050605dc8"
+    },
+    {
+      "path": "./areas/flower-garden/duck-pond-extras.js",
+      "revision": "b41ad34af4697b0755070fee80fdf52b3367b4fdb80da3a73a4b238230953d15"
     },
     {
       "path": "./areas/flower-garden/duck-pond-food.js",
@@ -23,19 +27,19 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-gameplay.js",
-      "revision": "2eb4ade5d096f05bfe4853146e024b2739858ae022bf647b588b8eba74c49104"
+      "revision": "ed51d29a5512544f7bb0c9a0655f3f36f4aee2c489bff3c6b038937c9e2fa360"
     },
     {
       "path": "./areas/flower-garden/duck-pond-navigation.js",
-      "revision": "fd5507a2c73ec75899b1acf242a22bbf21dcb0a79e6a9512ce02c57fabb51f33"
+      "revision": "5c485b3a8b432f528c19264d56e2d4c443ed4666e1e0d058ac75adbf5bc302e1"
     },
     {
       "path": "./areas/flower-garden/duck-pond-objects.js",
-      "revision": "f34c98c6771f8a10245414d4cf0e11e7419427427d5e9a0945113b12ab4ca1ce"
+      "revision": "de0ed307ba38a914f1b8162ab126613d47a204d080379acaf03c938753cb79df"
     },
     {
       "path": "./areas/flower-garden/duck-pond-scene.js",
-      "revision": "a82fc7b92487c146148577f73aa9ccba7765ced3f1953c0c62dd9b1df2a2dedd"
+      "revision": "b44daa277d4bdeb08b94f9dfcf230fc615e62679f4e39d21f3b66484fffc2043"
     },
     {
       "path": "./areas/flower-garden/duck-pond-terrain.js",
