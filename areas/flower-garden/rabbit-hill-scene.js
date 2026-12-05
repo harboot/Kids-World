@@ -5,7 +5,7 @@ import { createGardenBatcher } from './garden-batches.js';
 import { addRabbitHillApples } from './rabbit-hill-apples.js';
 import { addRabbitHillLife } from './rabbit-hill-life.js';
 import { addRabbitHillDecor } from './rabbit-hill-decor.js';
-import { createHillPlacement } from './rabbit-hill-placement.js';
+import { createObjectPlacement, createGroundPlacement } from '../../core/object-placement.js';
 
 // A self-contained landscape composition in its own local coordinates.
 // No geometry, terrain, lighting, or camera positions from the legacy map.
@@ -48,7 +48,8 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     mesh(round,matte(c),x,-.8,z,s,h,6);
   const rand=seededRandom(1847);
   const batchParts=createGardenBatcher(THREE);
-  const placement=createHillPlacement(THREE,constrainPosition);
+  const constrainPosition=createGroundPlacement({ground,minZ:-4.5,maxZ:4.5,horizontalLimit:z=>Math.min(8.5,(9.5-z)*.99)});
+  const placement=createObjectPlacement(THREE,constrainPosition);
   const trees=[],treeTargets=[];
   const trunkGeo=new THREE.CylinderGeometry(.18,.35,2.5,9);
   const branchGeo=new THREE.CylinderGeometry(.10,.17,1.35,7);
@@ -161,13 +162,6 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     placement.register(patch,.30);
   }
   // Keep actors and props inside the visible foreground, including on 16:9 displays.
-  function constrainPosition(point, margin=0) {
-    point.z=THREE.MathUtils.clamp(point.z,-4.5+margin,4.5-margin);
-    const side=Math.min(8.5,(9.5-point.z)*.99)-margin;
-    point.x=THREE.MathUtils.clamp(point.x,-side,side);
-    point.y=ground(point.x,point.z);
-    return point;
-  }
   const decor=addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition,placement});
   const layout={
     patch:{x:-20,z:-15},tray:{x:20,z:-15},
