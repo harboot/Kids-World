@@ -2,9 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
-import { createDroneCamera } from '../core/drone-view.js';
 import { SURFACE_GAP } from '../core/geometry.js';
-import { PLAYER_ONLY_LAYER } from '../core/render-layers.js';
 import { createView } from '../core/renderer.js';
 
 async function javascriptModules(directory) {

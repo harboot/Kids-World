@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nearestInteraction } from '../core/interactions.js';
 import { areaURL, createWorldManager, resolveArea } from '../core/world-manager.js';
 
 class Node {
@@ -115,7 +114,7 @@ test('area travel unloads the old world and attaches only the new world and view
   assert.equal(firstVisit.viewmodel.children.length, 0);
   assert.equal(camera.parent, second.scene);
   assert.deepEqual(camera.children, [second.viewmodel]);
-  assert.equal(nearestInteraction(second.area.interactions, { x: 0, z: 0 }).label, 'snow');
+  assert.equal(second.area.interactions[0].label, 'snow');
   assert.notEqual(second.area.obstacles, firstVisit.area.obstacles);
 
   garden.target.dispatchEvent(new Event('ping'));

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {spatialMix} from '../core/spatial-audio.js';
-import {EYE_HEIGHT} from '../core/player.js';
+const EYE_HEIGHT = 1.68;
 
 test('world-space gain falls smoothly with distance, floor separation and camera direction',()=>{
   const source={x:0,z:0,eyeY:EYE_HEIGHT,range:12,maxFloors:1};
