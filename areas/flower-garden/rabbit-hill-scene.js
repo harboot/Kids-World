@@ -88,14 +88,14 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const trail=new THREE.Mesh(trailGeo,new THREE.MeshLambertMaterial({color:0xe7d4a0,side:THREE.DoubleSide}));trail.name='Meadow winding path';scene.add(trail);
   const flowers=addGroup(THREE,scene,'Flower borders');
   const flowerColors=[0xffd24a,0xf58bb3,0xc5a2ed,0xfff5d4];
-  for(const side of [-1,1]) for(let i=0;i<56;i++){
+  for(const side of [-1,1]) for(let i=0;i<22;i++){
     const x=side*(4.2+rand()*4.0),z=-5.8+rand()*11.0,y=ground(x,z),h=.18+rand()*.24;
     mesh(box,matte(0x549b47),x,y+h/2,z,.04,h,.04,flowers);
     mesh(facet,matte(flowerColors[i%4]),x,y+h,z,.15,.10,.15,flowers);
     mesh(facet,matte(0xf6b942),x,y+h+.065,z,.068,.055,.068,flowers);
   }
   // Taller, larger foreground flowers provide a near layer at both frame edges.
-  for(const side of [-1,1])for(let i=0;i<15;i++){
+  for(const side of [-1,1])for(let i=0;i<6;i++){
     const x=side*(4.4+rand()*2.2),z=3.5+rand()*2.0,y=ground(x,z),h=.36+rand()*.34;
     mesh(box,matte(0x549b47),x,y+h/2,z,.06,h,.06,flowers);
     for(let k=0;k<5;k++)mesh(round,matte(flowerColors[i%4]),x+Math.cos(k*1.257)*.16,y+h,z+Math.sin(k*1.257)*.16,.13,.055,.13,flowers);
@@ -130,7 +130,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   mesh(round,matte(0x79583e),0,.34,.55,.48,.50,.18,burrow);
   mesh(round,matte(0x493a2d),0,.32,.68,.36,.38,.12,burrow);
   // A few extra colorful wildflower clumps around the edges.
-  for(const [x,z] of [[-6.8,3.2],[7.2,4.2],[6.6,-.6],[-3.7,-5.2]]){
+  for(const [x,z] of [[-6.8,3.2],[6.6,-.6]]){
     const g=addGroup(THREE,scene,'Sunflower clump',x,ground(x,z),z);
     for(let i=0;i<3;i++){
       const dx=(i-1)*.38,h=.63+i*.13;

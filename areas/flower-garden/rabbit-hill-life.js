@@ -11,10 +11,10 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
   // Short, locally anchored instanced blades: one matrix update per batch per frame.
   const blade=new THREE.ConeGeometry(1,1,3);
   const blades=[];
-  for(let i=0;i<240;i++){
+  for(let i=0;i<100;i++){
     const x=(rand()-.5)*19,z=-6+rand()*13;
     if(Math.abs(x)<3.3&&z>-3.5&&z<4.6)continue;
-    const h=.18+rand()*.27;
+    const h=.14+rand()*.20;
     blades.push({x,z,y:ground(x,z),h,phase:rand()*Math.PI*2,lean:(rand()-.5)*.3});
   }
   const grass=new THREE.InstancedMesh(blade,matte(0x5fa34e),blades.length);

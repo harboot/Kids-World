@@ -60,11 +60,11 @@ export function createTapPicker(THREE, camera) {
   };
 }
 
-export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, onDoubleTap, onPan, threshold = 12 }) {
+export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, onDoubleTap, onPan, observationMode = () => false, threshold = 12 }) {
   const pick = createTapPicker(THREE, camera);
   let targets = [], sceneId = null, press = null, lastTap = null, tapTimer = null;
   function clearTap(){if(tapTimer!==null)clearTimeout(tapTimer);tapTimer=null;lastTap=null;}
-  function flushTap(){const tap=lastTap;clearTap();if(tap&&enabled()&&tap.sceneId===sceneId&&tap.result)runAction(tap.result.target,tap.result.hit);}
+  function flushTap(){const tap=lastTap;clearTap();if(tap&&enabled()&&!observationMode()&&tap.sceneId===sceneId&&tap.result)runAction(tap.result.target,tap.result.hit);}
   const listeners = new AbortController();
   const { signal } = listeners;
   function cancel() {
@@ -86,7 +86,8 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
     }
     if (press) { cancel(); return; }
     press = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, sceneId, lastX: event.clientX, lastY: event.clientY, mode: null };
-    dragDrop?.prepare(event);
+    if(observationMode()) { dragDrop?.cancel(); press.mode='pan'; }
+    else dragDrop?.prepare(event);
     canvas.setPointerCapture?.(event.pointerId);
     event.preventDefault();
   }, { signal });
@@ -114,7 +115,7 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
     }
     dragDrop?.cancel();releasePress();
     const b=canvas.getBoundingClientRect();
-    const result = pick(targets,b,event.clientX,event.clientY,event.pointerType === 'touch' ? 8 : 0);
+    const result = observationMode() ? null : pick(targets,b,event.clientX,event.clientY,event.pointerType === 'touch' ? 8 : 0);
     if(!onDoubleTap){if(result)runAction(result.target,result.hit);return;}
     if(lastTap&&event.timeStamp-lastTap.time<=300&&tapDistance(event.clientX,event.clientY,lastTap.x,lastTap.y)<=32){
       clearTap();if(b.width&&b.height)onDoubleTap((event.clientX-b.left)/b.width,(event.clientY-b.top)/b.height);return;
