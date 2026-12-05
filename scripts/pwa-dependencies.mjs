@@ -87,7 +87,10 @@ function hiddenLoaders(tree, areas) {
   return deferred;
 }
 
-export function moduleDependencies(source, path, areas) {
+export const isBenchmarkAsset = path => path.startsWith('core/benchmark/') ||
+  /^areas\/[^/]+\/benchmark\.js$/.test(path);
+
+export function moduleDependencies(source, path, areas, { includeBenchmark = false } = {}) {
   const tree = parseModule(source, path);
   const deferred = path === 'game.js' ? hiddenLoaders(tree, areas) : new Set();
   const dependencies = [];
@@ -103,10 +106,12 @@ export function moduleDependencies(source, path, areas) {
       add(literal(node.source));
     }
     if (node.type === 'ImportExpression' && !deferred.has(node)) {
+      const specifier = literal(node.source);
+      if (!includeBenchmark && path === 'game.js' && specifier?.startsWith('./') && isBenchmarkAsset(specifier.slice(2))) return;
       // Bootstrap chooses the verified base at runtime. The entry itself is fixed.
       if (path === 'pwa/bootstrap.js' && isURL(node.source) && literal(node.source.arguments[0]) === 'game.js' &&
           node.source.arguments[1]?.name === 'base') dependencies.push('game.js');
-      else add(literal(node.source));
+      else add(specifier);
     }
     if (isURL(node) && isModuleURL(node.arguments[1])) {
       const reference = node.arguments[0];

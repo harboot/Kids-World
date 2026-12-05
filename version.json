@@ -1,5 +1,5 @@
 {
-  "version": "bb31f71b98f022a89bf0eef854fdb3dfec2d05f83d320252d9729fa85508e158",
+  "version": "35945059e9658cc44002174ceb2edcbc3b8e7942e4ed96e5ffa2f3f4ddbea6bf",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "8a70d6e26d4c7a11671a07ea8fb630c5b8688fa910063a078501df754b69a65d"
+      "revision": "84976ece278538bd121224a5dea5672d6299108f03a4d9676849168e2a2fffe7"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -187,11 +187,11 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "4d25ac3ea1dc14fb81c5071fd07953cc5bbfbc37cd824498c0e1a2a50a110ae2"
+      "revision": "6675e38b92672e02e04d0282c865b98e1de10c9405f931b1af3fdfb3e0b71b8e"
     },
     {
       "path": "./game.js",
-      "revision": "41b81d1a346dbea9c98bc54e484eac9db71547e9c9b6becc5e9926380d0e5f8b"
+      "revision": "8bc25bc9519ec803b11b99b7b05b31fba4339f5611782bab65ec869905287050"
     },
     {
       "path": "./index.html",
@@ -203,7 +203,7 @@
     },
     {
       "path": "./pwa/bootstrap.js",
-      "revision": "413050cf4091b18d7709d1b87c3dc01b7aad854e02903f7ac5feaec8a47bc06a"
+      "revision": "ad4d28298d6762345cf4814fb2676545a441e5a0c94e5efcd5a901560dc52f7b"
     },
     {
       "path": "./pwa/cache.js",
@@ -247,6 +247,10 @@
     }
   ],
   "onDemandFiles": [
+    {
+      "path": "./areas/flower-garden/benchmark.js",
+      "revision": "56eea9b65dcafc9fe2feabcb6a4f17fe893f36440af3d2dd37846351fb2c09c0"
+    },
     {
       "path": "./character-lab/ai-client.js",
       "revision": "4b43a868f48df3ab67db42815173a0a6a9e4066f0a80f518ee76110e3e233821"
@@ -370,6 +374,26 @@
     {
       "path": "./character-lab/viewer.js",
       "revision": "b20e9d24cfad9ec7ba46e9d06f823b2fc685010aeb8cc624ab497ddf3f655d7d"
+    },
+    {
+      "path": "./core/benchmark/engine.js",
+      "revision": "9beba6a725693f428208dfdc6ac8d0ede4e185c894c977a567131823ebd0f33f"
+    },
+    {
+      "path": "./core/benchmark/page.css",
+      "revision": "54d1a13e53a260730ca6d192a12b3476f3fedd8ecd60460a216c2e3103a644c0"
+    },
+    {
+      "path": "./core/benchmark/page.js",
+      "revision": "5024a5e1319540b3f2b5cefda022d55acac030e078a56c20789af5b1142eccd2"
+    },
+    {
+      "path": "./core/benchmark/report.js",
+      "revision": "3630378e58bd7491df394ee98b89543377b0072dacab435a7ca0a34ec2fed353"
+    },
+    {
+      "path": "./core/benchmark/scene.js",
+      "revision": "6eca2e118c9f3888c3389e7b0bf94f515e2916ad2b7483bc8bba5e754aacde80"
     },
     {
       "path": "./core/humanoid/accessory.js",

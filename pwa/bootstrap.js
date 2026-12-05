@@ -109,7 +109,14 @@ async function prepareGame(base, message) {
   game.inert = true;
   game.append(update);
   document.body.append(game);
-  const { startGame } = await withTimeout(import(new URL('game.js', base)), 15000, 'Game modules timed out');
+  const { startGame, startBenchmark } = await withTimeout(import(new URL('game.js', base)), 15000, 'Game modules timed out');
+  const url = new URL(location.href);
+  if (url.searchParams.get('view') === 'benchmark' && url.searchParams.get('area')) {
+    await startBenchmark(game, url);
+    splash.hidden = true;
+    game.inert = false;
+    return;
+  }
   await withTimeout(startGame(game), 45000, 'Game initialization timed out');
   if (game.dataset.state !== 'menu') {
     throw new Error(game.querySelector('#menu-message').textContent);

@@ -1,0 +1,492 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-12-05T07:18:18.264Z",
+  "areaId": "garden",
+  "sceneId": "rabbit-hill",
+  "sceneTitle": "Rabbit Hill",
+  "warmupMs": 5000,
+  "durationMs": 60000,
+  "environment": {
+    "deviceType": "mobile emulation (declared)",
+    "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.79 Mobile Safari/537.36",
+    "platform": "Android",
+    "gpu": {
+      "vendor": "Google Inc. (Google)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "backend": "software",
+      "unmasked": true,
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "viewport": {
+      "width": 863,
+      "height": 360
+    },
+    "screen": {
+      "width": 915,
+      "height": 412
+    },
+    "canvasCss": {
+      "width": 863,
+      "height": 360
+    },
+    "drawingBuffer": {
+      "width": 1165,
+      "height": 486
+    },
+    "devicePixelRatio": 2.625,
+    "renderPixelRatio": 1.3499420625724219,
+    "touch": true,
+    "antialias": false,
+    "reducedMotion": false
+  },
+  "lifecycle": {
+    "loadMs": 152.29999999993015,
+    "firstRenderMs": 83.5,
+    "disposalMs": 18.800000000046566,
+    "resetMs": [
+      0.6999999999534339,
+      0.30000000004656613,
+      0.19999999995343387,
+      0.30000000004656613,
+      0.19999999995343387
+    ],
+    "afterDisposal": {
+      "geometries": 0,
+      "textures": 0
+    }
+  },
+  "webglContextLosses": 0,
+  "status": "complete",
+  "interruption": null,
+  "measuredMs": 60047.7,
+  "overall": {
+    "frames": 505,
+    "sampledMs": 60047.7,
+    "fps": {
+      "average": 8.41,
+      "minimum": 1.936,
+      "maximum": 60.241,
+      "onePercentLow": 2.667
+    },
+    "frameTimeMs": {
+      "average": 118.906,
+      "p95": 216.7,
+      "p99": 266.7
+    },
+    "estimatedDroppedFrames60Hz": 3098,
+    "drawCalls": {
+      "average": 206.56,
+      "peak": 210
+    },
+    "renderedTriangles": {
+      "average": 43462.622,
+      "peak": 44168
+    },
+    "geometries": {
+      "average": 24,
+      "peak": 24
+    },
+    "textures": {
+      "average": 0,
+      "peak": 0
+    },
+    "jsHeapBytes": {
+      "average": 10218386.875,
+      "peak": 12379500
+    },
+    "cpuRenderMs": {
+      "average": 1.627,
+      "peak": 38.29999999993015
+    }
+  },
+  "scenarios": [
+    {
+      "id": "idle",
+      "title": "Idle",
+      "plannedMs": 8000,
+      "actions": [],
+      "frames": 67,
+      "sampledMs": 8083.1,
+      "fps": {
+        "average": 8.289,
+        "minimum": 4,
+        "maximum": 60.241,
+        "onePercentLow": 4
+      },
+      "frameTimeMs": {
+        "average": 120.643,
+        "p95": 200,
+        "p99": 250
+      },
+      "estimatedDroppedFrames60Hz": 418,
+      "drawCalls": {
+        "average": 210,
+        "peak": 210
+      },
+      "renderedTriangles": {
+        "average": 44168,
+        "peak": 44168
+      },
+      "geometries": {
+        "average": 24,
+        "peak": 24
+      },
+      "textures": {
+        "average": 0,
+        "peak": 0
+      },
+      "jsHeapBytes": {
+        "average": 10676091.463,
+        "peak": 12379500
+      },
+      "cpuRenderMs": {
+        "average": 2.491,
+        "peak": 38.29999999993015
+      }
+    },
+    {
+      "id": "animation",
+      "title": "Animal and environment animation",
+      "plannedMs": 9000,
+      "actions": [],
+      "frames": 78,
+      "sampledMs": 9016.3,
+      "fps": {
+        "average": 8.651,
+        "minimum": 3.75,
+        "maximum": 60.241,
+        "onePercentLow": 3.75
+      },
+      "frameTimeMs": {
+        "average": 115.594,
+        "p95": 233.3,
+        "p99": 266.7
+      },
+      "estimatedDroppedFrames60Hz": 463,
+      "drawCalls": {
+        "average": 210,
+        "peak": 210
+      },
+      "renderedTriangles": {
+        "average": 44168,
+        "peak": 44168
+      },
+      "geometries": {
+        "average": 24,
+        "peak": 24
+      },
+      "textures": {
+        "average": 0,
+        "peak": 0
+      },
+      "jsHeapBytes": {
+        "average": 9686880.359,
+        "peak": 10837828
+      },
+      "cpuRenderMs": {
+        "average": 1,
+        "peak": 5.599999999976717
+      }
+    },
+    {
+      "id": "feeding",
+      "title": "Rabbit feeding",
+      "plannedMs": 10000,
+      "actions": [
+        {
+          "action": "Grab carrot",
+          "atMs": 366.6,
+          "accepted": true
+        },
+        {
+          "action": "Drop carrot near rabbit",
+          "atMs": 1083.3,
+          "accepted": true
+        },
+        {
+          "action": "Verify rabbit began eating",
+          "atMs": 9516.3,
+          "accepted": true
+        }
+      ],
+      "frames": 85,
+      "sampledMs": 9966.3,
+      "fps": {
+        "average": 8.529,
+        "minimum": 4,
+        "maximum": 60.241,
+        "onePercentLow": 4
+      },
+      "frameTimeMs": {
+        "average": 117.251,
+        "p95": 216.6,
+        "p99": 250
+      },
+      "estimatedDroppedFrames60Hz": 513,
+      "drawCalls": {
+        "average": 209.294,
+        "peak": 210
+      },
+      "renderedTriangles": {
+        "average": 44141.882,
+        "peak": 44168
+      },
+      "geometries": {
+        "average": 24,
+        "peak": 24
+      },
+      "textures": {
+        "average": 0,
+        "peak": 0
+      },
+      "jsHeapBytes": {
+        "average": 9880946.588,
+        "peak": 10827944
+      },
+      "cpuRenderMs": {
+        "average": 1.711,
+        "peak": 7.199999999953434
+      }
+    },
+    {
+      "id": "apple-tree",
+      "title": "Apple tree interaction",
+      "plannedMs": 9000,
+      "actions": [
+        {
+          "action": "Restore apple landing area",
+          "atMs": 0,
+          "accepted": true
+        },
+        {
+          "action": "Shake apple tree",
+          "atMs": 433.3,
+          "accepted": true
+        }
+      ],
+      "frames": 80,
+      "sampledMs": 9032.9,
+      "fps": {
+        "average": 8.857,
+        "minimum": 4,
+        "maximum": 60.241,
+        "onePercentLow": 4
+      },
+      "frameTimeMs": {
+        "average": 112.911,
+        "p95": 200.1,
+        "p99": 250
+      },
+      "estimatedDroppedFrames60Hz": 462,
+      "drawCalls": {
+        "average": 210,
+        "peak": 210
+      },
+      "renderedTriangles": {
+        "average": 44168,
+        "peak": 44168
+      },
+      "geometries": {
+        "average": 24,
+        "peak": 24
+      },
+      "textures": {
+        "average": 0,
+        "peak": 0
+      },
+      "jsHeapBytes": {
+        "average": 10149006.45,
+        "peak": 10601900
+      },
+      "cpuRenderMs": {
+        "average": 1.046,
+        "peak": 6.900000000023283
+      }
+    },
+    {
+      "id": "drag-drop",
+      "title": "Drag and drop objects",
+      "plannedMs": 8000,
+      "actions": [
+        {
+          "action": "Grab decor crate",
+          "atMs": 250,
+          "accepted": true
+        },
+        {
+          "action": "Place decor crate",
+          "atMs": 2599.9,
+          "accepted": true
+        },
+        {
+          "action": "Grab yellow flower pot",
+          "atMs": 3266.5,
+          "accepted": true
+        },
+        {
+          "action": "Place yellow flower pot",
+          "atMs": 6066.4,
+          "accepted": true
+        }
+      ],
+      "frames": 72,
+      "sampledMs": 7999.7,
+      "fps": {
+        "average": 9,
+        "minimum": 4.286,
+        "maximum": 59.88,
+        "onePercentLow": 4.286
+      },
+      "frameTimeMs": {
+        "average": 111.107,
+        "p95": 200.1,
+        "p99": 233.3
+      },
+      "estimatedDroppedFrames60Hz": 408,
+      "drawCalls": {
+        "average": 210,
+        "peak": 210
+      },
+      "renderedTriangles": {
+        "average": 44168,
+        "peak": 44168
+      },
+      "geometries": {
+        "average": 24,
+        "peak": 24
+      },
+      "textures": {
+        "average": 0,
+        "peak": 0
+      },
+      "jsHeapBytes": {
+        "average": 10327027.333,
+        "peak": 10760364
+      },
+      "cpuRenderMs": {
+        "average": 2.286,
+        "peak": 37
+      }
+    },
+    {
+      "id": "zoom-pan",
+      "title": "Maximum zoom and camera pan",
+      "plannedMs": 8000,
+      "actions": [
+        {
+          "action": "Zoom in",
+          "atMs": 0,
+          "accepted": true
+        }
+      ],
+      "frames": 54,
+      "sampledMs": 8099.6,
+      "fps": {
+        "average": 6.667,
+        "minimum": 1.936,
+        "maximum": 60.241,
+        "onePercentLow": 1.936
+      },
+      "frameTimeMs": {
+        "average": 149.993,
+        "p95": 383.3,
+        "p99": 516.6
+      },
+      "estimatedDroppedFrames60Hz": 432,
+      "drawCalls": {
+        "average": 178.944,
+        "peak": 192
+      },
+      "renderedTriangles": {
+        "average": 37612.519,
+        "peak": 40312
+      },
+      "geometries": {
+        "average": 24,
+        "peak": 24
+      },
+      "textures": {
+        "average": 0,
+        "peak": 0
+      },
+      "jsHeapBytes": {
+        "average": 10412184.741,
+        "peak": 10863416
+      },
+      "cpuRenderMs": {
+        "average": 1.035,
+        "peak": 4.400000000023283
+      }
+    },
+    {
+      "id": "reset",
+      "title": "Repeated scene reset",
+      "plannedMs": 8000,
+      "actions": [
+        {
+          "action": "Reset scene",
+          "atMs": 0,
+          "accepted": true
+        },
+        {
+          "action": "Reset scene",
+          "atMs": 1566.6,
+          "accepted": true
+        },
+        {
+          "action": "Reset scene",
+          "atMs": 3000,
+          "accepted": true
+        },
+        {
+          "action": "Reset scene",
+          "atMs": 4683.3,
+          "accepted": true
+        },
+        {
+          "action": "Reset scene",
+          "atMs": 6149.8,
+          "accepted": true
+        }
+      ],
+      "frames": 69,
+      "sampledMs": 7849.8,
+      "fps": {
+        "average": 8.79,
+        "minimum": 4.002,
+        "maximum": 60.241,
+        "onePercentLow": 4.002
+      },
+      "frameTimeMs": {
+        "average": 113.765,
+        "p95": 216.7,
+        "p99": 249.9
+      },
+      "estimatedDroppedFrames60Hz": 402,
+      "drawCalls": {
+        "average": 210,
+        "peak": 210
+      },
+      "renderedTriangles": {
+        "average": 44168,
+        "peak": 44168
+      },
+      "geometries": {
+        "average": 24,
+        "peak": 24
+      },
+      "textures": {
+        "average": 0,
+        "peak": 0
+      },
+      "jsHeapBytes": {
+        "average": 10605879.072,
+        "peak": 11449508
+      },
+      "cpuRenderMs": {
+        "average": 1.839,
+        "peak": 34.29999999993015
+      }
+    }
+  ]
+}
