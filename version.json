@@ -1,5 +1,5 @@
 {
-  "version": "a7c61017e3041288258dd183a590c1c7e583aa4fdd008baee8e7ff81b7a373e7",
+  "version": "261b87bab2d3e8016bed9741f17c04822aa2ac26b6dd561a3cb47ea7a518c90b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "8d95dc3c3529b7e4c3f31aa32f01a1d565e3b31135c54f945d89ca668ca810e1"
+      "revision": "b1baf6497125a39eaaca048a0ce9b844227994bcf326e07ae93d897afca030b0"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -79,7 +79,7 @@
     },
     {
       "path": "./core/audio.js",
-      "revision": "be59ab75c1b03a2a047fb7af709f60b3bfb61dd98cc5097a860e26b8b87ae134"
+      "revision": "1e776e131903368963d9375594c2918f2b3cae9c1dc6f5a789c9aa989bd069f6"
     },
     {
       "path": "./core/cinematic.js",
@@ -99,7 +99,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "8f1110b90223ce8f04002e26e4ed3f572de8c38ffe54cc6b148af642c9d2e438"
+      "revision": "322dd20b94b5edaf7cd05115f1fcf617c9b140caa69cc1703ad573f8e3367bd2"
     },
     {
       "path": "./core/geometry.js",
@@ -127,11 +127,11 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "c83212b3a53dcdc7210efeab8ac3f3f57750b7e18a67e014b07571186b48a08a"
+      "revision": "6be72fa4ebdfc05fbbcd4950d142bf300625b6c2d4b54f87277117fbab9e19ae"
     },
     {
       "path": "./core/object-queue.js",
-      "revision": "05b82150f62e3db319b60ffcf41d4b113662959bb37c1e9bf85fe5d5a258f674"
+      "revision": "eb7d395b194da05915be07d40af53590ccddc463388910943cb9b20536a8c9b6"
     },
     {
       "path": "./core/object-spawner.js",
@@ -211,7 +211,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "bf29a6b6ea61bf9add5dee4ba9efce4db66b446b0541cc5a78407c30021eda70"
+      "revision": "d5fc004042c8d08ed404c81a7cd0f58f9383073d4e6011fee9043ef2b0b6129e"
     },
     {
       "path": "./manifest.webmanifest",
@@ -247,7 +247,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "2030565a7ec57bd5d3f6f4dedaca00f4c740af948b48d2b8d5f8a202f477683e"
+      "revision": "84a921a1987159514cf98b9937526c49a97af46fe366fc468be8065c8e795f28"
     },
     {
       "path": "./vendor/three.LICENSE",
