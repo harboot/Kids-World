@@ -83,6 +83,12 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       throw new TypeError('Expected unique scene factories matching sceneCount');
     }
     let current = null;
+    const retainedScenes=new Map();
+    function park(instance,keep){
+      if(!instance)return;
+      if(instance.value.objectQueue?.length){instance.scene.visible=false;retainedScenes.set(instance.index,instance);}
+      else closeScene(instance,keep);
+    }
     function closeScene(instance, keep, dispose = true) {
       if (!instance || instance.closed) return;
       instance.closed = true;
@@ -92,7 +98,7 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       while (instance.cleanups.length) cleanupStep(instance.cleanups.pop(), visit.id);
       if (!dispose) return; // World release already owns these resources.
       for (const resource of collectResources([instance.scene], camera)) resources.add(resource);
-      const retained = collectResources([keep?.scene, camera, active === visit ? null : active?.scene]);
+      const retained = collectResources([keep?.scene, ...Array.from(retainedScenes.values(),x=>x.scene), camera, active === visit ? null : active?.scene]);
       for (const resource of resources) if (!retained.has(resource)) cleanupStep(() => {
         if (resource.isInstancedMesh && resource.morphTexture) resource.morphTexture = null;
         resource.dispose?.();
@@ -105,8 +111,15 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       const entry = entries[index];
       if (!entry) throw new RangeError('Unknown scene index');
       if (current?.index === index) {
-        if (reset) current.value.reset?.();
+        if (reset && !current.value.objectQueue?.length) current.value.reset?.();
         return current.value.config;
+      }
+      const cached=retainedScenes.get(index);
+      if(cached){
+        retainedScenes.delete(index);
+        const previous=current;current=cached;cached.scene.visible=true;
+        park(previous,cached);
+        return cached.value.config;
       }
       const instance = { index, scene: new THREE.Scene(), lifetime: new AbortController(), cleanups: [], value: null, closed: false };
       const scoped = { ...context, scene: instance.scene, signal: instance.lifetime.signal,
@@ -144,14 +157,14 @@ export function createWorldManager(THREE, { areas, camera, touch, services, prep
       const previous = current;
       visit.scene.add(instance.scene);
       current = instance;
-      closeScene(previous, instance);
+      park(previous, instance);
       return instance.value.config;
     }
     return {
       entries,
       get current() { return current?.value ?? null; },
       select,
-      close() { closeScene(current, null, false); current = null; },
+      close() { closeScene(current, null, false); for(const instance of retainedScenes.values())closeScene(instance,null,false);retainedScenes.clear();current = null; },
     };
   }
 
@@ -363,3 +376,4 @@ function collectResources(roots, excluded) {
   roots.forEach(collect);
   return resources;
 }
+

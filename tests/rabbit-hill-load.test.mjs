@@ -74,3 +74,30 @@ test('lazy scene factories isolate lifetime, targets, updates and resources; fai
   assert.equal(signals[3].aborted,true);
   assert.equal(disposed.filter(x=>x==='shared').length,1);
 });
+
+
+test('queue-enabled scenes retain layout and progress across scene navigation', async t=>{
+  const factories=['one','two'].map(id=>({id,build({scene}){
+    const object=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial());
+    const surface=new THREE.Mesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial());
+    scene.add(object,surface);
+    return {config:{id,position:[0,3,8],target:[0,0,0],renderScene:scene},
+      objectQueue:[{id,object,surface,place(p){object.position.copy(p);return true;}}],
+      reset(){object.position.set(0,0,0);}};
+  }}));
+  const metadata={...activeAreas['flower-garden'],sceneCount:2};
+  const entry={...metadata,loadModule:async()=>({default:{...metadata,load:()=>({sceneFactories:factories})}})};
+  const worlds=createWorldManager(THREE,{areas:{'flower-garden':entry},camera:new THREE.PerspectiveCamera()});
+  const visit=await worlds.load('flower-garden');
+  t.after(()=>worlds.unload());
+  const first=visit.sceneSession.current,root=first.objectQueue[0].object;
+  root.position.set(3,0,2);root.visible=false;
+  worlds.selectScene(1);
+  assert.equal(first.config.renderScene.visible,false);
+  worlds.selectScene(0);
+  assert.equal(visit.sceneSession.current,first);
+  assert.equal(first.config.renderScene.visible,true);
+  assert.deepEqual(root.position.toArray(),[3,0,2]);
+  assert.equal(root.visible,false);
+  worlds.reset();assert.deepEqual(root.position.toArray(),[3,0,2]);
+});

@@ -1,14 +1,25 @@
 import { createObjectQueue } from './object-queue.js';
 
-/** HUD adapter: the preview follows the pointer; the actual model is revealed only on a valid drop. */
+/** A single real 3D drag proxy in the active scene; the queued root stays hidden until accepted. */
 export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,onAccepted=()=>{}}){
   const box=game.querySelector('#object-queue'),preview=game.querySelector('#object-queue-preview'),
-    ghost=game.querySelector('#object-queue-ghost');
+    hand=game.querySelector('#object-queue-hand');
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),listeners=new AbortController();
-  const opts={signal:listeners.signal};
-  let queue=null,press=null;
+  const opts={signal:listeners.signal},queues=new WeakMap(),hinted=new WeakSet();
+  let entries=null,queue=null,press=null,proxy=null,hintFrame=null;
+  function removeProxy(){
+    if(!proxy)return;
+    proxy.removeFromParent();
+    proxy.traverse(node=>{if(node.isInstancedMesh)node.dispose();});
+    proxy=null;view.invalidate();
+  }
+  function cancelHint(){
+    if(hintFrame!==null)cancelAnimationFrame(hintFrame);
+    hintFrame=null;hand.hidden=true;
+    if(!press)removeProxy();
+  }
   function cancel(){
-    const id=press?.id;press=null;ghost.hidden=true;
+    const id=press?.id;press=null;cancelHint();removeProxy();
     if(id!==undefined&&box.hasPointerCapture?.(id)){try{box.releasePointerCapture(id);}catch{}}
   }
   function show(item){
@@ -18,38 +29,76 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     box.setAttribute('aria-label','Drag next object to the play area');
     view.requestObjectPreview(item.object,preview);
   }
-  function mount(entries=[]){
-    queue?.close();queue=null;
-    if(entries.length)queue=createObjectQueue(entries,{onChange:show});
-    else show(null);
+  function mount(next=[]){
+    cancel();entries=next;queue=null;
+    if(next.length){
+      queue=queues.get(next);
+      if(!queue){queue=createObjectQueue(next,{onChange:item=>{if(entries===next)show(item);}});queues.set(next,queue);}
+      else show(queue.current);
+    }else show(null);
   }
-  function moveGhost(event){
-    ghost.style.left=event.clientX+'px';ghost.style.top=event.clientY+'px';
+  function rayHit(item,x,y,requireCanvas=false){
+    const b=canvas.getBoundingClientRect();
+    if(!b.width||!b.height||x<b.left||x>b.left+b.width||y<b.top||y>b.top+b.height)return null;
+    if(requireCanvas){
+      const under=game.ownerDocument?.elementFromPoint?.(x,y);
+      if(under&&under!==canvas)return null;
+    }
+    ndc.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);
+    camera.updateWorldMatrix(true,false);item.surface.updateWorldMatrix(true,true);
+    ray.setFromCamera(ndc,camera);
+    return ray.intersectObject(item.surface,true)[0]??null;
+  }
+  function moveProxy(item,x,y){
+    if(!proxy){
+      proxy=item.object.clone(true);proxy.name='Queue placement preview';
+      item.object.parent.add(proxy);
+    }
+    const hit=rayHit(item,x,y);
+    // On terrain use the scene's true scale; otherwise stay under the pointer
+    // on the camera ray, so the model can travel through the sky toward the ground.
+    const b=canvas.getBoundingClientRect();
+    if(!b.width||!b.height){proxy.visible=false;return;}
+    ndc.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);
+    ray.setFromCamera(ndc,camera);
+    const point=hit?.point??ray.ray.at(8,new THREE.Vector3());
+    proxy.position.copy(proxy.parent.worldToLocal(point.clone()));
+    proxy.visible=true;proxy.updateMatrixWorld(true);view.invalidate();
+  }
+  function hint(){
+    if(!entries||!queue?.current||hinted.has(entries)||!enabled()||typeof requestAnimationFrame!=='function')return;
+    hinted.add(entries);
+    if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    const source=box.getBoundingClientRect(),b=canvas.getBoundingClientRect(),item=queue.current;
+    if(!source.width||!b.width)return;
+    const x0=source.left+source.width/2,y0=source.top+source.height/2,x1=b.left+b.width*.48,y1=b.top+b.height*.68;
+    let start;
+    function tick(time){
+      if(!enabled()||queue?.current!==item||press){cancelHint();return;}
+      start??=time;const elapsed=time-start,t=Math.max(0,Math.min(1,(elapsed-450)/1250));
+      const ease=t*t*(3-2*t),x=x0+(x1-x0)*ease,y=y0+(y1-y0)*ease;
+      hand.hidden=false;hand.style.left=x+'px';hand.style.top=y+'px';
+      if(elapsed>=450&&elapsed<2100)moveProxy(item,x,y);
+      else removeProxy();
+      if(elapsed<2550)hintFrame=requestAnimationFrame(tick);else cancelHint();
+    }
+    hintFrame=requestAnimationFrame(tick);
   }
   box.addEventListener('pointerdown',event=>{
     if(!queue?.current||!enabled()||press||event.button!==0||event.isPrimary===false)return;
     if(preview.width<=1)return;
-    const ctx=ghost.getContext('2d');if(!ctx)return;
-    ghost.width=preview.width;ghost.height=preview.height;ctx.drawImage(preview,0,0);
+    cancelHint();hinted.add(entries);
     press={id:event.pointerId,item:queue.current};
-    box.setPointerCapture?.(event.pointerId);ghost.hidden=false;moveGhost(event);event.preventDefault();
+    box.setPointerCapture?.(event.pointerId);moveProxy(press.item,event.clientX,event.clientY);event.preventDefault();
   },opts);
-  box.addEventListener('pointermove',event=>{if(press?.id===event.pointerId){if(!enabled())cancel();else moveGhost(event);}},opts);
+  box.addEventListener('pointermove',event=>{if(press?.id===event.pointerId){if(!enabled())cancel();else moveProxy(press.item,event.clientX,event.clientY);}},opts);
   box.addEventListener('pointerup',event=>{
     if(press?.id!==event.pointerId)return;
     const {item}=press;cancel();
     if(!enabled()||queue?.current!==item)return;
-    const b=canvas.getBoundingClientRect(),x=event.clientX,y=event.clientY;
-    if(!b.width||!b.height||x<b.left||x>b.left+b.width||y<b.top||y>b.top+b.height)return;
-    // Pointer capture routes events to the box even over HUD; only accept the game canvas.
-    const under=game.ownerDocument?.elementFromPoint?.(x,y);
-    if(under&&under!==canvas)return;
-    ndc.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);
-    camera.updateWorldMatrix(true,false);item.surface.updateWorldMatrix(true,true);
-    ray.setFromCamera(ndc,camera);
-    const hit=ray.intersectObject(item.surface,true)[0];
+    const hit=rayHit(item,event.clientX,event.clientY,true);
     if(hit&&queue.place(item,hit)){onAccepted();view.invalidate();}
   },opts);
   for(const name of ['pointercancel','lostpointercapture'])box.addEventListener(name,event=>{if(press?.id===event.pointerId)cancel();},opts);
-  return {mount,cancel,reset(){queue?.reset();},dispose(){mount();listeners.abort();},get dragging(){return press!==null;}};
+  return {mount,cancel,hint,dispose(){cancel();queue?.close();mount();listeners.abort();},get dragging(){return press!==null;}};
 }

@@ -156,6 +156,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       tapInteractions.setScene(scene?.id ?? null, targets?.tapTargets ?? []);
       dragDrop.setScene(scene?.id ?? null, targets?.dragTargets ?? [], targets?.dropZones ?? []);
       queuePanel.mount(scene ? targets?.objectQueue ?? [] : []);
+      if(scene && playing())queuePanel.hint();
       if (scene) {
         game.dataset.scene = scene.id;
         game.querySelector('#scene-position').textContent = (index + 1) + ' / ' + count;
@@ -453,6 +454,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     syncFrameMeter();
     view.invalidate();
     audio.setPlaying(true);
+    queuePanel.hint();
   }
 
   start.addEventListener('click', event => {
@@ -482,7 +484,8 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       else syncView(url);
       return;
     }
-    resetArea();
+    if(wasTraveling)menu(false);
+    else syncView(url);
   }
 
   window.addEventListener('keydown', event => {
@@ -560,6 +563,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         previousFrame = stamp;
         if (explorationFade.active) explorationFade.update(dt);
         scenePhoto.update(elapsed);
+        queuePanel.hint();
         syncAudioListener();
         worlds.update(dt, camera.position, elapsed, { interactiveScene: interactiveScenes.current });
         syncAudioListener();
@@ -579,3 +583,4 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   else showHome(true);
   await ready;
 }
+
