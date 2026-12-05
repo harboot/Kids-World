@@ -190,3 +190,43 @@ export function createFadeTransition({ setOpacity, fadeOut = .25, fadeIn = .35 }
     cancel,
   };
 }
+
+
+// First-visit playset preview. The scene keeps its normal camera/update loop;
+// the inventory is initialized at full black, then revealed for gameplay.
+export function createSceneIntro({setOpacity,setActive=()=>{},setProgress=()=>{}}){
+  const seen=new WeakSet();
+  let run=null;
+  function cancel(){
+    if(run&&!run.ready)run.scene.reset?.();
+    run=null;setOpacity(0);setActive(false);
+  }
+  function mount(scene,onReady){
+    cancel();
+    if(!scene?.objectQueue?.length||typeof scene.intro!=='function'||seen.has(scene.objectQueue)){
+      onReady();return;
+    }
+    run={scene,onReady,time:0,ready:false,started:false};
+  }
+  function update(dt){
+    if(!run||!Number.isFinite(dt)||dt<0)return;
+    const r=run;
+    if(!r.started){r.started=true;setActive(true);setOpacity(1);}
+    const before=r.time;r.time=Math.min(5,r.time+dt);
+    if(!r.ready){
+      setProgress(r.scene,cinematicEasing.smooth(clamp01(r.time/4.5)));
+      r.scene.intro(Math.min(r.time,4.5),before);
+      if(r.time>=4.5){
+        setOpacity(1);
+        r.scene.reset?.();
+        r.ready=true;seen.add(r.scene.objectQueue);r.onReady();
+        // Keep the arena change covered for one rendered frame.
+        return;
+      }
+    }
+    const alpha=r.time<.5?1-r.time/.5:r.time<4?0:r.time<4.5?(r.time-4)/.5:1-(r.time-4.5)/.5;
+    setOpacity(clamp01(alpha));
+    if(r.time>=5){run=null;setOpacity(0);setActive(false);}
+  }
+  return {mount,update,cancel,get active(){return run!==null;}};
+}

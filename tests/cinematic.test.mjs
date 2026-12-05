@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
-import { createCinematicEngine } from '../core/cinematic.js';
+import { createCinematicEngine, createSceneIntro } from '../core/cinematic.js';
 
 function harness(){
   const controller=new AbortController(),elements=new Set();
@@ -71,4 +71,22 @@ test('CORE cinematic handles large dt, missing guides and exceptions without lea
  assert.throws(()=>engine.play({...definition,tracks:[{start:0,duration:1,update(){throw Error('pose failure');}}]},controls),/pose failure/);
  assert.deepEqual(h.counts,[2,2,1,1]);assert.equal(elements.size,0);assert.equal(engine.active,false);
  engine.dispose();
+});
+
+
+test('scene intro shows assembled scene for five seconds, initializes queue under black and never replays on revisit',()=>{
+  const opacities=[],active=[],calls=[];
+  const scene={objectQueue:[{}],intro(t,before){calls.push(['animal',t,before]);},reset(){calls.push('reset');}};
+  const intro=createSceneIntro({setOpacity:a=>opacities.push(a),setActive:a=>active.push(a)});
+  intro.mount(scene,()=>calls.push('queue'));
+  assert.equal(intro.active,true);assert.equal(calls.length,0);
+  intro.update(0);assert.equal(opacities.at(-1),1);
+  intro.update(.5);assert.equal(opacities.at(-1),0);
+  intro.update(3.5);assert.equal(opacities.at(-1),0);
+  intro.update(.5);assert.equal(opacities.at(-1),1);
+  assert.deepEqual(calls.slice(-2),['reset','queue']);
+  assert.equal(intro.active,true);
+  intro.update(.5);assert.equal(intro.active,false);assert.equal(opacities.at(-1),0);
+  intro.mount(scene,()=>calls.push('revisit'));
+  assert.equal(intro.active,false);assert.equal(calls.at(-1),'revisit');
 });

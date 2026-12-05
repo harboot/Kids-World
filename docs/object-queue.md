@@ -24,7 +24,7 @@ assets). Drag the preview into the play area. The ground adapter rejects clearly
 out-of-bounds drops and uses CORE collision snapping. Rejected drops do not advance
 the queue. Previously placed roots remain normal scene objects; tap/drag picking
 ignores hidden roots. The box disappears at completion and is hidden in camera mode.
-Pointer cancellation, pause and scene switching clear the drag proxy. A single temporary 3D clone follows the pointer in the actual scene; the original root becomes visible only on accepted placement. A one-time animated hand demonstrates the gesture without committing an item. The queue and visited queue-enabled scene instances are retained during scene navigation, while inactive scenes are not rendered or updated. Refresh starts a new session.
+Pointer cancellation, pause and scene switching clear the drag proxy. A single temporary 3D clone follows the pointer in the actual scene; the original root becomes visible only on accepted placement. An animated hand demonstrates the gesture without moving any model: three repetitions, five seconds of rest, then repeat until the first accepted drop. The first-visit five-second scene intro previews the assembled playset with animal animations and fades to the inventory at full black. The queue and visited queue-enabled scene instances are retained during scene navigation, while inactive scenes are not rendered or updated. Refresh starts a new session.
 
 Scene author responsibilities: register all footprints with the same placement
 solver; select only independent roots, not both a parent and its child; avoid

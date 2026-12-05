@@ -5,7 +5,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
   const box=game.querySelector('#object-queue'),preview=game.querySelector('#object-queue-preview'),
     hand=game.querySelector('#object-queue-hand');
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),listeners=new AbortController();
-  const opts={signal:listeners.signal},queues=new WeakMap(),hinted=new WeakSet();
+  const opts={signal:listeners.signal},queues=new WeakMap();
   let entries=null,queue=null,press=null,proxy=null,hintFrame=null;
   function removeProxy(){
     if(!proxy)return;
@@ -66,28 +66,31 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     proxy.visible=true;proxy.updateMatrixWorld(true);view.invalidate();
   }
   function hint(){
-    if(!entries||!queue?.current||hinted.has(entries)||!enabled()||typeof requestAnimationFrame!=='function')return;
-    hinted.add(entries);
+    if(!entries||!queue?.current||queue.remaining!==entries.length||hintFrame!==null||press||!enabled()||typeof requestAnimationFrame!=='function')return;
     if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
     const source=box.getBoundingClientRect(),b=canvas.getBoundingClientRect(),item=queue.current;
     if(!source.width||!b.width)return;
     const x0=source.left+source.width/2,y0=source.top+source.height/2,x1=b.left+b.width*.48,y1=b.top+b.height*.68;
     let start;
+    const gesture=1800,burst=gesture*3,rest=5000;
     function tick(time){
       if(!enabled()||queue?.current!==item||press){cancelHint();return;}
-      start??=time;const elapsed=time-start,t=Math.max(0,Math.min(1,(elapsed-450)/1250));
-      const ease=t*t*(3-2*t),x=x0+(x1-x0)*ease,y=y0+(y1-y0)*ease;
-      hand.hidden=false;hand.style.left=x+'px';hand.style.top=y+'px';
-      if(elapsed>=450&&elapsed<2100)moveProxy(item,x,y);
-      else removeProxy();
-      if(elapsed<2550)hintFrame=requestAnimationFrame(tick);else cancelHint();
+      start??=time;
+      const elapsed=(time-start)%(burst+rest),step=elapsed%gesture;
+      // Three hand-only gestures, then a five-second quiet interval.
+      hand.hidden=elapsed>=burst||step>=1500;
+      if(!hand.hidden){
+        const t=Math.max(0,Math.min(1,(step-300)/1000)),ease=t*t*(3-2*t);
+        hand.style.left=(x0+(x1-x0)*ease)+'px';hand.style.top=(y0+(y1-y0)*ease)+'px';
+      }
+      hintFrame=requestAnimationFrame(tick);
     }
     hintFrame=requestAnimationFrame(tick);
   }
   box.addEventListener('pointerdown',event=>{
     if(!queue?.current||!enabled()||press||event.button!==0||event.isPrimary===false)return;
     if(preview.width<=1)return;
-    cancelHint();hinted.add(entries);
+    cancelHint();
     press={id:event.pointerId,item:queue.current};
     box.setPointerCapture?.(event.pointerId);moveProxy(press.item,event.clientX,event.clientY);event.preventDefault();
   },opts);
