@@ -1,5 +1,5 @@
 {
-  "version": "951751a79c3f03515745479626fdffd60127d5a0ed02a0b79d35ae1dfdb70990",
+  "version": "ee376f341f1301985afd063d4908313463642a1b1173bcad8d59411d9ef2c151",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "0854582ceb51e89297664cabd473f6c250ea56bf7b54acdfe9a864dbfd12fd73"
+      "revision": "3d859bdb5610c24191be20e87a8fd3f9071a618556ba84eed3cd0ea229185dd6"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -55,7 +55,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "9f06a34a5c90652e2c2ce8fcbf6d6441116a87f87942ecf2169f7c6a1bd6de5b"
+      "revision": "6d40f76a793ec89b5cfd897f002d48869b7927165194b483a934577ba1180b82"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
@@ -83,7 +83,7 @@
     },
     {
       "path": "./core/cinematic.js",
-      "revision": "93e929afc187f23fc533964289c757a89e5634c35e8dd553ae31ee3923984c3c"
+      "revision": "fc4da097f7a6b8558520389b7859b9f9b6ee2fea73ce7edd4ed6e5848e486cfb"
     },
     {
       "path": "./core/drag-drop.js",
@@ -99,7 +99,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "9c962099b6ec66f74a7aaaca273d4b0bfd46a79ee08e464385255bbe9b88b148"
+      "revision": "5a2a20a50e0264208896b1efcecc1e21e73e364c70e71c3364c9003a33d30584"
     },
     {
       "path": "./core/geometry.js",
@@ -195,7 +195,7 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "400bf5bceaf1dfcddcaf5087421eb13a52619d9f9c8d0d17dc4c45648efc2f5e"
+      "revision": "c40ab8759dda107b79d7bca117ff7edcb9a56da94d72e38973ebbf0896865492"
     },
     {
       "path": "./game.js",
