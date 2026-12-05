@@ -1,13 +1,13 @@
 {
-  "version": "de312be8dd8609eadb077ad89f6f938bdebd635b4c4d61d451a0de6fe9e40dc6",
+  "version": "e441d65a729df802a284ce508c6c729c74edf19546d0c2113d17f71edb409aff",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "ee06d7d83d87eee034d831422fd3d62f119afa299b826fd9bfaf13bd2c69a551"
+      "revision": "053a9647605300e1ccba9e9cd6cdb716c9e2517a2c5cef80cb1758dea603f8cd"
     },
     {
       "path": "./area-stats.json",
-      "revision": "0017a219d06c6076e8eaab3a5d66fa553cbd00a26fdc1ef33fb8b412e0ab2595"
+      "revision": "e3cb00f45a0bcd9872969a6197bb9ffc86c26e2f29caf2642b8ca2219933de7d"
     },
     {
       "path": "./areas/flower-garden/flower-garden.jpg",
@@ -27,7 +27,7 @@
     },
     {
       "path": "./areas/flower-garden/metadata.js",
-      "revision": "5bc39c232843fd46991d8291eef21df467af2efab67df0caa510876c300414ea"
+      "revision": "cd1a9f7cfd3c73e59d3d48325e82e8fc0b5dd943e8894f1720dc1e55367bade7"
     },
     {
       "path": "./areas/flower-garden/music.js",
@@ -47,7 +47,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
-      "revision": "bb670800314a9e8316dab5c11aab9c7c39f0f04b71cdce653b08f48da5189d10"
+      "revision": "1e9095d09ebfea9d1593823cb6a857ffe32591bca0eca06407ae47a1bcb978df"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-rabbit-pose.js",
@@ -55,7 +55,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "4de3f1072ce0f5e57f1f3f9cf1f0dc0cea3b570c29fc9a37770257f060ac0bf3"
+      "revision": "4b6159b45c60867f25a7db2d264da66d4fcfc131f0c72ff267577f3a770d74e1"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
@@ -99,7 +99,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "65b4b5a1a752fa3f5d9f753245f9338fc6e67be23fcca6b3e2227619fd857e28"
+      "revision": "32ecfd378e3909835829b20ca2afc7b3c3648ced746fce9b0c757be164305ec9"
     },
     {
       "path": "./core/geometry.js",
@@ -191,11 +191,11 @@
     },
     {
       "path": "./game.js",
-      "revision": "8bc25bc9519ec803b11b99b7b05b31fba4339f5611782bab65ec869905287050"
+      "revision": "be4607b2000daa7822469f0bb7b224a9482f60b4fc51bedbdbd49f58a3c11548"
     },
     {
       "path": "./index.html",
-      "revision": "29ba46bcadd9f0cca95e37118605924ecef3cf2190261484434e462768418dc1"
+      "revision": "f32578d43d7a8cf41d40b56ddda8f36fce4dcc96bd302785c2cc7f4e96729c82"
     },
     {
       "path": "./manifest.webmanifest",
@@ -227,7 +227,7 @@
     },
     {
       "path": "./stats.html",
-      "revision": "a1fb52f22cb770e1d532c656b8579a6605340e7505c842da363f342f3e362b95"
+      "revision": "33fd8a29ed19f5b986fb311616232c331c046954b21a44895c6c45b9d8f14bc8"
     },
     {
       "path": "./style.css",
