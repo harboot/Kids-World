@@ -161,6 +161,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       const targets = worlds.active?.sceneSession?.current ?? worlds.active?.area;
       tapInteractions.setScene(scene?.id ?? null, targets?.tapTargets ?? []);
       dragDrop.setScene(scene?.id ?? null, targets?.dragTargets ?? [], targets?.dropZones ?? []);
+      audio.setScore(scene ? targets?.music ?? worlds.active?.definition.music : undefined);
       queuePanel.mount([]);
       sceneIntro.mount(scene?targets:null,()=>queuePanel.mount(scene ? targets?.objectQueue ?? [] : [],targets?.tutorial));
       if (scene) {
@@ -363,9 +364,9 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       if (transition !== request) return;
       if (!visit) throw new Error('Area loading timed out.');
       clearVisitPresentation();
+      audio.setScore(visit.definition.music);
       prepareVisit(visit.presentation);
       delete visit.presentation;
-      audio.setScore(visit.definition.music);
       view.sceneChanged();
       showArea(id);
       if (request.historyMode) history[request.historyMode](null, '', areaURL(new URL(location.href), id));

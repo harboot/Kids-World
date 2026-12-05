@@ -31,7 +31,7 @@ export function createSceneTemplate({ id, title, renderScene, ground, position =
   const horizontalLimit = z => Math.min(maxHalfWidth, (perspectiveOriginZ-z)*taper);
   const config={id,title,position:[...position],target:[...target],framing:frame,renderScene};
   const constrainPosition=createGroundPlacement({ground,minZ,maxZ,horizontalLimit});
-  function complete({tapTargets=[],dragTargets=[],dropZones=[],inventory=null,intro=null,tutorial,
+  function complete({tapTargets=[],dragTargets=[],dropZones=[],inventory=null,intro=null,tutorial,music,
     update,reset,captureState,restoreState,unload}={}){
     if((captureState===undefined)!==(restoreState===undefined)||
       [update,reset,captureState,restoreState,unload].some(fn=>fn!==undefined&&typeof fn!=='function'))
@@ -43,7 +43,7 @@ export function createSceneTemplate({ id, title, renderScene, ground, position =
     const hint=tutorial===false||!objectQueue.length?false:normalizeTutorial(tutorial??{});
     if(hint&&hint.gesture!=='drag')throw new TypeError('Inventory tutorial requires a drag gesture');
     return {scene:renderScene,config,tapTargets,dragTargets,dropZones,objectQueue,
-      intro:introduction,tutorial:hint,update,reset,captureState,restoreState,unload};
+      intro:introduction,tutorial:hint,music,update,reset,captureState,restoreState,unload};
   }
   return {config,arena:Object.freeze(bounds),horizontalLimit,constrainPosition,complete};
 }

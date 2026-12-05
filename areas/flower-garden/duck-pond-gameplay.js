@@ -3,6 +3,7 @@ import { nearbyActors,findAttractionPosition,distanceXZ } from '../../core/objec
 import { captureTransform,restoreTransform } from '../../core/scene-state.js';
 import { createPondNavigator } from './duck-pond-navigation.js';
 import { createDuckFood } from './duck-pond-food.js';
+import { pondSounds,playPondSound } from './duck-pond-audio.js';
 
 export function addDuckPondGameplay(THREE,options){
   const {scene,objects,water,surfacePlacement,placementSurface,ripples,round,matte,playCue,reducedMotion=()=>false,signal}=options;
@@ -22,14 +23,9 @@ export function addDuckPondGameplay(THREE,options){
   const dummy=new THREE.Object3D();
   let jump=null,splash=null,elapsed=0,cruise=false,settle=0,trail=[],feedPhase='idle',feedTime=0,wait=0;
 
-  function cue(notes){playCue?.(notes);}
-  function quack(a){
-    if(a.i===0)cue([[54,{wave:'triangle',endPitch:48,duration:.14,level:.10}],
-      [67,{wave:'noise',endPitch:58,duration:.16,level:.063,q:1.7}],
-      [53,{wave:'triangle',endPitch:48,duration:.13,level:.084},.21]]);
-    else cue([[80+a.i,{wave:'triangle',endPitch:87+a.i,duration:.085,level:.07}],
-      [87+a.i,{endPitch:81+a.i,duration:.12,level:.072},.12],[84+a.i,{duration:.08,level:.055},.27]]);
-  }
+  let paddleTime=0;
+  function cue(notes,point){playPondSound(playCue,notes,point);}
+  function quack(a){cue(a.i===0?pondSounds.mother:pondSounds.duckling(a.i),a.root.position);}
   function stopActor(a){a.path=[];a.goal=null;a.moving=false;a.feeding=false;a.blocked=0;a.reroute=0;}
   function stopCruise(){cruise=false;settle=0;trail=[];actors.forEach(stopActor);}
   function pauseFood(){if(food.dropped.visible){feedPhase='waiting';wait=.8;feedTime=0;}else feedPhase='idle';}
@@ -132,6 +128,7 @@ export function addDuckPondGameplay(THREE,options){
     if(source>=0)food.spawner.consume(source);
     stopCruise();feedPhase='waiting';feedTime=0;wait=0;
     ripples.emit(food.dropped.position.x,food.dropped.position.z,{radius:.48,duration:1.1,strength:.45});
+    cue(pondSounds.grain,food.dropped.position);
     invite();return true;
   }
   function updateFeed(dt){
@@ -155,7 +152,7 @@ export function addDuckPondGameplay(THREE,options){
         pending++;
       }
       if(!pending){
-        if(arrived){feedPhase='eat';feedTime=0;cue([[80,{wave:'noise',duration:.12,level:.045,q:1.3}],[84,{duration:.11,level:.044},.20]]);}
+        if(arrived){feedPhase='eat';feedTime=0;cue(pondSounds.eat,food.dropped.position);}
         else {actors.forEach(stopActor);feedPhase='waiting';wait=.65;}
       }
     }else if(feedPhase==='eat'){
@@ -189,7 +186,7 @@ export function addDuckPondGameplay(THREE,options){
     const p=surfacePlacement.collision.resolve(frog.root,origin,{radius:.42,margin:.36,constrainPosition:constrain});
     if(!p||distanceXZ(origin,p)>3)return false;
     jump={from:origin.toArray(),to:[p.x,water.height,p.z],yaw:frog.root.rotation.y,time:0,splashed:false};
-    cue([[43,{wave:'triangle',endPitch:37,duration:.15,level:.09}],[39,{wave:'noise',endPitch:34,duration:.15,level:.054,q:1.8},.06]]);
+    cue(pondSounds.frog,origin);
     return true;
   }
   // Reserve the shore home while the frog is away, so a decoration cannot
@@ -201,7 +198,7 @@ export function addDuckPondGameplay(THREE,options){
     ripples.emit(x,z,{radius:1.05,duration:1.45,strength:.8});
     ripples.emit(x,z,{radius:.55,duration:.95,strength:.55});
     splash={x,z,time:0,radius:Math.max(.08,Math.min(.67,water.signedDistance(x,z)-.035))};
-    cue([[85,{wave:'noise',endPitch:58,duration:.28,level:.10,q:.8}],[66,{wave:'triangle',endPitch:47,duration:.15,level:.047},.035]]);
+    cue(pondSounds.splash,{x,y:water.height,z});
   }
   function poseSplash(dt){
     if(!splash||reducedMotion()){droplets.visible=false;return;}
@@ -269,7 +266,7 @@ export function addDuckPondGameplay(THREE,options){
       {id:'tap-pond-frog',sceneId:'duck-pond',object:frog.root,silent:true,onTap:tapFrog},
       ...blooms.map((b,i)=>({id:'tap-pond-lily-'+(i+1),sceneId:'duck-pond',object:b.root,silent:true,onTap(){
         if(!alive()||!b.root.visible)return false;
-        b.target=b.target===1?0:1;cue([[b.target?79:74,{duration:.24,level:.045,wave:'sine'}],[84,{duration:.17,level:.027},.12]]);return true;
+        b.target=b.target===1?0:1;cue(pondSounds.bloom(b.target),b.root.position);return true;
       }})),
     ],
     dragTargets:foodTargets,dropZones:[zone],
@@ -283,18 +280,28 @@ export function addDuckPondGameplay(THREE,options){
         if(cruise)updateCruise(step);else updateFeed(step);
         if(jump){jump.time+=step;poseFrog(jump,step);if(jump.time>=2.04)finishFrog();}
       }
+      // One gentle wake/paddle effect, shared by the lead duck and bounded by
+      // the existing ripple pool. Never emits from an invisible inventory root.
+      paddleTime=Math.max(0,paddleTime-dt);
+      if(paddleTime===0&&available(mother)&&mother.moving){
+        paddleTime=1.25;
+        const p=mother.root.position;
+        ripples.emit(p.x,p.z,{radius:.44,duration:1.05,strength:.27});
+        cue(pondSounds.paddle,p);
+      }
       for(const a of actors){a.action.update(dt);if(a.root.visible)poseDuck(a);}
       for(const b of blooms){const direction=Math.sign(b.target-b.value);b.value+=direction*Math.min(Math.abs(b.target-b.value),dt/(reducedMotion()?.32:.95));poseBloom(b);}
       poseSplash(dt);
     },
     captureState(){
-      return {elapsed,cruise,settle,trail:trail.map(p=>({...p})),feedPhase,feedTime,wait:Number.isFinite(wait)?wait:.15,
+      return {elapsed,cruise,settle,paddleTime,trail:trail.map(p=>({...p})),feedPhase,feedTime,wait:Number.isFinite(wait)?wait:.15,
         food:captureTransform(food.dropped),spawner:food.spawner.snapshot(),jump:jump?{...jump,from:[...jump.from],to:[...jump.to]}:null,
         actors:actors.map(a=>({path:a.path.map(p=>({...p})),goal:a.goal?{...a.goal}:null,feeding:a.feeding,moving:a.moving,
           blocked:a.blocked,reroute:a.reroute,action:a.action.remaining})),blooms:blooms.map(b=>({value:b.value,target:b.target}))};
     },
     restoreState(state){
       ({elapsed,cruise,settle,trail,feedPhase,feedTime,wait,jump}=state);
+      paddleTime=state.paddleTime??0;
       restoreTransform(food.dropped,state.food);food.spawner.restore(state.spawner);
       actors.forEach((a,i)=>{const {action,...fields}=state.actors[i];Object.assign(a,fields);a.dragging=false;a.action.restore(action);poseDuck(a);});
       blooms.forEach((b,i)=>{Object.assign(b,state.blooms[i]);poseBloom(b);});
@@ -302,7 +309,7 @@ export function addDuckPondGameplay(THREE,options){
       splash=null;droplets.visible=false;
     },
     reset(){
-      stopCruise();feedPhase='idle';feedTime=wait=elapsed=0;food.reset();
+      stopCruise();feedPhase='idle';feedTime=wait=elapsed=paddleTime=0;food.reset();
       for(const a of actors){a.action.reset();a.dragging=false;poseDuck(a);}
       jump=null;splash=null;droplets.visible=false;resetFrogPose();
       for(const b of blooms){b.value=b.target=0;poseBloom(b);}
