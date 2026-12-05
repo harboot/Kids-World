@@ -26,21 +26,30 @@ function add(parent, tag, text) {
   return element;
 }
 
-export function createBenchmarkReport(game, url) {
+export function createBenchmarkReport(game, url, onStart) {
   const panel = add(game, 'section');
   panel.className = 'benchmark-panel';
   panel.setAttribute('aria-label', 'Benchmark');
   const heading = add(panel, 'h1', 'Scene benchmark');
-  const status = add(panel, 'p', 'Preparing benchmark…');
+  const status = add(panel, 'p', 'Set your window size, then start the benchmark.');
   status.setAttribute('role', 'status');
   const indicator = add(panel, 'div');
   indicator.className = 'benchmark-progress';
+  indicator.hidden = true;
   const bar = add(indicator, 'progress');
   bar.setAttribute('aria-label', 'Benchmark progress');
   const countdown = add(indicator, 'span');
   countdown.setAttribute('role', 'timer');
   const links = add(panel, 'div');
   links.className = 'benchmark-actions';
+  const start = add(links, 'button', 'Start');
+  start.type = 'button';
+  start.addEventListener('click', () => {
+    start.hidden = true;
+    indicator.hidden = false;
+    status.textContent = 'Preparing benchmark…';
+    onStart();
+  }, { once: true });
   const back = new URL(url);
   for (const key of ['view', 'benchmarkDevice', 'scene']) back.searchParams.delete(key);
   add(links, 'a', 'Back to game').href = back.href;

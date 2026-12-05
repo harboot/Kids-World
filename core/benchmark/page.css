@@ -32,7 +32,18 @@
   height: 10px;
   accent-color: #366748;
 }
-.benchmark-actions { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: .7em 0; }
+.benchmark-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: .7em 0; }
+.benchmark-actions button {
+  min-block-size: 44px;
+  padding: .5rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: #366748;
+  color: #fff9e8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
 .benchmark-actions a { color: #285337; text-underline-offset: .2em; }
 .benchmark-table { overflow-x: auto; }
 .benchmark-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
