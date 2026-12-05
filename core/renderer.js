@@ -100,14 +100,15 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   return {
     camera,
     setSceneFrame(frame) { sceneFrame=frame??null;applyFrame(canvas.clientWidth,canvas.clientHeight);invalidate(); },
-    toggleSceneZoom(x,y) { zoomFocus=zoomFocus ? null : {x:clampFocus(x),y:clampFocus(y)}; applyZoom(canvas.clientWidth,canvas.clientHeight);invalidate(); },
+    get sceneZoomed() { return zoomFocus !== null; },
+    toggleSceneZoom(x,y) { zoomFocus=zoomFocus ? null : {x:clampFocus(x),y:clampFocus(y)}; if(zoomFocus)game.dataset.sceneZoom='true';else delete game.dataset.sceneZoom; applyZoom(canvas.clientWidth,canvas.clientHeight);invalidate(); },
     panSceneZoom(dx,dy) {
       if(!zoomFocus || !canvas.clientWidth || !canvas.clientHeight) return false;
       zoomFocus.x=clampFocus(zoomFocus.x-dx*zoomFactor/canvas.clientWidth);
       zoomFocus.y=clampFocus(zoomFocus.y-dy*zoomFactor/canvas.clientHeight);
       applyZoom(canvas.clientWidth,canvas.clientHeight);invalidate();return true;
     },
-    resetSceneZoom() { zoomFocus=null;camera.clearViewOffset();invalidate(); },
+    resetSceneZoom() { zoomFocus=null;delete game.dataset.sceneZoom;camera.clearViewOffset();invalidate(); },
     capture(scene, target) {
       if (lost || disposed || !scene) return false;
       const ctx=target.getContext('2d');if(!ctx)return false;
