@@ -9,6 +9,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
   let renderPending = true;
   let lost = false;
   let disposed = false;
+  let previewRequest = null;
   const sceneCamera=createSceneCamera(camera,{
     size:()=>({width:canvas.clientWidth,height:canvas.clientHeight}),
     onZoomChange(active){if(active)game.dataset.sceneZoom='true';else delete game.dataset.sceneZoom;},
@@ -27,6 +28,33 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     if (lost || disposed) return;
     renderPending = true;
     onInvalidate();
+  }
+
+  function renderObjectPreview(){
+    const request=previewRequest;previewRequest=null;
+    if(!request||!canvas.width||!canvas.height)return;
+    const {object,target}=request,ctx=target.getContext('2d');
+    if(!ctx)return;
+    const preview=new THREE.Scene();preview.background=new THREE.Color(0xf7f2e6);
+    const model=object.clone(true);model.position.set(0,0,0);model.visible=true;preview.add(model);
+    const bounds=new THREE.Box3().setFromObject(model);
+    if(bounds.isEmpty())return;
+    const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
+    const radius=Math.max(size.length()*.6,.1),aspect=canvas.width/canvas.height;
+    const camera=new THREE.OrthographicCamera(-radius*aspect,radius*aspect,radius,-radius,.01,radius*20);
+    camera.position.copy(center).add(new THREE.Vector3(radius*.8,radius*.45,radius*2.5));camera.lookAt(center);
+    preview.add(new THREE.HemisphereLight(0xfff7e3,0x8da56b,2.3));
+    const light=new THREE.DirectionalLight(0xffefcc,2);light.position.set(-3,5,5);preview.add(light);
+    try {
+      renderer.render(preview,camera);
+      const side=Math.min(canvas.width,canvas.height);
+      target.width=192;target.height=192;
+      ctx.drawImage(canvas,(canvas.width-side)/2,(canvas.height-side)/2,side,side,0,0,192,192);
+    } finally {
+      // Cloned instanced meshes own their instance buffers, not shared geometry/materials.
+      model.traverse(node=>{if(node.isInstancedMesh)node.dispose();});
+      renderer.renderLists.dispose();
+    }
   }
 
   function resize() {
@@ -80,6 +108,8 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
 
   return {
     camera,
+    requestObjectPreview(object,target){previewRequest={object,target};invalidate();},
+    cancelObjectPreview(){previewRequest=null;},
     setSceneFrame: sceneCamera.setFrame,
     get sceneZoomed() { return sceneCamera.zoomed; },
     toggleSceneZoom: sceneCamera.toggleZoom,
@@ -111,6 +141,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     dispose() {
       if (disposed) return;
       disposed = true;
+      previewRequest=null;
       listeners.abort();
       observer.disconnect?.();
       renderer.dispose?.();
@@ -118,6 +149,7 @@ export function createView(THREE, { game, canvas, fullscreen, touchDevice, conte
     render(scene, playing) {
       if (lost || disposed || !scene || !(playing || renderPending)) return false;
       renderPending = false;
+      renderObjectPreview();
       camera.getWorldPosition(viewer);
       withDistanceCulling(scene, viewer, () => renderer.render(scene, camera), distanceStats);
       return true;

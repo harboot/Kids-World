@@ -59,3 +59,33 @@ test('context loss fences renderer calls and renderer disposal is idempotent', t
   view.dispose();
   assert.deepEqual([rendered, resized, observed, closed, loss], [1, 1, 1, 1, 1]);
 });
+
+test('object previews render once on the same renderer without disposing live model resources',t=>{
+  const renders=[],copies=[];
+  for(const [name,value] of Object.entries({window:new EventTarget(),ResizeObserver:class{observe(){} disconnect(){}}})){
+    const previous=Object.getOwnPropertyDescriptor(globalThis,name);
+    Object.defineProperty(globalThis,name,{configurable:true,value});
+    t.after(()=>previous?Object.defineProperty(globalThis,name,previous):delete globalThis[name]);
+  }
+  class Renderer{
+    shadowMap={};renderLists={dispose(){}};setSize(){}setPixelRatio(){}
+    render(scene){renders.push(scene);}dispose(){}
+  }
+  const canvas=Object.assign(new EventTarget(),{clientWidth:800,clientHeight:450,width:800,height:450});
+  const view=createView({...THREE,WebGLRenderer:Renderer},{game:{},canvas});
+  const live=new THREE.Scene(),model=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial());live.add(model);
+  model.visible=false;
+  let disposed=0;model.geometry.addEventListener('dispose',()=>disposed++);
+  const target={width:1,height:1,getContext:()=>({drawImage(...args){copies.push(args);}})};
+  view.requestObjectPreview(model,target);
+  view.render(live,true);
+  assert.equal(renders.length,2);assert.equal(renders[1],live);
+  assert.equal(renders[0].children[0].geometry,model.geometry);
+  assert.equal(renders[0].children[0].visible,true);
+  assert.equal(model.visible,false);assert.equal(model.parent,live);assert.equal(disposed,0);
+  assert.equal(target.width,192);assert.equal(copies.length,1);
+  view.render(live,true);assert.equal(renders.length,3);
+  view.requestObjectPreview(model,target);view.cancelObjectPreview();view.render(live,true);
+  assert.equal(renders.length,4);assert.equal(copies.length,1);
+  view.dispose();assert.equal(disposed,0);
+});
