@@ -30,9 +30,9 @@ jobs:
       - name: Smoke-test Rabbit Hill before publishing
         run: node --test tests/cinematic.test.mjs tests/rabbit-hill-load.test.mjs tests/rabbit-hill-pilot.test.mjs tests/interactive-scenes.test.mjs tests/scene-exporter.test.mjs tests/area-picker.test.mjs tests/world-manager.test.mjs
       - run: node scripts/generate-area-stats.mjs
-      - run: node --test tests/area-registry.test.mjs
       - run: node scripts/generate-pwa-manifest.mjs
       - run: node scripts/generate-pwa-manifest.mjs --check
+      - run: node --test tests/area-registry.test.mjs
       - run: node --test tests/area-stats.test.mjs
       - name: Commit generated files and stage the validated release
         id: release
