@@ -49,8 +49,19 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     }
   }
   tree(6.8,-3.25,1.15,true);tree(-7.2,-4.0,.92,true);
-  tree(-7.7,.25,1.35,true);tree(7.8,-.45,1.35,true);
+  tree(-7.7,.25,1.35,true);tree(7.8,-.45,1.35,true);tree(.8,-4.1,.92,true);
   tree(8.5,-8,.85);tree(-3.6,-8,.82);tree(-10,-5.5,1.2);tree(10.5,-5.5,1.14);tree(2.8,-10,.94);
+  // Outer gardens remain fixed, filling the side-camera vistas without taking play space.
+  for(const [x,z,s] of [[-12,3,1.2],[-13,-1,1.1],[-11,-7,1.35],[-16,-5,1.45],[-15,5,1.0],[12,3,1.2],[13,-1,1.1],[12,-7,1.25],[16,-5,1.45],[15,5,1.0],[-8,-11,1.1],[9,-12,1.0]])tree(x,z,s);
+  const outer=addGroup(THREE,scene,'Outer meadow decoration');
+  const outerRand=seededRandom(7814);
+  for(const side of [-1,1])for(let i=0;i<22;i++){
+    const x=side*(10.3+outerRand()*6),z=-8+outerRand()*14,y=ground(x,z);
+    if(i%5===0){const s=.35+outerRand()*.45;mesh(facet,matte(0xa9b1a2),x,y+s*.25,z,s,s*.6,s*.8,outer);}
+    else if(i%4===0)buildMeadowShrub(outer,{mesh,matte,round,ground,x,z,scale:.55+outerRand()*.45});
+    else buildMeadowFlower(outer,{mesh,matte,box,facet,round,x,y,z,h:.24+outerRand()*.35,color:[0xffd24a,0xf58bb3,0xc5a2ed,0xfff5d4][i%4]});
+  }
+  batchParts(outer);
   const apples=addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,playCue,reducedMotion,placement,constrainPosition});
   addRabbitHillTrail(THREE,{scene,ground});
   const flowers=addGroup(THREE,scene,'Flower borders');

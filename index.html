@@ -71,7 +71,7 @@
         <button id="start" class="start-button" type="button" disabled>
           <span id="start-label">Play</span><span aria-hidden="true">→</span>
         </button>
-        <button id="pause-reset" class="secondary-button" type="button">Reset</button>
+        <button id="pause-reset" hidden class="secondary-button" type="button">Reset</button>
         <p id="notice" class="notice" role="status">Loading the garden…</p>
         <a id="area-retry" class="secondary-button" hidden>Reload area</a>
         <div class="guide interactive-guide" aria-label="Interactive scenes"><div><kbd>Tap</kbd><span>Play</span></div><div><kbd>Drag</kbd><span>Move objects</span></div><div><kbd>Camera</kbd><span>Zoom &amp; photo</span></div></div>
@@ -95,7 +95,7 @@
         <form method="dialog"><button class="hud-button" aria-label="Close area picker" autofocus>×</button></form>
       </header>
       <div id="area-list" class="area-list"></div>
-      <button id="restart" class="restart-level" type="button" disabled>Restart area</button>
+      <button id="restart" hidden class="restart-level" type="button" disabled>Restart area</button>
     </dialog>
 
     <div id="guided-fade" class="guided-fade" aria-hidden="true" hidden></div>
@@ -106,7 +106,7 @@
       <button id="guided-next" type="button" aria-label="Next scene">›</button>
     </nav>
     <button id="object-queue" type="button" aria-label="Drag next object" hidden><canvas id="object-queue-preview" width="1" height="1"></canvas></button>
-    <canvas id="object-queue-ghost" width="1" height="1" aria-hidden="true" hidden></canvas>
+    <span id="object-queue-hand" aria-hidden="true" hidden>👆</span>
     <section id="scene-photo" aria-label="Temporary photo preview" hidden><canvas id="scene-photo-image"></canvas></section>
     <nav id="scene-camera-controls" aria-label="Camera controls" hidden>
       <div class="camera-center">
@@ -120,3 +120,4 @@
   </template>
 </body>
 </html>
+

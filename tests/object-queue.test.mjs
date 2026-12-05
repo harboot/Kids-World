@@ -40,7 +40,7 @@ test('invalid queue descriptions and foreign model ownership are rejected',()=>{
   assert.throws(()=>validateObjectQueue([{...items[0],place:null}],scene),TypeError);
 });
 test('HUD drags the current preview, rejects outside drop, hides on final placement',()=>{
-  const {items}=fixture();
+  const {scene,items}=fixture();
   class Element extends EventTarget {hidden=true;width=1;height=1;style={};setAttribute(){}getContext(){return {drawImage(){}}}}
   const game=new Element(),elements=new Map();
   game.querySelector=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
@@ -51,14 +51,47 @@ test('HUD drags the current preview, rejects outside drop, hides on final placem
   const view={requestObjectPreview(object,target){previews.push(object);target.width=target.height=192;},cancelObjectPreview(){},invalidate(){}};
   const panel=createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled:()=>active,onAccepted:()=>accepted++});
   panel.mount(items);
-  const box=game.querySelector('#object-queue'),ghost=game.querySelector('#object-queue-ghost');
+  const box=game.querySelector('#object-queue');
   function pointer(type,x,y){box.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{pointerId:1,button:0,isPrimary:true,clientX:x,clientY:y}));}
-  pointer('pointerdown',30,420);assert.equal(ghost.hidden,false);
-  pointer('pointerup',900,450);assert.equal(accepted,0);assert.equal(ghost.hidden,true);
+  pointer('pointerdown',30,420);assert.equal(panel.dragging,true);
+  const proxy=scene.getObjectByName('Queue placement preview');assert.ok(proxy?.isMesh);assert.equal(items[0].object.visible,false);
+  pointer('pointermove',400,225);assert.equal(proxy.visible,true);
+  pointer('pointerup',900,450);assert.equal(accepted,0);assert.equal(scene.getObjectByName('Queue placement preview'),undefined);
   pointer('pointerdown',30,420);active=false;pointer('pointerup',400,225);assert.equal(accepted,0);
   active=true;pointer('pointerdown',30,420);pointer('pointerup',400,225);
   assert.equal(accepted,1);assert.equal(previews.length,2);assert.equal(box.hidden,false);
+  const position=items[0].object.position.clone();panel.mount([]);panel.mount(items);
+  assert.equal(items[0].object.visible,true);assert.ok(items[0].object.position.equals(position));assert.equal(previews.at(-1),items[1].object);
   pointer('pointerdown',30,420);pointer('pointerup',480,225);
   assert.equal(accepted,2);assert.equal(box.hidden,true);
+  panel.mount([]);panel.mount(items);assert.equal(box.hidden,true);
   panel.dispose();
+});
+
+
+test('hand tutorial demonstrates 3D drag once without consuming an item',()=>{
+  const {scene,items}=fixture();
+  class Element extends EventTarget {hidden=true;width=1;height=1;style={};setAttribute(){}getBoundingClientRect(){return {left:20,top:340,width:100,height:100};}}
+  const game=new Element(),elements=new Map();
+  game.querySelector=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
+  const canvas={getBoundingClientRect:()=>({left:0,top:0,width:800,height:450})};
+  const camera=new THREE.PerspectiveCamera(62,800/450,.1,100);camera.position.set(0,4,9);camera.lookAt(0,0,0);
+  const view={requestObjectPreview(o,target){target.width=192;},cancelObjectPreview(){},invalidate(){}};
+  const oldRequest=globalThis.requestAnimationFrame,oldCancel=globalThis.cancelAnimationFrame;
+  let callback=null;
+  globalThis.requestAnimationFrame=fn=>{callback=fn;return 1;};
+  globalThis.cancelAnimationFrame=()=>{callback=null;};
+  try{
+    const panel=createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled:()=>true});
+    panel.mount(items);panel.hint();
+    callback(0);callback(900);
+    assert.ok(scene.getObjectByName('Queue placement preview'));
+    assert.equal(game.querySelector('#object-queue-hand').hidden,false);
+    callback(2600);
+    assert.equal(game.querySelector('#object-queue-hand').hidden,true);
+    assert.equal(scene.getObjectByName('Queue placement preview'),undefined);
+    assert.ok(items.every(i=>!i.object.visible));
+    panel.hint();assert.equal(callback,null);
+    panel.dispose();
+  }finally{globalThis.requestAnimationFrame=oldRequest;globalThis.cancelAnimationFrame=oldCancel;}
 });

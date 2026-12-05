@@ -2,7 +2,7 @@
 
 An independent scene may return an optional `objectQueue` array from its factory.
 The live game mounts it on scene change; scenes that omit it are unchanged. The
-exporter and benchmark still build the complete scene. Phase 7D opts Rabbit Hill in with 16 durable movable roots.
+exporter and benchmark still build the complete scene. Phase 7D opts Rabbit Hill in with 17 durable movable roots.
 
 ```js
 import { createQueuedGroundItem } from '../../core/object-queue.js';
@@ -24,7 +24,7 @@ assets). Drag the preview into the play area. The ground adapter rejects clearly
 out-of-bounds drops and uses CORE collision snapping. Rejected drops do not advance
 the queue. Previously placed roots remain normal scene objects; tap/drag picking
 ignores hidden roots. The box disappears at completion and is hidden in camera mode.
-Pointer cancellation, pause, scene switching and reset clear the drag preview.
+Pointer cancellation, pause and scene switching clear the drag proxy. A single temporary 3D clone follows the pointer in the actual scene; the original root becomes visible only on accepted placement. A one-time animated hand demonstrates the gesture without committing an item. The queue and visited queue-enabled scene instances are retained during scene navigation, while inactive scenes are not rendered or updated. Refresh starts a new session.
 
 Scene author responsibilities: register all footprints with the same placement
 solver; select only independent roots, not both a parent and its child; avoid
@@ -36,7 +36,7 @@ model geometry/materials, and previews are not persisted.
 
 
 Rabbit Hill uses its existing drop zones to preserve footprint snapping and rabbit
-home updates. Sequence: apple tree, four meadow trees, six decoration groups,
+home updates. Sequence: apple tree, five meadow trees, six decoration groups,
 basket, three rabbits and squirrel. Terrain, path, fence, scenery, planted carrots
 and burrow remain in place. Apples and carrots are repeatable activity items, not
 separate inventory entries. Hidden rabbits are excluded from food attraction and
