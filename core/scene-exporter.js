@@ -1,6 +1,4 @@
 import { hasArea } from './area-registry.js';
-import { PLAYER_RADIUS } from './movement.js';
-import { PLAYER_ONLY_LAYER } from './render-layers.js';
 import { createWorldManager } from './world-manager.js';
 
 let exporting = false;
@@ -23,9 +21,6 @@ function serializeScene(THREE, scene, camera) {
         children.set(object, object.children);
         object.children = visualChildren;
       }
-
-      // The Editor's camera uses layer 0. Keep roofs and other player-only scenery visible.
-      if (object.layers.isEnabled(PLAYER_ONLY_LAYER)) object.layers.enable(0);
 
       const { geometry } = object;
       if (geometry?.parameters !== undefined) {
@@ -56,21 +51,16 @@ async function buildSceneJSON(id, { areas, loadThree, document }) {
     const THREE = await loadThree();
     const camera = new THREE.PerspectiveCamera(62, 1, 0.07, 115);
     world = createWorldManager(THREE, {
-      areas, camera, touch: false, playerRadius: PLAYER_RADIUS,
+      areas, camera, touch: false, sceneOnly: true,
       services: {
-        // Some areas use the HUD's ownerDocument for their procedural textures and controls.
-        hud: document.createElement('div'),
         isPlaying: inactive,
         playCue: noop,
-        notify: noop,
-        carryPlayer: noop,
-        completeLevel: noop,
-        isLevelComplete: inactive,
-        isPlayerGrounded: () => true,
         reducedMotion: () => true,
       },
     });
-    const { scene, definition } = await world.load(id);
+    const visit = await world.load(id);
+    const { definition } = visit;
+    const scene = visit.area.interactiveScenes[0].renderScene ?? visit.scene;
     scene.name = definition.title;
     stage = 'serialize the scene';
     return serializeScene(THREE, scene, camera);
