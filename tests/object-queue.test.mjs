@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
-import { createObjectQueue, createQueuedGroundItem, validateObjectQueue } from '../core/object-queue.js';
+import { createObjectQueue, createQueuedGroundItem, validateObjectQueue, createObjectQueueFromDragTargets } from '../core/object-queue.js';
 import { createObjectQueuePanel } from '../core/object-queue-panel.js';
 import { createGroundPlacement, createObjectPlacement } from '../core/object-placement.js';
 
@@ -104,4 +104,24 @@ test('hand tutorial repeats three gestures then rests five seconds until first a
     panel.hint();assert.equal(callback,null);
     panel.dispose();
   }finally{globalThis.requestAnimationFrame=oldRequest;globalThis.cancelAnimationFrame=oldCancel;}
+});
+
+test('ordered drag targets use existing scene drop zones and reject invalid configuration',()=>{
+  const {scene,items,surface}=fixture();
+  const dragTargets=items.map(i=>({id:i.id,object:i.object,dragSurface:surface}));
+  let accepted=0;
+  const dropZones=[{object:surface,accepts:()=>true,onDrop(t,hit){t.object.position.copy(hit.point);accepted++;return true;}}];
+  const options={dragTargets,dropZones,constrainPosition:p=>{p.x=Math.max(-4,Math.min(4,p.x));return p;}};
+  const entries=createObjectQueueFromDragTargets({...options,order:['b','a']});
+  validateObjectQueue(entries,scene);
+  const q=createObjectQueue(entries);
+  assert.equal(q.current.id,'b');
+  assert.equal(q.place(q.current,hit(10,0)),false);
+  assert.equal(accepted,0);
+  assert.equal(q.place(q.current,hit(1,2)),true);
+  assert.equal(accepted,1);
+  assert.deepEqual(items[1].object.position.toArray(),[1,0,2]);
+  assert.equal(q.current.id,'a');
+  assert.throws(()=>createObjectQueueFromDragTargets({...options,order:['missing']}),TypeError);
+  assert.throws(()=>createObjectQueueFromDragTargets({...options,order:['a','a']}),TypeError);
 });

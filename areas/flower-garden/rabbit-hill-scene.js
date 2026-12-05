@@ -1,3 +1,4 @@
+import { createObjectQueueFromDragTargets } from '../../core/object-queue.js';
 import { buildMeadowFlower, buildMeadowShrub, buildMeadowSunflower } from '../../core/objects/vegetation.js';
 import { createMeadowTreeGeometries, buildMeadowTree, meadowTreeTrunkRadius } from '../../core/objects/trees.js';
 import { addGroup, addMesh } from '../../core/geometry.js';
@@ -156,14 +157,8 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   // Deterministic inventory: large scenery first, then props, then animals.
   // Consumable carrots and fruit are activities, not inventory entries.
   const orderedIds=['move-apple-tree',...treeTargets.map(t=>t.id),...decor.dragTargets.map(t=>t.id),'hill-apple-basket','move-rabbit-0','move-rabbit-1','move-rabbit-2','move-squirrel'];
-  const objectQueue=orderedIds.map(id=>{
-    const target=dragTargets.find(t=>t.id===id);
-    return {id,object:target.object,surface:terrainMesh,place(point,hit){
-      const bounded=constrainPosition(point.clone());
-      if(Math.hypot(bounded.x-point.x,bounded.z-point.z)>.65)return false;
-      const zone=dropZones.find(z=>z.accepts(target));
-      return zone ? zone.onDrop(target,{...hit,point:bounded}) : false;
-    }};
+  const objectQueue=createObjectQueueFromDragTargets({
+    order:orderedIds,dragTargets,dropZones,surface:terrainMesh,constrainPosition,
   });
   return {scene,config,tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets],dragTargets,dropZones,objectQueue,
     intro:{cues:[

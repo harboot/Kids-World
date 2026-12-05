@@ -1,4 +1,4 @@
-# CORE sequential object queue (Phase 7C)
+# CORE sequential object queue (Phase 8B)
 
 An independent scene may return an optional `objectQueue` array from its factory.
 The live game mounts it on scene change; scenes that omit it are unchanged. The
@@ -17,6 +17,23 @@ const objectQueue = [
 ];
 return { config, objectQueue, tapTargets, dragTargets, dropZones, update, reset };
 ```
+
+For scenes with registered drag targets and ground drop zones, the preferred
+Phase 8B adapter needs only an ordered list of drag IDs:
+
+```js
+import { createObjectQueueFromDragTargets } from '../../core/object-queue.js';
+
+const objectQueue = createObjectQueueFromDragTargets({
+  order: ['tree', 'rabbit'],
+  dragTargets, dropZones, surface: terrainMesh, constrainPosition,
+});
+```
+
+It validates the order and roots, uses the same terrain and drop zones as
+ordinary dragging, and applies the standard .65-unit edge tolerance.
+The scene owns the list order and placement behavior; no duplicate collision
+or animal-state logic is needed.
 
 The queue owns ordering and visibility. A single current model preview is generated
 with the existing renderer (once per item, no second WebGL context, no new texture
