@@ -30,3 +30,35 @@ const placement = createObjectPlacement(THREE, constrainPosition);
 ```
 
 Override position, target, framing or arena when an indoor or otherwise specialized scene needs it. If the camera moves, explicitly review arena taper and safe screen bounds. Terrain height sampling, decoration, lighting, environment and scene-specific behavior remain local. No fixed ground mesh, fence or visible guide lines are generated. Do not copy Rabbit Hill's objects into new scenes. Validate landscape framing at 16:9 and ultrawide aspect ratios.
+
+
+## Unified scene contract (Phase 8E)
+
+Start with the camera and ground template, then complete it once models and
+targets have been created:
+
+```js
+const template = createSceneTemplate({
+  id: 'new-scene', title: 'New Scene', renderScene: scene, ground,
+});
+const placement = createObjectPlacement(THREE, template.constrainPosition);
+// Build local models and register their footprints and interactions.
+return template.complete({
+  tapTargets, dragTargets, dropZones,
+  inventory: { order: ['tree', 'rabbit'], surface: terrainMesh },
+  intro: { cues: [{ at: .55, run: () => animalReaction() }] },
+  tutorial: { repetitions: 3, restMs: 5000 },
+  update, reset, captureState, restoreState,
+});
+```
+
+Inventory and introduction are opt-in; inventory tutorial uses the standard
+drag gesture automatically unless `tutorial: false` is set. Intro defaults to
+five seconds when supplied; override timings/camera as documented in
+[scene-intro.md](scene-intro.md). The template validates lifecycle hook pairs,
+builds ordered queue entries from existing targets using the same placement
+constraint, and normalizes introduction and tutorial settings. Scene-specific
+state remains in paired capture/restore hooks; no extra scene graph is retained.
+
+Rabbit Hill is the reference implementation. New scenes must supply their own
+terrain and models rather than duplicate its content.

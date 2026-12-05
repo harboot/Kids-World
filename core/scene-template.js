@@ -1,4 +1,7 @@
 import { createGroundPlacement } from './object-placement.js';
+import { createObjectQueueFromDragTargets } from './object-queue.js';
+import { normalizeSceneIntro } from './cinematic.js';
+import { normalizeTutorial } from './tutorial.js';
 
 // Standard independent landscape playset. +Z is toward the camera.
 // The playable footprint is intentionally smaller than the decorative world.
@@ -26,10 +29,22 @@ export function createSceneTemplate({ id, title, renderScene, ground, position =
       minZ >= maxZ || maxHalfWidth <= 0 || perspectiveOriginZ <= maxZ || taper <= 0)
     throw new RangeError('Invalid play arena');
   const horizontalLimit = z => Math.min(maxHalfWidth, (perspectiveOriginZ-z)*taper);
-  return {
-    config: { id, title, position: [...position], target: [...target], framing: frame, renderScene },
-    arena: Object.freeze(bounds),
-    horizontalLimit,
-    constrainPosition: createGroundPlacement({ ground, minZ, maxZ, horizontalLimit }),
-  };
+  const config={id,title,position:[...position],target:[...target],framing:frame,renderScene};
+  const constrainPosition=createGroundPlacement({ground,minZ,maxZ,horizontalLimit});
+  function complete({tapTargets=[],dragTargets=[],dropZones=[],inventory=null,intro=null,tutorial,
+    update,reset,captureState,restoreState,unload}={}){
+    if((captureState===undefined)!==(restoreState===undefined)||
+      [update,reset,captureState,restoreState,unload].some(fn=>fn!==undefined&&typeof fn!=='function'))
+      throw new TypeError('Invalid scene lifecycle');
+    const objectQueue=inventory?createObjectQueueFromDragTargets({
+      ...inventory,dragTargets,dropZones,constrainPosition,
+    }):[];
+    const introduction=normalizeSceneIntro(intro);
+    const hint=tutorial===false||!objectQueue.length?false:normalizeTutorial(tutorial??{});
+    if(hint&&hint.gesture!=='drag')throw new TypeError('Inventory tutorial requires a drag gesture');
+    return {scene:renderScene,config,tapTargets,dragTargets,dropZones,objectQueue,
+      intro:introduction,tutorial:hint,update,reset,captureState,restoreState,unload};
+  }
+  return {config,arena:Object.freeze(bounds),horizontalLimit,constrainPosition,complete};
 }
+
