@@ -37,6 +37,6 @@ export function addMeadowInventory(THREE,{scene,surface,template,ground,...model
       const p=rec.overlap?rec.constrain(hit.point.clone()):placement.resolve(t.object,hit.point,{margin:rec.margin,constrainPosition:rec.constrain});
       if(!p)return false;t.object.position.copy(p);t.object.updateMatrixWorld(true);return true;
     }};
-  return {dragTargets,dropZones:[dropZone],order:dragTargets.map(t=>t.id),shadows,
+  return {placement,dragTargets,dropZones:[dropZone],order:dragTargets.map(t=>t.id),shadows,
     reset(){for(const {target,home} of records)target.object.position.copy(home);}};
 }

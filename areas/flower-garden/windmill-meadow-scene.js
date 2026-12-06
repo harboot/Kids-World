@@ -6,6 +6,7 @@ import { createInteractiveClouds } from '../../core/interactive-clouds.js';
 import { createSoftShadows } from '../../core/soft-shadows.js';
 import { buildMeadowShrub, createWindBladeGeometry } from '../../core/objects/vegetation.js';
 import { buildMeadowTree, createMeadowTreeGeometries } from '../../core/objects/trees.js';
+import {addMeadowWildlife} from './windmill-meadow-wildlife.js';
 import {addMeadowInventory} from './windmill-meadow-inventory.js';
 import { createGardenBatcher } from './garden-batches.js';
 
@@ -84,6 +85,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   }
   batchParts(borders);
   const inventory=addMeadowInventory(THREE,{scene,surface,template,ground:meadowGround,mesh,matte,round,facet,batchParts,treeGeo});
+  const wildlife=addMeadowWildlife(THREE,{scene,surface,template,ground:meadowGround,inventory,mesh,matte,round,facet,batchParts,reducedMotion});
   shadowSpecs.push(...inventory.shadows);
   const shadows=createSoftShadows(THREE,{scene,ground:meadowGround,objects:shadowSpecs,
     name:'Sunset shadows toward camera',color:0x584630,opacity:.46});
@@ -104,11 +106,11 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   const pose=()=>{clouds.pose();poseWind(clock.time);};
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
   return template.complete({
-    dragTargets:[...inventory.dragTargets,...clouds.dragTargets],dropZones:inventory.dropZones,
+    tapTargets:wildlife.tapTargets,dragTargets:[...inventory.dragTargets,...clouds.dragTargets,...wildlife.dragTargets],dropZones:[...inventory.dropZones,...wildlife.dropZones],
     inventory:{order:inventory.order,surface},
-    update(dt){if(clock.update(dt))pose();shadows.update();},
-    reset(){clock.reset();clouds.reset();inventory.reset();pose();shadows.update();},
-    captureState(){return {time:clock.time,clouds:clouds.captureState()};},
-    restoreState(state){clock.restore(state.time);clouds.restoreState(state.clouds);pose();shadows.update();},
+    update(dt){if(clock.update(dt))pose();wildlife.update(dt);shadows.update();},
+    reset(){clock.reset();clouds.reset();inventory.reset();wildlife.reset();pose();shadows.update();},
+    captureState(){return {time:clock.time,clouds:clouds.captureState(),wildlife:wildlife.captureState()};},
+    restoreState(state){clock.restore(state.time);clouds.restoreState(state.clouds);wildlife.restoreState(state.wildlife);pose();shadows.update();},
   });
 }
