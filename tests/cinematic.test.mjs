@@ -79,7 +79,8 @@ test('scene intro shows assembled scene for five seconds, initializes queue unde
   const scene={objectQueue:[{}],intro:{cues:[{at:1,run(){calls.push('animal');}}]},reset(){calls.push('reset');}};
   const intro=createSceneIntro({setOpacity:a=>opacities.push(a),setActive:a=>active.push(a)});
   intro.mount(scene,()=>calls.push('queue'));
-  assert.equal(intro.active,true);assert.equal(calls.length,0);
+  assert.equal(intro.active,false);assert.equal(intro.waiting,true);assert.equal(calls.length,0);
+  intro.update(30);assert.equal(calls.length,0);assert.ok(intro.start());assert.equal(intro.start(),false);
   intro.update(0);assert.equal(opacities.at(-1),1);
   intro.update(.5);assert.equal(opacities.at(-1),0);
   intro.update(3.5);assert.equal(opacities.at(-1),0);
@@ -101,6 +102,21 @@ test('scene intro defaults, custom timings, ordered cues and camera pose',()=>{
   assert.equal(normalizeSceneIntro(false),null);
   const calls=[],scene={intro:{duration:3,cues:[{at:2,run:()=>calls.push(2)},{at:0,run:()=>calls.push(0)}]},reset(){}};
   const intro=createSceneIntro({setOpacity(){}});
-  intro.mount(scene,()=>calls.push('ready'));intro.update(2.5);
+  intro.mount(scene,()=>calls.push('ready'));assert.ok(intro.start());intro.update(2.5);
   assert.deepEqual(calls,[0,2,'ready']);intro.update(.5);assert.equal(intro.active,false);
+});
+
+test('unplayed scene previews can be browsed without running or completing any intro',()=>{
+  const calls=[],waiting=[];
+  const intro=createSceneIntro({setOpacity(){},setWaiting:v=>waiting.push(v)});
+  const scenes=[1,2,3].map(id=>({intro:{cues:[{at:0,run:()=>calls.push(id)}]},reset:()=>calls.push('reset '+id)}));
+  for(const scene of scenes){
+    intro.mount(scene,()=>calls.push('queue'));
+    assert.equal(intro.waiting,true);assert.equal(intro.active,false);intro.update(20);
+  }
+  assert.deepEqual(calls,[]);assert.ok(intro.start());intro.update(4.5);intro.update(.5);
+  assert.deepEqual(calls,[3,'reset 3','queue']);assert.equal(intro.waiting,false);
+  intro.mount(scenes[0],()=>calls.push('queue 1'));assert.equal(intro.waiting,true);
+  intro.mount(scenes[2],()=>calls.push('revisit 3'));assert.equal(intro.waiting,false);
+  assert.equal(calls.at(-1),'revisit 3');assert.equal(intro.start(),false);
 });

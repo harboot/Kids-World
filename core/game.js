@@ -128,13 +128,15 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     setOpacity(opacity) {
       explorationOverlay.style.opacity = String(opacity);
       explorationOverlay.hidden = !explorationFade.active;
-      for (const button of explorationButtons) button.disabled = explorationFade.active || (button.id !== 'scene-camera' && Number(game.querySelector('#scene-position').textContent.split('/')[1]) <= 1);
+      for (const button of explorationButtons) button.disabled = explorationFade.active || (button.id === 'scene-camera' ? sceneIntro.waiting : Number(game.querySelector('#scene-position').textContent.split('/')[1]) <= 1);
     },
   });
   const introOverlay=game.querySelector('#scene-intro-fade');
+  const scenePlay=game.querySelector('#scene-play');
   const sceneIntro=createSceneIntro({
     setOpacity(alpha){introOverlay.style.opacity=String(alpha);introOverlay.hidden=alpha===0;view.invalidate();},
     setActive(active){if(active)game.dataset.sceneIntro='true';else delete game.dataset.sceneIntro;},
+    setWaiting(waiting){scenePlay.hidden=!waiting;game.querySelector('#scene-camera').disabled=waiting;},
     setPose(pose){
       if(motionPreference.matches)return;
       camera.position.set(...pose.position);
@@ -175,7 +177,12 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       }
     },
   });
-  const unlockedInput = () => sceneInput() && !explorationFade.active && !sceneIntro.active && !game.dataset.cameraMode && !game.dataset.sceneRide;
+  const unlockedNavigation = () => sceneInput() && !explorationFade.active && !sceneIntro.active && !game.dataset.cameraMode && !game.dataset.sceneRide;
+  const unlockedInput = () => unlockedNavigation() && !sceneIntro.waiting;
+  scenePlay.addEventListener('click',()=>{
+    if(!unlockedNavigation()||!sceneIntro.waiting)return;
+    cancelInputs();sceneIntro.start();scenePlay.blur();view.invalidate();
+  });
   const worlds = createWorldManager(THREE, {
     areas, camera, touch: touchDevice, prepare: preparePresentation,
     services: {
@@ -192,7 +199,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   });
   const tapInteractions = createTapInteractions(THREE, {
     canvas, camera, dragDrop,
-    enabled: () => playing() && !explorationFade.active && !sceneIntro.active && !game.dataset.sceneRide && !game.dataset.photoPreview && !game.dataset.cameraTransition && !queuePanel.dragging && interactiveScenes.active,
+    enabled: () => playing() && !explorationFade.active && !sceneIntro.active && !sceneIntro.waiting && !game.dataset.sceneRide && !game.dataset.photoPreview && !game.dataset.cameraTransition && !queuePanel.dragging && interactiveScenes.active,
     observationMode: () => Boolean(game.dataset.cameraMode),
     onPan(dx,dy) { view.panSceneZoom(dx,dy); },
     runAction(target, hit) {
@@ -285,7 +292,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   function closePhoto(){scenePhoto.close();sceneRide.cancel();}
   for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
     game.querySelector('#' + id).addEventListener('click', () => {
-      if (!unlockedInput()) return;
+      if (!unlockedNavigation()) return;
       if (interactiveScenes.navigate(direction)) {
         cancelInputs();
         view.invalidate();
@@ -548,7 +555,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         if(!explorationFade.active)sceneIntro.update(elapsed);
         queuePanel.hint();
         syncAudioListener();
-        worlds.update(dt, camera.position, elapsed, { interactiveScene: interactiveScenes.current });
+        if(!sceneIntro.waiting)worlds.update(dt, camera.position, elapsed, { interactiveScene: interactiveScenes.current });
         sceneRide.update(dt);
         syncAudioListener();
         if (worlds.active !== visit || terminal) return;

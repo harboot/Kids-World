@@ -17,7 +17,7 @@ test('five second assembled pond intro animates animals, fades into fresh invent
   let queue,ready=0,opacity=0,pose,active=false,swam=false,followed=false,splashed=false;
   const intro=createSceneIntro({setOpacity:a=>opacity=a,setPose:p=>pose=p,setActive:a=>active=a});
   intro.mount(r,()=>{ready++;queue=createObjectQueue(r.objectQueue);});
-  assert.equal(r.intro.duration,5);
+  assert.equal(r.intro.duration,5);assert.equal(intro.waiting,true);assert.ok(intro.start());
   assert.ok(r.objectQueue.every(e=>e.object.visible));
   for(let i=0;i<90;i++){
     intro.update(.05);r.update(.05);
@@ -47,14 +47,14 @@ test('five second assembled pond intro animates animals, fades into fresh invent
 test('cancelled intro resets preview and can replay; score and outdoor spatial cues are valid',()=>{
   const r=createDuckPondScene(THREE,{reducedMotion:()=>false}),homes=r.objectQueue.map(e=>e.object.position.clone());
   const intro=createSceneIntro({setOpacity(){}});
-  intro.mount(r,()=>assert.fail('cancelled preview must not mount inventory'));
+  intro.mount(r,()=>assert.fail('cancelled preview must not mount inventory'));assert.ok(intro.start());
   for(let i=0;i<45;i++){intro.update(.05);r.update(.05);}
   intro.cancel();
   assert.equal(hasSceneIntroCompleted(r),false);
   assert.ok(r.objectQueue.every((e,i)=>e.object.visible&&e.object.position.distanceTo(homes[i])<1e-8));
   assert.equal(r.captureState().gameplay.cruise,false);
   assert.equal(r.captureState().gameplay.jump,null);
-  intro.mount(r,()=>{});assert.equal(intro.active,true);intro.cancel();
+  intro.mount(r,()=>{});assert.equal(intro.waiting,true);intro.cancel();
   assert.equal(r.music,pondMusic);assert.notEqual(r.music,rabbitMusic);
   for(const bar of pondMusic.bars)for(const [offset,pitch,duration] of bar.melody){
     assert.ok(offset>=0&&offset+duration<=pondMusic.beatsPerBar);

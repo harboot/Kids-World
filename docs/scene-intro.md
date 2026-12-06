@@ -22,7 +22,7 @@ the full scene preview. Cues use seconds from intro start, before the gameplay
 reveal. CORE validates and sorts cues, applies camera interpolation, locks
 gameplay controls, and initializes the queue at full black. The scene owns the
 animations and its reset implementation; no duplicative models are needed.
-Reduced motion keeps the normal camera. The session state records completed introductions, so rebuilt scenes are
+First visits show a centered Play button over the assembled scene. Previous/next navigation remains available without starting the introduction; camera mode, gameplay taps, drag/drop, inventory and world updates wait for Play. Once pressed, the existing cinematic runs and gameplay unlocks after its final fade. Scenes without an intro enter gameplay directly. Reduced motion keeps the normal camera. The session state records completed introductions, so rebuilt scenes are
 not introduced again. Export and benchmark use the assembled scene without
 playing its intro.
 
@@ -33,4 +33,4 @@ then existing tap actions preview gust-driven rotors, a dancing sheep, birds,
 sunflower growth, butterfly flight, mushrooms and kite flight. Do not invoke
 camera-ride actions from intro cues; the intro owns the camera until gameplay.
 The final fade resets all action clocks, wind and object homes before the
-12-item queue appears. Completion survives scene changes through CORE state.
+14-item queue appears. Completion survives scene changes through CORE state.

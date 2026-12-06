@@ -16,7 +16,7 @@ test('meadow five-second opening previews wildlife and mechanics, resets, and mo
   const wing=r.objectQueue[0].object.getObjectByName('Windmill sail').parent;
   const intro=createSceneIntro({setOpacity:a=>opacity=a});
   intro.mount(r,()=>{ready++;queue=createObjectQueue(r.objectQueue);});
-  assert.equal(r.intro.duration,5);
+  assert.equal(r.intro.duration,5);assert.equal(intro.waiting,true);assert.ok(intro.start());
   let danced=false,grew=false,turned=false;
   for(let i=0;i<89;i++){
     intro.update(.05);r.update(.05);
