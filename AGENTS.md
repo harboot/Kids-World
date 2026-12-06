@@ -20,7 +20,11 @@ Follow [CORE performance standards](docs/core-performance.md) for every new area
 
 ## Testing and validation (best effort)
 
-Run relevant tests and validation when the environment supports them, preferably `node --test`, `node scripts/generate-area-stats.mjs --check` for area changes, and `node scripts/generate-pwa-manifest.mjs --check` after release generation. Visual smoke tests are recommended for character changes. Local testing and validation are not mandatory prerequisites for merging. If unavailable, report which checks were skipped and why; never claim unrun checks passed. Fix known regressions where practical. GitHub-enforced checks and permissions still apply.
+During local/Codex development, choose relevant tests according to the changed files and their consumers instead of defaulting to full regression. For scene-only changes, use `node --test tests/rabbit-hill-*.test.mjs`, `node --test tests/duck-pond-*.test.mjs`, or `node --test tests/windmill-meadow*.test.mjs` as appropriate; include relevant cross-scene tests (e.g. tap guide, audio, or placement) when their behavior is affected. For shared models or CORE changes, run their direct tests and tests of every affected scene. For global changes (scene manager, PWA, game shell, release workflow), broad changes, or uncertain dependencies, run `node --test`. New test files should be included when relevant regardless of their names.
+
+GitHub Actions runs the full regression suite once after generating and validating area statistics and the PWA manifest, then benchmarks and deploys only on success. Do not repeat subsets of the same suite in separate workflow steps unless there is a distinct validation purpose.
+
+Keep `node scripts/generate-area-stats.mjs --check` for area changes and `node scripts/generate-pwa-manifest.mjs --check` after release generation. Visual smoke tests are recommended for character changes. Local testing and validation are not mandatory prerequisites for merging. If unavailable, report which checks were skipped and why; never claim unrun checks passed. Fix known regressions where practical. GitHub-enforced checks and permissions still apply.
 
 ## Codex final responses
 
