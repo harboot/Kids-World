@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T19:33:46.614Z",
+  "updatedAt": "2026-12-06T05:30:20.067Z",
   "summary": {
     "totalAreas": 1,
     "publicAreas": 1,
@@ -8,8 +8,8 @@
     "publicScenes": 2,
     "hiddenScenes": 0,
     "totalFiles": 26,
-    "totalBytes": 139067,
-    "projectBytes": 1308943
+    "totalBytes": 135670,
+    "projectBytes": 1310708
   },
   "areas": [
     {
@@ -18,10 +18,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/flower-garden/flower-garden.jpg",
       "sceneCount": 2,
-      "folderBytes": 139067,
+      "folderBytes": 135670,
       "totalFiles": 26,
       "jsFiles": 25,
-      "jsBytes": 125507,
+      "jsBytes": 122110,
       "imageFiles": 1,
       "imageBytes": 13560,
       "imageFormats": [

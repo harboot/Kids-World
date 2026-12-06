@@ -1,5 +1,5 @@
 {
-  "version": "18cf87cf773cde577c69337c5b1fa28df6b277ac4702c811bb3db2084a9daff3",
+  "version": "bdeb76dbddc65f44bb45fb1bee935001abbe327f7f6aa8c5612c9f8fab274815",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "382604449a622451c0df92952eaef800111391978e294f8ddaaa90a5df9ccbb1"
+      "revision": "1e3b1ebf41c74c8e3203cb77e06934ea88f98bc74a8004da371756d5f35d1469"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -39,7 +39,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-scene.js",
-      "revision": "61a8bdb614f74888a6c791accd00c95cdd1084ebda6fb67b5ba562fde418ca42"
+      "revision": "e8b581a523160bbd496a47cde96fba56629c43d967e303d6dbb53796fb00d6d8"
     },
     {
       "path": "./areas/flower-garden/duck-pond-terrain.js",
@@ -87,7 +87,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
-      "revision": "1677c7301fa107d94b4344af6f941ed24e381b7d1dbaea95a792cdbe5fb440ef"
+      "revision": "6ee5fb1cc3d3eba804971000fef6870787591e12dd4b66c692e22f5ee3eee600"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-rabbit-pose.js",
@@ -95,11 +95,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "1cbd8089b8de7677cfad66090c6906f8646bf71308fa19832e19577c663d6b47"
-    },
-    {
-      "path": "./areas/flower-garden/rabbit-hill-shadows.js",
-      "revision": "b4f154a33cfee8b92736e54e71eeb7c6f4e7efecc84439ab7bdac2c1403b8eb9"
+      "revision": "14d25c04bdc1dd65d3078473d29db033a86c7156f3e3eee9c573856591406cb5"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
@@ -148,6 +144,10 @@
     {
       "path": "./core/geometry.js",
       "revision": "98cc457fd52fffedfde4991329bae9ce4ad5eef03050efcd3c5b43366dc1cb78"
+    },
+    {
+      "path": "./core/interactive-clouds.js",
+      "revision": "fdd9267846995a7d2bf98a6b4fe93b19761e7469b0e9914da6303211b27eb0bd"
     },
     {
       "path": "./core/interactive-scenes.js",
@@ -235,7 +235,11 @@
     },
     {
       "path": "./core/scene-template.js",
-      "revision": "7c3e56b345c435736c330963f911438a73bfd43a390dc7ca695c024e8b04ccbe"
+      "revision": "f994643763eabdffba60fadd44519b94121e29628a20ab4e67642c52a0dbbe5b"
+    },
+    {
+      "path": "./core/soft-shadows.js",
+      "revision": "574a2e215563d90c0a2f68beb90f60a28275ca14e93cb47a2c2f8fe11d4fd2dc"
     },
     {
       "path": "./core/spatial-audio.js",
