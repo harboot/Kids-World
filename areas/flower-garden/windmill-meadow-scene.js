@@ -142,7 +142,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
     {id:'tap-meadow-moon',sceneId:'windmill-meadow',object:moon,silent:true,onTap:()=>moon.visible&&toggleSky()}];
   const previewTap=id=>tapTargets.find(t=>t.id==='tap-meadow-'+id).onTap();
   return template.complete({
-    music:meadowMusic,
+    music:meadowMusic,tapGuide:true,
     intro:{duration:5,cameraOffset:[-.85,.35,.45],cues:[
       {at:.35,run:()=>previewTap('windmill')},
       {at:.55,run:()=>previewTap('sheep')},

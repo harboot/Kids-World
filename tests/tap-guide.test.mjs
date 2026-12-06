@@ -1,0 +1,51 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import {createTapGuide,createTapGuideProjector} from '../core/tap-guide.js';
+import {captureSceneState,restoreSceneState,markSceneIntroCompleted} from '../core/scene-state.js';
+import {createTutorialEngine,rectCenter} from '../core/tutorial.js';
+import {createWindmillMeadowScene} from '../areas/flower-garden/windmill-meadow-scene.js';
+import {createDuckPondScene} from '../areas/flower-garden/duck-pond-scene.js';
+
+test('only one unclicked visible target receives a guide; real clicks persist on revisit',()=>{
+  let time=0,allowed=true,callback;
+  const hand={hidden:true,style:{}};
+  const engine=createTutorialEngine({hand,requestFrame:fn=>{callback=fn;return 1;},cancelFrame:()=>{},reducedMotion:()=>false});
+  const targets=[{id:'hidden',visible:false},{id:'first',visible:true},{id:'second',visible:true}];
+  const scene={tapGuide:true,tapTargets:targets},guide=createTapGuide({hand,engine,now:()=>time,enabled:()=>allowed,project:t=>t.visible?{x:t.id==='first'?40:80,y:50}:null});
+  guide.mount(scene);time=1300;guide.hint();callback(time);assert.equal(hand.style.left,'40px');
+  guide.hint();assert.equal(hand.style.left,'40px');
+  guide.mark(targets[1]);assert.equal(hand.hidden,true);time+=1300;guide.hint();callback(time);assert.equal(hand.style.left,'80px');
+  allowed=false;guide.hint();assert.equal(hand.hidden,true);
+  allowed=true;guide.mark(targets[2]);markSceneIntroCompleted(scene);
+  const state=captureSceneState(scene),revisit={tapGuide:true,tapTargets:targets};restoreSceneState(revisit,state);
+  guide.mount(revisit);time+=1300;guide.hint();assert.equal(hand.hidden,true);
+  targets[0].visible=true;time+=700;guide.hint();callback(time);assert.equal(hand.hidden,false);
+  guide.mount({tapGuide:false,tapTargets:targets});assert.equal(hand.hidden,true);
+});
+
+test('guide projects to pickable visible objects, follows a moved object, and rejects hidden or obscured points',()=>{
+  const world=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,2,.1,100);
+  camera.position.z=10;camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial());world.add(mesh);
+  const target={id:'target',object:mesh};const canvas={getBoundingClientRect:()=>({left:20,top:10,width:1000,height:500})};
+  const project=createTapGuideProjector(THREE,{camera,canvas});
+  assert.deepEqual(project(target,[target]),{x:520,y:260});
+  mesh.position.x=2;assert.ok(project(target,[target]).x>520);
+  mesh.visible=false;assert.equal(project(target,[target]),null);mesh.visible=true;
+  canvas.ownerDocument={elementFromPoint:()=>({})};assert.equal(project(target,[target]),null);
+});
+
+test('drag guide re-reads the actual box center after viewport resize',()=>{
+  let callback,rect={left:12,top:300,width:80,height:80};
+  const hand={hidden:true,style:{}},engine=createTutorialEngine({hand,requestFrame:fn=>{callback=fn;return 1;},cancelFrame:()=>{},reducedMotion:()=>false});
+  assert.ok(engine.start({gesture:'drag',resolvePoints:()=>({from:rectCenter(rect),to:{x:300,y:200}})}));
+  callback(0);assert.equal(hand.style.left,'52px');assert.equal(hand.style.top,'340px');
+  rect={left:30,top:650,width:150,height:150};callback(1800);
+  assert.equal(hand.style.left,'105px');assert.equal(hand.style.top,'725px');
+});
+
+test('only Windmill Meadow opts in to tap guidance',()=>{
+  assert.equal(createWindmillMeadowScene(THREE).tapGuide,true);
+  assert.equal(createDuckPondScene(THREE).tapGuide,false);
+});

@@ -1,5 +1,6 @@
 // Page-session state contains plain data only, never living scene graphs.
-const queueIndices=new WeakMap(),introduced=new WeakSet();
+const queueIndices=new WeakMap(),introduced=new WeakSet(),tapped=new WeakMap();
+export function getSceneTapped(scene){if(!tapped.has(scene))tapped.set(scene,new Set());return tapped.get(scene); }
 export const getQueueIndex=entries=>queueIndices.get(entries);
 export const setQueueIndex=(entries,index)=>queueIndices.set(entries,index);
 export const clearQueueIndex=entries=>queueIndices.delete(entries);
@@ -18,7 +19,7 @@ export function restoreTransform(object,state){
 export function captureSceneState(scene){
   const entries=scene.objectQueue??[],index=getQueueIndex(entries);
   if(index===undefined&&!hasSceneIntroCompleted(scene)&&(entries.length||!scene.captureState))return null;
-  return {intro:hasSceneIntroCompleted(scene),queueIndex:index,
+  return {tapped:[...getSceneTapped(scene)],intro:hasSceneIntroCompleted(scene),queueIndex:index,
     items:entries.map(item=>({id:item.id,transform:captureTransform(item.object)})),
     custom:structuredClone(scene.captureState?.())};
 }
@@ -27,6 +28,7 @@ export function restoreSceneState(scene,state){
   const entries=scene.objectQueue??[];
   if(entries.length!==state.items.length||entries.some((item,i)=>item.id!==state.items[i].id))return;
   if(state.intro)markSceneIntroCompleted(scene);
+  if(Array.isArray(state.tapped))tapped.set(scene,new Set(state.tapped));
   if(state.queueIndex!==undefined){
     setQueueIndex(entries,state.queueIndex);
     entries.forEach((item,i)=>restoreTransform(item.object,state.items[i].transform));
