@@ -1,5 +1,5 @@
 {
-  "version": "ffe53cfa1f963de2aaddf6e479c173ef8da0caba57142f37f5b99b24fbd7cd5b",
+  "version": "e3793bda0498a79ca64dda0a3f973569d4f970390cac36c744b7cb461558170f",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "0e00541452fda78e4ada3a682efbf32eaf2b0a5e72c3a7d861c17aa80045008e"
+      "revision": "7404eb67dfbfc5e37e7093e9d255d88ca27815677024618258fbd3b704a56a55"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -102,8 +102,16 @@
       "revision": "74b3cc2fa1ee696c0a798e615a00ec334ddc864ad3fd072bd40b54fca604bc6b"
     },
     {
+      "path": "./areas/flower-garden/windmill-meadow-inventory.js",
+      "revision": "98791a9ee2d6cdcb58203c953b207481cd36a9778fa2cad6a416798fd76e4dec"
+    },
+    {
+      "path": "./areas/flower-garden/windmill-meadow-models.js",
+      "revision": "74aff62fda7d4c0ed5d710bf80c820ef930aed478985efb6b41dfa03842e2d57"
+    },
+    {
       "path": "./areas/flower-garden/windmill-meadow-scene.js",
-      "revision": "a4adef35605ec93903ce820e0c5c491ae27402b93ef8ed38dfbdf46557c3a629"
+      "revision": "339b4fd0f3f4b825e2c8f36256994c4c1d0343a59882d8bf4cdc0ef0eaa0bb98"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -112,6 +120,10 @@
     {
       "path": "./assets/icons/icon-512.png",
       "revision": "b27df2db398c99e96cdd44cb6e307c720bda68b5d734da43d0dc53507440f0d7"
+    },
+    {
+      "path": "./character-lab/humanoid.json",
+      "revision": "05e8da04b968798e45fc8cf50763ad5abe5de26496c9f1a79fe26b6d17954c20"
     },
     {
       "path": "./core/animal-motion.js",
@@ -156,6 +168,46 @@
     {
       "path": "./core/geometry.js",
       "revision": "98cc457fd52fffedfde4991329bae9ce4ad5eef03050efcd3c5b43366dc1cb78"
+    },
+    {
+      "path": "./core/humanoid/accessory.js",
+      "revision": "466da5c57760ba40885e05984b316d0bdaedd30ef27c6c25155cefbb1d6cd60f"
+    },
+    {
+      "path": "./core/humanoid/asset-validation.js",
+      "revision": "5848f2921eb002d8b64346f45470654103e6b39cdf026c36b3aa0300e36f4a24"
+    },
+    {
+      "path": "./core/humanoid/body.js",
+      "revision": "ab076e09314447a10928c913df03f2773860d7fb2a73aead2e0a7ae8965ded71"
+    },
+    {
+      "path": "./core/humanoid/character-builder.js",
+      "revision": "7a2a1cee7d362cc53308258c6b48f71daa50105ae666b11b8480348f8341f92a"
+    },
+    {
+      "path": "./core/humanoid/character-config.js",
+      "revision": "db6ab5a364eb025f44ed0644ce4459548d4c5a7e74c2fb476267d2d9e81392c4"
+    },
+    {
+      "path": "./core/humanoid/geometry.js",
+      "revision": "1f3a41927bb3df2d449d6cd263d12d270216acf12b769fc29607f915d44fff8d"
+    },
+    {
+      "path": "./core/humanoid/head.js",
+      "revision": "e7711addd49dd73dc762b81bdedc6308e0b9ae98c78b99d83b8fc7372ff3db44"
+    },
+    {
+      "path": "./core/humanoid/materials.js",
+      "revision": "61e2857b6fd078af84bd6ec0b4fbf9ff561a9b743bfc7aa8ebc986ea9f5f2732"
+    },
+    {
+      "path": "./core/humanoid/profile.js",
+      "revision": "4f762596b1022987cec3b800378f984f2c4c6a932dd151a7f65ce47db115d5fc"
+    },
+    {
+      "path": "./core/humanoid/rig.js",
+      "revision": "284025933b9aa6ff8ee8d5933cb6f56c918539815bddf862348a0645d9d51880"
     },
     {
       "path": "./core/interaction-sequence.js",
@@ -404,10 +456,6 @@
       "revision": "f9022ad322adb7aa06180a9de35d5a4d26906f8a7e54fcc7ecb2c3de8faef168"
     },
     {
-      "path": "./character-lab/humanoid.json",
-      "revision": "05e8da04b968798e45fc8cf50763ad5abe5de26496c9f1a79fe26b6d17954c20"
-    },
-    {
       "path": "./character-lab/lab.css",
       "revision": "4aa5a7ab11cff23863afba2c1813bd1d271a1d829a5b3aef75fcbec1cb14a1de"
     },
@@ -508,10 +556,6 @@
       "revision": "6eca2e118c9f3888c3389e7b0bf94f515e2916ad2b7483bc8bba5e754aacde80"
     },
     {
-      "path": "./core/humanoid/accessory.js",
-      "revision": "466da5c57760ba40885e05984b316d0bdaedd30ef27c6c25155cefbb1d6cd60f"
-    },
-    {
       "path": "./core/humanoid/animation-controller.js",
       "revision": "6a0d570bc02a767281273a31a21a35a91855709b56c5ba15e0e8e8347368b788"
     },
@@ -528,22 +572,6 @@
       "revision": "211c4a65119da70343842bf2ff1590cb03f20220b87a92136a7ab973d347d78d"
     },
     {
-      "path": "./core/humanoid/asset-validation.js",
-      "revision": "5848f2921eb002d8b64346f45470654103e6b39cdf026c36b3aa0300e36f4a24"
-    },
-    {
-      "path": "./core/humanoid/body.js",
-      "revision": "ab076e09314447a10928c913df03f2773860d7fb2a73aead2e0a7ae8965ded71"
-    },
-    {
-      "path": "./core/humanoid/character-builder.js",
-      "revision": "7a2a1cee7d362cc53308258c6b48f71daa50105ae666b11b8480348f8341f92a"
-    },
-    {
-      "path": "./core/humanoid/character-config.js",
-      "revision": "db6ab5a364eb025f44ed0644ce4459548d4c5a7e74c2fb476267d2d9e81392c4"
-    },
-    {
       "path": "./core/humanoid/equipment-visibility.js",
       "revision": "bb2c122e1ba2198991459b034b4dcc92dcd0137672a0f55a4e546adc2d8ceacd"
     },
@@ -556,32 +584,12 @@
       "revision": "4fa70c2d656118404fc89c9526ba13630ce3515235bab71447ff819b653d389e"
     },
     {
-      "path": "./core/humanoid/geometry.js",
-      "revision": "1f3a41927bb3df2d449d6cd263d12d270216acf12b769fc29607f915d44fff8d"
-    },
-    {
-      "path": "./core/humanoid/head.js",
-      "revision": "e7711addd49dd73dc762b81bdedc6308e0b9ae98c78b99d83b8fc7372ff3db44"
-    },
-    {
       "path": "./core/humanoid/headwear.js",
       "revision": "34825b72d5a77cb731b8d9e6e9ad240d90ef1f7edd389c185ee2071e301236de"
     },
     {
       "path": "./core/humanoid/ik.js",
       "revision": "73fe270285e70bdaa53be5f7cd4d54a590a385f9caf6e335b4d97d59c8ec26a3"
-    },
-    {
-      "path": "./core/humanoid/materials.js",
-      "revision": "61e2857b6fd078af84bd6ec0b4fbf9ff561a9b743bfc7aa8ebc986ea9f5f2732"
-    },
-    {
-      "path": "./core/humanoid/profile.js",
-      "revision": "4f762596b1022987cec3b800378f984f2c4c6a932dd151a7f65ce47db115d5fc"
-    },
-    {
-      "path": "./core/humanoid/rig.js",
-      "revision": "284025933b9aa6ff8ee8d5933cb6f56c918539815bddf862348a0645d9d51880"
     },
     {
       "path": "./core/humanoid/walk.js",

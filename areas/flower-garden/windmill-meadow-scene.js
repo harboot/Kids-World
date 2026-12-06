@@ -6,6 +6,7 @@ import { createInteractiveClouds } from '../../core/interactive-clouds.js';
 import { createSoftShadows } from '../../core/soft-shadows.js';
 import { buildMeadowShrub, createWindBladeGeometry } from '../../core/objects/vegetation.js';
 import { buildMeadowTree, createMeadowTreeGeometries } from '../../core/objects/trees.js';
+import {addMeadowInventory} from './windmill-meadow-inventory.js';
 import { createGardenBatcher } from './garden-batches.js';
 
 export const meadowGround = (x,z) =>
@@ -82,6 +83,8 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
     buildMeadowShrub(borders,{mesh,matte,round,ground:meadowGround,x,z,scale:.45+random()*.55});
   }
   batchParts(borders);
+  const inventory=addMeadowInventory(THREE,{scene,surface,template,ground:meadowGround,mesh,matte,round,facet,batchParts,treeGeo});
+  shadowSpecs.push(...inventory.shadows);
   const shadows=createSoftShadows(THREE,{scene,ground:meadowGround,objects:shadowSpecs,
     name:'Sunset shadows toward camera',color:0x584630,opacity:.46});
 
@@ -101,10 +104,11 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   const pose=()=>{clouds.pose();poseWind(clock.time);};
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
   return template.complete({
-    dragTargets:clouds.dragTargets,
+    dragTargets:[...inventory.dragTargets,...clouds.dragTargets],dropZones:inventory.dropZones,
+    inventory:{order:inventory.order,surface},
     update(dt){if(clock.update(dt))pose();shadows.update();},
-    reset(){clock.reset();clouds.reset();pose();},
+    reset(){clock.reset();clouds.reset();inventory.reset();pose();shadows.update();},
     captureState(){return {time:clock.time,clouds:clouds.captureState()};},
-    restoreState(state){clock.restore(state.time);clouds.restoreState(state.clouds);pose();},
+    restoreState(state){clock.restore(state.time);clouds.restoreState(state.clouds);pose();shadows.update();},
   });
 }
