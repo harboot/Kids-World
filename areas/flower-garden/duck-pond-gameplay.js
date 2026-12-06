@@ -1,6 +1,8 @@
-import { createObjectAction,smoothStep } from '../../core/object-animation.js';
+import { createObjectAction,smoothStep,arc,interpolateYaw,smoothTurn,faceTargetYaw,actionEnvelope,wingFlap,blendPose } from '../../core/object-animation.js';
 import { nearbyActors,findAttractionPosition,distanceXZ } from '../../core/object-attraction.js';
 import { captureTransform,restoreTransform } from '../../core/scene-state.js';
+import {createInteractionSequence,sequenceProgress} from '../../core/interaction-sequence.js';
+import {createAnimalMotion,recordTrail,pointBehind} from '../../core/animal-motion.js';
 import { createPondNavigator } from './duck-pond-navigation.js';
 import { createDuckFood } from './duck-pond-food.js';
 import { pondSounds,playPondSound } from './duck-pond-audio.js';
@@ -24,64 +26,17 @@ export function addDuckPondGameplay(THREE,options){
   let jump=null,splash=null,elapsed=0,cruise=false,settle=0,trail=[],feedPhase='idle',feedTime=0,wait=0;
 
   let paddleTime=0,bloomTime=0;
+  const lilyAction=createInteractionSequence({duration:4.65,available:()=>alive()&&objects.lilyGroup.visible,
+    markers:[{at:3.6,run(){for(const b of blooms)b.target=0;cue(pondSounds.bloom(0),objects.lilyGroup.position);}}]});
   function cue(notes,point){playPondSound(playCue,notes,point);}
   function quack(a){cue(a.i===0?pondSounds.mother:pondSounds.duckling(a.i),a.root.position);}
   function stopActor(a){a.path=[];a.goal=null;a.moving=false;a.feeding=false;a.blocked=0;a.reroute=0;}
   function stopCruise(){cruise=false;settle=0;trail=[];actors.forEach(stopActor);}
   function pauseFood(){if(food.dropped.visible){feedPhase='waiting';wait=.8;feedTime=0;}else feedPhase='idle';}
-  function turn(a,angle,dt){
-    if(a.i&&(a.greetTurn>0||a.action.active))return;
-    const yaw=a.root.rotation.y,d=Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw));
-    a.root.rotation.y=yaw+d*Math.min(1,dt*9);
-  }
-  function move(a,goal,dt){
-    if(a.i&&(a.greetTurn>0||a.action.active)){a.moving=false;return false;}
-    const p=a.root.position,dx=goal.x-p.x,dz=goal.z-p.z,d=Math.hypot(dx,dz);
-    if(d<.075){a.moving=false;return true;}
-    const stride=Math.min(d,a.speed*dt),angle=Math.atan2(dx,dz);
-    // Small angular alternatives help a duck pass siblings without overlap.
-    for(const offset of [0,.42,-.42,.85,-.85,1.27,-1.27]){
-      const dir=angle+offset,x=p.x+Math.sin(dir)*stride,z=p.z+Math.cos(dir)*stride;
-      if(!nav.line(a,p,{x,z},true))continue;
-      const nextDistance=Math.hypot(x-goal.x,z-goal.z);
-      p.set(x,water.height,z);turn(a,dir,dt);a.moving=true;
-      // Sideways shuffling near the same obstacle also counts as stalled.
-      a.blocked=d-nextDistance<stride*.45?a.blocked+dt:Math.max(0,a.blocked-dt*2);
-      return distanceXZ(p,goal)<.075;
-    }
-    a.moving=false;a.blocked+=dt;turn(a,angle,dt);return false;
-  }
-  function followRoute(a,dt){
-    if(!a.path.length){a.moving=false;return true;}
-    if(move(a,a.path[0],dt))a.path.shift();
-    return a.path.length===0;
-  }
-  function remember(){
-    const p=mother.root.position,last=trail.at(-1);
-    if(!last||distanceXZ(last,p)>.125){trail.push({x:p.x,z:p.z});if(trail.length>220)trail.shift();}
-  }
-  function behind(distance){
-    let next=mother.root.position;
-    for(let i=trail.length-1;i>=0;i--){
-      const p=trail[i],d=distanceXZ(p,next);
-      if(d>=distance&&d>0){const t=distance/d;return {x:next.x+(p.x-next.x)*t,z:next.z+(p.z-next.z)*t};}
-      distance-=d;next=p;
-    }
-    const yaw=mother.root.rotation.y;
-    return {x:next.x-Math.sin(yaw)*distance,z:next.z-Math.cos(yaw)*distance};
-  }
-  function chase(a,goal,dt){
-    if(a.greetTurn>0||a.action.active){a.moving=false;return;}
-    if(distanceXZ(a.root.position,goal)<.23){a.path=[];a.moving=false;return;}
-    a.reroute=Math.max(0,a.reroute-dt);
-    if(a.blocked<.4&&nav.line(a,a.root.position,goal)){
-      a.path=[];move(a,goal,dt);return;
-    }
-    if(a.reroute===0||a.path.length===0){
-      if(a.reroute===0){a.path=nav.route(a,goal,{dynamic:true});a.reroute=.8;}
-    }
-    followRoute(a,dt);
-  }
+  const motion=createAnimalMotion({nav,heightAt:()=>water.height,canMove:a=>!a.i||(!a.greetTurn&&!a.action.active)});
+  const {turn,followRoute,chase}=motion;
+  function remember(){recordTrail(trail,mother.root.position);}
+  function behind(distance){return pointBehind(trail,mother.root.position,mother.root.rotation.y,distance);}
   function startCruise(){
     if(!available(mother))return false;
     if(!mother.action.active){mother.action.start();quack(mother);}
@@ -191,20 +146,20 @@ export function addDuckPondGameplay(THREE,options){
     a.head.rotation.x=eating?.34+.23*Math.sin(feedTime*13):flap?.11*Math.sin(phase*Math.PI*3):0;
     for(let i=0;i<2;i++){
       const s=i===0?-1:1;
-      a.wings[i].rotation.z=flap?s*(reduced?.20:.70)*Math.sin(phase*Math.PI)*Math.sin(phase*Math.PI*7):0;
+      a.wings[i].rotation.z=flap?s*(reduced?.20:.70)*arc(phase)*wingFlap(phase,Math.PI*7):0;
       a.feet[i].rotation.x=moving&&!reduced?.36*Math.sin(elapsed*9+i*Math.PI):0;
     }
   }
   function poseDragonfly(){
-    const fly=objects.dragonfly,flight=bloomTime?Math.max(0,Math.min(1,bloomTime/.6,(4.65-bloomTime)/.85)):0;
+    const fly=objects.dragonfly,flight=bloomTime?actionEnvelope(bloomTime,4.65,.6,.85):0;
     const angle=bloomTime*2.8;
     fly.root.position.set(-.52+(Math.cos(angle)*.9+.52)*flight,.34+flight*.87,Math.sin(angle)*.72*flight);
     fly.root.rotation.y=flight?angle+Math.PI/2:0;
-    for(const w of fly.wings)w.pivot.rotation.z=flight*w.s*.65*Math.sin(bloomTime*30);
+    for(const w of fly.wings)w.pivot.rotation.z=wingFlap(bloomTime,30,w.s*.65,flight);
   }
   function poseBloom(b){
     const t=smoothStep(b.value);
-    for(const p of b.petals)p.pivot.rotation.x=p.closed+(p.open-p.closed)*t;
+    for(const p of b.petals)p.pivot.rotation.x=blendPose(p.closed,p.open,b.value);
     b.blossom.scale.setScalar(1+.52*t);
   }
 
@@ -243,18 +198,18 @@ export function addDuckPondGameplay(THREE,options){
   function poseFrog(j,dt){
     const t=j.time,from=j.from,to=j.to,root=frog.root,reduced=reducedMotion();
     let k=0,y=from[1],leap=0;
-    if(t<.72){k=smoothStep(t/.72);leap=Math.sin(Math.PI*t/.72);y=from[1]+(to[1]-from[1])*k+(reduced?0:leap*.7);}
+    if(t<.72){k=smoothStep(t/.72);leap=arc(t/.72);y=from[1]+(to[1]-from[1])*k+(reduced?0:leap*.7);}
     else if(t<1.38){
       k=1;y=to[1]-(reduced?0:.22*Math.sin(Math.PI*Math.min(1,(t-.72)/.43)));
       if(!j.splashed){j.splashed=true;setSplash(to[0],to[2]);}
     }else{
       if(!j.splashed){j.splashed=true;setSplash(to[0],to[2]);}
-      const q=Math.min(1,(t-1.38)/.66);k=1-smoothStep(q);leap=Math.sin(Math.PI*q);
+      const q=Math.min(1,(t-1.38)/.66);k=1-smoothStep(q);leap=arc(q);
       y=from[1]+(to[1]-from[1])*k+(reduced?0:leap*.53);
     }
     root.position.set(from[0]+(to[0]-from[0])*k,y,from[2]+(to[2]-from[2])*k);
     const angle=Math.atan2(to[0]-from[0],to[2]-from[2])+(t>=1.38?Math.PI:0),yaw=root.rotation.y;
-    root.rotation.y=yaw+Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw))*Math.min(1,dt*15);
+    root.rotation.y=smoothTurn(yaw,angle,dt,15);
     for(let i=0;i<2;i++){frog.hindLegs[i].rotation.x=-leap*.7;frog.frontLegs[i].rotation.x=leap*.45;}
     frog.body.rotation.x=-leap*.14;
   }
@@ -306,8 +261,8 @@ export function addDuckPondGameplay(THREE,options){
       {id:'tap-pond-frog',sceneId:'duck-pond',object:frog.root,silent:true,onTap:tapFrog},
       {id:'tap-pond-lily-1',sceneId:'duck-pond',object:objects.lilyGroup,silent:true,onTap(){
         if(!alive()||!objects.lilyGroup.visible)return false;
-        if(bloomTime>0)return false;
-        bloomTime=.001;for(const b of blooms)b.target=1;
+        if(!lilyAction.start())return false;
+        bloomTime=lilyAction.time;for(const b of blooms)b.target=1;
         cue(pondSounds.bloom(1),objects.lilyGroup.position);return true;
       }},
     ],
@@ -334,17 +289,14 @@ export function addDuckPondGameplay(THREE,options){
       for(const a of actors){
         if(a.greetTurn>0){
           a.greetTurn=Math.max(0,a.greetTurn-dt);
-          const p=a.root.position,yaw=Math.atan2(-p.x,9.5-p.z),delta=Math.atan2(Math.sin(yaw-a.greetYaw),Math.cos(yaw-a.greetYaw));
-          a.root.rotation.y=a.greetYaw+delta*smoothStep(1-a.greetTurn/.36);
+          const p=a.root.position,yaw=faceTargetYaw(p,{x:0,z:9.5});
+          a.root.rotation.y=interpolateYaw(a.greetYaw,yaw,smoothStep(sequenceProgress(.36-a.greetTurn,0,.36)));
           if(!a.greetTurn){a.action.start();quack(a);}
         }else a.action.update(dt);
         if(a.root.visible)poseDuck(a);
       }
-      if(bloomTime>0){
-        bloomTime+=dt;
-        if(bloomTime>=3.6&&blooms[0].target===1){for(const b of blooms)b.target=0;cue(pondSounds.bloom(0),objects.lilyGroup.position);}
-        if(bloomTime>=4.65)bloomTime=0;
-      }
+      lilyAction.update(dt);bloomTime=lilyAction.time;
+      if(!bloomTime)for(const b of blooms)b.target=0;
       for(const b of blooms){const direction=Math.sign(b.target-b.value);b.value+=direction*Math.min(Math.abs(b.target-b.value),dt/(reducedMotion()?.32:.95));poseBloom(b);}
       poseDragonfly();
       poseSplash(dt);
@@ -357,7 +309,7 @@ export function addDuckPondGameplay(THREE,options){
     },
     restoreState(state){
       ({elapsed,cruise,settle,trail,feedPhase,feedTime,wait,jump}=state);
-      paddleTime=state.paddleTime??0;bloomTime=state.bloomTime??0;
+      paddleTime=state.paddleTime??0;lilyAction.restoreState(state.bloomTime);bloomTime=lilyAction.time;
       restoreTransform(food.dropped,state.food);food.spawner.restore(state.spawner);
       actors.forEach((a,i)=>{const {action,...fields}=state.actors[i];Object.assign(a,fields);a.dragging=false;a.action.restore(action);poseDuck(a);});
       blooms.forEach((b,i)=>{Object.assign(b,state.blooms[i]);poseBloom(b);});poseDragonfly();
@@ -365,7 +317,7 @@ export function addDuckPondGameplay(THREE,options){
       splash=null;droplets.visible=false;
     },
     reset(){
-      stopCruise();feedPhase='idle';feedTime=wait=elapsed=paddleTime=bloomTime=0;food.reset();
+      stopCruise();feedPhase='idle';feedTime=wait=elapsed=paddleTime=bloomTime=0;lilyAction.reset();food.reset();
       for(const a of actors){a.action.reset();a.greetTurn=0;a.dragging=false;poseDuck(a);}
       jump=null;splash=null;droplets.visible=false;resetFrogPose();
       for(const b of blooms){b.value=b.target=0;poseBloom(b);}

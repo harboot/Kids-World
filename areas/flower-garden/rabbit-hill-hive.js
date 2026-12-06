@@ -1,3 +1,4 @@
+import {wave,actionEnvelope} from '../../core/object-animation.js';
 import {addGroup} from '../../core/geometry.js';
 
 // Local tree attachment; flight paths follow the tree even while it is moved.
@@ -20,12 +21,12 @@ export function addRabbitHillHive(THREE,{tree,mesh,round,matte,playCue,reducedMo
     for(let i=0;i<bees.length;i++){
       const {g,wings}=bees[i],t=Math.max(0,Math.min(1,(time-i*.12)/4.45));
       g.visible=time>=i*.12&&t<1;
-      const a=t*Math.PI*4+i*.34,r=1.65,blend=Math.min(1,t*7,(1-t)*7);
+      const a=t*Math.PI*4+i*.34,r=1.65,blend=actionEnvelope(t,1,1/7);
       g.position.set(hive.position.x+(Math.cos(a)*r-hive.position.x)*blend,
         hive.position.y+(.5+.18*Math.sin(a*2+i))*blend,
         hive.position.z+(Math.sin(a)*r-hive.position.z)*blend);
       g.rotation.y=-a;
-      wings.forEach((w,j)=>w.rotation.z=(j===0?-1:1)*(.35+(reducedMotion?.()?0:Math.sin(time*48)*.55)));
+      wings.forEach((w,j)=>w.rotation.z=(j===0?-1:1)*(.35+(reducedMotion?.()?0:wave(time,48,.55))));
     }
   }
   return {tapTargets:[{id:'hill-beehive',sceneId:'rabbit-hill',object:hive,silent:true,onTap(){

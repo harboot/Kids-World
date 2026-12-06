@@ -1,7 +1,7 @@
 import {captureTransform,restoreTransform} from '../../core/scene-state.js';
 import { createOrchardTreeModel } from '../../core/objects/trees.js';
 import { addGroup } from '../../core/geometry.js';
-import { createObjectAction } from '../../core/object-animation.js';
+import { createObjectAction,shakeAngle,easedHop } from '../../core/object-animation.js';
 import { distanceXZ } from '../../core/object-attraction.js';
 
 // Area-owned activity: tap a fruit tree, sweep a ground-following basket over apples.
@@ -89,7 +89,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
       onDrop(t,hit){const p=placement.resolve(basket,hit.point,{ignore:fruits.filter(f=>f.state==='ground'||f.state==='collect').map(f=>f.object)});if(!p)return false;basket.position.copy(p);collectNearby();return true;}},
       {id:'hill-apple-tree-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>t===treeTarget,onDrop(t,hit){const p=placement.resolve(tree,hit.point,{margin:.85});if(!p)return false;tree.position.copy(p);return true;}}],
     update(dt){
-      shake.update(dt);tree.rotation.z=reducedMotion?.()?0:Math.sin(shake.remaining*35)*shake.remaining*.095;
+      shake.update(dt);tree.rotation.z=reducedMotion?.()?0:shakeAngle(shake.remaining,35,.095,shake.remaining);
       for(const f of fruits){
         if(f.state==='fall'){
           f.elapsed+=dt;if(f.elapsed<0)continue;
@@ -100,7 +100,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
         } else if(f.state==='collect'){
           f.elapsed+=dt;const t=Math.min(1,f.elapsed/.30);
           basket.updateWorldMatrix(true,false);end.set(...slots[f.slot]);basket.localToWorld(end);
-          f.object.position.lerpVectors(f.start,end,t);f.object.position.y+=Math.sin(Math.PI*t)*.5;
+          f.object.position.lerpVectors(f.start,end,t);f.object.position.y+=easedHop(t,.5);
           if(t===1){f.state='stored';f.object.visible=false;stored[f.slot].visible=true;}
         }
       }
