@@ -7,6 +7,7 @@ Phase 6E baseline for the toddler-oriented Kids World. The previous exploration-
 | Area | Scene | Total meshes | Visible meshes | Total triangles | Visible triangles | Unique mesh geometries | Unique mesh materials |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Flower Garden | Rabbit Hill | 291 | 228 | 59,354 | 54,156 | 25 | 43 |
+| Flower Garden | Windmill Meadow (3A) | 70 | 70 | 65,298 | 65,298 | 8 | 7 |
 
 Visible counts exclude hidden ancestors but not camera frustum culling. Instanced triangle counts include instance multiplicity. These are scene graph measures, not renderer draw calls.
 
@@ -19,6 +20,7 @@ Run `node scripts/benchmark-scenes.mjs`. The script loads each scene individuall
 | Scene | Build median | Update median | Update P95 | Unload median | Samples |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Rabbit Hill | 32.227 ms | 0.013 ms | 0.041 ms | 0.883 ms | 1,500 |
+| Windmill Meadow (3A) | 32.721 ms | 0.061 ms | 0.156 ms | 0.400 ms | 1,500 |
 
 These historical Node timings cover CPU updates at a simulated timestep. Use the browser run below for rendered frame cadence and WebGL counters.
 
@@ -187,3 +189,7 @@ Shared factories preserve the existing scene geometry and material sharing. The 
 | Duck Pond | 224 | 65,173 | 211 | 62,053 | 17 | 59 |
 
 CPU update medians unchanged (Rabbit Hill 0.018 ms, Duck Pond 0.016 ms). Build medians 38.757 → 38.733 ms and 17.345 → 26.927 ms; update P95 0.072 → 0.083 ms and 0.048 → 0.084 ms respectively. Timing varies between runs; these are CPU samples, not device FPS or GPU timings. All 67 regression tests pass. Physical-device and visual checks remain pending.
+
+### Windmill Meadow Phase 3A
+
+Uses the wide-outdoor CORE camera and placement bounds (rear depth -6.2), native frustum culling, batched static vegetation and mountains, one instanced wind mesh, and a cached soft-shadow overlay. No player collision or separate distance gate: the ambient wind and drifting clouds are continuous nearby visual elements and only run in the active scene. CPU benchmark and scene lifecycle tests completed; mobile GPU/FPS and visual framing remain to be measured. Inventory, animal behavior, and cinematic are deferred to later phases.
