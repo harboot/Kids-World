@@ -1,3 +1,4 @@
+import {pondPoint} from './duck-pond-terrain.js';
 import {addPondExtras} from './duck-pond-extras.js';
 import {createWillowModel} from '../../core/objects/willow.js';
 import {createLilyGeometries,createWaterLilyModel} from '../../core/objects/water-lily.js';
@@ -13,12 +14,12 @@ export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,bat
   const common={scene,mesh,matte,round,box,treeGeo,batchParts},actorsGeo=createPondAnimalGeometries(THREE);
   const animalOptions={parent:scene,mesh,matte,batchParts,...actorsGeo};
   const targets=[],records=[];
-  function add(id,object,allowed,footprint,x,z,{margin,arenaMargin,positionOffset=0,yaw=0}={}){
+  function add(id,object,allowed,footprint,x,z,{margin,arenaMargin,positionOffset=0,yaw=0,onPlaced}={}){
     object.rotation.y=yaw;
     const target=surfacePlacement.createTarget({id,sceneId:'duck-pond',object,surface:placementSurface,
-      allowed,footprint,margin,arenaMargin,positionOffset});
+      allowed,footprint,margin,arenaMargin,positionOffset,onPlaced});
     if(!target.place(new THREE.Vector3(x,0,z)))throw new Error('No valid Duck Pond home for '+id);
-    targets.push(target);records.push({target,home:object.position.clone(),yaw});
+    targets.push(target);records.push({target,home:object.position.clone(),yaw:object.rotation.y});
     return target;
   }
   const mother=createDuckModel(THREE,{...animalOptions,name:'Mother duck',scale:1.13});
@@ -39,7 +40,12 @@ export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,bat
   const dragonfly=createDragonflyModel(THREE,{parent:lilyGroup,mesh,matte,round});
   add('pond-lily-1',lilyGroup,'water',.98,-1.8,2.6,{positionOffset:.025});
   const bench=createParkBenchModel(THREE,{...common,parent:scene});
-  add('pond-bench',bench,['land','shore'],.83,4.7,-3.55,{yaw:-.35});
+  const [centerX,centerZ]=pondPoint(0,0);
+  const facePond=()=>{bench.rotation.y=Math.atan2(centerX-bench.position.x,centerZ-bench.position.z);bench.updateMatrixWorld(true);};
+  const benchTarget=add('pond-bench',bench,['land','shore'],.83,4.7,-3.55,{onPlaced:facePond});
+  benchTarget.onDragMove=facePond;
+  // DragDrop restores the old position before resolving a drop or cancelling.
+  benchTarget.onDragState=active=>{if(!active)facePond();};
   const willow=createWillowModel(THREE,{...common,parent:scene});willow.scale.setScalar(.90);
   add('pond-willow',willow,['land','shore'],.49,3.1,-5.25,{arenaMargin:.6,yaw:.12});
   for(const [i,x,z] of [[1,-3.5,-5.25],[2,6.7,-4.6]]){
