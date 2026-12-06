@@ -73,3 +73,13 @@ fills world-space eye and look vectors and returns false when unavailable.
 The game locks interaction while riding and restores the pre-ride pose on
 completion, explicit exit, pause, or scene change. The scene retains its own
 mechanical state, not the camera session.
+
+### Final integration checklist
+
+For a standalone wind-responsive playset, use one wind clock for the scene,
+advance it only in the active scene, and restore/reset its state together with
+the rotational and pendulum clocks. Use existing interaction callbacks for
+cinematic previews, but keep camera rides exclusive to gameplay. Validate
+assembled object bounds at the reference and ultrawide aspect ratios; check
+queue placement, collision snapping, decorative overlap, and scene-state
+round trips. Separate CPU scene-graph benchmarks from measured GPU/device FPS.

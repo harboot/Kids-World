@@ -199,3 +199,25 @@ Phase 3B adds twelve inventory roots (including grouped pinwheels, sunflowers, m
 Phase 3C adds repeatable, scene-local wildlife sequences with shared action clocks, bounded navigation for grass feeding, and preallocated bird/food meshes. Animations run only while active and visible; food routing is event-driven with a bounded retry interval. The fixed front-right source remains outside the 12-item queue. Regression covers dance, feeding both sheep on repeat drops, staggered nature reactions and state restoration. CPU benchmark updated; mobile GPU and visual checks remain pending.
 
 Phase 3D uses shared rotational, pendulum and wind-response clocks. Six rotors and the kite animate only while their roots are visible; the swing advances only during its timed interaction. All transforms reuse existing geometry; triangle counts are unchanged. The temporary ride uses the gameplay camera and restores the saved pose, with input locked during the ride. CPU benchmark and replay/cancellation tests passed; real-device visual and GPU checks remain pending.
+
+### Windmill Meadow Phase 3E — final integration
+
+Five-second CORE intro uses existing actions and resets under the fade. Home
+placement was adjusted to separate trees, pinwheels, sheep and sunflowers.
+Regression checks verify the assembled bounds (including grass supply) at
+16:9 and 2.4:1, animation preview, queue reset, and first-visit completion.
+Existing placement, collision, drag/drop, persistence and ride tests remain
+in the full suite.
+
+CPU-only Node v24.22.3, five builds and 1,500 update samples per scene;
+assembled scene, before the queue hides objects:
+
+| Scene | Visible meshes | Visible triangles | Build median (ms) | Update median (ms) | Update P95 (ms) | Unload median (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| Rabbit Hill | 228 | 54,156 | 40.249 | 0.025 | 0.080 | 1.733 |
+| Duck Pond | 211 | 62,053 | 20.231 | 0.017 | 0.046 | 1.328 |
+| Windmill Meadow | 242 | 97,109 | 57.296 | 0.071 | 0.184 | 1.682 |
+
+No WebGL/GPU timing or actual device FPS was measured. Real-device visual
+review remains pending; camera projection is a geometric check, not a
+rendered screenshot.

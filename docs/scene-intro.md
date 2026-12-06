@@ -25,3 +25,12 @@ animations and its reset implementation; no duplicative models are needed.
 Reduced motion keeps the normal camera. The session state records completed introductions, so rebuilt scenes are
 not introduced again. Export and benchmark use the assembled scene without
 playing its intro.
+
+## Windmill Meadow (Phase 3E)
+
+The five-second opening uses the assembled scene with a subtle camera offset,
+then existing tap actions preview gust-driven rotors, a dancing sheep, birds,
+sunflower growth, butterfly flight, mushrooms and kite flight. Do not invoke
+camera-ride actions from intro cues; the intro owns the camera until gameplay.
+The final fade resets all action clocks, wind and object homes before the
+12-item queue appears. Completion survives scene changes through CORE state.
