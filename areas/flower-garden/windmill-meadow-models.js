@@ -35,11 +35,15 @@ export function createMeadowModels(THREE,{scene,mesh,matte,round,facet,batchPart
     batchParts(g);return g;
   }
   function pinwheels(){
-    const g=root('Three colorful pinwheels');
-    const colors=[[0xf36b72,0xffd35c],[0x62bce8,0x7ac878],[0xb58be9,0xf4a2c3]];
-    for(let i=0;i<3;i++){
-      const stick=addGroup(THREE,g,'Small windmill '+(i+1),(i-1)*.78,0,(i%2)*.24);
-      const h=1.03+i*.15;
+    const g=root('Five colorful pinwheels');
+    const colors=[[0xf36b72,0xffd35c],[0x62bce8,0x7ac878],[0xb58be9,0xf4a2c3],[0xf5a34a,0xfff1b8],[0x37b7ac,0xf18cb8]];
+    // Staggered compact cluster, with five independently scaled rotors and poles.
+    const layout=[[-.70,.26,.78],[-.45,-.32,1.13],[.10,.30,.63],[.42,-.34,1.28],[.78,.18,.94]];
+    for(let i=0;i<layout.length;i++){
+      const [x,z,size]=layout[i];
+      const stick=addGroup(THREE,g,'Small windmill '+(i+1),x,0,z);
+      stick.scale.setScalar(size);
+      const h=1.15;
       part(stick,cyl,wood,0,h/2,0,.075,h,.075);
       const rotor=addGroup(THREE,stick,'Small windmill rotor',0,h,.045);
       for(let j=0;j<4;j++){

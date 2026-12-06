@@ -13,7 +13,9 @@ test('all twelve meadow objects have group previews and future animation pivots'
   assert.deepEqual(items.map(e=>e.id),ids);
   const [mill,pins,sheep,lamb,sun1,sun2,,,swing,kid,,flowers]=items.map(e=>e.object);
   assert.equal(mill.getObjectsByProperty('name','Windmill sail').length,4);
-  assert.equal(pins.getObjectsByProperty('name','Small windmill rotor').length,3);
+  const rotors=pins.getObjectsByProperty('name','Small windmill rotor');
+  assert.equal(rotors.length,5);
+  assert.equal(new Set(rotors.map(rotor=>rotor.parent.scale.x)).size,5);
   assert.ok(lamb.scale.x<sheep.scale.x);
   for(const object of [sheep,lamb])assert.equal(object.getObjectsByProperty('name','Sheep leg').length,4);
   for(const object of [sun1,sun2])assert.equal(object.getObjectsByProperty('name','Sunflower').length,7);
