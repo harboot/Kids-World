@@ -1,5 +1,5 @@
 {
-  "version": "bdeb76dbddc65f44bb45fb1bee935001abbe327f7f6aa8c5612c9f8fab274815",
+  "version": "2b90d71d661261520e9fd5a291b77dd64aed0b85b4fba21e46cded27edf995c2",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "1e3b1ebf41c74c8e3203cb77e06934ea88f98bc74a8004da371756d5f35d1469"
+      "revision": "7d65d3a006194a331969e047ba2e1bd3b74531ddb61b2a22ce152571ac4bb886"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -15,11 +15,11 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-characters.js",
-      "revision": "a236b73639100bf52af82595e9b360db4d083990c8a67b00d340e6f050605dc8"
+      "revision": "a18ccc1a4c39e025e3159f8669f4e4f34cc73d5a830c1a672af8eb48117aff1a"
     },
     {
       "path": "./areas/flower-garden/duck-pond-extras.js",
-      "revision": "9874f15b21e9c1a59b3b0e1e3e8b8708ef98a7df689e772561388f8bcc090be8"
+      "revision": "264fbe6f6ac66840b7bf87f3b1be8f8dac3f6dcaf04b5813e821a7eeb0fc65f0"
     },
     {
       "path": "./areas/flower-garden/duck-pond-food.js",
@@ -27,11 +27,11 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-gameplay.js",
-      "revision": "dbb54cfbc82235391b3cc09ab142edaaa8464e8d858af694fdab66fdaf27cc01"
+      "revision": "33df7d11c1beb7ee20329f6afc11c0f553b6119d620f507baad0ce381b881ffd"
     },
     {
       "path": "./areas/flower-garden/duck-pond-navigation.js",
-      "revision": "5c485b3a8b432f528c19264d56e2d4c443ed4666e1e0d058ac75adbf5bc302e1"
+      "revision": "7f717971dea7ef08d760da5b7b2a2153fa64ec24d0e1684f083fb7fd813bbd34"
     },
     {
       "path": "./areas/flower-garden/duck-pond-objects.js",
@@ -71,7 +71,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-apples.js",
-      "revision": "e0ffeb3f3c46d40b4665e7ba7b1cac5f62853dc67315e5374ee9a5a7a56e5c05"
+      "revision": "9613006463f304da8a405180153b32e87405c2c2604aa9fb01a08088a7a5b4ed"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-carrots.js",
@@ -83,15 +83,15 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-hive.js",
-      "revision": "1e0a110bfeebc3472d16e54bdbb6693507b894cf2e9157871f25c844699921f7"
+      "revision": "3a5e111b137eea93fee26deac797f14110adbfd19551dc9909c4c78fcf9b3e4a"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
-      "revision": "6ee5fb1cc3d3eba804971000fef6870787591e12dd4b66c692e22f5ee3eee600"
+      "revision": "15189f9277e5c36656a57798e1827cdd923a7f95ccb7bee8e27ef561409e2d47"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-rabbit-pose.js",
-      "revision": "f06eb3bcd7c3e5ea99c874503705c08d6bdca31c0a80e1fd3db4c1719fa05464"
+      "revision": "4dcbe13c0ec2aa2d730415729f94031b365757e9bc57e4dc6989446eee3eb6d6"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
@@ -108,6 +108,14 @@
     {
       "path": "./assets/icons/icon-512.png",
       "revision": "b27df2db398c99e96cdd44cb6e307c720bda68b5d734da43d0dc53507440f0d7"
+    },
+    {
+      "path": "./core/animal-motion.js",
+      "revision": "803ffc53814f0b396177d421d18aa62c5ad9c4039d2613f9785ec6a09f5d8649"
+    },
+    {
+      "path": "./core/animal-navigation.js",
+      "revision": "ba7a393bb1d4ec3fced7507ec53488e12a3ec7ec92948e89e53d90a31e72999d"
     },
     {
       "path": "./core/area-picker.js",
@@ -146,6 +154,10 @@
       "revision": "98cc457fd52fffedfde4991329bae9ce4ad5eef03050efcd3c5b43366dc1cb78"
     },
     {
+      "path": "./core/interaction-sequence.js",
+      "revision": "360b6809f29863253f1b2e2284d93122fee7663987f5feea99a7ed4fc532fc79"
+    },
+    {
       "path": "./core/interactive-clouds.js",
       "revision": "fdd9267846995a7d2bf98a6b4fe93b19761e7469b0e9914da6303211b27eb0bd"
     },
@@ -155,7 +167,7 @@
     },
     {
       "path": "./core/object-animation.js",
-      "revision": "83d54c55621f95ac37d522e320172469f09323fe32eb8d7ad4b6ae843a80f471"
+      "revision": "25d187e28cd41d96164dc34194e9d6107cd00536a80151180653a90f25803ba3"
     },
     {
       "path": "./core/object-attraction.js",
