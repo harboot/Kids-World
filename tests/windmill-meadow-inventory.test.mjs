@@ -7,8 +7,8 @@ import {captureSceneState,restoreSceneState} from '../core/scene-state.js';
 import {createObjectPreviewCamera} from '../core/renderer.js';
 
 const make=()=>createWindmillMeadowScene(THREE,{reducedMotion:()=>true});
-const ids=['windmill','pinwheels','sheep','lamb','sunflowers-1','sunflowers-2','tree-1','tree-2','swing-tree','kite-child','mushrooms','flowers-butterfly'].map(x=>'meadow-'+x);
-test('all twelve meadow objects have group previews and future animation pivots',()=>{
+const ids=['windmill','pinwheels','sheep','lamb','sunflowers-1','sunflowers-2','tree-1','tree-2','swing-tree','kite-child','mushrooms','flowers-butterfly','wind-chimes','scarecrow'].map(x=>'meadow-'+x);
+test('all fourteen meadow objects have group previews and future animation pivots',()=>{
   const r=make(),items=validateObjectQueue(r.objectQueue,r.scene);
   assert.deepEqual(items.map(e=>e.id),ids);
   const [mill,pins,sheep,lamb,sun1,sun2,,,swing,kid,,flowers]=items.map(e=>e.object);

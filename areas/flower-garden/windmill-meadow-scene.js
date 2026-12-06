@@ -18,11 +18,11 @@ export const meadowGround = (x,z) =>
   1.05*Math.exp(-(((x-7)/5)**2+((z+7)/5)**2));
 export const meadowPathX = z => -.9+2.1*Math.sin((z+1)*.32);
 
-export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reducedMotion,startSceneRide}={}){
+export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reducedMotion,startSceneRide,playCue}={}){
   scene.name='Windmill Meadow standalone scene';
   scene.background=new THREE.Color(0xf6ad79);
   scene.fog=new THREE.Fog(0xf4b38b,29,65);
-  scene.add(new THREE.HemisphereLight(0xffdab0,0x8c9562,2.1));
+  const ambient=new THREE.HemisphereLight(0xffdab0,0x8c9562,2.1);scene.add(ambient);
   const sunlight=new THREE.DirectionalLight(0xffb66b,2.3);
   sunlight.position.set(-3,7,-24);scene.add(sunlight);
   const random=seededRandom(3819),round=new THREE.IcosahedronGeometry(1,1);
@@ -94,7 +94,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
 
   const wind=createWindResponse({reducedMotion});
   const clock={get time(){return wind.travel;}};
-  const mechanics=addMeadowMechanics(THREE,{inventory,wind,startSceneRide});
+  const mechanics=addMeadowMechanics(THREE,{inventory,wind,startSceneRide,playCue});
   const clouds=createInteractiveClouds(THREE,{scene,sceneId:'windmill-meadow',mesh,matte,round,batchParts,clock,
     positions:[[-10,7.2,-17],[1,8.4,-21],[11,7.4,-17]],bounds:[-21,21],
     idPrefix:'move-meadow-cloud-',color:0xffd8bd,speed:.16,speedStep:.035});
@@ -109,7 +109,35 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.18,frequency:1.35});
   const pose=()=>{clouds.pose();poseWind(wind.time,wind.strength);};
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  const tapTargets=[...wildlife.tapTargets,...mechanics.tapTargets];
+  // Reversible sunset/night transition, independent of the reduced-motion wind clock.
+  const moon=mesh(round,new THREE.MeshBasicMaterial({color:0xf3edcf,fog:false}),8,13,-43,2.0,2.0,2.0);
+  moon.name='Meadow moon';
+  const starPoints=[],starRandom=seededRandom(117);
+  for(let i=0;i<80;i++)starPoints.push((starRandom()-.5)*100,10+starRandom()*23,-48-starRandom()*5);
+  const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPoints,3));
+  const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xfff2ce,size:.22,transparent:true,opacity:0,depthWrite:false,fog:false}));
+  stars.name='Meadow night stars';scene.add(stars);
+  const daySky=new THREE.Color(0xf6ad79),nightSky=new THREE.Color(0x17254b),
+    dayFog=new THREE.Color(0xf4b38b),nightFog=new THREE.Color(0x25385a),
+    dayLight=new THREE.Color(0xffb66b),nightLight=new THREE.Color(0x99b6ff),
+    dayAmbient=new THREE.Color(0xffdab0),nightAmbient=new THREE.Color(0x9ab4dc);
+  const shadowMaterial=scene.getObjectByName('Sunset shadows toward camera').material;
+  let night=0,nightTarget=0;
+  function poseSky(){
+    const k=night*night*(3-2*night);
+    scene.background.copy(daySky).lerp(nightSky,k);scene.fog.color.copy(dayFog).lerp(nightFog,k);
+    ambient.color.copy(dayAmbient).lerp(nightAmbient,k);ambient.intensity=2.1-1.0*k;
+    sunlight.color.copy(dayLight).lerp(nightLight,k);sunlight.intensity=2.3-1.95*k;
+    sun.position.y=10-17*k;sun.visible=night<.98;
+    moon.position.y=3+10*k;moon.visible=night>.35;
+    stars.visible=night>.25;stars.material.opacity=Math.max(0,(k-.25)/.75);
+    shadowMaterial.opacity=.46-.38*k;
+  }
+  poseSky();
+  const toggleSky=()=>{nightTarget=1-nightTarget;return true;};
+  const tapTargets=[...wildlife.tapTargets,...mechanics.tapTargets,
+    {id:'tap-meadow-sun',sceneId:'windmill-meadow',object:sun,onTap:()=>sun.visible&&toggleSky()},
+    {id:'tap-meadow-moon',sceneId:'windmill-meadow',object:moon,onTap:()=>moon.visible&&toggleSky()}];
   const previewTap=id=>tapTargets.find(t=>t.id==='tap-meadow-'+id).onTap();
   return template.complete({
     intro:{duration:5,cameraOffset:[-.85,.35,.45],cues:[
@@ -123,9 +151,9 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
     ]},
     tapTargets,dragTargets:[...inventory.dragTargets,...clouds.dragTargets,...wildlife.dragTargets],dropZones:[...inventory.dropZones,...wildlife.dropZones],
     inventory:{order:inventory.order,surface},
-    update(dt){if(wind.update(dt))pose();mechanics.update(dt);wildlife.update(dt);shadows.update();},
-    reset(){wind.reset();clouds.reset();inventory.reset();wildlife.reset();mechanics.reset();pose();shadows.update();},
-    captureState(){return {time:wind.time,wind:wind.captureState(),clouds:clouds.captureState(),wildlife:wildlife.captureState(),mechanics:mechanics.captureState()};},
-    restoreState(state){wind.restoreState(state.wind??{time:state.time,travel:state.time});clouds.restoreState(state.clouds);wildlife.restoreState(state.wildlife);mechanics.restoreState(state.mechanics);pose();shadows.update();},
+    update(dt){if(night!==nightTarget){night=nightTarget>night?Math.min(nightTarget,night+dt/4):Math.max(nightTarget,night-dt/4);poseSky();}if(wind.update(dt))pose();mechanics.update(dt);wildlife.update(dt);shadows.update();},
+    reset(){night=nightTarget=0;poseSky();wind.reset();clouds.reset();inventory.reset();wildlife.reset();mechanics.reset();pose();shadows.update();},
+    captureState(){return {night,nightTarget,time:wind.time,wind:wind.captureState(),clouds:clouds.captureState(),wildlife:wildlife.captureState(),mechanics:mechanics.captureState()};},
+    restoreState(state){night=Math.max(0,Math.min(1,state.night??0));nightTarget=state.nightTarget===1?1:0;poseSky();wind.restoreState(state.wind??{time:state.time,travel:state.time});clouds.restoreState(state.clouds);wildlife.restoreState(state.wildlife);mechanics.restoreState(state.mechanics);pose();shadows.update();},
   });
 }

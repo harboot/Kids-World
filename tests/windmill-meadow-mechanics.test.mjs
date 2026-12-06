@@ -51,3 +51,36 @@ test('kite stays connected to animated hand and responds to wind',()=>{
   assert.ok(a.distanceTo(hand.getWorldPosition(new THREE.Vector3()))<1e-6);
   assert.ok(b.distanceTo(kite.localToWorld(new THREE.Vector3(0,-.62,0)))<1e-6);
 });
+
+test('new chimes ring and scarecrow dances, then both can be replayed',()=>{
+  const cues=[],r=createWindmillMeadowScene(THREE,{playCue:(...args)=>cues.push(args)});place(r);
+  const chime=tap(r,'wind-chimes'),scare=tap(r,'scarecrow');
+  assert.ok(chime.onTap());assert.equal(cues.length,1);
+  assert.ok(scare.onTap());advance(r,.8);
+  assert.ok(chime.object.getObjectsByProperty('name','Chime pivot').some(p=>Math.abs(p.rotation.z)>.05));
+  assert.ok(Math.abs(scare.object.getObjectByName('Scarecrow dance pivot').rotation.z)>.05);
+  advance(r,7);assert.ok(Math.abs(scare.object.getObjectByName('Scarecrow dance pivot').rotation.z)<1e-8);
+  assert.ok(scare.onTap());assert.ok(chime.onTap());
+});
+test('kite is held before and after a fifteen-second flight; rotor boost is substantial',()=>{
+  const r=createWindmillMeadowScene(THREE);place(r);
+  const kid=tap(r,'kite-child'),kite=kid.object.getObjectByName('Kite flight pivot'),home=kite.position.clone();
+  advance(r,2);assert.ok(kite.position.distanceTo(home)<1e-8);
+  assert.ok(kid.onTap());advance(r,4);assert.ok(kite.position.y-home.y>2);
+  advance(r,6);assert.ok(kite.position.y-home.y>2);
+  advance(r,5.1);assert.ok(kite.position.distanceTo(home)<1e-8);
+  const base=Math.abs(r.captureState().mechanics.rotors[0][1]);assert.ok(tap(r,'windmill').onTap());advance(r,1);
+  assert.ok(Math.abs(r.captureState().mechanics.rotors[0][1])>base*2);
+  advance(r,8);assert.equal(r.captureState().mechanics.boost,0);
+});
+test('sunset transitions to night and moon returns to sunset, preserving state',()=>{
+  const r=createWindmillMeadowScene(THREE,{reducedMotion:()=>true}),day=r.scene.background.clone();
+  const sun=tap(r,'sun'),moon=tap(r,'moon');
+  assert.ok(sun.onTap());advance(r,4.2);
+  assert.ok(!sun.object.visible&&moon.object.visible);
+  assert.ok(r.scene.getObjectByName('Meadow night stars').visible);
+  assert.ok(!r.scene.background.equals(day));
+  const saved=r.captureState();r.reset();assert.ok(r.scene.background.equals(day));
+  r.restoreState(saved);assert.ok(moon.object.visible);assert.ok(moon.onTap());advance(r,4.2);
+  assert.ok(sun.object.visible&&!moon.object.visible&&r.scene.background.equals(day));
+});
