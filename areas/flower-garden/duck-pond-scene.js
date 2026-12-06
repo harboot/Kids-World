@@ -1,3 +1,4 @@
+import {createBenchView} from './duck-pond-bench-view.js';
 import {createArchedBridgeModel} from '../../core/objects/park-props.js';
 import { createSoftShadows } from '../../core/soft-shadows.js';
 import { createInteractiveClouds } from '../../core/interactive-clouds.js';
@@ -16,7 +17,7 @@ import { addDuckPondObjects } from './duck-pond-objects.js';
 import { createGardenBatcher } from './garden-batches.js';
 import { buildDuckPondTerrain,pondPoint,pondRadius } from './duck-pond-terrain.js';
 
-export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion,signal,playCue}={}) {
+export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion,signal,playCue,startSceneRide}={}) {
   scene.name='Duck Pond standalone scene';
   scene.background=new THREE.Color(0xb8e1f4);
   scene.fog=new THREE.Fog(0xb8e1f4,27,56);
@@ -151,6 +152,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       {...spec('pond-fisherman',.31,.42),heightAt:(x,z)=>deckY(z)+.075},
     ]});
   const previewTap=id=>gameplay.tapTargets.find(t=>t.id===id).onTap();
+  const bench=byId('pond-bench'),benchView=createBenchView(THREE,bench);
   return template.complete({
     music:pondMusic,
     intro:{duration:5,cameraOffset:[-1.15,.85,.6],cues:[
@@ -162,7 +164,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     dragTargets:[...objects.dragTargets,...gameplay.dragTargets,...characters.fixedTargets,...clouds.dragTargets],dropZones:[...objects.dropZones,...gameplay.dropZones,fixedZone],
     inventory:{order:[...objects.order,...characters.fixedTargets.map(t=>t.id)],surface:placementSurface},
     // Tapping the pond shows the same bounded ripple used by future actors.
-    tapTargets:[...gameplay.tapTargets,...characters.tapTargets,...objects.extras.tapTargets,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
+    tapTargets:[...gameplay.tapTargets,...characters.tapTargets,...objects.extras.tapTargets,{id:'tap-pond-bench',sceneId:'duck-pond',object:bench,silent:true,onTap(){return bench.visible&&startSceneRide?.(benchView)===true;}},{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
       const p=hit?.point;if(!p||!surfacePlacement.allows(p.x,p.z,'water'))return false;
       const accepted=ripples.emit(p.x,p.z);
       if(accepted)playPondSound(playCue,pondSounds.ripple,p);

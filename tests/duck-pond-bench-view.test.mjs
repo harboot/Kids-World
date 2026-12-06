@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import {createBenchView} from '../areas/flower-garden/duck-pond-bench-view.js';
+import {createSceneRide} from '../core/scene-ride.js';
+test('bench POV follows placement, turns left and right, and restores the camera',()=>{
+  const bench=new THREE.Group();bench.position.set(3,.2,-4);bench.rotation.y=.7;
+  const config=createBenchView(THREE,bench),eye=new THREE.Vector3(),look=new THREE.Vector3();
+  const sample=time=>{assert.equal(config.sample(eye,look,{time}),true);return bench.worldToLocal(look.clone()).x;};
+  assert.ok(sample(2.6)>2);assert.ok(sample(5.4)<-2);assert.ok(Math.abs(sample(6.85))<1e-8);
+  assert.ok(eye.distanceTo(bench.localToWorld(new THREE.Vector3(0,1.12,.12)))<1e-8);
+  const camera=new THREE.PerspectiveCamera();camera.position.set(0,4,10);camera.lookAt(0,1,-2);
+  const pos=camera.position.clone(),rot=camera.quaternion.clone();
+  const ride=createSceneRide(THREE,{camera});
+  assert.equal(ride.start(config),true);assert.equal(ride.start(config),false);
+  ride.update(2.6);assert.ok(camera.position.distanceTo(eye)<1e-8);
+  ride.update(6);assert.equal(ride.active,false);assert.ok(camera.position.equals(pos));assert.ok(camera.quaternion.equals(rot));
+  ride.start(config);ride.update(2);ride.cancel();assert.ok(camera.position.equals(pos));
+  bench.visible=false;assert.equal(config.sample(eye,look,{time:2}),false);
+});

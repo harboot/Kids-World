@@ -22,7 +22,7 @@ export function createSceneRide(THREE,{camera,setActive=()=>{},invalidate=()=>{}
       if(!run||!Number.isFinite(dt)||dt<=0)return;
       const r=run;r.time=Math.min(r.duration,r.time+dt);
       if(r.time>=r.duration){finish();return;}
-      if(r.sample(eye,look)===false){finish();return;}
+      if(r.sample(eye,look,{time:r.time,duration:r.duration,transition:r.transition})===false){finish();return;}
       helper.position.copy(eye);helper.lookAt(look);desired.copy(helper.quaternion);
       const k=reducedMotion()?1:smooth(Math.min(r.time/r.transition,(r.duration-r.time)/r.transition));
       camera.position.lerpVectors(startPosition,eye,k);camera.quaternion.slerpQuaternions(startRotation,desired,k);
