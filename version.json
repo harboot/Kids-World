@@ -1,5 +1,5 @@
 {
-  "version": "a091b6320ba876498a69ef4bad095450825b574607e35b707c2936a8173c2235",
+  "version": "cc65cc2242d5c9272a31e42a11310ecbb4b893121e0fa1f8fb9a1be2814d1c2a",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "89127d9513773b37a49ebe12c713ac3af27b72ca12e9f04d35f6791b73321863"
+      "revision": "b1e496d4f1ad687a43b2cfe5f63bca79ccee6a761da910581325e7fcc25076cd"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -106,12 +106,16 @@
       "revision": "9f00b6d0efe3e9ab768f5b2ec2f754e9f5a687fdfa2b41353306de30b5240699"
     },
     {
+      "path": "./areas/flower-garden/windmill-meadow-mechanics.js",
+      "revision": "1f38b9bf4d6c606008818bafb1e1f522c3acce0b98cabc8b024a29a1e5e87c8d"
+    },
+    {
       "path": "./areas/flower-garden/windmill-meadow-models.js",
       "revision": "7e7b200c5c06c02d5ce36307be98947b3817c78ea4422c219dacb58e311c4876"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-scene.js",
-      "revision": "4240d9940e0d20062971b440baed0c7d68e5948dee5c5ccc1fd437242615e056"
+      "revision": "6fb0fee4a37cb9e652d0db2967c481ec0ec14a441728109111977dce82566a8c"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-wildlife.js",
@@ -159,7 +163,7 @@
     },
     {
       "path": "./core/environment-animation.js",
-      "revision": "1efc04b8b7aa1815e139e423ab78200594999f6c6df7d9960ff7f953a0c91538"
+      "revision": "8d7c11d543b10ff512a31fec25a2cc0f09299ad3ff0afe698eef857111346ebf"
     },
     {
       "path": "./core/frame-meter.js",
@@ -167,7 +171,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "d88053219f1f997f5e0b004161f0dfffafe8ff848b6ab174583f12598cda0160"
+      "revision": "3da3337275825d9badb9d2476a98d8b59be11e3f4ab4904313f1abfd671ce8f5"
     },
     {
       "path": "./core/geometry.js",
@@ -224,6 +228,10 @@
     {
       "path": "./core/interactive-scenes.js",
       "revision": "a252b6faa0682e3d055c2a037524699d294116b1d01b51520d05ac5e5c1a004a"
+    },
+    {
+      "path": "./core/mechanical-animation.js",
+      "revision": "1f5cbc0282750c985af14650a45f1e69290cbdd1e38e7b26e295b2472ffa8cdf"
     },
     {
       "path": "./core/object-animation.js",
@@ -322,6 +330,10 @@
       "revision": "327662d74e0af7bd5b0f03d5722ac34081581401865fef71ce14859de87fbc2a"
     },
     {
+      "path": "./core/scene-ride.js",
+      "revision": "57ad3d558d872ae7944f4fbbe9411e87872bf4db9ecbccb0bf776a526ee27a16"
+    },
+    {
       "path": "./core/scene-state.js",
       "revision": "3d42b6e085038e7b46919924bde6e09cc8b776af7f256c9d5964b485080af9f0"
     },
@@ -355,7 +367,7 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "8034ad4501e40ade3a1edd86afc2581e798ba7b189c15e66107244c703e20c60"
+      "revision": "62f109301408b5330df49a9052aa8b95f76a371697b4b10d82eaafb7b56fc502"
     },
     {
       "path": "./game.js",
@@ -363,7 +375,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "2429a3e193fe99d7e3bf7618b14c40301831da97a54f7171382ef4c27ecabbb8"
+      "revision": "36c8fce058ea10e169193548bf7185a62e1a2eece8dc05bec6c08c0218dd168b"
     },
     {
       "path": "./manifest.webmanifest",
@@ -399,7 +411,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "fc00456bf1e97c3454c33845a3edba57da796656504c61372b9ca423397296f1"
+      "revision": "84575bbc7eadeb8567b9a57c79f7a00e53341267e47f690607217fa2409776af"
     },
     {
       "path": "./vendor/three.LICENSE",

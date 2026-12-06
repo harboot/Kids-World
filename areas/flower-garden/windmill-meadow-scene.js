@@ -1,11 +1,13 @@
 import { addGroup, addMesh } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
-import { createEnvironmentClock, createInstancedWind } from '../../core/environment-animation.js';
+import { createInstancedWind } from '../../core/environment-animation.js';
 import { createInteractiveClouds } from '../../core/interactive-clouds.js';
 import { createSoftShadows } from '../../core/soft-shadows.js';
 import { buildMeadowShrub, createWindBladeGeometry } from '../../core/objects/vegetation.js';
 import { buildMeadowTree, createMeadowTreeGeometries } from '../../core/objects/trees.js';
+import {createWindResponse} from '../../core/mechanical-animation.js';
+import {addMeadowMechanics} from './windmill-meadow-mechanics.js';
 import {addMeadowWildlife} from './windmill-meadow-wildlife.js';
 import {addMeadowInventory} from './windmill-meadow-inventory.js';
 import { createGardenBatcher } from './garden-batches.js';
@@ -16,7 +18,7 @@ export const meadowGround = (x,z) =>
   1.05*Math.exp(-(((x-7)/5)**2+((z+7)/5)**2));
 export const meadowPathX = z => -.9+2.1*Math.sin((z+1)*.32);
 
-export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reducedMotion}={}){
+export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reducedMotion,startSceneRide}={}){
   scene.name='Windmill Meadow standalone scene';
   scene.background=new THREE.Color(0xf6ad79);
   scene.fog=new THREE.Fog(0xf4b38b,29,65);
@@ -90,7 +92,9 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   const shadows=createSoftShadows(THREE,{scene,ground:meadowGround,objects:shadowSpecs,
     name:'Sunset shadows toward camera',color:0x584630,opacity:.46});
 
-  const clock=createEnvironmentClock(reducedMotion);
+  const wind=createWindResponse({reducedMotion});
+  const clock={get time(){return wind.travel;}};
+  const mechanics=addMeadowMechanics(THREE,{inventory,wind,startSceneRide});
   const clouds=createInteractiveClouds(THREE,{scene,sceneId:'windmill-meadow',mesh,matte,round,batchParts,clock,
     positions:[[-10,7.2,-17],[1,8.4,-21],[11,7.4,-17]],bounds:[-21,21],
     idPrefix:'move-meadow-cloud-',color:0xffd8bd,speed:.16,speedStep:.035});
@@ -103,14 +107,14 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   const grass=new THREE.InstancedMesh(createWindBladeGeometry(THREE),matte(0x839f45),blades.length);
   grass.name='Meadow gentle wind grass';grass.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(grass);
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.18,frequency:1.35});
-  const pose=()=>{clouds.pose();poseWind(clock.time);};
+  const pose=()=>{clouds.pose();poseWind(wind.time,wind.strength);};
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
   return template.complete({
-    tapTargets:wildlife.tapTargets,dragTargets:[...inventory.dragTargets,...clouds.dragTargets,...wildlife.dragTargets],dropZones:[...inventory.dropZones,...wildlife.dropZones],
+    tapTargets:[...wildlife.tapTargets,...mechanics.tapTargets],dragTargets:[...inventory.dragTargets,...clouds.dragTargets,...wildlife.dragTargets],dropZones:[...inventory.dropZones,...wildlife.dropZones],
     inventory:{order:inventory.order,surface},
-    update(dt){if(clock.update(dt))pose();wildlife.update(dt);shadows.update();},
-    reset(){clock.reset();clouds.reset();inventory.reset();wildlife.reset();pose();shadows.update();},
-    captureState(){return {time:clock.time,clouds:clouds.captureState(),wildlife:wildlife.captureState()};},
-    restoreState(state){clock.restore(state.time);clouds.restoreState(state.clouds);wildlife.restoreState(state.wildlife);pose();shadows.update();},
+    update(dt){if(wind.update(dt))pose();mechanics.update(dt);wildlife.update(dt);shadows.update();},
+    reset(){wind.reset();clouds.reset();inventory.reset();wildlife.reset();mechanics.reset();pose();shadows.update();},
+    captureState(){return {time:wind.time,wind:wind.captureState(),clouds:clouds.captureState(),wildlife:wildlife.captureState(),mechanics:mechanics.captureState()};},
+    restoreState(state){wind.restoreState(state.wind??{time:state.time,travel:state.time});clouds.restoreState(state.clouds);wildlife.restoreState(state.wildlife);mechanics.restoreState(state.mechanics);pose();shadows.update();},
   });
 }

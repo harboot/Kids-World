@@ -15,9 +15,9 @@ export function wrappedDrift(origin,time,speed,min,max){
 /** Wind bends anchored blades; reuse a single transform and existing instance buffers. */
 export function createInstancedWind(THREE,batch,blades,{width=.065,amplitude=.22,frequency=2.1}={}){
   const dummy=new THREE.Object3D();
-  return time=>{
+  return (time,strength=1)=>{
     blades.forEach((b,i)=>{
-      const lean=b.lean+amplitude*Math.sin(time*frequency+b.x*.65+b.z*.33+b.phase*.3);
+      const lean=b.lean+amplitude*strength*Math.sin(time*frequency+b.x*.65+b.z*.33+b.phase*.3);
       dummy.position.set(b.x+Math.sin(lean)*b.h*.35,b.y+b.h*.46,b.z);
       dummy.rotation.set(.06*Math.sin(time*1.7+b.phase),0,-lean);
       dummy.scale.set(width,b.h,width);dummy.updateMatrix();batch.setMatrixAt(i,dummy.matrix);
