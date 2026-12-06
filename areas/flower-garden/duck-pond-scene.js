@@ -1,10 +1,11 @@
-import { createRabbitHillShadows } from './rabbit-hill-shadows.js';
+import { createSoftShadows } from '../../core/soft-shadows.js';
+import { createInteractiveClouds } from '../../core/interactive-clouds.js';
 import { addGroup,addMesh } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createWaterRippleEngine } from '../../core/water-surface.js';
 import { createSurfacePlacement } from '../../core/surface-placement.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
-import { createEnvironmentClock,wrappedDrift,createInstancedWind } from '../../core/environment-animation.js';
+import { createEnvironmentClock,createInstancedWind } from '../../core/environment-animation.js';
 import { buildMeadowFlower,buildMeadowShrub,createWindBladeGeometry } from '../../core/objects/vegetation.js';
 import { createMeadowTreeGeometries,buildMeadowTree,meadowTreeTrunkRadius } from '../../core/objects/trees.js';
 import { pondMusic,pondSounds,playPondSound } from './duck-pond-audio.js';
@@ -26,7 +27,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   const mesh=(geo,mat,x,y,z,sx,sy,sz,parent=scene)=>addMesh(THREE,parent,geo,mat,x,y,z,sx,sy,sz);
   const batchParts=createGardenBatcher(THREE),rand=seededRandom(2931);
   const {ground,water,placementSurface}=buildDuckPondTerrain(THREE,{scene,matte});
-  const template=createSceneTemplate({id:'duck-pond',title:'Duck Pond',renderScene:scene,ground,framing:{verticalFov:68},arena:{minZ:-6.2,maxHalfWidth:9.5,taper:1.12}});
+  const template=createSceneTemplate({id:'duck-pond',title:'Duck Pond',renderScene:scene,ground,preset:'wide-outdoor',arena:{minZ:-6.2}});
   const surfacePlacement=createSurfacePlacement(THREE,{constrainArena:template.constrainPosition,ground,water,shoreWidth:.82});
   const ripples=createWaterRippleEngine(THREE,{parent:scene,water,reducedMotion,ambient:[
     {x:-.25,z:-1.35,radius:.90,duration:3.8,phase:.32},
@@ -129,12 +130,11 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   }
   batchParts(flowers);
 
-  const clouds=[[-12,7,-14],[-1,7.8,-18],[12,7.2,-14]].map(([x,y,z],i)=>{
-    const g=addGroup(THREE,scene,'Drifting pond cloud',x,y,z);
-    for(const [dx,dy,s] of [[-1.2,0,.85],[0,.28,1.2],[1.2,-.06,.85],[.35,-.16,.94]])
-      mesh(round,matte(0xf8fcff),dx,dy,0,s*1.4,s*.65,s*.75,g);
-    batchParts(g);return {g,x,initialX:x,y,z,dragging:false,speed:.19+.045*i};
-  });
+  const clock=createEnvironmentClock(reducedMotion);
+  const clouds=createInteractiveClouds(THREE,{scene,sceneId:'duck-pond',mesh,matte,round,batchParts,clock,
+    positions:[[-12,7,-14],[-1,7.8,-18],[12,7.2,-14]],idPrefix:'move-pond-cloud-',
+    name:()=> 'Drifting pond cloud',bounds:[-24,24],speed:.19,speedStep:.045,
+    lobes:[[-1.2,0,.85],[0,.28,1.2],[1.2,-.06,.85],[.35,-.16,.94]],scale:[1.4,.65,.75]});
   const blades=[];
   for(let i=0;i<75;i++){
     const [x,z]=pondPoint(rand()*Math.PI*2,1.32+rand()*.34);
@@ -144,17 +144,12 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   const grass=new THREE.InstancedMesh(createWindBladeGeometry(THREE),matte(0x5d9e4e),blades.length);
   grass.name='Gentle pond-side wind';grass.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(grass);
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.16,frequency:1.65});
-  const clock=createEnvironmentClock(reducedMotion);
   function pose(){
     const time=clock.time;
-    for(const c of clouds)if(!c.dragging)c.g.position.x=wrappedDrift(c.x,time,c.speed,-24,24);
+    clouds.pose();
     poseWind(time);
   }
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  const cloudTargets=clouds.map((c,i)=>({id:'move-pond-cloud-'+i,sceneId:'duck-pond',object:c.g,
-    constrainPosition(p){p.x=Math.max(-24,Math.min(24,p.x));p.y=c.y;p.z=c.z;return p;},
-    onDragState(active){c.dragging=active;},
-    onDropPosition(p){c.x=p.x-clock.time*c.speed;c.g.position.x=p.x;return true;}}));
   const {minZ,maxZ}=template.arena;
   const arenaContains=(x,z,r)=>z>=minZ+r-1e-7&&z<=maxZ-r+1e-7&&Math.abs(x)<=template.horizontalLimit(z)-r+1e-7;
   const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement,water,ripples,playCue,reducedMotion});
@@ -163,7 +158,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   const gameplay=addDuckPondGameplay(THREE,{scene,objects,arenaContains,mesh,box,round,facet,matte,batchParts,ground,water,placementSurface,surfacePlacement,ripples,reducedMotion,signal,playCue});
   const byId=id=>[...objects.dragTargets,...characters.fixedTargets].find(t=>t.id===id).object;
   const spec=(id,rx,rz,dx=0,dz=0)=>({object:byId(id),rx,rz,dx,dz});
-  const shadows=createRabbitHillShadows(THREE,{scene,ground,name:'Duck Pond soft object shadows',
+  const shadows=createSoftShadows(THREE,{scene,ground,name:'Duck Pond soft object shadows',
     heightAt:(x,z)=>water.contains(x,z)?water.height+.012:ground(x,z)+.075,
     objects:[...shadowSpecs,
       spec('pond-willow',1.85,1.40,.42,-.20),
@@ -186,7 +181,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       {at:1.45,run:()=>previewTap('tap-pond-frog')},
       {at:2.65,run:()=>previewTap('tap-pond-lily-1')},
     ]},
-    dragTargets:[...objects.dragTargets,...gameplay.dragTargets,...characters.fixedTargets,...cloudTargets],dropZones:[...objects.dropZones,...gameplay.dropZones,fixedZone],
+    dragTargets:[...objects.dragTargets,...gameplay.dragTargets,...characters.fixedTargets,...clouds.dragTargets],dropZones:[...objects.dropZones,...gameplay.dropZones,fixedZone],
     inventory:{order:[...objects.order,...characters.fixedTargets.map(t=>t.id)],surface:placementSurface},
     // Tapping the pond shows the same bounded ripple used by future actors.
     tapTargets:[...gameplay.tapTargets,...characters.tapTargets,...objects.extras.tapTargets,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
@@ -196,8 +191,8 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       return objects.extras.onWaterTap()||accepted;
     }}],
     update(dt){if(clock.update(dt))pose();gameplay.update(dt);characters.update(dt);objects.extras.update(dt);ripples.update(dt);shadows.update();},
-    reset(){clock.reset();clouds.forEach(c=>{c.x=c.initialX;c.dragging=false;});pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();objects.extras.reset();shadows.update();},
-    captureState(){return {time:clock.time,clouds:clouds.map(c=>c.x),gameplay:gameplay.captureState(),characters:characters.captureState(),extras:objects.extras.captureState()};},
-    restoreState(state){clock.restore(state.time);clouds.forEach((c,i)=>{c.x=state.clouds?.[i]??c.initialX;c.dragging=false;});pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);objects.extras.restoreState(state.extras);shadows.update();},
+    reset(){clock.reset();clouds.reset();pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();objects.extras.reset();shadows.update();},
+    captureState(){return {time:clock.time,clouds:clouds.captureState(),gameplay:gameplay.captureState(),characters:characters.captureState(),extras:objects.extras.captureState()};},
+    restoreState(state){clock.restore(state.time);clouds.restoreState(state.clouds);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);objects.extras.restoreState(state.extras);shadows.update();},
   });
 }

@@ -66,3 +66,15 @@ terrain and models rather than duplicate its content.
 For water scenes, see [CORE water surfaces and placement](water-surface.md). Reuse the standard arena constraint with a per-object surface policy, rather than introducing a separate drag engine.
 
 Rabbit Hill uses the wide meadow override, matching Duck Pond's lateral parameters: vertical FOV 68°, maximum half-width 9.5, taper 1.12. Rabbit Hill retains the default depth of 9 units and the existing camera position; the maximum play width is 19 units and the front width is 11.2 units. Only the rear fence remains. CORE defaults are unchanged.
+
+## CORE-A environment preset
+
+Use `preset: 'wide-outdoor'` with `createSceneTemplate` for new outdoor playsets.
+The preset sets vertical FOV to 68°, maximum half-width to 9.5 and taper to
+1.12. The standard camera, target and depth remain unchanged. Explicit
+`framing` and `arena` options override the preset; Duck Pond overrides
+`minZ: -6.2`. Compact and indoor scenes can retain the standard preset.
+Rabbit Hill and Duck Pond now share this preset without changing their layout.
+
+See [CORE environment systems](environment-systems.md) for draggable clouds
+and selective soft shadows.
