@@ -359,3 +359,7 @@ kbd {
 
 #game[data-scene-intro][data-state="playing"] :is(.hud,.guided-navigation,#object-queue,#object-queue-hand) {visibility:hidden;}
 #game:not([data-state="playing"]) #scene-intro-fade {display:none;}
+
+/* Temporary moving viewpoint: keep only the accessible exit control visible. */
+#game[data-scene-ride] :is(.guided-navigation,.hud,#object-queue,#object-queue-hand,#scene-viewfinder) {visibility:hidden;}
+#scene-ride-exit {position:absolute;z-index:101;right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));border:0;border-radius:18px;background:#253e29ed;color:white;font-weight:700;height:40px;padding:0 20px;}

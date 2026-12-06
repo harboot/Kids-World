@@ -7,7 +7,7 @@ Phase 6E baseline for the toddler-oriented Kids World. The previous exploration-
 | Area | Scene | Total meshes | Visible meshes | Total triangles | Visible triangles | Unique mesh geometries | Unique mesh materials |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Flower Garden | Rabbit Hill | 291 | 228 | 59,354 | 54,156 | 25 | 43 |
-| Flower Garden | Windmill Meadow (3C) | 273 | 242 | 100,333 | 97,109 | 32 | 39 |
+| Flower Garden | Windmill Meadow (3D) | 273 | 242 | 100,333 | 97,109 | 32 | 39 |
 
 Visible counts exclude hidden ancestors but not camera frustum culling. Instanced triangle counts include instance multiplicity. These are scene graph measures, not renderer draw calls.
 
@@ -20,7 +20,7 @@ Run `node scripts/benchmark-scenes.mjs`. The script loads each scene individuall
 | Scene | Build median | Update median | Update P95 | Unload median | Samples |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Rabbit Hill | 32.227 ms | 0.013 ms | 0.041 ms | 0.883 ms | 1,500 |
-| Windmill Meadow (3C) | 38.323 ms | 0.061 ms | 0.121 ms | 1.301 ms | 1,500 |
+| Windmill Meadow (3D) | 77.558 ms | 0.071 ms | 0.170 ms | 1.262 ms | 1,500 |
 
 These historical Node timings cover CPU updates at a simulated timestep. Use the browser run below for rendered frame cadence and WebGL counters.
 
@@ -197,3 +197,5 @@ Uses the wide-outdoor CORE camera and placement bounds (rear depth -6.2), native
 Phase 3B adds twelve inventory roots (including grouped pinwheels, sunflowers, mushrooms and flowers), using CORE queue, ground constraints and collision. Large/tall props are constrained toward the midground; decorative flower/mushroom groups may overlap. Moving parts use local pivots for later behavior, with no new frame-loop animation. Benchmark counts are for the assembled scene before the queue hides unplaced roots. Inventory preview, collision, shadow and saved-state tests completed; mobile GPU/FPS and visual verification remain pending.
 
 Phase 3C adds repeatable, scene-local wildlife sequences with shared action clocks, bounded navigation for grass feeding, and preallocated bird/food meshes. Animations run only while active and visible; food routing is event-driven with a bounded retry interval. The fixed front-right source remains outside the 12-item queue. Regression covers dance, feeding both sheep on repeat drops, staggered nature reactions and state restoration. CPU benchmark updated; mobile GPU and visual checks remain pending.
+
+Phase 3D uses shared rotational, pendulum and wind-response clocks. Six rotors and the kite animate only while their roots are visible; the swing advances only during its timed interaction. All transforms reuse existing geometry; triangle counts are unchanged. The temporary ride uses the gameplay camera and restores the saved pose, with input locked during the ride. CPU benchmark and replay/cancellation tests passed; real-device visual and GPU checks remain pending.

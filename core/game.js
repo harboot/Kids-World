@@ -7,6 +7,7 @@ import { createInteractiveSceneManager, validateInteractiveScenes } from './inte
 import { createTapInteractions, validateTapTargets } from './tap-interactions.js';
 import { createDragDrop, validateDragTargets } from './drag-drop.js';
 import { createView } from './renderer.js';
+import {createSceneRide} from './scene-ride.js';
 import { createScenePhoto } from './scene-camera.js';
 import { createObjectQueuePanel } from './object-queue-panel.js';
 import { AreaInitializationError, areaURL, createWorldManager } from './world-manager.js';
@@ -174,7 +175,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       }
     },
   });
-  const unlockedInput = () => sceneInput() && !explorationFade.active && !sceneIntro.active && !game.dataset.cameraMode;
+  const unlockedInput = () => sceneInput() && !explorationFade.active && !sceneIntro.active && !game.dataset.cameraMode && !game.dataset.sceneRide;
   const worlds = createWorldManager(THREE, {
     areas, camera, touch: touchDevice, prepare: preparePresentation,
     services: {
@@ -182,6 +183,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       playCue: (notes, source) => { if (!playing()) return false; if (source) syncAudioListener(); return audio.playCue(notes, source); },
       setMusicDuck: active => audio.setMusicDuck(playing() && active),
       reducedMotion: () => motionPreference.matches,
+      startSceneRide: config=>unlockedInput()&&!queuePanel.dragging&&sceneRide.start(config),
     },
   });
   const dragDrop = createDragDrop(THREE, {
@@ -190,7 +192,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   });
   const tapInteractions = createTapInteractions(THREE, {
     canvas, camera, dragDrop,
-    enabled: () => playing() && !explorationFade.active && !sceneIntro.active && !game.dataset.photoPreview && !game.dataset.cameraTransition && !queuePanel.dragging && interactiveScenes.active,
+    enabled: () => playing() && !explorationFade.active && !sceneIntro.active && !game.dataset.sceneRide && !game.dataset.photoPreview && !game.dataset.cameraTransition && !queuePanel.dragging && interactiveScenes.active,
     observationMode: () => Boolean(game.dataset.cameraMode),
     onPan(dx,dy) { view.panSceneZoom(dx,dy); },
     runAction(target, hit) {
@@ -274,7 +276,13 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     getConfig:()=>interactiveScenes.current,
     onCancelInput:cancelInputs,reducedMotion:()=>motionPreference.matches,
   });
-  function closePhoto(){scenePhoto.close();}
+  const sceneRide=createSceneRide(THREE,{camera,invalidate:view.invalidate,reducedMotion:()=>motionPreference.matches,
+    onStart(){cancelInputs();view.resetSceneZoom();},
+    setActive(active){if(active)game.dataset.sceneRide='true';else delete game.dataset.sceneRide;
+      const exit=game.querySelector('#scene-ride-exit');if(exit)exit.hidden=!active;},
+  });
+  game.querySelector('#scene-ride-exit')?.addEventListener('click',()=>sceneRide.cancel());
+  function closePhoto(){scenePhoto.close();sceneRide.cancel();}
   for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
     game.querySelector('#' + id).addEventListener('click', () => {
       if (!unlockedInput()) return;
@@ -470,7 +478,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
 
   window.addEventListener('keydown', event => {
     if (event.key === 'Escape' && playing()) {
-      if (scenePhoto.active) scenePhoto.close({animate:true}); else menu(true);
+      if(sceneRide.active)sceneRide.cancel();else if (scenePhoto.active) scenePhoto.close({animate:true}); else menu(true);
     }
   });
   portrait.addEventListener('change', () => {
@@ -541,6 +549,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         queuePanel.hint();
         syncAudioListener();
         worlds.update(dt, camera.position, elapsed, { interactiveScene: interactiveScenes.current });
+        sceneRide.update(dt);
         syncAudioListener();
         if (worlds.active !== visit || terminal) return;
       }
