@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
-import {createTapGuide,createTapGuideProjector} from '../core/tap-guide.js';
+import {createTapGuide,createTapGuideProjector,TAP_GUIDE_PAUSE_MS} from '../core/tap-guide.js';
 import {captureSceneState,restoreSceneState,markSceneIntroCompleted} from '../core/scene-state.js';
 import {createTutorialEngine,rectCenter} from '../core/tutorial.js';
 import {createWindmillMeadowScene} from '../areas/flower-garden/windmill-meadow-scene.js';
@@ -14,13 +14,13 @@ test('only one unclicked visible target receives a guide; real clicks persist on
   const engine=createTutorialEngine({hand,requestFrame:fn=>{callback=fn;return 1;},cancelFrame:()=>{},reducedMotion:()=>false});
   const targets=[{id:'hidden',visible:false},{id:'first',visible:true},{id:'second',visible:true}];
   const scene={tapGuide:true,tapTargets:targets},guide=createTapGuide({hand,engine,now:()=>time,enabled:()=>allowed,project:t=>t.visible?{x:t.id==='first'?40:80,y:50}:null});
-  guide.mount(scene);time=1300;guide.hint();callback(time);assert.equal(hand.style.left,'40px');
+  guide.mount(scene);guide.hint();time=TAP_GUIDE_PAUSE_MS;guide.hint();callback(time);assert.equal(hand.style.left,'40px');
   guide.hint();assert.equal(hand.style.left,'40px');
-  guide.mark(targets[1]);assert.equal(hand.hidden,true);time+=1300;guide.hint();callback(time);assert.equal(hand.style.left,'80px');
+  guide.mark(targets[1]);assert.equal(hand.hidden,true);time+=TAP_GUIDE_PAUSE_MS-1;guide.hint();assert.equal(hand.hidden,true);time++;guide.hint();callback(time);assert.equal(hand.style.left,'80px');
   allowed=false;guide.hint();assert.equal(hand.hidden,true);
   allowed=true;guide.mark(targets[2]);markSceneIntroCompleted(scene);
   const state=captureSceneState(scene),revisit={tapGuide:true,tapTargets:targets};restoreSceneState(revisit,state);
-  guide.mount(revisit);time+=1300;guide.hint();assert.equal(hand.hidden,true);
+  guide.mount(revisit);guide.hint();time+=TAP_GUIDE_PAUSE_MS;guide.hint();assert.equal(hand.hidden,true);
   targets[0].visible=true;time+=700;guide.hint();callback(time);assert.equal(hand.hidden,false);
   guide.mount({tapGuide:false,tapTargets:targets});assert.equal(hand.hidden,true);
 });
@@ -50,4 +50,30 @@ test('all three Flower Garden scenes opt in to tap guidance',()=>{
   assert.equal(createWindmillMeadowScene(THREE).tapGuide,true);
   assert.equal(createDuckPondScene(THREE).tapGuide,true);
   assert.equal(createRabbitHillScene(THREE,{}).tapGuide,true);
+});
+
+test('guide rotates after a burst and teaches cloud drags only once successfully completed',()=>{
+  let time=0,callback;
+  const hand={hidden:true,style:{}},engine=createTutorialEngine({hand,requestFrame:fn=>{callback=fn;return 1;},cancelFrame:()=>{},reducedMotion:()=>false});
+  const tap={id:'tap'},cloud={id:'cloud',guideGesture:'drag'},other={id:'other'};
+  const scene={tapGuide:true,tapTargets:[tap],dragTargets:[cloud,other]};
+  const guide=createTapGuide({hand,engine,enabled:()=>true,now:()=>time,project:(t,group)=>{
+    assert.ok(group.includes(t));return t===cloud?{x:50,y:20,to:{x:140,y:20}}:{x:20,y:50};
+  }});
+  guide.mount(scene);guide.hint();time=4000;guide.hint();callback(time);
+  assert.equal(hand.style.left,'20px');
+  time+=5400;guide.hint();assert.equal(hand.hidden,true);
+  time+=3999;guide.hint();assert.equal(hand.hidden,true);
+  time++;guide.hint();callback(time);assert.equal(hand.style.left,'50px');
+  time+=1000;callback(time);assert.ok(parseFloat(hand.style.left)>50);
+  guide.mark(cloud);assert.equal(hand.hidden,true);
+  time+=4000;guide.hint();callback(time);assert.equal(hand.style.left,'20px');
+  guide.mark(tap);time+=4000;guide.hint();assert.equal(hand.hidden,true);
+});
+
+test('all three scenes register clouds as horizontal drag guide targets',()=>{
+  for(const scene of [createRabbitHillScene(THREE,{}),createDuckPondScene(THREE),createWindmillMeadowScene(THREE)]){
+    const clouds=scene.dragTargets.filter(t=>t.id.includes('cloud'));
+    assert.ok(clouds.length>0);assert.ok(clouds.every(t=>t.guideGesture==='drag'));
+  }
 });

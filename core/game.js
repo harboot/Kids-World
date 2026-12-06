@@ -197,7 +197,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   });
   const dragDrop = createDragDrop(THREE, {
     canvas, camera, invalidate: view.invalidate,
-    onAccepted() { audio.effect('interact'); view.invalidate(); },
+    onAccepted(target) { if(target.guideGesture==='drag')tapGuide.mark(target); audio.effect('interact'); view.invalidate(); },
   });
   const tapInteractions = createTapInteractions(THREE, {
     canvas, camera, dragDrop,
