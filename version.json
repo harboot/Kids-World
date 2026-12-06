@@ -1,5 +1,5 @@
 {
-  "version": "7efaa4377b8eb443e6f482801384713f98852e7fa7045db3caa8bf1093355942",
+  "version": "02790c757e20e70809b77752dbc98e40fd8b7c389dec2c295fc26f3ecbb9e809",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -179,7 +179,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "a4474c535d7e6e239dcbf54c12b3c98724a4ee00adeb40d9707aa1b0b8758c74"
+      "revision": "212a4aa66aed544661d8602bf9b2cbfe4b99ae97be3e48e88d5f39fe9f5bee22"
     },
     {
       "path": "./core/geometry.js",
@@ -231,7 +231,7 @@
     },
     {
       "path": "./core/interactive-clouds.js",
-      "revision": "fdd9267846995a7d2bf98a6b4fe93b19761e7469b0e9914da6303211b27eb0bd"
+      "revision": "e531ea289f103ee1ceb6942b9ad67b8ae0799bd321098a480b7bde04eada260b"
     },
     {
       "path": "./core/interactive-scenes.js",
@@ -363,7 +363,7 @@
     },
     {
       "path": "./core/tap-guide.js",
-      "revision": "a41b892dba356a13e0d0c183a52b4b3c5f73daaf8d4c24acf9c71a987e355f70"
+      "revision": "da82c98fab0ecd1eb5488fbcf38ca6f2a13804bf541f9104bb591f657115e723"
     },
     {
       "path": "./core/tap-interactions.js",

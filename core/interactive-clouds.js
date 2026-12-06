@@ -25,7 +25,7 @@ export function createInteractiveClouds(THREE,{
     for(const c of clouds)if(!c.dragging)c.root.position.x=wrappedDrift(c.origin,clock.time,c.speed,min,max);
   }
   const dragTargets=clouds.map((c,i)=>({
-    id:idPrefix+i,sceneId,object:c.root,
+    id:idPrefix+i,sceneId,object:c.root,guideGesture:'drag',
     constrainPosition(p){p.x=Math.max(min,Math.min(max,p.x));p.y=c.y;p.z=c.z;return p;},
     onDragState(active){c.dragging=active;},
     onDropPosition(p){

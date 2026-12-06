@@ -19,32 +19,51 @@ export function createTapGuideProjector(THREE,{camera,canvas}){
         const px=b.left+(point.x+1)*b.width/2,py=b.top+(1-point.y)*b.height/2;
         const under=canvas.ownerDocument?.elementFromPoint?.(px,py);
         if(under&&under!==canvas)continue;
-        if(pick(targets,b,px,py)?.target===target)return {x:px,y:py};
+        if(pick(targets,b,px,py)?.target===target){
+          if(target.guideGesture==='drag'){
+            const distance=Math.min(90,b.width*.12);
+            return {x:px,y:py,to:{x:px+(px<b.left+b.width/2?distance:-distance),y:py}};
+          }
+          return {x:px,y:py};
+        }
       }
     }
     return null;
   };
 }
 
-// The guide owns one target at a time, and only actual accepted taps count.
+// One gesture burst per target, followed by a quiet interval before the next.
+export const TAP_GUIDE_PAUSE_MS=4000;
+const GESTURE_MS=1800,REPETITIONS=3;
 export function createTapGuide({hand,project,enabled,now=()=>performance.now(),engine=createTutorialEngine({hand})}){
-  let scene=null,targets=[],clicked=new Set(),selected=null,nextAt=0,point=null,projectAt=0;
-  function cancel(){engine.cancel();selected=null;point=null;nextAt=now()+1200;}
-  function mount(next){cancel();scene=next?.tapGuide?next:null;targets=scene?.tapTargets??[];clicked=scene?getSceneTapped(scene):new Set();}
-  function mark(target){if(!scene)return;clicked.add(target.id);cancel();}
+  let scene=null,targets=[],tapTargets=[],dragTargets=[],clicked=new Set(),selected=null,nextAt=0,point=null,projectAt=0,cursor=0,endAt=0,wasEnabled=false;
+  function cancel(){engine.cancel();selected=null;point=null;nextAt=now()+TAP_GUIDE_PAUSE_MS;}
+  function mount(next){
+    cancel();scene=next?.tapGuide?next:null;tapTargets=scene?.tapTargets??[];dragTargets=scene?.dragTargets??[];
+    targets=[...tapTargets,...dragTargets.filter(t=>t.guideGesture==='drag')];
+    clicked=scene?getSceneTapped(scene):new Set();cursor=0;wasEnabled=false;
+  }
+  function mark(target){if(!scene||!targets.includes(target))return;clicked.add(target.id);cancel();}
   function hint(){
-    if(!scene||!enabled()){if(selected)cancel();return;}
-    if(engine.running||now()<nextAt)return;
-    selected=null;
-    for(const target of targets){
+    if(!scene||!enabled()){if(wasEnabled||selected)cancel();wasEnabled=false;return;}
+    if(!wasEnabled){wasEnabled=true;nextAt=Math.max(nextAt,now()+TAP_GUIDE_PAUSE_MS);}
+    if(selected){
+      if(engine.running&&now()<endAt)return;
+      cancel();return;
+    }
+    if(now()<nextAt)return;
+    for(let i=0;i<targets.length;i++){
+      const index=(cursor+i)%targets.length,target=targets[index];
       if(clicked.has(target.id)||target.guide===false)continue;
-      const p=project(target,targets);if(!p)continue;
-      selected=target;point=p;projectAt=now()+200;
-      const candidate=target;
-      if(engine.start({gesture:'tap',enabled:()=>enabled()&&selected===candidate,completed:()=>clicked.has(candidate.id),resolvePoints(){
-        if(now()>=projectAt){point=project(candidate,targets);projectAt=now()+200;}
-        return point?{from:point}:null;
-      }}))return;
+      const drag=target.guideGesture==='drag',pickTargets=drag?dragTargets:tapTargets;
+      const p=project(target,pickTargets);if(!p)continue;
+      selected=target;point=p;projectAt=now()+200;endAt=now()+GESTURE_MS*REPETITIONS;
+      cursor=(index+1)%targets.length;
+      if(engine.start({gesture:drag?'drag':'tap',gestureMs:GESTURE_MS,repetitions:REPETITIONS,restMs:TAP_GUIDE_PAUSE_MS,
+        enabled:()=>enabled()&&selected===target,completed:()=>clicked.has(target.id),resolvePoints(){
+          if(now()>=projectAt){point=project(target,pickTargets);projectAt=now()+200;}
+          return point?{from:point,to:point.to}:null;
+        }}))return;
       selected=null;break;
     }
     nextAt=now()+600;
