@@ -1,4 +1,4 @@
-import { smoothStep as smooth } from '../../core/object-animation.js';
+import { smoothStep as smooth,jumpHeight,arc,faceTargetYaw } from '../../core/object-animation.js';
 
 // Scene-specific feeding locomotion and three repeatable tap reactions.
 export function poseRabbit(rabbit, i, still, { phase, elapsed, feedingActive, droppedCarrot, getTerrainHeight }) {
@@ -21,23 +21,23 @@ export function poseRabbit(rabbit, i, still, { phase, elapsed, feedingActive, dr
   // Hop only when covering ground. Nearby rabbits eat in place.
   const moving=hopping && travel>.22;
   const hops=Math.max(1,Math.round(travel/ .45));
-  let hop=moving&&!still?Math.abs(Math.sin(progress*Math.PI*hops)) * Math.min(.2,travel*.24):0;
+  let hop=moving&&!still?jumpHeight(progress,Math.min(.2,travel*.24),hops):0;
   const reacting = (phase === 'idle' || phase === 'waiting' || (feedingActive && !rabbit.participating)) && rabbit.reaction.active && !still;
   const reactionKind = i % 3;
   const running = reacting && reactionKind === 0;
   const reactionProgress = rabbit.reaction.progress;
-  const envelope = reacting ? Math.sin(Math.PI*reactionProgress) : 0;
+  const envelope = reacting ? arc(reactionProgress) : 0;
   if (running) {
     const a = (rabbit.reaction.progress) * 2 * Math.PI;
     px += .38 * Math.sin(a);
     pz += .38 * (1 - Math.cos(a));
-    hop = Math.abs(Math.sin(a * 2)) * .27;
+    hop = jumpHeight(reactionProgress,.27,4);
   }
   root.position.set(px, getTerrainHeight(px, pz) + hop, pz);
   const goingHome = phase === 'return';
-  root.rotation.y = running ? Math.PI / 2 - (rabbit.reaction.progress) * 2 * Math.PI : progress === 0 ? yaw : Math.atan2(tx - x, tz - z) + (goingHome ? Math.PI : 0);
+  root.rotation.y = running ? Math.PI / 2 - (rabbit.reaction.progress) * 2 * Math.PI : progress === 0 ? yaw : faceTargetYaw({x,z},{x:tx,z:tz}) + (goingHome ? Math.PI : 0);
   const eating=localFeed&&(phase==='eat'||(phase==='approach'&&progress>=1));
-  if (eating) root.rotation.y = Math.atan2(droppedCarrot.position.x - px, droppedCarrot.position.z - pz);
+  if (eating) root.rotation.y = faceTargetYaw({x:px,z:pz},droppedCarrot.position);
   head.rotation.x = eating ? .33 + (still ? 0 : Math.sin(elapsed * 14 + i) * .11) : 0;
   // Individual repeatable reactions: circle hop, rear up, or groom.
   rabbit.body.rotation.x = reacting && reactionKind===1 ? -.48*envelope : 0;

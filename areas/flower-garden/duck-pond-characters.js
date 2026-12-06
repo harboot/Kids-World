@@ -1,3 +1,5 @@
+import {actionEnvelope,arc,shakeAngle,lerp,wave as oscillate} from '../../core/object-animation.js';
+import {createInteractionSequence} from '../../core/interaction-sequence.js';
 import {addGroup} from '../../core/geometry.js';
 
 // Scene-sized articulated characters, using existing geometry/material kit.
@@ -50,22 +52,23 @@ export function addPondCharacters(THREE,{scene,willow,bridge,bridgePosition,mesh
   mesh(box,matte(0xd2e6e5),tip.x,tip.y-lineHeight/2,0,.009,lineHeight,.009,rod);
   mesh(round,matte(0xee674e),tip.x,tip.y-lineHeight,0,.055,.08,.055,rod);
   batchParts(fisher);
-  let shake=0,greet=0;
+  const willowAction=createInteractionSequence({duration:2.8,available:()=>willow.visible});
+  const greetAction=createInteractionSequence({duration:2.4,available:()=>fisher.visible});
   const idleYaw=Math.PI/2,cameraYaw=Math.atan2(-bridgePosition[0],9.5-bridgePosition[2]);
   function pose(){
-    const t=shake/2.8;
-    willow.rotation.z=shake?(reducedMotion()?.035:.12)*Math.sin(shake*12)*Math.sin(Math.PI*t):0;
+    const shake=willowAction.time,greet=greetAction.time,t=shake/2.8;
+    willow.rotation.z=shake?shakeAngle(shake,12,reducedMotion()?.035:.12,arc(t)):0;
     monkey.visible=shake>.32&&shake<2.6;
-    monkey.position.z=.65+Math.min(1,Math.max(0,(shake-.32)*3),Math.max(0,(2.6-shake)*3))*1.45;
-    const k=greet?Math.min(1,greet*5,(2.4-greet)*5):0;
-    fisher.rotation.y=idleYaw+(cameraYaw-idleYaw)*k;
+    monkey.position.z=.65+actionEnvelope(shake-.32,2.6-.32,1/3)*1.45;
+    const k=greet?actionEnvelope(greet,2.4,.2):0;
+    fisher.rotation.y=lerp(idleYaw,cameraYaw,k);
     wave.rotation.z=-1.75*k;wave.rotation.x=-.25*k;
-    elbow.rotation.z=-k*(.75+.38*Math.sin(greet*13));
+    elbow.rotation.z=-k*(.75+oscillate(greet,13,.38));
     rod.rotation.y=-fisher.rotation.y;
   }
   function activate(root,kind){
     if(!root.visible)return false;
-    if(kind==='shake')shake=.001;else greet=.001;
+    (kind==='shake'?willowAction:greetAction).start({restart:true});
     playCue?.([[kind==='shake'?74:79,{wave:'triangle',duration:.16,level:.08}]]);pose();return true;
   }
   pose();
@@ -74,5 +77,5 @@ export function addPondCharacters(THREE,{scene,willow,bridge,bridgePosition,mesh
   return {fixedTargets,tapTargets:[
     {id:'tap-pond-willow',sceneId:'duck-pond',object:willow,silent:true,onTap:()=>activate(willow,'shake')},
     {id:'tap-pond-fisherman',sceneId:'duck-pond',object:fisher,silent:true,onTap:()=>activate(fisher,'greet')},
-  ],update(dt){if(shake)shake=shake+dt>=2.8?0:shake+dt;if(greet)greet=greet+dt>=2.4?0:greet+dt;pose();},reset(){shake=greet=0;pose();},captureState(){return {shake,greet};},restoreState(s){shake=s?.shake??0;greet=s?.greet??0;pose();}};
+  ],update(dt){willowAction.update(dt);greetAction.update(dt);pose();},reset(){willowAction.reset();greetAction.reset();pose();},captureState(){return {shake:willowAction.time,greet:greetAction.time};},restoreState(s){willowAction.restoreState(s?.shake);greetAction.restoreState(s?.greet);pose();}};
 }

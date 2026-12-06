@@ -2,7 +2,7 @@ import { createInteractiveClouds } from '../../core/interactive-clouds.js';
 import { addGroup } from '../../core/geometry.js';
 import { createSquirrelModel } from '../../core/objects/squirrels.js';
 import { createWindBladeGeometry } from '../../core/objects/vegetation.js';
-import { createObjectAction } from '../../core/object-animation.js';
+import { createObjectAction,wave } from '../../core/object-animation.js';
 import { createEnvironmentClock, createInstancedWind } from '../../core/environment-animation.js';
 
 export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground,rand,batchParts,reducedMotion,terrainMesh,placement,constrainPosition}) {
@@ -52,7 +52,7 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
     body.position.z=-.12*rise;
     for(const {paw,front} of paws)paw.rotation.x=front?.75*rise:-.35*rise;
     tail.rotation.x=.65*rise;
-    tail.rotation.z=.13*Math.sin(time*3);
+    tail.rotation.z=wave(time,3,.13);
     head.rotation.x=.25*rise+.04*Math.sin(time*2)*(1-rise);
     head.rotation.y=reducedMotion?.()?0:Math.sin(reaction.progress*Math.PI*2)*.65*rise;
   }
@@ -64,7 +64,7 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
       const a=time*.65+b.phase,x=b.side*(4.1+1.25*Math.sin(a)),z=-.6+2.35*Math.cos(a*.87+b.phase);
       b.root.position.set(x,ground(x,z)+.8+.25*Math.sin(a*2.6),z);
       b.root.rotation.y=Math.atan2(b.side*1.25*Math.cos(a),-2.35*.87*Math.sin(a*.87+b.phase));
-      for(const w of b.wings)w.g.rotation.z=w.side*Math.sin(time*15+b.phase)*.9;
+      for(const w of b.wings)w.g.rotation.z=wave(time,15,w.side*.9,b.phase);
     }
   }
   pose();squirrelPose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
