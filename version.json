@@ -1,13 +1,13 @@
 {
-  "version": "9eb4a0258ea45e45a5e4a662ddc872835bdca9b4d5f728ff2929b24827879fb4",
+  "version": "ffe53cfa1f963de2aaddf6e479c173ef8da0caba57142f37f5b99b24fbd7cd5b",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "f2c070cffc4aed520958eb4d378784c09f49a50fd147374b6ccc84bbbf1c00a2"
+      "revision": "36e3d389c2f5eca0dc0663545588818a01e9b81ebde3add208313a28b09fdf2a"
     },
     {
       "path": "./area-stats.json",
-      "revision": "4f655cdacd883942cc8abf4d9b4457f0b8bcebdf7b8cf9539380516231fef80b"
+      "revision": "0e00541452fda78e4ada3a682efbf32eaf2b0a5e72c3a7d861c17aa80045008e"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -59,11 +59,11 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "689543e067a023e0c667f395a0767f64a99e4de2d0bab1a8bc7fd0ce8e63f966"
+      "revision": "a7166ca214bdaf8a2cd3a64b0565a4ecb401c131c9097bf5984b113cbb39bddf"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
-      "revision": "ff9fd46c55497b093e6ec71bc931e4d67edaef2820f09a0ee0b82957f81766ce"
+      "revision": "8fd068034021397b0d1840e4cdf8cedf8f0aedffc3d384f2ea581bfe5cc88b41"
     },
     {
       "path": "./areas/flower-garden/music.js",
@@ -100,6 +100,10 @@
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
       "revision": "74b3cc2fa1ee696c0a798e615a00ec334ddc864ad3fd072bd40b54fca604bc6b"
+    },
+    {
+      "path": "./areas/flower-garden/windmill-meadow-scene.js",
+      "revision": "a4adef35605ec93903ce820e0c5c491ae27402b93ef8ed38dfbdf46557c3a629"
     },
     {
       "path": "./assets/icons/icon-192.png",
