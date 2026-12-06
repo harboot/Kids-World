@@ -65,3 +65,22 @@ test('large movable shadow disappears in inventory and follows placement',()=>{
   const t=r.dragTargets.find(t=>t.id===ids[0]);r.dropZones[0].onDrop(t,{point:new THREE.Vector3(4,0,-4)});
   r.update(.01);assert.notDeepEqual(mesh.geometry.attributes.position.array,visible);
 });
+
+test('formerly depth-limited meadow props can be placed and dragged to foreground',()=>{
+  for(const [key,margin] of [['windmill',2],['tree-1',1.1],['tree-2',1.2],['swing-tree',2],['kite-child',1.4]]){
+    const r=make(),q=createObjectQueue(r.objectQueue),id='meadow-'+key;
+    // Place each preceding queue entry at home, but keep it out of the foreground.
+    while(q.current.id!==id){
+      assert.ok(q.place(q.current,{point:q.current.object.position.clone()}));
+    }
+    const entry=q.current,target=r.dragTargets.find(t=>t.id===id);
+    const front=new THREE.Vector3(0,0,4.5);
+    assert.ok(q.place(entry,{point:front}),id);
+    assert.ok(entry.object.position.z>2,id);
+    assert.ok(entry.object.position.z<=4.5-margin+1e-7,id);
+    assert.ok(r.dropZones[0].onDrop(target,{point:new THREE.Vector3(-2,0,4.5)}),id);
+    assert.ok(entry.object.position.z>2,id);
+    assert.ok(Math.abs(entry.object.position.y-meadowGround(entry.object.position.x,entry.object.position.z))<1e-7);
+    q.close();
+  }
+});
