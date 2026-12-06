@@ -1,3 +1,4 @@
+import {createArchedBridgeModel} from '../../core/objects/park-props.js';
 import { createSoftShadows } from '../../core/soft-shadows.js';
 import { createInteractiveClouds } from '../../core/interactive-clouds.js';
 import { addGroup,addMesh } from '../../core/geometry.js';
@@ -48,35 +49,12 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   for(const [x,z,s] of [[-7.4,-7.2,.95],[7.6,-7.2,1.05],[-3.9,-7,.88],[1.4,-8.4,1],[-10,1,.9],[10,1,.95],[-12,-5,1.1],[12,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-10,-10,1.2],[10,-11,1.35],[0,-12,.9]])tree(x,z,s);
 
   // Long narrow bridge at the far left leaves a generous open main basin.
-  const bridge=addGroup(THREE,scene,'Arched wooden bridge');
-  const bx=-5.25,bz=.85,half=3.85,n=28;
-  const ends=[ground(bx,bz-half),ground(bx,bz+half)];
-  const deckY=z=>ends[0]+(ends[1]-ends[0])*(z-bz+half)/(2*half)+.035+.63*Math.max(0,1-((z-bz)/half)**2);
-  const beam=(x,y1,z1,y2,z2,width,depth,mat)=>{
-    const b=mesh(box,mat,x,(y1+y2)/2,(z1+z2)/2,width,depth,Math.hypot(y2-y1,z2-z1),bridge);
-    b.rotation.x=-Math.atan2(y2-y1,z2-z1);
-  };
-  for(let i=0;i<n;i++){
-    const a=bz-half+i*2*half/n,b=a+2*half/n;
-    beam(bx,deckY(a),a,deckY(b),b,1.32,.13,matte(i%3===0?0xb98452:0xd6a36b));
-  }
-  for(const side of [-1,1]){
-    const x=bx+side*.63;
-    for(let i=0;i<4;i++){
-      const z=bz-half+2*half*i/3,y=deckY(z);
-      mesh(box,matte(0x9b6a42),x,y+.36,z,.13,.82,.14,bridge);
-      if(i<3){const next=bz-half+2*half*(i+1)/3,mid=(z+next)/2;
-        for(const h of [.30,.68]){beam(x,y+h,z,deckY(mid)+h,mid,.09,.095,matte(0xbe8b58));beam(x,deckY(mid)+h,mid,deckY(next)+h,next,.09,.095,matte(0xbe8b58));}
-      }
-      if(i===1||i===2)mesh(box,matte(0x936644),x,(y+ground(x,z))/2,z,.17,y-ground(x,z),.18,bridge);
-    }
-  }
-  for(const child of bridge.children){child.position.x-=bx;child.position.z-=bz;}
-  bridge.position.set(bx,0,bz);batchParts(bridge);
+  const bx=-5.25,bz=.85,half=3.85;
+  const {root:bridge,deckY,footprint}=createArchedBridgeModel(THREE,{parent:scene,mesh,matte,box,batchParts,ground,bx,bz,half});
   // Keep future movable props clear of the bridge's footprint on either surface.
   const bridgeFootprint=new THREE.Vector3(bx,0,bz);
   const reservedBridge=new THREE.Object3D();scene.add(reservedBridge);
-  surfacePlacement.collision.register(reservedBridge,{halfX:.76,halfZ:half},()=>[bridgeFootprint]);
+  surfacePlacement.collision.register(reservedBridge,footprint,()=>[bridgeFootprint]);
 
   // Fence protects the background, leaving the foreground and path open.
   const fence=addGroup(THREE,scene,'Pond garden fence');

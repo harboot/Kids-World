@@ -176,3 +176,14 @@ One batched transparent terrain-conforming overlay replaces the three opaque rab
 ### Rabbit Hill — wide meadow layout
 
 Scene-local horizontal arena override matches Duck Pond (19-unit maximum width, taper 1.12, 68° reference vertical FOV); depth and camera position remain unchanged. Side fence removed and rear fence widened. No new runtime resources. CPU-only Node v24.22.3: 1,500 samples, build median 29.082 ms, update median 0.019 ms, P95 0.045 ms, unload median 0.958 ms. Placement and projection verified at 16:9 and ultrawide; visual device checks pending.
+
+### CORE-C — shared playset models
+
+Shared factories preserve the existing scene geometry and material sharing. The standalone benchmark (`node scripts/benchmark-core-scenes.mjs`, Node v24.22.3, five builds and 1,500 updates per scene) reports identical counts before and after:
+
+| Scene | Meshes | Triangles | Visible meshes | Visible triangles | Geometries | Materials |
+|---|---:|---:|---:|---:|---:|---:|
+| Rabbit Hill | 291 | 59,354 | 228 | 54,156 | 25 | 43 |
+| Duck Pond | 224 | 65,173 | 211 | 62,053 | 17 | 59 |
+
+CPU update medians unchanged (Rabbit Hill 0.018 ms, Duck Pond 0.016 ms). Build medians 38.757 → 38.733 ms and 17.345 → 26.927 ms; update P95 0.072 → 0.083 ms and 0.048 → 0.084 ms respectively. Timing varies between runs; these are CPU samples, not device FPS or GPU timings. All 67 regression tests pass. Physical-device and visual checks remain pending.

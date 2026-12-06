@@ -104,4 +104,48 @@ The consuming scene supplies its mesh/material factories and owns resources, pla
 
 ## Water playset animals (Phase 2C)
 
-`createPondAnimalGeometries(THREE)` allocates a reusable rounded, faceted and bill geometry kit once per scene. `createDuckModel(THREE, options)` accepts the same caller-owned mesh/material factories as the rabbit model, plus `duckling: true` for yellow juvenile proportions. It returns `root, body, head, wings, feet`. `createFrogModel(THREE, options)` returns `root, body, head, hindLegs, frontLegs`. Both face +Z and anchor at the surface; swimming, hopping, feeding, placement and sound remain scene-owned. Duck Pond's willow, bench and lily models remain local until another scene needs them.
+`createPondAnimalGeometries(THREE)` allocates a reusable rounded, faceted and bill geometry kit once per scene. `createDuckModel(THREE, options)` accepts the same caller-owned mesh/material factories as the rabbit model, plus `duckling: true` for yellow juvenile proportions. It returns `root, body, head, wings, feet`. `createFrogModel(THREE, options)` returns `root, body, head, hindLegs, frontLegs`. Both face +Z and anchor at the surface; swimming, hopping, feeding, placement and sound remain scene-owned. Willow, bench and lily are now shared as part of CORE-C (below).
+
+## CORE-C — Shared interactive models
+
+All factories accept caller-owned scene-local primitives, material factory,
+mesh factory and optional batch callback (where applicable). They never
+register gameplay or navigation targets and do not start animation loops.
+Use the returned root for inventory/placement, and the returned pivots for
+CORE-B pose primitives. Assign placement, scale, interaction rules and state
+in the scene. Existing Rabbit Hill models remain in their original CORE modules.
+
+| Module | Factory | Returned rig |
+| --- | --- | --- |
+| willow.js | createWillowModel | Root group; accepts meadow tree geometry kit |
+| water-lily.js | createLilyGeometries | Reusable leaf and petal geometry kit |
+| water-lily.js | createWaterLilyModel | root, blossom, petals (pivot/closed/open) |
+| pond-wildlife.js | createTurtleModel | root, limbs |
+| pond-wildlife.js | createKoiModel | root, tail; configurable colors and placement |
+| pond-wildlife.js | createDragonflyModel | root, wings |
+| playset-characters.js | createMonkeyModel | root |
+| playset-characters.js | createFishermanModel | root, wave, elbow, rod, rodArm |
+| park-props.js | createParkBenchModel | Root group |
+| park-props.js | createToySailboatModel | root, body |
+| park-props.js | createArchedBridgeModel | root, deckY, footprint |
+
+Example: build one koi or form a group in the consuming scene.
+
+```js
+const {root, tail} = createKoiModel(THREE, {
+  parent, mesh, matte, round, batchParts, color: 0xf4ebdf,
+  spotColor: 0xdf6737, name: 'Orange koi',
+});
+```
+
+Bridge takes the world-space ground sampler, bx/bz center, half-length and
+segment count. Its deckY returns world elevation at Z; keep its home
+transform fixed when using that sampler. Fisherman accepts position and
+waterY for fishing line length. The model is a lightweight playset rig,
+not a universal humanoid controller. Koi grouping, lily grouping, fixed
+bridge/fisherman placement, jump sequence, monkey peek and other interactions
+remain local to Duck Pond.
+
+No additional geometry is introduced by model migration. Duck Pond uses
+all ten extracted model factories without changing the original model
+dimensions, names, placements, inventory IDs, and animation pivots.
