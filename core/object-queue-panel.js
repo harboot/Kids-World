@@ -1,5 +1,5 @@
 import { createObjectQueue } from './object-queue.js';
-import { createTutorialEngine } from './tutorial.js';
+import { createTutorialEngine, rectCenter } from './tutorial.js';
 
 /** A single real 3D drag proxy in the active scene; the queued root stays hidden until accepted. */
 export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,onAccepted=()=>{}}){
@@ -67,13 +67,16 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     proxy.position.copy(proxy.parent.worldToLocal(point.clone()));
     proxy.visible=true;proxy.updateMatrixWorld(true);view.invalidate();
   }
+  const needsGuide=()=>tutorialOptions!==false&&Boolean(entries&&queue?.current&&queue.remaining===entries.length);
   function hint(){
-    if(tutorialOptions===false||!entries||!queue?.current||queue.remaining!==entries.length||tutorial.running||press||!enabled())return;
-    const source=box.getBoundingClientRect(),b=canvas.getBoundingClientRect(),item=queue.current;
-    if(!source.width||!b.width)return;
+    if(!needsGuide()||tutorial.running||press||!enabled())return;
+    const item=queue.current;
     tutorial.start({
-      ...tutorialOptions,gesture:'drag',from:{x:source.left+source.width/2,y:source.top+source.height/2},
-      to:{x:b.left+b.width*.48,y:b.top+b.height*.68},
+      ...tutorialOptions,gesture:'drag',resolvePoints(){
+        const source=box.getBoundingClientRect(),b=canvas.getBoundingClientRect();
+        if(box.hidden||!source.width||!source.height||!b.width||!b.height)return null;
+        return {from:rectCenter(source),to:{x:b.left+b.width*.48,y:b.top+b.height*.68}};
+      },
       enabled:()=>enabled()&&!press,completed:()=>queue?.current!==item,
     });
   }
@@ -93,5 +96,5 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     if(hit&&queue.place(item,hit)){onAccepted();view.invalidate();}
   },opts);
   for(const name of ['pointercancel','lostpointercapture'])box.addEventListener(name,event=>{if(press?.id===event.pointerId)cancel();},opts);
-  return {mount,cancel,hint,dispose(){cancel();queue?.close();mount();listeners.abort();},get dragging(){return press!==null;}};
+  return {mount,cancel,hint,dispose(){cancel();queue?.close();mount();listeners.abort();},get dragging(){return press!==null;},get guiding(){return tutorial.running||needsGuide();}};
 }

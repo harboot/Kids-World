@@ -120,6 +120,7 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
   return {
     setScene(id, all = []) { cancel(); sceneId = id; targets = all.filter(t => t.sceneId === id); },
     cancel,
+    get pressing(){return press!==null;},
     clear() { cancel(); sceneId = null; targets = []; },
     dispose() { this.clear(); listeners.abort(); },
   };

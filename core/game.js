@@ -1,3 +1,4 @@
+import { createTapGuide, createTapGuideProjector } from './tap-guide.js';
 import { renderAreaList } from './area-picker.js';
 import { hasArea, isPublicArea, validateAreaRegistry } from './area-registry.js';
 import { createAudio } from './audio.js';
@@ -165,6 +166,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       tapInteractions.setScene(scene?.id ?? null, targets?.tapTargets ?? []);
       dragDrop.setScene(scene?.id ?? null, targets?.dragTargets ?? [], targets?.dropZones ?? []);
       audio.setScore(scene ? targets?.music ?? worlds.active?.definition.music : undefined);
+      tapGuide.mount(scene?targets:null);
       queuePanel.mount([]);
       sceneIntro.mount(scene?targets:null,()=>queuePanel.mount(scene ? targets?.objectQueue ?? [] : [],targets?.tutorial));
       if (scene) {
@@ -205,6 +207,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     runAction(target, hit) {
       try {
         if (target.onTap({ hit, scene: interactiveScenes.current }) === false) return;
+        tapGuide.mark(target);
         if (!target.silent) audio.effect('interact');
         view.invalidate();
       } catch (error) {
@@ -215,7 +218,9 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   });
   const queuePanel=createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled:()=>unlockedInput()&&!dragDrop.active,
     onAccepted(){audio.effect('interact');}});
-  function cancelInputs(){tapInteractions.cancel();queuePanel.cancel();}
+  const tapGuide=createTapGuide({hand:game.querySelector('#tap-guide-hand'),project:createTapGuideProjector(THREE,{camera,canvas}),
+    enabled:()=>unlockedInput()&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active&&!tapInteractions.pressing});
+  function cancelInputs(){tapInteractions.cancel();queuePanel.cancel();tapGuide.cancel();}
   window.addEventListener('blur', cancelInputs);
   function syncFrameMeter() {
     frameMeter.setActive(Boolean(route?.fps && sceneInput() && !document.hidden));
@@ -330,7 +335,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   }
 
   function disposeView() {
-    sceneIntro.cancel();tapInteractions.dispose();queuePanel.dispose();
+    sceneIntro.cancel();tapInteractions.dispose();queuePanel.dispose();tapGuide.dispose();
     window.removeEventListener('blur', cancelInputs);
     try {
       view.dispose();
@@ -553,7 +558,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         if (explorationFade.active) explorationFade.update(dt);
         scenePhoto.update(elapsed);
         if(!explorationFade.active)sceneIntro.update(elapsed);
-        queuePanel.hint();
+        queuePanel.hint();tapGuide.hint();
         syncAudioListener();
         if(!sceneIntro.waiting)worlds.update(dt, camera.position, elapsed, { interactiveScene: interactiveScenes.current });
         sceneRide.update(dt);

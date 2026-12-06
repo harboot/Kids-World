@@ -1,5 +1,5 @@
 {
-  "version": "f4818192ba8e0db54c474de7efde5bc38f913ff8692fd59a2e43f8ed3d3c8b06",
+  "version": "87ef4e7bfb4256666022d2d84dc9ed84ae01190c3ea78cc34d4d971deeb681c2",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "2d523035a48b3646e6190258239268e65490a9ea2387da11fe0ed3643d65fdb6"
+      "revision": "c27e52f783ec1adadead9a353f6cec1e5ef3b97fa4df66d104dd147f47f4a3fc"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -119,7 +119,7 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-scene.js",
-      "revision": "6873ad0a94bbcad1773d3a26003ce0592d0b56c6d8bdc0a0f8cf09eb10fe7a20"
+      "revision": "0fc7267418a238a5bc9567f08544120a415439966dcecd69a95f891c0db51ebf"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-wildlife.js",
@@ -175,7 +175,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "628d5cac744ae520f8b874b115226025f6d8baa73b2628e446b1f4e2176e9956"
+      "revision": "a4474c535d7e6e239dcbf54c12b3c98724a4ee00adeb40d9707aa1b0b8758c74"
     },
     {
       "path": "./core/geometry.js",
@@ -255,7 +255,7 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "fa2159494b708f57f27b7a4511dcc1cfd8b4eece8b7e8d666aacb6353f935e4f"
+      "revision": "0d517f30739b5c8641e9526c27b696980eff28413513ec69c3c1ac9740e5b2b4"
     },
     {
       "path": "./core/object-queue.js",
@@ -339,11 +339,11 @@
     },
     {
       "path": "./core/scene-state.js",
-      "revision": "3d42b6e085038e7b46919924bde6e09cc8b776af7f256c9d5964b485080af9f0"
+      "revision": "9f688ae597457d53f021405e15ec2af20018adc359d0890d8b6ad7e7cbc2f174"
     },
     {
       "path": "./core/scene-template.js",
-      "revision": "f994643763eabdffba60fadd44519b94121e29628a20ab4e67642c52a0dbbe5b"
+      "revision": "6273999b85db1ddc38026603397355753c81028f3069f03927ee8a3c04fbd2a3"
     },
     {
       "path": "./core/soft-shadows.js",
@@ -358,12 +358,16 @@
       "revision": "aef1ae76a3106ad1afaa25ac58a18ce2abd1d07fa579133e36c9ddfa11f2f139"
     },
     {
+      "path": "./core/tap-guide.js",
+      "revision": "a41b892dba356a13e0d0c183a52b4b3c5f73daaf8d4c24acf9c71a987e355f70"
+    },
+    {
       "path": "./core/tap-interactions.js",
-      "revision": "3b59b471adc0934978b1fdce94332797b9a5f67c96f89025de9810158a15f032"
+      "revision": "a0871f400a3dbe15d652a34e1ddbe2ccd4827da9b242646651b49b3b759f1ff8"
     },
     {
       "path": "./core/tutorial.js",
-      "revision": "c667c0ac7661f3b50ba8ccc173acf53e7a54cde72ab7c2169e8fa7535e3b8906"
+      "revision": "2b09e426402c9f82f76aa0ea2f18a878311c891235efe94862783fa86c257eb9"
     },
     {
       "path": "./core/water-surface.js",
@@ -379,7 +383,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "5315a3374236dbe484615a4a6805491b5364924f4f65afbb3575e27063f260a7"
+      "revision": "83b4ac2573a428f9454f74812256046bb5bc4f43c47efee80539555ff0ce294e"
     },
     {
       "path": "./manifest.webmanifest",
@@ -415,7 +419,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "c55147ac036a4ff3d00202f33232201dbc77f07a6d90dcca8d9c59f09286c7e6"
+      "revision": "cc221e4c3ddc9a7f476dd56045f420c70e6a65472ab12504d722782aace68715"
     },
     {
       "path": "./vendor/three.LICENSE",

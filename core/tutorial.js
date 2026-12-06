@@ -20,6 +20,8 @@ export function sampleTutorial(config,elapsed,from,to=from){
     scale:config.gesture==='tap'?1-.18*Math.sin(Math.PI*ease):1};
 }
 
+export function rectCenter(rect){return {x:rect.left+rect.width/2,y:rect.top+rect.height/2};}
+
 export function createTutorialEngine({hand,requestFrame=fn=>globalThis.requestAnimationFrame?.(fn),
   cancelFrame=id=>globalThis.cancelAnimationFrame?.(id),
   reducedMotion=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false}){
@@ -28,16 +30,20 @@ export function createTutorialEngine({hand,requestFrame=fn=>globalThis.requestAn
     if(frame!==null)cancelFrame(frame);
     frame=null;run=null;hand.hidden=true;hand.style.scale='';
   }
-  function start({from,to,enabled=()=>true,completed=()=>false,...options}){
+  function start({from,to,resolvePoints,enabled=()=>true,completed=()=>false,...options}){
     if(run||!enabled()||completed()||reducedMotion())return false;
     const config=normalizeTutorial(options);
-    if(!from||![from.x,from.y].every(Number.isFinite)||(config.gesture==='drag'&&(!to||![to.x,to.y].every(Number.isFinite))))return false;
+    const valid=points=>points?.from&&[points.from.x,points.from.y].every(Number.isFinite)&&(config.gesture!=='drag'||(points.to&&[points.to.x,points.to.y].every(Number.isFinite)));
+    const points=()=>resolvePoints?resolvePoints():{from,to};
+    if(!valid(points()))return false;
     const current={start:null};run=current;
     function tick(time){
       if(run!==current)return;
       if(!enabled()||completed()){cancel();return;}
       current.start??=time;
-      const pose=sampleTutorial(config,time-current.start,from,to);
+      const live=points();
+      if(!valid(live)){cancel();return;}
+      const pose=sampleTutorial(config,time-current.start,live.from,live.to);
       hand.hidden=!pose.visible;
       if(pose.visible){
         hand.style.left=pose.x+'px';hand.style.top=pose.y+'px';hand.style.scale=String(pose.scale);
