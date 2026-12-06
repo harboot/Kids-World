@@ -1,5 +1,5 @@
 {
-  "version": "2b90d71d661261520e9fd5a291b77dd64aed0b85b4fba21e46cded27edf995c2",
+  "version": "9eb4a0258ea45e45a5e4a662ddc872835bdca9b4d5f728ff2929b24827879fb4",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "7d65d3a006194a331969e047ba2e1bd3b74531ddb61b2a22ce152571ac4bb886"
+      "revision": "4f655cdacd883942cc8abf4d9b4457f0b8bcebdf7b8cf9539380516231fef80b"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -15,11 +15,11 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-characters.js",
-      "revision": "a18ccc1a4c39e025e3159f8669f4e4f34cc73d5a830c1a672af8eb48117aff1a"
+      "revision": "24f5487128494f689983d4a694c893db7a918677e17866d6b2813d096caa21c8"
     },
     {
       "path": "./areas/flower-garden/duck-pond-extras.js",
-      "revision": "264fbe6f6ac66840b7bf87f3b1be8f8dac3f6dcaf04b5813e821a7eeb0fc65f0"
+      "revision": "b93f4a2d8fcfa1edf10a746d72fe8664b01d24f12d29fcfb57b29a8ad4ac89f3"
     },
     {
       "path": "./areas/flower-garden/duck-pond-food.js",
@@ -35,11 +35,11 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-objects.js",
-      "revision": "de0ed307ba38a914f1b8162ab126613d47a204d080379acaf03c938753cb79df"
+      "revision": "49ed8020776455933a9fbf6db0b8bc1762d98e3648524c44f213ce238b1c8015"
     },
     {
       "path": "./areas/flower-garden/duck-pond-scene.js",
-      "revision": "e8b581a523160bbd496a47cde96fba56629c43d967e303d6dbb53796fb00d6d8"
+      "revision": "7c76977a19739f7887a54aada57337f4562cf11e4c0d27d2c76bee4e2c48527a"
     },
     {
       "path": "./areas/flower-garden/duck-pond-terrain.js",
@@ -202,8 +202,20 @@
       "revision": "2a7f3c614460c04cf63d62dda2320582ac351cabec021c171ba427eb3e98671b"
     },
     {
+      "path": "./core/objects/park-props.js",
+      "revision": "3ed81b1f15eef4636d506d685ccf4d03238f26e72b4b9cd3bfa33ee98447586c"
+    },
+    {
+      "path": "./core/objects/playset-characters.js",
+      "revision": "ac7c0eb8ddd795da6b1367f6993e71b5f68c947a6641735cdcb72ab43f089862"
+    },
+    {
       "path": "./core/objects/pond-animals.js",
       "revision": "49cd4f2747e81dfb43f61bab20ca509b07d5cd0ee2d45e50fc237ce779b3b65d"
+    },
+    {
+      "path": "./core/objects/pond-wildlife.js",
+      "revision": "707775f3f83f675065ea8773c7e50f5494554b618431bcf9a3b3fe64749778f8"
     },
     {
       "path": "./core/objects/rabbits.js",
@@ -220,6 +232,14 @@
     {
       "path": "./core/objects/vegetation.js",
       "revision": "c7d947634abce598abbbc5a08a4e52efb3602a2c7d62dc59f60ff7569fbaa556"
+    },
+    {
+      "path": "./core/objects/water-lily.js",
+      "revision": "efec8229c0252f907264f39d50d371cbc8071244eb92dafc0028be56b08739d7"
+    },
+    {
+      "path": "./core/objects/willow.js",
+      "revision": "3213584205b902204b9bef37e337fa74c25b3bfbd0206a1b04efc0874fc99721"
     },
     {
       "path": "./core/random.js",
