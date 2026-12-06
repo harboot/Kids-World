@@ -7,7 +7,7 @@ Phase 6E baseline for the toddler-oriented Kids World. The previous exploration-
 | Area | Scene | Total meshes | Visible meshes | Total triangles | Visible triangles | Unique mesh geometries | Unique mesh materials |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Flower Garden | Rabbit Hill | 291 | 228 | 59,354 | 54,156 | 25 | 43 |
-| Flower Garden | Windmill Meadow (3B) | 229 | 229 | 96,589 | 96,589 | 31 | 36 |
+| Flower Garden | Windmill Meadow (3B) | 235 | 235 | 97,005 | 97,005 | 31 | 36 |
 
 Visible counts exclude hidden ancestors but not camera frustum culling. Instanced triangle counts include instance multiplicity. These are scene graph measures, not renderer draw calls.
 
@@ -20,7 +20,7 @@ Run `node scripts/benchmark-scenes.mjs`. The script loads each scene individuall
 | Scene | Build median | Update median | Update P95 | Unload median | Samples |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Rabbit Hill | 32.227 ms | 0.013 ms | 0.041 ms | 0.883 ms | 1,500 |
-| Windmill Meadow (3B) | 41.788 ms | 0.062 ms | 0.136 ms | 1.049 ms | 1,500 |
+| Windmill Meadow (3B) | 25.172 ms | 0.062 ms | 0.111 ms | 1.074 ms | 1,500 |
 
 These historical Node timings cover CPU updates at a simulated timestep. Use the browser run below for rendered frame cadence and WebGL counters.
 
