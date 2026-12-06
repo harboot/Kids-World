@@ -109,8 +109,19 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.18,frequency:1.35});
   const pose=()=>{clouds.pose();poseWind(wind.time,wind.strength);};
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
+  const tapTargets=[...wildlife.tapTargets,...mechanics.tapTargets];
+  const previewTap=id=>tapTargets.find(t=>t.id==='tap-meadow-'+id).onTap();
   return template.complete({
-    tapTargets:[...wildlife.tapTargets,...mechanics.tapTargets],dragTargets:[...inventory.dragTargets,...clouds.dragTargets,...wildlife.dragTargets],dropZones:[...inventory.dropZones,...wildlife.dropZones],
+    intro:{duration:5,cameraOffset:[-.85,.35,.45],cues:[
+      {at:.35,run:()=>previewTap('windmill')},
+      {at:.55,run:()=>previewTap('sheep')},
+      {at:.9,run:()=>previewTap('tree-1')},
+      {at:1.2,run:()=>previewTap('sunflowers-1')},
+      {at:1.5,run:()=>previewTap('flowers-butterfly')},
+      {at:1.8,run:()=>previewTap('mushrooms')},
+      {at:2.1,run:()=>previewTap('kite-child')},
+    ]},
+    tapTargets,dragTargets:[...inventory.dragTargets,...clouds.dragTargets,...wildlife.dragTargets],dropZones:[...inventory.dropZones,...wildlife.dropZones],
     inventory:{order:inventory.order,surface},
     update(dt){if(wind.update(dt))pose();mechanics.update(dt);wildlife.update(dt);shadows.update();},
     reset(){wind.reset();clouds.reset();inventory.reset();wildlife.reset();mechanics.reset();pose();shadows.update();},

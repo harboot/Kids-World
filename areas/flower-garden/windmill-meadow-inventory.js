@@ -19,12 +19,12 @@ export function addMeadowInventory(THREE,{scene,surface,template,ground,...model
     return object;
   }
   add('meadow-windmill',factory.largeWindmill(),-5,-4.6,1.2,{margin:2,maxZ:-1.5,shadow:{rx:1.6,rz:4.0,dx:.45,dz:2.7}});
-  add('meadow-pinwheels',factory.pinwheels(),4.5,1.2,1.18,{margin:1.1});
-  add('meadow-sheep',factory.sheep(),-3.3,.5,.78,{shadow:{rx:.70,rz:1.15,dx:.12,dz:.52}});
+  add('meadow-pinwheels',factory.pinwheels(),5.5,1.25,1.18,{margin:1.1});
+  add('meadow-sheep',factory.sheep(),-3.0,.35,.78,{shadow:{rx:.70,rz:1.15,dx:.12,dz:.52}});
   add('meadow-lamb',factory.sheep(true),-1.7,1.7,.52,{shadow:{rx:.48,rz:.77,dx:.08,dz:.35}});
   add('meadow-sunflowers-1',factory.sunflowers(1),-5.5,-.8,.9,{overlap:true});
-  add('meadow-sunflowers-2',factory.sunflowers(2),5.7,-1.3,.9,{overlap:true});
-  add('meadow-tree-1',factory.tree(1),-7.3,-3,.44,{margin:1.1,maxZ:0,shadow:{rx:1.2,rz:2.7,dx:.3,dz:1.8}});
+  add('meadow-sunflowers-2',factory.sunflowers(2),6.5,-1.8,.9,{overlap:true});
+  add('meadow-tree-1',factory.tree(1),-8.1,-3.7,.44,{margin:1.1,maxZ:0,shadow:{rx:1.2,rz:2.7,dx:.3,dz:1.8}});
   add('meadow-tree-2',factory.tree(2),7.1,-4.9,.48,{margin:1.2,maxZ:0,shadow:{rx:1.4,rz:3.1,dx:.35,dz:2}});
   add('meadow-swing-tree',factory.tree(0,true),3.5,-3.4,1.6,{margin:2,maxZ:-1.2,shadow:{rx:1.65,rz:3.4,dx:.45,dz:2.2}});
   add('meadow-kite-child',factory.kiteChild(),1.6,.4,.55,{margin:1.4,maxZ:.5,shadow:{rx:.35,rz:.95,dx:.1,dz:.65}});
