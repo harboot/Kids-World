@@ -1,5 +1,5 @@
 {
-  "version": "976db631e89b58c942ff4290d8e7b9b0ab51db46cd457c56ad95ec83ca9f5f35",
+  "version": "78d00e006aee809dfe71ccd8e908f16f34194b5674ca01d1a0aa3fd2fcc69c6b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -159,7 +159,7 @@
     },
     {
       "path": "./core/audio.js",
-      "revision": "007bc089b0b090457298cab5c07750c289f4d702565467e8e4d6245f88d2cfb4"
+      "revision": "8278a85f4a22b99e605e3bd3bc1630bf5f54a1e0d366f1e7de48e3c4889b6180"
     },
     {
       "path": "./core/cinematic.js",
@@ -387,7 +387,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "83b4ac2573a428f9454f74812256046bb5bc4f43c47efee80539555ff0ce294e"
+      "revision": "81399e6b868d2efd296241c06e27cb77bd214018511f82673ee134afc706a18e"
     },
     {
       "path": "./manifest.webmanifest",
@@ -423,7 +423,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "cc221e4c3ddc9a7f476dd56045f420c70e6a65472ab12504d722782aace68715"
+      "revision": "961fefb97d597068bf2134111bc820c54bbcb5767fb54f2041383e90ac411449"
     },
     {
       "path": "./vendor/three.LICENSE",
