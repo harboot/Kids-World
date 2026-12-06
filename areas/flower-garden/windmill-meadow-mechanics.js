@@ -1,3 +1,4 @@
+import {playMeadowSound} from './windmill-meadow-audio.js';
 import {createRotationalAnimation,createPendulumAnimation} from '../../core/mechanical-animation.js';
 import {createInteractionSequence} from '../../core/interaction-sequence.js';
 import {actionEnvelope,smoothStep} from '../../core/object-animation.js';
@@ -57,7 +58,8 @@ export function addMeadowMechanics(THREE,{inventory,wind,startSceneRide,playCue}
     look.set(0,-1.06,-8);swing.localToWorld(look);
     return true;
   }
-  const tap=(id,object,onTap)=>({id:'tap-meadow-'+id,sceneId:'windmill-meadow',object,onTap});
+  const soundKey={'swing-tree':'swing','kite-child':'kite','wind-chimes':'chimes'};
+  const tap=(id,object,onTap)=>({id:'tap-meadow-'+id,sceneId:'windmill-meadow',object,silent:true,onTap(){if(!onTap())return false;playMeadowSound(playCue,soundKey[id]??id,object);return true;}});
   const tapTargets=[
     tap('windmill',large,()=>{if(!large.visible)return false;wind.gust();boost.start({restart:true});return true;}),
     tap('pinwheels',small,()=>{if(!small.visible)return false;wind.gust();boost.start({restart:true});return true;}),
@@ -67,8 +69,7 @@ export function addMeadowMechanics(THREE,{inventory,wind,startSceneRide,playCue}
       startSceneRide?.({sample:sampleRide,duration:8,transition:.65});
       return true;
     }),
-    tap('wind-chimes',chimes,()=>{if(!ringing.start({restart:true}))return false;wind.gust();
-      playCue?.([72,76,79,84,79].map((pitch,i)=>[pitch,{wave:'sine',duration:.65,level:.09},i*.22]),{x:chimes.position.x,eyeY:chimes.position.y+1.5,z:chimes.position.z,range:24,floorTolerance:8});return true;}),
+    tap('wind-chimes',chimes,()=>{if(!ringing.start())return false;wind.gust();return true;}),
     tap('scarecrow',scarecrow,()=>dancing.start()),
     tap('kite-child',child,()=>{if(!child.visible||!lift.start())return false;wind.gust();poseKite();return true;}),
   ];
@@ -87,7 +88,7 @@ export function addMeadowMechanics(THREE,{inventory,wind,startSceneRide,playCue}
         swingAction.update(dt);
         swing.rotation.x=swingAction.active?pendulum.update(dt,actionEnvelope(swingAction.time,8.6,.8,1.2)*wind.motion*(.65+.45*wind.strength)):0;
       }
-      if(lift.active)lift.update(dt);
+      if(lift.active){const previous=lift.time;lift.update(dt);if(previous<12.5&&lift.time>=12.5)playMeadowSound(playCue,'kiteLand',child);}
       if(child.visible)poseKite();
     },
     reset,

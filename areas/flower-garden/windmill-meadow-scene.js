@@ -1,3 +1,4 @@
+import {meadowMusic,playMeadowSound} from './windmill-meadow-audio.js';
 import { addGroup, addMesh } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
@@ -87,7 +88,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   }
   batchParts(borders);
   const inventory=addMeadowInventory(THREE,{scene,surface,template,ground:meadowGround,mesh,matte,round,facet,batchParts,treeGeo});
-  const wildlife=addMeadowWildlife(THREE,{scene,surface,template,ground:meadowGround,inventory,mesh,matte,round,facet,batchParts,reducedMotion});
+  const wildlife=addMeadowWildlife(THREE,{scene,surface,template,ground:meadowGround,inventory,mesh,matte,round,facet,batchParts,reducedMotion,playCue});
   shadowSpecs.push(...inventory.shadows);
   const shadows=createSoftShadows(THREE,{scene,ground:meadowGround,objects:shadowSpecs,
     name:'Sunset shadows toward camera',color:0x584630,opacity:.46});
@@ -134,12 +135,14 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
     shadowMaterial.opacity=.46-.38*k;
   }
   poseSky();
-  const toggleSky=()=>{nightTarget=1-nightTarget;return true;};
+  let ambience=5;
+  const toggleSky=()=>{nightTarget=1-nightTarget;playMeadowSound(playCue,nightTarget?'sunset':'sunrise');return true;};
   const tapTargets=[...wildlife.tapTargets,...mechanics.tapTargets,
-    {id:'tap-meadow-sun',sceneId:'windmill-meadow',object:sun,onTap:()=>sun.visible&&toggleSky()},
-    {id:'tap-meadow-moon',sceneId:'windmill-meadow',object:moon,onTap:()=>moon.visible&&toggleSky()}];
+    {id:'tap-meadow-sun',sceneId:'windmill-meadow',object:sun,silent:true,onTap:()=>sun.visible&&toggleSky()},
+    {id:'tap-meadow-moon',sceneId:'windmill-meadow',object:moon,silent:true,onTap:()=>moon.visible&&toggleSky()}];
   const previewTap=id=>tapTargets.find(t=>t.id==='tap-meadow-'+id).onTap();
   return template.complete({
+    music:meadowMusic,
     intro:{duration:5,cameraOffset:[-.85,.35,.45],cues:[
       {at:.35,run:()=>previewTap('windmill')},
       {at:.55,run:()=>previewTap('sheep')},
@@ -151,8 +154,8 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
     ]},
     tapTargets,dragTargets:[...inventory.dragTargets,...clouds.dragTargets,...wildlife.dragTargets],dropZones:[...inventory.dropZones,...wildlife.dropZones],
     inventory:{order:inventory.order,surface},
-    update(dt){if(night!==nightTarget){night=nightTarget>night?Math.min(nightTarget,night+dt/4):Math.max(nightTarget,night-dt/4);poseSky();}if(wind.update(dt))pose();mechanics.update(dt);wildlife.update(dt);shadows.update();},
-    reset(){night=nightTarget=0;poseSky();wind.reset();clouds.reset();inventory.reset();wildlife.reset();mechanics.reset();pose();shadows.update();},
+    update(dt){ambience-=dt;if(ambience<=0){playMeadowSound(playCue,night>.65?'crickets':'breeze');ambience=night>.65?5:7;}if(night!==nightTarget){night=nightTarget>night?Math.min(nightTarget,night+dt/4):Math.max(nightTarget,night-dt/4);poseSky();}if(wind.update(dt))pose();mechanics.update(dt);wildlife.update(dt);shadows.update();},
+    reset(){ambience=5;night=nightTarget=0;poseSky();wind.reset();clouds.reset();inventory.reset();wildlife.reset();mechanics.reset();pose();shadows.update();},
     captureState(){return {night,nightTarget,time:wind.time,wind:wind.captureState(),clouds:clouds.captureState(),wildlife:wildlife.captureState(),mechanics:mechanics.captureState()};},
     restoreState(state){night=Math.max(0,Math.min(1,state.night??0));nightTarget=state.nightTarget===1?1:0;poseSky();wind.restoreState(state.wind??{time:state.time,travel:state.time});clouds.restoreState(state.clouds);wildlife.restoreState(state.wildlife);mechanics.restoreState(state.mechanics);pose();shadows.update();},
   });

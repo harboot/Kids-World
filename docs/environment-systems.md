@@ -91,3 +91,13 @@ Wind chimes reuse pendulum animation and the spatial cue service; the
 scarecrow uses a timed local joint pose. Tapping either rotor group starts a
 seven-second shared windmill speed boost. Kite flight lasts fifteen seconds
 with a held pose on either side of the flight. Inventory now has fourteen roots.
+
+### Windmill Meadow audio
+
+Scene 3 uses its own original six-beat score and procedural Web Audio cues in
+`areas/flower-garden/windmill-meadow-audio.js`. Wildlife, feeding, mechanisms,
+kite descent and sky transitions use distinct cues; successful taps suppress the
+generic interaction tone to avoid doubling. Outdoor object cues use spatial
+mixing; periodic quiet breeze or crickets follow the sunset/night state.
+The existing CORE audio service handles mute, playback and scene lifecycle.
+No new audio assets or audio contexts are needed.

@@ -1,3 +1,4 @@
+import {playMeadowSound} from './windmill-meadow-audio.js';
 import {addGroup} from '../../core/geometry.js';
 import {createInteractionSequence} from '../../core/interaction-sequence.js';
 import {actionEnvelope,smoothStep,faceTargetYaw,smoothTurn} from '../../core/object-animation.js';
@@ -7,16 +8,16 @@ import {distanceXZ,nearbyActors,findAttractionPosition} from '../../core/object-
 import {createObjectSpawner} from '../../core/object-spawner.js';
 
 const sceneId='windmill-meadow',TAU=Math.PI*2;
-export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory,mesh,matte,round,facet,batchParts,reducedMotion}){
+export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory,mesh,matte,round,facet,batchParts,reducedMotion,playCue}){
   const byId=id=>inventory.dragTargets.find(t=>t.id==='meadow-'+id);
   const tapTargets=[],actions=[];
   const motionAmount=()=>reducedMotion?.()?.35:1;
   function action(id,root,duration,pose,canStart=()=>true){
     const seq=createInteractionSequence({duration,available:()=>root.visible});
     const entry={seq,pose,root};actions.push(entry);
-    tapTargets.push({id:'tap-meadow-'+id,sceneId,object:root,onTap(){
+    tapTargets.push({id:'tap-meadow-'+id,sceneId,object:root,silent:true,onTap(){
       if(!root.visible||!canStart()||!seq.start())return false;
-      pose(seq.time);return true;
+      pose(seq.time);playMeadowSound(playCue,id.startsWith('tree-')?'birds':id.startsWith('sunflowers-')?'bloom':id==='flowers-butterfly'?'butterfly':id,root);return true;
     }});
     return seq;
   }
@@ -71,7 +72,7 @@ export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory
     const p=inventory.placement.resolve(food,hit.point,{radius:.23,margin:.23,ignore:actors.map(a=>a.root)});if(!p)return false;
     food.position.copy(p);food.visible=true;food.scale.setScalar(1);spawner.consume(0);
     if(feeding){feeding.actor.path=[];feeding.actor.moving=false;poseSheep(feeding.actor);}
-    feeding=null;retry=0;findFeeder();return true;
+    feeding=null;retry=0;playMeadowSound(playCue,'grass',food);findFeeder();return true;
   }};
   function findFeeder(){
     for(const a of nearbyActors(actors,food.position,{position:a=>a.root.position,eligible:a=>a.root.visible&&!a.dragging})){
@@ -97,7 +98,8 @@ export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory
     }
     a.path=[];a.moving=false;
     a.root.rotation.y=smoothTurn(a.root.rotation.y,faceTargetYaw(a.root.position,food.position),dt);
-    feeding.time+=dt;
+    const previous=feeding.time;feeding.time+=dt;
+    if(previous===0||previous<1&&feeding.time>=1)playMeadowSound(playCue,'eat',a.root);
     poseSheep(a,0,Math.min(1,feeding.time*4)*(.8+.2*Math.sin(feeding.time*11)));
     food.scale.setScalar(Math.max(.08,1-feeding.time/2));
     if(feeding.time>=2){food.visible=false;food.scale.setScalar(1);poseSheep(a);feeding=null;}
