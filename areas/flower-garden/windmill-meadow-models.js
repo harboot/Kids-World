@@ -55,14 +55,16 @@ export function createMeadowModels(THREE,{scene,mesh,matte,round,facet,batchPart
   }
   function sheep(small=false){
     const g=root(small?'Little lamb':'Adult sheep');g.scale.setScalar(small?.65:1);
-    const body=addGroup(THREE,g,'Sheep wool body',0,.68,0);
+    const rig=addGroup(THREE,g,'Sheep dance pivot',0,.54,-.40);
+    const frame=addGroup(THREE,rig,'Sheep rest frame',0,-.54,.40);
+    const body=addGroup(THREE,frame,'Sheep wool body',0,.68,0);
     part(body,round,cream,0,.12,-.07,.49,.43,.72);
     for(let i=0;i<14;i++){
       const a=i*2.399963,z=-.51+(i%5)*.24;
       part(body,round,i%3?cream:0xf4d5ad,Math.cos(a)*.30,.14+Math.sin(a)*.25,z,.26,.25,.28);
     }
     part(body,round,cream,0,.15,-.68,.18,.19,.25);batchParts(body);
-    const head=addGroup(THREE,g,'Sheep head',0,.89,.52);
+    const head=addGroup(THREE,frame,'Sheep head',0,.89,.52);
     part(head,round,0x9e7760,0,.02,.08,.26,.30,.29);
     part(head,round,0xb99073,0,-.075,.26,.23,.16,.19);
     part(head,round,cream,0,.23,-.01,.26,.15,.24);
@@ -71,7 +73,7 @@ export function createMeadowModels(THREE,{scene,mesh,matte,round,facet,batchPart
       part(head,round,dark,side*.16,.095,.265,.043,.055,.035);
       part(head,round,0xfff5e7,side*.16+.012,.112,.292,.014,.014,.012);
       for(const z of [-.40,.36]){
-        const leg=addGroup(THREE,g,'Sheep leg',side*.28,.54,z);
+        const leg=addGroup(THREE,frame,'Sheep leg',side*.28,.54,z);
         part(leg,cyl,0x9e7760,0,-.22,0,.13,.44,.13);
         part(leg,box,dark,0,-.49,.025,.17,.10,.20);
       }
@@ -130,12 +132,14 @@ export function createMeadowModels(THREE,{scene,mesh,matte,round,facet,batchPart
   function mushrooms(){
     const g=root('Colorful mushroom cluster');
     for(const [x,z,s,c] of [[-.38,.1,.46,0xde6455],[.27,-.16,.56,0xf2a94f],[.44,.31,.31,0xb988d8],[-.15,-.36,.36,0xdc795a]]){
-      part(g,cyl,cream,x,s*.47,z,s*.33,s*.94,s*.33);
-      part(g,round,c,x,s*.91,z,s*.76,s*.42,s*.76);
+      const cap=addGroup(THREE,g,'Meadow mushroom',x,0,z);
+      part(cap,cyl,cream,0,s*.47,0,s*.33,s*.94,s*.33);
+      part(cap,round,c,0,s*.91,0,s*.76,s*.42,s*.76);
       for(let i=0;i<4;i++){
-        const a=i*Math.PI/2;part(g,round,cream,x+Math.cos(a)*s*.32,s*1.25,z+Math.sin(a)*s*.32,s*.095,.025,s*.095);
+        const a=i*Math.PI/2;part(cap,round,cream,Math.cos(a)*s*.32,s*1.25,Math.sin(a)*s*.32,s*.095,.025,s*.095);
       }
-    }batchParts(g);return g;
+      batchParts(cap);
+    }return g;
   }
   function flowers(){
     const g=root('Flower cluster with butterfly');
