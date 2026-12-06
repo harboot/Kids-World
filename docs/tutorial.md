@@ -21,7 +21,7 @@ or user interaction. Reduced-motion preference suppresses animation.
 Rabbit Hill uses the tutorial through the object queue panel; a rejected
 drop allows another hint, while the first accepted drop stops it permanently.
 
-## Sequential tap guide (Scene 3 pilot)
+## Sequential tap guide (all Flower Garden scenes)
 
 Independent scene templates opt in with `tapGuide: true`. CORE selects one
 visible, enabled and pickable unclicked target, projects its current geometry
@@ -30,7 +30,7 @@ target ID as learned for the current page session (including scene revisits).
 Intro preview actions do not count. Hidden inventory entries become eligible
 when placed; the first-placement drag tutorial has priority to prevent two
 hands appearing together. Cinematic, camera mode, pauses and pointer gestures
-suspend hints. Scenes 1 and 2 retain their existing tutorial behavior.
+suspend hints. Rabbit Hill, Duck Pond and Windmill Meadow all enable the guide.
 
 The shared tutorial engine accepts `resolvePoints()` for live viewport
 coordinates. Inventory hints resolve the current box bounding rectangle and

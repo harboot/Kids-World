@@ -153,7 +153,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     ]});
   const previewTap=id=>gameplay.tapTargets.find(t=>t.id===id).onTap();
   const bench=byId('pond-bench'),benchView=createBenchView(THREE,bench);
-  return template.complete({
+  return template.complete({tapGuide:true,
     music:pondMusic,
     intro:{duration:5,cameraOffset:[-1.15,.85,.6],cues:[
       {at:.45,run:()=>previewTap('tap-pond-mother-duck')},
