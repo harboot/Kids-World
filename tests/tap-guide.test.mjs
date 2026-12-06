@@ -5,6 +5,7 @@ import {createTapGuide,createTapGuideProjector} from '../core/tap-guide.js';
 import {captureSceneState,restoreSceneState,markSceneIntroCompleted} from '../core/scene-state.js';
 import {createTutorialEngine,rectCenter} from '../core/tutorial.js';
 import {createWindmillMeadowScene} from '../areas/flower-garden/windmill-meadow-scene.js';
+import {createRabbitHillScene} from '../areas/flower-garden/rabbit-hill-scene.js';
 import {createDuckPondScene} from '../areas/flower-garden/duck-pond-scene.js';
 
 test('only one unclicked visible target receives a guide; real clicks persist on revisit',()=>{
@@ -45,7 +46,8 @@ test('drag guide re-reads the actual box center after viewport resize',()=>{
   assert.equal(hand.style.left,'105px');assert.equal(hand.style.top,'725px');
 });
 
-test('only Windmill Meadow opts in to tap guidance',()=>{
+test('all three Flower Garden scenes opt in to tap guidance',()=>{
   assert.equal(createWindmillMeadowScene(THREE).tapGuide,true);
-  assert.equal(createDuckPondScene(THREE).tapGuide,false);
+  assert.equal(createDuckPondScene(THREE).tapGuide,true);
+  assert.equal(createRabbitHillScene(THREE,{}).tapGuide,true);
 });

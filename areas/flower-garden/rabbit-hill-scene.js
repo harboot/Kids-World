@@ -123,7 +123,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   // Deterministic inventory: large scenery first, then props, then animals.
   // Consumable carrots and fruit are activities, not inventory entries.
   const orderedIds=['move-apple-tree',...treeTargets.map(t=>t.id),...decor.dragTargets.map(t=>t.id),'hill-apple-basket','move-rabbit-0','move-rabbit-1','move-rabbit-2','move-squirrel'];
-  return template.complete({tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets,...decor.tapTargets,...hive.tapTargets],dragTargets,dropZones,
+  return template.complete({tapGuide:true,tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets,...decor.tapTargets,...hive.tapTargets],dragTargets,dropZones,
     inventory:{order:orderedIds,surface:terrainMesh},
     intro:{cues:[
       {at:.55,run:()=>rabbits.tapTargets[0].onTap()},
