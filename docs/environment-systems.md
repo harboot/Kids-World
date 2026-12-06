@@ -83,3 +83,11 @@ cinematic previews, but keep camera rides exclusive to gameplay. Validate
 assembled object bounds at the reference and ultrawide aspect ratios; check
 queue placement, collision snapping, decorative overlap, and scene-state
 round trips. Separate CPU scene-graph benchmarks from measured GPU/device FPS.
+
+Windmill Meadow uses a scene-local reversible four-second sunset/night blend,
+including sky, fog, lighting, stars and shadow opacity. Sun and moon are tap
+targets; the transition is serializable and independent of the wind clock.
+Wind chimes reuse pendulum animation and the spatial cue service; the
+scarecrow uses a timed local joint pose. Tapping either rotor group starts a
+seven-second shared windmill speed boost. Kite flight lasts fifteen seconds
+with a held pose on either side of the flight. Inventory now has fourteen roots.

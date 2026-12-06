@@ -114,7 +114,7 @@ export function createMeadowModels(THREE,{scene,mesh,matte,round,facet,batchPart
     g.add(child.root);child.joints.get('rightShoulder').rotation.x=-1.1;child.joints.get('rightElbow').rotation.x=-.65;
     g.updateMatrixWorld(true);
     const hand=g.worldToLocal(child.sockets.get('rightHand').getWorldPosition(new THREE.Vector3()));
-    const kite=addGroup(THREE,g,'Kite flight pivot',1.05,2.65,-.12);
+    const kite=addGroup(THREE,g,'Kite flight pivot',hand.x,hand.y+.62,hand.z);
     const points=[0,.53,0,-.42,0,0,0,-.62,0,.42,0,0];
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();
     const cloth=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0xe86859,side:THREE.DoubleSide}));kite.add(cloth);
@@ -157,5 +157,41 @@ export function createMeadowModels(THREE,{scene,mesh,matte,round,facet,batchPart
     }
     batchParts(g);return g;
   }
-  return {largeWindmill,pinwheels,sheep,sunflowers,tree,kiteChild,mushrooms,flowers};
+  function windChimes(){
+    const g=root('Colorful wind chimes');
+    beam(g,[-.45,0,0],[-.45,1.95,0],.14);
+    beam(g,[-.45,1.95,0],[.48,1.95,0],.12);
+    part(g,cyl,wood,-.45,.07,0,.48,.14,.48);
+    const hub=addGroup(THREE,g,'Chime suspension',.12,1.92,0);
+    part(hub,cyl,wood,0,-.06,0,.70,.10,.70);
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*2/5,p=addGroup(THREE,hub,'Chime pivot',.25*Math.cos(a),-.12,.25*Math.sin(a));
+      const h=.42+i*.065;
+      part(p,cyl,cream,0,-.13,0,.019,.26,.019);
+      part(p,cyl,[0xe37869,0x71b9d4,0xf6ca63,0x83bb82,0xb493d8][i],0,-.26-h/2,0,.13,h,.13);
+    }
+    return g;
+  }
+  function scarecrow(){
+    const g=root('Friendly scarecrow');
+    part(g,cyl,wood,0,.75,0,.12,1.5,.12);
+    const rig=addGroup(THREE,g,'Scarecrow dance pivot',0,1.05,0);
+    part(rig,box,0x5595af,0,.15,0,.55,.65,.36);
+    part(rig,round,0xecc28d,0,.67,0,.29,.31,.26);
+    part(rig,cyl,0xd6a34d,0,.90,0,.75,.09,.64);
+    part(rig,roof,0xd6a34d,0,1.04,0,.45,.35,.45);
+    for(const side of [-1,1]){
+      part(rig,round,dark,side*.10,.72,.235,.035,.045,.025);
+      const arm=addGroup(THREE,rig,'Scarecrow arm',side*.28,.33,0);
+      arm.rotation.z=side*Math.PI/2;
+      part(arm,box,0xe39b52,0,-.27,0,.24,.55,.24);
+      for(let j=0;j<3;j++)part(arm,box,0xe8c771,(j-1)*.055,-.59,0,.035,.20,.035);
+      const leg=addGroup(THREE,rig,'Scarecrow leg',side*.15,-.17,0);
+      part(leg,box,0x71629a,0,-.24,0,.24,.48,.25);
+      part(leg,box,wood,0,-.49,.06,.24,.13,.35);
+    }
+    part(rig,round,0xb76c4d,0,.58,.252,.085,.025,.018);
+    return g;
+  }
+  return {largeWindmill,pinwheels,sheep,sunflowers,tree,kiteChild,mushrooms,flowers,windChimes,scarecrow};
 }

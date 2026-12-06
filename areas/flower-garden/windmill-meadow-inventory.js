@@ -27,6 +27,8 @@ export function addMeadowInventory(THREE,{scene,surface,template,ground,...model
   add('meadow-kite-child',factory.kiteChild(),1.6,.4,.55,{margin:1.4,shadow:{rx:.35,rz:.95,dx:.1,dz:.65}});
   add('meadow-mushrooms',factory.mushrooms(),-3.5,2.5,.85,{overlap:true});
   add('meadow-flowers-butterfly',factory.flowers(),2.5,2.7,.85,{overlap:true});
+  add("meadow-wind-chimes",factory.windChimes(),-6.6,1.4,.55,{shadow:{rx:.45,rz:1.5,dx:.15,dz:1}});
+  add("meadow-scarecrow",factory.scarecrow(),.2,-3.8,.55,{shadow:{rx:.5,rz:1.7,dx:.15,dz:1}});
   const dragTargets=records.map(r=>r.target);
   const dropZone={id:'meadow-ground-drop',sceneId:id,object:surface,accepts:t=>dragTargets.includes(t),
     onDrop(t,hit){
