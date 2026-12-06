@@ -1,0 +1,65 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import {createWindmillMeadowScene,meadowGround} from '../areas/flower-garden/windmill-meadow-scene.js';
+import {createObjectQueue,validateObjectQueue} from '../core/object-queue.js';
+import {captureSceneState,restoreSceneState} from '../core/scene-state.js';
+import {createObjectPreviewCamera} from '../core/renderer.js';
+
+const make=()=>createWindmillMeadowScene(THREE,{reducedMotion:()=>true});
+const ids=['windmill','pinwheels','sheep','lamb','sunflowers-1','sunflowers-2','tree-1','tree-2','swing-tree','kite-child','mushrooms','flowers-butterfly'].map(x=>'meadow-'+x);
+test('all twelve meadow objects have group previews and future animation pivots',()=>{
+  const r=make(),items=validateObjectQueue(r.objectQueue,r.scene);
+  assert.deepEqual(items.map(e=>e.id),ids);
+  const [mill,pins,sheep,lamb,sun1,sun2,,,swing,kid,,flowers]=items.map(e=>e.object);
+  assert.equal(mill.getObjectsByProperty('name','Windmill sail').length,4);
+  assert.equal(pins.getObjectsByProperty('name','Small windmill rotor').length,3);
+  assert.ok(lamb.scale.x<sheep.scale.x);
+  for(const object of [sheep,lamb])assert.equal(object.getObjectsByProperty('name','Sheep leg').length,4);
+  for(const object of [sun1,sun2])assert.equal(object.getObjectsByProperty('name','Sunflower').length,7);
+  assert.ok(swing.getObjectByName('Swing pivot'));
+  assert.ok(kid.getObjectByName('rightShoulder')&&kid.getObjectByName('Kite flight pivot')&&kid.getObjectByName('Kite string'));
+  assert.equal(flowers.getObjectsByProperty('name','Butterfly wing').length,2);
+  for(const item of items){
+    const model=item.object.clone(true);model.position.set(0,0,0);model.visible=true;
+    for(const aspect of [1,16/9,2.4])assert.ok(createObjectPreviewCamera(THREE,model,aspect),item.id);
+    model.traverse(n=>{if(n.isInstancedMesh)n.dispose();});
+  }
+});
+
+test('queue hides models, accepts all homes, handles collision and restores placement',()=>{
+  const r=make(),items=r.objectQueue,homes=items.map(e=>e.object.position.clone()),q=createObjectQueue(items);
+  assert.ok(items.every(e=>!e.object.visible));
+  const zone=r.dropZones[0];
+  for(let i=0;i<items.length;i++){
+    assert.equal(q.current,items[i]);
+    assert.equal(q.place(q.current,{point:homes[i]}),true,items[i].id);
+  }
+  assert.equal(q.remaining,0);
+  assert.ok(items.every(e=>e.object.visible));
+  const mill=items[0].object,sheep=items[2].object,t=r.dragTargets.find(t=>t.id===items[2].id);
+  assert.equal(zone.onDrop(t,{point:mill.position.clone()}),true);
+  assert.ok(Math.hypot(mill.position.x-sheep.position.x,mill.position.z-sheep.position.z)>=1.98-1e-6);
+  const flower=r.dragTargets.find(t=>t.id===items[4].id);
+  assert.equal(zone.onDrop(flower,{point:sheep.position.clone()}),true);
+  assert.ok(flower.object.position.distanceTo(sheep.position)<1e-6);
+  for(const item of items){
+    const p=item.object.position;assert.ok(Math.abs(p.y-meadowGround(p.x,p.z))<1e-7);
+  }
+  const snapshot=captureSceneState(r),rebuilt=make();
+  restoreSceneState(rebuilt,snapshot);const restored=createObjectQueue(rebuilt.objectQueue);
+  assert.equal(restored.remaining,0);
+  for(let i=0;i<items.length;i++)assert.deepEqual(rebuilt.objectQueue[i].object.position.toArray(),items[i].object.position.toArray());
+  q.close();restored.close();r.reset();
+  for(let i=0;i<items.length;i++)assert.ok(items[i].object.position.distanceTo(homes[i])<1e-7);
+});
+
+test('large movable shadow disappears in inventory and follows placement',()=>{
+  const r=make(),q=createObjectQueue(r.objectQueue),mesh=r.scene.getObjectByName('Sunset shadows toward camera');
+  r.update(.01);const hidden=mesh.geometry.attributes.position.array.slice();
+  assert.equal(q.place(q.current,{point:new THREE.Vector3(-5,0,-4)}),true);
+  r.update(.01);assert.notDeepEqual(mesh.geometry.attributes.position.array,hidden);
+  const visible=mesh.geometry.attributes.position.array.slice();
+  const t=r.dragTargets.find(t=>t.id===ids[0]);r.dropZones[0].onDrop(t,{point:new THREE.Vector3(4,0,-4)});
+  r.update(.01);assert.notDeepEqual(mesh.geometry.attributes.position.array,visible);
+});

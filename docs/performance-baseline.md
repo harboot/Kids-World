@@ -7,7 +7,7 @@ Phase 6E baseline for the toddler-oriented Kids World. The previous exploration-
 | Area | Scene | Total meshes | Visible meshes | Total triangles | Visible triangles | Unique mesh geometries | Unique mesh materials |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Flower Garden | Rabbit Hill | 291 | 228 | 59,354 | 54,156 | 25 | 43 |
-| Flower Garden | Windmill Meadow (3A) | 70 | 70 | 65,298 | 65,298 | 8 | 7 |
+| Flower Garden | Windmill Meadow (3B) | 229 | 229 | 96,589 | 96,589 | 31 | 36 |
 
 Visible counts exclude hidden ancestors but not camera frustum culling. Instanced triangle counts include instance multiplicity. These are scene graph measures, not renderer draw calls.
 
@@ -20,7 +20,7 @@ Run `node scripts/benchmark-scenes.mjs`. The script loads each scene individuall
 | Scene | Build median | Update median | Update P95 | Unload median | Samples |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Rabbit Hill | 32.227 ms | 0.013 ms | 0.041 ms | 0.883 ms | 1,500 |
-| Windmill Meadow (3A) | 32.721 ms | 0.061 ms | 0.156 ms | 0.400 ms | 1,500 |
+| Windmill Meadow (3B) | 41.788 ms | 0.062 ms | 0.136 ms | 1.049 ms | 1,500 |
 
 These historical Node timings cover CPU updates at a simulated timestep. Use the browser run below for rendered frame cadence and WebGL counters.
 
@@ -192,4 +192,6 @@ CPU update medians unchanged (Rabbit Hill 0.018 ms, Duck Pond 0.016 ms). Build m
 
 ### Windmill Meadow Phase 3A
 
-Uses the wide-outdoor CORE camera and placement bounds (rear depth -6.2), native frustum culling, batched static vegetation and mountains, one instanced wind mesh, and a cached soft-shadow overlay. No player collision or separate distance gate: the ambient wind and drifting clouds are continuous nearby visual elements and only run in the active scene. CPU benchmark and scene lifecycle tests completed; mobile GPU/FPS and visual framing remain to be measured. Inventory, animal behavior, and cinematic are deferred to later phases.
+Uses the wide-outdoor CORE camera and placement bounds (rear depth -6.2), native frustum culling, batched static vegetation and mountains, one instanced wind mesh, and a cached soft-shadow overlay. No player collision or separate distance gate: the ambient wind and drifting clouds are continuous nearby visual elements and only run in the active scene. CPU benchmark and scene lifecycle tests completed; mobile GPU/FPS and visual framing remain to be measured. Inventory was added in 3B; animal behavior and cinematic remain deferred.
+
+Phase 3B adds twelve inventory roots (including grouped pinwheels, sunflowers, mushrooms and flowers), using CORE queue, ground constraints and collision. Large/tall props are constrained toward the midground; decorative flower/mushroom groups may overlap. Moving parts use local pivots for later behavior, with no new frame-loop animation. Benchmark counts are for the assembled scene before the queue hides unplaced roots. Inventory preview, collision, shadow and saved-state tests completed; mobile GPU/FPS and visual verification remain pending.

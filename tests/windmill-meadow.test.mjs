@@ -17,12 +17,12 @@ test('Windmill Meadow has open terrain, a continuous trail, sunset lighting and 
   assert.ok(s.getObjectByName('Sunset shadows toward camera'));
   assert.ok(s.getObjectByName('Layered sunset mountains'));
   assert.ok(s.getObjectsByProperty('name','Fixed meadow tree').every(t=>t.position.z< -6.2));
-  assert.equal(r.objectQueue.length,0);
+  assert.equal(r.objectQueue.length,12);
   assert.equal(r.tapTargets.length,0);
   assert.notDeepEqual(cameraAnglePose(r.config,0).position,cameraAnglePose(r.config,2).position);
   const camera=new THREE.PerspectiveCamera(r.config.framing.verticalFov,16/9,.05,1000);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
-  for(const target of r.dragTargets){
+  for(const target of r.dragTargets.filter(t=>t.id.startsWith("move-meadow-cloud-"))){
     const q=target.object.position.clone().project(camera);
     assert.ok(Math.abs(q.x)<.95&&Math.abs(q.y)<.95);
   }
@@ -31,7 +31,7 @@ test('Windmill Meadow has open terrain, a continuous trail, sunset lighting and 
 test('Cloud drag, wind, reduced motion and revisit state use shared CORE',()=>{
   let reduced=false;
   const r=createWindmillMeadowScene(THREE,{reducedMotion:()=>reduced});
-  const cloud=r.dragTargets[1],home=cloud.object.position.clone(),grass=r.scene.getObjectByName('Meadow gentle wind grass');
+  const cloud=r.dragTargets.find(t=>t.id==="move-meadow-cloud-1"),home=cloud.object.position.clone(),grass=r.scene.getObjectByName('Meadow gentle wind grass');
   const initial=grass.instanceMatrix.array.slice();
   r.update(.5);assert.notDeepEqual(grass.instanceMatrix.array,initial);
   const camera=new THREE.PerspectiveCamera(r.config.framing.verticalFov,16/9,.05,1000);
