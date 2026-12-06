@@ -7,7 +7,7 @@ import { createGardenBatcher } from './garden-batches.js';
 import { addRabbitHillApples } from './rabbit-hill-apples.js';
 import { addRabbitHillLife } from './rabbit-hill-life.js';
 import { buildRabbitHillTerrain, addRabbitHillTrail } from './rabbit-hill-terrain.js';
-import { createRabbitHillShadows } from './rabbit-hill-shadows.js';
+import { createSoftShadows } from '../../core/soft-shadows.js';
 import { addRabbitHillHive } from './rabbit-hill-hive.js';
 import { addRabbitHillDecor } from './rabbit-hill-decor.js';
 import { createObjectPlacement } from '../../core/object-placement.js';
@@ -35,7 +35,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const { ground, terrainMesh } = buildRabbitHillTerrain(THREE,{scene,mesh,round,matte});
   const rand=seededRandom(1847);
   const batchParts=createGardenBatcher(THREE);
-  const template=createSceneTemplate({id:'rabbit-hill',title:'Rabbit Hill',renderScene:scene,ground,framing:{verticalFov:68},arena:{maxHalfWidth:9.5,taper:1.12}});
+  const template=createSceneTemplate({id:'rabbit-hill',title:'Rabbit Hill',renderScene:scene,ground,preset:'wide-outdoor'});
   const {constrainPosition}=template;
   const placement=createObjectPlacement(THREE,constrainPosition);
   const trees=[],treeTargets=[];
@@ -108,7 +108,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const dragTargets=[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets,...life.dragTargets,...treeTargets];
   const byId=id=>dragTargets.find(t=>t.id===id).object;
   const rock=byId('decor-rocks');
-  const shadows=createRabbitHillShadows(THREE,{scene,ground,objects:[
+  const shadows=createSoftShadows(THREE,{scene,ground,name:'Rabbit Hill soft object shadows',objects:[
     ...trees.map(({g})=>({object:g,rx:1.40*g.scale.x,rz:.94*g.scale.x,dx:.48*g.scale.x,dz:-.25*g.scale.x})),
     {object:byId('move-apple-tree'),rx:1.70,rz:1.15,dx:.55,dz:-.28},
     ...rabbits.tapTargets.map(t=>({object:t.object,rx:.65,rz:.48,dx:.12,dz:-.06})),

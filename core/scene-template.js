@@ -12,10 +12,18 @@ export const STANDARD_SCENE = Object.freeze({
   arena: Object.freeze({ minZ: -4.5, maxZ: 4.5, maxHalfWidth: 8.5, perspectiveOriginZ: 9.5, taper: .99 }),
 });
 
+// Opt-in outdoor preset; the original standard remains available for compact scenes.
+export const WIDE_OUTDOOR_SCENE = Object.freeze({
+  framing: Object.freeze({verticalFov:68}),
+  arena: Object.freeze({maxHalfWidth:9.5,taper:1.12}),
+});
+
 export function createSceneTemplate({ id, title, renderScene, ground, position = STANDARD_SCENE.position,
-  target = STANDARD_SCENE.target, framing = {}, arena = {} }) {
-  const frame = { ...STANDARD_SCENE.framing, ...framing };
-  const bounds = { ...STANDARD_SCENE.arena, ...arena };
+  target = STANDARD_SCENE.target, framing = {}, arena = {}, preset = 'standard' }) {
+  if(!['standard','wide-outdoor'].includes(preset))throw new RangeError('Unknown scene preset');
+  const defaults=preset==='wide-outdoor'?WIDE_OUTDOOR_SCENE:{};
+  const frame = { ...STANDARD_SCENE.framing, ...defaults.framing, ...framing };
+  const bounds = { ...STANDARD_SCENE.arena, ...defaults.arena, ...arena };
   const vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
   if (typeof id !== 'string' || !id.trim() || typeof title !== 'string' || !title.trim() ||
       !renderScene?.isScene || typeof ground !== 'function' || !vector(position) || !vector(target) ||
@@ -47,4 +55,3 @@ export function createSceneTemplate({ id, title, renderScene, ground, position =
   }
   return {config,arena:Object.freeze(bounds),horizontalLimit,constrainPosition,complete};
 }
-

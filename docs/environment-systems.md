@@ -1,0 +1,52 @@
+# CORE-A environment systems
+
+## Selective soft shadows
+
+Import `createSoftShadows` from `core/soft-shadows.js`.
+
+```js
+const shadows = createSoftShadows(THREE, {
+  scene, ground, name: 'Scene soft shadows',
+  objects: [{object: tree, rx: 1.4, rz: .94, dx: .48, dz: -.25}],
+});
+```
+
+Use selected large roots only. The system allocates one batched mesh and
+one small procedural texture per scene, with fixed tessellation and cached
+moving patches. Hidden roots (including children of hidden inventory roots)
+collapse to zero. The ground sampler is terrain-aware; optional `heightAt`
+sets the final world-space shadow elevation for water or raised decks and
+can be overridden per object. `color` and `opacity` are optional. Call
+`update()` after animation, reset and state restoration. Scene disposal owns
+the mesh, geometry and material texture. No real-time shadow maps required.
+
+## Interactive clouds
+
+Import `createInteractiveClouds` from `core/interactive-clouds.js`.
+
+```js
+const clock = createEnvironmentClock(reducedMotion);
+const clouds = createInteractiveClouds(THREE, {
+  scene, sceneId: 'new-scene', mesh, matte, round, batchParts, clock,
+  positions: [[-12,7,-14],[0,8,-18],[12,7,-14]],
+});
+```
+
+The supplied geometry and material factories keep resources scene-local.
+The model recipe supports optional lobes, scale, color, name, ID prefix,
+horizontal bounds, initial speed and speed increment. Integrate
+`clouds.dragTargets` in the scene drag target array, not inventory.
+Clouds use CORE free-position drag; Y and Z are fixed. Automatic drifting
+pauses during dragging and resumes from the released position. Call
+`clouds.pose()` as the existing environment clock advances;
+`clouds.captureState()` stores drift origins and
+`clouds.restoreState(offsets)` restores them after restoring clock time.
+Reset the clock before `clouds.reset()`. Reduced motion is inherited from
+the supplied clock. Both Rabbit Hill and Duck Pond preserve their original
+cloud geometry, speeds, bounds, names and IDs.
+
+## Scope
+
+Scene terrain, local decoration, object placement and gameplay remain
+scene-owned. Both scenes share the environment systems without changing
+existing inventory, interaction design or camera composition.
