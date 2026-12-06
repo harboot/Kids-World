@@ -1,5 +1,5 @@
 {
-  "version": "3406965063d632d02da223ca48f3ce59a91391991796fa5516a21e8303f785c8",
+  "version": "9e7cda5c703844cafd954d904f3a04b25571afaa254392e3114e45bd9a6adddb",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -159,7 +159,7 @@
     },
     {
       "path": "./core/cinematic.js",
-      "revision": "366f0332c36c65624889fea40edc6a0be2d14c7a97ddb024fb21c44fd70ab8c7"
+      "revision": "1a272d26d0b84bfe59d9519adc90b077d9522af7548191e340c4a00eaa15ff4e"
     },
     {
       "path": "./core/drag-drop.js",
@@ -175,7 +175,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "3da3337275825d9badb9d2476a98d8b59be11e3f4ab4904313f1abfd671ce8f5"
+      "revision": "628d5cac744ae520f8b874b115226025f6d8baa73b2628e446b1f4e2176e9956"
     },
     {
       "path": "./core/geometry.js",
@@ -379,7 +379,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "36c8fce058ea10e169193548bf7185a62e1a2eece8dc05bec6c08c0218dd168b"
+      "revision": "5315a3374236dbe484615a4a6805491b5364924f4f65afbb3575e27063f260a7"
     },
     {
       "path": "./manifest.webmanifest",
@@ -415,7 +415,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "84575bbc7eadeb8567b9a57c79f7a00e53341267e47f690607217fa2409776af"
+      "revision": "c55147ac036a4ff3d00202f33232201dbc77f07a6d90dcca8d9c59f09286c7e6"
     },
     {
       "path": "./vendor/three.LICENSE",

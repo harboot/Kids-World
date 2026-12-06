@@ -363,3 +363,8 @@ kbd {
 /* Temporary moving viewpoint: keep only the accessible exit control visible. */
 #game[data-scene-ride] :is(.guided-navigation,.hud,#object-queue,#object-queue-hand,#scene-viewfinder) {visibility:hidden;}
 #scene-ride-exit {position:absolute;z-index:101;right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));border:0;border-radius:18px;background:#253e29ed;color:white;font-weight:700;height:40px;padding:0 20px;}
+
+/* First-visit scene preview: navigation remains available until Play is pressed. */
+#scene-play {position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 30px;border:3px solid #fff;border-radius:40px;background:#253e29ed;color:#fff;font-size:clamp(22px,4vw,32px);font-weight:800;box-shadow:0 4px 14px #0005;cursor:pointer;}
+#scene-play:focus-visible {outline:3px solid #f7c85c;outline-offset:4px;}
+#game:not([data-state="playing"]) #scene-play {display:none;}

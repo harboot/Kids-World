@@ -220,22 +220,27 @@ export function sceneIntroPose(scene,config,t){
 }
 
 // Only completed first visits are remembered; revisiting keeps the scene state.
-export function createSceneIntro({setOpacity,setActive=()=>{},setPose=()=>{}}){
+export function createSceneIntro({setOpacity,setActive=()=>{},setWaiting=()=>{},setPose=()=>{}}){
   let run=null;
   function cancel(){
-    if(run&&!run.ready)run.scene.reset?.();
-    run=null;setOpacity(0);setActive(false);
+    if(run?.started&&!run.ready)run.scene.reset?.();
+    run=null;setOpacity(0);setActive(false);setWaiting(false);
   }
   function mount(scene,onReady){
     cancel();
     const config=normalizeSceneIntro(scene?.intro);
     if(!config||hasSceneIntroCompleted(scene)){onReady();return;}
     run={scene,config,onReady,time:0,cue:0,ready:false,started:false};
+    setWaiting(true);
+  }
+  function start(){
+    if(!run||run.started)return false;
+    run.started=true;setWaiting(false);setActive(true);setOpacity(1);
+    return true;
   }
   function update(dt){
-    if(!run||!Number.isFinite(dt)||dt<0)return;
+    if(!run?.started||!Number.isFinite(dt)||dt<0)return;
     const r=run,c=r.config;
-    if(!r.started){r.started=true;setActive(true);setOpacity(1);}
     r.time=Math.min(c.duration,r.time+dt);
     if(!r.ready){
       if(r.scene.config)setPose(sceneIntroPose(r.scene.config,c,r.time/c.revealAt));
@@ -250,7 +255,7 @@ export function createSceneIntro({setOpacity,setActive=()=>{},setPose=()=>{}}){
     }
     const alpha=r.time<c.fadeIn?1-r.time/c.fadeIn:r.time<c.revealAt-c.fadeOut?0:r.time<c.revealAt?(r.time-c.revealAt+c.fadeOut)/c.fadeOut:1-(r.time-c.revealAt)/c.gameplayFade;
     setOpacity(clamp01(alpha));
-    if(r.time>=c.duration){run=null;setOpacity(0);setActive(false);}
+    if(r.time>=c.duration){run=null;setOpacity(0);setActive(false);setWaiting(false);}
   }
-  return {mount,update,cancel,get active(){return run!==null;}};
+  return {mount,start,update,cancel,get waiting(){return Boolean(run&&!run.started);},get active(){return Boolean(run?.started);}};
 }
