@@ -12,7 +12,7 @@ import {addFarmExtras,farmRoadZ} from './little-farm-extras.js';
 import {addFarmInventory} from './little-farm-inventory.js';
 import {addFarmActivities} from './little-farm-activities.js';
 import {addFarmWildlife} from './little-farm-wildlife.js';
-import {music} from './music.js';
+import {farmMusic,playFarmSound} from './little-farm-audio.js';
 
 // Flat central yard allows stable barn floors, animal movement and future placement.
 export const farmGround=(x,z)=>.3+Math.max(0,Math.abs(x)-10)*.025+
@@ -28,7 +28,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   const matte=color=>{if(!materials.has(color))materials.set(color,new THREE.MeshLambertMaterial({color,flatShading:true}));return materials.get(color);};
   const mesh=(geo,mat,x,y,z,w,h,d,parent=scene)=>addMesh(THREE,parent,geo,mat,x,y,z,w,h,d);
   const batchParts=createGardenBatcher(THREE);
-  const terrain=new THREE.PlaneGeometry(64,54,128,108).rotateX(-Math.PI/2);
+  const terrain=new THREE.PlaneGeometry(64,54,64,54).rotateX(-Math.PI/2);
   const p=terrain.attributes.position,colors=[],c=new THREE.Color(),light=new THREE.Color(0xa7c66a);
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),z=p.getZ(i)-10;p.setZ(i,z);p.setY(i,farmGround(x,z));
@@ -37,7 +37,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   terrain.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();
   const surface=new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
   surface.name='Little Farm placement terrain';scene.add(surface);
-  const template=createSceneTemplate({id:'little-farm',title:'Little Farm',renderScene:scene,ground:farmGround,preset:'wide-outdoor',arena:{minZ:-6.2}});
+  const template=createSceneTemplate({id:'little-farm',title:'Little Farm',renderScene:scene,ground:farmGround,preset:'wide-outdoor',position:[0,4.3,10],arena:{minZ:-6.2}});
   const path=new THREE.BufferGeometry(),vertices=[],indices=[];
   for(let i=0;i<=90;i++){
     const z=-22+i*.34,x=farmPathX(z);
@@ -78,13 +78,13 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   const extras=addFarmExtras(THREE,{scene,ground:farmGround,mesh,matte,round,batchParts,shadows,playCue,startSceneRide,reducedMotion});
   const inventory=addFarmInventory(THREE,{scene,surface,template,ground:farmGround,mesh,matte,round,batchParts,shadows,wildlife,activities,extras});
   const shadowSystem=createSoftShadows(THREE,{scene,ground:farmGround,objects:shadows,name:'Farm soft shadows',color:0x384c2d,opacity:.35});
-  let time=0;
+  let time=0,ambientWait=8,ambientIndex=0;
   const clouds=createInteractiveClouds(THREE,{scene,sceneId:'little-farm',mesh,matte,round,batchParts,clock:{get time(){return time;}},
     positions:[[-9,7,-17],[1,8,-21],[10,7,-17]],bounds:[-22,22],idPrefix:'move-farm-cloud-'});
   const blades=[];
   for(let i=0;i<340;i++){
     const x=-15+random()*30,z=-12+random()*18;
-    if(Math.abs(z-farmRoadZ)<.8||Math.abs(x-farmPathX(z))<1.3||Math.abs(x+4.4)<2.5&&z>-6&&z<-3||Math.abs(x-4.1)<1.6&&z>-5.5&&z<-2.8)continue;
+    if(Math.hypot((x+6.6)/.95,(z+2.5)/.65)<1||Math.hypot((x-6.5)/1.05,(z-.9)/.75)<1||Math.abs(z-farmRoadZ)<.8||Math.abs(x-farmPathX(z))<1.3||Math.abs(x+4.4)<2.5&&z>-6&&z<-3||Math.abs(x-4.1)<1.6&&z>-5.5&&z<-2.8)continue;
     blades.push({x,z,y:farmGround(x,z),h:.12+random()*.15,phase:random()*6.28,lean:(random()-.5)*.2});
   }
   const grass=new THREE.InstancedMesh(createWindBladeGeometry(THREE),matte(0x729e48),blades.length);
@@ -92,10 +92,13 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.13,frequency:1.2});
   function pose(){clouds.pose();poseWind(time,1);}
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  return template.complete({music,tapGuide:true,tapTargets:[...wildlife.tapTargets,...activities.tapTargets,...extras.tapTargets],dragTargets:[...clouds.dragTargets,...wildlife.dragTargets,...activities.dragTargets,...inventory.dragTargets],dropZones:[...wildlife.dropZones,...activities.dropZones,...inventory.dropZones],inventory:{order:inventory.order,surface},
-    update(dt){if(!reducedMotion?.()){time+=dt;pose();}wildlife.update(dt);activities.update(dt);extras.update(dt);shadowSystem.update();},
-    reset(){time=0;clouds.reset();activities.reset();wildlife.reset();inventory.reset();extras.reset();pose();shadowSystem.update();},
-    captureState(){return {time,clouds:clouds.captureState(),wildlife:wildlife.captureState(),activities:activities.captureState(),extras:extras.captureState()};},
-    restoreState(state){time=Number.isFinite(state?.time)?state.time:0;clouds.restoreState(state?.clouds);activities.reset();wildlife.restoreState(state?.wildlife);activities.restoreState(state?.activities);extras.restoreState(state?.extras);pose();shadowSystem.update();}
+  const tapTargets=[...wildlife.tapTargets,...activities.tapTargets,...extras.tapTargets];
+  const preview=id=>tapTargets.find(t=>t.id==='tap-farm-'+id)?.onTap();
+  return template.complete({music:farmMusic,tapGuide:true,tapTargets,
+    intro:{duration:5,cameraOffset:[-.65,.28,.35],cues:[{at:.35,run:()=>preview('cow-1')},{at:1,run:()=>preview('hen-1')},{at:1.45,run:()=>preview('rooster')},{at:2.1,run:()=>preview('mud-2')},{at:2.65,run:()=>preview('pump')}]},dragTargets:[...clouds.dragTargets,...wildlife.dragTargets,...activities.dragTargets,...inventory.dragTargets],dropZones:[...wildlife.dropZones,...activities.dropZones,...inventory.dropZones],inventory:{order:inventory.order,surface},
+    update(dt){if(!reducedMotion?.()){time+=dt;pose();}wildlife.update(dt);activities.update(dt);extras.update(dt);ambientWait-=dt;if(ambientWait<=0){playFarmSound(playCue,ambientIndex++%2?'breeze':'birds');ambientWait=9;}shadowSystem.update();},
+    reset(){time=0;ambientWait=8;ambientIndex=0;clouds.reset();activities.reset();wildlife.reset();inventory.reset();extras.reset();pose();shadowSystem.update();},
+    captureState(){return {time,ambientWait,ambientIndex,clouds:clouds.captureState(),wildlife:wildlife.captureState(),activities:activities.captureState(),extras:extras.captureState()};},
+    restoreState(state){ambientWait=state?.ambientWait??8;ambientIndex=state?.ambientIndex??0;time=Number.isFinite(state?.time)?state.time:0;clouds.restoreState(state?.clouds);activities.reset();wildlife.restoreState(state?.wildlife);activities.restoreState(state?.activities);extras.restoreState(state?.extras);pose();shadowSystem.update();}
   });
 }

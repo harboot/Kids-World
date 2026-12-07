@@ -1,3 +1,4 @@
+import {playFarmSound} from './little-farm-audio.js';
 import {addGroup} from '../../core/geometry.js';
 import {createObjectPlacement} from '../../core/object-placement.js';
 import {createAnimalNavigator} from '../../core/animal-navigation.js';
@@ -7,18 +8,8 @@ import {faceTargetYaw,actionEnvelope} from '../../core/object-animation.js';
 import {createInteractionSequence} from '../../core/interaction-sequence.js';
 
 const sceneId='little-farm';
-const note=(pitch,duration,level,offset=0,extra={})=>[pitch,{duration,level,...extra},offset];
-const calls={
-  cow:[note(43,.66,.13,0,{wave:'triangle',endPitch:36}),note(55,.55,.045,0,{wave:'sine',endPitch:48})],
-  calf:[note(57,.45,.10,0,{wave:'triangle',endPitch:51})],
-  hen:[note(74,.11,.09,0,{wave:'triangle',endPitch:68}),note(76,.12,.08,.16,{wave:'triangle',endPitch:70})],
-  rooster:[note(69,.14,.09),note(77,.20,.11,.17,{wave:'triangle'}),note(81,.38,.10,.38,{wave:'triangle',endPitch:74})],
-  chick:[note(88,.10,.07,0,{endPitch:94}),note(91,.12,.06,.16,{endPitch:85})],
-  feed:[note(76,.22,.05,0,{wave:'noise',endPitch:62})],
-  eat:[note(73,.16,.055,0,{wave:'noise',endPitch:61})],
-};
 export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,round,batchParts,playCue,reducedMotion,shadows}){
-  const sound=(key,root)=>playCue?.(calls[key],{x:root.position.x,z:root.position.z,eyeY:root.position.y+.5,range:28,near:4,floorTolerance:9});
+  const sound=(key,root)=>playFarmSound(playCue,key,root);
   const placement=createObjectPlacement(THREE,template.constrainPosition);
   placement.register(scene.getObjectByName('Open cow shelter'),{halfX:2.5,halfZ:1.85});
   placement.register(scene.getObjectByName('Chicken coop'),{halfX:1.65,halfZ:1.85});
