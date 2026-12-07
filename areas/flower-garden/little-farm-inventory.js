@@ -40,30 +40,33 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
   const [hay,corn]=wildlife.feedStations,{basket,bucket,trough,pump}=activities.props;
   // Keep the entrance clear only during prop placement; animal navigation must be
   // able to reach this same spot to lay eggs.
+  const coop=scene.getObjectByName("Chicken coop"),shelter=scene.getObjectByName("Open cow shelter");
   const entrance=new THREE.Group();
-  scene.getObjectByName('Chicken coop').localToWorld(entrance.position.set(0,0,2.52));
+  const updateEntrance=()=>coop.localToWorld(entrance.position.set(0,0,2.52));
   extras.fences.forEach(g=>placement.register(g,{halfX:.96,halfZ:.16}));
   const spec=[
+    ['cow-shelter',shelter,2.7],['chicken-coop',coop,2.5],
+    ...wildlife.activity.actors.map(a=>[a.root.name.toLowerCase().replaceAll(' ','-'),a.root,a.radius]),
     ['hay-station',hay,.55],['egg-basket-move',basket,.53],['milk-bucket',bucket,.4],
-    ['wheelbarrow',wheelbarrow,.84],['water-trough',trough,.93],['feeding-trough',feeding,.82],
-    ['water-pump',pump,.4],['corn-station',corn,.55],['flowers',flowers,.4,true],
+    ['wheelbarrow',wheelbarrow,.84],['water-trough',trough,1.7],['feeding-trough',feeding,.82],
+    ['corn-station',corn,.55],['flowers',flowers,.4,true],
     ['fence-1',extras.fences[0],1],['fence-2',extras.fences[1],1],['tractor',extras.tractor,.7]
   ];
   const records=[],dragTargets=[],dropZones=[];
   const oldBucketTarget=activities.dragTargets.find(t=>t.id==='farm-milk-bucket');
   const oldBucketZone=activities.dropZones.find(z=>z.id==='farm-milk-ground');
   for(const [key,object,margin,overlap] of spec){
-    const constrained=object===trough||object===feeding;
+    const actor=wildlife.activity.actors.find(a=>a.root===object);
     const constrain=(p,m=margin)=>{
       if(object===extras.tractor){p.x=Math.max(-farmRoadLimit,Math.min(farmRoadLimit,p.x));p.z=farmRoadZ;p.y=ground(p.x,p.z);return p;}
       p.z=Math.min(p.z,3.83-m);
-      if(constrained){p.x=Math.max(-6.1,Math.min(6.1,p.x));p.z=Math.max(-1.6,Math.min(1.8,p.z));}
+      if(object===coop)p.z=Math.min(p.z,.45);
       return template.constrainPosition(p,m);
     };
-    const enabled=()=> (object!==extras.tractor||!extras.rideActive())&&activities.canMoveProp(object)&&(object!==feeding||!wildlife.feedTray.moving());
-    const target=object===bucket?oldBucketTarget:{id:'farm-'+key,sceneId,object,dragSurface:surface,constrainPosition:constrain,enabled,guideGesture:'drag'};
+    const enabled=()=> (object!==extras.tractor||!extras.rideActive())&&(!actor||wildlife.activity.canMove(actor))&&activities.canMoveProp(object)&&(object!==feeding||!wildlife.feedTray.moving());
+    const target=object===bucket?oldBucketTarget:{id:'farm-'+key,sceneId,object,dragSurface:surface,constrainPosition:constrain,enabled,onDragState:active=>{if(actor)actor.dragging=active;},guideGesture:'drag'};
     if(object!==bucket)dragTargets.push(target);else target.constrainPosition=constrain;
-    records.push({target,object,home:object.position.clone(),margin,overlap,constrain,enabled});
+    records.push({target,object,home:object.position.clone(),margin,overlap,constrain,enabled,actor});
   }
   // The bucket's existing ground zone detaches it from the cow; retain that
   // behaviour and route through the same placement solver as other props.
@@ -72,13 +75,14 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
     if(!rec.enabled())return false;
     if(rec.object===extras.tractor){rec.object.position.copy(rec.constrain(hit.point.clone()));rec.object.rotation.y=Math.PI/2;return true;}
     if(rec.overlap){rec.object.position.copy(rec.constrain(hit.point.clone()));return true;}
-    placement.register(entrance,.78);
+    updateEntrance();
+    if(coop.visible&&rec.object!==coop)placement.register(entrance,.78);
     let p;
-    try{p=placement.resolve(rec.object,hit.point,{radius:rec.object===bucket?.4:undefined,margin:rec.margin,constrainPosition:rec.constrain});}
+    try{p=placement.resolve(rec.object,hit.point,{radius:rec.object===bucket?.4:rec.object===coop?{halfX:1.9,halfZ:3.1}:undefined,margin:rec.margin,constrainPosition:rec.constrain});}
     finally{placement.unregister(entrance);}
     if(!p)return false;
     if(rec.object===bucket)return oldBucketDrop(rec.target,{...hit,point:p});
-    rec.object.position.copy(p);rec.object.updateMatrixWorld(true);activities.onPropMoved(rec.object);return true;
+    rec.object.position.copy(p);rec.object.updateMatrixWorld(true);if(rec.actor)wildlife.activity.relocated(rec.actor);activities.onPropMoved(rec.object);return true;
   }
   oldBucketZone.onDrop=(t,hit)=>place(records.find(r=>r.target===t),hit);
   dropZones.push({id:'farm-decoration-ground',sceneId,object:surface,
