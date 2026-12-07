@@ -29,7 +29,7 @@ export function createToySailboatModel(THREE,{parent,mesh,matte,round,box,batchP
   mesh(box,matte(0x936d45),0,.69,0,.055,.98,.055,body);
   const sail=new THREE.Shape();sail.moveTo(0,0);sail.lineTo(.45,0);sail.lineTo(0,.72);sail.closePath();
   const sm=new THREE.Mesh(new THREE.ShapeGeometry(sail),new THREE.MeshLambertMaterial({color:0xf5d77e,side:THREE.DoubleSide}));
-  sm.position.set(0,.42,0);body.add(sm);
+  sm.position.set(0,.42,0);sm.rotation.y=Math.PI/2;body.add(sm);
   batchParts(body);return {root:boat,body};
 
 }

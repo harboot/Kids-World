@@ -3,6 +3,7 @@ import { nearbyActors,findAttractionPosition,distanceXZ } from '../../core/objec
 import { captureTransform,restoreTransform } from '../../core/scene-state.js';
 import {createInteractionSequence,sequenceProgress} from '../../core/interaction-sequence.js';
 import {createAnimalMotion,recordTrail,pointBehind} from '../../core/animal-motion.js';
+import {pondPoint} from './duck-pond-terrain.js';
 import { createPondNavigator } from './duck-pond-navigation.js';
 import { createDuckFood } from './duck-pond-food.js';
 import { pondSounds,playPondSound } from './duck-pond-audio.js';
@@ -163,19 +164,35 @@ export function addDuckPondGameplay(THREE,options){
     b.blossom.scale.setScalar(1+.52*t);
   }
 
+  const frogLanding=new THREE.Vector3();
   function startFrog(){
     if(!alive()||!frog.root.visible||jump)return false;
-    const origin=frog.root.position,constrain=surfacePlacement.constraint('water',.36);
-    const p=surfacePlacement.collision.resolve(frog.root,origin,{radius:.42,margin:.36,constrainPosition:constrain});
-    if(!p||distanceXZ(origin,p)>3)return false;
-    jump={from:origin.toArray(),to:[p.x,water.height,p.z],yaw:frog.root.rotation.y,time:0,splashed:false};
-    cue(pondSounds.frog,origin);
-    return true;
+    const origin=frog.root.position.clone(),wet=surfacePlacement.constraint('water',.42),dry=surfacePlacement.constraint('shore',.34);
+    const entry=surfacePlacement.collision.resolve(frog.root,origin,{radius:.42,margin:.42,constrainPosition:wet});
+    if(!entry||distanceXZ(origin,entry)>3)return false;
+    const [cx,cz]=pondPoint(0,0),opposite=Math.atan2(origin.z-cz,origin.x-cx)+Math.PI;
+    // Find a clear landing on the far bank and a water-only route around placed props.
+    const actor={root:frog.root,radius:.42};
+    for(const delta of [0,.38,-.38,.76,-.76,1.12,-1.12,1.55,-1.55]){
+      const [x,z]=pondPoint(opposite+delta,1.07);
+      const exit=surfacePlacement.collision.resolve(frog.root,new THREE.Vector3(x,0,z),{radius:.42,margin:.34,constrainPosition:dry});
+      if(!exit||distanceXZ(origin,exit)<4)continue;
+      const end=surfacePlacement.collision.resolve(frog.root,exit,{radius:.42,margin:.42,constrainPosition:wet});
+      if(!end||distanceXZ(end,exit)>2.5)continue;
+      frog.root.position.copy(entry);
+      const route=nav.route(actor,end,{exact:true,dynamic:true});
+      frog.root.position.copy(origin);
+      if(!route.length)continue;
+      const points=[entry.toArray(),...route.map(p=>[p.x,water.height,p.z])];
+      const lengths=[0];for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][2]-points[i-1][2]));
+      exit.y+=.015;frogLanding.copy(exit);
+      jump={from:origin.toArray(),to:entry.toArray(),exit:exit.toArray(),points,lengths,swim:Math.max(1.2,lengths.at(-1)/2.7),time:0,splashed:false};
+      cue(pondSounds.frog,origin);return true;
+    }
+    return false;
   }
-  // Reserve the shore home while the frog is away, so a decoration cannot
-  // occupy its return position. No dragging during the short leap.
-  const frogHome=new THREE.Vector3();
-  surfacePlacement.collision.register(frog.root,.42,()=>jump?[frog.root.position,frogHome]:[frog.root.position]);
+  // Reserve the destination while swimming so another object cannot occupy it.
+  surfacePlacement.collision.register(frog.root,.42,()=>jump?[frog.root.position,frogLanding]:[frog.root.position]);
   frogDrag.enabled=()=>!jump;
   function setSplash(x,z){
     ripples.emit(x,z,{radius:1.05,duration:1.45,strength:.8});
@@ -196,26 +213,31 @@ export function addDuckPondGameplay(THREE,options){
     droplets.instanceMatrix.needsUpdate=true;droplets.visible=true;
   }
   function poseFrog(j,dt){
-    const t=j.time,from=j.from,to=j.to,root=frog.root,reduced=reducedMotion();
-    let k=0,y=from[1],leap=0;
-    if(t<.72){k=smoothStep(t/.72);leap=arc(t/.72);y=from[1]+(to[1]-from[1])*k+(reduced?0:leap*.7);}
-    else if(t<1.38){
-      k=1;y=to[1]-(reduced?0:.22*Math.sin(Math.PI*Math.min(1,(t-.72)/.43)));
-      if(!j.splashed){j.splashed=true;setSplash(to[0],to[2]);}
+    const t=j.time,root=frog.root,reduced=reducedMotion(),swimStart=.72,exitStart=swimStart+j.swim;
+    let from=j.from,to=j.to,k=0,leap=0,swimming=false;
+    if(t<swimStart){k=smoothStep(t/swimStart);leap=arc(t/swimStart);}
+    else if(t<exitStart){
+      if(!j.splashed){j.splashed=true;setSplash(j.to[0],j.to[2]);}
+      swimming=true;
+      const distance=(t-swimStart)/j.swim*j.lengths.at(-1);
+      let i=1;while(i<j.lengths.length-1&&j.lengths[i]<distance)i++;
+      from=j.points[i-1];to=j.points[i];k=(distance-j.lengths[i-1])/Math.max(.00001,j.lengths[i]-j.lengths[i-1]);
     }else{
-      if(!j.splashed){j.splashed=true;setSplash(to[0],to[2]);}
-      const q=Math.min(1,(t-1.38)/.66);k=1-smoothStep(q);leap=arc(q);
-      y=from[1]+(to[1]-from[1])*k+(reduced?0:leap*.53);
+      if(!j.splashed){j.splashed=true;setSplash(j.to[0],j.to[2]);}
+      from=j.points.at(-1);to=j.exit;
+      const q=Math.min(1,(t-exitStart)/.72);k=smoothStep(q);leap=arc(q);
     }
+    const y=from[1]+(to[1]-from[1])*k+(reduced?0:swimming?-.07+.035*Math.sin(t*12):leap*.7);
     root.position.set(from[0]+(to[0]-from[0])*k,y,from[2]+(to[2]-from[2])*k);
-    const angle=Math.atan2(to[0]-from[0],to[2]-from[2])+(t>=1.38?Math.PI:0),yaw=root.rotation.y;
-    root.rotation.y=smoothTurn(yaw,angle,dt,15);
-    for(let i=0;i<2;i++){frog.hindLegs[i].rotation.x=-leap*.7;frog.frontLegs[i].rotation.x=leap*.45;}
+    const angle=Math.atan2(to[0]-from[0],to[2]-from[2]);
+    root.rotation.y=smoothTurn(root.rotation.y,angle,dt,15);
+    const stroke=swimming?Math.sin(t*12)*.55:leap;
+    for(let i=0;i<2;i++){frog.hindLegs[i].rotation.x=-stroke*.7;frog.frontLegs[i].rotation.x=stroke*.45;}
     frog.body.rotation.x=-leap*.14;
   }
   function resetFrogPose(){frog.body.rotation.x=0;for(const limb of [...frog.hindLegs,...frog.frontLegs])limb.rotation.x=0;}
-  function finishFrog(){frog.root.position.fromArray(jump.from);frog.root.rotation.y=jump.yaw;jump=null;resetFrogPose();}
-  function tapFrog(){const ok=startFrog();if(ok)frogHome.fromArray(jump.from);return ok;}
+  function finishFrog(){frog.root.position.fromArray(jump.exit);jump=null;resetFrogPose();}
+  const tapFrog=startFrog;
   function onActorDrag(a,active){
     a.dragging=active;
     if(active){
@@ -275,7 +297,7 @@ export function addDuckPondGameplay(THREE,options){
       for(let i=0;i<steps;i++){
         elapsed+=step;
         if(cruise)updateCruise(step);else updateFeed(step);
-        if(jump){jump.time+=step;poseFrog(jump,step);if(jump.time>=2.04)finishFrog();}
+        if(jump){jump.time+=step;poseFrog(jump,step);if(jump.time>=1.44+jump.swim)finishFrog();}
       }
       // One gentle wake/paddle effect, shared by the lead duck and bounded by
       // the existing ripple pool. Never emits from an invisible inventory root.
@@ -303,7 +325,7 @@ export function addDuckPondGameplay(THREE,options){
     },
     captureState(){
       return {elapsed,cruise,settle,paddleTime,bloomTime,trail:trail.map(p=>({...p})),feedPhase,feedTime,wait:Number.isFinite(wait)?wait:.15,
-        food:captureTransform(food.dropped),spawner:food.spawner.snapshot(),jump:jump?{...jump,from:[...jump.from],to:[...jump.to]}:null,
+        food:captureTransform(food.dropped),spawner:food.spawner.snapshot(),jump:jump?structuredClone(jump):null,
         actors:actors.map(a=>({path:a.path.map(p=>({...p})),goal:a.goal?{...a.goal}:null,feeding:a.feeding,moving:a.moving,
           blocked:a.blocked,reroute:a.reroute,greetTurn:a.greetTurn,greetYaw:a.greetYaw,action:a.action.remaining})),blooms:blooms.map(b=>({value:b.value,target:b.target}))};
     },
@@ -313,7 +335,7 @@ export function addDuckPondGameplay(THREE,options){
       restoreTransform(food.dropped,state.food);food.spawner.restore(state.spawner);
       actors.forEach((a,i)=>{const {action,...fields}=state.actors[i];Object.assign(a,fields);a.dragging=false;a.action.restore(action);poseDuck(a);});
       blooms.forEach((b,i)=>{Object.assign(b,state.blooms[i]);poseBloom(b);});poseDragonfly();
-      if(jump)frogHome.fromArray(jump.from);else resetFrogPose();
+      if(jump)frogLanding.fromArray(jump.exit);else resetFrogPose();
       splash=null;droplets.visible=false;
     },
     reset(){
