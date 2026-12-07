@@ -544,3 +544,20 @@ CPU-only benchmark (five builds, 1,500 idle samples): 244 visible meshes,
 Build median 22.241 ms, update median 0.055 ms, P95 0.143 ms,
 unload median 1.828 ms. Full regression: 335 passed, 5 skipped, 0 failed;
 all 22 Scene 5 tests passed. Rendered device verification remains pending.
+
+### Vegetable Garden — wildlife idle and common foreground boundary
+
+Sparrow idle motion uses existing head and wing pivots with independent
+phases, while two snails patrol slowly and freeze during tap-triggered
+shell retraction. Idle phase is preserved in scene state, paused while
+dragging, and respects reduced motion. All movable inventory roots and
+loose fruit share the former flower foreground boundary (z=3.948125).
+Cart road constraints and mature-crop drag locks remain intact.
+Ultrawide minimum vertical FOV increases from 50 to 56 degrees to retain
+full large-prop framing without changing the default camera pose.
+
+CPU-only benchmark (five builds, 1,500 idle samples): 244 visible meshes,
+62,626 visible triangles; 387 meshes and 120,832 triangles total.
+Build median 19.850 ms, update median 0.058 ms, P95 0.117 ms,
+unload median 1.642 ms. Full regression: 336 passed, 5 skipped, 0 failed;
+all 23 Scene 5 tests passed. Rendered device verification remains pending.

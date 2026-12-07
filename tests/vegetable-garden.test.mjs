@@ -189,7 +189,8 @@ test('Greenhouse camera ride, scarecrow, well, flowers and snails retain indepen
   advance(r,1);assert.ok(root('greenhouse').getObjectByName('Greenhouse door hinge').rotation.y< -1);
   assert.ok(root('well').getObjectByName('Well bucket').position.y<.5);
   assert.ok(root('sparrows').getObjectByName('Flock sparrow 1').position.y>1);
-  assert.ok(root('snail-1').getObjectByName('Garden snail 1').position.x!==-.55);
+  assert.equal(root('snail-1').getObjectByName('Garden snail 1').position.x,-.55);
+  assert.equal(root('snail-1').getObjectByName('Snail retractable body').visible,false);
   advance(r,2.3);assert.ok(root('well').getObjectByName('Well bucket water').visible);
   advance(r,6);assert.equal(root('greenhouse').getObjectByName('Greenhouse door hinge').rotation.y,0);
   assert.equal(root('sparrows').getObjectByName('Flock sparrow 1').position.y,0);
@@ -247,6 +248,7 @@ test('Vegetable Garden closer camera and larger props retain safe placement acro
     const o=item.object,home=o.position.clone(),kind=o.userData.inventoryKind;
     if(scales[kind])assert.equal(o.scale.x,scales[kind],item.id);
     const drag=r.dragTargets.find(t=>t.id===item.id);
+    assert.ok(Math.abs(drag.constrainPosition(new THREE.Vector3(0,0,50)).z-3.948125)<1e-8,item.id+' shared front limit');
     for(const aspect of [4/3,16/9,2.4]){
       const camera=new THREE.PerspectiveCamera(sceneVerticalFov(aspect,r.config.framing),aspect,.1,100);
       camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
@@ -320,7 +322,7 @@ test('Four distinct orchard fruits stay on watered trees until tapped, then regr
     assert.equal(fruitState(r,id).state,'ground');
   }
 });
-test('Cart is unavailable before box placement and the two snails move together on one tap',()=>{
+test('Cart is unavailable before box placement and the two snails patrol together and hide in place on one tap',()=>{
   const r=createVegetableGardenScene(THREE),q=createObjectQueue(r.objectQueue);
   const cart=r.tapTargets.find(t=>t.id==='tap-vegetable-cart');
   assert.equal(cart.onTap(),false);assert.equal(q.current.id,'vegetable-cart');
@@ -328,9 +330,16 @@ test('Cart is unavailable before box placement and the two snails move together 
   assert.ok(cart.enabled());
   const {r:s,tap,root}=placedGarden(),pair=root('snail-1');
   const a=pair.getObjectByName('Garden snail 1'),b=pair.getObjectByName('Garden snail 2'),ax=a.position.x,bx=b.position.x;
-  assert.ok(tap('snail-1').onTap());advance(s,1);assert.ok(a.position.x<ax&&b.position.x>bx);
-  advance(s,2);assert.ok(a.position.x>ax&&b.position.x<bx);
-  advance(s,5.1);assert.equal(a.position.x,ax);assert.equal(b.position.x,bx);
+  advance(s,2);assert.ok(a.position.x<ax&&b.position.x>bx);
+  advance(s,6);assert.ok(a.position.x>ax&&b.position.x<bx);
+  const pause=[a.position.x,b.position.x];assert.ok(tap('snail-1').onTap());
+  advance(s,1);assert.deepEqual([a.position.x,b.position.x],pause);
+  assert.ok([a,b].every(o=>!o.getObjectByName('Snail retractable body').visible));
+  const fresh=createVegetableGardenScene(THREE);restoreSceneState(fresh,captureSceneState(s));
+  assert.deepEqual([1,2].map(i=>fresh.scene.getObjectByName('Garden snail '+i).position.x),pause);
+  advance(s,2);assert.deepEqual([a.position.x,b.position.x],pause);
+  advance(s,2);assert.ok([a,b].every(o=>o.getObjectByName('Snail retractable body').visible));
+  assert.notDeepEqual([a.position.x,b.position.x],pause);
 });
 
 test('Farmer walks directly through blocking props and continues watering',()=>{
@@ -360,4 +369,20 @@ test('Farmer tap follows a moving first-person view and the CORE ride restores o
   for(let i=0;i<90;i++){r.update(1/60);ride.update(1/60);}
   assert.ok(camera.position.distanceTo(old)>.05);
   ride.cancel();assert.ok(camera.position.equals(home));assert.equal(ride.active,false);
+});
+
+test('Idle sparrows independently look around, peck and ruffle wings; phase restores and pauses for reduced motion',()=>{
+  let reduced=false;const {r,root,tap}=placedGarden({reducedMotion:()=>reduced});
+  const flock=root('sparrows'),birds=[1,2,3].map(i=>flock.getObjectByName('Flock sparrow '+i));
+  const heads=birds.map(b=>b.getObjectByName('Sparrow head'));
+  const initial=heads.map(h=>h.rotation.toArray());advance(r,1.2);
+  assert.ok(heads.every((h,i)=>h.rotation.y!==initial[i][1]));
+  assert.notEqual(heads[0].rotation.y,heads[1].rotation.y);
+  const pose=heads.map(h=>h.rotation.toArray()),snapshot=captureSceneState(r);
+  const fresh=createVegetableGardenScene(THREE);restoreSceneState(fresh,snapshot);
+  assert.deepEqual([1,2,3].map(i=>fresh.scene.getObjectByName('Flock sparrow '+i).getObjectByName('Sparrow head').rotation.toArray()),pose);
+  reduced=true;advance(r,1);assert.deepEqual(heads.map(h=>h.rotation.toArray()),pose);
+  reduced=false;assert.ok(tap('sparrows').onTap());advance(r,3);assert.ok(birds.every(b=>b.position.y>5));
+  advance(r,4);assert.ok(birds.every(b=>b.position.y===0));advance(r,1);
+  assert.notDeepEqual(heads.map(h=>h.rotation.toArray()),pose);
 });

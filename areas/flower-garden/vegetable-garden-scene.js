@@ -47,7 +47,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   surface.name='Vegetable Garden placement terrain';scene.add(surface);
   const template=createSceneTemplate({id:sceneId,title:'Vegetable Garden',renderScene:scene,
     ground:vegetableGround,preset:'wide-outdoor',position:vegetableCamera.position,target:vegetableCamera.target,
-    framing:{verticalFov:58,minVerticalFov:50,fitNarrow:true,photoMagnification:1.2},
+    framing:{verticalFov:58,minVerticalFov:56,fitNarrow:true,photoMagnification:1.2},
     arena:{minZ:-14,maxZ:5.8,maxHalfWidth:24,perspectiveOriginZ:10.5,taper:1.32}});
 
   // Winding sandy trail, with a lighter center and wider irregular edges.
@@ -120,7 +120,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   const cue=(key,root)=>playVegetableSound(playCue,key,root);
   const inventory=addVegetableGardenInventory(THREE,{scene,surface,template,ground:vegetableGround,mesh,matte,round,box,batchParts,shadows,stones});
   const harvest=createVegetableHarvest(THREE,{scene,inventory,ground:vegetableGround,template,surface,mesh,matte,round,batchParts,cue});
-  const actions=addVegetableGardenActions(THREE,{inventory,mesh,matte,round,ground:vegetableGround,startSceneRide,harvest,cue});
+  const actions=addVegetableGardenActions(THREE,{inventory,mesh,matte,round,ground:vegetableGround,startSceneRide,harvest,reducedMotion,cue});
   const planting=addVegetablePlanting(THREE,{scene,inventory,harvest,ground:vegetableGround,mesh,matte,round,box,batchParts,cue});
   const farmer=createVegetableFarmer(THREE,{scene,inventory,harvest,planting,template,ground:vegetableGround,mesh,matte,round,cue});
   harvest.finishBuild();
