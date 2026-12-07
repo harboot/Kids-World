@@ -4,7 +4,7 @@ import {createInteractionSequence} from '../../core/interaction-sequence.js';
 import {smoothStep} from '../../core/object-animation.js';
 
 export const farmRoadZ=4.55;
-export const farmRoadLimit=4.25;
+export const farmRoadLimit=8;
 export function addFarmExtras(THREE,{scene,ground,mesh,matte,round,batchParts,shadows,playCue,startSceneRide,reducedMotion}){
   const box=new THREE.BoxGeometry(1,1,1),cylinder=new THREE.CylinderGeometry(.5,.5,1,16);
   const part=(g,geo,c,x,y,z,w,h,d)=>mesh(geo,matte(c),x,y,z,w,h,d,g);
@@ -12,16 +12,16 @@ export function addFarmExtras(THREE,{scene,ground,mesh,matte,round,batchParts,sh
   const at=(name,x,z)=>addGroup(THREE,scene,name,x,ground(x,z),z);
   const cue=(root,key)=>playFarmSound(playCue,key,root);
   const road=at('Farm tractor straight road',0,farmRoadZ);
-  b(road,0xc9aa77,0,.035,0,20,.05,1.36);
-  for(const z of [-.45,.45])b(road,0xb99b6b,0,.063,z,20,.012,.07);
+  b(road,0xc9aa77,0,.035,0,30,.05,1.36);
+  for(const z of [-.45,.45])b(road,0xb99b6b,0,.063,z,30,.012,.07);
   batchParts(road);
-  const fences=[[-6.7,-.6],[6.7,-.8]].map(([x,z],i)=>{
+  const fences=[[-6.7,-.6],[6.7,-.8],[-9,-.6],[9,-.8]].map(([x,z],i)=>{
     const g=at('Short wooden fence '+(i+1),x,z);
     for(const p of [-.84,0,.84]){
       b(g,0x98663d,p,.45,0,.15,.9,.16);
       b(g,0xc18d55,p,.92,0,.20,.09,.20);
     }
-    for(const y of [.30,.64])for(const x of [-.43,.43])b(g,0xc49a66,x,y,0,.86,.14,.10);
+    for(const y of [.30,.64])b(g,0xc49a66,0,y,0,1.92,.14,.10);
     batchParts(g);shadows.push({object:g,rx:1.05,rz:.29});return g;
   });
   const tractor=at('Mini farm tractor',0,farmRoadZ);tractor.rotation.y=Math.PI/2;
@@ -53,7 +53,7 @@ export function addFarmExtras(THREE,{scene,ground,mesh,matte,round,batchParts,sh
     batchParts(pivot);wheels.push({pivot,radius});
   }
   batchParts(tractor);shadows.push({object:tractor,rx:1.04,rz:.66,heightAt:(x,z)=>ground(x,z)+.085});
-  const duration=13,transition=.8;
+  const duration=21,transition=.8;
   const ride=createInteractionSequence({duration,available:()=>tractor.visible});
   let home=0,first=-farmRoadLimit,last=farmRoadLimit,motorWait=0;
   const eyeOffset=new THREE.Vector3();
@@ -102,13 +102,13 @@ export function addFarmExtras(THREE,{scene,ground,mesh,matte,round,batchParts,sh
       drops.forEach((o,j)=>{o.visible=active;if(!active)return;const a=j*2.399963,r=p*(.45+(j%4)*.12)*amount;
         o.position.set(Math.cos(a)*r,.065+Math.sin(Math.PI*p)*(.35+(j%3)*.2)*amount,Math.sin(a)*r);o.scale.setScalar(.075*(1-.50*p));});
     }
-    tapTargets.push({id:'tap-farm-mud-'+(i+1),sceneId:'little-farm',object:root,silent:true,onTap(){
-      if(!seq.start({restart:true}))return false;
+    tapTargets.push({id:'tap-farm-mud-'+(i+1),sceneId:'little-farm',object:root,silent:true,enabled:()=>root.visible,onTap(){
+      if(!root.visible||!seq.start({restart:true}))return false;
       pose();cue(root,'mud');return true;
     }});
-    return {seq,pose};
+    return {root,seq,pose};
   });
-  return {fences,tractor,tapTargets,rideActive:()=>ride.active,
+  return {fences,muds:muds.map(m=>m.root),tractor,tapTargets,rideActive:()=>ride.active,
     update(dt){if(ride.active){ride.update(dt);poseRide(ride.time);motorWait-=dt;if(ride.active&&motorWait<=0){motorWait=1.3;cue(tractor,'tractorRun');}}for(const m of muds)if(m.seq.active){m.seq.update(dt);m.pose();}},
     reset(){ride.reset();home=tractor.position.x;poseRide(0);for(const m of muds){m.seq.reset();m.pose();}},
     captureState(){return {tractorHome:ride.active?home:tractor.position.x,muds:muds.map(m=>m.seq.captureState())};},

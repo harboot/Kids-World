@@ -26,7 +26,7 @@ test('Little Farm phase 4A has movable shelters, visible eggs and free-range ani
   assert.ok(s.getObjectByName('Egg 2-1'));
   assert.ok(s.getObjectByName('Farm soft shadows'));
   assert.notDeepEqual(cameraAnglePose(r.config,0).position,cameraAnglePose(r.config,2).position);
-  assert.equal(r.objectQueue.length,16);
+  assert.equal(r.objectQueue.length,21);
   assert.ok(r.tapTargets.length>10);
 });
 test('Little Farm cloud and wind lifecycle honors reduced motion and restores state',()=>{
@@ -105,7 +105,7 @@ test('Collecting eggs fills basket and a hen lays a replacement after entering t
 test('Milk bucket attaches to adult cow, fills visibly, restores mid-action and can be reused',()=>{
   const r=createLittleFarmScene(THREE),cow=r.scene.getObjectByName('Cow 1');
   assert.ok(activityDrop(r,'milk-bucket','milk-cow-0'));
-  const pos=cow.position.clone();assert.ok(activityTap(r,'milk-bucket').onTap());
+  const pos=cow.position.clone();assert.ok(r.captureState().activities.milking);
   advance(r,1);assert.ok(cow.position.equals(pos));
   assert.ok(r.scene.getObjectByName('Milk stream').visible);
   const state=r.captureState(),restored=createLittleFarmScene(THREE);restored.restoreState(state);
@@ -114,7 +114,7 @@ test('Milk bucket attaches to adult cow, fills visibly, restores mid-action and 
   assert.equal(restored.captureState().activities.milkLevel,1);
   assert.equal(restored.captureState().activities.milkCow,null);
   assert.ok(restored.scene.getObjectByName('Milk surface').visible);
-  assert.ok(activityTap(restored,'milk-bucket').onTap());
+  assert.ok(activityDrop(restored,'milk-bucket','warehouse-milk-drop'));
   assert.equal(restored.captureState().activities.milkLevel,0);
 });
 test('Pump refills trough, animals drink; brush reserves cow and returns after grooming',()=>{
@@ -128,9 +128,9 @@ test('Pump refills trough, animals drink; brush reserves cow and returns after g
   r.reset();assert.equal(r.captureState().activities.waterLevel,0);assert.equal(r.captureState().activities.count,0);
 });
 
-test('Inventory box hides all sixteen objects, including wildlife and shelters, and gates activities until placement',()=>{
+test('Inventory box hides all twenty-one objects, including wildlife and shelters, and gates activities until placement',()=>{
   const r=createLittleFarmScene(THREE),q=createObjectQueue(r.objectQueue);
-  assert.equal(q.remaining,16);assert.ok(r.objectQueue.every(i=>!i.object.visible));
+  assert.equal(q.remaining,21);assert.ok(r.objectQueue.every(i=>!i.object.visible));
   assert.ok(!r.scene.getObjectByName('Cow 1').visible);assert.ok(!r.scene.getObjectByName('Chicken coop').visible);
   assert.equal(target(r,'farm-hay-supply').enabled(),true);
   assert.equal(target(r,'farm-egg-0').enabled(),false);
@@ -185,24 +185,24 @@ test('Tractor is constrained to foreground road and takes a seated ride with con
   assert.ok(target(r,'farm-fence-1').object.position.z<3.83);
   assert.ok(activityTap(r,'tractor').onTap());assert.equal(tractor.enabled(),false);
   let low=Infinity,high=-Infinity;
-  for(let i=0;i<280;i++){
+  for(let i=0;i<440;i++){
     r.update(.05);ride.update(.05);
     low=Math.min(low,tractor.object.position.x);high=Math.max(high,tractor.object.position.x);
     assert.equal(tractor.object.position.z,farmRoadZ);
-    if(i>20&&i<230){
+    if(i>20&&i<390){
       const expected=new THREE.Vector3(0,1.02,-1.3).sub(camera.position).normalize();
       assert.ok(camera.getWorldDirection(new THREE.Vector3()).dot(expected)>.999);
     }
   }
-  assert.ok(low<-4.1&&high>4.1);
+  assert.ok(low<-farmRoadLimit+.1&&high>farmRoadLimit-.1);
   assert.equal(tractor.object.position.x,2);assert.ok(tractor.enabled());
   assert.ok(camera.position.equals(original));assert.ok(camera.quaternion.equals(rotation));
 });
-test('Fixed puddles have repeatable pooled splash particles and no inventory entry',()=>{
+test('Queued puddles have repeatable pooled splash particles',()=>{
   const r=createLittleFarmScene(THREE);
   for(let i=1;i<=2;i++){
     const tap=activityTap(r,'mud-'+i),root=tap.object,particles=root.children.slice(3);
-    assert.ok(root.visible);assert.ok(!r.objectQueue.some(q=>q.object===root));
+    assert.ok(root.visible);assert.ok(r.objectQueue.some(q=>q.object===root));
     assert.ok(tap.onTap());advance(r,.4);
     assert.ok(particles.some(p=>p.visible&&p.position.y>.2));
     advance(r,1);assert.ok(particles.every(p=>!p.visible));
@@ -245,7 +245,7 @@ test('Chicks are a single queued group and face the camera while hopping sequent
 test('Full milk bucket can be delivered to warehouse and refilled; stored milk survives revisit',()=>{
   const r=createLittleFarmScene(THREE);
   assert.ok(activityDrop(r,'milk-bucket','milk-cow-0'));
-  assert.ok(activityTap(r,'milk-bucket').onTap());advance(r,3);
+  assert.ok(r.captureState().activities.milking);advance(r,3);
   assert.ok(activityDrop(r,'milk-bucket','warehouse-milk-drop'));
   assert.equal(r.captureState().activities.milkCount,1);
   assert.equal(r.captureState().activities.milkLevel,0);
@@ -253,4 +253,18 @@ test('Full milk bucket can be delivered to warehouse and refilled; stored milk s
   const rebuilt=createLittleFarmScene(THREE);rebuilt.restoreState(r.captureState());
   assert.ok(rebuilt.scene.getObjectByName('Stored milk 1').visible);
   assert.ok(activityDrop(rebuilt,'milk-bucket','milk-cow-0'));
+});
+
+test('Four independent fences snap end-to-end and can be separated again',()=>{
+  const r=createLittleFarmScene(THREE),zone=r.dropZones.find(z=>z.id==='farm-decoration-ground');
+  const fences=[1,2,3,4].map(i=>target(r,'farm-fence-'+i));
+  const place=(f,x,z)=>zone.onDrop(f,{point:new THREE.Vector3(x,0,z)});
+  assert.ok(place(fences[0],-7,2));
+  assert.ok(place(fences[1],-5.2,2.3));
+  assert.ok(Math.abs(fences[1].object.position.x-fences[0].object.position.x-1.92)<1e-7);
+  assert.equal(fences[1].object.position.z,fences[0].object.position.z);
+  const saved=fences[0].object.position.clone();
+  assert.ok(place(fences[1],0,2.5));assert.ok(fences[0].object.position.equals(saved));
+  assert.ok(fences[1].object.position.distanceTo(saved)>3);
+  assert.equal(r.objectQueue.filter(i=>i.id.startsWith('farm-flowers-')).length,2);
 });
