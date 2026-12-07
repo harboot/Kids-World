@@ -22,24 +22,23 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   const zone=(id,object,accepts,onDrop)=>dropZones.push({id:'farm-'+id,sceneId,object,accepts,onDrop});
   const register=(g,footprint,rx,rz)=>{ai.placement.register(g,footprint);shadows.push({object:g,rx,rz});};
 
-  // Eggs are pooled in the original rack; collected eggs are independently visible in the basket.
+  // Eggs are pooled in the coop rack; collected eggs and milk are displayed in the warehouse.
   const coop=scene.getObjectByName('Chicken coop');
   const eggs=[];coop.traverse(o=>{if(/^Egg \d-\d$/.test(o.name))eggs.push(o);});
-  const basket=at('Farm egg basket',5.65,1.65);
-  part(basket,cyl,0x9a663b,0,.08,0,.86,.16,.72);
-  for(let i=0;i<12;i++){const a=i*Math.PI/6;
-    b(basket,i%2?0xc29155:0xb27b44,Math.cos(a)*.40,.24,Math.sin(a)*.32,.25,.30,.075).rotation.y=Math.PI/2-a;}
-  const handle=part(basket,ring,0xc59a66,0,.35,0,.43,.48,.43);handle.rotation.y=Math.PI/2;
-  const collected=Array.from({length:8},(_,i)=>{const e=part(basket,eggGeo,i%2?0xf4d4ac:0xfff1d9,(i%3-1)*.22,.22+Math.floor(i/6)*.18,(Math.floor(i/3)%2-.5)*.25,.11,.15,.11);e.name='Collected egg '+(i+1);e.visible=false;return e;});
-  register(basket,.53,.62,.47);
-  let count=0,lay=null,layWait=3,eggDragging=false;
-  const eggTargets=eggs.map((e,i)=>drag('egg-'+i,e,()=>coop.visible&&basket.visible&&e.visible&&count<collected.length,active=>{eggDragging=active;}));
-  zone('egg-basket-drop',basket,t=>eggTargets.includes(t),t=>{
-    const i=eggTargets.indexOf(t);if(!coop.visible||!basket.visible||!eggs[i]?.visible||count>=collected.length)return false;
-    eggs[i].visible=false;collected[count++].visible=true;layWait=Math.min(layWait,1);cue(basket,'egg');return true;
+  const warehouse=at('Farm warehouse',0,-13.5);
+  b(warehouse,0xc79a6c,0,1.4,-.9,5.8,2.8,.2);
+  for(const x of [-2.8,2.8])b(warehouse,0xc79a6c,x,1.4,0,.2,2.8,2.2);
+  for(const side of [-1,1])b(warehouse,0xa34d38,side*1.52,3.15,0,3.45,.2,2.7).rotation.z=-side*.35;
+  for(const y of [.35,1.25])b(warehouse,0x9e6c42,0,y,.35,5.5,.16,1.35);
+  const collected=Array.from({length:8},(_,i)=>{const e=part(warehouse,eggGeo,0xfff1d9,-2.3+(i%4)*.53,.67+Math.floor(i/4)*.9,.4,.24,.34,.24);e.name='Collected egg '+(i+1);e.visible=false;return e;});
+  const milkJars=Array.from({length:6},(_,i)=>{const jar=addGroup(THREE,warehouse,'Stored milk '+(i+1),.7+i%3*.65,.53+Math.floor(i/3)*.9,.4);part(jar,cyl,0xfff7df,0,.25,0,.42,.5,.42);part(jar,cyl,0x9eacb6,0,.54,0,.25,.09,.25);jar.visible=false;return jar;});
+  register(warehouse,{halfX:3,halfZ:1.25},3.1,1.35);
+  let count=0,milkCount=0,lay=null,layWait=3,eggDragging=false;
+  const eggTargets=eggs.map((e,i)=>drag('egg-'+i,e,()=>coop.visible&&e.visible,active=>{eggDragging=active;}));
+  zone('warehouse-egg-drop',warehouse,t=>eggTargets.includes(t),t=>{
+    const i=eggTargets.indexOf(t);if(!coop.visible||!eggs[i]?.visible)return false;
+    eggs[i].visible=false;collected[Math.min(count,collected.length-1)].visible=true;count++;layWait=Math.min(layWait,1);cue(warehouse,'egg');return true;
   });
-  // Tapping a full basket starts a new collection; eggs remain displayed until then.
-  tap('egg-basket',basket,()=>{if(count!==collected.length)return false;count=0;collected.forEach(e=>e.visible=false);cue(basket,'basket');return true;},()=>count===collected.length);
   const world=(x,y,z)=>coop.localToWorld(new THREE.Vector3(x,y,z));
   const nestPositions=eggs.map(e=>world(e.parent.position.x,.69,.44)),ramp=world(0,.46,.85),from=new THREE.Vector3();
   const entrance=world(0,0,2.52);entrance.y=ground(entrance.x,entrance.z);
@@ -52,7 +51,7 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
     refreshCoop();
     if(!coop.visible||eggDragging)return;
     const slot=eggs.findIndex(e=>!e.visible);if(slot<0)return;
-    const hen=[actors[4],actors[5],actors[3]].find(a=>ai.available(a)&&ai.reachable(a,entrance));
+    const hen=actors.filter(a=>a.kind==='hen').find(a=>ai.available(a)&&ai.reachable(a,entrance));
     if(!hen||!ai.reserve(hen,'lay'))return;
     lay={hen,slot,stage:'approach',time:0,from:null};
   }
@@ -62,7 +61,7 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
     const l=lay,a=l.hen;
     if(l.stage==='approach'){
       l.time+=dt;if(ai.approach(a,entrance,dt)){ai.stop(a);l.stage='enter';l.time=0;l.from=a.root.position.toArray();}
-      else if(l.time>14)exitLay();return;
+      else if(l.time>35)exitLay();return;
     }
     l.time+=dt;
     const inside=nestPositions[l.slot];from.fromArray(l.from);
@@ -75,7 +74,7 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
       if(t===1){l.stage='sit';l.time=0;}
     }else if(l.stage==='sit'){
       a.root.position.copy(inside);a.root.position.y-=.10; a.legs.forEach(leg=>leg.rotation.x=.65);
-      if(l.time>=1.8){l.stage='exit';l.time=0;}
+      if(l.time>=3.5){l.stage='exit';l.time=0;}
     }else{
       const t=clamp(l.time/2.2);
       if(t<.35)a.root.position.copy(inside).lerp(ramp,smoothStep(t/.35));
@@ -97,6 +96,7 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   function poseMilk(){milk.visible=milkLevel>0;milk.position.y=.09+milkLevel*.34;milk.scale.x=milk.scale.z=.53+.16*milkLevel;stream.visible=milking;}
   function detachMilk(){if(milkCow)ai.release(milkCow);milkCow=null;milking=false;poseMilk();}
   const bucketTarget=drag('milk-bucket',bucket,()=>bucket.visible&&!milking);
+  zone('warehouse-milk-drop',warehouse,t=>t===bucketTarget&&milkLevel>=1,()=>{if(milkLevel<1||milking)return false;milkJars[Math.min(milkCount,milkJars.length-1)].visible=true;milkCount++;detachMilk();milkLevel=0;bucket.position.copy(bucketHome);poseMilk();cue(warehouse,'full');return true;});
   const startMilk=()=>{if(!milkCow||milking||milkLevel>=1)return false;milking=true;cue(bucket,'milk');return true;};
   tap('milk-bucket',bucket,()=>milkCow?startMilk():milkLevel>=1?(milkLevel=0,poseMilk(),cue(bucket,'bucket'),true):false,()=>!!milkCow||milkLevel>=1);
   for(const a of cows){
@@ -183,18 +183,18 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
 
   function reset(){
     exitLay();detachMilk();stopDrink();if(grooming)ai.release(grooming.actor);grooming=null;
-    count=0;eggs.forEach(e=>e.visible=true);collected.forEach(e=>e.visible=false);eggDragging=false;layWait=3;
+    count=0;milkCount=0;milkJars.forEach(j=>j.visible=false);eggs.forEach(e=>e.visible=true);collected.forEach(e=>e.visible=false);eggDragging=false;layWait=3;
     bucket.position.copy(bucketHome);milkLevel=0;poseMilk();waterLevel=pumping=0;drinkWait=0;drinkServed=[];poseWater();
     brush.position.copy(brushHome);brush.rotation.set(0,0,0);heart.visible=false;
   }
-  return {props:{basket,bucket,trough,pump},canMoveProp(g){if(g===coop)return !lay&&!eggDragging;return g===trough||g===pump?pumping===0:g!==bucket||!milking;},
+  return {props:{warehouse,bucket,trough,pump},canMoveProp(g){if(g===coop)return !lay&&!eggDragging;return g===trough||g===pump?pumping===0:g!==bucket||!milking;},
     onPropMoved(g){if(g===coop)refreshCoop();if(g===trough){stopDrink();drinkServed=[];}},tapTargets,dragTargets,dropZones,reset,
     update(dt){dt=Math.min(dt,.1);updateLay(dt);updateMilk(dt);updateWater(dt);updateBrush(dt);},
-    captureState(){return {eggs:eggs.map(e=>e.visible),count,layWait,lay:lay?{hen:lay.hen.i,slot:lay.slot,stage:lay.stage,time:lay.time,from:lay.from}:null,
+    captureState(){return {eggs:eggs.map(e=>e.visible),count,milkCount,layWait,lay:lay?{hen:lay.hen.i,slot:lay.slot,stage:lay.stage,time:lay.time,from:lay.from}:null,
       bucket:bucket.position.toArray(),milkLevel,milkCow:milkCow?.i??null,milking,waterLevel,pumping,drinkWait,drinkServed:[...drinkServed],drink:drink?{actor:drink.actor.i,goal:drink.goal,time:drink.time,drinking:drink.drinking}:null,
       grooming:grooming?{actor:grooming.actor.i,time:grooming.time}:null};},
     restoreState(s){reset();refreshCoop();if(!s)return;
-      eggs.forEach((e,i)=>e.visible=s.eggs?.[i]!==false);count=s.count??0;collected.forEach((e,i)=>e.visible=i<count);layWait=s.layWait??3;
+      eggs.forEach((e,i)=>e.visible=s.eggs?.[i]!==false);count=s.count??0;milkCount=s.milkCount??0;milkJars.forEach((j,i)=>j.visible=i<milkCount);collected.forEach((e,i)=>e.visible=i<count);layWait=s.layWait??3;
       if(s.lay&&ai.reserve(actors[s.lay.hen],'lay')){lay={...s.lay,hen:actors[s.lay.hen]};if(lay.stage!=='approach')updateLay(0);}
       bucket.position.fromArray(s.bucket??bucketHome.toArray());milkLevel=s.milkLevel??0;
       if(s.milkCow!==null&&s.milkCow!==undefined&&ai.reserve(actors[s.milkCow],'milk')){milkCow=actors[s.milkCow];milking=!!s.milking;}poseMilk();
