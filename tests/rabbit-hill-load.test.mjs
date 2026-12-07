@@ -37,7 +37,7 @@ test('Kids World active registry loads Rabbit Hill first and switches to Duck Po
   const farm = visit.sceneSession.current.config.renderScene;
   worlds.selectScene(4);
   assert.equal(visit.sceneSession.current.config.id, 'vegetable-garden');
-  assert.ok(visit.sceneSession.current.config.renderScene.getObjectByName('Vegetable Garden planting beds'));
+  assert.ok(visit.sceneSession.current.config.renderScene.getObjectByName('Carrot planting plot'));
   assert.equal(farm.children.length, 0);
   const garden = visit.sceneSession.current.config.renderScene;
   worlds.selectScene(0);

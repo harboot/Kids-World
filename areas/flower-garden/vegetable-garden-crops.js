@@ -1,105 +1,69 @@
 import {addGroup} from '../../core/geometry.js';
 
-// Each plant and each harvestable fruit has its own pivot for 5C/5D.
-// Shared geometry/materials are supplied by the scene.
+// One oversized, easily recognizable fruit per plant. All harvest pivots are
+// independent of their stems/leaves, so the same model can fall and regrow.
 export function createVegetableCropModels(THREE,{mesh,matte,round,box,facet,batchParts}){
-  const stem=new THREE.CylinderGeometry(.5,.5,1,7);
-  const taper=new THREE.CylinderGeometry(.32,.5,1,9);
+  const stem=new THREE.CylinderGeometry(.5,.5,1,8);
   const part=(g,geo,c,x,y,z,w,h,d)=>mesh(geo,matte(c),x,y,z,w,h,d,g);
-  const leaf=(g,x,y,z,yaw,scale=1,color=0x579b42)=>{
-    // Leaves on these crops sway with their plant, so they can share its static batch.
-    const p=part(g,facet,color,x+Math.sin(yaw)*.16*scale,y+.045,z+Math.cos(yaw)*.16*scale,.16*scale,.055*scale,.27*scale);
-    p.rotation.set(-.25,yaw,0,'YXZ');
-    return p;
-  };
-  function fruit(g,name,x,y,z,color,scale,kind){
-    const f=addGroup(THREE,g,name,x,y,z);
-    if(kind==='pumpkin'){
-      for(let i=0;i<9;i++){const a=i*Math.PI*2/9;
-        part(f,round,i%2?0xef8b27:0xf5a335,Math.cos(a)*.115,0,Math.sin(a)*.115,.20,.25,.20);
-      }
-      part(f,stem,0x648c36,0,.255,0,.075,.17,.075).rotation.z=.28;
-    }else if(kind==='eggplant'){
-      part(f,round,color,0,-.105,0,.132,.27,.135).rotation.z=.15;
-      part(f,round,color,0,.09,0,.095,.14,.10);
-      part(f,facet,0x518737,0,.18,0,.13,.065,.13);
-      part(f,stem,0x5b853b,0,.24,0,.042,.12,.042).rotation.z=.22;
-    }else{
-      part(f,round,color,0,0,0,.17,.155,.17);
-      for(let i=0;i<5;i++){const a=i*Math.PI*2/5;part(f,facet,0x427e35,Math.cos(a)*.054,.148,Math.sin(a)*.054,.08,.025,.05).rotation.y=-a;}
-      part(f,stem,0x417e35,0,.185,0,.035,.09,.035);
-    }
-    f.scale.setScalar(scale);batchParts(f);return f;
+  function leaf(g,x,y,z,a,size=1){
+    const o=part(g,round,0x649b42,x,y,z,.26*size,.07*size,.43*size);o.rotation.y=a;return o;
+  }
+  function support(g,h){
+    part(g,stem,0x5f9442,0,h/2,0,.12,h,.12);
+    for(let i=0;i<4;i++){const a=i*2.4;leaf(g,.25*Math.sin(a),.35+i*.18,.25*Math.cos(a),a,1.3);}
   }
   function tomato(g){
-    for(let i=0;i<3;i++){
-      const p=addGroup(THREE,g,'Tomato plant '+(i+1),(i-1)*.56,0,i%2*.24-.12);
-      const h=.87+(i%2)*.18;
-      part(p,stem,0x4b8d3d,0,h/2,0,.055,h,.055);
-      part(p,box,0xbc8f5c,.13,h*.61,-.13,.055,h*1.35,.055);
-      part(p,box,0xe6c398,.06,h*.7,-.05,.20,.025,.06);
-      for(let j=0;j<5;j++)leaf(p,0,.23+j*.13,0,j*2.4,1.15,j%2?0x71b54a:0x4f963e);
-      for(let j=0;j<3;j++){const a=.5+j*2.2;
-        fruit(p,'Tomato fruit '+(j+1),Math.sin(a)*.20,.36+j*.17,Math.cos(a)*.20,j===2?0xf4aa3c:0xe95642, .84+(j%2)*.17,'tomato');
-      }
-      batchParts(p);
-    }
+    const p=addGroup(THREE,g,'Tomato plant 1');support(p,1.65);
+    part(p,box,0xbe8b59,-.32,.9,-.2,.09,1.8,.09);
+    const f=addGroup(THREE,p,'Tomato fruit 1',.18,1.1,.37);
+    part(f,round,0xe84e34,0,0,0,.64,.55,.62);
+    for(let i=0;i<5;i++){const a=i*Math.PI*2/5;leaf(f,.16*Math.sin(a),.52,.16*Math.cos(a),a,.53);}
+    part(f,stem,0x4a8035,0,.58,0,.1,.22,.1);
+    batchParts(f);batchParts(p);
   }
   function corn(g){
-    for(let i=0;i<3;i++){
-      const p=addGroup(THREE,g,'Corn plant '+(i+1),(i-1)*.48,0,(i%2)*.28-.14);
-      const h=1.34+(i%2)*.23;
-      part(p,stem,0x68a641,0,h/2,0,.065,h,.065);
-      for(let j=0;j<5;j++){
-        const a=j*2.4;
-        part(p,facet,0x76b74b,Math.sin(a)*.22,.37+j*.20,Math.cos(a)*.22,.10,.065,.37).rotation.set(-.4,a,0,'YXZ');
-      }
-      const ear=addGroup(THREE,p,'Corn ear',.12,h*.61,.02);ear.rotation.z=-.34;
-      part(ear,round,0xf4d354,0,0,0,.115,.27,.105);
-      for(let row=0;row<5;row++)for(let j=0;j<5;j++){
-        const a=j*Math.PI*2/5;
-        part(ear,facet,row%2?0xffe274:0xf4c84a,Math.cos(a)*.096,(row-2)*.075,Math.sin(a)*.096,.041,.046,.041);
-      }
-      for(const side of [-1,1])part(ear,round,0x5f9b43,side*.09,-.07,-.035,.071,.26,.085).rotation.z=side*.19;
-      for(let j=0;j<4;j++)part(p,taper,0xd7b765,(j-1.5)*.033,h+.11,0,.023,.23,.023).rotation.z=(j-1.5)*.25;
-      batchParts(ear);batchParts(p);
+    const p=addGroup(THREE,g,'Corn plant 1');support(p,2.05);
+    for(const side of [-1,1])leaf(p,side*.54,.55,0,side*Math.PI/2,1.65).rotation.z=side*.48;
+    const f=addGroup(THREE,p,'Corn ear',.27,1.26,.28);
+    part(f,round,0xf4c84b,0,0,0,.42,.79,.41);
+    // A few clear rows mark the single ear, rather than tiny scattered corn.
+    for(let row=0;row<5;row++)for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,rad=.36*Math.sqrt(1-((row-2)*.31)**2);
+      part(f,round,row%2?0xffdb68:0xf4d050,Math.sin(a)*rad,(row-2)*.25,Math.cos(a)*rad,.105,.125,.105);
     }
+    for(const side of [-1,1])part(f,round,0x619c3c,side*.31,-.34,0,.18,.56,.26).rotation.z=-side*.25;
+    batchParts(f);batchParts(p);
   }
   function pumpkin(g){
-    for(let i=0;i<3;i++){
-      const p=addGroup(THREE,g,'Pumpkin plant '+(i+1),(i-1)*.56,0,i%2*.36-.15);
-      for(let j=0;j<4;j++)leaf(p,0,.055,0,j*Math.PI/2,1.25,0x559442);
-      part(p,stem,0x649c48,.18,.05,0,.045,.38,.045).rotation.z=Math.PI/2;
-      fruit(p,'Pumpkin fruit',0,.24,0,0xf39732,.8+.18*i,'pumpkin');
-      batchParts(p);
-    }
+    const p=addGroup(THREE,g,'Pumpkin plant 1');
+    for(let i=0;i<5;i++){const a=i*Math.PI*2/5;leaf(p,.64*Math.sin(a),.11,.64*Math.cos(a),a,1.35);}
+    const f=addGroup(THREE,p,'Pumpkin fruit',0,.58,0);
+    for(let i=0;i<9;i++){const a=i*Math.PI*2/9;part(f,round,i%2?0xef8b27:0xf5a335,Math.cos(a)*.31,0,Math.sin(a)*.31,.48,.58,.48);}
+    part(f,stem,0x648c36,0,.65,0,.19,.35,.19).rotation.z=.25;
+    batchParts(f);batchParts(p);
   }
   function cabbage(g){
-    for(let i=0;i<3;i++){
-      const p=addGroup(THREE,g,'Cabbage plant '+(i+1),(i-1)*.56,0,i%2*.28-.13);
-      part(p,round,0xb5d887,0,.19,0,.22,.205,.22);
-      for(let j=0;j<7;j++){
-        const a=j*Math.PI*2/7;
-        const l=addGroup(THREE,p,'Cabbage leaf pivot',0,.105,0,a);
-        part(l,round,j%2?0x78b85c:0x97c96c,0,.075,.15,.13,.105,.23).rotation.x=-.42;
-      }
-      const worm=addGroup(THREE,p,'Hidden cabbage caterpillar',0,.33,0);
-      for(let j=0;j<5;j++)part(worm,round,j===4?0xd9e66d:0x83b63e,0,.015*Math.sin(j),j*.065-.13,.045,.05,.05);
-      for(const side of [-1,1])part(worm,facet,0x303b20,side*.024,.022,.167,.012,.014,.011);
-      batchParts(worm);worm.visible=false;
+    const p=addGroup(THREE,g,'Cabbage plant 1');
+    const f=addGroup(THREE,p,'Cabbage head',0,.56,0);
+    part(f,round,0xb5d887,0,0,0,.62,.56,.62);
+    for(let j=0;j<7;j++){
+      const a=j*Math.PI*2/7,l=addGroup(THREE,f,'Cabbage leaf pivot',0,-.14,0,a);
+      part(l,round,j%2?0x78b85c:0x97c96c,0,.06,.36,.34,.16,.53).rotation.x=-.42;
+      batchParts(l);
     }
+    const worm=addGroup(THREE,p,'Hidden cabbage caterpillar',0,1.08,0);
+    for(let j=0;j<5;j++)part(worm,round,j===4?0xd9e66d:0x83b63e,0,.025*Math.sin(j),j*.13-.26,.09,.10,.10);
+    for(const side of [-1,1])part(worm,facet,0x303b20,side*.048,.044,.334,.024,.028,.022);
+    batchParts(worm);worm.visible=false;batchParts(f);batchParts(p);
   }
   function eggplant(g){
-    for(let i=0;i<3;i++){
-      const p=addGroup(THREE,g,'Eggplant plant '+(i+1),(i-1)*.53,0,i%2*.24-.12);
-      const h=.79+i*.08;
-      part(p,stem,0x67983e,0,h/2,0,.06,h,.06);
-      for(let j=0;j<4;j++)leaf(p,0,.24+j*.13,0,j*2.1,1.25,0x779f49);
-      for(let j=0;j<2;j++){const a=(j*2-1)*.95;
-        fruit(p,'Eggplant fruit '+(j+1),Math.sin(a)*.21,.43+j*.18,Math.cos(a)*.19,0x8650a0,.91,'eggplant');
-      }
-      batchParts(p);
-    }
+    const p=addGroup(THREE,g,'Eggplant plant 1');support(p,1.75);
+    const f=addGroup(THREE,p,'Eggplant fruit 1',.15,.95,.45);
+    part(f,round,0x8650a0,0,-.18,0,.53,.72,.52);
+    part(f,round,0x8650a0,0,.42,0,.34,.43,.34);
+    part(f,facet,0x518737,0,.68,0,.38,.18,.38);
+    part(f,stem,0x5b853b,0,.81,0,.13,.28,.13).rotation.z=.22;
+    batchParts(f);batchParts(p);
   }
   return {tomato,corn,pumpkin,cabbage,eggplant};
 }

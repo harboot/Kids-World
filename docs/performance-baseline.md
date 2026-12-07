@@ -429,3 +429,24 @@ P95 0.114 ms, unload median 2.027 ms. No new render loop, geometry or
 materials allocated during updates. Full regression: 330 passed, 5 skipped
 (PHP CLI unavailable), 0 failures. Local rendered visual/GPU verification
 remains pending because the Chromium executable is unavailable.
+
+### Vegetable Garden giant harvest and closer composition
+
+Camera [0, 5.1, 10.5] looks at [0, 1.25, -1.6] (12.7 units, 20%
+closer than the prior 15.9). Nominal arena is 38 by 18.5 units, with
+conservative screen-safe constraints and irrigation behind the play area.
+Six fixed beds are replaced by three compact movable plots (carrot,
+watermelon, peanut), at the head of the 30-item queue. Each crop/tree
+produces one large harvestable fruit; baskets hold one fruit at a time.
+Geometry and materials are built once; the existing batching, shadow,
+placement, idle wind, audio, cinematics and guide engines remain in use.
+Harvest bounds and basket fitting are computed at build time.
+
+CPU-only Node v24.22.3, five builds and 1,500 idle samples: 286 visible
+meshes, 74,246 visible triangles (416 meshes, 121,406 triangles total),
+36 geometries and 71 materials. Build median 19.361 ms, update median
+0.052 ms, P95 0.083 ms, unload median 1.857 ms. Full regression: 331
+passed, 5 skipped (PHP CLI unavailable), 0 failures; 18 Vegetable Garden
+tests pass, including queue reset, all three planting cycles, actual
+raycast drag/drop and projection at multiple aspect ratios. Rendered
+visuals and GPU/mobile performance are not verified locally.

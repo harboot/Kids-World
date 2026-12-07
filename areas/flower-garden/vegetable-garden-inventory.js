@@ -4,56 +4,59 @@ import {createVegetableGardenModels} from './vegetable-garden-models.js';
 
 // Ordered independent roots; repeated types are separate queue entries.
 const definitions=[
-  ['greenhouse','Greenhouse',-9.65,-7.4,'greenhouse',{halfX:1.32,halfZ:1.18},2.0],
-  ['tomato-1','Tomato cluster 1',-6.15,-3.3,'tomato',{halfX:.86,halfZ:.47},.9],
-  ['tomato-2','Tomato cluster 2',-3.65,-3.3,'tomato',{halfX:.86,halfZ:.47},.9],
-  ['corn-1','Corn cluster 1',-6.85,-7.8,'corn',{halfX:.79,halfZ:.48},.95],
-  ['corn-2','Corn cluster 2',-4.35,-7.8,'corn',{halfX:.79,halfZ:.48},.95],
-  ['pumpkin-1','Pumpkin cluster 1',-3.8,.85,'pumpkin',{halfX:.94,halfZ:.53},.95],
-  ['pumpkin-2','Pumpkin cluster 2',3.8,.85,'pumpkin',{halfX:.94,halfZ:.53},.95],
-  ['cabbage-1','Cabbage cluster 1',3.65,-3.3,'cabbage',{halfX:.87,halfZ:.49},.9],
-  ['cabbage-2','Cabbage cluster 2',6.15,-3.3,'cabbage',{halfX:.87,halfZ:.49},.9],
-  ['eggplant','Eggplant cluster',5.6,-7.8,'eggplant',{halfX:.83,halfZ:.48},.9],
-  ['flowers-1','Flower cluster 1',-2.1,-5.2,'flowers',null,.75],
-  ['flowers-2','Flower cluster 2',2.1,-4.9,'flowers',null,.75],
-  ['scarecrow','Scarecrow',0,-9.4,'scarecrow',.23,.95],
-  ['well','Garden well',9.0,-7.6,'well',.76,1.0],
-  ['cart','Wooden garden cart',8.25,-2.2,'cart',{halfX:.79,halfZ:1.45},1.5],
-  ['basket-1','Harvest basket 1',-1.65,2.9,'basket',.55,.65],
-  ['basket-2','Harvest basket 2',1.65,2.9,'basket',.55,.65],
-  ['tree-1','Garden tree 1',-11.3,-10.3,'tree',.35,1.65],
-  ['tree-2','Garden tree 2',11.3,-10.3,'tree',.35,1.65],
-  ['rabbit-1','Garden rabbit 1',-6.35,.3,'rabbit',.43,.55],
-  ['rabbit-2','Garden rabbit 2',6.25,.3,'rabbit',.43,.55],
-  ['sparrow-1','Sparrow 1',-1.75,-.1,'sparrow',.24,.42],
-  ['sparrow-2','Sparrow 2',1.65,-.1,'sparrow',.24,.42],
-  ['sparrow-3','Sparrow 3',2.4,-7.8,'sparrow',.24,.42],
-  ['snail-1','Snail 1',-5.5,2.7,'snail',.25,.4],
-  ['snail-2','Snail 2',6.5,2.4,'snail',.25,.4],
-  ['farmer','Garden farmer',-8.1,-1.5,'farmer',.38,.75],
+  ['plot-carrot','Carrot planting plot',-2.9,1.55,'plot',{halfX:1.13,halfZ:.94},1.35],
+  ['plot-watermelon','Watermelon planting plot',0,-.65,'plot',{halfX:1.13,halfZ:.94},1.35],
+  ['plot-peanut','Peanut planting plot',2.9,1.55,'plot',{halfX:1.13,halfZ:.94},1.35],
+  ['greenhouse','Greenhouse',-7.5,-9.7,'greenhouse',{halfX:1.32,halfZ:1.18},2.0],
+  ['tomato-1','Tomato plant 1',-4.4,-2.5,'tomato',{halfX:.84,halfZ:.72},1.17],
+  ['tomato-2','Tomato plant 2',-1.6,-4.1,'tomato',{halfX:.84,halfZ:.72},1.17],
+  ['corn-1','Corn plant 1',-6.25,-6.0,'corn',{halfX:.8,halfZ:.65},1.2],
+  ['corn-2','Corn plant 2',-3.5,-7.4,'corn',{halfX:.8,halfZ:.65},1.2],
+  ['pumpkin-1','Pumpkin plant 1',-5.95,-.5,'pumpkin',{halfX:.86,halfZ:.82},1.32],
+  ['pumpkin-2','Pumpkin plant 2',5.5,-1.1,'pumpkin',{halfX:.86,halfZ:.82},1.32],
+  ['cabbage-1','Cabbage plant 1',2.6,-3.8,'cabbage',{halfX:.87,halfZ:.84},1.2],
+  ['cabbage-2','Cabbage plant 2',5.6,-4.7,'cabbage',{halfX:.87,halfZ:.84},1.2],
+  ['eggplant','Eggplant plant',0,-7.35,'eggplant',{halfX:.8,halfZ:.76},1.15],
+  ['flowers-1','Flower cluster 1',-2.35,-5.9,'flowers',null,.75],
+  ['flowers-2','Flower cluster 2',2.25,-5.8,'flowers',null,.75],
+  ['scarecrow','Scarecrow',0,-10.5,'scarecrow',.23,.95],
+  ['well','Garden well',7.6,-8.1,'well',.76,1.0],
+  ['cart','Wooden garden cart',7.65,-4.0,'cart',{halfX:.79,halfZ:1.45},1.5],
+  ['basket-1','Harvest basket 1',-1.02,3.1,'basket',.55,.85],
+  ['basket-2','Harvest basket 2',1.15,3.1,'basket',.55,.85],
+  ['tree-1','Garden tree 1',-10,-10.4,'tree',.35,1.95],
+  ['tree-2','Garden tree 2',10,-10.4,'tree',.35,1.95],
+  ['rabbit-1','Garden rabbit 1',-5.0,1.5,'rabbit',.43,.65],
+  ['rabbit-2','Garden rabbit 2',4.85,.85,'rabbit',.43,.65],
+  ['sparrow-1','Sparrow 1',-1.9,-.6,'sparrow',.24,.42],
+  ['sparrow-2','Sparrow 2',1.9,-.6,'sparrow',.24,.42],
+  ['sparrow-3','Sparrow 3',2.8,-8.3,'sparrow',.24,.42],
+  ['snail-1','Snail 1',-3.8,2.95,'snail',.25,.4],
+  ['snail-2','Snail 2',4.55,1.9,'snail',.25,.4],
+  ['farmer','Garden farmer',-7.3,-3.4,'farmer',.38,.75],
 ];
 // Root scale keeps existing animation pivots and shared models intact.
 export const vegetableModelScales=Object.freeze({greenhouse:1.25,tree:1.25,rabbit:1.5,farmer:1.25,
-  sparrow:1.5,snail:1.5,basket:1.3,tomato:1.25,corn:1.25,pumpkin:1.25,cabbage:1.3,eggplant:1.25,
+  sparrow:1.5,snail:1.5,basket:1.6,tomato:1.25,corn:1.25,pumpkin:1.25,cabbage:1.3,eggplant:1.25,
   flowers:1.15,scarecrow:1.2,well:1.15,cart:1.1});
 export function addVegetableGardenInventory(THREE,{scene,surface,template,ground,mesh,matte,round,box,batchParts,shadows,stones}){
   const models=createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,batchParts});
   const placement=createObjectPlacement(THREE,template.constrainPosition);
   for(const root of stones.children)placement.register(root,.48);
-  const can=addGroup(THREE,scene,'Garden watering can',4.55,ground(4.55,3.25),3.25);
+  const can=addGroup(THREE,scene,'Garden watering can',4.15,ground(4.15,3.25),3.25);
   models.wateringCan(can);can.scale.setScalar(1.2);
   const canHome=can.position.clone();
   placement.register(can,.75,()=>[canHome]);
   shadows.push({object:can,rx:.78,rz:.48});
   const dragTargets=[],byTarget=new Map();
   // Tall props stay away from the near edge so children can see the whole model.
-  const tall=new Set(['greenhouse','corn','scarecrow','well','tree','farmer']);
+  const tall=new Set(['greenhouse','corn','scarecrow','well','tree','farmer','tomato','eggplant']);
   for(const [key,name,x,z,kind,baseShape,baseMargin] of definitions){
     const scale=vegetableModelScales[kind]??1;
     const shape=typeof baseShape==='number'?baseShape*scale:baseShape?{halfX:baseShape.halfX*scale,halfZ:baseShape.halfZ*scale}:null;
     const margin=baseMargin*scale;
     const object=addGroup(THREE,scene,name,x,ground(x,z),z);
-    const result=models[kind](object,Number(key.at(-1))||1);
+    const result=models[kind](object,kind==='plot'?['plot-carrot','plot-watermelon','plot-peanut'].indexOf(key)+1:Number(key.at(-1))||1);
     object.userData.inventoryKind=kind;
     object.scale.setScalar(scale);
     if(kind==='farmer')object.rotation.y=.15;
@@ -62,7 +65,7 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
     const constrain=p=>{
       if(tall.has(kind))p.z=Math.min(p.z,kind==='tree'||kind==='greenhouse'?-1.3:1.1);
       // Match full model extents to a conservative screen-safe lateral envelope.
-      p.z=Math.min(p.z,3.9-margin*.35);
+      p.z=Math.min(p.z,3.65-margin*.35);
       p=template.constrainPosition(p,margin);
       const limit=Math.max(0,Math.min(template.horizontalLimit(p.z)-margin,(template.arena.perspectiveOriginZ-p.z)*.68-margin));
       p.x=Math.max(-limit,Math.min(limit,p.x));
