@@ -342,19 +342,35 @@ test('Cart is unavailable before box placement and the two snails patrol togethe
   assert.notDeepEqual([a.position.x,b.position.x],pause);
 });
 
-test('Farmer walks directly through blocking props and continues watering',()=>{
+test('Farmer avoids solid obstacles whenever a normal route exists',()=>{
   const {r,root}=placedGarden();
-  // One greenhouse is deliberately centered between the farmer and closest dry plot.
-  const farmer=r.scene.getObjectByName('Garden farmer'),plot=root('plot-carrot');
-  farmer.position.set(plot.position.x,.25,plot.position.z+3);
-  root('greenhouse').position.copy(plot.position).add(new THREE.Vector3(0,0,1.5));
-  let crossed=false;
-  for(let i=0;i<6000;i++){
-    r.update(1/60);
-    if(Math.abs(farmer.position.x-plot.position.x)<.5&&Math.abs(farmer.position.z-(plot.position.z+1.5))<.2)crossed=true;
+  const farmer=r.scene.getObjectByName('Garden farmer'),plot=root('plot-carrot'),block=root('greenhouse');
+  // A single blocker lies between the farmer and plot, but can be bypassed.
+  for(const item of r.objectQueue)if(item.object!==plot&&item.object!==block)item.object.visible=false;
+  plot.position.set(0,.25,-5);block.position.set(0,.25,-1.5);farmer.position.set(0,.25,2);
+  for(let i=0;i<1200&&plotState(r,'carrot')==='empty';i++){
+    r.update(1/60);const state=r.captureState().farmer;
+    assert.equal(state.fallback,false,'normal detour must not disable collision');
+    const dx=Math.abs(farmer.position.x-block.position.x),dz=Math.abs(farmer.position.z-block.position.z);
+    assert.ok(Math.hypot(Math.max(0,dx-1.65),Math.max(0,dz-1.475))>=.32-1e-6,'farmer must not enter greenhouse footprint');
   }
-  assert.ok(crossed,'farmer crosses the greenhouse footprint');
-  assert.ok(r.captureState().planting.plots.every(p=>p.state!=='empty'));
+  assert.notEqual(plotState(r,'carrot'),'empty');
+});
+test('Farmer temporarily bypasses collision only when trapped and restores it after escape',()=>{
+  const {r,root}=placedGarden();
+  const farmer=r.scene.getObjectByName('Garden farmer'),plot=root('plot-carrot'),block=root('greenhouse');
+  for(const item of r.objectQueue)if(item.object!==plot&&item.object!==block)item.object.visible=false;
+  plot.position.set(0,.25,-5);block.position.set(0,.25,0);farmer.position.copy(block.position);
+  r.update(1/60);assert.equal(r.captureState().farmer.fallback,true,'trapped inside solid');
+  const snapshot=captureSceneState(r),fresh=createVegetableGardenScene(THREE);restoreSceneState(fresh,snapshot);
+  assert.equal(fresh.captureState().farmer.fallback,true);
+  let escaped=false;
+  for(let i=0;i<1200&&plotState(r,'carrot')==='empty';i++){
+    r.update(1/60);const state=r.captureState().farmer;
+    if(!state.fallback&&state.mode==='walk')escaped=true;
+  }
+  assert.ok(escaped,'collision restored before reaching the plant');
+  assert.notEqual(plotState(r,'carrot'),'empty');assert.equal(r.captureState().farmer.fallback,false);
 });
 test('Farmer tap follows a moving first-person view and the CORE ride restores original camera',()=>{
   const camera=new THREE.PerspectiveCamera(),home=new THREE.Vector3(0,6.8,10.5);camera.position.copy(home);

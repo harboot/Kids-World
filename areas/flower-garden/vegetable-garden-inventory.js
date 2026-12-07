@@ -44,6 +44,7 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
   const farmer=addGroup(THREE,scene,'Garden farmer',-4.5,ground(-4.5,2.6),2.6);
   farmer.scale.setScalar(1.25);
   const rig=models.farmer(farmer),farmerHome=farmer.position.clone();
+  placement.register(farmer,.48);
   shadows.push({object:farmer,rx:.55,rz:.43});
   const dragTargets=[],byTarget=new Map();
   // All movable props share the flower group's front placement boundary.
