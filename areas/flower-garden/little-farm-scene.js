@@ -8,13 +8,14 @@ import {buildMeadowTree,createMeadowTreeGeometries} from '../../core/objects/tre
 import {buildMeadowShrub,createWindBladeGeometry} from '../../core/objects/vegetation.js';
 import {createGardenBatcher} from './garden-batches.js';
 import {createFarmModels} from './little-farm-models.js';
+import {addFarmWildlife} from './little-farm-wildlife.js';
 import {music} from './music.js';
 
 // Flat central yard allows stable barn floors, animal movement and future placement.
 export const farmGround=(x,z)=>.3+Math.max(0,Math.abs(x)-10)*.025+
   Math.max(0,-z-8)*(.07+.03*Math.cos(x*.4));
 export const farmPathX=z=>.7*Math.sin(z*.48);
-export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMotion}={}){
+export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMotion,playCue}={}){
   scene.name='Little Farm standalone scene';
   scene.background=new THREE.Color(0xbfe7f4);
   scene.fog=new THREE.Fog(0xbfe7f4,24,62);
@@ -69,7 +70,8 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
     place('Hen '+i,x,z,yaw,g=>models.chicken(g,{color}),.42,.5);
   place('Rooster',5.6,-1.9,-.55,g=>models.chicken(g,{color:0xaa5838,rooster:true}),.5,.6);
   for(let i=0;i<3;i++)place('Chick '+(i+1),3.2+i*.48,.75+(i%2)*.39,-.4+i*.4,g=>models.chicken(g,{color:0xf5d45c,chick:true}),.25,.28);
-  createSoftShadows(THREE,{scene,ground:farmGround,objects:shadows,name:'Farm soft shadows',color:0x384c2d,opacity:.35});
+  const wildlife=addFarmWildlife(THREE,{scene,surface,template,ground:farmGround,mesh,matte,round,batchParts,playCue,reducedMotion,shadows});
+  const shadowSystem=createSoftShadows(THREE,{scene,ground:farmGround,objects:shadows,name:'Farm soft shadows',color:0x384c2d,opacity:.35});
   let time=0;
   const clouds=createInteractiveClouds(THREE,{scene,sceneId:'little-farm',mesh,matte,round,batchParts,clock:{get time(){return time;}},
     positions:[[-9,7,-17],[1,8,-21],[10,7,-17]],bounds:[-22,22],idPrefix:'move-farm-cloud-'});
@@ -84,10 +86,10 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.13,frequency:1.2});
   function pose(){clouds.pose();poseWind(time,1);}
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  return template.complete({music,tapGuide:true,dragTargets:clouds.dragTargets,
-    update(dt){if(!reducedMotion?.()){time+=dt;pose();}},
-    reset(){time=0;clouds.reset();pose();},
-    captureState(){return {time,clouds:clouds.captureState()};},
-    restoreState(state){time=Number.isFinite(state?.time)?state.time:0;clouds.restoreState(state?.clouds);pose();}
+  return template.complete({music,tapGuide:true,tapTargets:wildlife.tapTargets,dragTargets:[...clouds.dragTargets,...wildlife.dragTargets],dropZones:wildlife.dropZones,
+    update(dt){if(!reducedMotion?.()){time+=dt;pose();}wildlife.update(dt);shadowSystem.update();},
+    reset(){time=0;clouds.reset();wildlife.reset();pose();shadowSystem.update();},
+    captureState(){return {time,clouds:clouds.captureState(),wildlife:wildlife.captureState()};},
+    restoreState(state){time=Number.isFinite(state?.time)?state.time:0;clouds.restoreState(state?.clouds);wildlife.restoreState(state?.wildlife);pose();shadowSystem.update();}
   });
 }
