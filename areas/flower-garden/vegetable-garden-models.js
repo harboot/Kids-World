@@ -116,6 +116,7 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     }
     b(g,wood,0,.88,-.79,1.05,.43,.10);
     b(g,dark,0,.47,1.39,.85,.09,.1);
+    const contents=addGroup(THREE,g,'Harvest contents',0,.73,0);contents.visible=false;
     batchParts(g);
   }
   function scarecrow(g){

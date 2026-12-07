@@ -24,25 +24,25 @@ test('5E opening waits for Play, previews planting, watering, fruit, corn and wi
   assert.equal(r.intro.duration,5);assert.equal(intro.waiting,true);
   intro.update(10);assert.equal(cues.length,0);assert.equal(ready,0);
   assert.ok(intro.start());
-  let watering=false,ripe=false,fall=false,corn=false,bird=false;
+  let watering=false,growing=false,cart=false,corn=false,bird=false;
   for(let i=0;i<89;i++){
     intro.update(.05);r.update(.05);
     const s=state(r);
     watering||=s.planting.watering?.id==='carrot';
-    ripe||=s.planting.plots[0].state==='ripe';
-    fall||=s.harvest.fruits.some(f=>f.state==='ground');
-    corn||=r.scene.getObjectByName('Falling Corn ear').visible;
+    growing||=s.planting.plots[0].state==='growing';
+    cart||=s.harvest.cart.departing;
+    corn||=s.actions['vegetable-corn-1']!==undefined;
     bird||=r.scene.getObjectByName('Sparrow 1').position.y>1;
   }
-  assert.ok(watering&&ripe&&fall&&corn&&bird);
+  assert.ok(watering&&growing&&cart&&corn&&bird);
   assert.equal(rides,0);assert.equal(ready,0);
-  for(const key of ['plant','water','tomato','flowers','corn','sparrow','ripe'])assert.ok(cues.includes(vegetableSounds[key]),key);
+  for(const key of ['plant','water','cart','flowers','corn','sparrow'])assert.ok(cues.includes(vegetableSounds[key]),key);
   intro.update(.06);assert.equal(ready,1);assert.equal(opacity,1);
-  assert.equal(queue.remaining,30);
+  assert.equal(queue.remaining,27);
   assert.ok(r.objectQueue.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(homes[i])<1e-8));
   assert.ok(state(r).planting.plots.every(p=>p.state==='empty'));
   assert.ok(state(r).harvest.fruits.every(f=>f.state==='branch'));
-  assert.deepEqual(state(r).harvest.baskets,[[],[]]);
+  assert.deepEqual(state(r).harvest.cart.types,[]);
   assert.deepEqual(state(r).actions,{});
   assert.equal(state(r).ambientWait,8);
   intro.update(.5);assert.equal(intro.active,false);assert.equal(opacity,0);
@@ -56,7 +56,7 @@ test('5E cancelled cinematic cleans all preview state and remains replayable',()
   intro.mount(r,()=>assert.fail('cancelled intro should not initialize queue'));
   assert.ok(intro.start());
   for(let i=0;i<58;i++){intro.update(.05);r.update(.05);}
-  assert.ok(state(r).harvest.fruits.some(f=>f.state==='ground'));
+  assert.ok(state(r).harvest.fruits.some(f=>f.growth>0));
   intro.cancel();assert.ok(!hasSceneIntroCompleted(r));
   assert.ok(state(r).planting.plots.every(p=>p.state==='empty'));
   assert.ok(state(r).harvest.fruits.every(f=>f.state==='branch'));
@@ -81,14 +81,14 @@ test('5E dedicated audio responds only to accepted actions; no restore replay an
   assert.ok(water.onDrop(can));assert.equal(water.onDrop(can),false);
   const fresh=createVegetableGardenScene(THREE,{playCue:()=>assert.fail('restore must not replay effects')});
   restoreSceneState(fresh,captureSceneState(r));
-  advance(r,3.4);assert.ok(tap(r,'plant-carrot').onTap());advance(r,1);
-  const basket=zone(r,'vegetable-harvest-drop-vegetable-basket-1');
+  advance(r,10.4);
+  const cartZone=zone(r,'vegetable-harvest-drop-vegetable-cart');
   const fruits=r.dragTargets.filter(t=>t.id.startsWith('move-vegetable-harvest-vegetable-tomato-1'));
-  for(const f of fruits)assert.ok(basket.onDrop(f,{point:basket.object.position.clone()}));
-  assert.equal(basket.onDrop(drag(r,'move-vegetable-harvest-planted-carrot')),false);
-  advance(r,.5);assert.ok(tap(r,'basket-1').onTap());
+  for(const f of fruits)assert.ok(cartZone.onDrop(f,{point:cartZone.object.position.clone()}));
+  assert.ok(cartZone.onDrop(drag(r,'move-vegetable-harvest-planted-carrot')));
+  advance(r,.5);assert.ok(tap(r,'cart').onTap());advance(r,4.2);
   for(const key of ['plant','water','ripe','pull','collect','full','empty'])assert.ok(cues.some(c=>c.notes===vegetableSounds[key]),key);
-  advance(r,23);
+  advance(r,12);
   for(const key of ['birds','breeze','irrigation'])assert.equal(cues.filter(c=>c.notes===vegetableSounds[key]).length,1,key);
 });
 test('5E planting guidance advances through sow, water, harvest and collection without advertising another empty plot',()=>{
@@ -102,10 +102,10 @@ test('5E planting guidance advances through sow, water, harvest and collection w
   const project=createTapGuideProjector(THREE,{camera,canvas});
   assert.ok(project(can,r.dragTargets)?.to);
   assert.ok(zone(r,'vegetable-water-carrot').onDrop(can));assert.equal(can.guideRepeat(),false);
-  advance(r,3.4);assert.ok(p.guideRepeat());assert.ok(p.onTap());advance(r,1);
+  advance(r,10.4);assert.equal(p.guideRepeat(),false);assert.equal(p.onTap(),false);
   const fruit=drag(r,'move-vegetable-harvest-planted-carrot');
   assert.ok(fruit.guideRepeat());assert.ok(project(fruit,r.dragTargets)?.to);
-  const basket=zone(r,'vegetable-harvest-drop-vegetable-basket-1');
-  assert.ok(basket.onDrop(fruit,{point:basket.object.position.clone()}));advance(r,.5);
+  const cartZone=zone(r,'vegetable-harvest-drop-vegetable-cart');
+  assert.ok(cartZone.onDrop(fruit,{point:cartZone.object.position.clone()}));advance(r,.5);
   assert.ok(other.guideRepeat());r.reset();assert.equal(can.guideDestination,undefined);
 });
