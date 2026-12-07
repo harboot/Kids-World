@@ -74,15 +74,23 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
   const feeds=['hay','corn'].map((kind,i)=>{
     const x=i?4.25:-4.25,z=3.35;
     const base=addGroup(THREE,scene,i?'Corn feed station':'Hay feed station',x,ground(x,z),z);
-    mesh(hayGeo,matte(i?0x9c7148:0xb8914c),0,.13,0,.92,.26,.78,base);
-    if(i)mesh(round,matte(0xd3b78b),0,.22,-.19,.39,.45,.27,base);
+    if(i){
+      mesh(hayGeo,matte(0x9c7148),0,.12,0,.92,.24,.78,base);
+      mesh(round,matte(0xd3b78b),0,.25,-.20,.40,.43,.30,base);
+      mesh(hayGeo,matte(0x9c7950),0,.58,-.22,.26,.09,.26,base);
+    }else{
+      mesh(box,matte(0xd2ad58),0,.13,0,.92,.26,.78,base);
+      for(const x of [-.26,.26])mesh(box,matte(0x987543),x,.135,0,.055,.28,.80,base);
+      for(let j=0;j<5;j++)mesh(box,matte(0xe9c978),-.35+j*.17,.16,.403,.12,.11,.025,base);
+    }
+    batchParts(base);
     const source=foodModel(i?'Corn supply':'Hay supply',kind),food=foodModel(i?'Dropped corn':'Dropped hay',kind);
-    source.position.set(x,ground(x,z)+.28,z);food.visible=false;
+    base.add(source);source.position.set(0,.28,0);food.visible=false;
     shadows.push({object:base,rx:.58,rz:.45});
     placement.register(base,.48);
     const f={kind,source,food,home:source.position.clone(),base,remaining:0,assign:null,retry:0,served:[],dragging:false};
     const constrain=p=>template.constrainPosition(p,.35);
-    f.supply={id:'farm-'+kind+'-supply',sceneId,object:source,dragSurface:surface,guideGesture:'drag',enabled:()=>!food.visible,constrainPosition:constrain};
+    f.supply={id:'farm-'+kind+'-supply',sceneId,object:source,dragSurface:surface,guideGesture:'drag',enabled:()=>base.visible&&!food.visible,constrainPosition:constrain};
     f.dropped={id:'farm-'+kind+'-dropped',sceneId,object:food,dragSurface:surface,enabled:()=>food.visible,constrainPosition:constrain,onDragState:active=>{f.dragging=active;}};
     return f;
   });
@@ -104,17 +112,21 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     }
     if(!candidates.length)f.served=[];
   }
+  function serve(f,t,p){
+    if(t===f.supply&&(!f.base.visible||f.food.visible))return false;
+    const fresh=t===f.supply;clearAssignment(f);f.food.position.copy(p);f.food.visible=true;
+    if(fresh){f.remaining=f.kind==='hay'?3:7;f.served=[];f.source.visible=false;}
+    f.food.scale.setScalar(Math.max(.35,f.remaining/(f.kind==='hay'?3:7)));
+    f.retry=0;sound('feed',f.food);findFeeder(f);return true;
+  }
   const dropZones=feeds.map(f=>({id:'farm-'+f.kind+'-drop',sceneId,object:surface,
     accepts:t=>t===f.supply||t===f.dropped,onDrop(t,hit){
-      if(t===f.supply&&f.food.visible)return false;
+      if(t===f.supply&&(!f.base.visible||f.food.visible))return false;
       // Stay within the animal-accessible space so a child cannot strand the food.
       const p=placement.resolve(f.food,hit.point,{radius:.30,margin:.35,ignore:actors.map(a=>a.root),
         constrainPosition:p=>{p.z=Math.max(-1.35,Math.min(2.65,p.z));return template.constrainPosition(p,.65);}});
       if(!p)return false;
-      const fresh=t===f.supply;clearAssignment(f);f.food.position.copy(p);f.food.visible=true;
-      if(fresh){f.remaining=f.kind==='hay'?3:7;f.served=[];f.source.visible=false;}
-      f.food.scale.setScalar(Math.max(.35,f.remaining/(f.kind==='hay'?3:7)));
-      f.retry=0;sound('feed',f.food);findFeeder(f);return true;
+      return serve(f,t,p);
     }}));
   function updateFeed(f,dt){
     if(!f.food.visible||f.dragging)return;
@@ -178,7 +190,9 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     reachable(a,point){return nav.clear(a,point.x,point.z,true);},
     pose,
   };
-  return {activity,tapTargets,dragTargets:feeds.flatMap(f=>[f.supply,f.dropped]),dropZones,reset,
+  return {activity,feedStations:feeds.map(f=>f.base),
+    feedTray:{accepts:t=>t===feeds[0].supply||t===feeds[0].dropped,serve(t,p){return serve(feeds[0],t,p);},
+      moving(){const f=feeds[0];return f.food.visible&&f.food.position.y>ground(f.food.position.x,f.food.position.z)+.15;}},tapTargets,dragTargets:feeds.flatMap(f=>[f.supply,f.dropped]),dropZones,reset,
     update(dt){
       const step=Math.min(dt,.1);if(step<=0)return;
       feeds.forEach(f=>updateFeed(f,step));

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import {createLittleFarmScene,farmGround} from '../areas/flower-garden/little-farm-scene.js';
 import {cameraAnglePose} from '../core/scene-camera.js';
+import {createObjectQueue} from '../core/object-queue.js';
+import {captureSceneState,restoreSceneState} from '../core/scene-state.js';
 
 test('Little Farm phase 4A has fixed shelters, visible eggs and free-range animal models',()=>{
   const r=createLittleFarmScene(THREE),s=r.scene;
@@ -22,7 +24,7 @@ test('Little Farm phase 4A has fixed shelters, visible eggs and free-range anima
   assert.ok(s.getObjectByName('Egg 2-2'));
   assert.ok(s.getObjectByName('Farm soft shadows'));
   assert.notDeepEqual(cameraAnglePose(r.config,0).position,cameraAnglePose(r.config,2).position);
-  assert.equal(r.objectQueue.length,0);
+  assert.equal(r.objectQueue.length,9);
   assert.ok(r.tapTargets.length>10);
 });
 test('Little Farm cloud and wind lifecycle honors reduced motion and restores state',()=>{
@@ -122,4 +124,50 @@ test('Pump refills trough, animals drink; brush reserves cow and returns after g
   advance(r,3);assert.ok(brush.position.equals(home));assert.equal(r.scene.getObjectByName('Grooming heart').visible,false);
   advance(r,20);assert.ok(r.captureState().activities.waterLevel<1);
   r.reset();assert.equal(r.captureState().activities.waterLevel,0);assert.equal(r.captureState().activities.count,0);
+});
+
+test('Inventory box hides nine props, keeps wildlife and shelters present, and gates activities until placement',()=>{
+  const r=createLittleFarmScene(THREE),q=createObjectQueue(r.objectQueue);
+  assert.equal(q.remaining,9);assert.ok(r.objectQueue.every(i=>!i.object.visible));
+  assert.ok(r.scene.getObjectByName('Cow 1').visible);assert.ok(r.scene.getObjectByName('Chicken coop').visible);
+  assert.equal(target(r,'farm-hay-supply').enabled(),false);
+  assert.equal(target(r,'farm-egg-0').enabled(),false);
+  assert.equal(activityTap(r,'pump').enabled(),false);
+  assert.equal(q.place(r.objectQueue[1],{point:new THREE.Vector3()}),false);
+  while(q.current){const item=q.current;assert.ok(q.place(item,{point:item.object.position.clone()}),item.id);}
+  assert.equal(q.remaining,0);assert.ok(r.objectQueue.every(i=>i.object.visible));
+  assert.ok(target(r,'farm-hay-supply').enabled());assert.ok(target(r,'farm-egg-0').enabled());assert.ok(activityTap(r,'pump').enabled());
+});
+test('Moving a feed station keeps source attached and movable basket/pond work after queue placement',()=>{
+  const r=createLittleFarmScene(THREE),q=createObjectQueue(r.objectQueue);
+  while(q.current){const item=q.current;assert.ok(q.place(item,{point:item.object.position.clone()}));}
+  const groundZone=r.dropZones.find(z=>z.id==='farm-decoration-ground');
+  const hay=target(r,'farm-hay-station'),source=target(r,'farm-hay-supply');
+  assert.ok(groundZone.onDrop(hay,{point:new THREE.Vector3(-5,0,2.5)}));
+  r.scene.updateMatrixWorld(true);
+  assert.equal(source.object.getWorldPosition(new THREE.Vector3()).x,hay.object.position.x);
+  assert.equal(source.object.parent,hay.object);
+  const basket=target(r,'farm-egg-basket-move');
+  assert.ok(groundZone.onDrop(basket,{point:new THREE.Vector3(4,0,1.6)}));
+  assert.ok(activityDrop(r,'egg-0','egg-basket-drop'));
+  const water=target(r,'farm-water-trough');
+  assert.ok(groundZone.onDrop(water,{point:new THREE.Vector3(0,0,1)}));
+  assert.ok(activityTap(r,'pump').onTap());
+  advance(r,1);assert.equal(groundZone.onDrop(water,{point:new THREE.Vector3(0,0,-1)}),false);
+  const snapshot=captureSceneState(r),rebuilt=createLittleFarmScene(THREE);restoreSceneState(rebuilt,snapshot);
+  const q2=createObjectQueue(rebuilt.objectQueue);
+  assert.equal(q2.remaining,0);
+  assert.deepEqual(target(rebuilt,'farm-hay-station').object.position.toArray(),hay.object.position.toArray());
+  assert.equal(rebuilt.captureState().activities.count,1);
+  assert.equal(rebuilt.captureState().activities.waterLevel,r.captureState().activities.waterLevel);
+});
+test('Hay drops into feeding trough, locks it while occupied and animals consume serving',()=>{
+  const r=createLittleFarmScene(THREE);
+  assert.ok(activityDrop(r,'hay-supply','feeding-trough-drop'));
+  const tray=target(r,'farm-feeding-trough');
+  assert.equal(tray.enabled(),false);
+  assert.ok(target(r,'farm-hay-dropped').object.position.y>farmGround(0,0)+.15);
+  advance(r,45);
+  assert.ok(target(r,'farm-hay-supply').enabled());
+  assert.ok(tray.enabled());
 });

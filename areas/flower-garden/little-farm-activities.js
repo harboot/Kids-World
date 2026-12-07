@@ -32,9 +32,9 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   const collected=Array.from({length:8},(_,i)=>{const e=part(basket,eggGeo,i%2?0xf4d4ac:0xfff1d9,(i%3-1)*.22,.22+Math.floor(i/6)*.18,(Math.floor(i/3)%2-.5)*.25,.11,.15,.11);e.name='Collected egg '+(i+1);e.visible=false;return e;});
   register(basket,.53,.62,.47);
   let count=0,lay=null,layWait=3,eggDragging=false;
-  const eggTargets=eggs.map((e,i)=>drag('egg-'+i,e,()=>e.visible&&count<collected.length,active=>{eggDragging=active;}));
+  const eggTargets=eggs.map((e,i)=>drag('egg-'+i,e,()=>basket.visible&&e.visible&&count<collected.length,active=>{eggDragging=active;}));
   zone('egg-basket-drop',basket,t=>eggTargets.includes(t),t=>{
-    const i=eggTargets.indexOf(t);if(!eggs[i]?.visible||count>=collected.length)return false;
+    const i=eggTargets.indexOf(t);if(!basket.visible||!eggs[i]?.visible||count>=collected.length)return false;
     eggs[i].visible=false;collected[count++].visible=true;layWait=Math.min(layWait,1);cue(basket,81);return true;
   });
   // Tapping a full basket starts a new collection; eggs remain displayed until then.
@@ -91,13 +91,14 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   let milkCow=null,milkLevel=0,milking=false;
   function poseMilk(){milk.visible=milkLevel>0;milk.position.y=.09+milkLevel*.34;milk.scale.x=milk.scale.z=.53+.16*milkLevel;stream.visible=milking;}
   function detachMilk(){if(milkCow)ai.release(milkCow);milkCow=null;milking=false;poseMilk();}
-  const bucketTarget=drag('milk-bucket',bucket,()=>!milking);
+  const bucketTarget=drag('milk-bucket',bucket,()=>bucket.visible&&!milking);
   const startMilk=()=>{if(!milkCow||milking||milkLevel>=1)return false;milking=true;cue(bucket,67);return true;};
   tap('milk-bucket',bucket,()=>milkCow?startMilk():milkLevel>=1?(milkLevel=0,poseMilk(),cue(bucket),true):false,()=>!!milkCow||milkLevel>=1);
   for(const a of cows){
     const udder=a.root.getObjectByName('Udder');
     tap('udder-'+a.i,udder,startMilk,()=>milkCow===a&&!milking);
     zone('milk-cow-'+a.i,a.root,t=>t===bucketTarget&&milkLevel===0,()=>{
+      if(!bucket.visible)return false;
       if(milkCow!==a){if(!ai.available(a))return false;detachMilk();if(!ai.reserve(a,'milk'))return false;milkCow=a;}
       // Turn side-on so the udder and bucket are readable.
       a.root.rotation.y=Math.PI/2*(a.i===0?1:-1);a.root.updateWorldMatrix(true,true);
@@ -124,13 +125,15 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   b(pump,0x46745f,-.23,.76,0,.48,.13,.14);
   b(pump,0x46745f,-.46,.67,0,.13,.24,.14);
   const lever=addGroup(THREE,pump,'Pump handle',0,.82,0);b(lever,0x38494b,.26,0,0,.55,.09,.10);
-  const flow=part(trough,cyl,0x8cd4ed,.82,.43,0,.065,.42,.065);flow.visible=false;
+  b(trough,0x46745f,.64,.65,-.17,.12,.36,.12);b(trough,0x46745f,.64,.79,0,.12,.12,.35);
+  const flow=part(trough,cyl,0x8cd4ed,.64,.58,.14,.065,.42,.065);flow.visible=false;
   register(trough,{halfX:.86,halfZ:.43},.98,.55);register(pump,.24,.35,.28);
   let waterLevel=0,pumping=0,drink=null,drinkWait=0,drinkServed=[];
   function poseWater(){water.visible=waterLevel>0;water.position.y=.19+.27*waterLevel;ripple.visible=waterLevel>0&&(pumping>0||drink?.drinking);ripple.position.y=water.position.y+.025;flow.visible=pumping>0;lever.rotation.z=pumping>0?Math.sin(pumping*13)*.6:0;}
-  tap('pump',pump,()=>{if(pumping>0)return false;pumping=2;drinkServed=[];cue(pump,72);return true;});
+  tap('pump',pump,()=>{if(!pump.visible||!trough.visible||pumping>0)return false;pumping=2;drinkServed=[];cue(pump,72);return true;},()=>pump.visible&&trough.visible&&pumping===0);
   function stopDrink(){if(drink){ai.release(drink.actor);drink=null;}drinkWait=.7;}
   function updateWater(dt){
+    if(!pump.visible||!trough.visible)return;
     if(pumping>0){pumping=Math.max(0,pumping-dt);waterLevel=Math.min(1,waterLevel+dt*.6);if(!pumping)waterLevel=1;}
     if(waterLevel>0&&pumping===0){
       if(!drink){drinkWait-=dt;if(drinkWait<=0){
@@ -179,7 +182,8 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
     bucket.position.copy(bucketHome);milkLevel=0;poseMilk();waterLevel=pumping=0;drinkWait=0;drinkServed=[];poseWater();
     brush.position.copy(brushHome);brush.rotation.set(0,0,0);heart.visible=false;
   }
-  return {tapTargets,dragTargets,dropZones,reset,
+  return {props:{basket,bucket,trough,pump},canMoveProp(g){return g===trough||g===pump?pumping===0:g!==bucket||!milking;},
+    onPropMoved(g){if(g===trough){stopDrink();drinkServed=[];}},tapTargets,dragTargets,dropZones,reset,
     update(dt){dt=Math.min(dt,.1);updateLay(dt);updateMilk(dt);updateWater(dt);updateBrush(dt);},
     captureState(){return {eggs:eggs.map(e=>e.visible),count,layWait,lay:lay?{hen:lay.hen.i,slot:lay.slot,stage:lay.stage,time:lay.time,from:lay.from}:null,
       bucket:bucket.position.toArray(),milkLevel,milkCow:milkCow?.i??null,milking,waterLevel,pumping,drinkWait,drinkServed:[...drinkServed],drink:drink?{actor:drink.actor.i,goal:drink.goal,time:drink.time,drinking:drink.drinking}:null,
