@@ -316,3 +316,29 @@ CPU-only Node v24.22.3, five builds, 1,500 update samples: 25 visible meshes,
 update median 0.053 ms, P95 0.077 ms, unload median 0.479 ms. Real GPU/device
 FPS remains unmeasured. Rendered smoke review was unavailable because the local
 Chromium executable target is missing.
+
+### Vegetable Garden Phase 5B
+
+Adds 27 independent queue roots (nine vegetable clusters, greenhouse, flowers,
+scarecrow, well, cart, baskets, orchard trees, rabbits, sparrows, snails and
+farmer), plus one fixed watering can. Existing CORE queue, hand guide, ground
+constraint and placement solver handle sequential placement and revisit state.
+Large props and crops have footprints; flower clusters intentionally permit
+overlap. Trees use trunk footprints; stones and the watering station are
+registered obstacles. The farmer uses the universal humanoid rig, and rabbits,
+trees and flower recipes reuse CORE models. Transparent greenhouse panes are
+kept separate from opaque instance batches. Crop fruits, cabbage leaves,
+animal limbs and mechanical parts retain their action pivots; static plant
+leaves and other details are batched. No animation allocation or new frame
+loop; the existing cached shadow overlay updates on placement and visibility.
+All 27 assembled model bounds pass 4:3, 16:9 and 2.4:1 projection tests.
+Regression covers queue order, hidden items, collision snapping, state restoration,
+reset, independent pivots and glazing transparency.
+
+CPU-only Node v24.22.3: five builds, 1,500 updates; assembled scene 451 visible
+meshes, 81,864 visible triangles, 35 scene geometries and 61 materials; build
+median 42.910 ms, update median 0.069 ms, P95 0.111 ms, unload median 5.372 ms.
+Static plant-leaf batching reduced the assembled visible count from 526 to 451
+without changing triangle counts. Actual WebGL draw calls, GPU FPS, and rendered
+device review remain pending because the local Chromium target is unavailable.
+The 5C actions and 5D watering/harvest systems remain deferred.
