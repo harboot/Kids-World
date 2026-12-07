@@ -28,7 +28,8 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
       const center=crop.object.position,angle=Math.atan2(origin.x-center.x,origin.z-center.z);
       for(let k=0;k<12;k++){
         const a=angle+(k%2?1:-1)*Math.ceil(k/2)*tau/12;
-        const goal=new THREE.Vector3(center.x+Math.sin(a)*1.43,0,center.z+Math.cos(a)*1.43);
+        const reach=(typeof rec.shape==='number'?rec.shape:.45)+Math.max(crop.shape?.halfX??.8,crop.shape?.halfZ??.5)+.14;
+        const goal=new THREE.Vector3(center.x+Math.sin(a)*reach,0,center.z+Math.cos(a)*reach);
         goal.y=ground(goal.x,goal.z);
         if(goal.distanceTo(origin)<=maxDistance&&clearLine(rec,origin,goal))return goal;
       }
@@ -60,7 +61,7 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
     const root=rec.object,fruits=rests(matching(root,prefix).filter(o=>prefix!=='Tomato fruit'||o.name!=='Tomato fruit 3'));
     const shake=rests(matching(root,shakePrefix));
     const drops=fruits.map(({o},i)=>harvest.register({id:rec.target.id+'-'+i,type:rec.kind==='tree'?'apple':rec.kind,
-      source:o,owner:root,landingHeight:dropHeight}));
+      source:o,owner:root,landingHeight:dropHeight*root.scale.x}));
     function settle(){resetNodes(shake);}
     setup(rec,2.0,t=>{
       for(const {o,r} of shake)o.rotation.z=r.z+.12*Math.sin(t*24)*pulse(t,0,1.3);
@@ -167,10 +168,10 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
       setup(rec,duration,t=>{
         if(isCart){
           const k=Math.sin(Math.PI*t/duration);move(k);
-          for(const {o,r} of wheels)o.rotation.x=r.x+(root.position.z-origin.z)/.32;
+          for(const {o,r} of wheels)o.rotation.x=r.x+(root.position.z-origin.z)/(.32*root.scale.x);
         }else if(isFarmer){
           previous.copy(root.position);const walk=smooth((t-1.15)/1.65);move(walk);
-          walkCycle.update(root.position.distanceTo(previous),Math.max(0,t-lastT),{still:t>=2.8||t<1.15});lastT=t;
+          walkCycle.update(root.position.distanceTo(previous)/root.scale.x,Math.max(0,t-lastT),{still:t>=2.8||t<1.15});lastT=t;
           if(t<1.15){arm.rotation.z=limbs[0].r.z-2.2*pulse(t,0,1.15);elbow.rotation.x=limbs[1].r.x-.55*Math.sin(t*19);}
           
           const watering=t>=2.8&&t<5.15;can.visible=watering;can.rotation.z=-.38;

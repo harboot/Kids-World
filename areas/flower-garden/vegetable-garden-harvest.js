@@ -43,13 +43,13 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     // Fruit is not a solid obstacle to dragging the basket or other props.
     // Find a separate landing spot without stacking fruit on top of each other.
     const p=new THREE.Vector3(),base=template.constrainPosition(point.clone(),.24);
-    const fits=()=>inventory.placement.free(f.object,p,.15)&&fruits.every(other=>other===f||
-      !['ground','fall'].includes(other.state)||distanceXZ(p,other.state==='fall'?other.end:other.object.position)>=.32);
+    const fits=()=>inventory.placement.free(f.object,p,.20)&&fruits.every(other=>other===f||
+      !['ground','fall'].includes(other.state)||distanceXZ(p,other.state==='fall'?other.end:other.object.position)>=.40);
     for(let ring=0;ring<=9;ring++)for(let k=0;k<(ring?16:1);k++){
       const a=k*Math.PI/8;
-      p.set(base.x+Math.cos(a)*ring*.23,0,base.z+Math.sin(a)*ring*.23);
+      p.set(base.x+Math.cos(a)*ring*.28,0,base.z+Math.sin(a)*ring*.28);
       template.constrainPosition(p,.24);
-      p.x=Math.max(-(14-p.z)*.62+.24,Math.min((14-p.z)*.62-.24,p.x));
+      p.x=Math.max(-(template.arena.perspectiveOriginZ-p.z)*.68+.30,Math.min((template.arena.perspectiveOriginZ-p.z)*.68-.30,p.x));
       if(fits())return p;
     }
     return null;
@@ -61,7 +61,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     // Prefer a visible, free patch on the camera side. Keep fruit outside the
     // parent footprint; use the same terrain placement policy as the queue.
     const i=fruits.indexOf(f),angle=(i%5-2)*.32;
-    const reach=f.type==='apple'?1.9:1.03;
+    const reach=f.type==='apple'?2.35:1.35;
     scratch.set(center.x+Math.sin(angle)*reach+(i%3-1)*.3,0,center.z+Math.cos(angle)*reach);
     const candidate=resolveLanding(f,scratch);
     if(!candidate){f.state='branch';f.time=0;f.onFailed();return false;}
@@ -81,7 +81,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     if(!basketAvailable(b))return;
     for(const f of fruits){
       if(!basketAvailable(b))break;
-      if(f.state==='ground'&&distanceXZ(f.object.position,b.rec.object.position)<.85)collect(f,b);
+      if(f.state==='ground'&&distanceXZ(f.object.position,b.rec.object.position)<1.0)collect(f,b);
     }
   }
   // Hook into the existing inventory drop policy without altering queue entries.
@@ -114,7 +114,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
         for(const [type,prototype] of prototypes){
           const visual=prototype.clone(true);visual.name='Harvest basket '+type;
           b.contents.add(visual);visual.position.set(x,y,z);visual.rotation.set(0,0,type==='carrot'?Math.PI/3:0);
-          visual.scale.multiplyScalar(type==='apple'?.85:.68);visual.visible=false;visuals.set(type,visual);
+          visual.scale.multiplyScalar((type==='apple'?.85:.68)/b.rec.object.scale.x);visual.visible=false;visuals.set(type,visual);
         }
         b.visuals.push(visuals);
       }
@@ -182,23 +182,23 @@ export function addVegetablePlanting(THREE,{scene,inventory,harvest,beds,ground,
   let watering=null;
   const canTarget={id:'move-vegetable-watering-can',sceneId,object:can,guideGesture:'drag',
     enabled:()=>!watering,guideRepeat:()=>!watering&&plots.some(p=>p.state==='seed')};
-  const free=p=>inventory.placement.free(p.root,p.root.position,.24);
+  const free=p=>inventory.placement.free(p.root,p.root.position,.45);
   for(const bed of beds){
-    const x=bed.x,z=bed.z+bed.depth*.38;
+    const x=bed.x,z=bed.z+bed.depth*.33;
     const root=addGroup(THREE,scene,'Planting spot '+bed.id,x,ground(x,z)+.035,z);
-    const soil=mesh(round,matte(0x764b32),0,.015,0,.39,.075,.30,root);soil.name='Planting soil '+bed.id;
+    const soil=mesh(round,matte(0x764b32),0,.015,0,.57,.10,.44,root);soil.name='Planting soil '+bed.id;
     const seed=addGroup(THREE,root,'Garden seedling');
     for(const side of [-1,1])mesh(round,matte(0x79b955),side*.095,.13,0,.12,.047,.075,seed).rotation.z=side*.4;
-    mesh(box,matte(0x58983e),0,.073,0,.03,.14,.03,seed);
+    mesh(box,matte(0x58983e),0,.073,0,.03,.14,.03,seed);seed.scale.setScalar(1.3);
     const crop=carrot(root,0,-.04,0);crop.name='Planted carrot '+bed.id;
     // The carrot root is mostly below the soil; the foliage marks the ripe crop.
     const p={id:bed.id,root,seed,crop,state:'empty',growth:0};
-    const f=harvest.register({id:'planted-'+bed.id,type:'carrot',source:crop,owner:root,landingHeight:.13,
+    const f=harvest.register({id:'planted-'+bed.id,type:'carrot',source:crop,owner:root,landingHeight:.17,
       canRegrow:false,onFailed(){p.state='ripe';pose(p);},onCollected(){p.state='empty';p.growth=0;pose(p);}});
     p.fruit=f;plots.push(p);
     // Soil spots may be covered by a movable prop while empty. Once planted
     // they become solid to preserve a child's newly planted crop.
-    inventory.placement.register(root,.23,()=>p.state==='empty'?[]:[root.position]);
+    inventory.placement.register(root,.45,()=>p.state==='empty'?[]:[root.position]);
     function tap(){
       if(p.state==='empty'&&free(p)){p.state='seed';pose(p);syncGuide();cue('plant',root);return true;}
       if(p.state==='ripe'&&harvest.release(f)){p.state='harvest';pose(p);cue('pull',root);return true;}
@@ -219,7 +219,7 @@ export function addVegetablePlanting(THREE,{scene,inventory,harvest,beds,ground,
   function pose(p){
     p.seed.visible=p.state==='seed'||p.state==='water';
     p.crop.visible=p.state==='growing'||p.state==='ripe'||p.state==='harvest'&&(p.fruit.state==='queued'||p.fruit.state==='branch');
-    p.crop.scale.setScalar((p.state==='growing'?.16+.84*clamp(p.growth/2):1)*1.5);
+    p.crop.scale.setScalar((p.state==='growing'?.16+.84*clamp(p.growth/2):1)*1.9);
   }
   function poseWater(){
     if(!watering){can.position.copy(canHome);can.rotation.copy(canRotation);for(const d of droplets)d.visible=false;return;}

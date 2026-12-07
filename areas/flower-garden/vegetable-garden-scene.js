@@ -14,15 +14,16 @@ import {createGardenBatcher} from './garden-batches.js';
 export const vegetableGround=(x,z)=>.25+Math.max(0,Math.abs(x)-21)*.035+
   Math.max(0,-z-16)*(.06+.025*Math.cos(x*.4));
 export const vegetablePathX=z=>.65*Math.sin(z*.43);
+export const vegetableCamera=Object.freeze({position:[0,6.3,12.5],target:[0,1.05,-2.5]});
 
 // Fixed, open soil beds for the later planting and harvesting phases.
 export const vegetableBeds=Object.freeze([
-  {id:'left-front',x:-3.45,z:1.7,width:3.5,depth:2.2},
-  {id:'right-front',x:3.6,z:1.7,width:3.5,depth:2.2},
-  {id:'left-middle',x:-4.25,z:-2.1,width:4.3,depth:2.45},
-  {id:'right-middle',x:4.2,z:-2.1,width:4.3,depth:2.45},
-  {id:'left-rear',x:-5.05,z:-6.45,width:5.1,depth:2.7},
-  {id:'right-rear',x:5.05,z:-6.45,width:5.1,depth:2.7},
+  {id:'left-front',x:-3.8,z:1.15,width:4.2,depth:2.65},
+  {id:'right-front',x:3.8,z:1.15,width:4.2,depth:2.65},
+  {id:'left-middle',x:-4.9,z:-3.0,width:5.4,depth:2.9},
+  {id:'right-middle',x:4.9,z:-3.0,width:5.4,depth:2.9},
+  {id:'left-rear',x:-5.6,z:-7.5,width:5.9,depth:3.1},
+  {id:'right-rear',x:5.6,z:-7.5,width:5.9,depth:3.1},
 ].map(Object.freeze));
 
 export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reducedMotion,startSceneRide,playCue}={}){
@@ -54,19 +55,19 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   const surface=new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
   surface.name='Vegetable Garden placement terrain';scene.add(surface);
   const template=createSceneTemplate({id:sceneId,title:'Vegetable Garden',renderScene:scene,
-    ground:vegetableGround,preset:'wide-outdoor',position:[0,7.5,14],target:[0,1.05,-3],
+    ground:vegetableGround,preset:'wide-outdoor',position:vegetableCamera.position,target:vegetableCamera.target,
     framing:{verticalFov:48,minVerticalFov:44,fitNarrow:true,photoMagnification:1.2},
-    arena:{minZ:-9.5,maxHalfWidth:16,perspectiveOriginZ:14,taper:.76}});
+    arena:{minZ:-12,maxHalfWidth:17.5,perspectiveOriginZ:12.5,taper:.78}});
 
   // Winding sandy trail, with a lighter center and wider irregular edges.
   const vertices=[],indices=[],trailColors=[];
-  for(let i=0;i<=78;i++){
+  for(let i=0;i<=91;i++){
     const z=8-i*.235,x=vegetablePathX(z),half=.82+.1*Math.sin(z*1.2);
     for(const [j,dx] of [-half,0,half].entries()){
       vertices.push(x+dx,vegetableGround(x+dx,z)+.028,z);
       c.set(j===1?0xe8cf9e:0xc9ae7e);trailColors.push(c.r,c.g,c.b);
     }
-    if(i<78)for(let j=0;j<2;j++){
+    if(i<91)for(let j=0;j<2;j++){
       const a=i*3+j;indices.push(a,a+1,a+3,a+1,a+4,a+3);
     }
   }
@@ -98,7 +99,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   batchParts(furrows);
 
   // Irrigation gutter sits behind the playable beds, leaving the placement arena dry.
-  const channel=addGroup(THREE,scene,'Vegetable Garden irrigation channel',0,vegetableGround(0,-11),-11.25);
+  const channel=addGroup(THREE,scene,'Vegetable Garden irrigation channel',0,vegetableGround(0,-11),-13.25);
   const water=mesh(box,matte(0x4abac3),0,.036,0,21,.072,.72,channel);
   water.name='Irrigation water surface';
   const banks=addGroup(THREE,channel,'Irrigation stone banks');
@@ -125,7 +126,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   }
   batchParts(shrubs);
   const stones=addGroup(THREE,scene,'Vegetable Garden edge stones'),shadows=[];
-  for(const [i,x,z,s] of [[1,-6.4,3.6,.48],[2,6.5,3.3,.51],[3,-10.5,-4,.62],[4,11,-5,.52],[5,-9.7,-8.3,.5],[6,9.6,-8.6,.6]]){
+  for(const [i,x,z,s] of [[1,-7.8,3.7,.48],[2,7.8,3.7,.51],[3,-11.5,-4,.62],[4,11.8,-4.6,.52],[5,-12.8,-10.4,.5],[6,12.8,-10.4,.6]]){
     const root=addGroup(THREE,stones,'Garden rock '+i,x,vegetableGround(x,z),z);
     mesh(round,matte(0xadaf9d),0,s*.31,0,s,.45*s,.7*s,root).rotation.y=i*.7;
     shadows.push({object:root,rx:s,rz:s*.65});
@@ -144,7 +145,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
     positions:[[-10,5.6,-18],[0,6.1,-22],[10,5.7,-18]],bounds:[-19,19],idPrefix:'move-vegetable-cloud-'});
   const blades=[];
   for(let i=0;i<425;i++){
-    const x=-17+random()*34,z=-13+random()*19;
+    const x=-17+random()*34,z=-15+random()*21;
     if(Math.abs(x-vegetablePathX(z))<1.18||Math.abs(z+11.25)<.75||
       vegetableBeds.some(b=>Math.abs(x-b.x)<b.width/2+.15&&Math.abs(z-b.z)<b.depth/2+.15))continue;
     blades.push({x,z,y:vegetableGround(x,z),h:.11+random()*.16,phase:random()*Math.PI*2,lean:(random()-.5)*.24});

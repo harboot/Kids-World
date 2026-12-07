@@ -408,3 +408,24 @@ P95 0.077 ms, unload median 1.753 ms. Full regression: 329 passed, 5 skipped
 planting-guide tests passed alongside previous scene tests. Local rendered
 visual, audio listening and GPU/mobile measurements remain pending because
 the Chromium executable is unavailable.
+
+### Vegetable Garden camera and scale polish
+
+The camera now sits at [0, 6.3, 12.5], looking at [0, 1.05, -2.5] (15.9
+units, previously 18.18). The nominal arena expands to 35 by 16.5 units,
+with a tapered, camera-safe placement envelope; the irrigation channel is
+behind the arena. Six larger beds and re-spaced home positions accommodate
+larger crops and planting pads. Inventory roots scale 10–50% by type; scaled
+footprints, soft shadows, fruit spacing, basket collection and locomotion
+account for these sizes. Existing models and action pivots are reused.
+The queue remains 27 items. Projection tests cover 4:3, 16:9 and 2.4:1 at
+home and extreme placement positions, plus existing raycast planting,
+watering and collection tests.
+
+CPU-only Node v24.22.3, five builds and 1,500 idle samples: 456 visible
+meshes, 82,288 visible triangles (770 meshes, 103,504 triangles total), 37
+geometries, 69 materials. Build median 24.674 ms, update median 0.045 ms,
+P95 0.114 ms, unload median 2.027 ms. No new render loop, geometry or
+materials allocated during updates. Full regression: 330 passed, 5 skipped
+(PHP CLI unavailable), 0 failures. Local rendered visual/GPU verification
+remains pending because the Chromium executable is unavailable.
