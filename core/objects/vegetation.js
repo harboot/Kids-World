@@ -139,3 +139,11 @@ export function buildMeadowSunflower(parent,{mesh,matte,box,round,x=0,h=.63}){
   for(let j=0;j<8;j++)mesh(round,matte(0xffcf40),x+Math.cos(j*Math.PI/4)*.18,h+Math.sin(j*Math.PI/4)*.18,.02,.12,.12,.07,parent);
   mesh(round,matte(0x8c5836),x,h,.08,.13,.13,.075,parent);
 }
+
+export function buildFlowerCluster(g,{mesh,matte,box,facet,round,index=0}){
+      const colors=[0xffd24a,0xf58bb3,0xc5a2ed,0xfff5d4];
+      for(let j=0;j<9;j++){
+        const a=j*2.399963,r=j===0?0:.28+.12*(j%4);
+        buildMeadowFlower(g,{mesh,matte,box,facet,round,x:Math.cos(a)*r,y:0,z:Math.sin(a)*r,h:.30+.095*(j%4),color:colors[(index+j)%4],large:true});
+      }
+}

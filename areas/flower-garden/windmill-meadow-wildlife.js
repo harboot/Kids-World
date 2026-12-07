@@ -18,14 +18,14 @@ export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory
     const entry={seq,pose,root};actions.push(entry);
     tapTargets.push({id:'tap-meadow-'+id,sceneId,object:root,silent:true,onTap(){
       if(!root.visible||!canStart()||!seq.start())return false;
-      pose(seq.time);playMeadowSound(playCue,id.startsWith('tree-')?'birds':id.startsWith('sunflowers-')?'bloom':id==='flowers-butterfly'?'butterfly':id,root);return true;
+      pose(seq.time);playMeadowSound(playCue,id.startsWith('tree-')?'birds':id.startsWith('sunflowers-')?'bloom':id.startsWith('flowers-butterfly')?'butterfly':id==='sheep-2'?'sheep':id==='mushrooms-2'?'mushrooms':id,root);return true;
     }});
     return seq;
   }
-  const actors=['sheep','lamb'].map((id,i)=>{
+  const actors=['sheep','lamb','sheep-2'].map((id,i)=>{
     const target=byId(id),root=target.object,rig=root.getObjectByName('Sheep dance pivot');
     const head=root.getObjectByName('Sheep head'),legs=root.getObjectsByProperty('name','Sheep leg');
-    const a={id,root,rig,head,legs,radius:i?.52:.78,speed:i?1.5:1.65,path:[],moving:false,blocked:0,reroute:0,phase:0,dragging:false};
+    const a={id,root,rig,head,legs,radius:i===1?.52:.78,speed:i===1?1.5:1.65,path:[],moving:false,blocked:0,reroute:0,phase:0,dragging:false};
     target.onDragState=active=>{a.dragging=active;if(active){a.path=[];a.moving=false;a.dance.reset();poseSheep(a);}};
     a.dance=action(id,root,5,t=>poseSheep(a,t),()=>!a.dragging&&(!feeding||feeding.actor!==a));
     return a;
@@ -129,16 +129,20 @@ export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory
       p.rotation.z=Math.sin(t*4.2+i*.65)*.17*k*motionAmount();
     }));
   }
-  const flowers=byId('flowers-butterfly').object,butterfly=flowers.getObjectByName('Butterfly'),perch=butterfly.position.clone();
+  for(const suffix of ['', '-2']){
+  const flowers=byId('flowers-butterfly'+suffix).object,butterfly=flowers.getObjectByName('Butterfly'),perch=butterfly.position.clone();
   const wings=butterfly.getObjectsByProperty('name','Butterfly wing');
-  action('flowers-butterfly',flowers,5,t=>{
+  action('flowers-butterfly'+suffix,flowers,5,t=>{
     const p=t/5,a=p*TAU,arc=Math.sin(Math.PI*p);
     butterfly.position.set(perch.x+Math.sin(a)*.95,perch.y+arc*.95,perch.z+(1-Math.cos(a))*.50);
     butterfly.rotation.y=t?a:0;
     wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*(.23+Math.sin(t*22)*.75*arc*motionAmount()));
   });
-  const mushrooms=byId('mushrooms').object,caps=mushrooms.getObjectsByProperty('name','Meadow mushroom');
-  action('mushrooms',mushrooms,4.4,t=>poseMeadowMushrooms(caps,t));
+  }
+  for(const suffix of ['', '-2']){
+  const mushrooms=byId('mushrooms'+suffix).object,caps=mushrooms.getObjectsByProperty('name','Meadow mushroom');
+  action('mushrooms'+suffix,mushrooms,4.4,t=>poseMeadowMushrooms(caps,t));
+  }
   function reset(){
     actions.forEach(e=>{e.seq.reset();e.pose(0);});
     actors.forEach(a=>{a.path=[];a.moving=false;a.dragging=false;a.phase=0;poseSheep(a);});

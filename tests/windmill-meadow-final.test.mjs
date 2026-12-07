@@ -27,7 +27,7 @@ test('meadow five-second opening previews wildlife and mechanics, resets, and mo
   assert.ok(danced&&grew&&turned);
   assert.equal(ready,0);assert.equal(rides,0);
   intro.update(.06);assert.equal(ready,1);assert.equal(opacity,1);
-  assert.equal(queue.remaining,14);
+  assert.equal(queue.remaining,20);
   assert.ok(r.objectQueue.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(homes[i])<1e-8));
   assert.ok(Math.abs(sheep.rotation.x)<1e-8);assert.equal(sunflower.scale.y,1);
   intro.update(.5);assert.equal(intro.active,false);assert.equal(opacity,0);

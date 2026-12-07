@@ -17,8 +17,8 @@ test('Windmill Meadow has open terrain, a continuous trail, sunset lighting and 
   assert.ok(s.getObjectByName('Sunset shadows toward camera'));
   assert.ok(s.getObjectByName('Layered sunset mountains'));
   assert.ok(s.getObjectsByProperty('name','Fixed meadow tree').every(t=>t.position.z< -6.2));
-  assert.equal(r.objectQueue.length,14);
-  assert.equal(r.tapTargets.length,16);
+  assert.equal(r.objectQueue.length,20);
+  assert.equal(r.tapTargets.length,22);
   assert.notDeepEqual(cameraAnglePose(r.config,0).position,cameraAnglePose(r.config,2).position);
   const camera=new THREE.PerspectiveCamera(r.config.framing.verticalFov,16/9,.05,1000);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
