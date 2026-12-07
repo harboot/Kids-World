@@ -528,3 +528,19 @@ CPU-only benchmark (five builds, 1,500 idle samples): 244 visible meshes,
 Build median 16.900 ms, update median 0.053 ms, P95 0.121 ms,
 unload median 1.595 ms. All 20 Scene 5 tests passed.
 Rendered visual and device/GPU verification remain pending.
+
+### Vegetable Garden — maturity-aware dragging and farmer ride
+
+Growing crop roots are movable, but mature crop roots remain fixed while
+their independent fruit is available. Growth pauses during root dragging.
+The farmer uses a direct bounded route without prop collision, preserving
+the shared walking rig, watering, and replanning on target movement.
+A first-person 14-second camera ride uses the existing CORE ride
+controller, including BACK cancellation and exact camera restoration.
+No new geometry or rendering passes.
+
+CPU-only benchmark (five builds, 1,500 idle samples): 244 visible meshes,
+62,626 visible triangles; 387 meshes and 120,832 triangles total.
+Build median 22.241 ms, update median 0.055 ms, P95 0.143 ms,
+unload median 1.828 ms. Full regression: 335 passed, 5 skipped, 0 failed;
+all 22 Scene 5 tests passed. Rendered device verification remains pending.
