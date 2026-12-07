@@ -99,8 +99,7 @@ test('farm delivery guide points from egg or full bucket to warehouse and repeat
   assert.equal(hand.hidden,false);guide.mark(egg);
   time+=4000;guide.hint();callback(time);assert.equal(hand.hidden,false);
   r.dropZones.find(z=>z.id==='farm-warehouse-egg-drop').onDrop(egg,{});assert.equal(egg.guideRepeat(),false);
-  assert.ok(r.dropZones.find(z=>z.id==='farm-milk-cow-0').onDrop(bucket,{}));
-  for(let i=0;i<60;i++)r.update(.05);
+  for(let i=0;i<700&&r.captureState().activities.milkLevel<1;i++)r.update(.05);
   assert.ok(bucket.guideRepeat());assert.ok(project(bucket,r.dragTargets)?.to);
   assert.ok(r.dropZones.find(z=>z.id==='farm-warehouse-milk-drop').onDrop(bucket,{}));assert.equal(bucket.guideRepeat(),false);
 });
