@@ -232,3 +232,14 @@ are static posed models with separate pivots for Phase 4B; feeding, egg collecti
 milking and inventory are deferred. Camera-center projection at 16:9 and ultrawide,
 scene switching and cloud state are covered by regression tests. Physical-device
 FPS, GPU timing and rendered visual checks remain pending.
+
+Phase 4B uses the existing animal navigation, motion, breadcrumb follower, attraction,
+placement and interaction-sequence helpers. Ten animals share one local update loop;
+wandering uses direct line checks, food routes are planned only on assignment or a
+bounded retry, and followers stagger replans. Pooled hay/corn servings and existing
+model pivots avoid per-frame geometry or material allocation. The shared batched
+shadow overlay updates moving animal patches. Native frustum culling remains in
+place; locomotion and feeding are gameplay state and must not be distance-throttled.
+Only the active scene runs the loop. Regression covers taps, following, feeding,
+drag pause, replenishment and revisit state; physical-device FPS and visual review
+remain pending.

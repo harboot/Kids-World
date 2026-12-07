@@ -23,7 +23,7 @@ test('Little Farm phase 4A has fixed shelters, visible eggs and free-range anima
   assert.ok(s.getObjectByName('Farm soft shadows'));
   assert.notDeepEqual(cameraAnglePose(r.config,0).position,cameraAnglePose(r.config,2).position);
   assert.equal(r.objectQueue.length,0);
-  assert.equal(r.tapTargets.length,0);
+  assert.equal(r.tapTargets.length,10);
 });
 test('Little Farm cloud and wind lifecycle honors reduced motion and restores state',()=>{
   let reduced=false;
@@ -34,4 +34,51 @@ test('Little Farm cloud and wind lifecycle honors reduced motion and restores st
   reduced=true;r.update(.5);assert.ok(cloud.object.position.equals(saved));
   r.reset();assert.ok(cloud.object.position.distanceTo(initial)<1e-8);
   r.restoreState(state);assert.ok(cloud.object.position.distanceTo(saved)<1e-8);
+});
+
+const advance=(r,seconds)=>{for(let i=0;i<seconds*20;i++)r.update(.05);};
+const target=(r,id)=>r.dragTargets.find(t=>t.id===id);
+function drop(r,kind,x,z,existing=false){
+  const zone=r.dropZones.find(t=>t.id==='farm-'+kind+'-drop');
+  return zone.onDrop(target(r,'farm-'+kind+(existing?'-dropped':'-supply')),{point:new THREE.Vector3(x,0,z)});
+}
+test('Animals wander, tap reactions play cues, followers remain near mothers and shadows update',()=>{
+  const cues=[],r=createLittleFarmScene(THREE,{playCue:(...args)=>cues.push(args)});
+  const cow=r.scene.getObjectByName('Cow 1'),hen=r.scene.getObjectByName('Hen 1'),calf=r.scene.getObjectByName('Calf');
+  const start=cow.position.clone(),wing=hen.getObjectByName('Wing');
+  const tap=r.tapTargets.find(t=>t.object===hen);
+  assert.ok(tap.onTap());assert.equal(tap.onTap(),false);advance(r,.3);
+  assert.notEqual(wing.rotation.z,0);assert.equal(cues.length,1);
+  advance(r,30);assert.ok(cow.position.distanceTo(start)>.2);
+  assert.ok(calf.position.distanceTo(cow.position)<3);
+  for(let i=1;i<=3;i++)assert.ok(r.scene.getObjectByName('Chick '+i).position.distanceTo(hen.position)<3);
+  assert.ok(tap.onTap());
+  r.reset();assert.ok(cow.position.equals(start));
+});
+test('Hay and corn accept forgiving drops, are eaten by the appropriate animals and replenish',()=>{
+  const r=createLittleFarmScene(THREE);
+  assert.ok(drop(r,'hay',-3,0));assert.ok(drop(r,'corn',3,0));
+  assert.equal(target(r,'farm-hay-supply').enabled(),false);
+  assert.equal(target(r,'farm-corn-supply').enabled(),false);
+  const state=r.captureState().wildlife;
+  assert.ok(state.feeds[0].assignment.actor<3);
+  assert.ok(state.feeds[1].assignment.actor>=3);
+  advance(r,3);
+  const saved=r.captureState(),rebuilt=createLittleFarmScene(THREE);
+  rebuilt.restoreState(saved);
+  assert.deepEqual(rebuilt.captureState().wildlife.feeds,saved.wildlife.feeds);
+  assert.ok(drop(rebuilt,'corn',2,1,true));
+  advance(rebuilt,40);
+  assert.equal(target(rebuilt,'farm-hay-supply').enabled(),true);
+  assert.equal(target(rebuilt,'farm-corn-supply').enabled(),true);
+  assert.ok(drop(rebuilt,'hay',-2,1));
+  assert.ok(drop(rebuilt,'corn',3,1));
+  rebuilt.reset();assert.equal(target(rebuilt,'farm-hay-dropped').object.visible,false);
+});
+test('Food can be dragged without being consumed during the gesture',()=>{
+  const r=createLittleFarmScene(THREE);assert.ok(drop(r,'corn',3,0));
+  const t=target(r,'farm-corn-dropped');t.onDragState(true);
+  const before=r.captureState().wildlife.feeds[1].remaining;advance(r,4);
+  assert.equal(r.captureState().wildlife.feeds[1].remaining,before);t.onDragState(false);
+  assert.ok(drop(r,'corn',3,1,true));advance(r,40);assert.equal(t.object.visible,false);
 });
