@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import {createDuckPondScene} from '../areas/flower-garden/duck-pond-scene.js';
-import {buildDuckPondTerrain} from '../areas/flower-garden/duck-pond-terrain.js';
+import {buildDuckPondTerrain,POND_Z_OFFSET} from '../areas/flower-garden/duck-pond-terrain.js';
 import {createObjectQueue} from '../core/object-queue.js';
 import {captureSceneState,restoreSceneState,markSceneIntroCompleted} from '../core/scene-state.js';
 
@@ -82,11 +82,11 @@ test('expanded main basin routes around repositioned lilies without leaving the 
   let travelled=0,last=mother.position.clone(),front=false;
   for(let i=0;i<300;i++){
     r.update(.05);travelled+=mother.position.distanceTo(last);last.copy(mother.position);
-    front ||= mother.position.z>2.4;
+    front ||= mother.position.z>2.4+POND_Z_OFFSET;
     ducks.forEach(({position:p},j)=>{
       const radius=j===0?.65:.43;
-      assert.ok(p.z>=-4.5+radius-1e-6&&p.z<=4.5-radius+1e-6);
-      assert.ok(Math.abs(p.x)<=Math.min(8.5,(9.5-p.z)*.99)-radius+1e-6);
+      assert.ok(p.z>=-12+radius-1e-6&&p.z<=4.5-radius+1e-6);
+      assert.ok(Math.abs(p.x)<=Math.min(17,(12.2-p.z)*.72)-radius+1e-6);
       for(const lily of lilies)assert.ok(Math.hypot(p.x-lily.position.x,p.z-lily.position.z)>=radius+.98-1e-5);
     });
   }
@@ -138,7 +138,7 @@ test('dragonfly perches before and after timed flight; koi circle slowly; fisher
   tick(r,4);
   assert.ok(fly.position.equals(perch)&&fly.rotation.y===yaw);
   assert.ok(lily.getObjectsByProperty('name','Lily blossom').every(b=>b.scale.x===1));
-  assert.ok(get(r,'pond-fisherman').position.z>2.5);
+  assert.ok(get(r,'pond-fisherman').position.z>2.5+POND_Z_OFFSET);
 });
 
 test('water click makes koi jump one by one without moving the group',()=>{

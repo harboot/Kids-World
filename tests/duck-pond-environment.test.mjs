@@ -46,13 +46,15 @@ test('Duck Pond ambient animation resets and restores scene-owned state',()=>{
   reduced=true;result.update(.5);assert.equal(cloud.position.x,next);
 });
 
-test('expanded pond reaches the foreground, fixed tree trunks stay outside play and food is on right bank',()=>{
+test('set-back pond leaves a visible foreground bank, fixed tree trunks stay outside play and food is on right bank',()=>{
   const r=createDuckPondScene(THREE),scene=r.scene;
   const camera=new THREE.PerspectiveCamera(r.config.framing.verticalFov,16/9,.05,1000);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   const [x,z]=pondPoint(Math.PI/2);
-  assert.ok(z>5.5);
-  assert.ok(new THREE.Vector3(x,POND_WATER_Y,z).project(camera).y<-.98);
+  assert.ok(z>2.5&&z<3);
+  assert.ok(new THREE.Vector3(x,POND_WATER_Y,z).project(camera).y>-.75);
+  const [px,pz]=pondPoint(Math.PI/2,1.28);
+  assert.ok(new THREE.Vector3(px,pondGround(px,pz),pz).project(camera).y>-.95);
   const food=scene.getObjectByName('Duck food supply'),p=food.position;
   assert.ok(pondRadius(p.x,p.z)>1.03);
   const projected=p.clone().project(camera);

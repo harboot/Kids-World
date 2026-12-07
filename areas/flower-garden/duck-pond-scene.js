@@ -15,7 +15,7 @@ import { addDuckPondGameplay } from './duck-pond-gameplay.js';
 import { addPondCharacters } from './duck-pond-characters.js';
 import { addDuckPondObjects } from './duck-pond-objects.js';
 import { createGardenBatcher } from './garden-batches.js';
-import { buildDuckPondTerrain,pondPoint,pondRadius } from './duck-pond-terrain.js';
+import { buildDuckPondTerrain,pondPoint,pondRadius,POND_Z_OFFSET } from './duck-pond-terrain.js';
 
 export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion,signal,playCue,startSceneRide}={}) {
   scene.name='Duck Pond standalone scene';
@@ -32,9 +32,9 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   const template=createSceneTemplate({id:'duck-pond',title:'Duck Pond',renderScene:scene,ground,preset:'wide-outdoor',position:[0,5.8,12.2],target:[0,1.5,-1.7],framing:{verticalFov:48,minVerticalFov:44,fitNarrow:true,photoMagnification:1.2},arena:{minZ:-12,maxHalfWidth:17,perspectiveOriginZ:12.2,taper:.72}});
   const surfacePlacement=createSurfacePlacement(THREE,{constrainArena:template.constrainPosition,ground,water,shoreWidth:.82});
   const ripples=createWaterRippleEngine(THREE,{parent:scene,water,reducedMotion,ambient:[
-    {x:-.25,z:-1.35,radius:.90,duration:3.8,phase:.32},
-    {x:2.05,z:-.45,radius:.78,duration:3.4,phase:.65},
-    {x:.75,z:.65,radius:.62,duration:4.2,phase:.12},
+    {x:-.25,z:-1.35+POND_Z_OFFSET,radius:.90,duration:3.8,phase:.32},
+    {x:2.05,z:-.45+POND_Z_OFFSET,radius:.78,duration:3.4,phase:.65},
+    {x:.75,z:.65+POND_Z_OFFSET,radius:.62,duration:4.2,phase:.12},
   ]});
   // Distant hills and three-sided vegetation frame all CORE photo angles.
   for(const [x,z,s,h,c] of [[-18,-23,10,7,0x98bb9f],[-6,-26,12,8,0x9bc2a6],[8,-24,11,8,0x8fb8a0],[20,-20,11,7,0x95b99e],[-25,-17,8,4,0x82b77a],[25,-17,8,5,0x81b47a]])
@@ -50,7 +50,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   for(const [x,z,s] of [[-7.4,-15.2,.95],[7.6,-15.2,1.05],[-3.9,-14,.88],[1.4,-16.4,1],[-12,1,.9],[12,1,.95],[-16,-5,1.1],[16,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-18,-10,1.2],[19,-11,1.35],[0,-17,.9]])tree(x,z,s);
 
   // Long narrow bridge at the far left leaves a generous open main basin.
-  const bx=-5.25,bz=.85,half=3.85;
+  const bx=-5.25,bz=.85+POND_Z_OFFSET,half=3.85;
   const {root:bridge,deckY,footprint}=createArchedBridgeModel(THREE,{parent:scene,mesh,matte,box,batchParts,ground,bx,bz,half});
   // Keep future movable props clear of the bridge's footprint on either surface.
   const bridgeFootprint=new THREE.Vector3(bx,0,bz);
@@ -132,7 +132,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   const {minZ,maxZ}=template.arena;
   const arenaContains=(x,z,r)=>z>=minZ+r-1e-7&&z<=maxZ-r+1e-7&&Math.abs(x)<=template.horizontalLimit(z)-r+1e-7;
   const objects=addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,batchParts,placementSurface,surfacePlacement,water,ripples,playCue,reducedMotion});
-  const characters=addPondCharacters(THREE,{scene,willow:objects.willow,bridge,bridgePosition:[bx+.18,deckY(2.85)+.08,2.85],mesh,round,box,matte,batchParts,placementSurface,playCue,reducedMotion});
+  const characters=addPondCharacters(THREE,{scene,willow:objects.willow,bridge,bridgePosition:[bx+.18,deckY(2.85+POND_Z_OFFSET)+.08,2.85+POND_Z_OFFSET],mesh,round,box,matte,batchParts,placementSurface,playCue,reducedMotion});
   const fixedZone={id:'pond-fixed-drop',sceneId:'duck-pond',object:placementSurface,accepts:t=>characters.fixedTargets.includes(t),onDrop:t=>t.place()};
   const gameplay=addDuckPondGameplay(THREE,{scene,objects,arenaContains,mesh,box,round,facet,matte,batchParts,ground,water,placementSurface,surfacePlacement,ripples,reducedMotion,signal,playCue});
   const byId=id=>[...objects.dragTargets,...characters.fixedTargets].find(t=>t.id===id).object;
