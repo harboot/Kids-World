@@ -1,13 +1,13 @@
 {
-  "version": "c1200474f283205f10288dea5dda110028cad49c945cca8b17e3b3ded06f3e8f",
+  "version": "d13306d69396a18223a94c2fe032728cab28ff7cd16fd8f0ea74fd28577d3b6d",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "3cb26d1e33dc5d4597af5f9672d0717e84b4ccb5fe62d7a1ff0e35bbf1a64a2f"
+      "revision": "9fc0ce9e65681e88715eb5a49961b4c1325a823c152c9974e1f5abe24fe938ef"
     },
     {
       "path": "./area-stats.json",
-      "revision": "1d0751cc0f365607b9fd134a4b7b3aa99c713eb22f5220b73bb7d6033935876a"
+      "revision": "b539bca393182188388f8bd836acce5da58aa3d640f2f19dd0ab87257b558cfc"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -67,7 +67,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "a69195ff14634f88918edce4ee0c0d99ca4d95b40997ae058e4bcfa4ad81d223"
+      "revision": "acf70db8c0a25814c959f1464dd2b78db12091caf0c7bc3bd42d36ec561c26ab"
     },
     {
       "path": "./areas/flower-garden/little-farm-activities.js",
@@ -99,7 +99,7 @@
     },
     {
       "path": "./areas/flower-garden/metadata.js",
-      "revision": "d39f6008a4d31b5b51cc784c2caf28f116b6af994e9a4c6e706e337703cab5fe"
+      "revision": "2cb011722c1bffd560121b24cb6630b7bdd8d6e80f017fe2e416682484c5f85f"
     },
     {
       "path": "./areas/flower-garden/music.js",
@@ -140,6 +140,10 @@
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
       "revision": "9b7e338ac404493c3e8b36ee88fd307cc3a9d632de66de58fb4d9087f0cdaa18"
+    },
+    {
+      "path": "./areas/flower-garden/vegetable-garden-scene.js",
+      "revision": "889b4a772f5423085ed2c7c91178a2f9b50adf5e7bff8b194fd2e2f055592bf5"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-audio.js",

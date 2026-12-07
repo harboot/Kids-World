@@ -297,3 +297,22 @@ Build median 9.000 ms, update median 0.066 ms, update P95 0.120 ms, unload
 median 0.764 ms. These are CPU scene-graph timings, not GPU or device FPS.
 Rendered review could not run because the Playwright Chromium download failed;
 physical-device visual/FPS and audible playback review remain pending.
+
+### Vegetable Garden Phase 5A
+
+Independent close-up outdoor scene with six empty, fixed planting beds, a winding
+path, rear irrigation outside the dry placement arena, and distant hills.
+The scene uses CORE camera framing (48° reference FOV, 44° minimum, fitNarrow,
+1.2× photo magnification), native frustum culling, batched static furrows, channel
+banks and greenery, a single instanced wind-grass mesh and cached soft shadows.
+Clouds and nearby grass advance only in the active scene and honor reduced
+motion; separate distance gates are unnecessary for these continuous nearby
+cosmetic elements. No inventory, crop behavior, NPCs or cinematic are implemented
+in 5A. Scene navigation/disposal, empty-bed geometry, camera coverage at 4:3,
+16:9 and 2.4:1, and cloud drag/reset/state restoration are regression-tested.
+
+CPU-only Node v24.22.3, five builds, 1,500 update samples: 25 visible meshes,
+20,996 visible triangles, 7 geometries and 8 materials; build median 8.002 ms,
+update median 0.053 ms, P95 0.077 ms, unload median 0.479 ms. Real GPU/device
+FPS remains unmeasured. Rendered smoke review was unavailable because the local
+Chromium executable target is missing.
