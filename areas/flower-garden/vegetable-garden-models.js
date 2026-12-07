@@ -143,13 +143,12 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
   function tree(g){
     const model=createOrchardTreeModel(THREE,{parent:g,mesh,box,round,matte,name:'Garden orchard tree'});
     model.tree.scale.setScalar(.76);
-    for(let i=0;i<5;i++){
-      const a=i*2.399963,f=addGroup(THREE,model.canopy,'Apple fruit '+(i+1),Math.sin(a)*.99,.12+(i%2)*.28,Math.cos(a)*.90);
-      part(f,round,0xe95841,0,0,0,.16,.145,.16);
-      part(f,cyl,dark,0,.155,0,.025,.09,.025);
-      part(f,facet,0x75b34c,.07,.18,0,.085,.025,.055);
-      batchParts(f);
-    }
+    // One giant apple hangs on the front of each tree.
+    const f=addGroup(THREE,model.canopy,'Apple fruit 1',0,-.20,1.04);
+    part(f,round,0xe95841,0,0,0,.76,.69,.73);
+    part(f,cyl,dark,0,.72,0,.12,.28,.12);
+    part(f,facet,0x75b34c,.25,.79,0,.30,.09,.19).rotation.z=.25;
+    batchParts(f);
     batchParts(model.canopy);batchParts(model.tree);
   }
   function flowers(g,index){
@@ -228,6 +227,22 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     // The shared character rig remains available for future waving and walking.
     return person;
   }
+  // Compact, movable planting bed. A colored stake distinguishes its seed
+  // variety; the giant crop model and interaction are owned by the harvest system.
+  function plot(g,index){
+    const soil=addGroup(THREE,g,'Planting soil');
+    part(soil,round,0x98623c,0,.13,0,1.05,.16,.85);
+    for(const z of [-.41,0,.41])b(soil,0x80502e,0,.286,z,1.2,.025,.07);
+    const stake=addGroup(THREE,g,'Seed marker',-.72,.12,-.55);
+    b(stake,dark,0,.23,0,.085,.46,.085);
+    const color=[0xe78331,0x569844,0xc5985e][index-1];
+    b(stake,color,0,.50,0,.40,.32,.09);
+    // A simple pictogram on each stake makes the plot recognizable before planting.
+    if(index===1)part(stake,facet,0xffb34c,0,.51,.06,.075,.15,.07).rotation.z=.25;
+    else if(index===2)part(stake,round,0xa9df67,0,.51,.06,.13,.13,.06);
+    else for(const y of [.44,.56])part(stake,round,0xffdf9d,0,y,.06,.08,.085,.055);
+    batchParts(g);
+  }
   function wateringCan(g){
     part(g,tapered,0x65aeb9,0,.25,0,.53,.49,.45);
     part(g,cyl,0x458a98,0,.505,0,.26,.04,.26);
@@ -237,5 +252,5 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     part(g,ring,0x428794,-.20,.32,0,.56,.62,.56);
     batchParts(g);
   }
-  return {...createVegetableCropModels(THREE,{mesh,matte,round,box,facet,batchParts}),greenhouse,well,basket,cart,scarecrow,tree,flowers,rabbit,sparrow,snail,farmer,wateringCan};
+  return {...createVegetableCropModels(THREE,{mesh,matte,round,box,facet,batchParts}),greenhouse,well,basket,cart,scarecrow,tree,flowers,rabbit,sparrow,snail,farmer,wateringCan,plot};
 }
