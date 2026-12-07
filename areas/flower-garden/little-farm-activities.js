@@ -1,0 +1,196 @@
+import {addGroup} from '../../core/geometry.js';
+import {distanceXZ,nearbyActors,findAttractionPosition} from '../../core/object-attraction.js';
+import {faceTargetYaw,smoothStep} from '../../core/object-animation.js';
+
+const sceneId='little-farm';
+const clamp=x=>Math.max(0,Math.min(1,x));
+export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matte,round,batchParts,playCue,shadows,wildlife}){
+  const ai=wildlife.activity,actors=ai.actors,cows=actors.filter(a=>a.kind==='cow');
+  const tapTargets=[],dragTargets=[],dropZones=[];
+  const box=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(.5,.5,1,12);
+  const ring=new THREE.TorusGeometry(1,.035,5,24),eggGeo=new THREE.SphereGeometry(1,12,8);
+  const part=(g,geo,c,x,y,z,w,h,d)=>mesh(geo,matte(c),x,y,z,w,h,d,g);
+  const b=(g,c,x,y,z,w,h,d)=>part(g,box,c,x,y,z,w,h,d);
+  const r=(g,c,x,y,z,w,h,d)=>part(g,round,c,x,y,z,w,h,d);
+  const at=(name,x,z)=>addGroup(THREE,scene,name,x,ground(x,z),z);
+  const point=new THREE.Vector3();
+  const cue=(root,pitch=76)=>playCue?.([[pitch,{duration:.18,level:.075,wave:'sine'},0],[pitch+5,{duration:.22,level:.055,wave:'sine'},.12]],{x:root.position.x,z:root.position.z,eyeY:root.position.y+.3,range:28,near:4,floorTolerance:9});
+  const tap=(id,object,onTap,enabled)=>{const t={id:'tap-farm-'+id,sceneId,object,onTap,silent:true,enabled};tapTargets.push(t);return t;};
+  const drag=(id,object,enabled,onDragState)=>{const t={id:'farm-'+id,sceneId,object,enabled,onDragState,guideGesture:'drag',dragSurface:surface,
+    constrainPosition:p=>template.constrainPosition(p,.35)};dragTargets.push(t);return t;};
+  const zone=(id,object,accepts,onDrop)=>dropZones.push({id:'farm-'+id,sceneId,object,accepts,onDrop});
+  const register=(g,footprint,rx,rz)=>{ai.placement.register(g,footprint);shadows.push({object:g,rx,rz});};
+
+  // Eggs are pooled in the original rack; collected eggs are independently visible in the basket.
+  const coop=scene.getObjectByName('Chicken coop');
+  const eggs=[];coop.traverse(o=>{if(/^Egg \d-\d$/.test(o.name))eggs.push(o);});
+  const basket=at('Farm egg basket',5.65,1.65);
+  part(basket,cyl,0x9a663b,0,.08,0,.86,.16,.72);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;
+    b(basket,i%2?0xc29155:0xb27b44,Math.cos(a)*.40,.24,Math.sin(a)*.32,.25,.30,.075).rotation.y=Math.PI/2-a;}
+  const handle=part(basket,ring,0xc59a66,0,.35,0,.43,.48,.43);handle.rotation.y=Math.PI/2;
+  const collected=Array.from({length:8},(_,i)=>{const e=part(basket,eggGeo,i%2?0xf4d4ac:0xfff1d9,(i%3-1)*.22,.22+Math.floor(i/6)*.18,(Math.floor(i/3)%2-.5)*.25,.11,.15,.11);e.name='Collected egg '+(i+1);e.visible=false;return e;});
+  register(basket,.53,.62,.47);
+  let count=0,lay=null,layWait=3,eggDragging=false;
+  const eggTargets=eggs.map((e,i)=>drag('egg-'+i,e,()=>e.visible&&count<collected.length,active=>{eggDragging=active;}));
+  zone('egg-basket-drop',basket,t=>eggTargets.includes(t),t=>{
+    const i=eggTargets.indexOf(t);if(!eggs[i]?.visible||count>=collected.length)return false;
+    eggs[i].visible=false;collected[count++].visible=true;layWait=Math.min(layWait,1);cue(basket,81);return true;
+  });
+  // Tapping a full basket starts a new collection; eggs remain displayed until then.
+  tap('egg-basket',basket,()=>{if(count!==collected.length)return false;count=0;collected.forEach(e=>e.visible=false);cue(basket,84);return true;},()=>count===collected.length);
+  const world=(x,y,z)=>coop.localToWorld(new THREE.Vector3(x,y,z));
+  const entrance=world(0,0,2.52);entrance.y=ground(entrance.x,entrance.z);
+  function startLay(){
+    if(eggDragging)return;
+    const slot=eggs.findIndex(e=>!e.visible);if(slot<0)return;
+    const hen=[actors[4],actors[5],actors[3]].find(a=>ai.available(a)&&ai.reachable(a,entrance));
+    if(!hen||!ai.reserve(hen,'lay'))return;
+    lay={hen,slot,stage:'approach',time:0,from:null};
+  }
+  function exitLay(){if(lay){ai.release(lay.hen);lay=null;}layWait=4;}
+  function updateLay(dt){
+    if(!lay){layWait-=dt;if(layWait<=0){layWait=1;startLay();}return;}
+    const l=lay,a=l.hen;
+    if(l.stage==='approach'){
+      l.time+=dt;if(ai.approach(a,entrance,dt)){ai.stop(a);l.stage='enter';l.time=0;l.from=a.root.position.toArray();}
+      else if(l.time>14)exitLay();return;
+    }
+    l.time+=dt;
+    const nest=eggs[l.slot].parent;
+    const inside=world(nest.position.x,.69,.44);
+    const ramp=world(0,.46,.85);
+    const from=new THREE.Vector3().fromArray(l.from);
+    if(l.stage==='enter'){
+      const t=clamp(l.time/2.2);
+      if(t<.65)a.root.position.copy(from).lerp(ramp,smoothStep(t/.65));
+      else a.root.position.copy(ramp).lerp(inside,smoothStep((t-.65)/.35));
+      a.root.rotation.y=coop.rotation.y+Math.PI;
+      a.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(l.time*15+i*Math.PI)*.4);
+      if(t===1){l.stage='sit';l.time=0;}
+    }else if(l.stage==='sit'){
+      a.root.position.copy(inside);a.root.position.y-=.10; a.legs.forEach(leg=>leg.rotation.x=.65);
+      if(l.time>=1.8){l.stage='exit';l.time=0;}
+    }else{
+      const t=clamp(l.time/2.2);
+      if(t<.35)a.root.position.copy(inside).lerp(ramp,smoothStep(t/.35));
+      else a.root.position.copy(ramp).lerp(entrance,smoothStep((t-.35)/.65));
+      a.root.rotation.y=coop.rotation.y;a.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(l.time*15+i*Math.PI)*.4);
+      if(t===1){eggs[l.slot].visible=true;cue(coop,83);exitLay();}
+    }
+  }
+
+  // Milk bucket snaps beneath the udder; a second tap starts the short filling sequence.
+  const bucket=at('Milk bucket',-2.0,3.28),bucketHome=bucket.position.clone();
+  const bucketWall=new THREE.CylinderGeometry(.36,.26,.45,16,1,true);
+  part(bucket,bucketWall,0x9eacb6,0,.25,0,1,1,1).material.side=THREE.DoubleSide;
+  part(bucket,cyl,0x89949d,0,.035,0,.53,.07,.53);
+  part(bucket,ring,0xc2cbd0,0,.49,0,.36,.36,.36).rotation.x=Math.PI/2;
+  const milk=part(bucket,cyl,0xfff6e4,0,.10,0,.56,.035,.56);milk.name='Milk surface';milk.visible=false;
+  const stream=part(bucket,cyl,0xffffec,0,.58,0,.045,.3,.045);stream.visible=false;stream.name='Milk stream';
+  let milkCow=null,milkLevel=0,milking=false;
+  function poseMilk(){milk.visible=milkLevel>0;milk.position.y=.09+milkLevel*.34;milk.scale.x=milk.scale.z=.53+.16*milkLevel;stream.visible=milking;}
+  function detachMilk(){if(milkCow)ai.release(milkCow);milkCow=null;milking=false;poseMilk();}
+  const bucketTarget=drag('milk-bucket',bucket,()=>!milking);
+  const startMilk=()=>{if(!milkCow||milking||milkLevel>=1)return false;milking=true;cue(bucket,67);return true;};
+  tap('milk-bucket',bucket,()=>milkCow?startMilk():milkLevel>=1?(milkLevel=0,poseMilk(),cue(bucket),true):false,()=>!!milkCow||milkLevel>=1);
+  for(const a of cows){
+    const udder=a.root.getObjectByName('Udder');
+    tap('udder-'+a.i,udder,startMilk,()=>milkCow===a&&!milking);
+    zone('milk-cow-'+a.i,a.root,t=>t===bucketTarget&&milkLevel===0,()=>{
+      if(milkCow!==a){if(!ai.available(a))return false;detachMilk();if(!ai.reserve(a,'milk'))return false;milkCow=a;}
+      // Turn side-on so the udder and bucket are readable.
+      a.root.rotation.y=Math.PI/2*(a.i===0?1:-1);a.root.updateWorldMatrix(true,true);
+      udder.getWorldPosition(point);bucket.position.set(point.x,ground(point.x,point.z),point.z+.25);
+      poseMilk();cue(bucket,70);return true;
+    });
+  }
+  zone('milk-ground',surface,t=>t===bucketTarget,(t,hit)=>{
+    if(milking)return false;
+    const p=ai.placement.resolve(bucket,hit.point,{radius:.4,margin:.4});if(!p)return false;
+    detachMilk();bucket.position.copy(p);return true;
+  });
+  shadows.push({object:bucket,rx:.48,rz:.40});
+  function updateMilk(dt){if(!milking)return;milkLevel=Math.min(1,milkLevel+dt/2.6);if(milkLevel===1){detachMilk();cue(bucket,79);}poseMilk();}
+
+  // Pump, trough and refill. Animals take turns drinking when water is available.
+  const trough=at('Farm water trough',.25,-2.05),pump=at('Farm water pump',1.65,-2.05);
+  b(trough,0x8c6944,0,.14,0,1.60,.28,.75);
+  for(const x of [-.77,.77])b(trough,0x9e754d,x,.32,0,.10,.38,.75);
+  for(const z of [-.35,.35])b(trough,0x9e754d,0,.32,z,1.60,.38,.10);
+  const water=b(trough,0x6cbdd6,0,.19,0,1.39,.035,.56);water.visible=false;
+  const ripple=part(trough,ring,0xc3f3ed,0,.35,0,.4,.4,.4);ripple.rotation.x=-Math.PI/2;ripple.visible=false;
+  part(pump,cyl,0x4c8169,0,.46,0,.30,.9,.30);
+  b(pump,0x46745f,-.23,.76,0,.48,.13,.14);
+  b(pump,0x46745f,-.46,.67,0,.13,.24,.14);
+  const lever=addGroup(THREE,pump,'Pump handle',0,.82,0);b(lever,0x38494b,.26,0,0,.55,.09,.10);
+  const flow=part(trough,cyl,0x8cd4ed,.82,.43,0,.065,.42,.065);flow.visible=false;
+  register(trough,{halfX:.86,halfZ:.43},.98,.55);register(pump,.24,.35,.28);
+  let waterLevel=0,pumping=0,drink=null,drinkWait=0,drinkServed=[];
+  function poseWater(){water.visible=waterLevel>0;water.position.y=.19+.27*waterLevel;ripple.visible=waterLevel>0&&(pumping>0||drink?.drinking);ripple.position.y=water.position.y+.025;flow.visible=pumping>0;lever.rotation.z=pumping>0?Math.sin(pumping*13)*.6:0;}
+  tap('pump',pump,()=>{if(pumping>0)return false;pumping=2;drinkServed=[];cue(pump,72);return true;});
+  function stopDrink(){if(drink){ai.release(drink.actor);drink=null;}drinkWait=.7;}
+  function updateWater(dt){
+    if(pumping>0){pumping=Math.max(0,pumping-dt);waterLevel=Math.min(1,waterLevel+dt*.6);if(!pumping)waterLevel=1;}
+    if(waterLevel>0&&pumping===0){
+      if(!drink){drinkWait-=dt;if(drinkWait<=0){
+        drinkWait=1;
+        for(const a of nearbyActors(actors,trough.position,{position:a=>a.root.position,eligible:a=>ai.available(a)&&!drinkServed.includes(a.i)})){
+          const result=findAttractionPosition(THREE,{origin:a.root.position,target:trough.position,radius:a.cow?1.45:.72,ground,constrain:p=>template.constrainPosition(p,a.radius),free:p=>ai.reachable(a,p),angles:[0,.5,-.5,1,-1,1.5,-1.5,Math.PI]});
+          if(result&&ai.reserve(a,'drink')){drink={actor:a,goal:result.to.toArray(),time:0,drinking:false};break;}
+        }
+      }}else{
+        const d=drink,a=d.actor;d.time+=dt;
+        if(!d.drinking){point.fromArray(d.goal);if(ai.approach(a,point,dt)){ai.stop(a);ai.eating(a,true);d.drinking=true;d.time=0;cue(trough,73);}else if(d.time>12){drinkServed.push(a.i);stopDrink();}}
+        else{ai.turn(a,trough.position,dt);waterLevel=Math.max(0,waterLevel-dt*.09);if(d.time>=1.4||waterLevel===0){drinkServed.push(a.i);stopDrink();}}
+      }
+    }
+    if(waterLevel<=0)stopDrink();
+    if(drinkServed.length>=actors.length&&waterLevel>0)drinkServed=[];
+    poseWater();ripple.scale.setScalar(.22+.30*(.5+.5*Math.sin((pumping+ (drink?.time??0))*7)));
+  }
+
+  // Brush returns to its station after a short brushing sequence.
+  const brush=at('Cow grooming brush',-.65,3.45),brushHome=brush.position.clone();
+  b(brush,0xb37c43,0,.12,0,.50,.13,.25);
+  b(brush,0xd9ae6a,.26,.13,0,.36,.10,.13);
+  for(let i=0;i<5;i++)for(let j=0;j<3;j++)b(brush,0xe7cea0,-.20+i*.10,.04,-.08+j*.08,.055,.10,.055);
+  const heart=addGroup(THREE,scene,'Grooming heart');
+  r(heart,0xf0839e,-.10,.07,0,.15,.15,.09);r(heart,0xf0839e,.10,.07,0,.15,.15,.09);
+  b(heart,0xf0839e,0,-.07,0,.23,.23,.12).rotation.z=Math.PI/4;heart.visible=false;
+  let grooming=null;
+  const brushTarget=drag('brush',brush,()=>!grooming);
+  for(const a of cows)zone('brush-cow-'+a.i,a.root,t=>t===brushTarget,()=>{
+    if(grooming||!ai.reserve(a,'brush'))return false;
+    grooming={actor:a,time:0};cue(a.root,81);return true;
+  });
+  function updateBrush(dt){
+    if(!grooming)return;const g=grooming,a=g.actor;g.time+=dt;
+    a.root.updateWorldMatrix(true,false);
+    point.set(Math.cos(a.root.rotation.y)>=0?.70:-.70,1.18,.28*Math.sin(g.time*8));a.root.localToWorld(point);
+    brush.position.copy(point);brush.rotation.set(0,a.root.rotation.y,Math.PI/2);
+    heart.visible=true;heart.position.copy(a.root.position);heart.position.y+=2.15+g.time*.22;heart.scale.setScalar(.8+.16*Math.sin(g.time*7));
+    if(g.time>=2.6){ai.release(a);grooming=null;brush.position.copy(brushHome);brush.rotation.set(0,0,0);heart.visible=false;}
+  }
+
+  function reset(){
+    exitLay();detachMilk();stopDrink();if(grooming)ai.release(grooming.actor);grooming=null;
+    count=0;eggs.forEach(e=>e.visible=true);collected.forEach(e=>e.visible=false);eggDragging=false;layWait=3;
+    bucket.position.copy(bucketHome);milkLevel=0;poseMilk();waterLevel=pumping=0;drinkWait=0;drinkServed=[];poseWater();
+    brush.position.copy(brushHome);brush.rotation.set(0,0,0);heart.visible=false;
+  }
+  return {tapTargets,dragTargets,dropZones,reset,
+    update(dt){dt=Math.min(dt,.1);updateLay(dt);updateMilk(dt);updateWater(dt);updateBrush(dt);},
+    captureState(){return {eggs:eggs.map(e=>e.visible),count,layWait,lay:lay?{hen:lay.hen.i,slot:lay.slot,stage:lay.stage,time:lay.time,from:lay.from}:null,
+      bucket:bucket.position.toArray(),milkLevel,milkCow:milkCow?.i??null,milking,waterLevel,pumping,drinkWait,drinkServed:[...drinkServed],drink:drink?{actor:drink.actor.i,goal:drink.goal,time:drink.time,drinking:drink.drinking}:null,
+      grooming:grooming?{actor:grooming.actor.i,time:grooming.time}:null};},
+    restoreState(s){reset();if(!s)return;
+      eggs.forEach((e,i)=>e.visible=s.eggs?.[i]!==false);count=s.count??0;collected.forEach((e,i)=>e.visible=i<count);layWait=s.layWait??3;
+      if(s.lay&&ai.reserve(actors[s.lay.hen],'lay')){lay={...s.lay,hen:actors[s.lay.hen]};if(lay.stage!=='approach')updateLay(0);}
+      bucket.position.fromArray(s.bucket??bucketHome.toArray());milkLevel=s.milkLevel??0;
+      if(s.milkCow!==null&&s.milkCow!==undefined&&ai.reserve(actors[s.milkCow],'milk')){milkCow=actors[s.milkCow];milking=!!s.milking;}poseMilk();
+      waterLevel=s.waterLevel??0;pumping=s.pumping??0;drinkWait=s.drinkWait??0;drinkServed=s.drinkServed??[];
+      if(s.drink&&ai.reserve(actors[s.drink.actor],'drink')){drink={...s.drink,actor:actors[s.drink.actor]};ai.eating(drink.actor,drink.drinking);}poseWater();
+      if(s.grooming&&ai.reserve(actors[s.grooming.actor],'brush')){grooming={actor:actors[s.grooming.actor],time:s.grooming.time};updateBrush(0);}
+    }};
+}
