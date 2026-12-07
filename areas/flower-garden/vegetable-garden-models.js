@@ -74,7 +74,8 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     b(crank,wood,.79,.13,0,.09,.28,.09);part(crank,cyl,cream,.87,.25,0,.09,.21,.09).rotation.z=Math.PI/2;
     const bucket=addGroup(THREE,g,'Well bucket',0,.71,0);
     part(bucket,tapered,0xa4a99e,0,.12,0,.29,.24,.29);
-    part(bucket,cyl,0x477f96,0,.242,0,.24,.015,.24);
+    const water=part(bucket,cyl,0x477f96,0,.249,0,.24,.015,.24);
+    water.name='Well bucket water';water.visible=false;
     part(bucket,ring,0x7e8b86,0,.25,0,.29,.29,.29).rotation.x=Math.PI/2;
     part(bucket,ring,dark,0,.28,0,.25,.33,.25);
     const rope=addGroup(THREE,g,'Well rope',0,1.25,0);

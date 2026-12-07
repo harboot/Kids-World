@@ -342,3 +342,26 @@ Static plant-leaf batching reduced the assembled visible count from 526 to 451
 without changing triangle counts. Actual WebGL draw calls, GPU FPS, and rendered
 device review remain pending because the local Chromium target is unavailable.
 The 5C actions and 5D watering/harvest systems remain deferred.
+
+### Vegetable Garden Phase 5C
+
+Adds 25 tap targets (two baskets remain reserved for 5D), timed through CORE
+interaction sequences, and the greenhouse uses the CORE scene ride. Hidden
+queue items never activate; busy props cannot be dragged or retapped. Existing
+placement footprints and arena constraints gate terrestrial movement; blocked
+paths stop instead of crossing other major props. Farmer locomotion uses the
+shared NPC walk. Falling produce, popcorn and watering droplets are prebuilt,
+hidden at rest, and share scene geometry/materials; no geometry or material
+creation occurs in an update. Only active timelines receive action updates;
+environment and soft shadows retain the previous scene-local optimizations.
+Action time and movement origins are plain-data snapshots; a revisit restores
+the poses without restarting the temporary camera ride. Produce returns to
+plants after its preview animation pending the persistent 5D harvest system.
+
+CPU-only Node v24.22.3, five builds and 1,500 idle samples: 450 visible meshes,
+81,816 visible triangles (580 meshes/92,656 triangles including hidden effects),
+35 geometries, 64 materials. Build median 18.456 ms, update median 0.045 ms,
+P95 0.062 ms, unload median 1.684 ms. Ten simultaneous-action cycles (3,300
+samples): update median 0.057 ms, P95 0.112 ms. CPU-only results are not GPU
+frame times. Browser/device visual and GPU verification remains pending.
+Full regression: 321 passed, 5 skipped (PHP CLI unavailable), 0 failures.
