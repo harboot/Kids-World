@@ -221,3 +221,14 @@ assembled scene, before the queue hides objects:
 No WebGL/GPU timing or actual device FPS was measured. Real-device visual
 review remains pending; camera projection is a geometric check, not a
 rendered screenshot.
+
+### Little Farm Phase 4A
+
+Independent wide-outdoor scene with rear depth -6.2, reusable static tree geometry,
+batched scenery and model parts, one instanced grass mesh and one cached soft-shadow
+mesh. Native frustum culling; no extra distance gate for the nearby ambient clouds
+and grass, which update only in the active scene and honor reduced motion. Animals
+are static posed models with separate pivots for Phase 4B; feeding, egg collection,
+milking and inventory are deferred. Camera-center projection at 16:9 and ultrawide,
+scene switching and cloud state are covered by regression tests. Physical-device
+FPS, GPU timing and rendered visual checks remain pending.

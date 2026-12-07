@@ -1,0 +1,93 @@
+import {addGroup,addMesh} from '../../core/geometry.js';
+import {seededRandom} from '../../core/random.js';
+import {createSceneTemplate} from '../../core/scene-template.js';
+import {createSoftShadows} from '../../core/soft-shadows.js';
+import {createInteractiveClouds} from '../../core/interactive-clouds.js';
+import {createInstancedWind} from '../../core/environment-animation.js';
+import {buildMeadowTree,createMeadowTreeGeometries} from '../../core/objects/trees.js';
+import {buildMeadowShrub,createWindBladeGeometry} from '../../core/objects/vegetation.js';
+import {createGardenBatcher} from './garden-batches.js';
+import {createFarmModels} from './little-farm-models.js';
+import {music} from './music.js';
+
+// Flat central yard allows stable barn floors, animal movement and future placement.
+export const farmGround=(x,z)=>.3+Math.max(0,Math.abs(x)-10)*.025+
+  Math.max(0,-z-8)*(.07+.03*Math.cos(x*.4));
+export const farmPathX=z=>.7*Math.sin(z*.48);
+export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMotion}={}){
+  scene.name='Little Farm standalone scene';
+  scene.background=new THREE.Color(0xbfe7f4);
+  scene.fog=new THREE.Fog(0xbfe7f4,24,62);
+  scene.add(new THREE.HemisphereLight(0xfff4dd,0x91a36d,2.15));
+  const sun=new THREE.DirectionalLight(0xffe5b5,2.1);sun.position.set(-5,10,5);scene.add(sun);
+  const random=seededRandom(4117),round=new THREE.IcosahedronGeometry(1,1),materials=new Map();
+  const matte=color=>{if(!materials.has(color))materials.set(color,new THREE.MeshLambertMaterial({color,flatShading:true}));return materials.get(color);};
+  const mesh=(geo,mat,x,y,z,w,h,d,parent=scene)=>addMesh(THREE,parent,geo,mat,x,y,z,w,h,d);
+  const batchParts=createGardenBatcher(THREE);
+  const terrain=new THREE.PlaneGeometry(64,54,128,108).rotateX(-Math.PI/2);
+  const p=terrain.attributes.position,colors=[],c=new THREE.Color(),light=new THREE.Color(0xa7c66a);
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i)-10;p.setZ(i,z);p.setY(i,farmGround(x,z));
+    c.set(0x80af58).lerp(light,.45+.23*Math.sin(x*.55+z*.41));colors.push(c.r,c.g,c.b);
+  }
+  terrain.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();
+  const surface=new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
+  surface.name='Little Farm placement terrain';scene.add(surface);
+  const template=createSceneTemplate({id:'little-farm',title:'Little Farm',renderScene:scene,ground:farmGround,preset:'wide-outdoor',arena:{minZ:-6.2}});
+  const path=new THREE.BufferGeometry(),vertices=[],indices=[];
+  for(let i=0;i<=90;i++){
+    const z=-22+i*.34,x=farmPathX(z);
+    for(const dx of [-.78,0,.78])vertices.push(x+dx,farmGround(x+dx,z)+.035,z);
+    if(i<90)for(let j=0;j<2;j++){const a=i*3+j;indices.push(a,a+3,a+1,a+1,a+3,a+4);}
+  }
+  path.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));path.setIndex(indices);path.computeVertexNormals();
+  const trail=new THREE.Mesh(path,matte(0xdac396));trail.name='Farm winding path';scene.add(trail);
+  const shadows=[],treeGeo=createMeadowTreeGeometries(THREE);
+  const rear=addGroup(THREE,scene,'Farm distant hills');
+  for(let i=0;i<9;i++)mesh(round,matte(i%2?0x88b579:0x9dc18a),-30+i*7.5,.25,-22-random()*7,7,3+random()*3,5,rear);
+  batchParts(rear);
+  const shrubs=addGroup(THREE,scene,'Farm background shrubs');
+  for(let i=0;i<19;i++){
+    const x=-19+i*2.1,z=-9-random()*4;if(Math.abs(x)<1.9)continue;
+    const tree=addGroup(THREE,scene,'Farm background tree',x,farmGround(x,z),z);
+    const s=.55+random()*.55;tree.scale.setScalar(s);tree.rotation.y=random()*6.28;
+    buildMeadowTree(tree,{mesh,matte,round,...treeGeo,batchParts});
+    shadows.push({object:tree,rx:1.3*s,rz:1.1*s});
+    buildMeadowShrub(shrubs,{mesh,matte,round,ground:farmGround,x:x+.8,z:z+1,scale:.6});
+  }
+  batchParts(shrubs);
+  const models=createFarmModels(THREE,{mesh,matte,round,batchParts});
+  function place(name,x,z,yaw,build,rx,rz){
+    const g=addGroup(THREE,scene,name,x,farmGround(x,z),z,yaw);build(g);shadows.push({object:g,rx,rz});return g;
+  }
+  place('Open cow shelter',-4.4,-4.5,.12,models.shelter,2.6,1.8);
+  place('Chicken coop',4.1,-4.1,-.13,models.coop,1.7,1.4);
+  place('Cow 1',-4.1,-.7,.65,g=>models.cow(g),.95,1.25);
+  place('Cow 2',-2.7,1.5,-.75,g=>models.cow(g,{brown:true}),.95,1.25);
+  place('Calf',-5.65,-1.45,.9,g=>models.cow(g,{calf:true}),.65,.9);
+  for(const [i,x,z,yaw,color] of [[1,2.9,-.8,-.5,0xd89d57],[2,4.7,-.4,.5,0xf3e7d2],[3,2.4,2.1,.4,0xb97646]])
+    place('Hen '+i,x,z,yaw,g=>models.chicken(g,{color}),.42,.5);
+  place('Rooster',5.6,-1.9,-.55,g=>models.chicken(g,{color:0xaa5838,rooster:true}),.5,.6);
+  for(let i=0;i<3;i++)place('Chick '+(i+1),3.2+i*.48,.75+(i%2)*.39,-.4+i*.4,g=>models.chicken(g,{color:0xf5d45c,chick:true}),.25,.28);
+  createSoftShadows(THREE,{scene,ground:farmGround,objects:shadows,name:'Farm soft shadows',color:0x384c2d,opacity:.35});
+  let time=0;
+  const clouds=createInteractiveClouds(THREE,{scene,sceneId:'little-farm',mesh,matte,round,batchParts,clock:{get time(){return time;}},
+    positions:[[-9,7,-17],[1,8,-21],[10,7,-17]],bounds:[-22,22],idPrefix:'move-farm-cloud-'});
+  const blades=[];
+  for(let i=0;i<340;i++){
+    const x=-15+random()*30,z=-12+random()*18;
+    if(Math.abs(x-farmPathX(z))<1.3||Math.abs(x+4.4)<2.5&&z>-6&&z<-3||Math.abs(x-4.1)<1.6&&z>-5.5&&z<-2.8)continue;
+    blades.push({x,z,y:farmGround(x,z),h:.12+random()*.15,phase:random()*6.28,lean:(random()-.5)*.2});
+  }
+  const grass=new THREE.InstancedMesh(createWindBladeGeometry(THREE),matte(0x729e48),blades.length);
+  grass.name='Farm gentle wind grass';grass.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(grass);
+  const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.13,frequency:1.2});
+  function pose(){clouds.pose();poseWind(time,1);}
+  pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
+  return template.complete({music,tapGuide:true,dragTargets:clouds.dragTargets,
+    update(dt){if(!reducedMotion?.()){time+=dt;pose();}},
+    reset(){time=0;clouds.reset();pose();},
+    captureState(){return {time,clouds:clouds.captureState()};},
+    restoreState(state){time=Number.isFinite(state?.time)?state.time:0;clouds.restoreState(state?.clouds);pose();}
+  });
+}
