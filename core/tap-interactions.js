@@ -28,7 +28,7 @@ export function createTapPicker(THREE, camera) {
   const hits = [];
   return function pick(targets, bounds, x, y, tolerance = 0) {
     if (!bounds.width || !bounds.height) return null;
-    const roots = new Map(targets.filter(t => visibleInCamera(t.object, camera)).map(t => [t.object, t]));
+    const roots = new Map(targets.filter(t => visibleInCamera(t.object, camera)&&visibleInCamera(t.pickObject??t.object,camera)).map(t => [t.pickObject??t.object, t]));
     if (!roots.size) return null;
     const objects = [...roots.keys()];
     for (const root of objects) root.updateWorldMatrix(true, true);

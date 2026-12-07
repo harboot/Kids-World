@@ -1,5 +1,5 @@
 {
-  "version": "1884c9a9ecf9de74a8ea4501e7c2cb1693a63518f9d79f60c14bcabd3bf1e9b8",
+  "version": "cfddd003f27b640181d437d493410a79e3ac77a4184da1f890a481502fcf17a5",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "964fe6f410ab64deb268af558df7e5474096eafd3e123cdcab8461aebcc3bab7"
+      "revision": "95e2f3307aff2d0b4f7515eb59c38a398501050fc6f9ab20d9ac03716932b988"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -67,7 +67,7 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-activities.js",
-      "revision": "3229ef8f5e1737c9fee2b246a8754e7cd0ce943b78b8201eaecde75cf238914d"
+      "revision": "a48fe5d0cef598be677582db976b22559fc3338da60877db4d6c1e9b576d5d32"
     },
     {
       "path": "./areas/flower-garden/little-farm-audio.js",
@@ -87,11 +87,11 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-scene.js",
-      "revision": "aadb13d8138babac59cbd71704b6cc8b825bbb0f4fc109385d1ac30d6b34b17d"
+      "revision": "da0282456c83670e832665814ecb8f7a7e2c70a9932ea3d399b8d9888eb85eb7"
     },
     {
       "path": "./areas/flower-garden/little-farm-wildlife.js",
-      "revision": "007e27bca545b19b00fd0d52aa69a307ddebe3a8d79303cd21ab5b5cfcd2ec2b"
+      "revision": "dbf7bc23391f825758ecce1e4007b491831b9de2e70662fc4c44e14970d68fae"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -195,7 +195,7 @@
     },
     {
       "path": "./core/drag-drop.js",
-      "revision": "28695bebfe97d6e852651cdc9f5c21e1710ada838139fc16e58a1e12455834df"
+      "revision": "9ff07dc92bd1da46261e281893fe927d11e3008fb1a88c4598f15c4c53ee0547"
     },
     {
       "path": "./core/environment-animation.js",
@@ -391,11 +391,11 @@
     },
     {
       "path": "./core/tap-guide.js",
-      "revision": "da82c98fab0ecd1eb5488fbcf38ca6f2a13804bf541f9104bb591f657115e723"
+      "revision": "d3ea89ff51ee1acf6d6b226c88998aedb7f7b710780769d543e4ae821758b315"
     },
     {
       "path": "./core/tap-interactions.js",
-      "revision": "a0871f400a3dbe15d652a34e1ddbe2ccd4827da9b242646651b49b3b759f1ff8"
+      "revision": "f5f53e293ec5ed6ad31aca5a0557cabe1c64bb7d5d6256f55b518b255368a6a8"
     },
     {
       "path": "./core/tutorial.js",

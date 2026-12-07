@@ -76,7 +76,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     batchParts(g);return g;
   }
   const feeds=['hay','corn'].map((kind,i)=>{
-    const x=i?12:-12,z=-8;
+    const x=i?8.4:-8.4,z=2.7;
     const base=addGroup(THREE,scene,i?'Corn feed station':'Hay feed station',x,ground(x,z),z);
     if(i){
       for(let j=0;j<5;j++){const x=(j-2)*.42;mesh(hayGeo,matte(0x719c41),x,.85,0,.10,1.7,.10,base);for(const side of [-1,1])mesh(round,matte(0x80aa49),x+side*.24,.65+side*.15,0,.35,.08,.16,base).rotation.z=side*.45;}
@@ -93,7 +93,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     placement.register(base,.95);
     const f={kind,source,food,home:source.position.clone(),base,remaining:0,assign:null,retry:0,served:[],dragging:false};
     const constrain=p=>template.constrainPosition(p,.35);
-    f.supply={id:'farm-'+kind+'-supply',sceneId,object:source,dragSurface:surface,guideGesture:'drag',enabled:()=>base.visible&&!food.visible,constrainPosition:constrain};
+    f.supply={id:'farm-'+kind+'-supply',sceneId,object:source,pickObject:i?source:base,dragSurface:surface,guideGesture:'drag',enabled:()=>base.visible&&!food.visible,constrainPosition:constrain};
     f.dropped={id:'farm-'+kind+'-dropped',sceneId,object:food,dragSurface:surface,enabled:()=>food.visible,constrainPosition:constrain,onDragState:active=>{f.dragging=active;}};
     return f;
   });

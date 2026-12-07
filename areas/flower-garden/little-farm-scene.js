@@ -51,8 +51,8 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   for(let i=0;i<9;i++)mesh(round,matte(i%2?0x88b579:0x9dc18a),-30+i*7.5,.25,-22-random()*7,7,3+random()*3,5,rear);
   batchParts(rear);
   const shrubs=addGroup(THREE,scene,'Farm background shrubs');
-  for(let i=0;i<19;i++){
-    const x=-19+i*2.1,z=-19-random()*4;if(Math.abs(x)<1.9)continue;
+  for(let i=0;i<35;i++){
+    const side=i>=25, x=side?(i%2?1:-1)*(20+random()*5):-27+i*2.25,z=side?-4-(i-25)*1.4:-17-random()*7;if(Math.abs(x)<3.8)continue;
     const tree=addGroup(THREE,scene,'Farm background tree',x,farmGround(x,z),z);
     const s=.55+random()*.55;tree.scale.setScalar(s);tree.rotation.y=random()*6.28;
     buildMeadowTree(tree,{mesh,matte,round,...treeGeo,batchParts});

@@ -6,7 +6,7 @@ export function validateDragTargets(draggables, zones, scenes) {
   const ids = new Set(), sceneIds = new Set(scenes.map(s => s.id));
   for (const entry of [...draggables, ...zones]) {
     if (!entry || typeof entry.id !== 'string' || !entry.id.trim() || ids.has(entry.id) ||
-        !sceneIds.has(entry.sceneId) || !entry.object?.isObject3D) throw new TypeError('Invalid drag target');
+        !sceneIds.has(entry.sceneId) || !entry.object?.isObject3D || (entry.pickObject!==undefined&&!entry.pickObject?.isObject3D)) throw new TypeError('Invalid drag target');
     ids.add(entry.id);
   }
   for (const zone of zones) if (typeof zone.accepts !== 'function' || typeof zone.onDrop !== 'function')
