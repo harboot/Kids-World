@@ -473,3 +473,28 @@ passed, 5 skipped (PHP CLI unavailable), 0 failures. All 18 scene-specific
 tests passed, including actual raycasting, automatic growth and harvest,
 cargo capacity, road clearance and delivery. Rendered visual/GPU and
 mobile checks are not verified locally.
+
+### Vegetable Garden autonomous farmer, flock, and foreground framing
+
+Camera is raised to [0, 6.8, 10.5] and looks at [0, .8, -1.6], retaining
+the previous FOV and right cart road. Placement uses projected model bounds
+and a deeper foreground envelope; small props can reach the left foreground
+at x=-7.9, z=3 (previously approximately -5.9). Rabbits, cabbages and the
+standalone watering can are removed. Three sparrows share a single movable
+root but animate along independent high arcs. The farmer is present from
+the start, using CORE navigation and the shared humanoid walking rig to
+route around placed objects, pour water, and only then enable growth.
+All twelve crops/fruits and both flower groups are visited in the default
+arrangement; harvested crops require a new watering before regrowing.
+Cart bed length and cargo size are increased while retaining three slots.
+The queue contains 20 items. Route planning is action-driven; water drops,
+fruit models and cargo displays are pooled and no extra render loop is used.
+
+CPU-only Node v24.22.3, five builds and 1,500 idle samples: 242 visible
+meshes, 62,462 visible triangles (356 meshes, 125,412 triangles total),
+37 geometries, 66 materials. Build median 21.520 ms, update median
+0.054 ms, P95 0.167 ms, unload median 1.821 ms. Full regression: 330
+passed, 5 skipped (PHP CLI unavailable), 0 failures. All 17 Scene 5 tests
+passed, covering dry growth gating, autonomous routes, moving targets,
+watering/flight snapshots, actual raycasts, cart capacity and framing.
+Rendered visual and device/GPU verification remain pending.

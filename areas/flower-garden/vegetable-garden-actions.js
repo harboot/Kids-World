@@ -1,6 +1,4 @@
 import {createInteractionSequence,sequenceProgress} from '../../core/interaction-sequence.js';
-import {addGroup} from '../../core/geometry.js';
-import {createNpcWalk} from '../../core/humanoid/walk.js';
 
 const tau=2*Math.PI, clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
@@ -8,34 +6,9 @@ const pulse=(t,start,end)=>Math.sin(Math.PI*sequenceProgress(t,start,end-start))
 const matching=(root,name)=>{const out=[];root.traverse(o=>{if(o.name.startsWith(name))out.push(o);});return out;};
 const rests=nodes=>nodes.map(o=>({o,p:o.position.clone(),r:o.rotation.clone(),s:o.scale.clone(),v:o.visible}));
 const resetNodes=nodes=>{for(const {o,p,r,s,v} of nodes){o.position.copy(p);o.rotation.copy(r);o.scale.copy(s);o.visible=v;}};
-const cropKinds=new Set(['tomato','corn','pumpkin','cabbage','eggplant']);
-
 // Scene-local, repeatable actions; only active visible roots receive frame updates.
-export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,ground,startSceneRide,harvest,cue=()=>{}}){
-  const {records,placement,models}=inventory,controllers=[],tapTargets=[],birds=[];
-  const scratch=new THREE.Vector3(),sample=new THREE.Vector3();
-  const free=(rec,p)=>placement.free(rec.object,p,rec.shape);
-  function valid(rec,p){sample.copy(p);rec.constrain(sample);return Math.hypot(sample.x-p.x,sample.z-p.z)<.015&&free(rec,p);}
-  function clearLine(rec,a,b){
-    const count=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.15));
-    for(let k=1;k<=count;k++){scratch.lerpVectors(a,b,k/count);if(!valid(rec,scratch))return false;}
-    return true;
-  }
-  function cropGoal(rec,maxDistance){
-    const origin=rec.object.position;
-    const crops=records.filter(r=>cropKinds.has(r.kind)&&r.object.visible).sort((a,b)=>a.object.position.distanceToSquared(origin)-b.object.position.distanceToSquared(origin));
-    for(const crop of crops){
-      const center=crop.object.position,angle=Math.atan2(origin.x-center.x,origin.z-center.z);
-      for(let k=0;k<12;k++){
-        const a=angle+(k%2?1:-1)*Math.ceil(k/2)*tau/12;
-        const reach=(typeof rec.shape==='number'?rec.shape:.45)+Math.max(crop.shape?.halfX??.8,crop.shape?.halfZ??.5)+.14;
-        const goal=new THREE.Vector3(center.x+Math.sin(a)*reach,0,center.z+Math.cos(a)*reach);
-        goal.y=ground(goal.x,goal.z);
-        if(goal.distanceTo(origin)<=maxDistance&&clearLine(rec,origin,goal))return goal;
-      }
-    }
-    return origin.clone();
-  }
+export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harvest,cue=()=>{}}){
+  const {records}=inventory,controllers=[],tapTargets=[],birds=[];
   function setup(rec,duration,pose,{begin=()=>true,finish=()=>{},save=()=>null,restore=()=>{},settle=()=>{},available=()=>true}={}){
     const {object,target}=rec;
     let dragging=false;
@@ -43,7 +16,7 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
     const c={rec,timeline,start(){
       if(!object.visible||dragging||timeline.active||!available()||begin()===false)return false;
       if(!timeline.start())return false;
-      pose(timeline.time);cue(rec.kind,object);return true;
+      pose(timeline.time);cue(rec.kind==='flock'?'sparrow':rec.kind,object);return true;
     },update(dt){
       if(!timeline.active)return;
       timeline.update(dt);
@@ -88,13 +61,6 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
         }})!==false;},settle(){door.rotation.y=0;}});
     }else if(rec.kind==='pumpkin'){
       fruitAction(rec,'Pumpkin fruit','Pumpkin plant');
-    }else if(rec.kind==='cabbage'){
-      const leaves=group('Cabbage leaf pivot'),worms=group('Hidden cabbage caterpillar'),drop=registerFruit(rec,'Cabbage head');
-      setup(rec,3.4,t=>{
-        const open=smooth(t/.75)*smooth((3.4-t)/.65);
-        for(const {o,r} of leaves)o.rotation.x=r.x+.65*open;
-        for(const {o,p} of worms){o.visible=open>.7;o.position.y=p.y+.07*open;o.rotation.y=Math.sin(t*8)*.42;o.scale.y=1+.12*Math.sin(t*12);}
-      },{available:()=>drop.state==='branch',settle(){resetNodes(leaves);resetNodes(worms);}});
     }else if(rec.kind==='flowers'){
       const flowers=group('Flower bloom pivot'),butterfly=get('Flower butterfly'),wing=group('Butterfly wing'),base=butterfly.position.clone();
       setup(rec,3.5,t=>{
@@ -121,60 +87,19 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
     }else if(rec.kind==='snail'){
       const body=group('Snail retractable body');
       setup(rec,2.6,t=>{const k=smooth(t/.42)*smooth((2.6-t)/.75);for(const {o,p,s} of body){o.scale.copy(s).multiplyScalar(1-.82*k);o.position.z=p.z-.10*k;}},{settle:()=>resetNodes(body)});
-    }else if(rec.kind==='sparrow'){
-      const wing=group('Sparrow wing'),origin=new THREE.Vector3();let yaw=0;
-      birds.push(setup(rec,4.8,t=>{
-        const a=t/4.8*tau,k=pulse(t,0,4.8);
-        root.position.set(origin.x+Math.sin(a)*1.25*k,origin.y,origin.z+(1-Math.cos(a))*.62*k);
-        rec.constrain(root.position);root.position.y+=1.75*k;
-        root.rotation.y=yaw+a;
-        for(const {o,r} of wing)o.rotation.z=r.z+Math.sign(o.position.x)*.9*Math.sin(t*26)*smooth(k*4);
-      },{begin(){origin.copy(root.position);yaw=root.rotation.y;return true;},
-        finish(){root.position.copy(origin);root.rotation.y=yaw;},settle:()=>resetNodes(wing),
-        save:()=>({origin:origin.toArray(),yaw}),restore:s=>{if(s){origin.fromArray(s.origin);yaw=s.yaw;}}}));
-    }else if(['rabbit','farmer'].includes(rec.kind)){
-      const origin=new THREE.Vector3(),goal=new THREE.Vector3(),next=new THREE.Vector3();let yaw=0,blocked=false;
-      const isFarmer=rec.kind==='farmer',duration=isFarmer?5.5:3.2;
-      const head=group('Rabbit head'),body=group('Rabbit body');
-      const joints=isFarmer?rec.result.joints:null;
-      const arm=isFarmer?joints.get('rightShoulder'):null,elbow=isFarmer?joints.get('rightElbow'):null;
-      const limbs=isFarmer?rests([arm,elbow]):[],walkCycle=isFarmer?createNpcWalk(rec.result):null;
-      const previous=new THREE.Vector3(),spout=new THREE.Vector3();let lastT=0;
-      let can=null,droplets=[];
-      if(isFarmer){
-        can=addGroup(THREE,rec.result.sockets.get('rightHand'),'Farmer watering can',.08,-.16,.04);models.wateringCan(can);can.scale.setScalar(.40);can.rotation.y=-Math.PI/2;can.visible=false;
-        for(let i=0;i<6;i++){const p=mesh(round,matte(0x77cce6),.6,.55,.5,.035,.05,.035,root);p.visible=false;p.name='Farmer water droplet';droplets.push(p);}
-      }
-      function move(k){
-        if(blocked)return;
-        next.lerpVectors(origin,goal,k);next.y=ground(next.x,next.z);
-        if(clearLine(rec,root.position,next))root.position.copy(next);else blocked=true;
-      }
-      function settle(){walkCycle?.reset();lastT=0;resetNodes(head);resetNodes(body);resetNodes(limbs);if(can){can.visible=false;for(const p of droplets)p.visible=false;}}
-      setup(rec,duration,t=>{
-        if(isFarmer){
-          previous.copy(root.position);const walk=smooth((t-1.15)/1.65);move(walk);
-          walkCycle.update(root.position.distanceTo(previous)/root.scale.x,Math.max(0,t-lastT),{still:t>=2.8||t<1.15});lastT=t;
-          if(t<1.15){arm.rotation.z=limbs[0].r.z-2.2*pulse(t,0,1.15);elbow.rotation.x=limbs[1].r.x-.55*Math.sin(t*19);}
-          
-          const watering=t>=2.8&&t<5.15;can.visible=watering;can.rotation.z=-.38;
-          if(watering){arm.rotation.x=limbs[0].r.x-.65;elbow.rotation.x=limbs[1].r.x-.6;
-            can.updateWorldMatrix(true,false);spout.set(.62,.56,0);root.worldToLocal(can.localToWorld(spout));}
-          for(let i=0;i<droplets.length;i++){const p=droplets[i],k=((t*2+i/droplets.length)%1+1)%1;p.visible=watering;if(watering)p.position.set(spout.x,spout.y*(1-k*k),spout.z+.55*k);}
-        }else{
-          move(smooth(t/2.45));
-          const hop=Math.abs(Math.sin(t*7.3))*.28*pulse(t,0,2.75);
-          for(const {o,p} of body)o.position.y=p.y+hop;
-          for(const {o,r} of head)o.rotation.x=r.x+.2*Math.sin(t*10)*pulse(t,0,3.2);
+    }else if(rec.kind==='flock'){
+      const rest=rests(rec.result),wings=rec.result.map(b=>rests(matching(b,'Sparrow wing')));
+      // Each bird launches, turns and comes home on a different flight path.
+      birds.push(setup(rec,6.8,t=>{
+        for(let i=0;i<rest.length;i++){
+          const {o,p,r}=rest[i],u=clamp((t-i*.23)/(6.15-i*.18));
+          const arc=Math.sin(Math.PI*u),a=[-1.35,.95,2.85][i];
+          const reach=[4.7,5.3,4.2][i],h=[7.0,8.4,7.7][i];
+          o.position.set(p.x+Math.sin(a)*reach*arc,p.y+h*arc,p.z+Math.cos(a)*reach*arc);
+          o.rotation.y=r.y+(u<.5?a:a+Math.PI)*smooth(arc*5);
+          for(const {o:w,r:wr} of wings[i])w.rotation.z=wr.z+Math.sign(w.position.x)*.9*Math.sin(t*(25+i*3)+i)*smooth(arc*5);
         }
-      },{begin(){
-        origin.copy(root.position);yaw=root.rotation.y;blocked=false;
-          goal.copy(cropGoal(rec,isFarmer?3.2:4.5));
-          if(goal.distanceTo(origin)>.06)root.rotation.y=Math.atan2(goal.x-origin.x,goal.z-origin.z);
-        return true;
-      },finish(){move(1);},settle,
-        save:()=>({origin:origin.toArray(),goal:goal.toArray(),yaw,blocked}),
-        restore:s=>{if(s){origin.fromArray(s.origin);goal.fromArray(s.goal);yaw=s.yaw;blocked=s.blocked;}}});
+      },{settle(){resetNodes(rest);for(const w of wings)resetNodes(w);}}));
     }
   }
   return {tapTargets,update(dt){for(const c of controllers)if(c.timeline.active)c.update(dt);},
