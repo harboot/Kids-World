@@ -1,5 +1,5 @@
 {
-  "version": "13735abe58c0e57b53c55e1d40665c96789fb7b75d28280f2605dea09429e759",
+  "version": "a8affd74e738f2034523e1989e5957b8f98672b9e7e1cce6ff51dd9918dfa759",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "cb7527f09c78d492f6d7d91e5dd2682dbc1a230e5703ac0a93eca02d848f5125"
+      "revision": "2a735985ee18706ad9e62297ed6e8101ffee35a2199e17f431b77306578013fa"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -143,7 +143,7 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-actions.js",
-      "revision": "37907d37ef14c4ae00492c8d1d2e1ad92dd80103bce4449c168aa18498ba68c4"
+      "revision": "25901a5d19994bd58010775a985bcc48aa39777bc500428c954182b56915e6b1"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-audio.js",
@@ -154,20 +154,24 @@
       "revision": "4bb5d775de30dd67164bbf7c67462650c0a170420ac0c42954f94530dc63ee6f"
     },
     {
+      "path": "./areas/flower-garden/vegetable-garden-farmer.js",
+      "revision": "874ecc0cdcf0d4fa37e6809bb0d898b2ef36a71136d4bbc19b8ea06f17af3f3c"
+    },
+    {
       "path": "./areas/flower-garden/vegetable-garden-harvest.js",
-      "revision": "4bcb1d48a08d4f0f2fa867def61fc0fb9fb16a40029cf330005b06281e90ee3a"
+      "revision": "6af09625452011dd4228e4a83b6825105e7d5f60d5cbe6e80c4987dc9f6b5807"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-inventory.js",
-      "revision": "50630c5ad6fe52c3738508d3b46774e2dd6f91838403831a9d8fb1be1a86026e"
+      "revision": "c3e39a94b66cc1e085cf8f67437388e85d5361905815ea058e49f915cb952696"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-models.js",
-      "revision": "ab2520a091906373b28e0e841a2d29950fd3eb927d261266b44fe9006df66d7b"
+      "revision": "0b011e223a2d470384e5e40f475d74b16f38e7c1efaffc91daa4d349d2ed20f4"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-scene.js",
-      "revision": "70f50e12ade1186478896c0cdbf0419d95fd6b88cfe191bcc72e953e26b27c86"
+      "revision": "4371d64182726eab8b2b1cbf55b3f4d316b66d2485da7ca39fd5a7ff0b7bf5ce"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-audio.js",

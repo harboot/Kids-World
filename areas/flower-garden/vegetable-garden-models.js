@@ -102,20 +102,20 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     batchParts(g);
   }
   function cart(g){
-    b(g,dark,0,.58,0,1.05,.13,1.65);
-    for(let i=0;i<6;i++)b(g,wood,0,.68,(i-2.5)*.25,1.03,.08,.235);
+    b(g,dark,0,.58,0,1.13,.13,2.10);
+    for(let i=0;i<8;i++)b(g,wood,0,.68,(i-3.5)*.25,1.11,.08,.235);
     for(const side of [-1,1]){
-      for(let k=0;k<3;k++)b(g,k===2?dark:wood,side*.54,.76+k*.13,0,.09,.105,1.68);
-      for(const z of [-.74,.74])b(g,dark,side*.54,.89,z,.12,.55,.12);
+      for(let k=0;k<3;k++)b(g,k===2?dark:wood,side*.58,.76+k*.13,0,.09,.105,2.12);
+      for(const z of [-.98,.98])b(g,dark,side*.58,.89,z,.12,.55,.12);
       const wheel=addGroup(THREE,g,'Cart wheel',side*.65,.36,0);
       part(wheel,ring,0x54534a,0,0,0,.64,.64,.65).rotation.y=Math.PI/2;
       part(wheel,cyl,dark,0,0,0,.19,.18,.19).rotation.z=Math.PI/2;
       for(let i=0;i<6;i++){const a=i*Math.PI/3;b(wheel,wood,0,Math.cos(a)*.15,Math.sin(a)*.15,.06,.30,.043).rotation.x=a;}
       batchParts(wheel);
-      b(g,dark,side*.36,.53,.99,.095,.09,.74).rotation.x=-.13;
+      b(g,dark,side*.36,.53,1.21,.095,.09,.74).rotation.x=-.13;
     }
-    b(g,wood,0,.88,-.79,1.05,.43,.10);
-    b(g,dark,0,.47,1.39,.85,.09,.1);
+    b(g,wood,0,.88,-1.01,1.13,.43,.10);
+    b(g,dark,0,.47,1.61,.85,.09,.1);
     const contents=addGroup(THREE,g,'Harvest contents',0,.73,0);contents.visible=false;
     batchParts(g);
   }
@@ -191,6 +191,14 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     part(body,facet,0x79593e,0,.27,-.27,.095,.045,.25).rotation.x=-.22;
     batchParts(head);batchParts(body);batchParts(g);
   }
+  function flock(g){
+    const birds=[];
+    for(const [i,x,z] of [[1,-.48,.22],[2,.48,.25],[3,0,-.40]]){
+      const bird=addGroup(THREE,g,'Flock sparrow '+i,x,0,z);
+      bird.rotation.y=(i-2)*.28;sparrow(bird,i);birds.push(bird);
+    }
+    return birds;
+  }
   function snail(g,index){
     const body=addGroup(THREE,g,'Snail retractable body');
     const color=index%2?0xe4bd72:0x91b963;
@@ -253,5 +261,5 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     part(g,ring,0x428794,-.20,.32,0,.56,.62,.56);
     batchParts(g);
   }
-  return {...createVegetableCropModels(THREE,{mesh,matte,round,box,facet,batchParts}),greenhouse,well,basket,cart,scarecrow,tree,flowers,rabbit,sparrow,snail,farmer,wateringCan,plot};
+  return {...createVegetableCropModels(THREE,{mesh,matte,round,box,facet,batchParts}),greenhouse,well,basket,cart,scarecrow,tree,flowers,rabbit,sparrow,flock,snail,farmer,wateringCan,plot};
 }
