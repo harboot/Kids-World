@@ -8,7 +8,7 @@ const slots=[[-.25,.28,-.17],[0,.28,-.17],[.25,.28,-.17],[-.25,.31,.15],[0,.31,.
 
 // One bounded pool of independent world-space produce; moving a crop never
 // moves its fallen fruit. Basket displays are separate, reusable visual slots.
-export function createVegetableHarvest(THREE,{scene,inventory,ground,template,surface}){
+export function createVegetableHarvest(THREE,{scene,inventory,ground,template,surface,cue=()=>{}}){
   const fruits=[],tapTargets=[],dragTargets=[],dropZones=[],prototypes=new Map();
   const scratch=new THREE.Vector3(),world=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3();
   const baskets=inventory.records.filter(r=>r.kind==='basket').map(rec=>({
@@ -30,7 +30,8 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     const target={id:'move-vegetable-harvest-'+id,sceneId,object,guideGesture:'drag',
       enabled:()=>f.state==='ground',
       onDragState(active){f.dragging=active;},
-      guideRepeat:()=>f.state==='ground'&&!!availableBasket()};
+      guideRepeat:()=>f.state==='ground'&&!!availableBasket(),
+      get guideDestination(){return f.state==='ground'?availableBasket()?.rec.object:undefined;}};
     f.target=target;fruits.push(f);dragTargets.push(target);
     return f;
   }
@@ -73,6 +74,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     if(hit?.point)f.start.copy(hit.point);else f.start.copy(f.object.position);
     f.object.position.copy(f.start);f.state='collect';f.time=0;f.basket=b;b.types.push(f.type);
     f.slot=b.types.length-1;refreshBasket(b);
+    cue(b.types.length===capacity?'full':'collect',b.rec.object);
     return true;
   }
   function sweep(b){
@@ -95,7 +97,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     tapTargets.push({id:'tap-'+b.rec.target.id,sceneId,object:b.rec.object,
       enabled:()=>b.rec.object.visible&&b.types.length>0&&!busy(),
       guideRepeat:()=>b.rec.object.visible&&b.types.length===capacity&&!busy(),
-      onTap(){if(!b.rec.object.visible||!b.types.length||busy())return false;b.types.length=0;refreshBasket(b);return true;}});
+      onTap(){if(!b.rec.object.visible||!b.types.length||busy())return false;b.types.length=0;refreshBasket(b);cue('empty',b.rec.object);return true;}});
     zone('vegetable-harvest-drop-'+b.rec.target.id,b.rec.object,
       t=>b.rec.object.visible&&fruits.some(f=>f.target===t&&f.state==='ground'),
       (t,hit)=>collect(fruits.find(f=>f.target===t),b,hit));
@@ -162,14 +164,13 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
         }else if(f.state==='regrow'){
           f.time+=dt;if(f.time>=1.2){f.state='branch';f.source.visible=true;f.time=0;}
         }
-        if(f.state==='ground')f.target.guideDestination=availableBasket()?.rec.object;
       }
     }};
 }
 
 // Six repeatable soil spots, each a small planting activity outside the box
 // inventory. Plant -> water -> grow -> harvest -> empty soil.
-export function addVegetablePlanting(THREE,{scene,inventory,harvest,beds,ground,mesh,matte,round,box,batchParts}){
+export function addVegetablePlanting(THREE,{scene,inventory,harvest,beds,ground,mesh,matte,round,box,batchParts,cue=()=>{}}){
   const facet=new THREE.IcosahedronGeometry(1,0);
   const carrot=createCarrotBuilder(THREE,{mesh,facet,matte,batchParts});
   const plots=[],tapTargets=[],dropZones=[];
@@ -199,22 +200,22 @@ export function addVegetablePlanting(THREE,{scene,inventory,harvest,beds,ground,
     // they become solid to preserve a child's newly planted crop.
     inventory.placement.register(root,.23,()=>p.state==='empty'?[]:[root.position]);
     function tap(){
-      if(p.state==='empty'&&free(p)){p.state='seed';pose(p);return true;}
-      if(p.state==='ripe'&&harvest.release(f)){p.state='harvest';pose(p);return true;}
+      if(p.state==='empty'&&free(p)){p.state='seed';pose(p);syncGuide();cue('plant',root);return true;}
+      if(p.state==='ripe'&&harvest.release(f)){p.state='harvest';pose(p);cue('pull',root);return true;}
       return false;
     }
     tapTargets.push({id:'tap-vegetable-plant-'+bed.id,sceneId,object:root,
-      enabled:()=>p.state==='ripe'||p.state==='empty'&&free(p),guideRepeat:()=>p.state==='ripe'||p.state==='empty'&&free(p),onTap:tap});
+      enabled:()=>p.state==='ripe'||p.state==='empty'&&free(p),guideRepeat:()=>p.state==='ripe'||p.state==='empty'&&free(p)&&plots.every(q=>q.state==='empty'),onTap:tap});
     dropZones.push({id:'vegetable-water-'+bed.id,sceneId,object:root,
       accepts:t=>t===canTarget&&p.state==='seed'&&!watering,
       onDrop(){if(p.state!=='seed'||watering)return false;
-        watering={plot:p,root:p.root,id:p.id,time:0};p.state='water';pose(p);poseWater();return true;}});
+        watering={plot:p,root:p.root,id:p.id,time:0};p.state='water';pose(p);poseWater();syncGuide();cue('water',p.root);return true;}});
   }
   const waterable=inventory.records.filter(r=>['tomato','corn','pumpkin','cabbage','eggplant','flowers'].includes(r.kind));
   for(const rec of waterable)dropZones.push({id:'vegetable-water-'+rec.target.id,sceneId,object:rec.object,
     accepts:t=>t===canTarget&&!watering&&rec.object.visible&&rec.target.enabled?.()!==false,
     onDrop(){if(watering||!rec.object.visible||rec.target.enabled?.()===false)return false;
-      watering={root:rec.object,id:rec.target.id,time:0};poseWater();return true;}});
+      watering={root:rec.object,id:rec.target.id,time:0};poseWater();syncGuide();cue('water',rec.object);return true;}});
   function pose(p){
     p.seed.visible=p.state==='seed'||p.state==='water';
     p.crop.visible=p.state==='growing'||p.state==='ripe'||p.state==='harvest'&&(p.fruit.state==='queued'||p.fruit.state==='branch');
@@ -232,8 +233,9 @@ export function addVegetablePlanting(THREE,{scene,inventory,harvest,beds,ground,
       d.position.lerpVectors(spout,scratch,k);d.position.y-=.18*k*(1-k);d.visible=true;
     }
   }
+  function syncGuide(){canTarget.guideDestination=watering?undefined:plots.find(p=>p.state==='seed')?.root;}
   function reset(){
-    watering=null;for(const p of plots){p.state='empty';p.growth=0;pose(p);}poseWater();
+    watering=null;for(const p of plots){p.state='empty';p.growth=0;pose(p);}poseWater();syncGuide();
   }
   reset();
   return {tapTargets,dragTargets:[canTarget],dropZones,reset,
@@ -245,15 +247,15 @@ export function addVegetablePlanting(THREE,{scene,inventory,harvest,beds,ground,
         poseWater();
       }
       for(const p of plots)if(p.state==='growing'){
-        p.growth=Math.min(2,p.growth+(p===justWatered?remaining:dt));if(p.growth===2)p.state='ripe';pose(p);
+        p.growth=Math.min(2,p.growth+(p===justWatered?remaining:dt));if(p.growth===2){p.state='ripe';cue('ripe',p.root);}pose(p);
       }
-      canTarget.guideDestination=plots.find(p=>p.state==='seed')?.root;
+      syncGuide();
     },
     captureState(){return {plots:plots.map(p=>({id:p.id,state:p.state,growth:p.growth})),watering:watering?{id:watering.id,time:watering.time}:null};},
     restoreState(state){
       reset();if(!state)return;
       for(const p of plots){const d=state.plots?.find(d=>d.id===p.id);if(d){p.state=d.state;p.growth=d.growth;pose(p);}}
       const p=plots.find(p=>p.id===state.watering?.id),rec=waterable.find(r=>r.target.id===state.watering?.id);
-      if(p)watering={plot:p,root:p.root,id:p.id,time:state.watering.time};else if(rec)watering={root:rec.object,id:rec.target.id,time:state.watering.time};poseWater();
+      if(p)watering={plot:p,root:p.root,id:p.id,time:state.watering.time};else if(rec)watering={root:rec.object,id:rec.target.id,time:state.watering.time};poseWater();syncGuide();
     }};
 }

@@ -11,7 +11,7 @@ const resetNodes=nodes=>{for(const {o,p,r,s,v} of nodes){o.position.copy(p);o.ro
 const cropKinds=new Set(['tomato','corn','pumpkin','cabbage','eggplant']);
 
 // Scene-local, repeatable actions; only active visible roots receive frame updates.
-export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,ground,startSceneRide,harvest}){
+export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,ground,startSceneRide,harvest,cue=()=>{}}){
   const {records,placement,models}=inventory,controllers=[],tapTargets=[],birds=[];
   const scratch=new THREE.Vector3(),sample=new THREE.Vector3();
   const free=(rec,p)=>placement.free(rec.object,p,rec.shape);
@@ -42,7 +42,7 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
     const c={rec,timeline,start(){
       if(!object.visible||dragging||timeline.active||begin()===false)return false;
       if(!timeline.start())return false;
-      pose(timeline.time);return true;
+      pose(timeline.time);cue(rec.kind,object);return true;
     },update(dt){
       if(!timeline.active)return;
       timeline.update(dt);

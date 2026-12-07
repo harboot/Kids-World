@@ -386,3 +386,25 @@ times, not GPU frame times; rendered browser/device verification remains
 pending because the local Chromium target is unavailable.
 Regression: 325 passed, 5 skipped (PHP CLI unavailable), 0 failures.
 All 19 Vegetable Garden tests passed, including actual raycast drag/drop.
+
+### Vegetable Garden Phase 5E
+
+The five-second CORE opening waits for Play and previews the existing planting,
+watering, tomato, flower, popcorn and sparrow actions. The final fade resets
+all demo state before the 27-item queue is presented; cancellation also resets
+the demo, while a completed opening is not replayed on revisit. The scene
+has an original procedural music score and 25 short scene-specific cues
+(including recurring birds, breeze and irrigation ambience). Audio uses the
+existing CORE bus; no additional audio context, geometry, materials or render
+loop is introduced. The planting guide now suggests a complete planting cycle
+before another empty plot, and produce hints resolve the currently available
+basket on demand rather than updating the destination every frame.
+
+CPU-only Node v24.22.3, five builds and 1,500 idle samples: unchanged 456
+visible meshes, 82,296 visible triangles (770 meshes/103,512 triangles total),
+37 geometries and 69 materials; build median 20.504 ms, update median 0.044 ms,
+P95 0.077 ms, unload median 1.753 ms. Full regression: 329 passed, 5 skipped
+(PHP CLI unavailable), 0 failures. All four new intro, cleanup, audio and
+planting-guide tests passed alongside previous scene tests. Local rendered
+visual, audio listening and GPU/mobile measurements remain pending because
+the Chromium executable is unavailable.
