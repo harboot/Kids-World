@@ -7,23 +7,30 @@ const matching=(root,name)=>{const out=[];root.traverse(o=>{if(o.name.startsWith
 const rests=nodes=>nodes.map(o=>({o,p:o.position.clone(),r:o.rotation.clone(),s:o.scale.clone(),v:o.visible}));
 const resetNodes=nodes=>{for(const {o,p,r,s,v} of nodes){o.position.copy(p);o.rotation.copy(r);o.scale.copy(s);o.visible=v;}};
 // Scene-local, repeatable actions; only active visible roots receive frame updates.
-export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harvest,cue=()=>{}}){
+export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harvest,reducedMotion=()=>false,cue=()=>{}}){
   const {records}=inventory,controllers=[],tapTargets=[],birds=[];
-  function setup(rec,duration,pose,{begin=()=>true,finish=()=>{},save=()=>null,restore=()=>{},settle=()=>{},available=()=>true}={}){
+  function setup(rec,duration,pose,{begin=()=>true,finish=()=>{},save=()=>null,restore=()=>{},settle=()=>{},available=()=>true,idle=null,resetIdle=()=>{}}={}){
     const {object,target}=rec;
-    let dragging=false;
+    let dragging=false,idleTime=0;
     const timeline=createInteractionSequence({duration,available:()=>object.visible&&!dragging});
     const c={rec,timeline,start(){
       if(!object.visible||dragging||timeline.active||!available()||begin()===false)return false;
       if(!timeline.start())return false;
       pose(timeline.time);cue(rec.kind==='flock'?'sparrow':rec.kind,object);return true;
     },update(dt){
-      if(!timeline.active)return;
+      if(!timeline.active){
+        if(idle&&object.visible&&!dragging&&!reducedMotion?.()){idleTime+=dt;idle(idleTime);}
+        return;
+      }
       timeline.update(dt);
       if(timeline.active)pose(timeline.time);
       else {if(object.visible)finish();settle();}
-    },reset(){timeline.reset();settle();},capture(){return {time:timeline.captureState(),data:save()};},
-    restore(state){timeline.restoreState(state?.time);restore(state?.data);if(timeline.active&&object.visible)pose(timeline.time);else settle();}};
+    },reset(){timeline.reset();idleTime=0;settle();resetIdle();},
+    get hasIdleState(){return !!idle&&idleTime>0;},
+    capture(){return {time:timeline.captureState(),data:save(),idleTime};},
+    restore(state){timeline.restoreState(state?.time);idleTime=state?.idleTime??0;restore(state?.data);
+      settle();resetIdle();if(idle&&idleTime>0&&object.visible)idle(idleTime);
+      if(timeline.active&&object.visible)pose(timeline.time);}};
     target.enabled=()=>!timeline.active;
     target.onDragState=active=>{dragging=active;};
     controllers.push(c);
@@ -98,16 +105,33 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
         crank.rotation.x=k*tau*1.5;water.visible=t>=2.25;
       },{settle(){crank.rotation.x=0;bucket.position.y=base;rope.scale.y=ropeBase;water.visible=false;}});
     }else if(rec.kind==='snail'){
-      const rest=rests(rec.result);
-      setup(rec,8,t=>{
+      const rest=rests(rec.result),bodies=group('Snail retractable body');
+      // A slow out-and-back idle walk. Pause the path at its exact current
+      // position while both snails retract into their shells.
+      function patrol(t){
         for(let i=0;i<rest.length;i++){
-          const {o,p,r}=rest[i],phase=t/8*tau*2,side=i?1:-1;
+          const {o,p}=rest[i],phase=t/14*tau,side=i?1:-1;
           o.position.x=p.x+side*.42*Math.sin(phase);
           o.rotation.y=side*(Math.cos(phase)>=0?1:-1)*Math.PI/2;
         }
-      },{settle:()=>resetNodes(rest)});
+      }
+      setup(rec,4,t=>{
+        const k=smooth(t/.45)*smooth((4-t)/.65);
+        for(const {o,p,s} of bodies){o.scale.copy(s).multiplyScalar(1-.94*k);o.position.y=p.y+.25*k;o.position.z=p.z-.07*k;o.visible=k<.98;}
+      },{idle:patrol,settle:()=>resetNodes(bodies),resetIdle:()=>resetNodes(rest)});
     }else if(rec.kind==='flock'){
       const rest=rests(rec.result),wings=rec.result.map(b=>rests(matching(b,'Sparrow wing')));
+      const heads=rec.result.map(b=>rests(matching(b,'Sparrow head'))[0]);
+      function idlePose(t){
+        for(let i=0;i<rest.length;i++){
+          const {o,r}=rest[i],phase=t*(.85+i*.12)+i*1.8;
+          o.rotation.y=r.y+.25*Math.sin(phase);
+          const {o:h,r:hr}=heads[i];h.rotation.y=hr.y+.35*Math.sin(phase*1.4);
+          h.rotation.x=hr.x+.48*Math.pow(Math.max(0,Math.sin(phase*2.2)),8);
+          const flutter=Math.pow(Math.max(0,Math.sin(phase*.8)),18);
+          for(const {o:w,r:wr} of wings[i])w.rotation.z=wr.z+Math.sign(w.position.x)*.20*flutter*Math.sin(t*20+i);
+        }
+      }
       // Each bird launches, turns and comes home on a different flight path.
       birds.push(setup(rec,6.8,t=>{
         for(let i=0;i<rest.length;i++){
@@ -118,7 +142,7 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
           o.rotation.y=r.y+(u<.5?a:a+Math.PI)*smooth(arc*5);
           for(const {o:w,r:wr} of wings[i])w.rotation.z=wr.z+Math.sign(w.position.x)*1.15*Math.sin(t*(14+i*2)+i)*smooth(arc*5);
         }
-      },{settle(){resetNodes(rest);for(const w of wings)resetNodes(w);}}));
+      },{idle:idlePose,begin(){resetNodes(heads);return true;},settle(){resetNodes(rest);resetNodes(heads);for(const w of wings)resetNodes(w);}}));
     }
   }
   // First-person viewpoint in front of the farmer's face. The existing
@@ -132,8 +156,8 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
       eye.set(farmer.position.x+x*.36,farmer.position.y+1.92,farmer.position.z+z*.36);
       look.set(eye.x+x*5,eye.y-.7,eye.z+z*5);return true;
     }})===true});
-  return {tapTargets,update(dt){for(const c of controllers)if(c.timeline.active)c.update(dt);},
+  return {tapTargets,update(dt){for(const c of controllers)c.update(dt);},
     reset(){for(const c of controllers)c.reset();},
-    captureState(){return Object.fromEntries(controllers.filter(c=>c.timeline.active).map(c=>[c.rec.target.id,c.capture()]));},
+    captureState(){return Object.fromEntries(controllers.filter(c=>c.timeline.active||c.hasIdleState).map(c=>[c.rec.target.id,c.capture()]));},
     restoreState(state){for(const c of controllers)c.restore(state?.[c.rec.target.id]);}};
 }

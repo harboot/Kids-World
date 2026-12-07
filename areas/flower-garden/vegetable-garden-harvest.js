@@ -1,7 +1,7 @@
 import {addGroup} from '../../core/geometry.js';
 import {captureTransform,restoreTransform} from '../../core/scene-state.js';
 import {distanceXZ} from '../../core/object-attraction.js';
-import {cartRoadX,cartRoadHeading,cartDockZ,gardenSideLimit,gardenRightLimit} from './vegetable-garden-inventory.js';
+import {cartRoadX,cartRoadHeading,cartDockZ,gardenFrontLimit,gardenSideLimit,gardenRightLimit} from './vegetable-garden-inventory.js';
 import {createCarrotBuilder} from './rabbit-hill-carrots.js';
 
 const sceneId='vegetable-garden',capacity=3,clamp=x=>Math.max(0,Math.min(1,x));
@@ -101,8 +101,8 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     for(let ring=0;ring<=25;ring++)for(let k=0;k<(ring?20:1);k++){
       const a=k*Math.PI/10;
       p.set(base.x+Math.cos(a)*ring*.34,0,base.z+Math.sin(a)*ring*.34);
-      p.z=Math.min(p.z,4.35-margin*.35);
-      const x=p.x;template.constrainPosition(p,margin);p.x=x;
+      p.z=Math.max(-14+margin,Math.min(p.z,gardenFrontLimit));
+      const x=p.x,z=p.z;template.constrainPosition(p,margin);p.x=x;p.z=z;
       p.x=Math.max(-gardenSideLimit(template,p.z,margin),Math.min(gardenRightLimit(template,p.z,margin),p.x));
       if(fits())return p;
     }

@@ -30,6 +30,7 @@ export const vegetableModelScales=Object.freeze({greenhouse:1.25,tree:1.25,farme
 // The right-hand road is reserved for the harvest cart, never for placed props.
 export const cartRoadX=z=>Math.max(3.2,.83*(10.5-z)+.45)+.045*Math.max(0,-z-25)**2;
 export const cartDockZ=-5;
+export const gardenFrontLimit=4.25-.75*vegetableModelScales.flowers*.35;
 export const cartRoadHeading=z=>Math.atan2(cartRoadX(z+.2)-cartRoadX(z-.2),.4);
 export const gardenSideLimit=(template,z,margin)=>Math.max(0,Math.min(24-margin,.91*((10.5-z)*.895+6.55*.445)-margin));
 export const gardenRightLimit=(template,z,margin)=>Math.max(0,Math.min(gardenSideLimit(template,z,margin),cartRoadX(z)-1.65-margin));
@@ -45,8 +46,7 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
   const rig=models.farmer(farmer),farmerHome=farmer.position.clone();
   shadows.push({object:farmer,rx:.55,rz:.43});
   const dragTargets=[],byTarget=new Map();
-  // Tall props stay away from the near edge so children can see the whole model.
-  const tall=new Set(['greenhouse','corn','scarecrow','well','tree','tomato','eggplant']);
+  // All movable props share the flower group's front placement boundary.
   for(const [key,name,x,z,kind,baseShape,baseMargin] of definitions){
     const scale=vegetableModelScales[kind]??1;
     const shape=typeof baseShape==='number'?baseShape*scale:baseShape?{halfX:baseShape.halfX*scale,halfZ:baseShape.halfZ*scale}:null;
@@ -62,13 +62,13 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
       front=bounds.max.z-home.z,top=bounds.max.y-home.y;
     // Actual per-model extents, not just footprint: a tall crop shortens its
     // projected depth. The lower camera-facing edge must also clear the HUD.
-    const screenLimit=z=>Math.max(0,.95*.985*((10.5-z-front)*.895+(6.55-top)*.445)-halfX-(kind==="plot"?.9:0));
+    const screenLimit=z=>Math.max(0,.95*.985*((10.5-z-front)*.895+(6.55-top)*.445)-halfX-(kind==="plot"?.9:kind==="snail"?.63:0));
 
     const constrain=p=>{
-      if(tall.has(kind))p.z=Math.min(p.z,kind==='tree'||kind==='greenhouse'?-1.3:1.1);
-      // Match full model extents to a conservative screen-safe lateral envelope.
-      p.z=Math.min(p.z,4.25-margin*.35);
-      const x=p.x;p=template.constrainPosition(p,margin);p.x=x;
+      // Preserve the common front edge; larger objects still retain lateral
+      // clearance and their own rear footprint margin.
+      p.z=Math.max(-14+margin,Math.min(gardenFrontLimit,p.z));
+      const x=p.x,z=p.z;p=template.constrainPosition(p,margin);p.x=x;p.z=z;
       const side=Math.min(gardenSideLimit(template,p.z,margin),screenLimit(p.z));
       p.x=Math.max(-side,Math.min(side,gardenRightLimit(template,p.z,margin),p.x));
       p.y=ground(p.x,p.z);return p;
