@@ -71,10 +71,9 @@ test('Projected pointer drag transfers eggs and pail through real CORE picker an
   const move=(from,to)=>{drag.prepare(pointer(from));assert.ok(drag.move(pointer(to)));assert.ok(drag.finish(pointer(to)));};
   move(r.scene.getObjectByName('Egg 1-1'),r.scene.getObjectByName('Farm warehouse'));
   assert.equal(r.captureState().activities.count,1);
-  move(r.scene.getObjectByName('Milk bucket'),r.scene.getObjectByName('Cow 1'));
-  assert.equal(r.captureState().activities.milkCow,0);
-  assert.ok(r.captureState().activities.milking);
-  for(let i=0;i<60;i++)r.update(.05);
+  for(let i=0;i<700&&r.captureState().activities.milkLevel<1;i++)r.update(.05);
+  assert.equal(r.captureState().activities.milkLevel,1);
+  for(let i=0;i<80;i++)r.update(.05);
   r.scene.updateMatrixWorld(true);
   move(r.scene.getObjectByName('Milk bucket'),r.scene.getObjectByName('Farm warehouse'));
   assert.equal(r.captureState().activities.milkCount,1);

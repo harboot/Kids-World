@@ -103,10 +103,13 @@ test('Collecting eggs fills basket and a hen lays a replacement after entering t
   assert.equal(restored.captureState().activities.count,1);
   assert.equal(restored.scene.getObjectByName('Collected egg 1'),undefined);
 });
-test('Milk bucket attaches to adult cow, fills visibly, restores mid-action and can be reused',()=>{
-  const r=createLittleFarmScene(THREE),cow=r.scene.getObjectByName('Cow 1');
-  assert.ok(activityDrop(r,'milk-bucket','milk-cow-0'));
-  const pos=cow.position.clone();assert.ok(r.captureState().activities.milking);
+test('Adult cow approaches stationary empty bucket, fills visibly and restores mid-action',()=>{
+  const r=createLittleFarmScene(THREE),bucket=r.scene.getObjectByName('Milk bucket'),home=bucket.position.clone();
+  advance(r,.1);const cow=r.scene.getObjectByName('Cow '+(r.captureState().activities.milkCow+1)),start=cow.position.clone();
+  assert.equal(r.captureState().activities.milking,false);
+  for(let i=0;i<700&&!r.captureState().activities.milking;i++)r.update(.05);
+  assert.ok(r.captureState().activities.milking);assert.ok(cow.position.distanceTo(start)>.3);assert.ok(bucket.position.equals(home));
+  const pos=cow.position.clone();
   advance(r,1);assert.ok(cow.position.equals(pos));
   assert.ok(r.scene.getObjectByName('Milk stream').visible);
   const state=r.captureState(),restored=createLittleFarmScene(THREE);restored.restoreState(state);
@@ -245,15 +248,14 @@ test('Chicks are a single queued group and face the camera while hopping sequent
 });
 test('Full milk bucket can be delivered to warehouse and refilled; stored milk survives revisit',()=>{
   const r=createLittleFarmScene(THREE);
-  assert.ok(activityDrop(r,'milk-bucket','milk-cow-0'));
-  assert.ok(r.captureState().activities.milking);advance(r,3);
+  advance(r,8);assert.equal(r.captureState().activities.milkLevel,1);
   assert.ok(activityDrop(r,'milk-bucket','warehouse-milk-drop'));
   assert.equal(r.captureState().activities.milkCount,1);
   assert.equal(r.captureState().activities.milkLevel,0);
   assert.equal(r.scene.getObjectByName('Stored milk 1'),undefined);assert.ok(r.captureState().activities.shake>0);
   const rebuilt=createLittleFarmScene(THREE);rebuilt.restoreState(r.captureState());
   assert.equal(rebuilt.captureState().activities.milkCount,1);
-  assert.ok(activityDrop(rebuilt,'milk-bucket','milk-cow-0'));
+  advance(rebuilt,15);assert.equal(rebuilt.captureState().activities.milkLevel,1);
 });
 
 test('Four independent fences snap end-to-end and can be separated again',()=>{
@@ -280,4 +282,25 @@ test('Closed warehouse has unlimited produce deliveries and wobble returns to re
   advance(r,.1);assert.notEqual(warehouse.rotation.z,0);
   advance(r,1);assert.equal(warehouse.rotation.z,0);
   assert.equal(r.scene.getObjectByName('Collected egg 1'),undefined);
+});
+
+test('Hen jumps before running; rooster attracts the three chicks while keeping its reaction',()=>{
+  const r=createLittleFarmScene(THREE),hen=r.scene.getObjectByName('Hen 1'),rooster=r.scene.getObjectByName('Rooster'),chicks=r.scene.getObjectByName('Chick group');
+  const origin=hen.position.clone();assert.ok(activityTap(r,'hen-1').onTap());advance(r,.28);
+  assert.ok(hen.position.y-origin.y>.65);assert.equal(hen.position.x,origin.x);assert.equal(hen.position.z,origin.z);
+  advance(r,.8);assert.ok(Math.hypot(hen.position.x-origin.x,hen.position.z-origin.z)>.2);
+  const dist=()=>Math.hypot(chicks.position.x-rooster.position.x,chicks.position.z-rooster.position.z);
+  const before=dist();assert.ok(activityTap(r,'rooster').onTap());advance(r,.25);
+  assert.notEqual(rooster.getObjectByName('Wing').rotation.z,0);
+  advance(r,5);assert.ok(dist()<before);assert.ok(dist()<1.8);
+});
+
+test('Auto milk waits for visible bucket and retargets after the bucket is moved',()=>{
+  const r=createLittleFarmScene(THREE),bucket=target(r,'farm-milk-bucket');
+  bucket.object.visible=false;advance(r,3);assert.equal(r.captureState().activities.milkCow,null);
+  bucket.object.visible=true;advance(r,.1);assert.notEqual(r.captureState().activities.milkCow,null);
+  bucket.onDragState(true);advance(r,.2);assert.equal(r.captureState().activities.milkCow,null);
+  assert.ok(r.dropZones.find(z=>z.id==='farm-milk-ground').onDrop(bucket,{point:new THREE.Vector3(1,0,2.5)}));
+  bucket.onDragState(false);const home=bucket.object.position.clone();advance(r,25);
+  assert.equal(r.captureState().activities.milkLevel,1);assert.ok(bucket.object.position.equals(home));
 });

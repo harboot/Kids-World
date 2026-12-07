@@ -92,7 +92,7 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
     }
   }
 
-  // Milk bucket snaps beneath the udder; placement automatically starts the short filling sequence.
+  // Empty bucket attracts one available adult cow; the bucket stays put.
   const bucket=at('Milk bucket',-2.0,3.28),bucketHome=bucket.position.clone();
   const bucketWall=new THREE.CylinderGeometry(.36,.26,.45,16,1,true);
   part(bucket,bucketWall,0x9eacb6,0,.25,0,1,1,1).material.side=THREE.DoubleSide;
@@ -100,25 +100,26 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   part(bucket,ring,0xc2cbd0,0,.49,0,.36,.36,.36).rotation.x=Math.PI/2;
   const milk=part(bucket,cyl,0xfff6e4,0,.10,0,.56,.035,.56);milk.name='Milk surface';milk.visible=false;
   const stream=part(bucket,cyl,0xffffec,0,.58,0,.045,.3,.045);stream.visible=false;stream.name='Milk stream';
-  let milkCow=null,milkLevel=0,milking=false;
+  let milkCow=null,milkLevel=0,milking=false,milkGoal=null,milkYaw=0,milkWait=0,milkRetry=0,bucketDragging=false;
   function poseMilk(){milk.visible=milkLevel>0;milk.position.y=.09+milkLevel*.34;milk.scale.x=milk.scale.z=.53+.16*milkLevel;stream.visible=milking;}
-  function detachMilk(){if(milkCow)ai.release(milkCow);milkCow=null;milking=false;poseMilk();}
-  const bucketTarget=drag('milk-bucket',bucket,()=>bucket.visible&&!milking);
+  function detachMilk(){if(milkCow)ai.release(milkCow);milkCow=null;milking=false;milkGoal=null;milkWait=0;poseMilk();}
+  const bucketTarget=drag('milk-bucket',bucket,()=>bucket.visible&&!milking,active=>{bucketDragging=active;if(active)detachMilk();});
   bucketTarget.guideDestination=warehouse;bucketTarget.guideRepeat=()=>bucket.visible&&milkLevel>=1&&!milking;
   zone('warehouse-milk-drop',warehouse,t=>t===bucketTarget&&milkLevel>=1,()=>{if(milkLevel<1||milking)return false;milkCount++;receive();detachMilk();milkLevel=0;bucket.position.copy(bucketHome);poseMilk();cue(warehouse,'full');return true;});
   const startMilk=()=>{if(!milkCow||milking||milkLevel>=1)return false;milking=true;cue(bucket,'milk');return true;};
 
-  for(const a of cows){
-    const udder=a.root.getObjectByName('Udder');
-
-    zone('milk-cow-'+a.i,a.root,t=>t===bucketTarget&&milkLevel===0,()=>{
-      if(!bucket.visible)return false;
-      if(milkCow!==a){if(!ai.available(a))return false;detachMilk();if(!ai.reserve(a,'milk'))return false;milkCow=a;}
-      // Turn side-on so the udder and bucket are readable.
-      a.root.rotation.y=Math.PI/2*(a.i===0?1:-1);a.root.updateWorldMatrix(true,true);
-      udder.getWorldPosition(point);bucket.position.set(point.x,ground(point.x,point.z),point.z+.25);
-      poseMilk();cue(bucket,'bucket');return startMilk();
-    });
+  function findMilkCow(){
+    for(const a of nearbyActors(cows,bucket.position,{position:a=>a.root.position,eligible:a=>ai.available(a)})){
+      const offset=a.root.getObjectByName('Udder').position.z*a.root.scale.z;
+      for(const yaw of [Math.PI,Math.PI/2,-Math.PI/2,0,Math.PI*.75,-Math.PI*.75]){
+        const p=new THREE.Vector3(bucket.position.x-Math.sin(yaw)*offset,0,bucket.position.z-Math.cos(yaw)*offset);
+        p.y=ground(p.x,p.z);
+        if(!ai.reachable(a,p))continue;
+        const path=ai.route(a,p);if(!path.length&&distanceXZ(a.root.position,p)>.18)continue;
+        if(!ai.reserve(a,'milk'))break;
+        milkCow=a;a.path=path;milkGoal=p.toArray();milkYaw=yaw;milkWait=0;return;
+      }
+    }
   }
   zone('milk-ground',surface,t=>t===bucketTarget,(t,hit)=>{
     if(milking)return false;
@@ -126,7 +127,21 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
     detachMilk();bucket.position.copy(p);return true;
   });
   shadows.push({object:bucket,rx:.48,rz:.40});
-  function updateMilk(dt){if(!milking)return;milkLevel=Math.min(1,milkLevel+dt/2.6);if(milkLevel===1){detachMilk();cue(bucket,'full');}poseMilk();}
+  function updateMilk(dt){
+    if(!bucket.visible||bucketDragging){if(milkCow)detachMilk();return;}
+    if(milkLevel>=1)return;
+    if(!milkCow){milkRetry-=dt;if(milkRetry<=0){milkRetry=1;findMilkCow();}return;}
+    if(!milkCow.root.visible){detachMilk();return;}
+    if(!milking){
+      milkWait+=dt;point.fromArray(milkGoal);
+      if(ai.approach(milkCow,point,dt)){
+        ai.stop(milkCow);milkCow.root.position.copy(point);milkCow.root.rotation.y=milkYaw;milkCow.root.updateWorldMatrix(true,true);startMilk();
+      }else if(milkWait>35){detachMilk();milkRetry=1;}
+      return;
+    }
+    milkLevel=Math.min(1,milkLevel+dt/2.6);
+    if(milkLevel===1){detachMilk();cue(bucket,'full');}poseMilk();
+  }
 
   // Pump, trough and refill. Animals take turns drinking when water is available.
   const trough=at('Farm water trough',.25,-2.05),pump=addGroup(THREE,trough,'Farm water pump',1.10,0,0);
@@ -170,18 +185,18 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   function reset(){
     exitLay();detachMilk();stopDrink();
     count=0;milkCount=0;shake=0;poseWarehouse();eggs.forEach(e=>e.visible=true);eggDragging=false;layWait=3;
-    bucket.position.copy(bucketHome);milkLevel=0;poseMilk();waterLevel=pumping=0;drinkWait=0;drinkServed=[];poseWater();
+    bucket.position.copy(bucketHome);milkLevel=0;milkRetry=0;bucketDragging=false;poseMilk();waterLevel=pumping=0;drinkWait=0;drinkServed=[];poseWater();
   }
   return {props:{warehouse,bucket,trough,pump},canMoveProp(g){if(g===coop)return !lay&&!eggDragging;return g===trough||g===pump?pumping===0:g!==bucket||!milking;},
     onPropMoved(g){if(g===coop)refreshCoop();if(g===trough){stopDrink();drinkServed=[];}},tapTargets,dragTargets,dropZones,reset,
     update(dt){dt=Math.min(dt,.1);shake=Math.max(0,shake-dt);poseWarehouse();updateLay(dt);updateMilk(dt);updateWater(dt);},
     captureState(){return {eggs:eggs.map(e=>e.visible),count,milkCount,shake,layWait,lay:lay?{hen:lay.hen.i,slot:lay.slot,stage:lay.stage,time:lay.time,from:lay.from}:null,
-      bucket:bucket.position.toArray(),milkLevel,milkCow:milkCow?.i??null,milking,waterLevel,pumping,drinkWait,drinkServed:[...drinkServed],drink:drink?{actor:drink.actor.i,goal:drink.goal,time:drink.time,drinking:drink.drinking}:null};},
+      bucket:bucket.position.toArray(),milkLevel,milkCow:milkCow?.i??null,milking,milkGoal,milkYaw,milkWait,milkRetry,waterLevel,pumping,drinkWait,drinkServed:[...drinkServed],drink:drink?{actor:drink.actor.i,goal:drink.goal,time:drink.time,drinking:drink.drinking}:null};},
     restoreState(s){reset();refreshCoop();if(!s)return;
       eggs.forEach((e,i)=>e.visible=s.eggs?.[i]!==false);count=s.count??0;milkCount=s.milkCount??0;shake=s.shake??0;poseWarehouse();layWait=s.layWait??3;
       if(s.lay&&ai.reserve(actors[s.lay.hen],'lay')){lay={...s.lay,hen:actors[s.lay.hen]};if(lay.stage!=='approach')updateLay(0);}
       bucket.position.fromArray(s.bucket??bucketHome.toArray());milkLevel=s.milkLevel??0;
-      if(s.milkCow!==null&&s.milkCow!==undefined&&ai.reserve(actors[s.milkCow],'milk')){milkCow=actors[s.milkCow];milking=!!s.milking;}poseMilk();
+      if(s.milkCow!==null&&s.milkCow!==undefined&&ai.reserve(actors[s.milkCow],'milk')){milkCow=actors[s.milkCow];milking=!!s.milking;milkGoal=s.milkGoal??milkCow.root.position.toArray();milkYaw=s.milkYaw??milkCow.root.rotation.y;milkWait=s.milkWait??0;}milkRetry=s.milkRetry??0;poseMilk();
       waterLevel=s.waterLevel??0;pumping=s.pumping??0;drinkWait=s.drinkWait??0;drinkServed=s.drinkServed??[];
       if(s.drink&&ai.reserve(actors[s.drink.actor],'drink')){drink={...s.drink,actor:actors[s.drink.actor]};ai.eating(drink.actor,drink.drinking);}poseWater();
     }};
