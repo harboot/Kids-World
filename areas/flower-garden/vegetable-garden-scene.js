@@ -8,6 +8,7 @@ import {createSoftShadows} from '../../core/soft-shadows.js';
 import {addVegetableGardenInventory} from './vegetable-garden-inventory.js';
 import {createVegetableHarvest,addVegetablePlanting} from './vegetable-garden-harvest.js';
 import {addVegetableGardenActions} from './vegetable-garden-actions.js';
+import {vegetableMusic,playVegetableSound} from './vegetable-garden-audio.js';
 import {createGardenBatcher} from './garden-batches.js';
 
 export const vegetableGround=(x,z)=>.25+Math.max(0,Math.abs(x)-21)*.035+
@@ -24,7 +25,7 @@ export const vegetableBeds=Object.freeze([
   {id:'right-rear',x:5.05,z:-6.45,width:5.1,depth:2.7},
 ].map(Object.freeze));
 
-export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reducedMotion,startSceneRide}={}){
+export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reducedMotion,startSceneRide,playCue}={}){
   const sceneId='vegetable-garden';
   scene.name='Vegetable Garden standalone scene';
   scene.background=new THREE.Color(0xbce9ff);
@@ -129,10 +130,11 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
     mesh(round,matte(0xadaf9d),0,s*.31,0,s,.45*s,.7*s,root).rotation.y=i*.7;
     shadows.push({object:root,rx:s,rz:s*.65});
   }
+  const cue=(key,root)=>playVegetableSound(playCue,key,root);
   const inventory=addVegetableGardenInventory(THREE,{scene,surface,template,ground:vegetableGround,mesh,matte,round,box,batchParts,shadows,stones});
-  const harvest=createVegetableHarvest(THREE,{scene,inventory,ground:vegetableGround,template,surface,mesh,matte,round,batchParts});
-  const actions=addVegetableGardenActions(THREE,{inventory,mesh,matte,round,ground:vegetableGround,startSceneRide,harvest});
-  const planting=addVegetablePlanting(THREE,{scene,inventory,harvest,beds:vegetableBeds,ground:vegetableGround,mesh,matte,round,box,batchParts});
+  const harvest=createVegetableHarvest(THREE,{scene,inventory,ground:vegetableGround,template,surface,mesh,matte,round,batchParts,cue});
+  const actions=addVegetableGardenActions(THREE,{inventory,mesh,matte,round,ground:vegetableGround,startSceneRide,harvest,cue});
+  const planting=addVegetablePlanting(THREE,{scene,inventory,harvest,beds:vegetableBeds,ground:vegetableGround,mesh,matte,round,box,batchParts,cue});
   harvest.finishBuild();
   const shadowSystem=createSoftShadows(THREE,{scene,ground:vegetableGround,objects:shadows,
     name:'Vegetable Garden soft shadows',color:0x384c2d,opacity:.3});
@@ -152,10 +154,20 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.12,frequency:1.15});
   function pose(){clouds.pose();poseWind(clock.time,1);}
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  return template.complete({dragTargets:[...clouds.dragTargets,...inventory.dragTargets,...harvest.dragTargets,...planting.dragTargets],dropZones:[...inventory.dropZones,...harvest.dropZones,...planting.dropZones],inventory:{order:inventory.order,surface},tapGuide:true,tapTargets:[...actions.tapTargets,...harvest.tapTargets,...planting.tapTargets],
-    update(dt){if(clock.update(dt))pose();actions.update(dt);harvest.update(dt);planting.update(dt);shadowSystem.update();},
-    reset(){clock.reset();clouds.reset();actions.reset();inventory.reset();harvest.reset();planting.reset();pose();shadowSystem.update();},
-    captureState(){return {time:clock.time,clouds:clouds.captureState(),actions:actions.captureState(),harvest:harvest.captureState(),planting:planting.captureState()};},
-    restoreState(state){clock.restore(Number.isFinite(state?.time)?state.time:0);clouds.restoreState(state?.clouds);actions.restoreState(state?.actions);harvest.restoreState(state?.harvest);planting.restoreState(state?.planting);pose();shadowSystem.update();}
+  const tapTargets=[...actions.tapTargets,...harvest.tapTargets,...planting.tapTargets];
+  const preview=id=>tapTargets.find(t=>t.id==='tap-vegetable-'+id)?.onTap();
+  const previewWater=()=>planting.dropZones.find(z=>z.id==='vegetable-water-left-front').onDrop(planting.dragTargets[0]);
+  const ambientKeys=['birds','breeze','irrigation'];
+  let ambientWait=8,ambientIndex=0;
+  return template.complete({music:vegetableMusic,
+    intro:{duration:5,cameraOffset:[-.65,.32,.4],cues:[
+      {at:.35,run:()=>preview('plant-left-front')},{at:.65,run:previewWater},
+      {at:1,run:()=>preview('tomato-1')},{at:1.55,run:()=>preview('flowers-2')},
+      {at:2.1,run:()=>preview('corn-1')},{at:2.7,run:()=>preview('sparrow-1')},
+    ]},dragTargets:[...clouds.dragTargets,...inventory.dragTargets,...harvest.dragTargets,...planting.dragTargets],dropZones:[...inventory.dropZones,...harvest.dropZones,...planting.dropZones],inventory:{order:inventory.order,surface},tapGuide:true,tapTargets,
+    update(dt){if(clock.update(dt))pose();actions.update(dt);harvest.update(dt);planting.update(dt);ambientWait-=dt;if(ambientWait<=0){const key=ambientKeys[ambientIndex++%ambientKeys.length];cue(key,key==='irrigation'?channel:undefined);ambientWait=9;}shadowSystem.update();},
+    reset(){ambientWait=8;ambientIndex=0;clock.reset();clouds.reset();actions.reset();inventory.reset();harvest.reset();planting.reset();pose();shadowSystem.update();},
+    captureState(){return {time:clock.time,ambientWait,ambientIndex,clouds:clouds.captureState(),actions:actions.captureState(),harvest:harvest.captureState(),planting:planting.captureState()};},
+    restoreState(state){ambientWait=state?.ambientWait??8;ambientIndex=state?.ambientIndex??0;clock.restore(Number.isFinite(state?.time)?state.time:0);clouds.restoreState(state?.clouds);actions.restoreState(state?.actions);harvest.restoreState(state?.harvest);planting.restoreState(state?.planting);pose();shadowSystem.update();}
   });
 }

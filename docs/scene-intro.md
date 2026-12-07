@@ -34,3 +34,13 @@ sunflower growth, butterfly flight, mushrooms and kite flight. Do not invoke
 camera-ride actions from intro cues; the intro owns the camera until gameplay.
 The final fade resets all action clocks, wind and object homes before the
 14-item queue appears. Completion survives scene changes through CORE state.
+
+## Vegetable Garden (Phase 5E)
+
+The five-second assembled garden introduction previews planting and watering
+a carrot, falling tomatoes, a butterfly and blooming flowers, popping corn,
+and a flying sparrow. It uses the existing action sequences and planting
+system without starting the greenhouse camera ride. At full black, the
+normal scene reset clears the preview harvest, planting progress, moved
+objects and action clocks before the queue is mounted. Cancellation also
+cleans the demonstration; completed introductions are remembered by CORE.
