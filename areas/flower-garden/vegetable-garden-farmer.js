@@ -1,17 +1,12 @@
 import {addGroup} from '../../core/geometry.js';
 import {createNpcWalk} from '../../core/humanoid/walk.js';
-import {createAnimalNavigator} from '../../core/animal-navigation.js';
 import {distanceXZ} from '../../core/object-attraction.js';
 import {gardenSideLimit,gardenRightLimit} from './vegetable-garden-inventory.js';
 
-// A single autonomous gardener: visit a visible dry plant, walk around props,
+// A single autonomous gardener: visit a visible dry plant, walk directly through props,
 // pour water, then start that plant's growth. No player-operated watering can.
 export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,template,ground,mesh,matte,round,cue=()=>{}}){
-  const {farmer:root,rig,models,placement,records}=inventory;
-  const actor={root,radius:.32};
-  const navigator=createAnimalNavigator(THREE,{boundary:[[-24,-14],[24,-14],[24,5.8],[-24,5.8]],
-    contains:(x,z,r)=>z>=-14+r&&z<=5.8-r&&x>=-gardenSideLimit(template,z,r)&&x<=gardenRightLimit(template,z,r),
-    heightAt:ground,collision:placement,actors:[actor],step:.42});
+  const {farmer:root,rig,models,records}=inventory;
   const walk=createNpcWalk(rig),arm=rig.joints.get('rightShoulder'),elbow=rig.joints.get('rightElbow');
   const armRest=arm.rotation.clone(),elbowRest=elbow.rotation.clone();
   const can=addGroup(THREE,rig.sockets.get('rightHand'),'Farmer watering can',.08,-.16,.04);
@@ -26,21 +21,11 @@ export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,te
     const center=rec.object.position,shape=rec.shape;
     const reach=(typeof shape==='number'?shape:Math.max(shape?.halfX??.55,shape?.halfZ??.55))+.65;
     const angle=Math.atan2(root.position.x-center.x,root.position.z-center.z);
-    const goals=[];
-    for(let i=0;i<16;i++){
-      const a=angle+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/8;
-      const p={x:center.x+Math.sin(a)*reach,z:center.z+Math.cos(a)*reach};
-      if(navigator.clear(actor,p.x,p.z,true))goals.push(p);
-    }
-    goals.sort((a,b)=>distanceXZ(root.position,a)-distanceXZ(root.position,b));
-    for(const p of goals)if(navigator.line(actor,root.position,p,true))return [p];
-    // Grid route only when the close approach is obstructed. Try the closest
-    // alternatives instead of planning every candidate on every frame.
-    for(const p of goals.slice(0,5)){
-      const path=navigator.route(actor,p,{exact:true,dynamic:true});
-      if(path.length&&distanceXZ(path.at(-1),p)<.16)return path;
-    }
-    return null;
+    // This gardener is intentionally non-solid: any crop can be reached
+    // even when props or other plants fill the entire approach.
+    const z=Math.max(-13.68,Math.min(5.48,center.z+Math.cos(angle)*reach));
+    const x=Math.max(-gardenSideLimit(template,z,.32),Math.min(gardenRightLimit(template,z,.32),center.x+Math.sin(angle)*reach));
+    return [{x,z}];
   }
   function choose(){
     const candidates=records.filter(dry).sort((a,b)=>distanceXZ(root.position,a.object.position)-distanceXZ(root.position,b.object.position));
@@ -73,7 +58,6 @@ export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,te
         if(dist<.001){route.shift();continue;}
         scratch.set(root.position.x+(p.x-root.position.x)*step/dist,0,root.position.z+(p.z-root.position.z)*step/dist);
         scratch.y=ground(scratch.x,scratch.z);
-        if(!navigator.line(actor,root.position,scratch,true)){stop();return;}
         root.rotation.y=Math.atan2(scratch.x-root.position.x,scratch.z-root.position.z);
         root.position.copy(scratch);travel+=step;budget-=step;
         if(step>=dist-.001)route.shift();

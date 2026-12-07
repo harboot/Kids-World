@@ -11,7 +11,7 @@ const slots=[[0,0,-.68],[0,0,0],[0,0,.68]];
 // One bounded pool of independent world-space produce; moving a crop never
 // moves its fallen fruit. Cart displays are separate, reusable visual slots.
 export function createVegetableHarvest(THREE,{scene,inventory,ground,template,surface,cue=()=>{}}){
-  const fruits=[],tapTargets=[],dragTargets=[],dropZones=[],prototypes=new Map();
+  const fruits=[],tapTargets=[],dragTargets=[],dropZones=[],prototypes=new Map(),movingOwners=new Set();
   const scratch=new THREE.Vector3(),world=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3();
   const cart=inventory.cart, cargo={object:cart,contents:cart.getObjectByName('Harvest contents'),types:[],visuals:[]};
   let travel=0,departing=false,fullDelay=0;
@@ -81,6 +81,8 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     f.target=target;fruits.push(f);dragTargets.push(target);if(canRegrow){source.scale.copy(sourceScale).multiplyScalar(.14);source.visible=false;}
     return f;
   }
+  const ownerMovable=f=>f.state==='branch'&&(!f.watered||f.growth<f.duration);
+  function setOwnerDragging(owner,active){if(active)movingOwners.add(owner);else movingOwners.delete(owner);}
   function needsWater(owner){return fruits.some(f=>f.owner===owner&&f.canRegrow&&f.state==='branch'&&!f.watered&&owner.visible);}
   function water(owner){
     const f=fruits.find(f=>f.owner===owner&&f.canRegrow&&f.state==='branch'&&!f.watered&&owner.visible);
@@ -157,6 +159,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     }
   }
   function reset(){
+    movingOwners.clear();
     for(const f of fruits){
       f.state='branch';f.time=0;f.delay=0;f.dragging=false;
       f.growth=0;f.watered=false;f.source.visible=!f.canRegrow;f.object.visible=false;f.object.scale.copy(f.fullScale);if(f.canRegrow)f.source.scale.copy(f.sourceScale).multiplyScalar(.14);
@@ -178,10 +181,10 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     }
     refreshCargo();
   }
-  return {getOrders:()=>orders,register,release,needsWater,water,finishBuild,tapTargets,dragTargets,dropZones,reset,captureState,restoreState,
+  return {getOrders:()=>orders,register,release,ownerMovable,setOwnerDragging,needsWater,water,finishBuild,tapTargets,dragTargets,dropZones,reset,captureState,restoreState,
     update(dt){
       for(const f of fruits){
-        if(f.canRegrow&&f.watered&&f.state==='branch'&&f.owner.visible){
+        if(f.canRegrow&&f.watered&&f.state==='branch'&&f.owner.visible&&!movingOwners.has(f.owner)){
           f.growth=Math.min(f.duration,f.growth+dt);
           f.source.scale.copy(f.sourceScale).multiplyScalar(.14+.86*clamp(f.growth/f.duration));
           if(f.growth===f.duration&&!f.manualRelease)release(f);
@@ -255,7 +258,8 @@ export function addVegetablePlanting(THREE,{scene,inventory,harvest,ground,mesh,
       canRegrow:false,landingOnPlot:true,onFailed(){p.state='ripe';pose(p);},onCollected(){p.state='empty';p.growth=0;pose(p);}});
     p.fruit=f;plots.push(p);
     // Keep ripe produce with its plot until collected; otherwise the plot can be moved.
-    rec.target.enabled=()=>p.state!=='harvest';
+    rec.target.enabled=()=>p.state==='empty'||p.state==='growing';
+    rec.target.onDragState=active=>{p.dragging=active;};
   }
   function needsWater(root){return plots.some(p=>p.root===root&&root.visible&&p.state==='empty');}
   function water(root){
@@ -268,11 +272,11 @@ export function addVegetablePlanting(THREE,{scene,inventory,harvest,ground,mesh,
     const k=p.state==='growing'?.16+.84*clamp(p.growth/GROWTH_SECONDS):1;
     p.crop.scale.setScalar(k*p.fullScale);p.crop.position.y=.29+(p.baseY-.29)*k;
   }
-  function reset(){for(const p of plots){p.state='empty';p.growth=0;pose(p);}}
+  function reset(){for(const p of plots){p.state='empty';p.growth=0;p.dragging=false;pose(p);}}
   reset();
   return {needsWater,water,reset,
     update(dt){
-      for(const p of plots)if(p.state==='growing'&&p.root.visible){
+      for(const p of plots)if(p.state==='growing'&&p.root.visible&&!p.dragging){
         p.growth=Math.min(GROWTH_SECONDS,p.growth+dt);
         if(p.growth===GROWTH_SECONDS){p.state='ripe';cue('ripe',p.root);}pose(p);
       }

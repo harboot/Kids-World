@@ -30,6 +30,11 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
     tapTargets.push({id:'tap-'+target.id,sceneId:'vegetable-garden',object,enabled:()=>object.visible&&!timeline.active&&!dragging&&available(),onTap:()=>c.start()});
     return c;
   }
+  function lockRipeOwner(rec,fruit){
+    const enabled=rec.target.enabled,onDrag=rec.target.onDragState;
+    rec.target.enabled=()=>enabled()&&harvest.ownerMovable(fruit);
+    rec.target.onDragState=active=>{onDrag(active);harvest.setOwnerDragging(rec.object,active);};
+  }
   function registerFruit(rec,name,landingAngle=0){
     return harvest.register({id:rec.target.id+'-0',type:rec.kind==='tree'?rec.object.userData.fruitType:rec.kind,manualRelease:rec.kind==='tree',
       source:rec.object.getObjectByName(name),owner:rec.object,landingAngle});
@@ -40,6 +45,7 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
     setup(rec,2.0,t=>{
       for(const {o,r} of shake)o.rotation.z=r.z+.12*Math.sin(t*24)*pulse(t,0,1.3);
     },{available:()=>drop.state==='branch',settle(){resetNodes(shake);}});
+    lockRipeOwner(rec,drop);
   }
   for(const rec of records){
     const root=rec.object, get=n=>root.getObjectByName(n), group=n=>rests(matching(root,n));
@@ -51,6 +57,7 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
       const crown=group('Apple tree crown');
       setup(rec,1.4,t=>{for(const {o,r} of crown)o.rotation.z=r.z+.10*Math.sin(t*22)*pulse(t,0,1.4);},
         {available:()=>drop.state==='branch'&&drop.watered&&drop.growth>=drop.duration,begin:()=>harvest.release(drop,.38),settle:()=>resetNodes(crown)});
+      lockRipeOwner(rec,drop);
       continue;
     }
     if(rec.kind==='corn'){fruitAction(rec,'Corn ear','Corn plant',Math.PI/2);continue;}
@@ -114,6 +121,17 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
       },{settle(){resetNodes(rest);for(const w of wings)resetNodes(w);}}));
     }
   }
+  // First-person viewpoint in front of the farmer's face. The existing
+  // ride controller handles smooth entry, exit, and cancellation.
+  const farmer=inventory.farmer;
+  tapTargets.push({id:'tap-vegetable-farmer',sceneId:'vegetable-garden',object:farmer,
+    enabled:()=>farmer.visible&&typeof startSceneRide==='function',
+    onTap:()=>startSceneRide?.({duration:14,transition:1.6,sample(eye,look){
+      if(!farmer.visible)return false;
+      const x=Math.sin(farmer.rotation.y),z=Math.cos(farmer.rotation.y);
+      eye.set(farmer.position.x+x*.36,farmer.position.y+1.92,farmer.position.z+z*.36);
+      look.set(eye.x+x*5,eye.y-.7,eye.z+z*5);return true;
+    }})===true});
   return {tapTargets,update(dt){for(const c of controllers)if(c.timeline.active)c.update(dt);},
     reset(){for(const c of controllers)c.reset();},
     captureState(){return Object.fromEntries(controllers.filter(c=>c.timeline.active).map(c=>[c.rec.target.id,c.capture()]));},

@@ -43,7 +43,6 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
   const farmer=addGroup(THREE,scene,'Garden farmer',-4.5,ground(-4.5,2.6),2.6);
   farmer.scale.setScalar(1.25);
   const rig=models.farmer(farmer),farmerHome=farmer.position.clone();
-  placement.register(farmer,.48);
   shadows.push({object:farmer,rx:.55,rz:.43});
   const dragTargets=[],byTarget=new Map();
   // Tall props stay away from the near edge so children can see the whole model.
@@ -96,7 +95,7 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
     onDrop(t,hit){
       if(t===cartTarget){cartTarget.constrainPosition(cart.position);cart.rotation.y=cartRoadHeading(cartDockZ);return true;}
       const rec=byTarget.get(t);
-      if(!rec||!hit?.point)return false;
+      if(!rec||!hit?.point||rec.object.visible&&rec.target.enabled?.()===false)return false;
       const p=rec.shape?placement.resolve(rec.object,hit.point,{margin:rec.margin,constrainPosition:rec.constrain}):rec.constrain(hit.point.clone());
       if(!p)return false;
       rec.object.position.copy(p);rec.object.updateMatrixWorld(true);return true;

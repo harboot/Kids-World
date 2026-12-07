@@ -1,5 +1,5 @@
 {
-  "version": "54fa245e41be0f05c15b7399b10a26ac9f6bfa74ba56c1ea0ab36ed0562d9876",
+  "version": "436077689d13496efde68a1f945923de5cb61ef64990f74ef284e9bb3effc5d8",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "3aac0acb7919cfffe7a14b20877ddaea39af3e2304a8c3d34069123917a1154a"
+      "revision": "cebf470ae522a4dd3a9a7749f0c5909fd25413499fda13b6c608ff0623655356"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -143,7 +143,7 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-actions.js",
-      "revision": "8ad0e0ee92f0486d23d6edc5e00469dd0657cf65fdded15e0f53afae4cab80dc"
+      "revision": "e4f5b7d30b60ddbb4fb42bd0eeccb08450f3a7ac9e89deadd9c68865ea087e7b"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-audio.js",
@@ -155,15 +155,15 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-farmer.js",
-      "revision": "b4a88e1b57791e6961614e0c43a29279820004d41287a5605164113ab9dda01d"
+      "revision": "918c73d859c78d8afe6f7fadc8a9125a33d8a5ffa67462bf8c061d380dc96916"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-harvest.js",
-      "revision": "1ca4368e97e41784f44c5a511dc0977f4c39eb7f83b2e8444a4d41917b56cd32"
+      "revision": "8177c8bc2a4ac8afe1710def6cf78eea8343666c7cc6da29d2a798e0c9c62074"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-inventory.js",
-      "revision": "9071b879325db5b306769173298ecee43aab98083e84d24afb6d6b133108145e"
+      "revision": "e2788d149f0c7a7baa4a05f689423bf699be75eb92ae03a1b416f63b114b5c8a"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-models.js",
@@ -471,7 +471,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "a774d2b59a78523f577ae4c5b5738bbd4ddbbe7d0362145fd4f3c53200b7f422"
+      "revision": "c4f2eb612642e84005aecf655ba0103c45bf9f670617436b3d64bb9f87a2de0d"
     },
     {
       "path": "./manifest.webmanifest",

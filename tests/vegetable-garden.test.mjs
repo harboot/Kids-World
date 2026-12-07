@@ -9,13 +9,14 @@ import {createTapGuideProjector} from '../core/tap-guide.js';
 import {createDragDrop} from '../core/drag-drop.js';
 import {cartRoadX} from '../areas/flower-garden/vegetable-garden-inventory.js';
 import {cameraAnglePose} from '../core/scene-camera.js';
+import {createSceneRide} from '../core/scene-ride.js';
 
 test('Vegetable Garden retains three movable soil plots, dry play terrain and wide framing',()=>{
   const r=createVegetableGardenScene(THREE),s=r.scene;
   assert.equal(r.config.id,'vegetable-garden');
   assert.equal(r.config.title,'Vegetable Garden');
   assert.equal(r.objectQueue.length,19);
-  assert.equal(r.tapTargets.length,16);
+  assert.equal(r.tapTargets.length,17);
   assert.equal(r.dragTargets.length,33);
   const beds=r.objectQueue.filter(i=>i.id.startsWith('vegetable-plot-')).map(i=>i.object);
   assert.equal(beds.length,3);
@@ -205,14 +206,21 @@ test('Farmer replans when a dry plant is moved and restores watering without rep
   advance(r,3);advance(fresh,3);assert.deepEqual(fresh.captureState().harvest,r.captureState().harvest);
   r.reset();assert.equal(r.captureState().farmer.mode,'idle');assert.ok(r.captureState().harvest.fruits.every(f=>!f.watered&&f.growth===0));
 });
-test('Fruit stays on ground when its plant moves and requires another watering after collection',()=>{
-  const {r,root}=placedGarden();advance(r,150);
-  const fruit=drag(r,'move-vegetable-harvest-vegetable-tomato-1-0'),source=root('tomato-1').getObjectByName('Tomato fruit 1');
-  assert.ok(fruit.enabled());const p=fruit.object.position.clone();
-  assert.ok(r.dropZones[0].onDrop(drag(r,'vegetable-tomato-1'),{point:new THREE.Vector3(-7,.25,1)}));
-  assert.ok(fruit.object.position.equals(p));assert.ok(cartZone(r).onDrop(fruit));advance(r,.4);
+test('Growing crop moves with its fruit; mature crop is locked while harvested fruit can move and regrow',()=>{
+  const {r,root}=placedGarden();
+  const plant=drag(r,'vegetable-tomato-1'),fruit=drag(r,'move-vegetable-harvest-vegetable-tomato-1-0'),source=root('tomato-1').getObjectByName('Tomato fruit 1');
+  for(let i=0;i<6000&&!fruitState(r,'vegetable-tomato-1-0').watered;i++)r.update(1/60);
+  assert.ok(plant.enabled());assert.ok(!fruit.enabled());
+  assert.ok(r.dropZones[0].onDrop(plant,{point:new THREE.Vector3(-7,.25,1)}));
+  plant.onDragState(true);const growth=fruitState(r,'vegetable-tomato-1-0').growth;
+  advance(r,40);assert.equal(fruitState(r,'vegetable-tomato-1-0').growth,growth);
+  plant.onDragState(false);advance(r,40);
+  assert.ok(fruit.enabled());assert.equal(plant.enabled(),false);
+  const p=plant.object.position.clone();
+  assert.equal(r.dropZones[0].onDrop(plant,{point:new THREE.Vector3(7,.25,1)}),false);
+  assert.ok(plant.object.position.equals(p));assert.ok(cartZone(r).onDrop(fruit));advance(r,.4);
   const f=fruitState(r,'vegetable-tomato-1-0');assert.equal(f.watered,false);assert.equal(f.growth,0);assert.equal(source.visible,false);
-  advance(r,70);assert.ok(fruit.enabled(),'farmer rewaters and harvests again');
+  assert.ok(plant.enabled());advance(r,70);assert.ok(fruit.enabled(),'farmer rewaters and harvests again');
 });
 test('Actual raycast gestures drag a ripe giant fruit into the cart on landscape screens',()=>{
   const {r}=placedGarden();advance(r,150);
@@ -323,4 +331,33 @@ test('Cart is unavailable before box placement and the two snails move together 
   assert.ok(tap('snail-1').onTap());advance(s,1);assert.ok(a.position.x<ax&&b.position.x>bx);
   advance(s,2);assert.ok(a.position.x>ax&&b.position.x<bx);
   advance(s,5.1);assert.equal(a.position.x,ax);assert.equal(b.position.x,bx);
+});
+
+test('Farmer walks directly through blocking props and continues watering',()=>{
+  const {r,root}=placedGarden();
+  // One greenhouse is deliberately centered between the farmer and closest dry plot.
+  const farmer=r.scene.getObjectByName('Garden farmer'),plot=root('plot-carrot');
+  farmer.position.set(plot.position.x,.25,plot.position.z+3);
+  root('greenhouse').position.copy(plot.position).add(new THREE.Vector3(0,0,1.5));
+  let crossed=false;
+  for(let i=0;i<6000;i++){
+    r.update(1/60);
+    if(Math.abs(farmer.position.x-plot.position.x)<.5&&Math.abs(farmer.position.z-(plot.position.z+1.5))<.2)crossed=true;
+  }
+  assert.ok(crossed,'farmer crosses the greenhouse footprint');
+  assert.ok(r.captureState().planting.plots.every(p=>p.state!=='empty'));
+});
+test('Farmer tap follows a moving first-person view and the CORE ride restores original camera',()=>{
+  const camera=new THREE.PerspectiveCamera(),home=new THREE.Vector3(0,6.8,10.5);camera.position.copy(home);
+  const ride=createSceneRide(THREE,{camera});
+  const {r,tap}=placedGarden({startSceneRide:config=>ride.start(config)});
+  assert.ok(tap('farmer').onTap());assert.ok(ride.active);
+  const farmer=r.scene.getObjectByName('Garden farmer');
+  for(let i=0;i<120;i++){r.update(1/60);ride.update(1/60);}
+  const delta=camera.position.clone().sub(farmer.position);
+  assert.ok(Math.abs(delta.y-1.92)<.01);assert.ok(Math.abs(Math.hypot(delta.x,delta.z)-.36)<.01);
+  const old=camera.position.clone();
+  for(let i=0;i<90;i++){r.update(1/60);ride.update(1/60);}
+  assert.ok(camera.position.distanceTo(old)>.05);
+  ride.cancel();assert.ok(camera.position.equals(home));assert.equal(ride.active,false);
 });
