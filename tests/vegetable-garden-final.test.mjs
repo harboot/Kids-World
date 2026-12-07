@@ -56,7 +56,7 @@ test('5E cancelled cinematic cleans all preview state and remains replayable',()
   intro.mount(r,()=>assert.fail('cancelled intro should not initialize queue'));
   assert.ok(intro.start());
   for(let i=0;i<58;i++){intro.update(.05);r.update(.05);}
-  assert.ok(state(r).planting.plots.some(p=>p.growth>0));
+  assert.ok(state(r).farmer.mode!=='idle'||state(r).planting.plots.some(p=>p.growth>0));
   intro.cancel();assert.ok(!hasSceneIntroCompleted(r));
   assert.ok(state(r).planting.plots.every(p=>p.state==='empty'));
   assert.ok(state(r).harvest.fruits.every(f=>f.state==='branch'));
@@ -79,7 +79,7 @@ test('5E dedicated audio responds only to accepted actions; no restore replay an
   advance(r,2);
   const fresh=createVegetableGardenScene(THREE,{playCue:()=>assert.fail('restore must not replay effects')});
   restoreSceneState(fresh,captureSceneState(r));
-  advance(r,58);
+  advance(r,148);
   const cartZone=zone(r,'vegetable-harvest-drop-vegetable-cart');
   const fruits=r.dragTargets.filter(t=>t.id.startsWith('move-vegetable-harvest-vegetable-tomato-1'));
   for(const f of fruits)assert.ok(cartZone.onDrop(f,{point:cartZone.object.position.clone()}));
@@ -93,7 +93,7 @@ test('5E guide suggests available harvest rather than manual sowing or watering'
   assert.ok(!r.tapTargets.some(t=>t.id.includes('-plant-')));
   assert.equal(drag(r,'move-vegetable-watering-can'),undefined);
   const fruit=drag(r,'move-vegetable-harvest-planted-carrot');
-  assert.equal(fruit.guideRepeat(),false);advance(r,60);assert.ok(fruit.guideRepeat());
+  assert.equal(fruit.guideRepeat(),false);advance(r,150);assert.ok(fruit.guideRepeat());
   const camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};

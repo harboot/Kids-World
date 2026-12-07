@@ -5,7 +5,7 @@ import {cartRoadX,cartRoadHeading,cartDockZ,gardenSideLimit,gardenRightLimit} fr
 import {createCarrotBuilder} from './rabbit-hill-carrots.js';
 
 const sceneId='vegetable-garden',capacity=3,clamp=x=>Math.max(0,Math.min(1,x));
-export const GROWTH_SECONDS=8;
+export const GROWTH_SECONDS=8/.3;
 const slots=[[0,0,-.68],[0,0,0],[0,0,.68]];
 
 // One bounded pool of independent world-space produce; moving a crop never
@@ -15,6 +15,13 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
   const scratch=new THREE.Vector3(),world=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3();
   const cart=inventory.cart, cargo={object:cart,contents:cart.getObjectByName('Harvest contents'),types:[],visuals:[]};
   let travel=0,departing=false,fullDelay=0;
+  const orderTypes=['carrot','watermelon','peanut','apple','tomato','corn','pumpkin','eggplant'];
+  let orderRound=0,orders=orderTypes.slice(0,3);
+  function fulfill(){
+    for(const type of cargo.types){const i=orders.indexOf(type);if(i>=0)orders[i]=null;}
+
+  }
+
   const wheels=[];cart.traverse(o=>{if(o.name==='Cart wheel')wheels.push(o);});
   const dock=()=>{cart.position.set(cartRoadX(cartDockZ),ground(cartRoadX(cartDockZ),cartDockZ),cartDockZ);cart.rotation.y=cartRoadHeading(cartDockZ);};
   dock();
@@ -44,8 +51,10 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
       return;
     }
     const was=travel;travel+=dt;
-    if(was<frontTime&&travel>=frontTime){cargo.types.length=0;refreshCargo();cue('empty',cart);}
-    if(travel>=tripTime){departing=false;travel=0;fullDelay=0;for(const w of wheels)w.rotation.x=0;}
+    if(was<frontTime&&travel>=frontTime){fulfill();cargo.types.length=0;refreshCargo();cue('empty',cart);}
+    if(travel>=tripTime){
+    if(orders.every(type=>type===null)){orderRound++;orders=Array.from({length:3},(_,i)=>orderTypes[(orderRound*3+i)%orderTypes.length]);}
+      departing=false;travel=0;fullDelay=0;for(const w of wheels)w.rotation.x=0;}
     poseCart();
   }
   function register({id,type,source,owner,landingAngle=0,landingOnPlot=false,onCollected=()=>{},onFailed=()=>{},canRegrow=true}){
@@ -63,7 +72,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     const cargoScale=Math.min(1,.64*cart.scale.x/Math.max(size.x,size.y,size.z));
     if(!prototypes.has(type))prototypes.set(type,{object,landingAngle,cargoScale,landingHeight});
     const f={id,type,source,owner,object,landingHeight,landingAngle,landingOnPlot,radius,fullScale,sourceScale,cargoScale,onCollected,onFailed,canRegrow,
-      state:'branch',time:0,delay:0,growth:0,watered:false,duration:GROWTH_SECONDS+(fruits.length%5)*.65,start:new THREE.Vector3(),end:new THREE.Vector3(),dragging:false};
+      state:'branch',time:0,delay:0,growth:0,watered:false,duration:GROWTH_SECONDS+(fruits.length%5)*.65/.3,start:new THREE.Vector3(),end:new THREE.Vector3(),dragging:false};
     const target={id:'move-vegetable-harvest-'+id,sceneId,object,guideGesture:'drag',
       enabled:()=>f.state==='ground',
       onDragState(active){f.dragging=active;},
@@ -152,15 +161,15 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
       f.state='branch';f.time=0;f.delay=0;f.dragging=false;
       f.growth=0;f.watered=false;f.source.visible=!f.canRegrow;f.object.visible=false;f.object.scale.copy(f.fullScale);if(f.canRegrow)f.source.scale.copy(f.sourceScale).multiplyScalar(.14);
     }
-    cargo.types.length=0;refreshCargo();departing=false;travel=0;fullDelay=0;for(const w of wheels)w.rotation.x=0;dock();
+    orderRound=0;orders=orderTypes.slice(0,3);cargo.types.length=0;refreshCargo();departing=false;travel=0;fullDelay=0;for(const w of wheels)w.rotation.x=0;dock();
   }
   function captureState(){
     return {fruits:fruits.map(f=>({id:f.id,state:f.state,time:f.time,delay:f.delay,start:f.start.toArray(),end:f.end.toArray(),
-      growth:f.growth,watered:f.watered,slot:f.slot,object:captureTransform(f.object)})),cart:{types:[...cargo.types],departing,travel,fullDelay}};
+      growth:f.growth,watered:f.watered,slot:f.slot,object:captureTransform(f.object)})),cart:{types:[...cargo.types],departing,travel,fullDelay},orderRound,orders:[...orders]};
   }
   function restoreState(state){
     reset();if(!state)return;
-    cargo.types=(state.cart?.types??[]).slice(0,capacity);departing=!!state.cart?.departing;travel=state.cart?.travel??0;fullDelay=state.cart?.fullDelay??0;poseCart();
+    orderRound=state.orderRound??0;orders=state.orders?.slice()??orderTypes.slice(0,3);cargo.types=(state.cart?.types??[]).slice(0,capacity);departing=!!state.cart?.departing;travel=state.cart?.travel??0;fullDelay=state.cart?.fullDelay??0;poseCart();
     for(const f of fruits){
       const data=state.fruits?.find(d=>d.id===f.id);if(!data)continue;
       f.state=data.state;f.time=data.time;f.delay=data.delay;f.start.fromArray(data.start);f.end.fromArray(data.end);
@@ -169,7 +178,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     }
     refreshCargo();
   }
-  return {register,release,needsWater,water,finishBuild,tapTargets,dragTargets,dropZones,reset,captureState,restoreState,
+  return {getOrders:()=>orders,register,release,needsWater,water,finishBuild,tapTargets,dragTargets,dropZones,reset,captureState,restoreState,
     update(dt){
       for(const f of fruits){
         if(f.canRegrow&&f.watered&&f.state==='branch'&&f.owner.visible){

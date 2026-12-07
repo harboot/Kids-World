@@ -67,7 +67,7 @@ export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,te
       retry-=dt;if(retry<=0)choose();return;
     }
     if(mode==='walk'){
-      let budget=dt*3.2,travel=0;
+      let budget=dt*1.6,travel=0;
       while(route.length&&budget>1e-8){
         const p=route[0],dist=distanceXZ(root.position,p),step=Math.min(dist,budget);
         if(dist<.001){route.shift();continue;}

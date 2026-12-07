@@ -132,6 +132,17 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       for (const button of explorationButtons) button.disabled = explorationFade.active || (button.id === 'scene-camera' ? sceneIntro.waiting : Number(game.querySelector('#scene-position').textContent.split('/')[1]) <= 1);
     },
   });
+  const orderPanel=game.querySelector('#harvest-orders');
+  const orderIcons={carrot:'🥕',watermelon:'🍉',peanut:'🥜',apple:'🍎',tomato:'🍅',corn:'🌽',pumpkin:'🎃',eggplant:'🍆'};
+  let orderKey='';
+  function syncHarvestOrders(targets){
+    if(!orderPanel)return;
+    const orders=targets?.getHarvestOrders?.();
+    orderPanel.hidden=!orders||sceneIntro.waiting||sceneIntro.active;
+    if(!orders)return;
+    const key=JSON.stringify(orders);if(key===orderKey)return;orderKey=key;
+    Array.from(orderPanel.children).forEach((slot,i)=>{const type=orders[i];slot.textContent=orderIcons[type]??'';slot.setAttribute('aria-label',type??'Delivered');});
+  }
   const introOverlay=game.querySelector('#scene-intro-fade');
   const scenePlay=game.querySelector('#scene-play');
   const sceneIntro=createSceneIntro({
@@ -169,6 +180,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       tapGuide.mount(scene?targets:null);
       queuePanel.mount([]);
       sceneIntro.mount(scene?targets:null,()=>queuePanel.mount(scene ? targets?.objectQueue ?? [] : [],targets?.tutorial));
+      syncHarvestOrders(scene?targets:null);
       if (scene) {
         game.dataset.scene = scene.id;
         game.querySelector('#scene-position').textContent = (index + 1) + ' / ' + count;
@@ -561,6 +573,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         queuePanel.hint();tapGuide.hint();
         syncAudioListener();
         if(!sceneIntro.waiting)worlds.update(dt, camera.position, elapsed, { interactiveScene: interactiveScenes.current });
+        syncHarvestOrders(worlds.active?.sceneSession?.current);
         sceneRide.update(dt);
         syncAudioListener();
         if (worlds.active !== visit || terminal) return;

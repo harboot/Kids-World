@@ -147,17 +147,17 @@ test('Unplaced and placed dry fruits cannot grow until the farmer pours water',(
   const {r:placed,root,tap}=placedGarden(),source=root('tomato-1').getObjectByName('Tomato fruit 1');
   assert.equal(source.visible,false);assert.ok(tap('tomato-1').onTap());
   advance(placed,.5);assert.equal(source.visible,false);
-  let watered=false;for(let i=0;i<2400;i++){placed.update(1/60);const f=fruitState(placed,'vegetable-tomato-1-0');
+  let watered=false;for(let i=0;i<6000;i++){placed.update(1/60);const f=fruitState(placed,'vegetable-tomato-1-0');
     if(f.watered){watered=true;assert.ok(source.visible&&source.scale.x<.3);break;}}
   assert.ok(watered,'farmer visits tomato');advance(placed,3);
   assert.ok(source.visible&&source.scale.x>.14&&source.scale.x<1);
-  advance(placed,10);assert.equal(fruitState(placed,'vegetable-tomato-1-0').state,'ground');
+  advance(placed,40);assert.equal(fruitState(placed,'vegetable-tomato-1-0').state,'ground');
 });
 test('Autonomous gardener waters every placed crop and both flower groups, with no manual targets',()=>{
   const {r}=placedGarden();assert.ok(!r.dragTargets.some(t=>t.id.includes('watering-can')));
   assert.ok(!r.dropZones.some(z=>z.id.startsWith('vegetable-water-')));
   const seen=new Set(),pours=new Set();
-  for(let i=0;i<3600;i++){r.update(1/60);const s=r.captureState();
+  for(let i=0;i<9000;i++){r.update(1/60);const s=r.captureState();
     if(s.farmer.target)seen.add(s.farmer.target);
     if(s.farmer.mode==='pour'){pours.add(s.farmer.target);assert.ok(r.scene.getObjectByName('Farmer watering can').visible);}
     for(const f of s.harvest.fruits.filter(f=>f.id.startsWith('vegetable-')))if(!f.watered)assert.equal(f.growth,0);
@@ -187,7 +187,7 @@ test('Greenhouse camera ride, scarecrow, well, flowers and snails retain indepen
   assert.ok(root('sparrows').getObjectByName('Flock sparrow 1').position.y>1);
   assert.ok(root('snail-1').getObjectByName('Snail retractable body').scale.x<.3);
   advance(r,2.3);assert.ok(root('well').getObjectByName('Well bucket water').visible);
-  advance(r,4);assert.equal(root('greenhouse').getObjectByName('Greenhouse door hinge').rotation.y,0);
+  advance(r,6);assert.equal(root('greenhouse').getObjectByName('Greenhouse door hinge').rotation.y,0);
   assert.equal(root('sparrows').getObjectByName('Flock sparrow 1').position.y,0);
 });
 test('Farmer replans when a dry plant is moved and restores watering without replaying effects',()=>{
@@ -203,16 +203,16 @@ test('Farmer replans when a dry plant is moved and restores watering without rep
   r.reset();assert.equal(r.captureState().farmer.mode,'idle');assert.ok(r.captureState().harvest.fruits.every(f=>!f.watered&&f.growth===0));
 });
 test('Fruit stays on ground when its plant moves and requires another watering after collection',()=>{
-  const {r,root}=placedGarden();advance(r,60);
+  const {r,root}=placedGarden();advance(r,150);
   const fruit=drag(r,'move-vegetable-harvest-vegetable-tomato-1-0'),source=root('tomato-1').getObjectByName('Tomato fruit 1');
   assert.ok(fruit.enabled());const p=fruit.object.position.clone();
   assert.ok(r.dropZones[0].onDrop(drag(r,'vegetable-tomato-1'),{point:new THREE.Vector3(-7,.25,1)}));
   assert.ok(fruit.object.position.equals(p));assert.ok(cartZone(r).onDrop(fruit));advance(r,.4);
   const f=fruitState(r,'vegetable-tomato-1-0');assert.equal(f.watered,false);assert.equal(f.growth,0);assert.equal(source.visible,false);
-  advance(r,35);assert.ok(fruit.enabled(),'farmer rewaters and harvests again');
+  advance(r,70);assert.ok(fruit.enabled(),'farmer rewaters and harvests again');
 });
 test('Actual raycast gestures drag a ripe giant fruit into the cart on landscape screens',()=>{
-  const {r}=placedGarden();advance(r,60);
+  const {r}=placedGarden();advance(r,150);
   const camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};
@@ -263,7 +263,7 @@ test('Vegetable Garden closer camera and larger props retain safe placement acro
 });
 
 test('All three plots grow giant harvests, cart carries three larger fruits and returns empty',()=>{
-  const {r,tap}=placedGarden();advance(r,60);
+  const {r,tap}=placedGarden();advance(r,150);
   const cart=cartZone(r).object,home=cart.position.clone();
   for(const id of ['carrot','watermelon','peanut']){
     assert.equal(plotState(r,id),'harvest');
@@ -280,6 +280,20 @@ test('All three plots grow giant harvests, cart carries three larger fruits and 
   const snapshot=captureSceneState(r),fresh=createVegetableGardenScene(THREE);restoreSceneState(fresh,snapshot);
   assert.deepEqual(fresh.captureState().harvest.cart,r.captureState().harvest.cart);
   advance(r,2.6);assert.ok(cart.position.z>8);assert.equal(r.captureState().harvest.cart.types.length,3);
-  advance(r,1.5);assert.ok(cart.position.z<-20);assert.deepEqual(r.captureState().harvest.cart.types,[]);
-  advance(r,7);assert.ok(cart.position.distanceTo(home)<1e-6);assert.ok(tap('cart').enabled());
+  advance(r,1.5);assert.ok(cart.position.z<-20);assert.deepEqual(r.captureState().harvest.cart.types,[]);assert.deepEqual(r.getHarvestOrders(),[null,null,null]);
+  advance(r,7);assert.ok(cart.position.distanceTo(home)<1e-6);assert.ok(tap('cart').enabled());assert.deepEqual(r.getHarvestOrders(),['apple','tomato','corn']);
+});
+
+test('Partial orders persist after unmatched cargo and across restore',()=>{
+  const {r,tap}=placedGarden();advance(r,150);
+  for(const id of ['planted-carrot','planted-watermelon','vegetable-tomato-1-0']){
+    assert.ok(cartZone(r).onDrop(drag(r,'move-vegetable-harvest-'+id)));advance(r,.4);
+  }
+  advance(r,15);
+  assert.deepEqual(r.getHarvestOrders(),[null,null,'peanut']);
+  const fresh=createVegetableGardenScene(THREE);restoreSceneState(fresh,captureSceneState(r));
+  assert.deepEqual(fresh.getHarvestOrders(),[null,null,'peanut']);
+  assert.ok(cartZone(r).onDrop(drag(r,'move-vegetable-harvest-planted-peanut')));advance(r,.4);
+  assert.ok(tap('cart').enabled());tap('cart').onTap();advance(r,15);
+  assert.deepEqual(r.getHarvestOrders(),['apple','tomato','corn']);
 });

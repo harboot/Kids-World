@@ -145,7 +145,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   const preview=id=>tapTargets.find(t=>t.id==='tap-vegetable-'+id)?.onTap();
   const ambientKeys=['birds','breeze','irrigation'];
   let ambientWait=8,ambientIndex=0;
-  return template.complete({music:vegetableMusic,
+  return {...template.complete({music:vegetableMusic,
     intro:{duration:5,cameraOffset:[-.65,.32,.4],cues:[
 
       {at:1,run:()=>preview('cart')},{at:1.55,run:()=>preview('flowers-2')},
@@ -155,5 +155,5 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
     reset(){ambientWait=8;ambientIndex=0;clock.reset();clouds.reset();actions.reset();inventory.reset();harvest.reset();planting.reset();farmer.reset();pose();shadowSystem.update();},
     captureState(){return {time:clock.time,ambientWait,ambientIndex,clouds:clouds.captureState(),actions:actions.captureState(),harvest:harvest.captureState(),planting:planting.captureState(),farmer:farmer.captureState()};},
     restoreState(state){ambientWait=state?.ambientWait??8;ambientIndex=state?.ambientIndex??0;clock.restore(Number.isFinite(state?.time)?state.time:0);clouds.restoreState(state?.clouds);actions.restoreState(state?.actions);harvest.restoreState(state?.harvest);planting.restoreState(state?.planting);farmer.restoreState(state?.farmer);pose();shadowSystem.update();}
-  });
+  }),getHarvestOrders:harvest.getOrders};
 }

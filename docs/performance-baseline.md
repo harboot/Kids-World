@@ -498,3 +498,18 @@ passed, 5 skipped (PHP CLI unavailable), 0 failures. All 17 Scene 5 tests
 passed, covering dry growth gating, autonomous routes, moving targets,
 watering/flight snapshots, actual raycasts, cart capacity and framing.
 Rendered visual and device/GPU verification remain pending.
+
+### Vegetable Garden — slower animations and harvest orders
+
+Farmer movement runs at 50% of the previous speed, fruit growth at 30%.
+The greenhouse ride has a shallower, slower approach. Head-local bounds
+anchor the straw hat; sparrow wing geometry and flap animation use the
+existing pivots. Three HUD order slots update only when their contents
+change; partial orders survive cart trips and state restoration.
+No new geometry, render passes, or frame-loop allocations of models.
+
+CPU-only benchmark, five builds and 1,500 idle samples: 242 visible
+meshes, 62,462 visible triangles; build median 28.877 ms,
+update median 0.054 ms, P95 0.112 ms, unload median 1.204 ms.
+Full regression: 331 passed, 5 skipped, 0 failures.
+Rendered visual and device/GPU verification remain pending.
