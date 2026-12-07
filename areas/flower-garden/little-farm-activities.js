@@ -9,7 +9,7 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   const ai=wildlife.activity,actors=ai.actors,cows=actors.filter(a=>a.kind==='cow');
   const tapTargets=[],dragTargets=[],dropZones=[];
   const box=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(.5,.5,1,12);
-  const ring=new THREE.TorusGeometry(1,.035,5,24),eggGeo=new THREE.SphereGeometry(1,12,8);
+  const ring=new THREE.TorusGeometry(1,.035,5,24);
   const part=(g,geo,c,x,y,z,w,h,d)=>mesh(geo,matte(c),x,y,z,w,h,d,g);
   const b=(g,c,x,y,z,w,h,d)=>part(g,box,c,x,y,z,w,h,d);
   const r=(g,c,x,y,z,w,h,d)=>part(g,round,c,x,y,z,w,h,d);
@@ -22,22 +22,30 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   const zone=(id,object,accepts,onDrop)=>dropZones.push({id:'farm-'+id,sceneId,object,accepts,onDrop});
   const register=(g,footprint,rx,rz)=>{ai.placement.register(g,footprint);shadows.push({object:g,rx,rz});};
 
-  // Eggs are pooled in the coop rack; collected eggs and milk are displayed in the warehouse.
+  // Eggs are pooled in the coop rack; collected eggs and milk are counted in the closed warehouse.
   const coop=scene.getObjectByName('Chicken coop');
   const eggs=[];coop.traverse(o=>{if(/^Egg \d-\d$/.test(o.name))eggs.push(o);});
   const warehouse=at('Farm warehouse',0,-13.5);
   b(warehouse,0xc79a6c,0,1.4,-.9,5.8,2.8,.2);
   for(const x of [-2.8,2.8])b(warehouse,0xc79a6c,x,1.4,0,.2,2.8,2.2);
   for(const side of [-1,1])b(warehouse,0xa34d38,side*1.52,3.15,0,3.45,.2,2.7).rotation.z=-side*.35;
-  for(const y of [.35,1.25])b(warehouse,0x9e6c42,0,y,.35,5.5,.16,1.35);
-  const collected=Array.from({length:8},(_,i)=>{const e=part(warehouse,eggGeo,0xfff1d9,-2.3+(i%4)*.53,.67+Math.floor(i/4)*.9,.4,.24,.34,.24);e.name='Collected egg '+(i+1);e.visible=false;return e;});
-  const milkJars=Array.from({length:6},(_,i)=>{const jar=addGroup(THREE,warehouse,'Stored milk '+(i+1),.7+i%3*.65,.53+Math.floor(i/3)*.9,.4);part(jar,cyl,0xfff7df,0,.25,0,.42,.5,.42);part(jar,cyl,0x9eacb6,0,.54,0,.25,.09,.25);jar.visible=false;return jar;});
+  // Closed warehouse: deliveries are counted without rendering stored inventory.
+  b(warehouse,0xc79a6c,0,1.4,1.04,5.8,2.8,.18);
+  for(const x of [-1.02,1.02]){
+    b(warehouse,0x805b40,x,1.02,1.16,1.98,2.02,.10);
+    for(let i=0;i<4;i++)b(warehouse,0xa77950,x-.73+i*.48,1.02,1.23,.045,1.94,.035);
+    b(warehouse,0xd0a16b,x,1.02,1.25,1.92,.10,.06);
+    part(warehouse,round,0xe6b85b,x*.15,1.08,1.28,.08,.08,.08);
+  }
+  let shake=0;
+  function receive(){shake=.65;}
+  function poseWarehouse(){warehouse.rotation.z=shake>0?Math.sin(shake*35)*.055*(shake/.65):0;}
   register(warehouse,{halfX:3,halfZ:1.25},3.1,1.35);
   let count=0,milkCount=0,lay=null,layWait=3,eggDragging=false;
-  const eggTargets=eggs.map((e,i)=>drag('egg-'+i,e,()=>coop.visible&&e.visible,active=>{eggDragging=active;}));
+  const eggTargets=eggs.map((e,i)=>{const t=drag('egg-'+i,e,()=>coop.visible&&e.visible,active=>{eggDragging=active;});t.guideDestination=warehouse;t.guideRepeat=()=>coop.visible&&e.visible;return t;});
   zone('warehouse-egg-drop',warehouse,t=>eggTargets.includes(t),t=>{
     const i=eggTargets.indexOf(t);if(!coop.visible||!eggs[i]?.visible)return false;
-    eggs[i].visible=false;collected[Math.min(count,collected.length-1)].visible=true;count++;layWait=Math.min(layWait,1);cue(warehouse,'egg');return true;
+    eggs[i].visible=false;count++;receive();layWait=Math.min(layWait,1);cue(warehouse,'egg');return true;
   });
   const world=(x,y,z)=>coop.localToWorld(new THREE.Vector3(x,y,z));
   const nestPositions=eggs.map(e=>world(e.parent.position.x,.69,.44)),ramp=world(0,.46,.85),from=new THREE.Vector3();
@@ -96,7 +104,8 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   function poseMilk(){milk.visible=milkLevel>0;milk.position.y=.09+milkLevel*.34;milk.scale.x=milk.scale.z=.53+.16*milkLevel;stream.visible=milking;}
   function detachMilk(){if(milkCow)ai.release(milkCow);milkCow=null;milking=false;poseMilk();}
   const bucketTarget=drag('milk-bucket',bucket,()=>bucket.visible&&!milking);
-  zone('warehouse-milk-drop',warehouse,t=>t===bucketTarget&&milkLevel>=1,()=>{if(milkLevel<1||milking)return false;milkJars[Math.min(milkCount,milkJars.length-1)].visible=true;milkCount++;detachMilk();milkLevel=0;bucket.position.copy(bucketHome);poseMilk();cue(warehouse,'full');return true;});
+  bucketTarget.guideDestination=warehouse;bucketTarget.guideRepeat=()=>bucket.visible&&milkLevel>=1&&!milking;
+  zone('warehouse-milk-drop',warehouse,t=>t===bucketTarget&&milkLevel>=1,()=>{if(milkLevel<1||milking)return false;milkCount++;receive();detachMilk();milkLevel=0;bucket.position.copy(bucketHome);poseMilk();cue(warehouse,'full');return true;});
   const startMilk=()=>{if(!milkCow||milking||milkLevel>=1)return false;milking=true;cue(bucket,'milk');return true;};
 
   for(const a of cows){
@@ -135,7 +144,7 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   register(trough,{halfX:1.7,halfZ:.43},1.45,.55);
   let waterLevel=0,pumping=0,drink=null,drinkWait=0,drinkServed=[];
   function poseWater(){water.visible=waterLevel>0;water.position.y=.19+.27*waterLevel;ripple.visible=waterLevel>0&&(pumping>0||drink?.drinking);ripple.position.y=water.position.y+.025;flow.visible=pumping>0;lever.rotation.z=pumping>0?Math.sin(pumping*13)*.6:0;}
-  tap('pump',pump,()=>{if(!pump.visible||!trough.visible||pumping>0)return false;pumping=2;drinkServed=[];cue(trough,'pump');return true;},()=>pump.visible&&trough.visible&&pumping===0);
+  tap('pump',trough,()=>{if(!pump.visible||!trough.visible||pumping>0)return false;pumping=2;drinkServed=[];cue(trough,'pump');return true;},()=>pump.visible&&trough.visible&&pumping===0);
   function stopDrink(){if(drink){ai.release(drink.actor);drink=null;}drinkWait=.7;}
   function updateWater(dt){
     if(!pump.visible||!trough.visible)return;
@@ -183,18 +192,18 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
 
   function reset(){
     exitLay();detachMilk();stopDrink();if(grooming)ai.release(grooming.actor);grooming=null;
-    count=0;milkCount=0;milkJars.forEach(j=>j.visible=false);eggs.forEach(e=>e.visible=true);collected.forEach(e=>e.visible=false);eggDragging=false;layWait=3;
+    count=0;milkCount=0;shake=0;poseWarehouse();eggs.forEach(e=>e.visible=true);eggDragging=false;layWait=3;
     bucket.position.copy(bucketHome);milkLevel=0;poseMilk();waterLevel=pumping=0;drinkWait=0;drinkServed=[];poseWater();
     brush.position.copy(brushHome);brush.rotation.set(0,0,0);heart.visible=false;
   }
   return {props:{warehouse,bucket,trough,pump},canMoveProp(g){if(g===coop)return !lay&&!eggDragging;return g===trough||g===pump?pumping===0:g!==bucket||!milking;},
     onPropMoved(g){if(g===coop)refreshCoop();if(g===trough){stopDrink();drinkServed=[];}},tapTargets,dragTargets,dropZones,reset,
-    update(dt){dt=Math.min(dt,.1);updateLay(dt);updateMilk(dt);updateWater(dt);updateBrush(dt);},
-    captureState(){return {eggs:eggs.map(e=>e.visible),count,milkCount,layWait,lay:lay?{hen:lay.hen.i,slot:lay.slot,stage:lay.stage,time:lay.time,from:lay.from}:null,
+    update(dt){dt=Math.min(dt,.1);shake=Math.max(0,shake-dt);poseWarehouse();updateLay(dt);updateMilk(dt);updateWater(dt);updateBrush(dt);},
+    captureState(){return {eggs:eggs.map(e=>e.visible),count,milkCount,shake,layWait,lay:lay?{hen:lay.hen.i,slot:lay.slot,stage:lay.stage,time:lay.time,from:lay.from}:null,
       bucket:bucket.position.toArray(),milkLevel,milkCow:milkCow?.i??null,milking,waterLevel,pumping,drinkWait,drinkServed:[...drinkServed],drink:drink?{actor:drink.actor.i,goal:drink.goal,time:drink.time,drinking:drink.drinking}:null,
       grooming:grooming?{actor:grooming.actor.i,time:grooming.time}:null};},
     restoreState(s){reset();refreshCoop();if(!s)return;
-      eggs.forEach((e,i)=>e.visible=s.eggs?.[i]!==false);count=s.count??0;milkCount=s.milkCount??0;milkJars.forEach((j,i)=>j.visible=i<milkCount);collected.forEach((e,i)=>e.visible=i<count);layWait=s.layWait??3;
+      eggs.forEach((e,i)=>e.visible=s.eggs?.[i]!==false);count=s.count??0;milkCount=s.milkCount??0;shake=s.shake??0;poseWarehouse();layWait=s.layWait??3;
       if(s.lay&&ai.reserve(actors[s.lay.hen],'lay')){lay={...s.lay,hen:actors[s.lay.hen]};if(lay.stage!=='approach')updateLay(0);}
       bucket.position.fromArray(s.bucket??bucketHome.toArray());milkLevel=s.milkLevel??0;
       if(s.milkCow!==null&&s.milkCow!==undefined&&ai.reserve(actors[s.milkCow],'milk')){milkCow=actors[s.milkCow];milking=!!s.milking;}poseMilk();

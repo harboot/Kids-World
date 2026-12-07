@@ -79,3 +79,19 @@ test('Projected pointer drag transfers eggs and pail through real CORE picker an
   assert.equal(r.captureState().activities.milkCount,1);
   assert.equal(r.captureState().activities.milkLevel,0);
 });
+
+test('Whole hay pile is a drag hit area while only its supply moves, trough is a pump tap target',()=>{
+  const r=createLittleFarmScene(THREE),camera=new THREE.PerspectiveCamera(68,16/9,.1,100);
+  camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
+  const drag=createDragDrop(THREE,{camera,canvas:{getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})}});
+  drag.setScene(r.config.id,r.dragTargets,r.dropZones);
+  const hay=r.scene.getObjectByName('Hay feed station'),supply=r.dragTargets.find(t=>t.id==='farm-hay-supply');
+  const original=hay.position.clone(),shelter=r.scene.getObjectByName('Open cow shelter');
+  assert.equal(supply.pickObject,hay);
+  const pointer=p=>{p.project(camera);return {clientX:(p.x+1)*480,clientY:(1-p.y)*270,pointerType:'touch'};};
+  const start=pointer(hay.position.clone().add(new THREE.Vector3(-.7,.3,.4)));
+  const end=pointer(shelter.position.clone().add(new THREE.Vector3(0,1,1)));
+  drag.prepare(start);assert.ok(drag.move(end));assert.ok(hay.position.equals(original));assert.ok(drag.finish(end));
+  assert.ok(r.scene.getObjectByName('Dropped hay').visible);
+  assert.equal(r.tapTargets.find(t=>t.id==='tap-farm-pump').object,r.scene.getObjectByName('Farm water trough'));
+});

@@ -79,3 +79,27 @@ test('all four scenes register clouds as horizontal drag guide targets',()=>{
     assert.ok(clouds.length>0);assert.ok(clouds.every(t=>t.guideGesture==='drag'));
   }
 });
+
+test('farm delivery guide points from egg or full bucket to warehouse and repeats on refill',()=>{
+  const r=createLittleFarmScene(THREE),camera=new THREE.PerspectiveCamera(68,16/9,.1,100);
+  camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
+  const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};
+  const project=createTapGuideProjector(THREE,{camera,canvas});
+  const egg=r.dragTargets.find(t=>t.id==='farm-egg-0'),bucket=r.dragTargets.find(t=>t.id==='farm-milk-bucket');
+  const dest=r.scene.getObjectByName('Farm warehouse');
+  assert.equal(egg.guideDestination,dest);assert.ok(egg.guideRepeat());
+  assert.equal(bucket.guideRepeat(),false);
+  const p=project(egg,r.dragTargets);assert.ok(p?.to);
+  const destination={object:dest};assert.deepEqual(p.to,project(destination,[destination]));
+  let time=0,callback;
+  const hand={hidden:true,style:{}},engine=createTutorialEngine({hand,requestFrame:fn=>{callback=fn;return 1;},cancelFrame:()=>{},reducedMotion:()=>false});
+  const guide=createTapGuide({hand,engine,enabled:()=>true,now:()=>time,project});
+  guide.mount({tapGuide:true,dragTargets:[egg]});guide.hint();time=4000;guide.hint();callback(time);
+  assert.equal(hand.hidden,false);guide.mark(egg);
+  time+=4000;guide.hint();callback(time);assert.equal(hand.hidden,false);
+  r.dropZones.find(z=>z.id==='farm-warehouse-egg-drop').onDrop(egg,{});assert.equal(egg.guideRepeat(),false);
+  assert.ok(r.dropZones.find(z=>z.id==='farm-milk-cow-0').onDrop(bucket,{}));
+  for(let i=0;i<60;i++)r.update(.05);
+  assert.ok(bucket.guideRepeat());assert.ok(project(bucket,r.dragTargets)?.to);
+  assert.ok(r.dropZones.find(z=>z.id==='farm-warehouse-milk-drop').onDrop(bucket,{}));assert.equal(bucket.guideRepeat(),false);
+});

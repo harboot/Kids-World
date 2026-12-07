@@ -93,14 +93,14 @@ test('Collecting eggs fills basket and a hen lays a replacement after entering t
   const r=createLittleFarmScene(THREE);
   assert.ok(activityDrop(r,'egg-0','warehouse-egg-drop'));
   assert.equal(r.captureState().activities.count,1);assert.equal(target(r,'farm-egg-0').object.visible,false);
-  assert.ok(r.scene.getObjectByName('Collected egg 1').visible);
+  assert.equal(r.scene.getObjectByName('Collected egg 1'),undefined);assert.ok(r.captureState().activities.shake>0);
   let entered=false;
   for(let i=0;i<600;i++){r.update(.05);const s=r.captureState().activities;entered||=s.lay?.stage==='sit';if(s.eggs[0])break;}
   assert.ok(entered);assert.ok(target(r,'farm-egg-0').object.visible);
   assert.equal(r.captureState().activities.count,1);
   const restored=createLittleFarmScene(THREE);restored.restoreState(r.captureState());
   assert.equal(restored.captureState().activities.count,1);
-  assert.ok(restored.scene.getObjectByName('Collected egg 1').visible);
+  assert.equal(restored.scene.getObjectByName('Collected egg 1'),undefined);
 });
 test('Milk bucket attaches to adult cow, fills visibly, restores mid-action and can be reused',()=>{
   const r=createLittleFarmScene(THREE),cow=r.scene.getObjectByName('Cow 1');
@@ -249,9 +249,9 @@ test('Full milk bucket can be delivered to warehouse and refilled; stored milk s
   assert.ok(activityDrop(r,'milk-bucket','warehouse-milk-drop'));
   assert.equal(r.captureState().activities.milkCount,1);
   assert.equal(r.captureState().activities.milkLevel,0);
-  assert.ok(r.scene.getObjectByName('Stored milk 1').visible);
+  assert.equal(r.scene.getObjectByName('Stored milk 1'),undefined);assert.ok(r.captureState().activities.shake>0);
   const rebuilt=createLittleFarmScene(THREE);rebuilt.restoreState(r.captureState());
-  assert.ok(rebuilt.scene.getObjectByName('Stored milk 1').visible);
+  assert.equal(rebuilt.captureState().activities.milkCount,1);
   assert.ok(activityDrop(rebuilt,'milk-bucket','milk-cow-0'));
 });
 
@@ -259,12 +259,24 @@ test('Four independent fences snap end-to-end and can be separated again',()=>{
   const r=createLittleFarmScene(THREE),zone=r.dropZones.find(z=>z.id==='farm-decoration-ground');
   const fences=[1,2,3,4].map(i=>target(r,'farm-fence-'+i));
   const place=(f,x,z)=>zone.onDrop(f,{point:new THREE.Vector3(x,0,z)});
-  assert.ok(place(fences[0],-7,2));
-  assert.ok(place(fences[1],-5.2,2.3));
+  assert.ok(place(fences[0],-12,-3));
+  assert.ok(place(fences[1],-10.2,-2.7));
   assert.ok(Math.abs(fences[1].object.position.x-fences[0].object.position.x-1.92)<1e-7);
   assert.equal(fences[1].object.position.z,fences[0].object.position.z);
   const saved=fences[0].object.position.clone();
   assert.ok(place(fences[1],0,2.5));assert.ok(fences[0].object.position.equals(saved));
   assert.ok(fences[1].object.position.distanceTo(saved)>3);
   assert.equal(r.objectQueue.filter(i=>i.id.startsWith('farm-flowers-')).length,2);
+});
+
+test('Closed warehouse has unlimited produce deliveries and wobble returns to rest',()=>{
+  const r=createLittleFarmScene(THREE),warehouse=r.scene.getObjectByName('Farm warehouse');
+  for(let i=0;i<12;i++){
+    const egg=target(r,'farm-egg-0');egg.object.visible=true;
+    assert.ok(activityDrop(r,'egg-0','warehouse-egg-drop'));
+  }
+  assert.equal(r.captureState().activities.count,12);
+  advance(r,.1);assert.notEqual(warehouse.rotation.z,0);
+  advance(r,1);assert.equal(warehouse.rotation.z,0);
+  assert.equal(r.scene.getObjectByName('Collected egg 1'),undefined);
 });

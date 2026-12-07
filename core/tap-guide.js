@@ -5,13 +5,13 @@ import {getSceneTapped} from './scene-state.js';
 // Find a visible, actually pickable point on the target, not its ground pivot.
 export function createTapGuideProjector(THREE,{camera,canvas}){
   const pick=createTapPicker(THREE,camera),box=new THREE.Box3(),point=new THREE.Vector3();
-  return (target,targets)=>{
+  return function project(target,targets){
     if(target.active===false||target.enabled?.()===false)return null;
     for(let node=target.object;node;node=node.parent)if(!node.visible)return null;
     const b=canvas.getBoundingClientRect();
     if(!b.width||!b.height)return null;
-    target.object.updateWorldMatrix(true,true);camera.updateWorldMatrix(true,false);
-    box.setFromObject(target.object);if(box.isEmpty())return null;
+    const root=target.pickObject??target.object;root.updateWorldMatrix(true,true);camera.updateWorldMatrix(true,false);
+    box.setFromObject(root);if(box.isEmpty())return null;
     for(const y of [.5,.7,.3,.9]){
       for(const x of [.5,.3,.7]){
         point.set(box.min.x+(box.max.x-box.min.x)*x,box.min.y+(box.max.y-box.min.y)*y,(box.min.z+box.max.z)/2).project(camera);
@@ -21,6 +21,11 @@ export function createTapGuideProjector(THREE,{camera,canvas}){
         if(under&&under!==canvas)continue;
         if(pick(targets,b,px,py)?.target===target){
           if(target.guideGesture==='drag'){
+            if(target.guideDestination){
+              const destination={object:target.guideDestination};
+              const to=project(destination,[destination]);
+              return to?{x:px,y:py,to}:null;
+            }
             const distance=Math.min(90,b.width*.12);
             return {x:px,y:py,to:{x:px+(px<b.left+b.width/2?distance:-distance),y:py}};
           }
@@ -52,15 +57,17 @@ export function createTapGuide({hand,project,enabled,now=()=>performance.now(),e
       cancel();return;
     }
     if(now()<nextAt)return;
-    for(let i=0;i<targets.length;i++){
-      const index=(cursor+i)%targets.length,target=targets[index];
-      if(clicked.has(target.id)||target.guide===false)continue;
+    const order=Array.from({length:targets.length},(_,i)=>(cursor+i)%targets.length);
+    order.sort((a,b)=>(targets[b].guideRepeat?.()?1:0)-(targets[a].guideRepeat?.()?1:0));
+    for(const index of order){
+      const target=targets[index];
+      if(target.guide===false||(target.guideRepeat?!target.guideRepeat():clicked.has(target.id)))continue;
       const drag=target.guideGesture==='drag',pickTargets=drag?dragTargets:tapTargets;
       const p=project(target,pickTargets);if(!p)continue;
       selected=target;point=p;projectAt=now()+200;endAt=now()+GESTURE_MS*REPETITIONS;
       cursor=(index+1)%targets.length;
       if(engine.start({gesture:drag?'drag':'tap',gestureMs:GESTURE_MS,repetitions:REPETITIONS,restMs:TAP_GUIDE_PAUSE_MS,
-        enabled:()=>enabled()&&selected===target,completed:()=>clicked.has(target.id),resolvePoints(){
+        enabled:()=>enabled()&&selected===target,completed:()=>target.guideRepeat?!target.guideRepeat():clicked.has(target.id),resolvePoints(){
           if(now()>=projectAt){point=project(target,pickTargets);projectAt=now()+200;}
           return point?{from:point,to:point.to}:null;
         }}))return;
