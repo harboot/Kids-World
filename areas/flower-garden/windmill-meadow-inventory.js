@@ -29,6 +29,12 @@ export function addMeadowInventory(THREE,{scene,surface,template,ground,...model
   add('meadow-flowers-butterfly',factory.flowers(),2.5,2.7,.85,{overlap:true});
   add("meadow-wind-chimes",factory.windChimes(),-5.6,1.4,.55,{shadow:{rx:.45,rz:1.5,dx:.15,dz:1}});
   add("meadow-scarecrow",factory.scarecrow(),.2,-3.8,.55,{shadow:{rx:.5,rz:1.7,dx:.15,dz:1}});
+  add('meadow-windmill-2',factory.largeWindmill(),8,-6,1.2,{margin:2,shadow:{rx:1.6,rz:4.0,dx:.45,dz:2.7}});
+  add('meadow-pinwheels-2',factory.pinwheels(),-7,2.4,1.18,{margin:1.1});
+  add('meadow-sheep-2',factory.sheep(),2,-1.8,.78,{shadow:{rx:.70,rz:1.15,dx:.12,dz:.52}});
+  add('meadow-mushrooms-2',factory.mushrooms(),5,-3,.85,{overlap:true});
+  add('meadow-flowers-butterfly-2',factory.flowers(),-2,-3,.85,{overlap:true});
+  add('meadow-wind-chimes-2',factory.windChimes(),6,1,.55,{shadow:{rx:.45,rz:1.5,dx:.15,dz:1}});
   const dragTargets=records.map(r=>r.target);
   const dropZone={id:'meadow-ground-drop',sceneId:id,object:surface,accepts:t=>dragTargets.includes(t),
     onDrop(t,hit){

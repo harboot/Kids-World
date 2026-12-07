@@ -1,5 +1,5 @@
 {
-  "version": "4f948f64a945b7180fb59d4f38df7c6dbc3f13c877b8983887fb71d1b82c7797",
+  "version": "8b913c8c67c8fe54fdae3b06755bb0de6b25522c08ba26e31be848cc22b72c25",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5f78794f6fb762d93bab63ad4711ce3529fd74678405af7f74d519f15fc683c5"
+      "revision": "b20c95085dc31f8084a39cd959f6aa351d3a341afaf759848c3afd8f1ee361ba"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -23,7 +23,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-extras.js",
-      "revision": "0cb2fb2b5dbb039c77d4e8ee3078dd1aa901ddb11a480b9e91c7e97ff305ba35"
+      "revision": "29fecee9e875faeeca267a570ef1fae97170aff60fb91d08d0e6478f9430b789"
     },
     {
       "path": "./areas/flower-garden/duck-pond-food.js",
@@ -39,7 +39,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-objects.js",
-      "revision": "a2ece242e7cd547ece9f0a32c31ca9a60af87b3726eaf1299a5d5e9b681dc503"
+      "revision": "736b005d601d1252483579864a94abb1ab1b67d9797b92ab245c838868c6ffc7"
     },
     {
       "path": "./areas/flower-garden/duck-pond-sakura.js",
@@ -47,7 +47,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-scene.js",
-      "revision": "428a25cebca15c46496cb481a5db3a8cf212a2e91c5e5ee84613c29e8063e119"
+      "revision": "194c2218abfae10803b78dd19582cb88431473d43df96f319958cc70d5ac864a"
     },
     {
       "path": "./areas/flower-garden/duck-pond-terrain.js",
@@ -115,7 +115,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-decor.js",
-      "revision": "39a15d9447e95bda8e5e631290c94f73ab7a21cae472ed2431d9697b553a1a17"
+      "revision": "8f538477a70815a59ad5cebc7e782e9c616d32ce07db7dcf7eda2520cd1ade75"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-hive.js",
@@ -147,11 +147,11 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-inventory.js",
-      "revision": "9768f74703dc28b465f269f366140f105e25b7c643735376f5443e6c578c0c53"
+      "revision": "1b7857aed7fabeda200d5f065b73d444f2897062e2ed8a87f77d509998ff997c"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-mechanics.js",
-      "revision": "586fb636c4bf1a66707e7811becdfd79196e865ae1a97a70f816e541e44e02e8"
+      "revision": "6cfa8f8249348063cb8c6fd6278674fbe28f35eb4490d93ab8dd2d307e9ce0aa"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-models.js",
@@ -163,7 +163,7 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-wildlife.js",
-      "revision": "d5a9605d313669e90e33f3ea37829a86e24d487a839336a2755d8ea440c8febb"
+      "revision": "8068317f7d37940dfd38a65e44c26e9352fdf022bf0ea2e33b7a32f045232bbc"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -351,7 +351,7 @@
     },
     {
       "path": "./core/objects/vegetation.js",
-      "revision": "c7d947634abce598abbbc5a08a4e52efb3602a2c7d62dc59f60ff7569fbaa556"
+      "revision": "fb689f551440aad7dde11c2e4deb34a76b295998a1a305b605f04eee0d2aaf93"
     },
     {
       "path": "./core/objects/water-lily.js",

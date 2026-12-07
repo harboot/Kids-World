@@ -1,4 +1,5 @@
-import { buildMeadowFlower, buildMeadowShrub } from '../../core/objects/vegetation.js';
+import {buildFlowerCluster} from '../../core/objects/vegetation.js';
+import { buildMeadowShrub } from '../../core/objects/vegetation.js';
 import { addGroup } from '../../core/geometry.js';
 import { createPlacedDragTarget } from '../../core/object-placement.js';
 
@@ -72,11 +73,7 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
   });
   for(const [i,x,z] of [[0,-6.6,1.5],[1,6.1,-2.6]]){
     prop('decor-flower-clump-'+i,x,z,.65,g=>{
-      const colors=[0xffd24a,0xf58bb3,0xc5a2ed,0xfff5d4];
-      for(let j=0;j<9;j++){
-        const a=j*2.399963,r=j===0?0:.28+.12*(j%4);
-        buildMeadowFlower(g,{mesh,matte,box,facet,round,x:Math.cos(a)*r,y:0,z:Math.sin(a)*r,h:.30+.095*(j%4),color:colors[(i+j)%4],large:true});
-      }
+      buildFlowerCluster(g,{mesh,matte,box,facet,round,index:i});
     },true);
   }
   for(const [i,x,z,scale] of [[0,-6.5,-4,.78],[1,6.2,-4.5,.93]])

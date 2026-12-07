@@ -65,7 +65,7 @@ test('food is replenished, attracts nearby ducks and is eaten; hidden ducks rema
   assert.ok(ducks.some((e,i)=>e.object.position.distanceTo(homes[i])>.1));
   assert.equal(floating.visible,false);
   r.reset();const queue=createObjectQueue(r.objectQueue);
-  assert.equal(queue.remaining,18);
+  assert.equal(queue.remaining,21);
   assert.equal(tap(r,'tap-pond-mother-duck'),false);
   assert.equal(zone.onDrop(target,{point:V(p.x,p.z)}),true);tick(r,3);
   assert.ok(floating.visible);
@@ -195,4 +195,11 @@ test('frog crossing resumes from saved state and lands on the reserved shore',()
   assert.ok(frog.position.distanceTo(get(r,'pond-frog').position)<1e-7);assert.equal(target.enabled(),false);
   tick(r,12);tick(rebuilt,12);
   assert.ok(frog.position.distanceTo(get(r,'pond-frog').position)<1e-7);assert.ok(target.enabled());q.close();
+});
+
+test('second turtle retracts independently and resets',()=>{
+  const r=make(),first=get(r,'pond-turtle').getObjectByName('Turtle retractable limbs'),second=get(r,'pond-turtle-2').getObjectByName('Turtle retractable limbs');
+  assert.ok(tap(r,'tap-pond-turtle-2'));r.update(.5);
+  assert.ok(second.scale.x<1);assert.equal(first.scale.x,1);
+  r.reset();assert.equal(second.scale.x,1);
 });

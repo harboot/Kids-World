@@ -9,6 +9,9 @@ export function addMeadowMechanics(THREE,{inventory,wind,startSceneRide,playCue}
   const large=get('windmill'),small=get('pinwheels'),tree=get('swing-tree'),child=get('kite-child');
   const rotorParts=[{root:large,pivot:large.getObjectByName('Large windmill rotor'),rate:.9},
     ...small.getObjectsByProperty('name','Small windmill rotor').map((pivot,i)=>({root:small,pivot,rate:3.6+i*.36}))];
+  for(const [id,name,rate] of [['windmill-2','Large windmill rotor',.9],['pinwheels-2','Small windmill rotor',3.6]]){
+    const root=get(id);root.getObjectsByProperty('name',name).forEach((pivot,i)=>rotorParts.push({root,pivot,rate:rate+i*.36}));
+  }
   const rotors=rotorParts.map(p=>({...p,animation:createRotationalAnimation({response:2.4})}));
   const swing=tree.getObjectByName('Swing pivot'),pendulum=createPendulumAnimation({period:2.65,amplitude:.32,response:4});
   const swingAction=createInteractionSequence({duration:8.6,available:()=>tree.visible});
@@ -41,6 +44,8 @@ export function addMeadowMechanics(THREE,{inventory,wind,startSceneRide,playCue}
   const bells=chimes.getObjectsByProperty('name','Chime pivot').map((pivot,i)=>({pivot,pendulum:createPendulumAnimation({period:1.1+i*.16,amplitude:.38,response:5})}));
   const dance=scarecrow.getObjectByName('Scarecrow dance pivot'),arms=scarecrow.getObjectsByProperty('name','Scarecrow arm'),legs=scarecrow.getObjectsByProperty('name','Scarecrow leg');
   const ringing=createInteractionSequence({duration:5,available:()=>chimes.visible});
+  const chimes2=get('wind-chimes-2'),ringing2=createInteractionSequence({duration:5,available:()=>chimes2.visible});
+  const bells2=chimes2.getObjectsByProperty('name','Chime pivot').map((pivot,i)=>({pivot,pendulum:createPendulumAnimation({period:1.1+i*.16,amplitude:.38,response:5})}));
   const dancing=createInteractionSequence({duration:6,available:()=>scarecrow.visible});
   const boost=createInteractionSequence({duration:7});
   function poseDance(){
@@ -58,7 +63,7 @@ export function addMeadowMechanics(THREE,{inventory,wind,startSceneRide,playCue}
     look.set(0,-1.06,-8);swing.localToWorld(look);
     return true;
   }
-  const soundKey={'swing-tree':'swing','kite-child':'kite','wind-chimes':'chimes'};
+  const soundKey={'swing-tree':'swing','kite-child':'kite','wind-chimes':'chimes','wind-chimes-2':'chimes','windmill-2':'windmill','pinwheels-2':'pinwheels'};
   const tap=(id,object,onTap)=>({id:'tap-meadow-'+id,sceneId:'windmill-meadow',object,silent:true,onTap(){if(!onTap())return false;playMeadowSound(playCue,soundKey[id]??id,object);return true;}});
   const tapTargets=[
     tap('windmill',large,()=>{if(!large.visible)return false;wind.gust();boost.start({restart:true});return true;}),
@@ -70,19 +75,22 @@ export function addMeadowMechanics(THREE,{inventory,wind,startSceneRide,playCue}
       return true;
     }),
     tap('wind-chimes',chimes,()=>{if(!ringing.start())return false;wind.gust();return true;}),
+    ...['windmill-2','pinwheels-2'].map(id=>tap(id,get(id),()=>{if(!get(id).visible)return false;wind.gust();boost.start({restart:true});return true;})),
+    tap('wind-chimes-2',chimes2,()=>{if(!ringing2.start())return false;wind.gust();return true;}),
     tap('scarecrow',scarecrow,()=>dancing.start()),
     tap('kite-child',child,()=>{if(!child.visible||!lift.start())return false;wind.gust();poseKite();return true;}),
   ];
   function reset(){
     for(const r of rotors){r.animation.reset();r.pivot.rotation.z=0;}
     pendulum.reset();swingAction.reset();swing.rotation.x=0;
-    lift.reset();poseKite();boost.reset();ringing.reset();dancing.reset();poseDance();bells.forEach(b=>{b.pendulum.reset();b.pivot.rotation.z=0;});
+    lift.reset();poseKite();boost.reset();ringing.reset();ringing2.reset();dancing.reset();poseDance();[...bells,...bells2].forEach(b=>{b.pendulum.reset();b.pivot.rotation.z=0;});
   }
   reset();
   return {tapTargets,
     update(dt){
-      boost.update(dt);ringing.update(dt);dancing.update(dt);poseDance();
+      boost.update(dt);ringing.update(dt);ringing2.update(dt);dancing.update(dt);poseDance();
       if(chimes.visible)bells.forEach((b,i)=>b.pivot.rotation.z=b.pendulum.update(dt,(ringing.active?1.5:.17*wind.strength)*wind.motion));
+      if(chimes2.visible)bells2.forEach(b=>b.pivot.rotation.z=b.pendulum.update(dt,(ringing2.active?1.5:.17*wind.strength)*wind.motion));
       for(const r of rotors)if(r.root.visible)r.pivot.rotation.z=r.animation.update(dt,-r.rate*(wind.strength+(boost.active?2.5*actionEnvelope(boost.time,7,.2,1.5):0))*wind.motion);
       if(swingAction.active){
         swingAction.update(dt);
@@ -92,12 +100,12 @@ export function addMeadowMechanics(THREE,{inventory,wind,startSceneRide,playCue}
       if(child.visible)poseKite();
     },
     reset,
-    captureState(){return {rotors:rotors.map(r=>r.animation.captureState()),swing:swingAction.captureState(),pendulum:pendulum.captureState(),kite:lift.captureState(),boost:boost.captureState(),ringing:ringing.captureState(),dancing:dancing.captureState(),bells:bells.map(b=>b.pendulum.captureState())};},
+    captureState(){return {rotors:rotors.map(r=>r.animation.captureState()),swing:swingAction.captureState(),pendulum:pendulum.captureState(),kite:lift.captureState(),boost:boost.captureState(),ringing:ringing.captureState(),dancing:dancing.captureState(),bells:bells.map(b=>b.pendulum.captureState()),ringing2:ringing2.captureState(),bells2:bells2.map(b=>b.pendulum.captureState())};},
     restoreState(state){
       reset();if(!state)return;
       rotors.forEach((r,i)=>{r.animation.restoreState(state.rotors?.[i]);r.pivot.rotation.z=r.animation.angle;});
       swingAction.restoreState(state.swing);pendulum.restoreState(state.pendulum);swing.rotation.x=swingAction.active?pendulum.angle:0;
-      lift.restoreState(state.kite);poseKite();boost.restoreState(state.boost);ringing.restoreState(state.ringing);dancing.restoreState(state.dancing);poseDance();bells.forEach((b,i)=>{b.pendulum.restoreState(state.bells?.[i]);b.pivot.rotation.z=b.pendulum.angle;});
+      lift.restoreState(state.kite);poseKite();boost.restoreState(state.boost);ringing.restoreState(state.ringing);ringing2.restoreState(state.ringing2);bells2.forEach((b,i)=>{b.pendulum.restoreState(state.bells2?.[i]);b.pivot.rotation.z=b.pendulum.angle;});dancing.restoreState(state.dancing);poseDance();bells.forEach((b,i)=>{b.pendulum.restoreState(state.bells?.[i]);b.pivot.rotation.z=b.pendulum.angle;});
     },
   };
 }

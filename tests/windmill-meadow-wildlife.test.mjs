@@ -41,7 +41,7 @@ test('front-right grass supply is independent of inventory and feeds both sheep 
   const r=make();placed(r);
   const source=r.dragTargets.find(t=>t.id==='meadow-grass-food'),food=r.dragTargets.find(t=>t.id==='meadow-dropped-grass'),zone=r.dropZones.find(z=>z.id==='meadow-grass-drop');
   assert.ok(source.object.position.x>4&&source.object.position.z>2);
-  assert.equal(r.objectQueue.length,14);
+  assert.equal(r.objectQueue.length,20);
   for(const id of ['sheep','lamb']){
     const sheep=tap(r,id).object;
     const before=sheep.position.clone(),point=before.clone().add(new THREE.Vector3(0,0,.35));

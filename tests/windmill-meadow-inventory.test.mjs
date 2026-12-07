@@ -7,8 +7,8 @@ import {captureSceneState,restoreSceneState} from '../core/scene-state.js';
 import {createObjectPreviewCamera} from '../core/renderer.js';
 
 const make=()=>createWindmillMeadowScene(THREE,{reducedMotion:()=>true});
-const ids=['windmill','pinwheels','sheep','lamb','sunflowers-1','sunflowers-2','tree-1','tree-2','swing-tree','kite-child','mushrooms','flowers-butterfly','wind-chimes','scarecrow'].map(x=>'meadow-'+x);
-test('all fourteen meadow objects have group previews and future animation pivots',()=>{
+const ids=['windmill','pinwheels','sheep','lamb','sunflowers-1','sunflowers-2','tree-1','tree-2','swing-tree','kite-child','mushrooms','flowers-butterfly','wind-chimes','scarecrow','windmill-2','pinwheels-2','sheep-2','mushrooms-2','flowers-butterfly-2','wind-chimes-2'].map(x=>'meadow-'+x);
+test('all twenty meadow objects have group previews and future animation pivots',()=>{
   const r=make(),items=validateObjectQueue(r.objectQueue,r.scene);
   assert.deepEqual(items.map(e=>e.id),ids);
   const [mill,pins,sheep,lamb,sun1,sun2,,,swing,kid,,flowers]=items.map(e=>e.object);
@@ -83,4 +83,15 @@ test('formerly depth-limited meadow props can be placed and dragged to foregroun
     assert.ok(Math.abs(entry.object.position.y-meadowGround(entry.object.position.x,entry.object.position.z))<1e-7);
     q.close();
   }
+});
+
+test('added meadow items each have a working tap target and independent model',()=>{
+  const r=make();
+  for(const key of ['windmill','pinwheels','sheep','mushrooms','flowers-butterfly','wind-chimes']){
+    const first=r.objectQueue.find(e=>e.id==='meadow-'+key),second=r.objectQueue.find(e=>e.id==='meadow-'+key+'-2');
+    assert.notEqual(first.object,second.object);
+    const tap=r.tapTargets.find(t=>t.id==='tap-'+second.id);
+    assert.equal(tap.object,second.object);assert.ok(tap.onTap(),key);
+  }
+  r.update(.5);r.reset();
 });

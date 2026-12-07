@@ -145,7 +145,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       spec('pond-mother-duck',.71,.55,.10,-.05),
       ...[1,2].map(i=>spec('pond-duckling-'+i,.43,.34,.07,-.03)),
       spec('pond-frog',.44,.36,.08,-.04),
-      spec('pond-turtle',.90,.99,.13,-.06),
+      ...['pond-turtle','pond-turtle-2'].map(id=>spec(id,.90,.99,.13,-.06)),
       ...['pond-bench','pond-bench-2'].map(id=>spec(id,1.18,.85,.18,-.13)),
       ...[1,2,3].map(i=>spec('pond-sakura-'+i,1.27,.86,.43,-.23)),
       spec('pond-boat',.49,.75,.08,-.04),

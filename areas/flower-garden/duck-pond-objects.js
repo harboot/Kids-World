@@ -1,3 +1,4 @@
+import {buildFlowerCluster} from '../../core/objects/vegetation.js';
 import {pondPoint,POND_Z_OFFSET,POND_WIDTH_SCALE} from './duck-pond-terrain.js';
 import {createSakuraEffects} from './duck-pond-sakura.js';
 import {addPondExtras} from './duck-pond-extras.js';
@@ -65,6 +66,12 @@ export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,bat
   }
   const sakura=createSakuraEffects(THREE,{scene,trees:sakuraTrees,playCue,reducedMotion});
   const extras=addPondExtras(THREE,{...common,add,water,ripples,playCue,reducedMotion});
+  for(const [i,x,z] of [[0,-8,-8],[1,8,-8]]){
+    const flowers=addGroup(THREE,scene,'Movable flower cluster '+(i+1));
+    buildFlowerCluster(flowers,{mesh,matte,box,facet:new THREE.IcosahedronGeometry(1,0),round,index:i});
+    batchParts(flowers);
+    add('pond-flowers-'+(i+1),flowers,['land','shore'],0,x,z,{margin:.65});
+  }
   const dropZone=surfacePlacement.createDropZone({id:'duck-pond-drop',sceneId:'duck-pond',surface:placementSurface,targets});
   return {
     dragTargets:targets,dropZones:[dropZone],order:targets.map(t=>t.id),
