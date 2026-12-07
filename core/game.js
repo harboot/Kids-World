@@ -133,7 +133,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     },
   });
   const orderPanel=game.querySelector('#harvest-orders');
-  const orderIcons={carrot:'🥕',watermelon:'🍉',peanut:'🥜',apple:'🍎',tomato:'🍅',corn:'🌽',pumpkin:'🎃',eggplant:'🍆'};
+  const orderIcons={carrot:'🥕',watermelon:'🍉',peanut:'🥜',apple:'🍎',tomato:'🍅',corn:'🌽',pumpkin:'🎃',eggplant:'🍆',orange:'🍊',durian:'',banana:'🍌'};
   let orderKey='';
   function syncHarvestOrders(targets){
     if(!orderPanel)return;
@@ -141,7 +141,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     orderPanel.hidden=!orders||sceneIntro.waiting||sceneIntro.active;
     if(!orders)return;
     const key=JSON.stringify(orders);if(key===orderKey)return;orderKey=key;
-    Array.from(orderPanel.children).forEach((slot,i)=>{const type=orders[i];slot.textContent=orderIcons[type]??'';slot.setAttribute('aria-label',type??'Delivered');});
+    Array.from(orderPanel.children).forEach((slot,i)=>{const type=orders[i];slot.textContent=orderIcons[type]??'';slot.classList.toggle('durian-order',type==='durian');slot.setAttribute('aria-label',type??'Delivered');});
   }
   const introOverlay=game.querySelector('#scene-intro-fade');
   const scenePlay=game.querySelector('#scene-play');

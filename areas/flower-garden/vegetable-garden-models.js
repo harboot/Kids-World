@@ -141,16 +141,36 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     part(body,cyl,0xa16b3e,0,.95,0,.49,.055,.46);
     batchParts(body);
   }
-  function tree(g){
+  function tree(g,index){
+    const type=['apple','orange','durian','banana'][index-1]??'apple';
+    g.userData.fruitType=type;
     const model=createOrchardTreeModel(THREE,{parent:g,mesh,box,round,matte,name:'Garden orchard tree'});
     model.tree.scale.setScalar(.76);
-    // One giant apple hangs on the front of each tree.
-    const f=addGroup(THREE,model.canopy,'Apple fruit 1',0,-.20,1.04);
-    part(f,round,0xe95841,0,0,0,.76,.69,.73);
-    part(f,cyl,dark,0,.72,0,.12,.28,.12);
-    part(f,facet,0x75b34c,.25,.79,0,.30,.09,.19).rotation.z=.25;
-    batchParts(f);
-    batchParts(model.canopy);batchParts(model.tree);
+    const f=addGroup(THREE,model.canopy,'Orchard fruit',0,-.20,1.04);
+    if(type==='banana'){
+      // One large curved banana with tapered ends and a darker tip.
+      const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-.79,.30,0),new THREE.Vector3(-.45,-.20,0),
+        new THREE.Vector3(0,-.32,0),new THREE.Vector3(.48,-.14,0),new THREE.Vector3(.77,.35,0)]),12,.23,7,false);
+      part(f,geo,0xf5d34b,0,0,0,1,1,1);
+      part(f,cyl,0x89743b,.77,.42,0,.15,.22,.15).rotation.z=-.32;
+      part(f,round,0x8a6938,-.79,.30,0,.13,.13,.13);
+    }else if(type==='durian'){
+      part(f,round,0x819b42,0,0,0,.68,.76,.65);
+      const spike=new THREE.ConeGeometry(1,1,5);
+      for(let i=0;i<42;i++){
+        const y=1-2*(i+.5)/42,a=i*2.399963,r=Math.sqrt(1-y*y);
+        const n=new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r);
+        const o=part(f,spike,i%2?0x9eaa49:0x718e37,n.x*.65,n.y*.73,n.z*.62,.13,.28,.13);
+        o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n);
+      }
+      part(f,cyl,dark,0,.83,0,.13,.26,.13);
+    }else{
+      part(f,round,type==='orange'?0xf49b29:0xe95841,0,0,0,.76,type==='orange'?.75:.69,.73);
+      part(f,cyl,dark,0,.72,0,.12,.28,.12);
+      part(f,facet,0x75b34c,.25,.79,0,.30,.09,.19).rotation.z=.25;
+    }
+    batchParts(f);batchParts(model.canopy);batchParts(model.tree);
   }
   function flowers(g,index){
     for(let i=0;i<9;i++){
@@ -217,6 +237,12 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     }
     batchParts(shell);batchParts(body);
   }
+  function snailPair(g){
+    return [-1,1].map((side,i)=>{
+      const o=addGroup(THREE,g,'Garden snail '+(i+1),side*.55,0,i*.28);
+      o.rotation.y=side*Math.PI/2;snail(o,i+1);return o;
+    });
+  }
   function farmer(g){
     const person=createHumanoidCharacter({version:1,id:'vegetable-garden-farmer',
       body:{preset:'normal',height:1.65,headSize:1.18,handPose:'grip'},
@@ -262,5 +288,5 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     part(g,ring,0x428794,-.20,.32,0,.56,.62,.56);
     batchParts(g);
   }
-  return {...createVegetableCropModels(THREE,{mesh,matte,round,box,facet,batchParts}),greenhouse,well,basket,cart,scarecrow,tree,flowers,rabbit,sparrow,flock,snail,farmer,wateringCan,plot};
+  return {...createVegetableCropModels(THREE,{mesh,matte,round,box,facet,batchParts}),greenhouse,well,basket,cart,scarecrow,tree,flowers,rabbit,sparrow,flock,snail,snailPair,farmer,wateringCan,plot};
 }

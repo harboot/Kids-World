@@ -9,21 +9,19 @@ const definitions=[
   ['plot-peanut','Peanut planting plot',2.9,1.55,'plot',{halfX:1.13,halfZ:.94},1.35],
   ['greenhouse','Greenhouse',-10.0,-9.7,'greenhouse',{halfX:1.32,halfZ:1.18},2.0],
   ['tomato-1','Tomato plant 1',-4.4,-2.5,'tomato',{halfX:.84,halfZ:.72},1.17],
-  ['tomato-2','Tomato plant 2',-1.6,-4.1,'tomato',{halfX:.84,halfZ:.72},1.17],
   ['corn-1','Corn plant 1',-8.25,-6.0,'corn',{halfX:.8,halfZ:.65},1.2],
-  ['corn-2','Corn plant 2',-3.5,-7.4,'corn',{halfX:.8,halfZ:.65},1.2],
   ['pumpkin-1','Pumpkin plant 1',-5.95,-.5,'pumpkin',{halfX:.86,halfZ:.82},1.32],
-  ['pumpkin-2','Pumpkin plant 2',5.5,-1.1,'pumpkin',{halfX:.86,halfZ:.82},1.32],
   ['eggplant','Eggplant plant',0,-7.35,'eggplant',{halfX:.8,halfZ:.76},1.15],
   ['flowers-1','Flower cluster 1',-2.35,-5.9,'flowers',null,.75],
   ['flowers-2','Flower cluster 2',2.25,-5.8,'flowers',null,.75],
   ['scarecrow','Scarecrow',0,-10.5,'scarecrow',.23,.95],
   ['well','Garden well',7.6,-8.1,'well',.76,1.0],
-  ['tree-1','Garden tree 1',-14.2,-10.4,'tree',.35,1.95],
-  ['tree-2','Garden tree 2',11.9,-10.4,'tree',.35,1.95],
+  ['tree-1','Apple tree',-14.2,-10.4,'tree',.35,1.95],
+  ['tree-2','Orange tree',9,-10.8,'tree',.35,1.95],
+  ['tree-3','Durian tree',-5.7,-11.7,'tree',.35,1.95],
+  ['tree-4','Banana tree',4.6,-11.7,'tree',.35,1.95],
   ['sparrows','Sparrow flock',-6.5,2.0,'flock',{halfX:.85,halfZ:.65},1.25],
-  ['snail-1','Snail 1',-3.8,2.95,'snail',.25,.4],
-  ['snail-2','Snail 2',4.55,1.9,'snail',.25,.4],
+  ['snail-1','Snail pair',-3.8,2.6,'snail',null,1.35],
 ];
 // Root scale keeps existing animation pivots and shared models intact.
 export const vegetableModelScales=Object.freeze({greenhouse:1.25,tree:1.25,farmer:1.25,
@@ -55,7 +53,7 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
     const shape=typeof baseShape==='number'?baseShape*scale:baseShape?{halfX:baseShape.halfX*scale,halfZ:baseShape.halfZ*scale}:null;
     const margin=baseMargin*scale;
     const object=addGroup(THREE,scene,name,x,ground(x,z),z);
-    const result=models[kind](object,kind==='plot'?['plot-carrot','plot-watermelon','plot-peanut'].indexOf(key)+1:Number(key.at(-1))||1);
+    const result=models[kind==='snail'?'snailPair':kind](object,kind==='plot'?['plot-carrot','plot-watermelon','plot-peanut'].indexOf(key)+1:Number(key.at(-1))||1);
     object.userData.inventoryKind=kind;
     object.scale.setScalar(scale);
 
@@ -88,9 +86,15 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
       shadows.push({object,rx,rz});
     }
   }
+  // Queue the cart, but snap it to the reserved road rather than let it obstruct crops.
+  cart.userData.inventoryKind='cart';
+  const cartTarget={id:'vegetable-cart',sceneId:'vegetable-garden',object:cart,dragSurface:surface,
+    enabled:()=>false,constrainPosition:p=>p.set(cartRoadX(cartDockZ),ground(cartRoadX(cartDockZ),cartDockZ),cartDockZ)};
+  dragTargets.unshift(cartTarget);
   const zone={id:'vegetable-inventory-ground',sceneId:'vegetable-garden',object:surface,
-    accepts:t=>byTarget.has(t),
+    accepts:t=>t===cartTarget||byTarget.has(t),
     onDrop(t,hit){
+      if(t===cartTarget){cartTarget.constrainPosition(cart.position);cart.rotation.y=cartRoadHeading(cartDockZ);return true;}
       const rec=byTarget.get(t);
       if(!rec||!hit?.point)return false;
       const p=rec.shape?placement.resolve(rec.object,hit.point,{margin:rec.margin,constrainPosition:rec.constrain}):rec.constrain(hit.point.clone());

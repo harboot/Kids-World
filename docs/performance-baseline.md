@@ -513,3 +513,18 @@ meshes, 62,462 visible triangles; build median 28.877 ms,
 update median 0.054 ms, P95 0.112 ms, unload median 1.204 ms.
 Full regression: 331 passed, 5 skipped, 0 failures.
 Rendered visual and device/GPU verification remain pending.
+
+### Vegetable Garden — orchard expansion and cart inventory
+
+Four fruit trees require watering and a tap at maturity; ordinary crops
+still release automatically. Single tomato, corn and pumpkin plants replace
+duplicates. Both snails are one queue item and share a bounded patrol
+animation. The cart is queued first and snaps to its reserved road.
+All new fruit meshes and cargo variants are allocated at build time.
+19 queue items, 11 harvest types; no additional rendering passes.
+
+CPU-only benchmark (five builds, 1,500 idle samples): 244 visible meshes,
+62,626 visible triangles; 387 meshes and 120,832 triangles total.
+Build median 16.900 ms, update median 0.053 ms, P95 0.121 ms,
+unload median 1.595 ms. All 20 Scene 5 tests passed.
+Rendered visual and device/GPU verification remain pending.

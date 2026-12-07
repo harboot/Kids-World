@@ -31,7 +31,7 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
     return c;
   }
   function registerFruit(rec,name,landingAngle=0){
-    return harvest.register({id:rec.target.id+'-0',type:rec.kind==='tree'?'apple':rec.kind,
+    return harvest.register({id:rec.target.id+'-0',type:rec.kind==='tree'?rec.object.userData.fruitType:rec.kind,manualRelease:rec.kind==='tree',
       source:rec.object.getObjectByName(name),owner:rec.object,landingAngle});
   }
   function fruitAction(rec,name,shakePrefix,landingAngle=0){
@@ -46,7 +46,13 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
     if(rec.kind==='plot')continue;
     if(rec.kind==='tomato'){fruitAction(rec,'Tomato fruit 1','Tomato plant');continue;}
     if(rec.kind==='eggplant'){fruitAction(rec,'Eggplant fruit 1','Eggplant plant',Math.PI/2);continue;}
-    if(rec.kind==='tree'){fruitAction(rec,'Apple fruit 1','Apple tree crown');continue;}
+    if(rec.kind==='tree'){
+      const drop=registerFruit(rec,'Orchard fruit');
+      const crown=group('Apple tree crown');
+      setup(rec,1.4,t=>{for(const {o,r} of crown)o.rotation.z=r.z+.10*Math.sin(t*22)*pulse(t,0,1.4);},
+        {available:()=>drop.state==='branch'&&drop.watered&&drop.growth>=drop.duration,begin:()=>harvest.release(drop,.38),settle:()=>resetNodes(crown)});
+      continue;
+    }
     if(rec.kind==='corn'){fruitAction(rec,'Corn ear','Corn plant',Math.PI/2);continue;}
     if(rec.kind==='greenhouse'){
       const door=get('Greenhouse door hinge');
@@ -85,8 +91,14 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
         crank.rotation.x=k*tau*1.5;water.visible=t>=2.25;
       },{settle(){crank.rotation.x=0;bucket.position.y=base;rope.scale.y=ropeBase;water.visible=false;}});
     }else if(rec.kind==='snail'){
-      const body=group('Snail retractable body');
-      setup(rec,2.6,t=>{const k=smooth(t/.42)*smooth((2.6-t)/.75);for(const {o,p,s} of body){o.scale.copy(s).multiplyScalar(1-.82*k);o.position.z=p.z-.10*k;}},{settle:()=>resetNodes(body)});
+      const rest=rests(rec.result);
+      setup(rec,8,t=>{
+        for(let i=0;i<rest.length;i++){
+          const {o,p,r}=rest[i],phase=t/8*tau*2,side=i?1:-1;
+          o.position.x=p.x+side*.42*Math.sin(phase);
+          o.rotation.y=side*(Math.cos(phase)>=0?1:-1)*Math.PI/2;
+        }
+      },{settle:()=>resetNodes(rest)});
     }else if(rec.kind==='flock'){
       const rest=rests(rec.result),wings=rec.result.map(b=>rests(matching(b,'Sparrow wing')));
       // Each bird launches, turns and comes home on a different flight path.
