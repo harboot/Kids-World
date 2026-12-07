@@ -11,9 +11,9 @@ const resetNodes=nodes=>{for(const {o,p,r,s,v} of nodes){o.position.copy(p);o.ro
 const cropKinds=new Set(['tomato','corn','pumpkin','cabbage','eggplant']);
 
 // Scene-local, repeatable actions; only active visible roots receive frame updates.
-export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,ground,startSceneRide}){
+export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,ground,startSceneRide,harvest}){
   const {records,placement,models}=inventory,controllers=[],tapTargets=[],birds=[];
-  const scratch=new THREE.Vector3(),sample=new THREE.Vector3(),world=new THREE.Vector3(),rotation=new THREE.Quaternion(),scale=new THREE.Vector3();
+  const scratch=new THREE.Vector3(),sample=new THREE.Vector3();
   const free=(rec,p)=>placement.free(rec.object,p,rec.shape);
   function valid(rec,p){sample.copy(p);rec.constrain(sample);return Math.hypot(sample.x-p.x,sample.z-p.z)<.015&&free(rec,p);}
   function clearLine(rec,a,b){
@@ -59,28 +59,13 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
   function fruitAction(rec,prefix,shakePrefix,dropHeight){
     const root=rec.object,fruits=rests(matching(root,prefix).filter(o=>prefix!=='Tomato fruit'||o.name!=='Tomato fruit 3'));
     const shake=rests(matching(root,shakePrefix));
-    root.updateWorldMatrix(true,true);
-    const drops=fruits.map(({o},i)=>{
-      const clone=o.clone(true);
-      clone.name='Falling '+o.name;root.add(clone);
-      o.matrixWorld.decompose(world,rotation,scale);
-      root.worldToLocal(world);clone.position.copy(world);clone.scale.copy(scale);
-      clone.visible=false;
-      return {clone,origin:clone.position.clone(),angle:i*2.399963,delay:.35+i*.085};
-    });
-    function settle(){resetNodes(shake);resetNodes(fruits);for(const d of drops){d.clone.visible=false;d.clone.position.copy(d.origin);d.clone.rotation.set(0,0,0);}}
-    setup(rec,4.5,t=>{
+    const drops=fruits.map(({o},i)=>harvest.register({id:rec.target.id+'-'+i,type:rec.kind==='tree'?'apple':rec.kind,
+      source:o,owner:root,landingHeight:dropHeight}));
+    function settle(){resetNodes(shake);}
+    setup(rec,2.0,t=>{
       for(const {o,r} of shake)o.rotation.z=r.z+.12*Math.sin(t*24)*pulse(t,0,1.3);
-      for(let i=0;i<drops.length;i++){
-        const {clone,origin,angle,delay}=drops[i],f=fruits[i].o;
-        const fallen=t>=delay&&t<3.75;
-        f.visible=!fallen;clone.visible=fallen;
-        if(!fallen)continue;
-        const k=clamp((t-delay)/.68);
-        clone.position.set(origin.x+Math.sin(angle)*.34*k,dropHeight+(origin.y-dropHeight)*(1-k*k)+.13*Math.abs(Math.sin(k*Math.PI*2))*(1-k),origin.z+Math.cos(angle)*.34*k);
-        clone.rotation.z=k*1.4;
-      }
-    },{settle});
+    },{begin(){for(let i=0;i<drops.length;i++)harvest.release(drops[i],.22+i*.065);
+      return true;},settle});
   }
   for(const rec of records){
     const root=rec.object, get=n=>root.getObjectByName(n), group=n=>rests(matching(root,n));

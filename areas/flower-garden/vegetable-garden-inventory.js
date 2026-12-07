@@ -38,7 +38,8 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
   for(const root of stones.children)placement.register(root,.48);
   const can=addGroup(THREE,scene,'Garden watering can',4.55,ground(4.55,3.25),3.25);
   models.wateringCan(can);
-  placement.register(can,.62);
+  const canHome=can.position.clone();
+  placement.register(can,.62,()=>[canHome]);
   shadows.push({object:can,rx:.65,rz:.4});
   const dragTargets=[],byTarget=new Map();
   // Tall props stay away from the near edge so children can see the whole model.

@@ -6,6 +6,7 @@ import {createEnvironmentClock,createInstancedWind} from '../../core/environment
 import {createWindBladeGeometry,buildMeadowShrub} from '../../core/objects/vegetation.js';
 import {createSoftShadows} from '../../core/soft-shadows.js';
 import {addVegetableGardenInventory} from './vegetable-garden-inventory.js';
+import {createVegetableHarvest,addVegetablePlanting} from './vegetable-garden-harvest.js';
 import {addVegetableGardenActions} from './vegetable-garden-actions.js';
 import {createGardenBatcher} from './garden-batches.js';
 
@@ -129,7 +130,10 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
     shadows.push({object:root,rx:s,rz:s*.65});
   }
   const inventory=addVegetableGardenInventory(THREE,{scene,surface,template,ground:vegetableGround,mesh,matte,round,box,batchParts,shadows,stones});
-  const actions=addVegetableGardenActions(THREE,{inventory,mesh,matte,round,ground:vegetableGround,startSceneRide});
+  const harvest=createVegetableHarvest(THREE,{scene,inventory,ground:vegetableGround,template,surface,mesh,matte,round,batchParts});
+  const actions=addVegetableGardenActions(THREE,{inventory,mesh,matte,round,ground:vegetableGround,startSceneRide,harvest});
+  const planting=addVegetablePlanting(THREE,{scene,inventory,harvest,beds:vegetableBeds,ground:vegetableGround,mesh,matte,round,box,batchParts});
+  harvest.finishBuild();
   const shadowSystem=createSoftShadows(THREE,{scene,ground:vegetableGround,objects:shadows,
     name:'Vegetable Garden soft shadows',color:0x384c2d,opacity:.3});
 
@@ -148,10 +152,10 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.12,frequency:1.15});
   function pose(){clouds.pose();poseWind(clock.time,1);}
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  return template.complete({dragTargets:[...clouds.dragTargets,...inventory.dragTargets],dropZones:inventory.dropZones,inventory:{order:inventory.order,surface},tapGuide:true,tapTargets:actions.tapTargets,
-    update(dt){if(clock.update(dt))pose();actions.update(dt);shadowSystem.update();},
-    reset(){clock.reset();clouds.reset();actions.reset();inventory.reset();pose();shadowSystem.update();},
-    captureState(){return {time:clock.time,clouds:clouds.captureState(),actions:actions.captureState()};},
-    restoreState(state){clock.restore(Number.isFinite(state?.time)?state.time:0);clouds.restoreState(state?.clouds);actions.restoreState(state?.actions);pose();shadowSystem.update();}
+  return template.complete({dragTargets:[...clouds.dragTargets,...inventory.dragTargets,...harvest.dragTargets,...planting.dragTargets],dropZones:[...inventory.dropZones,...harvest.dropZones,...planting.dropZones],inventory:{order:inventory.order,surface},tapGuide:true,tapTargets:[...actions.tapTargets,...harvest.tapTargets,...planting.tapTargets],
+    update(dt){if(clock.update(dt))pose();actions.update(dt);harvest.update(dt);planting.update(dt);shadowSystem.update();},
+    reset(){clock.reset();clouds.reset();actions.reset();inventory.reset();harvest.reset();planting.reset();pose();shadowSystem.update();},
+    captureState(){return {time:clock.time,clouds:clouds.captureState(),actions:actions.captureState(),harvest:harvest.captureState(),planting:planting.captureState()};},
+    restoreState(state){clock.restore(Number.isFinite(state?.time)?state.time:0);clouds.restoreState(state?.clouds);actions.restoreState(state?.actions);harvest.restoreState(state?.harvest);planting.restoreState(state?.planting);pose();shadowSystem.update();}
   });
 }
