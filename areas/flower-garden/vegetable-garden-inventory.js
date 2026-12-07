@@ -1,0 +1,85 @@
+import {addGroup} from '../../core/geometry.js';
+import {createObjectPlacement} from '../../core/object-placement.js';
+import {createVegetableGardenModels} from './vegetable-garden-models.js';
+
+// Ordered independent roots; repeated types are separate queue entries.
+const definitions=[
+  ['greenhouse','Greenhouse',-8.8,-6.6,'greenhouse',{halfX:1.32,halfZ:1.18},2.0],
+  ['tomato-1','Tomato cluster 1',-5.30,-2.1,'tomato',{halfX:.86,halfZ:.47},.9],
+  ['tomato-2','Tomato cluster 2',-3.30,-2.1,'tomato',{halfX:.86,halfZ:.47},.9],
+  ['corn-1','Corn cluster 1',-6.35,-6.45,'corn',{halfX:.79,halfZ:.48},.95],
+  ['corn-2','Corn cluster 2',-4.05,-6.45,'corn',{halfX:.79,halfZ:.48},.95],
+  ['pumpkin-1','Pumpkin cluster 1',-3.45,1.7,'pumpkin',{halfX:.94,halfZ:.53},.95],
+  ['pumpkin-2','Pumpkin cluster 2',3.60,1.7,'pumpkin',{halfX:.94,halfZ:.53},.95],
+  ['cabbage-1','Cabbage cluster 1',3.25,-2.1,'cabbage',{halfX:.87,halfZ:.49},.9],
+  ['cabbage-2','Cabbage cluster 2',5.25,-2.1,'cabbage',{halfX:.87,halfZ:.49},.9],
+  ['eggplant','Eggplant cluster',5.05,-6.45,'eggplant',{halfX:.83,halfZ:.48},.9],
+  ['flowers-1','Flower cluster 1',-2.1,-5.2,'flowers',null,.75],
+  ['flowers-2','Flower cluster 2',2.1,-4.9,'flowers',null,.75],
+  ['scarecrow','Scarecrow',0,-8.2,'scarecrow',.23,.95],
+  ['well','Garden well',8.8,-6.8,'well',.76,1.0],
+  ['cart','Wooden garden cart',7.2,-2.1,'cart',{halfX:.79,halfZ:1.45},1.5],
+  ['basket-1','Harvest basket 1',-1.65,2.9,'basket',.55,.65],
+  ['basket-2','Harvest basket 2',1.65,2.9,'basket',.55,.65],
+  ['tree-1','Garden tree 1',-11,-7.1,'tree',.35,1.65],
+  ['tree-2','Garden tree 2',11,-7.1,'tree',.35,1.65],
+  ['rabbit-1','Garden rabbit 1',-5.8,.55,'rabbit',.43,.55],
+  ['rabbit-2','Garden rabbit 2',5.8,.55,'rabbit',.43,.55],
+  ['sparrow-1','Sparrow 1',-1.75,-.1,'sparrow',.24,.42],
+  ['sparrow-2','Sparrow 2',1.65,-.1,'sparrow',.24,.42],
+  ['sparrow-3','Sparrow 3',2.4,-7.8,'sparrow',.24,.42],
+  ['snail-1','Snail 1',-5.5,2.9,'snail',.25,.4],
+  ['snail-2','Snail 2',5.7,2.9,'snail',.25,.4],
+  ['farmer','Garden farmer',-7.85,-1.85,'farmer',.38,.75],
+];
+export function addVegetableGardenInventory(THREE,{scene,surface,template,ground,mesh,matte,round,box,batchParts,shadows,stones}){
+  const models=createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,batchParts});
+  const placement=createObjectPlacement(THREE,template.constrainPosition);
+  for(const root of stones.children)placement.register(root,.48);
+  const can=addGroup(THREE,scene,'Garden watering can',4.55,ground(4.55,3.25),3.25);
+  models.wateringCan(can);
+  placement.register(can,.62);
+  shadows.push({object:can,rx:.65,rz:.4});
+  const dragTargets=[],byTarget=new Map();
+  // Tall props stay away from the near edge so children can see the whole model.
+  const tall=new Set(['greenhouse','corn','scarecrow','well','tree','farmer']);
+  for(const [key,name,x,z,kind,shape,margin] of definitions){
+    const object=addGroup(THREE,scene,name,x,ground(x,z),z);
+    const result=models[kind](object,Number(key.at(-1))||1);
+    object.userData.inventoryKind=kind;
+    if(kind==='farmer')object.rotation.y=.15;
+    // Record the farmer rig for later local animation; do not serialize live objects.
+    const home=object.position.clone();
+    const constrain=p=>{
+      if(tall.has(kind))p.z=Math.min(p.z,kind==='tree'||kind==='greenhouse'?-1.3:1.1);
+      // Match full model extents to a conservative screen-safe lateral envelope.
+      p.z=Math.min(p.z,3.65-margin*.35);
+      p=template.constrainPosition(p,margin);
+      const limit=Math.max(0,Math.min(template.horizontalLimit(p.z)-margin,(14-p.z)*.62-margin));
+      p.x=Math.max(-limit,Math.min(limit,p.x));
+      p.y=ground(p.x,p.z);return p;
+    };
+    constrain(object.position);
+    home.copy(object.position);
+    if(shape)placement.register(object,shape);
+    const target={id:'vegetable-'+key,sceneId:'vegetable-garden',object,dragSurface:surface,constrainPosition:constrain,guideGesture:'drag'};
+    dragTargets.push(target);
+    byTarget.set(target,{object,home,kind,shape,margin,constrain,result});
+    if(!['flowers','sparrow','snail'].includes(kind)){
+      const rx=kind==='tree'?1.5:kind==='greenhouse'?1.5:kind==='cart'?.85:typeof shape==='number'?shape*1.25:shape.halfX;
+      const rz=kind==='tree'?1.15:kind==='greenhouse'?1.25:kind==='cart'?1.39:typeof shape==='number'?shape:shape.halfZ;
+      shadows.push({object,rx,rz});
+    }
+  }
+  const zone={id:'vegetable-inventory-ground',sceneId:'vegetable-garden',object:surface,
+    accepts:t=>byTarget.has(t),
+    onDrop(t,hit){
+      const rec=byTarget.get(t);
+      if(!rec||!hit?.point)return false;
+      const p=rec.shape?placement.resolve(rec.object,hit.point,{margin:rec.margin,constrainPosition:rec.constrain}):rec.constrain(hit.point.clone());
+      if(!p)return false;
+      rec.object.position.copy(p);rec.object.updateMatrixWorld(true);return true;
+    }};
+  return {dragTargets,dropZones:[zone],order:dragTargets.map(t=>t.id),records:[...byTarget.values()],can,
+    reset(){for(const rec of byTarget.values())rec.object.position.copy(rec.home);}};
+}
