@@ -1,5 +1,5 @@
 {
-  "version": "5cbd4439321ca2a9e6a79ba06960d38ca48b1b2cdd954c64b03f25730c56013b",
+  "version": "48aa36795f7931434fa5267a956e876322fb06d9aed0b6b6524dfc9480c3ddec",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b9df4d4dd6488b627c08ec3f57474fa295a28ee9aa41dda1633bc2705ed10da6"
+      "revision": "8a0c06b560967d170697abeb33f23f904260684e7815eefe96c0b42baba0a02e"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -151,7 +151,7 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-scene.js",
-      "revision": "f5863198caba92c0e48d27361914daacaf61ece18e771250686f86b01b3e59cb"
+      "revision": "6a7431bb532569723a81d16752f1a1834b237050fd1e017f872b7d92a4b9a96e"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-wildlife.js",

@@ -96,3 +96,6 @@ Windmill Meadow also opts in to the 48° / 1.2× close-up settings. Its slightly
 higher camera target allows tall windmills, trees and sky interactions to stay
 in the composition; its arena taper and foreground food/prop homes are adjusted
 for the new view. Other scenes remain on their previous settings.
+
+The rear meadow extends to z = -12 with a maximum half-width of 16;
+background vegetation is positioned beyond the expanded playable ground.
