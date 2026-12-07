@@ -93,7 +93,7 @@ test('Phase 5B supplies exactly 27 individually placeable models and one fixed w
   const accepted=zone.onDrop(cart,{point:first.object.position.clone()});
   if(accepted){
     const delta=cart.object.position.clone().sub(first.object.position);
-    assert.ok(Math.abs(delta.x)>=1.32+.79-1e-6||Math.abs(delta.z)>=1.18+1.45-1e-6);
+    assert.ok(Math.abs(delta.x)>=1.32*1.25+.79*1.1-1e-6||Math.abs(delta.z)>=1.18*1.25+1.45*1.1-1e-6);
   }else assert.ok(cart.object.position.equals(old));
   const state=captureSceneState(r),rebuilt=createVegetableGardenScene(THREE);
   restoreSceneState(rebuilt,state);
@@ -319,4 +319,36 @@ test('5D actual raycast gestures reach the six soil spots, water can and basket 
   const fruit=drag(r,'move-vegetable-harvest-planted-left-front');
   dragGuide(fruit);assert.equal(fruitState(r,'planted-left-front'),'collect');
   advance(r,.5);assert.deepEqual(r.captureState().harvest.baskets[0],['carrot']);
+});
+
+
+test('Vegetable Garden closer camera and larger props retain safe placement across landscape ratios',()=>{
+  const r=createVegetableGardenScene(THREE);
+  assert.deepEqual(r.config.position,[0,6.3,12.5]);
+  assert.deepEqual(r.config.target,[0,1.05,-2.5]);
+  const scales={greenhouse:1.25,tree:1.25,rabbit:1.5,farmer:1.25,sparrow:1.5,snail:1.5,basket:1.3,
+    tomato:1.25,corn:1.25,pumpkin:1.25,cabbage:1.3,eggplant:1.25};
+  for(const item of r.objectQueue){
+    const o=item.object,home=o.position.clone(),kind=o.userData.inventoryKind;
+    if(scales[kind])assert.equal(o.scale.x,scales[kind],item.id);
+    const drag=r.dragTargets.find(t=>t.id===item.id);
+    for(const aspect of [4/3,16/9,2.4]){
+      const camera=new THREE.PerspectiveCamera(sceneVerticalFov(aspect,r.config.framing),aspect,.1,100);
+      camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
+      for(const z of [-50,-8,-4,0,50])for(const x of [-50,0,50]){
+        o.position.copy(drag.constrainPosition(new THREE.Vector3(x,0,z)));o.updateWorldMatrix(true,true);
+        const b=new THREE.Box3().setFromObject(o);
+        for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
+          const p=new THREE.Vector3(x,y,z).project(camera);
+          assert.ok(Math.abs(p.x)<.98&&Math.abs(p.y)<.98,item.id+' '+aspect+' '+p.toArray());
+        }
+      }
+    }
+    o.position.copy(home);
+  }
+  const pad=r.scene.getObjectByName('Planting soil left-front');
+  assert.equal(pad.scale.x,.57);
+  const irrigation=r.scene.getObjectByName('Vegetable Garden irrigation channel');
+  assert.ok(irrigation.position.z<-12);
+  assert.ok(r.dragTargets.find(t=>t.id==='vegetable-sparrow-1').constrainPosition(new THREE.Vector3(0,0,-50)).z<-11);
 });
