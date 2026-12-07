@@ -15,7 +15,7 @@ const expected=['pond-mother-duck','pond-duckling-1','pond-duckling-2','pond-fro
 function assertSurfaces(entries){
   const scene=new THREE.Scene(),matte=c=>new THREE.MeshLambertMaterial({color:c});
   const {ground,water}=buildDuckPondTerrain(THREE,{scene,matte});
-  const template=createSceneTemplate({id:'duck-pond',title:'Duck Pond',renderScene:scene,ground,arena:{minZ:-6.2}});
+  const template=createSceneTemplate({id:'duck-pond',title:'Duck Pond',renderScene:scene,ground,arena:{minZ:-12,maxHalfWidth:17,perspectiveOriginZ:12.2,taper:.72}});
   const policy=createSurfacePlacement(THREE,{constrainArena:template.constrainPosition,ground,water,shoreWidth:.82});
   for(const entry of entries){
     if(['pond-bridge','pond-fisherman'].includes(entry.id))continue;

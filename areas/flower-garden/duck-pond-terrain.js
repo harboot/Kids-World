@@ -1,8 +1,8 @@
 import { createWaterSurface } from '../../core/water-surface.js';
 // Scene-owned pond profile. The same outline drives the bank and water mesh.
-// Wider basin with a longer, asymmetric foreground; the water continues
-// beyond the play bounds while CORE still limits where objects may be placed.
-const CENTER_Z = .15, HALF_X=6.15, FRONT_Z=5.65, BACK_Z=3.55;
+// Wider basin with a longer, asymmetric foreground; the basin is set back to leave a visible foreground bank.
+export const POND_Z_OFFSET = -3;
+const CENTER_Z = .15+POND_Z_OFFSET, HALF_X=6.15, FRONT_Z=5.65, BACK_Z=3.55;
 export const POND_WATER_Y = .04;
 const rings = [
   [0, -.65], [.55, -.52], [.85, -.28], [1, POND_WATER_Y],
