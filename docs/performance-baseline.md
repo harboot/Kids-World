@@ -272,3 +272,28 @@ All geometry is prebuilt, native frustum culling and selective shadows remain;
 no distance throttling of active ride or tap actions. Regression covers lane
 constraints, unobstructed placement bounds, full travel, camera restoration and
 repeatable splash. Physical-device visual/FPS review remains pending.
+
+### Little Farm Phase 4E — final integration
+
+A five-second Play-gated opening uses the existing animal, mud and pump
+interactions; the final fade resets props, clocks and activity state before the
+12-item queue appears. Dedicated farm music, distinct procedural action cues
+and sparse bird/breeze ambience use the existing audio bus. Tractor reversals
+ease to a stop before changing direction. The camera is moved from
+(0,4.1,9.5) to (0,4.3,10) to keep the entire tractor within ultrawide framing;
+the original conservative arena taper remains unchanged. Projection tests
+cover every assembled inventory model and both tractor endpoints at 16:9 and
+2.4:1; pointer projection tests exercise actual CORE egg and bucket dragging.
+
+Terrain tessellation is reduced from 128×108 to 64×54 cells (27,648 to 6,912
+triangles, a 75% reduction). The central yard is flat and the terrain breakpoints
+remain grid-aligned; grass is removed from mud and road surfaces. Reusable
+laying vectors and inactive splash gating reduce cosmetic update allocations.
+No new shared renderer or animation loop.
+
+CPU-only Node v24.22.3, five builds and 1,500 update samples, assembled scene:
+307 visible meshes, 53,290 visible triangles, 26 geometries, 54 materials.
+Build median 9.000 ms, update median 0.066 ms, update P95 0.120 ms, unload
+median 0.764 ms. These are CPU scene-graph timings, not GPU or device FPS.
+Rendered review could not run because the Playwright Chromium download failed;
+physical-device visual/FPS and audible playback review remain pending.

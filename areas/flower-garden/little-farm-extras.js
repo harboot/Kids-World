@@ -1,3 +1,4 @@
+import {playFarmSound} from './little-farm-audio.js';
 import {addGroup} from '../../core/geometry.js';
 import {createInteractionSequence} from '../../core/interaction-sequence.js';
 import {smoothStep} from '../../core/object-animation.js';
@@ -9,10 +10,10 @@ export function addFarmExtras(THREE,{scene,ground,mesh,matte,round,batchParts,sh
   const part=(g,geo,c,x,y,z,w,h,d)=>mesh(geo,matte(c),x,y,z,w,h,d,g);
   const b=(g,c,x,y,z,w,h,d)=>part(g,box,c,x,y,z,w,h,d);
   const at=(name,x,z)=>addGroup(THREE,scene,name,x,ground(x,z),z);
-  const cue=(root,notes)=>playCue?.(notes,{x:root.position.x,z:root.position.z,eyeY:root.position.y+.5,range:28,near:4,floorTolerance:9});
+  const cue=(root,key)=>playFarmSound(playCue,key,root);
   const road=at('Farm tractor straight road',0,farmRoadZ);
-  b(road,0xc9aa77,0,.035,0,24,.05,1.36);
-  for(const z of [-.45,.45])b(road,0xb99b6b,0,.063,z,24,.012,.07);
+  b(road,0xc9aa77,0,.035,0,20,.05,1.36);
+  for(const z of [-.45,.45])b(road,0xb99b6b,0,.063,z,20,.012,.07);
   batchParts(road);
   const fences=[[-6.7,-.6],[6.7,-.8]].map(([x,z],i)=>{
     const g=at('Short wooden fence '+(i+1),x,z);
@@ -54,18 +55,18 @@ export function addFarmExtras(THREE,{scene,ground,mesh,matte,round,batchParts,sh
   batchParts(tractor);shadows.push({object:tractor,rx:1.04,rz:.66,heightAt:(x,z)=>ground(x,z)+.085});
   const duration=13,transition=.8;
   const ride=createInteractionSequence({duration,available:()=>tractor.visible});
-  let home=0,first=-farmRoadLimit,last=farmRoadLimit;
+  let home=0,first=-farmRoadLimit,last=farmRoadLimit,motorWait=0;
   const eyeOffset=new THREE.Vector3();
   function poseRide(t){
     if(!t){tractor.position.x=home;tractor.rotation.y=Math.PI/2;wheels.forEach(w=>w.pivot.rotation.x=0);return;}
     // Move to one end, traverse the whole road, then return to the placed point.
     const d1=Math.abs(first-home),d2=Math.abs(last-first),d3=Math.abs(last-home),total=d1+d2+d3;
     const progress=Math.max(0,Math.min(1,(t-transition)/(duration-2*transition)));
-    const d=total*smoothStep(progress);
+    const d=total*progress;
     let x,dir;
-    if(d<d1){dir=Math.sign(first-home)||1;x=home+dir*d;}
-    else if(d<d1+d2){dir=Math.sign(last-first);x=first+dir*(d-d1);}
-    else{dir=Math.sign(home-last)||1;x=last+dir*(d-d1-d2);}
+    if(d<d1){dir=Math.sign(first-home)||1;x=home+dir*d1*smoothStep(d/d1);}
+    else if(d<d1+d2){dir=Math.sign(last-first);x=first+dir*d2*smoothStep((d-d1)/d2);}
+    else{dir=Math.sign(home-last)||1;x=last+dir*d3*smoothStep(d3?(d-d1-d2)/d3:1);}
     tractor.position.x=x;
     // Straight lane: reverse at each end rather than swinging the seat around.
     tractor.rotation.y=Math.PI/2;
@@ -81,7 +82,7 @@ export function addFarmExtras(THREE,{scene,ground,mesh,matte,round,batchParts,sh
     if(!tractor.visible||!ride.start())return false;
     home=tractor.position.x;first=home>=0?farmRoadLimit:-farmRoadLimit;last=-first;
     if(startSceneRide?.({sample:sampleRide,duration,transition})===false){ride.reset();return false;}
-    cue(tractor,[[45,{duration:.45,level:.09,wave:'triangle',endPitch:53},0],[47,{duration:.65,level:.07,wave:'triangle'},.4]]);return true;
+    motorWait=1.1;cue(tractor,'tractorStart');return true;
   }}];
   const muds=[[-6.6,-2.5,.75,.48],[6.5,.9,.85,.55]].map(([x,z,rx,rz],i)=>{
     const root=at('Farm mud puddle '+(i+1),x,z);
@@ -103,12 +104,12 @@ export function addFarmExtras(THREE,{scene,ground,mesh,matte,round,batchParts,sh
     }
     tapTargets.push({id:'tap-farm-mud-'+(i+1),sceneId:'little-farm',object:root,silent:true,onTap(){
       if(!seq.start({restart:true}))return false;
-      pose();cue(root,[[65,{duration:.25,level:.10,wave:'noise',endPitch:47},0]]);return true;
+      pose();cue(root,'mud');return true;
     }});
     return {seq,pose};
   });
   return {fences,tractor,tapTargets,rideActive:()=>ride.active,
-    update(dt){if(ride.active){ride.update(dt);poseRide(ride.time);}for(const m of muds){m.seq.update(dt);m.pose();}},
+    update(dt){if(ride.active){ride.update(dt);poseRide(ride.time);motorWait-=dt;if(ride.active&&motorWait<=0){motorWait=1.3;cue(tractor,'tractorRun');}}for(const m of muds)if(m.seq.active){m.seq.update(dt);m.pose();}},
     reset(){ride.reset();home=tractor.position.x;poseRide(0);for(const m of muds){m.seq.reset();m.pose();}},
     captureState(){return {tractorHome:ride.active?home:tractor.position.x,muds:muds.map(m=>m.seq.captureState())};},
     restoreState(state){ride.reset();home=Number.isFinite(state?.tractorHome)?Math.max(-farmRoadLimit,Math.min(farmRoadLimit,state.tractorHome)):tractor.position.x;poseRide(0);
