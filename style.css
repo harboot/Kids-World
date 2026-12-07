@@ -372,3 +372,8 @@ kbd {
 #game:not([data-state="playing"]) #scene-play {display:none;}
 
 #game:not([data-state="playing"]) :is(#object-queue-hand,#tap-guide-hand) {display:none;}
+
+/* Scene-local harvest requests, passive so the player can drag behind them. */
+#harvest-orders {position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:6px;pointer-events:none;}
+#harvest-orders span {display:grid;place-items:center;width:clamp(30px,5vw,64px);aspect-ratio:1;border:2px solid #36573b;border-radius:50%;background:#fff8e8;font-size:clamp(18px,3.3vw,42px);line-height:1;}
+#harvest-orders[hidden],#game:not([data-state="playing"]) #harvest-orders,#game[data-camera-mode] #harvest-orders,#game[data-scene-ride] #harvest-orders,#game[data-scene-intro] #harvest-orders {display:none;}

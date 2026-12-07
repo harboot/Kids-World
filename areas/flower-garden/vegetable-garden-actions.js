@@ -51,12 +51,12 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
     if(rec.kind==='greenhouse'){
       const door=get('Greenhouse door hinge');
       const eyeLocal=new THREE.Vector3(),lookLocal=new THREE.Vector3();
-      const duration=5.5;
+      const duration=8.5;
       setup(rec,duration,t=>{door.rotation.y=-1.45*smooth(t/.65)*smooth((duration-t)/.65);},
-        {begin(){return startSceneRide?.({duration:4.8,transition:.85,sample(eye,look,{time}){
+        {begin(){return startSceneRide?.({duration:7.8,transition:2.0,sample(eye,look,{time}){
           if(!root.visible)return false;
-          const k=smooth((time-.65)/1.7)*smooth((4.8-time)/1.35);
-          eyeLocal.set(0,1.04,2.25-2.05*k);lookLocal.set(.45*Math.sin(time*1.35),.63,-.65);
+          const k=smooth((time-1.8)/2.5)*smooth((7.8-time)/2.0);
+          eyeLocal.set(0,1.04,2.50-1.05*k);lookLocal.set(.45*Math.sin(time*1.35),.63,-.65);
           root.updateWorldMatrix(true,false);eye.copy(root.localToWorld(eyeLocal));look.copy(root.localToWorld(lookLocal));return true;
         }})!==false;},settle(){door.rotation.y=0;}});
     }else if(rec.kind==='pumpkin'){
@@ -97,7 +97,7 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
           const reach=[4.7,5.3,4.2][i],h=[7.0,8.4,7.7][i];
           o.position.set(p.x+Math.sin(a)*reach*arc,p.y+h*arc,p.z+Math.cos(a)*reach*arc);
           o.rotation.y=r.y+(u<.5?a:a+Math.PI)*smooth(arc*5);
-          for(const {o:w,r:wr} of wings[i])w.rotation.z=wr.z+Math.sign(w.position.x)*.9*Math.sin(t*(25+i*3)+i)*smooth(arc*5);
+          for(const {o:w,r:wr} of wings[i])w.rotation.z=wr.z+Math.sign(w.position.x)*1.15*Math.sin(t*(14+i*2)+i)*smooth(arc*5);
         }
       },{settle(){resetNodes(rest);for(const w of wings)resetNodes(w);}}));
     }

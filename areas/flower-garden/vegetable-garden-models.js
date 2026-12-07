@@ -182,8 +182,8 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     for(const side of [-1,1]){
       part(head,round,0x382c22,side*.105,.037,.098,.036,.04,.025);
       const wing=addGroup(THREE,body,'Sparrow wing',side*.13,.27,-.035);
-      part(wing,round,0x865d44,side*.045,0,-.06,.086,.095,.23);
-      part(wing,round,0xc69a6c,side*.087,.018,-.13,.037,.045,.16);
+      part(wing,round,0x865d44,side*.145,0,-.06,.19,.035,.23);
+      part(wing,round,0xc69a6c,side*.24,.018,-.13,.10,.023,.16);
       batchParts(wing);
       part(g,cyl,0xbc8c57,side*.07,.07,0,.035,.14,.035);
       part(g,round,0xbc8c57,side*.07,.035,.065,.055,.035,.09);
@@ -225,10 +225,11 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
       clothing:{top:{style:'long_sleeve_shirt',color:'#d5a54e'},bottom:{style:'trousers',color:'#527994'},footwear:{style:'boots',color:'#64472e'}}});
     g.add(person.root);
     const head=person.joints.get('head');
-    const bounds=new THREE.Box3().setFromObject(head);
+    const bounds=new THREE.Box3();
+    for(const m of person.meshes.filter(m=>m.parent===head)){m.geometry.computeBoundingBox();m.updateMatrix();bounds.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrix));}
     const hat=addGroup(THREE,head,'Farmer straw hat');
     head.updateWorldMatrix(true,false);
-    const crown=head.worldToLocal(new THREE.Vector3(0,bounds.max.y,0));
+    const crown=new THREE.Vector3(0,bounds.max.y,0);
     part(hat,cyl,0xe0b65e,0,crown.y-.025,0,.50,.065,.48);
     part(hat,tapered,0xe8c779,0,crown.y+.055,0,.29,.14,.28);
     part(hat,cyl,0x94633a,0,crown.y+.012,0,.30,.045,.29);
