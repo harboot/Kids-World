@@ -1,5 +1,5 @@
 {
-  "version": "2e3fcbe8786c44aa25725261d7b5cc555cc779814b52414afda4491efe4f9cd8",
+  "version": "54fa245e41be0f05c15b7399b10a26ac9f6bfa74ba56c1ea0ab36ed0562d9876",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d27a5e0e74c77458b267c66e41d834fc8917b1da31f50c00660dbec34ee470c7"
+      "revision": "3aac0acb7919cfffe7a14b20877ddaea39af3e2304a8c3d34069123917a1154a"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -143,7 +143,7 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-actions.js",
-      "revision": "cdd62289d5e3e11cf9d1ddac2ff3a36a1e22d96be9430173cd35c68aad88ac0b"
+      "revision": "8ad0e0ee92f0486d23d6edc5e00469dd0657cf65fdded15e0f53afae4cab80dc"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-audio.js",
@@ -159,15 +159,15 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-harvest.js",
-      "revision": "6e19b2c358582f21b01e84d64883c7025c3fcebc29d6b8de30063f6d0d6acc81"
+      "revision": "1ca4368e97e41784f44c5a511dc0977f4c39eb7f83b2e8444a4d41917b56cd32"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-inventory.js",
-      "revision": "c3e39a94b66cc1e085cf8f67437388e85d5361905815ea058e49f915cb952696"
+      "revision": "9071b879325db5b306769173298ecee43aab98083e84d24afb6d6b133108145e"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-models.js",
-      "revision": "3dba91dac9ea65fe7eef5f9dce4627bb053efc5a5593c5a08e0a092f687ea9ff"
+      "revision": "d6c37aca2d334651dba346ebd65940ee776ef95a738a99b6cff1e854ec615ca1"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-scene.js",
@@ -247,7 +247,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "857a89c5d51c16a0233fc157feee030fae5c535545fa7332394b6b4aba3d7f2f"
+      "revision": "c03f45bcd0f4451500ebbb1a032ab526fb727360c0710ffddc27ac8f0c5f653b"
     },
     {
       "path": "./core/geometry.js",
@@ -507,7 +507,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "01b64d5c4c7c62668c3d2700979bf111ef793875c6916728e04f5651b47c1eb9"
+      "revision": "32c101e1d0017c67b8a546755269a5b378db3b8c3cad3e42b33572a1ce8a3c8f"
     },
     {
       "path": "./vendor/three.LICENSE",

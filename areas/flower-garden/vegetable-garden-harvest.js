@@ -15,7 +15,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
   const scratch=new THREE.Vector3(),world=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3();
   const cart=inventory.cart, cargo={object:cart,contents:cart.getObjectByName('Harvest contents'),types:[],visuals:[]};
   let travel=0,departing=false,fullDelay=0;
-  const orderTypes=['carrot','watermelon','peanut','apple','tomato','corn','pumpkin','eggplant'];
+  const orderTypes=['carrot','watermelon','peanut','apple','tomato','corn','pumpkin','eggplant','orange','durian','banana'];
   let orderRound=0,orders=orderTypes.slice(0,3);
   function fulfill(){
     for(const type of cargo.types){const i=orders.indexOf(type);if(i>=0)orders[i]=null;}
@@ -26,13 +26,13 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
   const dock=()=>{cart.position.set(cartRoadX(cartDockZ),ground(cartRoadX(cartDockZ),cartDockZ),cartDockZ);cart.rotation.y=cartRoadHeading(cartDockZ);};
   dock();
   const busy=()=>fruits.some(f=>f.state==='collect');
-  const availableCart=()=>!departing&&cargo.types.length<capacity?cargo:null;
+  const availableCart=()=>cart.visible&&!departing&&cargo.types.length<capacity?cargo:null;
   function refreshCargo(){
     cargo.contents.visible=cargo.types.length>0;
     for(let i=0;i<cargo.visuals.length;i++)for(const [type,visual] of cargo.visuals[i])visual.visible=cargo.types[i]===type&&!fruits.some(f=>f.state==='collect'&&f.slot===i);
   }
   function dispatch(){
-    if(departing||busy())return false;
+    if(!cart.visible||departing||busy())return false;
     departing=true;travel=0;fullDelay=0;cue('cart',cart);return true;
   }
   // Continuous forward travel down the right-hand road. Reset to its far
@@ -57,7 +57,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
       departing=false;travel=0;fullDelay=0;for(const w of wheels)w.rotation.x=0;}
     poseCart();
   }
-  function register({id,type,source,owner,landingAngle=0,landingOnPlot=false,onCollected=()=>{},onFailed=()=>{},canRegrow=true}){
+  function register({id,type,source,owner,landingAngle=0,landingOnPlot=false,onCollected=()=>{},onFailed=()=>{},canRegrow=true,manualRelease=false}){
     source.updateWorldMatrix(true,true);source.matrixWorld.decompose(world,q,s);
     const object=source.clone(true);object.name='Falling '+source.name;
     scene.add(object);object.position.copy(world);object.quaternion.copy(q);object.scale.copy(s);object.visible=false;
@@ -71,7 +71,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     const size=bounds.getSize(new THREE.Vector3());
     const cargoScale=Math.min(1,.64*cart.scale.x/Math.max(size.x,size.y,size.z));
     if(!prototypes.has(type))prototypes.set(type,{object,landingAngle,cargoScale,landingHeight});
-    const f={id,type,source,owner,object,landingHeight,landingAngle,landingOnPlot,radius,fullScale,sourceScale,cargoScale,onCollected,onFailed,canRegrow,
+    const f={id,type,source,owner,object,landingHeight,landingAngle,landingOnPlot,radius,fullScale,sourceScale,cargoScale,onCollected,onFailed,canRegrow,manualRelease,
       state:'branch',time:0,delay:0,growth:0,watered:false,duration:GROWTH_SECONDS+(fruits.length%5)*.65/.3,start:new THREE.Vector3(),end:new THREE.Vector3(),dragging:false};
     const target={id:'move-vegetable-harvest-'+id,sceneId,object,guideGesture:'drag',
       enabled:()=>f.state==='ground',
@@ -133,7 +133,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
   }
   const zone=(id,object,accepts,onDrop)=>dropZones.push({id,sceneId,object,accepts,onDrop});
   tapTargets.push({id:'tap-vegetable-cart',sceneId,object:cart,
-    enabled:()=>!departing&&!busy(),guideRepeat:()=>!departing&&!busy()&&cargo.types.length>0,onTap:dispatch});
+    enabled:()=>cart.visible&&!departing&&!busy(),guideRepeat:()=>cart.visible&&!departing&&!busy()&&cargo.types.length>0,onTap:dispatch});
   zone('vegetable-harvest-drop-vegetable-cart',cart,
     t=>!!availableCart()&&fruits.some(f=>f.target===t&&f.state==='ground'),
     (t,hit)=>collect(fruits.find(f=>f.target===t),cargo,hit));
@@ -184,7 +184,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
         if(f.canRegrow&&f.watered&&f.state==='branch'&&f.owner.visible){
           f.growth=Math.min(f.duration,f.growth+dt);
           f.source.scale.copy(f.sourceScale).multiplyScalar(.14+.86*clamp(f.growth/f.duration));
-          if(f.growth===f.duration)release(f);
+          if(f.growth===f.duration&&!f.manualRelease)release(f);
         }
         let remaining=dt;
         if(f.state==='queued'){f.time+=remaining;if(f.time<f.delay)continue;remaining=f.time-f.delay;if(!launch(f))continue;}

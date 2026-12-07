@@ -38,7 +38,7 @@ test('5E opening waits for Play, previews planting, watering, fruit, corn and wi
   assert.equal(rides,0);assert.equal(ready,0);
   for(const key of ['water','cart','flowers','corn','sparrow'])assert.ok(cues.includes(vegetableSounds[key]),key);
   intro.update(.06);assert.equal(ready,1);assert.equal(opacity,1);
-  assert.equal(queue.remaining,20);
+  assert.equal(queue.remaining,19);
   assert.ok(r.objectQueue.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(homes[i])<1e-8));
   assert.ok(state(r).planting.plots.every(p=>p.state==='empty'));
   assert.ok(state(r).harvest.fruits.every(f=>f.state==='branch'));
