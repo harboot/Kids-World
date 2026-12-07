@@ -1,5 +1,5 @@
 {
-  "version": "9b7501857fe3c6cdb021edb265f337da7ec7e39a7c894dd413ef42919eb162f6",
+  "version": "4f948f64a945b7180fb59d4f38df7c6dbc3f13c877b8983887fb71d1b82c7797",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d32bedd1c6bae18062ce905f72968cfd9fe812e325f512ec2d359afacd2bdd64"
+      "revision": "5f78794f6fb762d93bab63ad4711ce3529fd74678405af7f74d519f15fc683c5"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -127,7 +127,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-play-props.js",
-      "revision": "33e29c45b34b6665e205597a4e76b32cae6046f6bd1353dd436ffb30bc71c07f"
+      "revision": "3147ada1dc295d437dde3cc0dc1c1f2b318d9ef1f4b1801e5b87e357b42143b1"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-rabbit-pose.js",

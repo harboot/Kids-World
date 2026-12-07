@@ -52,24 +52,71 @@ export function addRabbitHillPlayProps(THREE,{scene,mesh,matte,round,facet,box,b
   }
   const bush=addGroup(THREE,scene,'Large peekaboo shrub'),parts=[];
   const canopy=addGroup(THREE,bush,'Peekaboo shrub canopy');
+  // Mirrored, overlapping lobes create a single rounded shrub when closed.
+  // The inner sprigs belong to the same two animated branches, not loose balls.
   for(const side of [-1,1]){
-    const half=addGroup(THREE,canopy,side<0?'Peekaboo shrub left':'Peekaboo shrub right',side*.58,0,0);
-    for(const [x,y,z,s,c] of [[0,.55,0,.83,0x518f42],[.34,.39,.12,.62,0x69a94a],[-.27,.45,.18,.62,0x78b757],[.02,.90,-.12,.65,0x85bc61]])
-      mesh(round,matte(c),x,y,z,s,s*.8,s*.76,half);
-    batchParts(half);parts.push(half);
+    const half=addGroup(THREE,canopy,side<0?'Peekaboo shrub left':'Peekaboo shrub right',side*.70,0,0);
+    for(const [x,y,z,sx,sy,sz,c] of [
+      [.20,.48,-.12,.83,.55,.69,0x47853c],
+      [-.30,.55,.04,.72,.62,.66,0x579b46],
+      [.47,.46,.14,.56,.44,.54,0x69a94a],
+      [-.43,.66,.23,.56,.57,.54,0x76b356],
+      [.03,.87,-.12,.68,.63,.61,0x77b85b],
+      [-.23,1.10,-.06,.60,.48,.53,0x85bc61],
+      [.28,.77,.34,.53,.42,.43,0x649f4c],
+      [-.21,.41,.44,.56,.36,.41,0x6aab50],
+    ])mesh(round,matte(c),x*side,y,z,sx,sy,sz,half);
+    // Contact point on the front-facing inner foliage, followed by the paw.
+    const grip=addGroup(THREE,half,side<0?'Left shrub grip':'Right shrub grip',-side*.43,.75,.66);
+    batchParts(half);parts.push({half,grip,side});
   }
-  const peek=createRabbitModel(THREE,{parent:bush,mesh,facet,rounded:round,matte,batchParts,name:'Peekaboo rabbit',scale:1.25,color:0xf7efe2});
+  const peek=createRabbitModel(THREE,{parent:bush,mesh,facet,rounded:round,matte,batchParts,name:'Peekaboo rabbit',scale:1.55,color:0xf7efe2});
+  // Scene-local articulated forelegs: shoulders, elbows and paws follow each
+  // branch's contact point. No changes to the standard hopping rabbit rig.
+  const arms=parts.map(({side,grip})=>{
+    const arm=addGroup(THREE,peek.body,side<0?'Peekaboo left arm':'Peekaboo right arm');
+    const upper=mesh(round,matte(0xf7efe2),0,0,0,1,1,1,arm);
+    const lower=mesh(round,matte(0xf7efe2),0,0,0,1,1,1,arm);
+    const paw=mesh(round,matte(0xfff3df),0,0,0,.102,.115,.079,arm);paw.name=side<0?'Peekaboo left paw':'Peekaboo right paw';
+    const shoulder=new THREE.Vector3(side*.18,.48,.10);
+    return {side,grip,arm,upper,lower,paw,shoulder};
+  });
+  const gripPoint=new THREE.Vector3(),rest=new THREE.Vector3(),elbow=new THREE.Vector3(),direction=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+  function segment(mesh,a,b,r){
+    direction.copy(b).sub(a);mesh.position.copy(a).addScaledVector(direction,.5);
+    mesh.scale.set(r,Math.max(.04,direction.length()*.58),r*.82);
+    mesh.quaternion.setFromUnitVectors(up,direction.normalize());
+  }
   peek.root.visible=false;
   add('hill-peekaboo-shrub',bush,0,-6.2,1.25,{margin:1.5,shadow:{rx:1.8,rz:.9,dx:.16,dz:-.1}});
   function poseBush(t){
-    const open=t?smoothStep(actionEnvelope(Math.max(0,t-.5),4,.65,.75)):0;
-    const shake=t<.5?Math.sin(t*36)*.12*Math.sin(t*2*Math.PI):0;
+    // Rustle, reach, push both branches, hold the opening, then release.
+    const open=t?smoothStep(actionEnvelope(Math.max(0,t-.60),3.9,.85,.75)):0;
+    const reach=t?smoothStep(actionEnvelope(Math.max(0,t-.34),4.10,.26,.35)):0;
+    const shake=t<.55?Math.sin(t*36)*.075*Math.sin(t*Math.PI/.55):0;
     canopy.rotation.z=reducedMotion?.()?0:shake;
-    parts.forEach((half,i)=>{half.position.x=(i?1:-1)*(.58+open*.85);});
-    peek.root.visible=bush.visible&&open>.28;
-    peek.root.position.set(0,-.15+.23*open,.30);
-    peek.head.rotation.y=peek.root.visible?Math.sin(t*2.4)*.25:0;
+    parts.forEach(({half,side})=>{
+      half.position.x=side*(.70+open*.50);
+      half.rotation.z=-side*.15*open;
+      half.rotation.y=side*.10*open;
+    });
+    peek.root.visible=bush.visible&&reach>.08;
+    peek.root.position.set(0,-.43+.48*reach,-.24+.10*open);
+    peek.head.rotation.y=peek.root.visible?Math.sin(t*2.4)*.18*open:0;
+    peek.ears.forEach((ear,i)=>ear.rotation.z=(i?1:-1)*(.10+.16*open));
+    // At full reach every paw stays on the branch as it opens and closes.
+    bush.updateWorldMatrix(true,true);
+    for(const a of arms){
+      a.grip.getWorldPosition(gripPoint);peek.body.worldToLocal(gripPoint);
+      rest.set(a.side*.12,.18,.30);
+      a.paw.position.copy(rest).lerp(gripPoint,reach);
+      elbow.copy(a.shoulder).lerp(a.paw.position,.52);
+      elbow.y-=.09;elbow.z+=.035;
+      segment(a.upper,a.shoulder,elbow,.086);segment(a.lower,elbow,a.paw.position,.075);
+      a.paw.rotation.z=-a.side*.35*reach;
+    }
   }
+  poseBush(0);
   action('hill-peekaboo-shrub',bush,4.5,poseBush);
   const dragTargets=records.map(r=>r.target);
   const zone={id:'hill-extra-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>dragTargets.includes(t),onDrop(t,hit){

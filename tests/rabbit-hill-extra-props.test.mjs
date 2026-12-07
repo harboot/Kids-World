@@ -30,9 +30,14 @@ test('large bush shakes, parts, reveals rabbit, restores and can replay',()=>{
   const r=make(),bush=get(r,'hill-peekaboo-shrub'),left=bush.getObjectByName('Peekaboo shrub left'),right=bush.getObjectByName('Peekaboo shrub right'),rabbit=bush.getObjectByName('Peekaboo rabbit');
   assert.equal(rabbit.visible,false);
   assert.ok(tap(r,'hill-peekaboo-shrub'));tick(r,.2);assert.notEqual(bush.getObjectByName('Peekaboo shrub canopy').rotation.z,0);
-  tick(r,1);assert.ok(left.position.x<-1&&right.position.x>1&&rabbit.visible);
+  tick(r,.42);assert.ok(rabbit.visible&&Math.abs(left.position.x+.70)<.01,'rabbit reaches before the branches separate');
+  tick(r,.98);assert.ok(left.position.x<-1&&right.position.x>1&&rabbit.visible);
+  for(const side of ['left','right']){
+    const paw=bush.getObjectByName('Peekaboo '+side+' paw'),grip=bush.getObjectByName(side[0].toUpperCase()+side.slice(1)+' shrub grip');
+    assert.ok(paw.getWorldPosition(new THREE.Vector3()).distanceTo(grip.getWorldPosition(new THREE.Vector3()))<1e-7);
+  }
   const rebuilt=make();rebuilt.restoreState(r.captureState());assert.ok(get(rebuilt,'hill-peekaboo-shrub').getObjectByName('Peekaboo rabbit').visible);
-  assert.equal(tap(r,'hill-peekaboo-shrub'),false);tick(r,4);assert.equal(rabbit.visible,false);assert.equal(left.position.x,-.58);
+  assert.equal(tap(r,'hill-peekaboo-shrub'),false);tick(r,4);assert.equal(rabbit.visible,false);assert.equal(left.position.x,-.70);
   assert.ok(tap(r,'hill-peekaboo-shrub'));r.reset();assert.equal(rabbit.visible,false);
   const q=createObjectQueue(r.objectQueue);assert.equal(tap(r,'hill-peekaboo-shrub'),false);assert.equal(tap(r,'hill-lamb'),false);q.close();
 });
