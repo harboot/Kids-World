@@ -11,7 +11,7 @@ import {captureSceneState,restoreSceneState} from '../core/scene-state.js';
 test('Little Farm phase 4A has movable shelters, visible eggs and free-range animal models',()=>{
   const r=createLittleFarmScene(THREE),s=r.scene;
   assert.equal(r.config.id,'little-farm');
-  const names=['Open cow shelter','Chicken coop','Cow 1','Cow 2','Calf','Hen 1','Hen 2','Hen 3','Rooster','Chick 1','Chick 2','Chick 3'];
+  const names=['Open cow shelter','Chicken coop','Cow 1','Cow 2','Calf','Hen 1','Hen 2','Rooster','Chick group'];
   for(const name of names){
     const obj=s.getObjectByName(name);assert.ok(obj,name);
     assert.equal(obj.position.y,farmGround(obj.position.x,obj.position.z));
@@ -23,10 +23,10 @@ test('Little Farm phase 4A has movable shelters, visible eggs and free-range ani
     }
   }
   assert.equal(s.getObjectByName('Egg nesting rack').children.filter(o=>/^Nest /.test(o.name)).length,3);
-  assert.ok(s.getObjectByName('Egg 2-2'));
+  assert.ok(s.getObjectByName('Egg 2-1'));
   assert.ok(s.getObjectByName('Farm soft shadows'));
   assert.notDeepEqual(cameraAnglePose(r.config,0).position,cameraAnglePose(r.config,2).position);
-  assert.equal(r.objectQueue.length,23);
+  assert.equal(r.objectQueue.length,16);
   assert.ok(r.tapTargets.length>10);
 });
 test('Little Farm cloud and wind lifecycle honors reduced motion and restores state',()=>{
@@ -55,13 +55,13 @@ test('Animals wander, tap reactions play cues, followers remain near mothers and
   assert.notEqual(wing.rotation.z,0);assert.equal(cues.length,1);
   advance(r,30);assert.ok(cow.position.distanceTo(start)>.2);
   assert.ok(calf.position.distanceTo(cow.position)<3);
-  for(let i=1;i<=3;i++)assert.ok(r.scene.getObjectByName('Chick '+i).position.distanceTo(hen.position)<3);
+  for(let i=1;i<=3;i++)assert.ok(r.scene.getObjectByName('Chick '+i).getWorldPosition(new THREE.Vector3()).distanceTo(hen.position)<3);
   assert.ok(tap.onTap());
   r.reset();assert.ok(cow.position.equals(start));
 });
 test('Hay and corn accept forgiving drops, are eaten by the appropriate animals and replenish',()=>{
   const r=createLittleFarmScene(THREE);
-  assert.ok(drop(r,'hay',-3,0));assert.ok(drop(r,'corn',3,0));
+  assert.ok(activityDrop(r,'hay-supply','shelter-feed-drop'));assert.ok(drop(r,'corn',3,0));
   assert.equal(target(r,'farm-hay-supply').enabled(),false);
   assert.equal(target(r,'farm-corn-supply').enabled(),false);
   const state=r.captureState().wildlife;
@@ -72,10 +72,10 @@ test('Hay and corn accept forgiving drops, are eaten by the appropriate animals 
   rebuilt.restoreState(saved);
   assert.deepEqual(rebuilt.captureState().wildlife.feeds,saved.wildlife.feeds);
   assert.ok(drop(rebuilt,'corn',2,1,true));
-  advance(rebuilt,40);
+  advance(rebuilt,75);
   assert.equal(target(rebuilt,'farm-hay-supply').enabled(),true);
   assert.equal(target(rebuilt,'farm-corn-supply').enabled(),true);
-  assert.ok(drop(rebuilt,'hay',-2,1));
+  assert.ok(activityDrop(rebuilt,'hay-supply','shelter-feed-drop'));
   assert.ok(drop(rebuilt,'corn',3,1));
   rebuilt.reset();assert.equal(target(rebuilt,'farm-hay-dropped').object.visible,false);
 });
@@ -91,7 +91,7 @@ const activityTap=(r,id)=>r.tapTargets.find(t=>t.id==='tap-farm-'+id);
 const activityDrop=(r,id,zone)=>r.dropZones.find(z=>z.id==='farm-'+zone).onDrop(target(r,'farm-'+id),{point:new THREE.Vector3()});
 test('Collecting eggs fills basket and a hen lays a replacement after entering the coop',()=>{
   const r=createLittleFarmScene(THREE);
-  assert.ok(activityDrop(r,'egg-0','egg-basket-drop'));
+  assert.ok(activityDrop(r,'egg-0','warehouse-egg-drop'));
   assert.equal(r.captureState().activities.count,1);assert.equal(target(r,'farm-egg-0').object.visible,false);
   assert.ok(r.scene.getObjectByName('Collected egg 1').visible);
   let entered=false;
@@ -128,11 +128,11 @@ test('Pump refills trough, animals drink; brush reserves cow and returns after g
   r.reset();assert.equal(r.captureState().activities.waterLevel,0);assert.equal(r.captureState().activities.count,0);
 });
 
-test('Inventory box hides all twenty-three objects, including wildlife and shelters, and gates activities until placement',()=>{
+test('Inventory box hides all sixteen objects, including wildlife and shelters, and gates activities until placement',()=>{
   const r=createLittleFarmScene(THREE),q=createObjectQueue(r.objectQueue);
-  assert.equal(q.remaining,23);assert.ok(r.objectQueue.every(i=>!i.object.visible));
+  assert.equal(q.remaining,16);assert.ok(r.objectQueue.every(i=>!i.object.visible));
   assert.ok(!r.scene.getObjectByName('Cow 1').visible);assert.ok(!r.scene.getObjectByName('Chicken coop').visible);
-  assert.equal(target(r,'farm-hay-supply').enabled(),false);
+  assert.equal(target(r,'farm-hay-supply').enabled(),true);
   assert.equal(target(r,'farm-egg-0').enabled(),false);
   assert.equal(activityTap(r,'pump').enabled(),false);
   assert.equal(q.place(r.objectQueue[1],{point:new THREE.Vector3()}),false);
@@ -140,18 +140,14 @@ test('Inventory box hides all twenty-three objects, including wildlife and shelt
   assert.equal(q.remaining,0);assert.ok(r.objectQueue.every(i=>i.object.visible));
   assert.ok(target(r,'farm-hay-supply').enabled());assert.ok(target(r,'farm-egg-0').enabled());assert.ok(activityTap(r,'pump').enabled());
 });
-test('Moving a feed station keeps source attached and movable basket/pond work after queue placement',()=>{
+test('Fixed feed station and warehouse work after queue placement',()=>{
   const r=createLittleFarmScene(THREE),q=createObjectQueue(r.objectQueue);
   while(q.current){const item=q.current;assert.ok(q.place(item,{point:item.object.position.clone()}));}
   const groundZone=r.dropZones.find(z=>z.id==='farm-decoration-ground');
-  const hay=target(r,'farm-hay-station'),source=target(r,'farm-hay-supply');
-  assert.ok(groundZone.onDrop(hay,{point:new THREE.Vector3(-5,0,2.5)}));
-  r.scene.updateMatrixWorld(true);
-  assert.equal(source.object.getWorldPosition(new THREE.Vector3()).x,hay.object.position.x);
-  assert.equal(source.object.parent,hay.object);
-  const basket=target(r,'farm-egg-basket-move');
-  assert.ok(groundZone.onDrop(basket,{point:new THREE.Vector3(4,0,1.6)}));
-  assert.ok(activityDrop(r,'egg-0','egg-basket-drop'));
+  const hay=r.scene.getObjectByName('Hay feed station'),source=target(r,'farm-hay-supply');
+  assert.equal(source.object.parent,hay);
+  assert.ok(!r.objectQueue.some(e=>e.object===hay));
+  assert.ok(activityDrop(r,'egg-0','warehouse-egg-drop'));
   const water=target(r,'farm-water-trough');
   assert.ok(groundZone.onDrop(water,{point:new THREE.Vector3(0,0,1)}));
   assert.ok(activityTap(r,'pump').onTap());
@@ -159,17 +155,17 @@ test('Moving a feed station keeps source attached and movable basket/pond work a
   const snapshot=captureSceneState(r),rebuilt=createLittleFarmScene(THREE);restoreSceneState(rebuilt,snapshot);
   const q2=createObjectQueue(rebuilt.objectQueue);
   assert.equal(q2.remaining,0);
-  assert.deepEqual(target(rebuilt,'farm-hay-station').object.position.toArray(),hay.object.position.toArray());
+  assert.deepEqual(rebuilt.scene.getObjectByName('Hay feed station').position.toArray(),hay.position.toArray());
   assert.equal(rebuilt.captureState().activities.count,1);
   assert.equal(rebuilt.captureState().activities.waterLevel,r.captureState().activities.waterLevel);
 });
-test('Hay drops into feeding trough, locks it while occupied and animals consume serving',()=>{
+test('Hay drops into cow shelter, locks it while occupied and animals consume serving',()=>{
   const r=createLittleFarmScene(THREE);
-  assert.ok(activityDrop(r,'hay-supply','feeding-trough-drop'));
-  const tray=target(r,'farm-feeding-trough');
+  assert.ok(activityDrop(r,'hay-supply','shelter-feed-drop'));
+  const tray=target(r,'farm-cow-shelter');
   assert.equal(tray.enabled(),false);
   assert.ok(target(r,'farm-hay-dropped').object.position.y>farmGround(0,0)+.15);
-  advance(r,45);
+  advance(r,75);
   assert.ok(target(r,'farm-hay-supply').enabled());
   assert.ok(tray.enabled());
 });
@@ -229,9 +225,32 @@ test('Rear farm placement supports moved coop, animals and the combined pump',()
   const zone=r.dropZones.find(z=>z.id==='farm-decoration-ground');
   assert.ok(zone.onDrop(target(r,'farm-water-trough'),{point:new THREE.Vector3(0,0,-6)}));
   assert.ok(trough.position.z<-5);assert.ok(activityTap(r,'pump').onTap());
-  assert.ok(activityDrop(r,'egg-0','egg-basket-drop'));
-  advance(r,35);
+  assert.ok(activityDrop(r,'egg-0','warehouse-egg-drop'));
+  advance(r,60);
   assert.ok(target(r,'farm-egg-0').object.visible);
   const snapshot=captureSceneState(r),rebuilt=createLittleFarmScene(THREE);restoreSceneState(rebuilt,snapshot);
   assert.deepEqual(rebuilt.scene.getObjectByName('Chicken coop').position.toArray(),r.scene.getObjectByName('Chicken coop').position.toArray());
+});
+
+test('Chicks are a single queued group and face the camera while hopping sequentially',()=>{
+  const r=createLittleFarmScene(THREE),group=r.scene.getObjectByName('Chick group');
+  assert.equal(r.objectQueue.filter(e=>e.object===group).length,1);
+  assert.equal(group.children.filter(c=>c.name.startsWith('Chick ')).length,3);
+  assert.ok(activityTap(r,'chick-group').onTap());
+  advance(r,.2);assert.ok(Math.abs(group.rotation.y-Math.atan2(-group.position.x,13-group.position.z))<1e-8);
+  assert.ok(group.children[0].position.y>0);assert.equal(group.children[1].position.y,0);
+  advance(r,.45);assert.ok(group.children[1].position.y>0);assert.equal(group.children[0].position.y,0);
+  advance(r,4);assert.ok(group.children.every(c=>c.position.y===0));
+});
+test('Full milk bucket can be delivered to warehouse and refilled; stored milk survives revisit',()=>{
+  const r=createLittleFarmScene(THREE);
+  assert.ok(activityDrop(r,'milk-bucket','milk-cow-0'));
+  assert.ok(activityTap(r,'milk-bucket').onTap());advance(r,3);
+  assert.ok(activityDrop(r,'milk-bucket','warehouse-milk-drop'));
+  assert.equal(r.captureState().activities.milkCount,1);
+  assert.equal(r.captureState().activities.milkLevel,0);
+  assert.ok(r.scene.getObjectByName('Stored milk 1').visible);
+  const rebuilt=createLittleFarmScene(THREE);rebuilt.restoreState(r.captureState());
+  assert.ok(rebuilt.scene.getObjectByName('Stored milk 1').visible);
+  assert.ok(activityDrop(rebuilt,'milk-bucket','milk-cow-0'));
 });

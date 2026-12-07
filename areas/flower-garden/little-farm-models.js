@@ -20,6 +20,8 @@ export function createFarmModels(THREE,{mesh,matte,round,batchParts}){
       for(let i=0;i<6;i++)b(g,0xd08153,side*1.12,2.87,-1.39+i*.55,2.5,.045,.045).rotation.z=-side*.45;
     }
     b(g,0x824633,0,3.29,0,.17,.16,3.2);
+    b(g,wood,0,.25,1.40,3.5,.38,.55);
+    b(g,trim,0,.47,1.65,3.5,.16,.10);
     batchParts(g);
   }
   function coop(g){
@@ -40,8 +42,8 @@ export function createFarmModels(THREE,{mesh,matte,round,batchParts}){
       b(nests,0xd8b25b,x,.10,0,.69,.09,.67);
       for(let j=0;j<5;j++)b(nests,0xe8ca76,x-.26+j*.12,.155,.03,.045,.025,.56).rotation.y=(j-2)*.12;
       const eggs=addGroup(THREE,nests,'Nest '+(i+1),x,.25,0);
-      for(let j=0;j<(i===1?2:1);j++){
-        const e=part(eggs,egg,j?0xf2d1a1:0xfff5df,(j-.3)*.24,0,j*.10,.115,.16,.115);e.rotation.z=.28-j*.5;e.name='Egg '+(i+1)+'-'+(j+1);
+      for(let j=0;j<1;j++){
+        const e=part(eggs,egg,j?0xf2d1a1:0xfff5df,0,.22,.05,.34,.48,.34);e.rotation.z=.28-j*.5;e.name='Egg '+(i+1)+'-'+(j+1);
       }
     }
     const ramp=b(g,wood,0,.24,1.26,.65,.09,.98);ramp.rotation.x=.38;

@@ -22,12 +22,6 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
   part(wheelbarrow,cyl,0x3c403f,0,.31,-.68,.56,.20,.56).rotation.z=Math.PI/2;
   part(wheelbarrow,cyl,0xc39b56,0,.31,-.68,.29,.23,.29).rotation.z=Math.PI/2;
   batchParts(wheelbarrow);batchParts(tub);
-  const feeding=at('Farm feeding trough',-1.8,-1.3);
-  b(feeding,0xb48b58,0,.16,0,1.42,.32,.75);
-  for(const x of [-.67,.67])b(feeding,0xc39b67,x,.39,0,.12,.33,.76);
-  for(const z of [-.34,.34])b(feeding,0xc39b67,0,.39,z,1.42,.33,.12);
-  b(feeding,0x8e6948,0,.34,0,1.16,.08,.48);
-  batchParts(feeding);
   const flowers=at('Farm wildflower cluster',5.65,-.3);
   for(let i=0;i<8;i++){
     const a=i*2.399963,r=.18+(i%4)*.15;
@@ -36,8 +30,8 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
   }
   batchParts(flowers);
   placement.register(wheelbarrow,.77);shadows.push({object:wheelbarrow,rx:.80,rz:1});
-  placement.register(feeding,{halfX:.77,halfZ:.40});shadows.push({object:feeding,rx:.86,rz:.50});
-  const [hay,corn]=wildlife.feedStations,{basket,bucket,trough,pump}=activities.props;
+
+  const {bucket,trough}=activities.props;
   // Keep the entrance clear only during prop placement; animal navigation must be
   // able to reach this same spot to lay eggs.
   const coop=scene.getObjectByName("Chicken coop"),shelter=scene.getObjectByName("Open cow shelter");
@@ -47,9 +41,9 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
   const spec=[
     ['cow-shelter',shelter,2.7],['chicken-coop',coop,2.5],
     ...wildlife.activity.actors.map(a=>[a.root.name.toLowerCase().replaceAll(' ','-'),a.root,a.radius]),
-    ['hay-station',hay,.55],['egg-basket-move',basket,.53],['milk-bucket',bucket,.4],
-    ['wheelbarrow',wheelbarrow,.84],['water-trough',trough,1.7],['feeding-trough',feeding,.82],
-    ['corn-station',corn,.55],['flowers',flowers,.4,true],
+    ['milk-bucket',bucket,.4],
+    ['wheelbarrow',wheelbarrow,.84],['water-trough',trough,1.7],
+    ['flowers',flowers,.4,true],
     ['fence-1',extras.fences[0],1],['fence-2',extras.fences[1],1],['tractor',extras.tractor,.7]
   ];
   const records=[],dragTargets=[],dropZones=[];
@@ -60,10 +54,10 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
     const constrain=(p,m=margin)=>{
       if(object===extras.tractor){p.x=Math.max(-farmRoadLimit,Math.min(farmRoadLimit,p.x));p.z=farmRoadZ;p.y=ground(p.x,p.z);return p;}
       p.z=Math.min(p.z,3.83-m);
-      if(object===coop)p.z=Math.min(p.z,.45);
+      if(object===coop||object===shelter)p.z=Math.min(p.z,-.6);
       return template.constrainPosition(p,m);
     };
-    const enabled=()=> (object!==extras.tractor||!extras.rideActive())&&(!actor||wildlife.activity.canMove(actor))&&activities.canMoveProp(object)&&(object!==feeding||!wildlife.feedTray.moving());
+    const enabled=()=> (object!==extras.tractor||!extras.rideActive())&&(!actor||wildlife.activity.canMove(actor))&&activities.canMoveProp(object)&&(object!==shelter||!wildlife.feedTray.moving());
     const target=object===bucket?oldBucketTarget:{id:'farm-'+key,sceneId,object,dragSurface:surface,constrainPosition:constrain,enabled,onDragState:active=>{if(actor)actor.dragging=active;},guideGesture:'drag'};
     if(object!==bucket)dragTargets.push(target);else target.constrainPosition=constrain;
     records.push({target,object,home:object.position.clone(),margin,overlap,constrain,enabled,actor});
@@ -87,9 +81,9 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
   oldBucketZone.onDrop=(t,hit)=>place(records.find(r=>r.target===t),hit);
   dropZones.push({id:'farm-decoration-ground',sceneId,object:surface,
     accepts:t=>records.some(r=>r.target===t&&r.object!==bucket),onDrop(t,hit){return place(records.find(r=>r.target===t),hit);}});
-  dropZones.push({id:'farm-feeding-trough-drop',sceneId,object:feeding,
-    accepts:t=>feeding.visible&&wildlife.feedTray.accepts(t),onDrop(t){
-      const p=feeding.position.clone();p.y+=.42;return wildlife.feedTray.serve(t,p);
+  dropZones.push({id:'farm-shelter-feed-drop',sceneId,object:shelter,
+    accepts:t=>shelter.visible&&wildlife.feedTray.accepts(t),onDrop(t){
+      const p=shelter.localToWorld(new THREE.Vector3(0,.48,1.55));return wildlife.feedTray.serve(t,p);
     }});
   return {dragTargets,dropZones,order:records.map(r=>r.target.id),
     reset(){for(const r of records)r.object.position.copy(r.home);}};

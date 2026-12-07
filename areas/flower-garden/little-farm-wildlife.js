@@ -13,25 +13,38 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
   const placement=createObjectPlacement(THREE,template.constrainPosition);
   placement.register(scene.getObjectByName('Open cow shelter'),{halfX:2.5,halfZ:1.85});
   placement.register(scene.getObjectByName('Chicken coop'),{halfX:1.65,halfZ:1.85});
-  const specs=[['Cow 1','cow'],['Cow 2','cow'],['Calf','calf'],['Hen 1','hen'],['Hen 2','hen'],['Hen 3','hen'],['Rooster','rooster'],['Chick 1','chick'],['Chick 2','chick'],['Chick 3','chick']];
+  const specs=[['Cow 1','cow'],['Cow 2','cow'],['Calf','calf'],['Hen 1','hen'],['Hen 2','hen'],['Rooster','rooster'],['Chick group','chick']];
   const actors=specs.map(([name,kind],i)=>{
     const root=scene.getObjectByName(name),cow=kind==='cow'||kind==='calf',small=kind==='chick';
     const a={root,kind,cow,i,home:root.position.clone(),originalHome:root.position.clone(),yaw:root.rotation.y,
-      radius:cow?(kind==='calf'?.56:.90):small?.18:.36,
-      speed:cow?(kind==='calf'?1.12:.62):small?1.12:.77,
+      radius:cow?(kind==='calf'?.56:.90):small?.80:.36,
+      speed:cow?(kind==='calf'?1.12:.92):small?1.12:.77,
       head:root.getObjectByName('Head'),tail:root.getObjectByName('Tail'),
       legs:root.getObjectsByProperty('name','Leg'),wings:root.getObjectsByProperty('name','Wing'),
       path:[],moving:false,blocked:0,reroute:0,phase:0,wait:1+i*.25,turn:0,trail:[],eating:false,
-      action:createInteractionSequence({duration:cow?1.65:1.1})};
+      action:createInteractionSequence({duration:cow?1.65:small?3.6:1.1})};
     placement.register(root,a.radius);return a;
   });
   actors[2].leader=actors[0];actors[2].followDistance=1.65;
-  for(let i=7;i<10;i++){actors[i].leader=actors[3];actors[i].followDistance=.72+(i-7)*.48;}
+  actors[6].leader=actors[3];actors[6].followDistance=1.8;
   const {minZ,maxZ,maxHalfWidth}=template.arena;
   const arenaContains=(x,z,r)=>z>=minZ+r&&z<=maxZ-r&&Math.abs(x)<=template.horizontalLimit(z)-r;
   const nav=createAnimalNavigator(THREE,{boundary:[[-maxHalfWidth,minZ],[maxHalfWidth,minZ],[maxHalfWidth,maxZ],[-maxHalfWidth,maxZ]],contains:(x,z,r)=>z>=minZ+r&&z<=3.8-r,heightAt:ground,collision:placement,actors,arenaContains,step:.5});
   const motion=createAnimalMotion({nav,heightAt:ground,turnRate:6});
   function pose(a){
+    if(a.kind==='chick'){
+      const t=a.action.time;
+      if(a.action.active)a.root.rotation.y=faceTargetYaw(a.root.position,{x:0,z:13});
+      a.root.children.forEach((chick,i)=>{
+        if(!chick.name.startsWith('Chick '))return;
+        const hop=(t-i*.45)%1.5;
+        chick.position.y=a.action.active&&hop>0&&hop<.45?Math.sin(Math.PI*hop/.45)*.32:0;
+        chick.rotation.y=0;
+        chick.getObjectsByProperty('name','Leg').forEach((leg,j)=>leg.rotation.x=a.moving?Math.sin(a.phase*14+j*Math.PI)*.4:0);
+        chick.getObjectByName('Head').rotation.x=a.eating?.8:0;
+      });
+      a.root.position.y=ground(a.root.position.x,a.root.position.z);return;
+    }
     const t=a.action.time,k=actionEnvelope(t,a.cow?1.65:1.1,.16,.25),amount=reducedMotion?.()?.35:1;
     const peck=a.eating?(.75+.25*Math.sin(a.phase*11)):a.moving?0:.25+.25*Math.sin(a.phase*2.7+a.i);
     a.head.rotation.x=(a.cow?.82:.95)*peck-(a.cow?.33:.18)*k;
@@ -44,7 +57,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     a.root.position.y=ground(a.root.position.x,a.root.position.z)+(a.cow&&a.kind!=='calf'?0:Math.max(0,Math.sin(t*11))*k*.13*amount);
   }
   const tapTargets=actors.map(a=>({id:'tap-farm-'+a.root.name.toLowerCase().replaceAll(' ','-'),sceneId,object:a.root,silent:true,enabled:()=>a.root.visible&&!a.dragging,onTap(){
-    if(!a.root.visible||a.activity||feeds.some(f=>f.assign?.actor===a)||!a.action.start())return false;
+    if(!a.root.visible||a.dragging||a.activity||feeds.some(f=>f.assign?.actor===a)||!a.action.start())return false;
     a.moving=false;pose(a);sound(a.kind,a.root);return true;
   }}));
   // Reusable fixed supplies; a dropped serving is consumed a portion at a time.
@@ -63,22 +76,21 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     batchParts(g);return g;
   }
   const feeds=['hay','corn'].map((kind,i)=>{
-    const x=i?4.25:-4.25,z=3.35;
+    const x=i?12:-12,z=-8;
     const base=addGroup(THREE,scene,i?'Corn feed station':'Hay feed station',x,ground(x,z),z);
     if(i){
-      mesh(hayGeo,matte(0x9c7148),0,.12,0,.92,.24,.78,base);
-      mesh(round,matte(0xd3b78b),0,.25,-.20,.40,.43,.30,base);
-      mesh(hayGeo,matte(0x9c7950),0,.58,-.22,.26,.09,.26,base);
+      for(let j=0;j<5;j++){const x=(j-2)*.42;mesh(hayGeo,matte(0x719c41),x,.85,0,.10,1.7,.10,base);for(const side of [-1,1])mesh(round,matte(0x80aa49),x+side*.24,.65+side*.15,0,.35,.08,.16,base).rotation.z=side*.45;}
     }else{
-      mesh(box,matte(0xd2ad58),0,.13,0,.92,.26,.78,base);
+      for(let j=0;j<5;j++)mesh(box,matte(0xd2ad58),(j%3-1)*.75,.26+Math.floor(j/3)*.48,0,.72,.45,.85,base);
       for(const x of [-.26,.26])mesh(box,matte(0x987543),x,.135,0,.055,.28,.80,base);
       for(let j=0;j<5;j++)mesh(box,matte(0xe9c978),-.35+j*.17,.16,.403,.12,.11,.025,base);
     }
     batchParts(base);
     const source=foodModel(i?'Corn supply':'Hay supply',kind),food=foodModel(i?'Dropped corn':'Dropped hay',kind);
-    base.add(source);source.position.set(0,.28,0);food.visible=false;
+    if(i){source.clear();mesh(round,matte(0xf2c13b),0,0,0,.18,.43,.18,source);mesh(round,matte(0x779e43),-.13,-.08,0,.08,.32,.12,source);}
+    base.add(source);source.position.set(0,i?1.25:1.05,0);food.visible=false;
     shadows.push({object:base,rx:.58,rz:.45});
-    placement.register(base,.48);
+    placement.register(base,.95);
     const f={kind,source,food,home:source.position.clone(),base,remaining:0,assign:null,retry:0,served:[],dragging:false};
     const constrain=p=>template.constrainPosition(p,.35);
     f.supply={id:'farm-'+kind+'-supply',sceneId,object:source,dragSurface:surface,guideGesture:'drag',enabled:()=>base.visible&&!food.visible,constrainPosition:constrain};
@@ -89,10 +101,11 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     if(f.assign){const a=f.assign.actor;a.eating=false;a.path=[];a.moving=false;a.blocked=0;a.reroute=0;f.assign=null;}
   }
   function findFeeder(f){
-    const candidates=nearbyActors(actors,f.food.position,{position:a=>a.root.position,eligible:a=>a.root.visible&&!a.dragging&&(f.kind==='hay'?a.cow:!a.cow)&&!a.activity&&!f.served.includes(a.i)});
+    const candidates=nearbyActors(actors,f.food.position,{position:a=>a.root.position,eligible:a=>a.root.visible&&!a.dragging&&(f.kind==='hay'?a.cow:!a.cow)&&!a.activity&&!a.action.active&&!f.served.includes(a.i)});
     for(const a of candidates){
-      const radius=a.cow?(a.kind==='calf'?.95:1.37):a.kind==='chick'?.28:.50;
-      const result=findAttractionPosition(THREE,{origin:a.root.position,target:f.food.position,radius,ground,
+      const radius=a.cow?(a.kind==='calf'?.95:1.37):a.kind==='chick'?.85:.50;
+      const origin=f.kind==='hay'?scene.getObjectByName('Open cow shelter').localToWorld(new THREE.Vector3(0,0,5)):a.root.position;
+      const result=findAttractionPosition(THREE,{origin,target:f.food.position,radius,ground,
         constrain:p=>template.constrainPosition(p,a.radius),free:p=>nav.clear(a,p.x,p.z,true),
         distanceSteps:[0,.22,.42],angles:[0,.45,-.45,.9,-.9,1.35,-1.35,2,-2,Math.PI]});
       if(!result)continue;
@@ -106,12 +119,13 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
   function serve(f,t,p){
     if(t===f.supply&&(!f.base.visible||f.food.visible))return false;
     const fresh=t===f.supply;clearAssignment(f);f.food.position.copy(p);f.food.visible=true;
-    if(fresh){f.remaining=f.kind==='hay'?3:7;f.served=[];f.source.visible=false;}
-    f.food.scale.setScalar(Math.max(.35,f.remaining/(f.kind==='hay'?3:7)));
+    if(fresh){f.remaining=f.kind==='hay'?3:4;f.served=[];f.source.visible=false;}
+    f.food.scale.setScalar(Math.max(.35,f.remaining/(f.kind==='hay'?3:4)));
     f.retry=0;sound('feed',f.food);findFeeder(f);return true;
   }
   const dropZones=feeds.map(f=>({id:'farm-'+f.kind+'-drop',sceneId,object:surface,
-    accepts:t=>t===f.supply||t===f.dropped,onDrop(t,hit){
+    accepts:t=>f.kind!=='hay'&&(t===f.supply||t===f.dropped),onDrop(t,hit){
+      if(f.kind==='hay')return false;
       if(t===f.supply&&(!f.base.visible||f.food.visible))return false;
       // Stay within the animal-accessible space so a child cannot strand the food.
       const p=placement.resolve(f.food,hit.point,{radius:.30,margin:.35,ignore:actors.map(a=>a.root),
@@ -126,14 +140,14 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     if(!a.eating){
       s.wait+=dt;
       if(distanceXZ(a.root.position,s.goal)>.16){
-        if(!a.path.length||a.blocked>.9||s.wait>12){clearAssignment(f);f.retry=.5;return;}
-        motion.followRoute(a,dt);return;
+        if(s.wait>35){clearAssignment(f);f.retry=.5;return;}
+        motion.chase(a,s.goal,dt,{reach:.15,replanDelay:.65});return;
       }
       a.path=[];a.moving=false;a.eating=true;sound('eat',a.root);
     }
     motion.turn(a,faceTargetYaw(a.root.position,f.food.position),dt);
     s.elapsed+=dt;
-    if(s.elapsed>=1.35){f.served.push(a.i);f.remaining--;clearAssignment(f);f.food.scale.setScalar(Math.max(.35,f.remaining/(f.kind==='hay'?3:7)));
+    if(s.elapsed>=1.35){f.served.push(a.i);f.remaining--;clearAssignment(f);f.food.scale.setScalar(Math.max(.35,f.remaining/(f.kind==='hay'?3:4)));
       if(f.remaining<=0){f.food.visible=false;f.source.visible=true;f.food.scale.setScalar(1);f.served=[];}else f.retry=.15;}
   }
   function wander(a,dt){
@@ -141,7 +155,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
       if(a.kind==='hen'||a.kind==='rooster'){const p=a.root.position,yaw=a.root.rotation.y;motion.move(a,{x:p.x+Math.sin(yaw)*.6,z:p.z+Math.cos(yaw)*.6},dt);}
       else a.moving=false;return;
     }
-    const feed=feeds.find(f=>f.food.visible&&!f.dragging&&(f.kind==='hay'?a.cow:!a.cow)&&!f.served.includes(a.i));
+    const feed=feeds.find(f=>f.kind!=='hay'&&f.food.visible&&!f.dragging&&(f.kind==='hay'?a.cow:!a.cow)&&!f.served.includes(a.i));
     if(feed){
       const radius=a.cow?2.35:1.15,angle=a.i*2.399963;
       const goal={x:feed.food.position.x+Math.sin(angle)*radius,z:feed.food.position.z+Math.cos(angle)*radius};
@@ -149,7 +163,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
         a.path=[];a.blocked=0;if(distanceXZ(a.root.position,goal)>.2)motion.move(a,goal,dt);else a.moving=false;return;
       }
     }
-    if(a.leader?.root.visible){
+    if(a.leader?.root.visible&&!feeds.some(f=>f.assign?.actor===a.leader)){
       const lead=a.leader;
       const goal=pointBehind(lead.trail,lead.root.position,lead.root.rotation.y,a.followDistance);
       // Followers can take small lateral steps if a sibling is in the way.
@@ -201,7 +215,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
       feeds:feeds.map(f=>({position:f.food.visible?f.food.position.toArray():null,remaining:f.remaining,served:[...f.served],assignment:f.assign?{actor:f.assign.actor.i,goal:{...f.assign.goal},elapsed:f.assign.elapsed,wait:f.assign.wait,eating:f.assign.actor.eating}:null}))};},
     restoreState(state){reset();if(!state)return;
       actors.forEach((a,i)=>{const s=state.actors?.[i];if(!s)return;a.root.position.fromArray(s.position);a.home.fromArray(s.home??s.position);a.root.rotation.y=s.yaw;a.path=(s.path??[]).map(p=>({...p}));a.phase=s.phase??0;a.wait=s.wait??1;a.turn=s.turn??0;a.trail=(s.trail??[]).map(p=>({...p}));a.action.restoreState(s.action);pose(a);});
-      feeds.forEach((f,i)=>{const s=state.feeds?.[i];if(!s?.position)return;f.food.position.fromArray(s.position);f.food.visible=true;f.source.visible=false;f.remaining=s.remaining;f.served=[...(s.served??[])];f.food.scale.setScalar(Math.max(.35,f.remaining/(f.kind==='hay'?3:7)));
+      feeds.forEach((f,i)=>{const s=state.feeds?.[i];if(!s?.position)return;f.food.position.fromArray(s.position);f.food.visible=true;f.source.visible=false;f.remaining=s.remaining;f.served=[...(s.served??[])];f.food.scale.setScalar(Math.max(.35,f.remaining/(f.kind==='hay'?3:4)));
         const saved=s.assignment,a=actors[saved?.actor];
         if(a?.root.visible){f.assign={actor:a,goal:{...saved.goal},elapsed:saved.elapsed,wait:saved.wait};a.eating=!!saved.eating;pose(a);}else findFeeder(f);});
     }};

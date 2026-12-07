@@ -27,7 +27,7 @@ test('Little Farm opening waits for Play, previews actions without camera ride, 
   assert.ok(water&&wing&&splash);assert.equal(ready,0);assert.equal(rides,0);
   assert.ok(cues.includes(farmSounds.cow)&&cues.includes(farmSounds.hen)&&cues.includes(farmSounds.pump));
   intro.update(.06);assert.equal(ready,1);assert.equal(opacity,1);
-  assert.equal(queue.remaining,23);
+  assert.equal(queue.remaining,16);
   assert.ok(r.objectQueue.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(homes[i])<1e-8));
   assert.equal(r.captureState().activities.waterLevel,0);
   intro.update(.5);assert.equal(intro.active,false);assert.equal(opacity,0);
@@ -68,7 +68,7 @@ test('Projected pointer drag transfers eggs and pail through real CORE picker an
   r.scene.updateMatrixWorld(true);
   const pointer=o=>{const p=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).project(camera);return {clientX:(p.x+1)*480,clientY:(1-p.y)*270,pointerType:'touch'};};
   const move=(from,to)=>{drag.prepare(pointer(from));assert.ok(drag.move(pointer(to)));assert.ok(drag.finish(pointer(to)));};
-  move(r.scene.getObjectByName('Egg 1-1'),r.scene.getObjectByName('Farm egg basket'));
+  move(r.scene.getObjectByName('Egg 1-1'),r.scene.getObjectByName('Farm warehouse'));
   assert.equal(r.captureState().activities.count,1);
   move(r.scene.getObjectByName('Milk bucket'),r.scene.getObjectByName('Cow 1'));
   assert.equal(r.captureState().activities.milkCow,0);
