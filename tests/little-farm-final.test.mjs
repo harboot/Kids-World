@@ -27,7 +27,7 @@ test('Little Farm opening waits for Play, previews actions without camera ride, 
   assert.ok(water&&wing&&splash);assert.equal(ready,0);assert.equal(rides,0);
   assert.ok(cues.includes(farmSounds.cow)&&cues.includes(farmSounds.hen)&&cues.includes(farmSounds.pump));
   intro.update(.06);assert.equal(ready,1);assert.equal(opacity,1);
-  assert.equal(queue.remaining,16);
+  assert.equal(queue.remaining,21);
   assert.ok(r.objectQueue.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(homes[i])<1e-8));
   assert.equal(r.captureState().activities.waterLevel,0);
   intro.update(.5);assert.equal(intro.active,false);assert.equal(opacity,0);
@@ -72,4 +72,10 @@ test('Projected pointer drag transfers eggs and pail through real CORE picker an
   assert.equal(r.captureState().activities.count,1);
   move(r.scene.getObjectByName('Milk bucket'),r.scene.getObjectByName('Cow 1'));
   assert.equal(r.captureState().activities.milkCow,0);
+  assert.ok(r.captureState().activities.milking);
+  for(let i=0;i<60;i++)r.update(.05);
+  r.scene.updateMatrixWorld(true);
+  move(r.scene.getObjectByName('Milk bucket'),r.scene.getObjectByName('Farm warehouse'));
+  assert.equal(r.captureState().activities.milkCount,1);
+  assert.equal(r.captureState().activities.milkLevel,0);
 });

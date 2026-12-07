@@ -22,13 +22,13 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
   part(wheelbarrow,cyl,0x3c403f,0,.31,-.68,.56,.20,.56).rotation.z=Math.PI/2;
   part(wheelbarrow,cyl,0xc39b56,0,.31,-.68,.29,.23,.29).rotation.z=Math.PI/2;
   batchParts(wheelbarrow);batchParts(tub);
-  const flowers=at('Farm wildflower cluster',5.65,-.3);
+  const flowers=[ [5.65,-.3],[-5.65,.3] ].map(([x,z],j)=>{const group=at('Farm wildflower cluster '+(j+1),x,z);
   for(let i=0;i<8;i++){
     const a=i*2.399963,r=.18+(i%4)*.15;
-    buildMeadowFlower(flowers,{mesh,matte,box,facet,round,x:Math.cos(a)*r,y:0,z:Math.sin(a)*r,
+    buildMeadowFlower(group,{mesh,matte,box,facet,round,x:Math.cos(a)*r,y:0,z:Math.sin(a)*r,
       h:.28+i%3*.09,color:[0xf4b64e,0xe98eaa,0xa88bd2,0xf8edbb][i%4]});
   }
-  batchParts(flowers);
+  batchParts(group);return group;});
   placement.register(wheelbarrow,.77);shadows.push({object:wheelbarrow,rx:.80,rz:1});
 
   const {bucket,trough}=activities.props;
@@ -43,8 +43,9 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
     ...wildlife.activity.actors.map(a=>[a.root.name.toLowerCase().replaceAll(' ','-'),a.root,a.radius]),
     ['milk-bucket',bucket,.4],
     ['wheelbarrow',wheelbarrow,.84],['water-trough',trough,1.7],
-    ['flowers',flowers,.4,true],
-    ['fence-1',extras.fences[0],1],['fence-2',extras.fences[1],1],['tractor',extras.tractor,.7]
+    ...flowers.map((g,i)=>['flowers-'+(i+1),g,.4,true]),
+    ...extras.muds.map((g,i)=>['mud-'+(i+1),g,1,true]),
+    ...extras.fences.map((g,i)=>['fence-'+(i+1),g,1]),['tractor',extras.tractor,.7]
   ];
   const records=[],dragTargets=[],dropZones=[];
   const oldBucketTarget=activities.dragTargets.find(t=>t.id==='farm-milk-bucket');
@@ -72,7 +73,13 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
     updateEntrance();
     if(coop.visible&&rec.object!==coop)placement.register(entrance,.78);
     let p;
-    try{p=placement.resolve(rec.object,hit.point,{radius:rec.object===bucket?.4:rec.object===coop?{halfX:1.9,halfZ:3.1}:undefined,margin:rec.margin,constrainPosition:rec.constrain});}
+    try{
+      if(extras.fences.includes(rec.object)){
+        const candidate=rec.constrain(hit.point.clone());
+        const snaps=extras.fences.filter(g=>g!==rec.object&&g.visible).flatMap(g=>[-1,1].map(side=>g.position.clone().add(new THREE.Vector3(side*1.92,0,0)))).sort((a,b)=>a.distanceTo(candidate)-b.distanceTo(candidate));
+        for(const snap of snaps){if(snap.distanceTo(candidate)>.65)break;const bounded=rec.constrain(snap.clone());if(bounded.distanceTo(snap)<.05&&placement.free(rec.object,bounded)){p=bounded;break;}}
+      }
+      if(!p)p=placement.resolve(rec.object,hit.point,{radius:rec.object===bucket?.4:rec.object===coop?{halfX:1.9,halfZ:3.1}:undefined,margin:rec.margin,constrainPosition:rec.constrain});}
     finally{placement.unregister(entrance);}
     if(!p)return false;
     if(rec.object===bucket)return oldBucketDrop(rec.target,{...hit,point:p});

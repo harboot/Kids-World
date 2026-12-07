@@ -84,7 +84,7 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
     }
   }
 
-  // Milk bucket snaps beneath the udder; a second tap starts the short filling sequence.
+  // Milk bucket snaps beneath the udder; placement automatically starts the short filling sequence.
   const bucket=at('Milk bucket',-2.0,3.28),bucketHome=bucket.position.clone();
   const bucketWall=new THREE.CylinderGeometry(.36,.26,.45,16,1,true);
   part(bucket,bucketWall,0x9eacb6,0,.25,0,1,1,1).material.side=THREE.DoubleSide;
@@ -98,17 +98,17 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   const bucketTarget=drag('milk-bucket',bucket,()=>bucket.visible&&!milking);
   zone('warehouse-milk-drop',warehouse,t=>t===bucketTarget&&milkLevel>=1,()=>{if(milkLevel<1||milking)return false;milkJars[Math.min(milkCount,milkJars.length-1)].visible=true;milkCount++;detachMilk();milkLevel=0;bucket.position.copy(bucketHome);poseMilk();cue(warehouse,'full');return true;});
   const startMilk=()=>{if(!milkCow||milking||milkLevel>=1)return false;milking=true;cue(bucket,'milk');return true;};
-  tap('milk-bucket',bucket,()=>milkCow?startMilk():milkLevel>=1?(milkLevel=0,poseMilk(),cue(bucket,'bucket'),true):false,()=>!!milkCow||milkLevel>=1);
+
   for(const a of cows){
     const udder=a.root.getObjectByName('Udder');
-    tap('udder-'+a.i,udder,startMilk,()=>milkCow===a&&!milking);
+
     zone('milk-cow-'+a.i,a.root,t=>t===bucketTarget&&milkLevel===0,()=>{
       if(!bucket.visible)return false;
       if(milkCow!==a){if(!ai.available(a))return false;detachMilk();if(!ai.reserve(a,'milk'))return false;milkCow=a;}
       // Turn side-on so the udder and bucket are readable.
       a.root.rotation.y=Math.PI/2*(a.i===0?1:-1);a.root.updateWorldMatrix(true,true);
       udder.getWorldPosition(point);bucket.position.set(point.x,ground(point.x,point.z),point.z+.25);
-      poseMilk();cue(bucket,'bucket');return true;
+      poseMilk();cue(bucket,'bucket');return startMilk();
     });
   }
   zone('milk-ground',surface,t=>t===bucketTarget,(t,hit)=>{
