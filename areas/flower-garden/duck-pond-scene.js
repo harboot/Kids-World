@@ -29,7 +29,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   const mesh=(geo,mat,x,y,z,sx,sy,sz,parent=scene)=>addMesh(THREE,parent,geo,mat,x,y,z,sx,sy,sz);
   const batchParts=createGardenBatcher(THREE),rand=seededRandom(2931);
   const {ground,water,placementSurface}=buildDuckPondTerrain(THREE,{scene,matte});
-  const template=createSceneTemplate({id:'duck-pond',title:'Duck Pond',renderScene:scene,ground,preset:'wide-outdoor',arena:{minZ:-6.2}});
+  const template=createSceneTemplate({id:'duck-pond',title:'Duck Pond',renderScene:scene,ground,preset:'wide-outdoor',position:[0,5.8,12.2],target:[0,1.5,-1.7],framing:{verticalFov:48,minVerticalFov:44,fitNarrow:true,photoMagnification:1.2},arena:{minZ:-12,maxHalfWidth:17,perspectiveOriginZ:12.2,taper:.72}});
   const surfacePlacement=createSurfacePlacement(THREE,{constrainArena:template.constrainPosition,ground,water,shoreWidth:.82});
   const ripples=createWaterRippleEngine(THREE,{parent:scene,water,reducedMotion,ambient:[
     {x:-.25,z:-1.35,radius:.90,duration:3.8,phase:.32},
@@ -37,7 +37,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     {x:.75,z:.65,radius:.62,duration:4.2,phase:.12},
   ]});
   // Distant hills and three-sided vegetation frame all CORE photo angles.
-  for(const [x,z,s,h,c] of [[-18,-23,10,7,0x98bb9f],[-6,-26,12,8,0x9bc2a6],[8,-24,11,8,0x8fb8a0],[20,-20,11,7,0x95b99e],[-19,-11,8,4,0x82b77a],[19,-11,8,5,0x81b47a]])
+  for(const [x,z,s,h,c] of [[-18,-23,10,7,0x98bb9f],[-6,-26,12,8,0x9bc2a6],[8,-24,11,8,0x8fb8a0],[20,-20,11,7,0x95b99e],[-25,-17,8,4,0x82b77a],[25,-17,8,5,0x81b47a]])
     mesh(round,matte(c),x,-.8,z,s,h,6);
   const treeGeo=createMeadowTreeGeometries(THREE),shadowSpecs=[];
   function tree(x,z,s){
@@ -47,7 +47,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     surfacePlacement.collision.register(g,meadowTreeTrunkRadius(s));
     shadowSpecs.push({object:g,rx:1.40*s,rz:.94*s,dx:.48*s,dz:-.25*s});
   }
-  for(const [x,z,s] of [[-7.4,-7.2,.95],[7.6,-7.2,1.05],[-3.9,-7,.88],[1.4,-8.4,1],[-10,1,.9],[10,1,.95],[-12,-5,1.1],[12,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-10,-10,1.2],[10,-11,1.35],[0,-12,.9]])tree(x,z,s);
+  for(const [x,z,s] of [[-7.4,-15.2,.95],[7.6,-15.2,1.05],[-3.9,-14,.88],[1.4,-16.4,1],[-12,1,.9],[12,1,.95],[-16,-5,1.1],[16,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-18,-10,1.2],[19,-11,1.35],[0,-17,.9]])tree(x,z,s);
 
   // Long narrow bridge at the far left leaves a generous open main basin.
   const bx=-5.25,bz=.85,half=3.85;
@@ -73,7 +73,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       }
     }
   }
-  fenceLine(-9,-6.8,9,-6.8,12,true);batchParts(fence);
+  fenceLine(-18,-13.5,18,-13.5,24,true);batchParts(fence);
 
   const flowers=addGroup(THREE,scene,'Flower and shrub borders');
   const palette=[0xffd553,0xf48cb1,0xc1a4ee,0xfff3d3];
@@ -85,7 +85,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     buildMeadowFlower(flowers,{mesh,matte,box,facet,round,x,y:ground(x,z),z,h,color:palette[i%4],large:i%7===0});
   }
   for(const side of [-1,1])for(let i=0;i<22;i++){
-    const x=side*(9.8+rand()*6),z=-8+rand()*15;
+    const z=-12+rand()*19,x=side*(template.horizontalLimit(z)+1.6+rand()*5);
     if(i%5===0){
       const scale=.6+rand()*.5;
       buildMeadowShrub(flowers,{mesh,matte,round,ground,x,z,scale});
@@ -111,7 +111,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
 
   const clock=createEnvironmentClock(reducedMotion);
   const clouds=createInteractiveClouds(THREE,{scene,sceneId:'duck-pond',mesh,matte,round,batchParts,clock,
-    positions:[[-12,7,-14],[-1,7.8,-18],[12,7.2,-14]],idPrefix:'move-pond-cloud-',
+    positions:[[-10,5.6,-16],[-1,6,-18],[10,5.7,-16]],idPrefix:'move-pond-cloud-',
     name:()=> 'Drifting pond cloud',bounds:[-24,24],speed:.19,speedStep:.045,
     lobes:[[-1.2,0,.85],[0,.28,1.2],[1.2,-.06,.85],[.35,-.16,.94]],scale:[1.4,.65,.75]});
   const blades=[];

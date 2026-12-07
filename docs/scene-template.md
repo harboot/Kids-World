@@ -99,3 +99,7 @@ for the new view. Other scenes remain on their previous settings.
 
 The rear meadow extends to z = -12 with a maximum half-width of 16;
 background vegetation is positioned beyond the expanded playable ground.
+
+Duck Pond uses 48° reference framing and 1.2× PHOTO magnification, with a
+slightly elevated camera for pond and bridge visibility. Rear placement extends
+to z = -12 and half-width 17; fence and background vegetation sit outside it.
