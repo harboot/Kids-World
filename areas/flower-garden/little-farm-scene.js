@@ -8,6 +8,7 @@ import {buildMeadowTree,createMeadowTreeGeometries} from '../../core/objects/tre
 import {buildMeadowShrub,createWindBladeGeometry} from '../../core/objects/vegetation.js';
 import {createGardenBatcher} from './garden-batches.js';
 import {createFarmModels} from './little-farm-models.js';
+import {addFarmInventory} from './little-farm-inventory.js';
 import {addFarmActivities} from './little-farm-activities.js';
 import {addFarmWildlife} from './little-farm-wildlife.js';
 import {music} from './music.js';
@@ -73,6 +74,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   for(let i=0;i<3;i++)place('Chick '+(i+1),3.2+i*.48,.75+(i%2)*.39,-.4+i*.4,g=>models.chicken(g,{color:0xf5d45c,chick:true}),.25,.28);
   const wildlife=addFarmWildlife(THREE,{scene,surface,template,ground:farmGround,mesh,matte,round,batchParts,playCue,reducedMotion,shadows});
   const activities=addFarmActivities(THREE,{scene,surface,template,ground:farmGround,mesh,matte,round,batchParts,playCue,shadows,wildlife});
+  const inventory=addFarmInventory(THREE,{scene,surface,template,ground:farmGround,mesh,matte,round,batchParts,shadows,wildlife,activities});
   const shadowSystem=createSoftShadows(THREE,{scene,ground:farmGround,objects:shadows,name:'Farm soft shadows',color:0x384c2d,opacity:.35});
   let time=0;
   const clouds=createInteractiveClouds(THREE,{scene,sceneId:'little-farm',mesh,matte,round,batchParts,clock:{get time(){return time;}},
@@ -88,9 +90,9 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.13,frequency:1.2});
   function pose(){clouds.pose();poseWind(time,1);}
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  return template.complete({music,tapGuide:true,tapTargets:[...wildlife.tapTargets,...activities.tapTargets],dragTargets:[...clouds.dragTargets,...wildlife.dragTargets,...activities.dragTargets],dropZones:[...wildlife.dropZones,...activities.dropZones],
+  return template.complete({music,tapGuide:true,tapTargets:[...wildlife.tapTargets,...activities.tapTargets],dragTargets:[...clouds.dragTargets,...wildlife.dragTargets,...activities.dragTargets,...inventory.dragTargets],dropZones:[...wildlife.dropZones,...activities.dropZones,...inventory.dropZones],inventory:{order:inventory.order,surface},
     update(dt){if(!reducedMotion?.()){time+=dt;pose();}wildlife.update(dt);activities.update(dt);shadowSystem.update();},
-    reset(){time=0;clouds.reset();activities.reset();wildlife.reset();pose();shadowSystem.update();},
+    reset(){time=0;clouds.reset();activities.reset();wildlife.reset();inventory.reset();pose();shadowSystem.update();},
     captureState(){return {time,clouds:clouds.captureState(),wildlife:wildlife.captureState(),activities:activities.captureState()};},
     restoreState(state){time=Number.isFinite(state?.time)?state.time:0;clouds.restoreState(state?.clouds);activities.reset();wildlife.restoreState(state?.wildlife);activities.restoreState(state?.activities);pose();shadowSystem.update();}
   });

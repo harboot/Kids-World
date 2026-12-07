@@ -252,3 +252,12 @@ Only active scene updates run; approach routing is bounded, geometry/materials
 are allocated at build time, and the cached shadow mesh follows large props.
 Egg collection, refill, milking, pumping, grooming and revisit-state tests
 cover the interaction logic. Mobile FPS and rendered review remain pending.
+
+Phase 4D wires nine movable inventory roots into the existing CORE object queue
+and shared placement solver. Feed sources are children of their movable stations;
+egg, milk, pump and feeding-trough actions are gated by placed props, and the
+coop entrance is reserved only for prop placement (not animal navigation).
+Flowers are nonblocking decoration. All geometry is prebuilt, with selective
+batched shadows and no new rendering loop. Regression covers queue order,
+visibility, moving stations, placed activity access, feeding trough use and
+saved queue/layout restoration. Device FPS and rendered review remain pending.
