@@ -103,3 +103,7 @@ background vegetation is positioned beyond the expanded playable ground.
 Duck Pond uses 48° reference framing and 1.2× PHOTO magnification, with a
 slightly elevated camera for pond and bridge visibility. Rear placement extends
 to z = -12 and half-width 17; fence and background vegetation sit outside it.
+
+Rabbit Hill uses the same 48° / 1.2× close-up framing, with an elevated
+play camera, rear bounds at z = -12 and maximum half-width 17. Terrain,
+trail, background fence and vegetation extend beyond the widened play area.

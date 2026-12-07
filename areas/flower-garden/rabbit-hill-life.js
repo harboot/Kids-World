@@ -8,12 +8,12 @@ import { createEnvironmentClock, createInstancedWind } from '../../core/environm
 export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground,rand,batchParts,reducedMotion,terrainMesh,placement,constrainPosition}) {
   const clock=createEnvironmentClock(reducedMotion);
   const clouds=createInteractiveClouds(THREE,{scene,sceneId:'rabbit-hill',mesh,matte,round,batchParts,clock,
-    positions:[[-12,7.6,-14],[0,8.1,-18],[12,7.3,-13]]});
+    positions:[[-10,5.9,-16],[0,6.4,-18],[10,5.8,-16]]});
   // Short, locally anchored instanced blades: one matrix update per batch per frame.
   const blade=createWindBladeGeometry(THREE);
   const blades=[];
   for(let i=0;i<100;i++){
-    const x=(rand()-.5)*19,z=-6+rand()*13;
+    const x=(rand()-.5)*30,z=-12+rand()*19;
     if(Math.abs(x)<3.3&&z>-3.5&&z<4.6)continue;
     const h=.14+rand()*.20;
     blades.push({x,z,y:ground(x,z),h,phase:rand()*Math.PI*2,lean:(rand()-.5)*.3});
