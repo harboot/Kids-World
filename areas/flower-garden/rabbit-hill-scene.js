@@ -10,6 +10,7 @@ import { buildRabbitHillTerrain, addRabbitHillTrail } from './rabbit-hill-terrai
 import { createSoftShadows } from '../../core/soft-shadows.js';
 import { addRabbitHillHive } from './rabbit-hill-hive.js';
 import { addRabbitHillDecor } from './rabbit-hill-decor.js';
+import {addRabbitHillPlayProps} from './rabbit-hill-play-props.js';
 import { createObjectPlacement } from '../../core/object-placement.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 
@@ -105,7 +106,8 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   };
   const rabbits=addRabbits(THREE,{scene,mesh,facet,matte,
     getTerrainHeight:ground,signal,reducedMotion,playCue,batchParts,layout});
-  const dragTargets=[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets,...life.dragTargets,...treeTargets];
+  const extra=addRabbitHillPlayProps(THREE,{scene,mesh,matte,round,facet,box,batchParts,ground,terrainMesh,placement,constrainPosition,reducedMotion});
+  const dragTargets=[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets,...life.dragTargets,...treeTargets,...extra.dragTargets];
   const byId=id=>dragTargets.find(t=>t.id===id).object;
   const rock=byId('decor-rocks');
   const shadows=createSoftShadows(THREE,{scene,ground,name:'Rabbit Hill soft object shadows',objects:[
@@ -116,14 +118,15 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
     {object:rock.getObjectByName('Liftable rock'),rx:.73,rz:.56,dx:.10,dz:-.06},
     {object:rock,rx:.39,rz:.33,dx:.55,dz:.16},
     ...[0,1].map(i=>({object:byId('decor-shrub-'+i),rx:.91,rz:.59,dx:.16,dz:-.08})),
+    ...extra.shadows,
   ]});
   const updateShadows=shadows.update;
   rabbits.reset();updateShadows();
-  const dropZones=[...rabbits.dropZones,...apples.dropZones,...decor.dropZones,...life.dropZones,{id:'hill-tree-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>treeTargets.includes(t),onDrop(t,hit){const p=placement.resolve(t.object,hit.point,{margin:.8});if(!p)return false;t.object.position.copy(p);return true;}}];
+  const dropZones=[...extra.dropZones,...rabbits.dropZones,...apples.dropZones,...decor.dropZones,...life.dropZones,{id:'hill-tree-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>treeTargets.includes(t),onDrop(t,hit){const p=placement.resolve(t.object,hit.point,{margin:.8});if(!p)return false;t.object.position.copy(p);return true;}}];
   // Deterministic inventory: large scenery first, then props, then animals.
   // Consumable carrots and fruit are activities, not inventory entries.
-  const orderedIds=['move-apple-tree',...treeTargets.map(t=>t.id),...decor.dragTargets.map(t=>t.id),'hill-apple-basket','move-rabbit-0','move-rabbit-1','move-rabbit-2','move-squirrel'];
-  return template.complete({tapGuide:true,tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets,...decor.tapTargets,...hive.tapTargets],dragTargets,dropZones,
+  const orderedIds=['move-apple-tree',...treeTargets.map(t=>t.id),...decor.dragTargets.map(t=>t.id),'hill-apple-basket','move-rabbit-0','move-rabbit-1','move-rabbit-2','move-squirrel',...extra.dragTargets.map(t=>t.id)];
+  return template.complete({tapGuide:true,tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets,...decor.tapTargets,...hive.tapTargets,...extra.tapTargets],dragTargets,dropZones,
     inventory:{order:orderedIds,surface:terrainMesh},
     intro:{cues:[
       {at:.55,run:()=>rabbits.tapTargets[0].onTap()},
@@ -131,7 +134,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
       {at:1.9,run:()=>life.tapTargets[0].onTap()},
       {at:2.35,run:()=>rabbits.tapTargets[2].onTap()},
     ]},
-    captureState(){return {rabbits:rabbits.captureState(),apples:apples.captureState(),life:life.captureState(),decor:decor.captureState(),hive:hive.captureState()};},
-    restoreState(state){rabbits.restoreState(state.rabbits);apples.restoreState(state.apples);life.restoreState(state.life);decor.restoreState(state.decor);hive.restoreState(state.hive);updateShadows();},
-    update(dt){rabbits.update(dt);apples.update(dt);life.update(dt);decor.update(dt);hive.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();hive.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}});
+    captureState(){return {rabbits:rabbits.captureState(),apples:apples.captureState(),life:life.captureState(),decor:decor.captureState(),hive:hive.captureState(),extra:extra.captureState()};},
+    restoreState(state){rabbits.restoreState(state.rabbits);apples.restoreState(state.apples);life.restoreState(state.life);decor.restoreState(state.decor);hive.restoreState(state.hive);extra.restoreState(state.extra);updateShadows();},
+    update(dt){rabbits.update(dt);apples.update(dt);life.update(dt);decor.update(dt);hive.update(dt);extra.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();hive.reset();extra.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}});
 }

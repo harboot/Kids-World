@@ -63,3 +63,15 @@ export function createArchedBridgeModel(THREE,{parent,mesh,matte,box,batchParts=
   for(const child of bridge.children){child.position.x-=bx;child.position.z-=bz;}
   bridge.position.set(bx,0,bz);batchParts(bridge);return {root:bridge,deckY,footprint:{halfX:.76,halfZ:half}};
 }
+
+
+// Short joinable farm-style fence. All callers use the same 1.92-unit span.
+export function buildShortWoodenFence(root,{mesh,matte,box,batchParts=()=>{}}){
+  const b=(c,x,y,z,w,h,d)=>mesh(box,matte(c),x,y,z,w,h,d,root);
+  for(const p of [-.84,0,.84]){
+    b(0x98663d,p,.45,0,.15,.9,.16);
+    b(0xc18d55,p,.92,0,.20,.09,.20);
+  }
+  for(const y of [.30,.64])b(0xc49a66,0,y,0,1.92,.14,.10);
+  batchParts(root);return root;
+}

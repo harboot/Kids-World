@@ -1,3 +1,4 @@
+import {buildShortWoodenFence} from '../../core/objects/park-props.js';
 import {playFarmSound} from './little-farm-audio.js';
 import {addGroup} from '../../core/geometry.js';
 import {createInteractionSequence} from '../../core/interaction-sequence.js';
@@ -19,12 +20,7 @@ export function addFarmExtras(THREE,{scene,ground,mesh,matte,round,batchParts,sh
   batchParts(road);
   const fences=[[-6.7,-.6],[6.7,-.8],[-9,-.6],[9,-.8]].map(([x,z],i)=>{
     const g=at('Short wooden fence '+(i+1),x,z);
-    for(const p of [-.84,0,.84]){
-      b(g,0x98663d,p,.45,0,.15,.9,.16);
-      b(g,0xc18d55,p,.92,0,.20,.09,.20);
-    }
-    for(const y of [.30,.64])b(g,0xc49a66,0,y,0,1.92,.14,.10);
-    batchParts(g);shadows.push({object:g,rx:1.05,rz:.29});return g;
+    buildShortWoodenFence(g,{mesh,matte,box,batchParts});shadows.push({object:g,rx:1.05,rz:.29});return g;
   });
   const tractor=at('Mini farm tractor',0,farmRoadZ);tractor.rotation.y=Math.PI/2;
   const red=0xc95143,dark=0x42484a,cream=0xf4d493;

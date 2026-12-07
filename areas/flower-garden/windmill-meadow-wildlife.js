@@ -1,3 +1,4 @@
+import {poseMeadowSheep,poseMeadowMushrooms} from '../../core/objects/meadow-play-poses.js';
 import {playMeadowSound} from './windmill-meadow-audio.js';
 import {addGroup} from '../../core/geometry.js';
 import {createInteractionSequence} from '../../core/interaction-sequence.js';
@@ -33,19 +34,7 @@ export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory
   const arenaContains=(x,z,r)=>z>=minZ+r&&z<=maxZ-r&&Math.abs(x)<=template.horizontalLimit(z)-r+1e-7;
   const nav=createAnimalNavigator(THREE,{boundary:[[-maxHalfWidth,minZ],[maxHalfWidth,minZ],[maxHalfWidth,maxZ],[-maxHalfWidth,maxZ]],contains:()=>true,heightAt:ground,collision:inventory.placement,actors,arenaContains});
   const movement=createAnimalMotion({nav,heightAt:ground,canMove:a=>a.root.visible&&!a.dragging});
-  function poseSheep(a,t=0,eating=0){
-    const {rig,head,legs}=a;
-    const rise=t?smoothStep(actionEnvelope(t,5,.65,.65)):0;
-    const sway=Math.sin(t*5.8)*rise*motionAmount();
-    rig.rotation.set(-Math.PI*.5*rise,0,.16*sway);
-    head.rotation.set(Math.PI*.5*rise+.40*eating,0,-.12*sway);
-    for(const leg of legs){
-      const front=leg.position.z>0,side=Math.sign(leg.position.x);
-      const walk=a.moving?Math.sin(a.phase*8+((front?1:-1)*side>0?0:Math.PI))*.34:0;
-      leg.rotation.set(front?rise*(.35+.28*Math.sin(t*5.8+side*1.5))+walk:Math.PI*.5*rise+walk,0,
-        front?rise*side*(.62+.30*Math.sin(t*5.8+side*1.6)):side*.18*sway);
-    }
-  }
+  const poseSheep=(a,t=0,eating=0)=>poseMeadowSheep(a,t,eating,motionAmount());
 
   // Fixed source at the front-right, outside the sequential inventory.
   const grassGeo=new THREE.ConeGeometry(1,1,4);
@@ -149,10 +138,7 @@ export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory
     wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*(.23+Math.sin(t*22)*.75*arc*motionAmount()));
   });
   const mushrooms=byId('mushrooms').object,caps=mushrooms.getObjectsByProperty('name','Meadow mushroom');
-  action('mushrooms',mushrooms,4.4,t=>caps.forEach((cap,i)=>{
-    const p=Math.max(0,Math.min(1,(t-i*1.1)/1.1));
-    cap.scale.setScalar(1+.85*Math.sin(Math.PI*p));
-  }));
+  action('mushrooms',mushrooms,4.4,t=>poseMeadowMushrooms(caps,t));
   function reset(){
     actions.forEach(e=>{e.seq.reset();e.pose(0);});
     actors.forEach(a=>{a.path=[];a.moving=false;a.dragging=false;a.phase=0;poseSheep(a);});

@@ -118,13 +118,13 @@ test('Milk bucket attaches to adult cow, fills visibly, restores mid-action and 
   assert.ok(activityDrop(restored,'milk-bucket','warehouse-milk-drop'));
   assert.equal(restored.captureState().activities.milkLevel,0);
 });
-test('Pump refills trough, animals drink; brush reserves cow and returns after grooming',()=>{
-  const r=createLittleFarmScene(THREE),brush=r.scene.getObjectByName('Cow grooming brush'),home=brush.position.clone();
+test('Pump refills trough and animals drink; grooming brush is removed',()=>{
+  const r=createLittleFarmScene(THREE);
+  assert.ok(!r.scene.getObjectByName('Cow grooming brush'));
+  assert.ok(!r.scene.getObjectByName('Grooming heart'));
+  assert.ok(!r.dragTargets.some(t=>t.id.includes('brush')));
+  assert.ok(!r.dropZones.some(z=>z.id.includes('brush')));
   assert.ok(activityTap(r,'pump').onTap());
-  assert.ok(activityDrop(r,'brush','brush-cow-1'));
-  assert.equal(activityDrop(r,'milk-bucket','milk-cow-1'),false);
-  advance(r,1);assert.ok(r.scene.getObjectByName('Grooming heart').visible);
-  advance(r,3);assert.ok(brush.position.equals(home));assert.equal(r.scene.getObjectByName('Grooming heart').visible,false);
   advance(r,20);assert.ok(r.captureState().activities.waterLevel<1);
   r.reset();assert.equal(r.captureState().activities.waterLevel,0);assert.equal(r.captureState().activities.count,0);
 });
