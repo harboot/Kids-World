@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import {createLittleFarmScene,farmGround} from '../areas/flower-garden/little-farm-scene.js';
 import {cameraAnglePose} from '../core/scene-camera.js';
+import {createSceneRide} from '../core/scene-ride.js';
+import {farmRoadZ,farmRoadLimit} from '../areas/flower-garden/little-farm-extras.js';
 import {createObjectQueue} from '../core/object-queue.js';
 import {captureSceneState,restoreSceneState} from '../core/scene-state.js';
 
@@ -24,7 +26,7 @@ test('Little Farm phase 4A has fixed shelters, visible eggs and free-range anima
   assert.ok(s.getObjectByName('Egg 2-2'));
   assert.ok(s.getObjectByName('Farm soft shadows'));
   assert.notDeepEqual(cameraAnglePose(r.config,0).position,cameraAnglePose(r.config,2).position);
-  assert.equal(r.objectQueue.length,9);
+  assert.equal(r.objectQueue.length,12);
   assert.ok(r.tapTargets.length>10);
 });
 test('Little Farm cloud and wind lifecycle honors reduced motion and restores state',()=>{
@@ -126,9 +128,9 @@ test('Pump refills trough, animals drink; brush reserves cow and returns after g
   r.reset();assert.equal(r.captureState().activities.waterLevel,0);assert.equal(r.captureState().activities.count,0);
 });
 
-test('Inventory box hides nine props, keeps wildlife and shelters present, and gates activities until placement',()=>{
+test('Inventory box hides twelve props, keeps wildlife and shelters present, and gates activities until placement',()=>{
   const r=createLittleFarmScene(THREE),q=createObjectQueue(r.objectQueue);
-  assert.equal(q.remaining,9);assert.ok(r.objectQueue.every(i=>!i.object.visible));
+  assert.equal(q.remaining,12);assert.ok(r.objectQueue.every(i=>!i.object.visible));
   assert.ok(r.scene.getObjectByName('Cow 1').visible);assert.ok(r.scene.getObjectByName('Chicken coop').visible);
   assert.equal(target(r,'farm-hay-supply').enabled(),false);
   assert.equal(target(r,'farm-egg-0').enabled(),false);
@@ -170,4 +172,44 @@ test('Hay drops into feeding trough, locks it while occupied and animals consume
   advance(r,45);
   assert.ok(target(r,'farm-hay-supply').enabled());
   assert.ok(tray.enabled());
+});
+
+test('Tractor is constrained to foreground road and takes a seated ride with constant center focus',()=>{
+  const camera=new THREE.PerspectiveCamera(68,16/9,.05,1000);
+  camera.position.set(0,4.1,9.5);camera.lookAt(0,.95,-1.7);
+  const original=camera.position.clone(),rotation=camera.quaternion.clone();
+  const ride=createSceneRide(THREE,{camera});
+  const r=createLittleFarmScene(THREE,{startSceneRide:c=>ride.start(c)});
+  const tractor=target(r,'farm-tractor'),q=createObjectQueue(r.objectQueue);
+  while(q.current){let i=q.current;assert.ok(q.place(i,{point:i===r.objectQueue.at(-1)?new THREE.Vector3(2,0,-5):i.object.position.clone()}));}
+  assert.equal(tractor.object.position.z,farmRoadZ);assert.equal(tractor.object.position.x,2);
+  assert.equal(tractor.constrainPosition(new THREE.Vector3(99,0,-99)).x,farmRoadLimit);
+  const groundZone=r.dropZones.find(z=>z.id==='farm-decoration-ground');
+  assert.ok(groundZone.onDrop(target(r,'farm-fence-1'),{point:new THREE.Vector3(-3,0,4.5)}));
+  assert.ok(target(r,'farm-fence-1').object.position.z<3.83);
+  assert.ok(activityTap(r,'tractor').onTap());assert.equal(tractor.enabled(),false);
+  let low=Infinity,high=-Infinity;
+  for(let i=0;i<280;i++){
+    r.update(.05);ride.update(.05);
+    low=Math.min(low,tractor.object.position.x);high=Math.max(high,tractor.object.position.x);
+    assert.equal(tractor.object.position.z,farmRoadZ);
+    if(i>20&&i<230){
+      const expected=new THREE.Vector3(0,1.02,-1.3).sub(camera.position).normalize();
+      assert.ok(camera.getWorldDirection(new THREE.Vector3()).dot(expected)>.999);
+    }
+  }
+  assert.ok(low<-4.1&&high>4.1);
+  assert.equal(tractor.object.position.x,2);assert.ok(tractor.enabled());
+  assert.ok(camera.position.equals(original));assert.ok(camera.quaternion.equals(rotation));
+});
+test('Fixed puddles have repeatable pooled splash particles and no inventory entry',()=>{
+  const r=createLittleFarmScene(THREE);
+  for(let i=1;i<=2;i++){
+    const tap=activityTap(r,'mud-'+i),root=tap.object,particles=root.children.slice(3);
+    assert.ok(root.visible);assert.ok(!r.objectQueue.some(q=>q.object===root));
+    assert.ok(tap.onTap());advance(r,.4);
+    assert.ok(particles.some(p=>p.visible&&p.position.y>.2));
+    advance(r,1);assert.ok(particles.every(p=>!p.visible));
+    assert.ok(tap.onTap());r.reset();assert.ok(particles.every(p=>!p.visible));
+  }
 });

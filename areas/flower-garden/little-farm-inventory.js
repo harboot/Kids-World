@@ -1,8 +1,9 @@
 import {addGroup} from '../../core/geometry.js';
+import {farmRoadZ,farmRoadLimit} from './little-farm-extras.js';
 import {buildMeadowFlower} from '../../core/objects/vegetation.js';
 
 const sceneId='little-farm';
-export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte,round,batchParts,shadows,wildlife,activities}){
+export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte,round,batchParts,shadows,wildlife,activities,extras}){
   const placement=wildlife.activity.placement;
   const box=new THREE.BoxGeometry(1,1,1),facet=new THREE.IcosahedronGeometry(1,0),cyl=new THREE.CylinderGeometry(.5,.5,1,12);
   const part=(g,geo,c,x,y,z,w,h,d)=>mesh(geo,matte(c),x,y,z,w,h,d,g);
@@ -41,10 +42,12 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
   // able to reach this same spot to lay eggs.
   const entrance=new THREE.Group();
   scene.getObjectByName('Chicken coop').localToWorld(entrance.position.set(0,0,2.52));
+  extras.fences.forEach(g=>placement.register(g,{halfX:.96,halfZ:.16}));
   const spec=[
     ['hay-station',hay,.55],['egg-basket-move',basket,.53],['milk-bucket',bucket,.4],
     ['wheelbarrow',wheelbarrow,.84],['water-trough',trough,.93],['feeding-trough',feeding,.82],
-    ['water-pump',pump,.4],['corn-station',corn,.55],['flowers',flowers,.4,true]
+    ['water-pump',pump,.4],['corn-station',corn,.55],['flowers',flowers,.4,true],
+    ['fence-1',extras.fences[0],1],['fence-2',extras.fences[1],1],['tractor',extras.tractor,.7]
   ];
   const records=[],dragTargets=[],dropZones=[];
   const oldBucketTarget=activities.dragTargets.find(t=>t.id==='farm-milk-bucket');
@@ -52,12 +55,14 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
   for(const [key,object,margin,overlap] of spec){
     const constrained=object===trough||object===feeding;
     const constrain=(p,m=margin)=>{
+      if(object===extras.tractor){p.x=Math.max(-farmRoadLimit,Math.min(farmRoadLimit,p.x));p.z=farmRoadZ;p.y=ground(p.x,p.z);return p;}
+      p.z=Math.min(p.z,3.83-m);
       if(constrained){p.x=Math.max(-6.1,Math.min(6.1,p.x));p.z=Math.max(-1.6,Math.min(1.8,p.z));}
       return template.constrainPosition(p,m);
     };
-    const enabled=()=>activities.canMoveProp(object)&&(object!==feeding||!wildlife.feedTray.moving());
+    const enabled=()=> (object!==extras.tractor||!extras.rideActive())&&activities.canMoveProp(object)&&(object!==feeding||!wildlife.feedTray.moving());
     const target=object===bucket?oldBucketTarget:{id:'farm-'+key,sceneId,object,dragSurface:surface,constrainPosition:constrain,enabled,guideGesture:'drag'};
-    if(object!==bucket)dragTargets.push(target);
+    if(object!==bucket)dragTargets.push(target);else target.constrainPosition=constrain;
     records.push({target,object,home:object.position.clone(),margin,overlap,constrain,enabled});
   }
   // The bucket's existing ground zone detaches it from the cow; retain that
@@ -65,6 +70,7 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
   const oldBucketDrop=oldBucketZone.onDrop;
   function place(rec,hit){
     if(!rec.enabled())return false;
+    if(rec.object===extras.tractor){rec.object.position.copy(rec.constrain(hit.point.clone()));rec.object.rotation.y=Math.PI/2;return true;}
     if(rec.overlap){rec.object.position.copy(rec.constrain(hit.point.clone()));return true;}
     placement.register(entrance,.78);
     let p;

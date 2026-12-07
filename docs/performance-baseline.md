@@ -261,3 +261,14 @@ Flowers are nonblocking decoration. All geometry is prebuilt, with selective
 batched shadows and no new rendering loop. Regression covers queue order,
 visibility, moving stations, placed activity access, feeding trough use and
 saved queue/layout restoration. Device FPS and rendered review remain pending.
+
+Little Farm 4D extras: two movable fences use rectangular footprints; the tractor
+is constrained to a dedicated straight foreground lane outside the animal range.
+The CORE scene ride locks normal interaction, samples a seated camera looking
+at the middle of the farm and restores the prior pose. The tractor returns to
+its placed position; interrupted snapshot restoration returns it there as well.
+Fixed mud puddles use pooled droplets and short scene-local action clocks.
+All geometry is prebuilt, native frustum culling and selective shadows remain;
+no distance throttling of active ride or tap actions. Regression covers lane
+constraints, unobstructed placement bounds, full travel, camera restoration and
+repeatable splash. Physical-device visual/FPS review remains pending.
