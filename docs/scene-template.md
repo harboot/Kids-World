@@ -78,3 +78,16 @@ Rabbit Hill and Duck Pond now share this preset without changing their layout.
 
 See [CORE environment systems](environment-systems.md) for draggable clouds
 and selective soft shadows.
+
+### Close-up play framing (Little Farm pilot)
+
+Little Farm opts in to a 48° reference vertical FOV (was 68°), with a 44° minimum
+for ultrawide displays. `fitNarrow: true` preserves the reference horizontal
+composition on narrower landscape tablets. The scene's ground taper and
+front-side feed stations are adjusted to keep targets reachable; the tractor
+has a safe parking range while its ride retains the full road.
+
+The optional `framing.photoMagnification` sets PHOTO's final linear image
+magnification relative to the play camera (Little Farm: 1.2). Other scenes
+retain the previous crop by default. The transition, frame, crosshair, and
+three camera angles are unchanged.

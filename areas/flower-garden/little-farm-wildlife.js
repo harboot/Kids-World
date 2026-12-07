@@ -76,7 +76,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     batchParts(g);return g;
   }
   const feeds=['hay','corn'].map((kind,i)=>{
-    const x=i?8.4:-8.4,z=2.7;
+    const x=i?6.6:-6.6,z=2.7;
     const base=addGroup(THREE,scene,i?'Corn feed station':'Hay feed station',x,ground(x,z),z);
     if(i){
       for(let j=0;j<5;j++){const x=(j-2)*.42;mesh(hayGeo,matte(0x719c41),x,.85,0,.10,1.7,.10,base);for(const side of [-1,1])mesh(round,matte(0x80aa49),x+side*.24,.65+side*.15,0,.35,.08,.16,base).rotation.z=side*.45;}

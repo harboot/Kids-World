@@ -1,5 +1,5 @@
 {
-  "version": "cfddd003f27b640181d437d493410a79e3ac77a4184da1f890a481502fcf17a5",
+  "version": "bbf25fca001723c5070dbad18f5f7ea4b24bc84bb2dbbdf8e2315e14333249cf",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "95e2f3307aff2d0b4f7515eb59c38a398501050fc6f9ab20d9ac03716932b988"
+      "revision": "bc5a523263ab1a920008a79f89e9a74a8dea17f1090f44ba04e751d7c7f48f9b"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -75,11 +75,11 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-extras.js",
-      "revision": "e7dc9768f4439aa1d40f2f038830f817bc421b1ee2373864aa88a28304a74225"
+      "revision": "4fe7238f15a9cd7224893404e2b0ef0cc882274b99667bb759085316d8382710"
     },
     {
       "path": "./areas/flower-garden/little-farm-inventory.js",
-      "revision": "000e0b2af4ea1a0c77c94ac956495ab646e672362ab128cbfabfab6378c7bddf"
+      "revision": "377a6c6675c5452d44ee4ce33a50bf096af77f5aa31ffbfc0b5ee4def90dc354"
     },
     {
       "path": "./areas/flower-garden/little-farm-models.js",
@@ -87,11 +87,11 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-scene.js",
-      "revision": "da0282456c83670e832665814ecb8f7a7e2c70a9932ea3d399b8d9888eb85eb7"
+      "revision": "cccbafe96e444a9e00e6886411be9cd62f95a6516aadc6fd5a3f57b61e2105df"
     },
     {
       "path": "./areas/flower-garden/little-farm-wildlife.js",
-      "revision": "dbf7bc23391f825758ecce1e4007b491831b9de2e70662fc4c44e14970d68fae"
+      "revision": "3e2b27a70a0136818551bf78638e2c9002c8893fa1823dc15d88d83307f3499b"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -355,7 +355,7 @@
     },
     {
       "path": "./core/scene-camera.js",
-      "revision": "801a33c358422d9bd5bdff981288d69f33d9a3745df3eb0d0827a1ff2ba76ac8"
+      "revision": "7ec3a3e9f5590739b6a240ab00bd896b33286523d37f67d72ee3a6e2e4369c60"
     },
     {
       "path": "./core/scene-exporter.js",
@@ -363,7 +363,7 @@
     },
     {
       "path": "./core/scene-framing.js",
-      "revision": "327662d74e0af7bd5b0f03d5722ac34081581401865fef71ce14859de87fbc2a"
+      "revision": "5a192e41d147f4531d799b97f691423a70da17ad36e880f6c4a5a8a1bf250605"
     },
     {
       "path": "./core/scene-ride.js",
@@ -375,7 +375,7 @@
     },
     {
       "path": "./core/scene-template.js",
-      "revision": "6273999b85db1ddc38026603397355753c81028f3069f03927ee8a3c04fbd2a3"
+      "revision": "a9228a592ea02568deb2288900d8f573c6eb0cac2b688d44749afdb9d6125331"
     },
     {
       "path": "./core/soft-shadows.js",

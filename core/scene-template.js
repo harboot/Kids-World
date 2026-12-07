@@ -30,7 +30,8 @@ export function createSceneTemplate({ id, title, renderScene, ground, position =
       position.every((v,i) => v === target[i])) throw new TypeError('Invalid scene template');
   if (![frame.referenceAspect, frame.verticalFov, frame.minVerticalFov].every(Number.isFinite) ||
       frame.referenceAspect <= 0 || frame.minVerticalFov <= 0 ||
-      frame.verticalFov >= 180 || frame.minVerticalFov > frame.verticalFov)
+      frame.verticalFov >= 180 || frame.minVerticalFov > frame.verticalFov ||
+      (frame.photoMagnification!==undefined&&(!Number.isFinite(frame.photoMagnification)||frame.photoMagnification<=1)))
     throw new RangeError('Invalid scene framing');
   const { minZ, maxZ, maxHalfWidth, perspectiveOriginZ, taper } = bounds;
   if (![minZ,maxZ,maxHalfWidth,perspectiveOriginZ,taper].every(Number.isFinite) ||
