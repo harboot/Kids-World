@@ -1,5 +1,5 @@
 import {addGroup} from '../../core/geometry.js';
-import {farmRoadZ,farmRoadLimit} from './little-farm-extras.js';
+import {farmRoadZ,farmTractorPlacementLimit} from './little-farm-extras.js';
 import {buildMeadowFlower} from '../../core/objects/vegetation.js';
 
 const sceneId='little-farm';
@@ -53,7 +53,7 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
   for(const [key,object,margin,overlap] of spec){
     const actor=wildlife.activity.actors.find(a=>a.root===object);
     const constrain=(p,m=margin)=>{
-      if(object===extras.tractor){p.x=Math.max(-farmRoadLimit,Math.min(farmRoadLimit,p.x));p.z=farmRoadZ;p.y=ground(p.x,p.z);return p;}
+      if(object===extras.tractor){p.x=Math.max(-farmTractorPlacementLimit,Math.min(farmTractorPlacementLimit,p.x));p.z=farmRoadZ;p.y=ground(p.x,p.z);return p;}
       p.z=Math.min(p.z,3.83-m);
       if(object===coop||object===shelter)p.z=Math.min(p.z,-.6);
       return template.constrainPosition(p,m);

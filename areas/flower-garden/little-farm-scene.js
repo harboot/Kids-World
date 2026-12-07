@@ -37,7 +37,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   terrain.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();
   const surface=new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
   surface.name='Little Farm placement terrain';scene.add(surface);
-  const template=createSceneTemplate({id:'little-farm',title:'Little Farm',renderScene:scene,ground:farmGround,preset:'wide-outdoor',position:[0,6.3,13],target:[0,.95,-4],arena:{minZ:-12,maxHalfWidth:19,perspectiveOriginZ:13,taper:1.25}});
+  const template=createSceneTemplate({id:'little-farm',title:'Little Farm',renderScene:scene,ground:farmGround,preset:'wide-outdoor',position:[0,6.3,13],target:[0,.95,-2.5],framing:{verticalFov:48,minVerticalFov:44,fitNarrow:true,photoMagnification:1.2},arena:{minZ:-12,maxHalfWidth:17.5,perspectiveOriginZ:13,taper:.78}});
   const path=new THREE.BufferGeometry(),vertices=[],indices=[];
   for(let i=0;i<=90;i++){
     const z=-22+i*.34,x=farmPathX(z);
@@ -80,7 +80,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   const shadowSystem=createSoftShadows(THREE,{scene,ground:farmGround,objects:shadows,name:'Farm soft shadows',color:0x384c2d,opacity:.35});
   let time=0,ambientWait=8,ambientIndex=0;
   const clouds=createInteractiveClouds(THREE,{scene,sceneId:'little-farm',mesh,matte,round,batchParts,clock:{get time(){return time;}},
-    positions:[[-9,7,-17],[1,8,-21],[10,7,-17]],bounds:[-22,22],idPrefix:'move-farm-cloud-'});
+    positions:[[-9,5.7,-17],[1,6.3,-21],[10,5.7,-17]],bounds:[-18,18],idPrefix:'move-farm-cloud-'});
   const blades=[];
   for(let i=0;i<340;i++){
     const x=-15+random()*30,z=-12+random()*18;

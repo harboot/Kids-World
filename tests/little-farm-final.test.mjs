@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import {createLittleFarmScene} from '../areas/flower-garden/little-farm-scene.js';
-import {farmRoadLimit} from '../areas/flower-garden/little-farm-extras.js';
+import {farmTractorPlacementLimit} from '../areas/flower-garden/little-farm-extras.js';
 import {farmMusic,farmSounds} from '../areas/flower-garden/little-farm-audio.js';
 import {createSceneIntro} from '../core/cinematic.js';
 import {createObjectQueue} from '../core/object-queue.js';
@@ -36,14 +36,15 @@ test('Little Farm opening waits for Play, previews actions without camera ride, 
 });
 test('All farm box models and tractor endpoints fit landscape and ultrawide camera bounds',()=>{
   const r=createLittleFarmScene(THREE),tractor=r.scene.getObjectByName('Mini farm tractor');
-  for(const aspect of [16/9,2.4]){
+  for(const aspect of [4/3,16/9,2.4]){
     const camera=new THREE.PerspectiveCamera(sceneVerticalFov(aspect,r.config.framing),aspect,.1,100);
     camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
     const check=o=>{const b=new THREE.Box3().setFromObject(o);for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
       const p=new THREE.Vector3(x,y,z).project(camera);assert.ok(Math.abs(p.x)<.94&&Math.abs(p.y)<.94,o.name+' '+aspect+' '+p.toArray());
     }};
     tractor.position.x=0;for(const item of r.objectQueue)check(item.object);
-    for(const x of [-farmRoadLimit,farmRoadLimit]){tractor.position.x=x;check(tractor);}
+    for(const name of ['Hay feed station','Corn feed station','Farm warehouse'])check(r.scene.getObjectByName(name));
+    for(const x of [-farmTractorPlacementLimit,farmTractorPlacementLimit]){tractor.position.x=x;check(tractor);}
   }
 });
 test('Dedicated farm audio provides distinct actions and sparse ambience',()=>{
@@ -61,7 +62,7 @@ test('Dedicated farm audio provides distinct actions and sparse ambience',()=>{
   }
 });
 test('Projected pointer drag transfers eggs and pail through real CORE picker and drop zones',()=>{
-  const r=createLittleFarmScene(THREE),camera=new THREE.PerspectiveCamera(68,16/9,.1,100);
+  const r=createLittleFarmScene(THREE),camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   const drag=createDragDrop(THREE,{camera,canvas:{getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})}});
   drag.setScene(r.config.id,r.dragTargets,r.dropZones);
@@ -81,7 +82,7 @@ test('Projected pointer drag transfers eggs and pail through real CORE picker an
 });
 
 test('Whole hay pile is a drag hit area while only its supply moves, trough is a pump tap target',()=>{
-  const r=createLittleFarmScene(THREE),camera=new THREE.PerspectiveCamera(68,16/9,.1,100);
+  const r=createLittleFarmScene(THREE),camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   const drag=createDragDrop(THREE,{camera,canvas:{getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})}});
   drag.setScene(r.config.id,r.dragTargets,r.dropZones);

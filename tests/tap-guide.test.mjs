@@ -1,3 +1,4 @@
+import {sceneVerticalFov} from '../core/scene-framing.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
@@ -81,7 +82,7 @@ test('all four scenes register clouds as horizontal drag guide targets',()=>{
 });
 
 test('farm delivery guide points from egg or full bucket to warehouse and repeats on refill',()=>{
-  const r=createLittleFarmScene(THREE),camera=new THREE.PerspectiveCamera(68,16/9,.1,100);
+  const r=createLittleFarmScene(THREE),camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};
   const project=createTapGuideProjector(THREE,{camera,canvas});

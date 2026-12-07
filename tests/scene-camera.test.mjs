@@ -68,3 +68,14 @@ test('partial zoom interpolates the crop and preserves bounds during resize',()=
   control.setZoomState({amount:0});
   assert.equal(camera.view.enabled,false);
 });
+
+test('scene-specific photo magnification is exactly 1.2x and default crop remains unchanged',()=>{
+  const camera=new THREE.PerspectiveCamera(),control=createSceneCamera(camera,{size:()=>({width:1200,height:675})});
+  control.setFrame({verticalFov:48,minVerticalFov:44,fitNarrow:true,photoMagnification:1.2});
+  control.setZoomState({amount:1});
+  assert.ok(Math.abs(camera.view.width-1000)<1e-9);
+  assert.equal(control.getZoomState().amount,1);
+  control.resetZoom();assert.equal(camera.view.enabled,false);
+  control.setFrame({verticalFov:68,minVerticalFov:48});
+  control.setZoomState({amount:1});assert.ok(Math.abs(camera.view.width-696)<1e-9);
+});

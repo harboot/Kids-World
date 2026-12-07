@@ -1,10 +1,11 @@
+import {sceneVerticalFov} from '../core/scene-framing.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import {createLittleFarmScene,farmGround} from '../areas/flower-garden/little-farm-scene.js';
 import {cameraAnglePose} from '../core/scene-camera.js';
 import {createSceneRide} from '../core/scene-ride.js';
-import {farmRoadZ,farmRoadLimit} from '../areas/flower-garden/little-farm-extras.js';
+import {farmRoadZ,farmRoadLimit,farmTractorPlacementLimit} from '../areas/flower-garden/little-farm-extras.js';
 import {createObjectQueue} from '../core/object-queue.js';
 import {captureSceneState,restoreSceneState} from '../core/scene-state.js';
 
@@ -16,7 +17,7 @@ test('Little Farm phase 4A has movable shelters, visible eggs and free-range ani
     const obj=s.getObjectByName(name);assert.ok(obj,name);
     assert.equal(obj.position.y,farmGround(obj.position.x,obj.position.z));
     for(const aspect of [16/9,21/9]){
-      const camera=new THREE.PerspectiveCamera(aspect===16/9?68:52,aspect,.05,1000);
+      const camera=new THREE.PerspectiveCamera(sceneVerticalFov(aspect,r.config.framing),aspect,.05,1000);
       camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
       const center=new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3()).project(camera);
       assert.ok(Math.abs(center.x)<.95&&Math.abs(center.y)<.95,name+' framing');
@@ -179,7 +180,7 @@ test('Tractor is constrained to foreground road and takes a seated ride with con
   const tractor=target(r,'farm-tractor'),q=createObjectQueue(r.objectQueue);
   while(q.current){let i=q.current;assert.ok(q.place(i,{point:i===r.objectQueue.at(-1)?new THREE.Vector3(2,0,-5):i.object.position.clone()}));}
   assert.equal(tractor.object.position.z,farmRoadZ);assert.equal(tractor.object.position.x,2);
-  assert.equal(tractor.constrainPosition(new THREE.Vector3(99,0,-99)).x,farmRoadLimit);
+  assert.equal(tractor.constrainPosition(new THREE.Vector3(99,0,-99)).x,farmTractorPlacementLimit);
   const groundZone=r.dropZones.find(z=>z.id==='farm-decoration-ground');
   assert.ok(groundZone.onDrop(target(r,'farm-fence-1'),{point:new THREE.Vector3(-3,0,4.5)}));
   assert.ok(target(r,'farm-fence-1').object.position.z<3.83);
@@ -259,8 +260,8 @@ test('Four independent fences snap end-to-end and can be separated again',()=>{
   const r=createLittleFarmScene(THREE),zone=r.dropZones.find(z=>z.id==='farm-decoration-ground');
   const fences=[1,2,3,4].map(i=>target(r,'farm-fence-'+i));
   const place=(f,x,z)=>zone.onDrop(f,{point:new THREE.Vector3(x,0,z)});
-  assert.ok(place(fences[0],-12,-3));
-  assert.ok(place(fences[1],-10.2,-2.7));
+  assert.ok(place(fences[0],-10.5,-3));
+  assert.ok(place(fences[1],-8.7,-2.7));
   assert.ok(Math.abs(fences[1].object.position.x-fences[0].object.position.x-1.92)<1e-7);
   assert.equal(fences[1].object.position.z,fences[0].object.position.z);
   const saved=fences[0].object.position.clone();

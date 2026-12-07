@@ -4,6 +4,7 @@ import { sceneVerticalFov } from './scene-framing.js';
 export function createSceneCamera(camera,{size,onZoomChange=()=>{},invalidate=()=>{},zoomFactor=.58}){
   if(!Number.isFinite(zoomFactor)||zoomFactor<=0||zoomFactor>=1)throw new RangeError('Invalid zoom factor');
   let focus=null,frame=null,factor=1;
+  const crop=()=>frame?.photoMagnification?1/frame.photoMagnification:zoomFactor;
   const clamp=value=>Math.max(factor/2,Math.min(1-factor/2,value));
   function applyZoom(width,height){
     if(!width||!height)return;
@@ -25,7 +26,7 @@ export function createSceneCamera(camera,{size,onZoomChange=()=>{},invalidate=()
     if(!Number.isFinite(amount)||!Number.isFinite(x)||!Number.isFinite(y))return;
     amount=Math.max(0,Math.min(1,amount));
     if(amount===0){if(focus)resetZoom();return;}
-    factor=1-(1-zoomFactor)*amount;
+    factor=1-(1-crop())*amount;
     const wasZoomed=Boolean(focus);focus={x:clamp(x),y:clamp(y)};
     if(!wasZoomed)onZoomChange(true);refresh();
   }
@@ -33,7 +34,7 @@ export function createSceneCamera(camera,{size,onZoomChange=()=>{},invalidate=()
     resize,
     setFrame(next){frame=next??null;const {width,height}=size();resize(width,height);invalidate();},
     get zoomed(){return focus!==null;},
-    getZoomState:()=>({amount:(1-factor)/(1-zoomFactor),x:focus?.x??.5,y:focus?.y??.5}),
+    getZoomState:()=>({amount:(1-factor)/(1-crop()),x:focus?.x??.5,y:focus?.y??.5}),
     setZoomState,
     toggleZoom(x,y){
       if(focus){resetZoom();return;}

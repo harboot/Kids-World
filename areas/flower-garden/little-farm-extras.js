@@ -5,6 +5,8 @@ import {smoothStep} from '../../core/object-animation.js';
 
 export const farmRoadZ=4.55;
 export const farmRoadLimit=8;
+// Keep a parked tractor inside the tighter game camera; rides still traverse the full road.
+export const farmTractorPlacementLimit=5.6;
 export function addFarmExtras(THREE,{scene,ground,mesh,matte,round,batchParts,shadows,playCue,startSceneRide,reducedMotion}){
   const box=new THREE.BoxGeometry(1,1,1),cylinder=new THREE.CylinderGeometry(.5,.5,1,16);
   const part=(g,geo,c,x,y,z,w,h,d)=>mesh(geo,matte(c),x,y,z,w,h,d,g);
