@@ -1,4 +1,4 @@
-import {pondPoint,POND_Z_OFFSET} from './duck-pond-terrain.js';
+import {pondPoint,POND_Z_OFFSET,POND_WIDTH_SCALE} from './duck-pond-terrain.js';
 import {addPondExtras} from './duck-pond-extras.js';
 import {createWillowModel} from '../../core/objects/willow.js';
 import {createLilyGeometries,createWaterLilyModel} from '../../core/objects/water-lily.js';
@@ -18,7 +18,7 @@ export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,bat
     object.rotation.y=yaw;
     const target=surfacePlacement.createTarget({id,sceneId:'duck-pond',object,surface:placementSurface,
       allowed,footprint,margin,arenaMargin,positionOffset,onPlaced});
-    if(!target.place(new THREE.Vector3(x,0,z+(allowed==='water'||allowed==='shore'?POND_Z_OFFSET:0))))throw new Error('No valid Duck Pond home for '+id);
+    if(!target.place(new THREE.Vector3(allowed==='shore'?x*POND_WIDTH_SCALE:x,0,z+(allowed==='water'||allowed==='shore'?POND_Z_OFFSET:0))))throw new Error('No valid Duck Pond home for '+id);
     targets.push(target);records.push({target,home:object.position.clone(),yaw:object.rotation.y});
     return target;
   }
