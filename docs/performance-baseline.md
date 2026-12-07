@@ -365,3 +365,24 @@ P95 0.062 ms, unload median 1.684 ms. Ten simultaneous-action cycles (3,300
 samples): update median 0.057 ms, P95 0.112 ms. CPU-only results are not GPU
 frame times. Browser/device visual and GPU verification remains pending.
 Full regression: 321 passed, 5 skipped (PHP CLI unavailable), 0 failures.
+
+### Vegetable Garden Phase 5D
+
+Six planting spots support a reusable plant, water, grow and harvest cycle.
+The scene-local harvest system uses CORE tap, drag/drop, placement and guide
+mechanisms. Thirty-four prebuilt produce objects remain hidden until needed;
+harvests persist independently of their parent plants, and two reusable baskets
+hold up to six items each. State restores crops, loose produce, watering and
+basket contents on revisit. Active growth and landing updates use bounded
+pools without allocating new geometry or materials per frame; inactive produce
+is hidden and uses existing frustum culling. No separate render loop is added.
+
+CPU-only Node v24.22.3, five builds and 1,500 idle samples: 456 visible meshes,
+82,296 visible triangles (770 meshes/103,512 triangles including hidden
+objects), 37 geometries, 69 materials. Build median 19.438 ms, update median
+0.044 ms, P95 0.064 ms, unload median 1.794 ms. Ten simultaneous-action cycles
+(3,300 samples): update median 0.069 ms, P95 0.187 ms. These are CPU-only update
+times, not GPU frame times; rendered browser/device verification remains
+pending because the local Chromium target is unavailable.
+Regression: 325 passed, 5 skipped (PHP CLI unavailable), 0 failures.
+All 19 Vegetable Garden tests passed, including actual raycast drag/drop.

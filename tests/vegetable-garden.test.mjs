@@ -5,6 +5,8 @@ import {createVegetableGardenScene,vegetableBeds,vegetableGround,vegetablePathX}
 import {sceneVerticalFov} from '../core/scene-framing.js';
 import {createObjectQueue} from '../core/object-queue.js';
 import {captureSceneState,restoreSceneState} from '../core/scene-state.js';
+import {createTapGuideProjector} from '../core/tap-guide.js';
+import {createDragDrop} from '../core/drag-drop.js';
 import {cameraAnglePose} from '../core/scene-camera.js';
 
 test('Vegetable Garden retains six accessible soil beds, dry play terrain and wide framing',()=>{
@@ -12,8 +14,8 @@ test('Vegetable Garden retains six accessible soil beds, dry play terrain and wi
   assert.equal(r.config.id,'vegetable-garden');
   assert.equal(r.config.title,'Vegetable Garden');
   assert.equal(r.objectQueue.length,27);
-  assert.equal(r.tapTargets.length,25);
-  assert.equal(r.dragTargets.length,30);
+  assert.equal(r.tapTargets.length,33);
+  assert.equal(r.dragTargets.length,65);
   const beds=s.getObjectByName('Vegetable Garden planting beds');
   assert.equal(beds.children.length,6);
   assert.ok(s.getObjectByName('Irrigation water surface'));
@@ -131,9 +133,9 @@ function placedGarden(options){
 }
 test('5C activates only placed objects, blocks repeat tap/drag during actions and replays all 25 targets',()=>{
   const hidden=createVegetableGardenScene(THREE);createObjectQueue(hidden.objectQueue);
-  for(const t of hidden.tapTargets){assert.equal(t.enabled(),false);assert.equal(t.onTap(),false);}
+  for(const t of hidden.tapTargets.filter(t=>!t.id.includes('-plant-'))){assert.equal(t.enabled(),false);assert.equal(t.onTap(),false);}
   const {r,tap}=placedGarden();
-  for(const t of r.tapTargets){
+  for(const t of r.tapTargets.slice(0,25)){
     assert.equal(t.enabled(),true,t.id);
     assert.equal(t.onTap(),true,t.id);
     assert.equal(t.onTap(),false,t.id+' repeated');
@@ -145,16 +147,16 @@ test('5C activates only placed objects, blocks repeat tap/drag during actions an
     assert.equal(t.onTap(),true,t.id+' replay');
     r.update(6);
   }
-  assert.equal(tap('basket-1'),undefined);
+  assert.equal(tap('basket-1').enabled(),false);
 });
 
-test('5C fruit, corn, pumpkin, cabbage and flower poses animate then settle',()=>{
+test('5C crop poses settle while 5D fruit remains on the ground',()=>{
   const {r,tap,root}=placedGarden();
   for(const id of ['tomato-1','eggplant','tree-1','corn-1','pumpkin-1','cabbage-1','flowers-1'])assert.ok(tap(id).onTap());
   r.update(1);
   for(const [id,name] of [['tomato-1','Tomato fruit 1'],['eggplant','Eggplant fruit 1'],['tree-1','Apple fruit 1']]){
     const o=root(id);assert.equal(o.getObjectByName(name).visible,false);
-    const f=o.getObjectByName('Falling '+name);assert.ok(f.visible);assert.ok(f.position.y<.65);
+    const f=r.scene.getObjectByName('Falling '+name);assert.ok(f.visible);assert.ok(f.position.y<.9);
   }
   assert.equal(root('tomato-1').getObjectByName('Tomato fruit 3').visible,true,'unripe tomato remains');
   assert.ok(root('corn-1').getObjectByName('Popping corn kernel').visible);
@@ -162,8 +164,8 @@ test('5C fruit, corn, pumpkin, cabbage and flower poses animate then settle',()=
   assert.ok(root('cabbage-1').getObjectByName('Hidden cabbage caterpillar').visible);
   assert.ok(root('flowers-1').getObjectByName('Flower butterfly').position.y>1);
   r.update(5);
-  assert.equal(root('tomato-1').getObjectByName('Falling Tomato fruit 1').visible,false);
-  assert.equal(root('tomato-1').getObjectByName('Tomato fruit 1').visible,true);
+  assert.equal(r.scene.getObjectByName('Falling Tomato fruit 1').visible,true);
+  assert.equal(root('tomato-1').getObjectByName('Tomato fruit 1').visible,false);
   assert.equal(root('cabbage-1').getObjectByName('Hidden cabbage caterpillar').visible,false);
   assert.equal(root('corn-1').getObjectByName('Popping corn kernel').visible,false);
 });
@@ -209,4 +211,112 @@ test('5C rabbit approaches crop and cart rolls back, active poses restore and re
   assert.deepEqual(r.captureState().actions,{});
   assert.ok(rabbit.position.distanceTo(rabbitHome)<1e-6);
   assert.equal(rabbit.visible,false);
+});
+
+const drag=(r,id)=>r.dragTargets.find(t=>t.id===id);
+const zone=(r,id)=>r.dropZones.find(z=>z.id===id);
+const plotState=(r,id)=>r.captureState().planting.plots.find(p=>p.id===id).state;
+const fruitState=(r,id)=>r.captureState().harvest.fruits.find(f=>f.id===id).state;
+const advance=(r,seconds)=>{for(let i=0;i<Math.ceil(seconds*60);i++)r.update(1/60);};
+test('5D plants six soil spots; watering can grows carrots and returns to its fixed home',()=>{
+  const {r,tap}=placedGarden();
+  const can=drag(r,'move-vegetable-watering-can'),home=can.object.position.clone();
+  const id='left-front',plot=tap('plant-'+id),water=zone(r,'vegetable-water-'+id);
+  assert.equal(r.objectQueue.length,27);
+  assert.equal(r.captureState().planting.plots.length,6);
+  for(const p of r.tapTargets.filter(t=>t.id.includes('-plant-')))assert.ok(p.enabled(),p.id);
+  assert.equal(water.accepts(can),false);
+  assert.ok(plot.onTap());assert.equal(plotState(r,id),'seed');
+  assert.ok(plot.object.getObjectByName('Garden seedling').visible);
+  assert.equal(plot.onTap(),false);
+  r.update(0);assert.equal(can.guideDestination,plot.object);
+  assert.ok(water.accepts(can));assert.ok(water.onDrop(can));
+  assert.equal(can.enabled(),false);assert.ok(r.scene.getObjectByName('Garden watering droplet 0').visible);
+  advance(r,1.4);assert.equal(plotState(r,id),'growing');
+  const crop=plot.object.getObjectByName('Planted carrot '+id);assert.ok(crop.visible&&crop.scale.x<1.5);
+  advance(r,2);assert.equal(plotState(r,id),'ripe');
+  assert.ok(can.object.position.equals(home));assert.equal(can.enabled(),true);
+  assert.ok(plot.onTap());advance(r,1);
+  const fruit=drag(r,'move-vegetable-harvest-planted-'+id);
+  assert.ok(fruit.enabled());assert.equal(crop.visible,false);
+  const basket=zone(r,'vegetable-harvest-drop-vegetable-basket-1');
+  assert.ok(basket.accepts(fruit));assert.ok(basket.onDrop(fruit,{point:basket.object.position.clone()}));
+  advance(r,.5);assert.equal(plotState(r,id),'empty');assert.ok(plot.onTap());
+  assert.deepEqual(r.captureState().harvest.baskets[0],['carrot']);
+  assert.equal(fruit.object.visible,false);
+  const existingWater=zone(r,'vegetable-water-vegetable-tomato-1');
+  assert.ok(existingWater.accepts(can));assert.ok(existingWater.onDrop(can));advance(r,1.4);
+  assert.ok(can.object.position.equals(home));
+});
+test('5D harvested fruit stays on the ground, can be moved independently, fills basket and regrows',()=>{
+  const {r,tap,root}=placedGarden(),source=root('tomato-1');
+  assert.ok(tap('tomato-1').onTap());advance(r,3);
+  const fruits=r.dragTargets.filter(t=>t.id.startsWith('move-vegetable-harvest-vegetable-tomato-1'));
+  assert.equal(fruits.length,6);assert.ok(fruits.every(t=>t.enabled()));
+  const original=fruits[0].object.position.clone();
+  assert.equal(fruits[0].object.parent,r.scene);
+  assert.ok(r.dropZones[0].onDrop(drag(r,'vegetable-tomato-1'),{point:new THREE.Vector3(-7,.25,1)}));
+  assert.ok(fruits[0].object.position.equals(original));
+  assert.ok(tap('tomato-1').onTap());advance(r,3);
+  assert.ok(fruits.every(t=>t.enabled()),'repeated tap does not duplicate fruit');
+  const basket=zone(r,'vegetable-harvest-drop-vegetable-basket-1');
+  for(const f of fruits)assert.ok(basket.onDrop(f,{point:basket.object.position.clone()}));
+  assert.equal(tap('basket-1').enabled(),false);
+  assert.equal(basket.onDrop(fruits[0]),false);
+  advance(r,.5);
+  assert.equal(basket.object.getObjectByName('Harvest contents').children.filter(o=>o.visible).length,6);
+  assert.equal(r.captureState().harvest.baskets[0].length,6);
+  assert.ok(fruits.every(t=>!t.object.visible));
+  advance(r,1.3);assert.ok(source.getObjectByName('Tomato fruit 1').visible);
+  assert.ok(tap('basket-1').onTap());assert.equal(basket.object.getObjectByName('Harvest contents').visible,false);
+  assert.ok(tap('tomato-1').onTap());advance(r,3);
+  assert.ok(fruits.every(t=>t.enabled()));
+});
+test('5D snapshot restores active watering, falling and collected fruit, then reset clears everything',()=>{
+  const {r,q,tap}=placedGarden(),can=drag(r,'move-vegetable-watering-can');
+  assert.ok(tap('plant-right-front').onTap());
+  assert.ok(zone(r,'vegetable-water-right-front').onDrop(can));
+  assert.ok(tap('tree-1').onTap());advance(r,.6);
+  const saved=captureSceneState(r),fresh=createVegetableGardenScene(THREE);
+  restoreSceneState(fresh,saved);
+  assert.equal(plotState(fresh,'right-front'),'water');
+  assert.equal(fresh.captureState().planting.watering.id,'right-front');
+  assert.deepEqual(fresh.captureState().harvest,r.captureState().harvest);
+  advance(fresh,3);assert.equal(plotState(fresh,'right-front'),'ripe');
+  const f=drag(fresh,'move-vegetable-harvest-vegetable-tree-1-0');
+  assert.ok(f.enabled());
+  const basket=zone(fresh,'vegetable-harvest-drop-vegetable-basket-2');
+  assert.ok(basket.onDrop(f,{point:basket.object.position.clone()}));
+  advance(fresh,.2);
+  const snapshot=captureSceneState(fresh),rebuilt=createVegetableGardenScene(THREE);
+  restoreSceneState(rebuilt,snapshot);advance(rebuilt,.3);
+  assert.deepEqual(rebuilt.captureState().harvest.baskets[1],['apple']);
+  assert.ok(rebuilt.scene.getObjectByName('Harvest basket apple'));
+  q.reset();r.reset();
+  assert.ok(r.captureState().planting.plots.every(p=>p.state==='empty'));
+  assert.ok(r.captureState().harvest.fruits.every(f=>f.state==='branch'));
+  assert.deepEqual(r.captureState().harvest.baskets,[[],[]]);
+});
+
+test('5D actual raycast gestures reach the six soil spots, water can and basket on landscape screens',()=>{
+  const {r,tap}=placedGarden(),camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
+  camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
+  const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};
+  const project=createTapGuideProjector(THREE,{camera,canvas}),accepted=[];
+  const gestures=createDragDrop(THREE,{canvas,camera,onAccepted:(t,z)=>accepted.push([t.id,z?.id])});
+  gestures.setScene('vegetable-garden',r.dragTargets,r.dropZones);
+  const event=p=>({clientX:p.x,clientY:p.y,pointerType:'touch'});
+  function dragGuide(target){
+    const hint=project(target,r.dragTargets);assert.ok(hint?.to,target.id);
+    gestures.prepare(event(hint));assert.ok(gestures.move(event(hint.to)));assert.ok(gestures.finish(event(hint.to)));
+  }
+  for(const p of r.tapTargets.filter(t=>t.id.includes('-plant-')))assert.ok(project(p,r.tapTargets),p.id);
+  assert.ok(tap('plant-left-front').onTap());r.update(0);
+  dragGuide(drag(r,'move-vegetable-watering-can'));
+  assert.equal(plotState(r,'left-front'),'water');
+  assert.deepEqual(accepted.at(-1),['move-vegetable-watering-can','vegetable-water-left-front']);
+  advance(r,3.4);tap('plant-left-front').onTap();advance(r,1);
+  const fruit=drag(r,'move-vegetable-harvest-planted-left-front');
+  dragGuide(fruit);assert.equal(fruitState(r,'planted-left-front'),'collect');
+  advance(r,.5);assert.deepEqual(r.captureState().harvest.baskets[0],['carrot']);
 });
