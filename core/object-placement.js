@@ -57,3 +57,17 @@ export function createPlacedDragTarget({id,sceneId,object,surface,placement,cons
   placement.register(object,footprint);
   return {id,sceneId,object,dragSurface:surface,constrainPosition:p=>constrain(p,margin)};
 }
+
+// Snap a short fence to a visible neighbor without parenting or merging either root.
+export function snapShortFence(object,point,fences,constrain,placement){
+  const candidate=constrain(point.clone());
+  const snaps=fences.filter(g=>g!==object&&g.visible).flatMap(g=>[-1,1].map(side=>{
+    const p=g.position.clone();p.x+=side*1.92;return p;
+  })).sort((a,b)=>a.distanceTo(candidate)-b.distanceTo(candidate));
+  for(const snap of snaps){
+    if(snap.distanceTo(candidate)>.65)break;
+    const bounded=constrain(snap.clone());
+    if(bounded.distanceTo(snap)<.05&&placement.free(object,bounded))return bounded;
+  }
+  return null;
+}

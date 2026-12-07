@@ -149,3 +149,10 @@ remain local to Duck Pond.
 No additional geometry is introduced by model migration. Duck Pond uses
 all ten extracted model factories without changing the original model
 dimensions, names, placements, inventory IDs, and animation pivots.
+
+Rabbit Hill and Windmill Meadow share the pinwheel cluster, sheep/lamb and
+colorful mushroom factories in `core/objects/meadow-play-props.js` and the
+sheep and mushroom poses in `core/objects/meadow-play-poses.js`.
+Rabbit Hill and Little Farm also share the short wooden fence builder and
+independent-neighbor snapping helper. Rabbit Hill's split shrub and rabbit
+reveal are scene-local, with a reusable articulated rabbit model.

@@ -8,7 +8,7 @@ import {createSceneStateManager,markSceneIntroCompleted,hasSceneIntroCompleted} 
 test('rebuilt Rabbit Hill retains partial queue, rabbit home and collected fruit',()=>{
   const make=()=>createRabbitHillScene(THREE,{touch:true,signal:{aborted:false},reducedMotion:()=>true});
   const scene=make(),queue=createObjectQueue(scene.objectQueue);
-  const locations=[[-4,-3],[-6,0],[6,0],[-2,1],[-5,2],[5,1],[-3,-1],[3,-1],[-2,3],[-1,0],[5,-2],[-2,-3],[2,3],[0,0]];
+  const locations=[[-4,-3],[-6,0],[6,0],[-2,1],[-5,2],[5,1],[-3,-1],[3,-1],[-2,3],[-1,0],[5,-2],[-2,-3],[2,3],[0,0],[-3,2]];
   for(const [x,z] of locations)assert.equal(queue.place(queue.current,{point:new THREE.Vector3(x,0,z)}),true);
   markSceneIntroCompleted(scene);
   const tree=scene.tapTargets.find(t=>t.id==='hill-apple-tree');
@@ -22,7 +22,7 @@ test('rebuilt Rabbit Hill retains partial queue, rabbit home and collected fruit
   const states=createSceneStateManager();states.save('flower-garden','rabbit-hill',scene);
   const rebuilt=make();states.restore('flower-garden','rabbit-hill',rebuilt);
   const restored=createObjectQueue(rebuilt.objectQueue);
-  assert.equal(restored.remaining,3);assert.equal(hasSceneIntroCompleted(rebuilt),true);
+  assert.equal(restored.remaining,10);assert.equal(hasSceneIntroCompleted(rebuilt),true);
   assert.equal(restored.current.id,'move-rabbit-1');
   const rabbit=rebuilt.dragTargets.find(t=>t.id==='move-rabbit-0').object,home=rabbit.position.clone();
   rebuilt.update(.1);assert.ok(rabbit.position.distanceTo(home)<1e-6);

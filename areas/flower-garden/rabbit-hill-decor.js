@@ -63,7 +63,7 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
   }
   flowerPot('decor-flower-pot',-5.8,1.9,0xef86b0);
   flowerPot('decor-yellow-pot',5.8,.55,0xffd344);
-  prop('decor-mushrooms',-5.4,.5,.55,g=>{
+  for(const [id,x,z] of [['decor-mushrooms',-5.4,.5],['decor-mushrooms-2',-3.4,-5.5]])prop(id,x,z,.55,g=>{
     for(const [x,z,s] of [[-.25,.1,.32],[.2,-.1,.43],[.27,.27,.22]]){
       mesh(cyl,cream,x,s*.75,z,s*.23,s*1.5,s*.23,g);
       mesh(round,matte(0xe86551),x,s*1.45,z,s,s*.48,s,g);

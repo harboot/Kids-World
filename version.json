@@ -1,5 +1,5 @@
 {
-  "version": "26dbe5e5f1b1ad04ca12142c4eb6f782a49fc10e77adf548ee116e42d3f731fe",
+  "version": "9b7501857fe3c6cdb021edb265f337da7ec7e39a7c894dd413ef42919eb162f6",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "9ed194a8f4b25165afab0339596da89ba806aa54e50bb5587b7f170395b3d5b2"
+      "revision": "d32bedd1c6bae18062ce905f72968cfd9fe812e325f512ec2d359afacd2bdd64"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -71,19 +71,19 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-activities.js",
-      "revision": "a48fe5d0cef598be677582db976b22559fc3338da60877db4d6c1e9b576d5d32"
+      "revision": "19774acee593be5494596600d619e36fafb77d6155dfec9a9d49519c42aec490"
     },
     {
       "path": "./areas/flower-garden/little-farm-audio.js",
-      "revision": "c828dc6c730b45d5f955663fa11e44b657ff35c15756e0c7ce398698fcacc4bc"
+      "revision": "452bb41fd20764f63ffe0ffd8ecba13f9925d697db44213d2a3ff71c9045b020"
     },
     {
       "path": "./areas/flower-garden/little-farm-extras.js",
-      "revision": "4fe7238f15a9cd7224893404e2b0ef0cc882274b99667bb759085316d8382710"
+      "revision": "586d9b275b7b08bd85cb0821b6c1b621a441d5c7b9f2760fb14702012be36061"
     },
     {
       "path": "./areas/flower-garden/little-farm-inventory.js",
-      "revision": "377a6c6675c5452d44ee4ce33a50bf096af77f5aa31ffbfc0b5ee4def90dc354"
+      "revision": "72f4409e9eb38a3a5e0cffe147c02c95d400e8610858bc55f8684a7a13cdb185"
     },
     {
       "path": "./areas/flower-garden/little-farm-models.js",
@@ -115,7 +115,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-decor.js",
-      "revision": "c5a1c221469c36774ed89fb4c667e7f23082d920ec5e587e6eae145f64b80796"
+      "revision": "39a15d9447e95bda8e5e631290c94f73ab7a21cae472ed2431d9697b553a1a17"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-hive.js",
@@ -126,12 +126,16 @@
       "revision": "36f9dca69b93a12d5e574d31b6202f103dfdc25271d5acff17570fb0b5d1278f"
     },
     {
+      "path": "./areas/flower-garden/rabbit-hill-play-props.js",
+      "revision": "33e29c45b34b6665e205597a4e76b32cae6046f6bd1353dd436ffb30bc71c07f"
+    },
+    {
       "path": "./areas/flower-garden/rabbit-hill-rabbit-pose.js",
       "revision": "4dcbe13c0ec2aa2d730415729f94031b365757e9bc57e4dc6989446eee3eb6d6"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "3b40823057ac09b0f8369da42d463376fa9f6b106a2bc0a3149706748da5245b"
+      "revision": "b92511a38f96f8701a2d798d0b9a9148a93cb77d1cc0c11b9273e0ce2fd27004"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
@@ -151,7 +155,7 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-models.js",
-      "revision": "408236e168d007fa1cf6170dbd066e6ee10aa08b74c098b2d0c0902cbe8b7886"
+      "revision": "f9f8dc1eb72289440af43938c22aece4f031153285e57716293a5060bcbd1c40"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-scene.js",
@@ -159,7 +163,7 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-wildlife.js",
-      "revision": "0484666e40523e6a00afb47aff60c5d0a619df61725bcc65099e83791ab1e97c"
+      "revision": "d5a9605d313669e90e33f3ea37829a86e24d487a839336a2755d8ea440c8febb"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -287,7 +291,7 @@
     },
     {
       "path": "./core/object-placement.js",
-      "revision": "5a23a80cdf89d0c480352446004c14f15bd74445cf22e30f4385d03b413362f2"
+      "revision": "682534c286d53015512c69854c785ed175c39c57f7c036bb7444482964e22354"
     },
     {
       "path": "./core/object-queue-panel.js",
@@ -310,8 +314,16 @@
       "revision": "2a7f3c614460c04cf63d62dda2320582ac351cabec021c171ba427eb3e98671b"
     },
     {
+      "path": "./core/objects/meadow-play-poses.js",
+      "revision": "0d149c49903d8c291e59dfb3c98f92b42363785940ef5f545e84e8009ca8e084"
+    },
+    {
+      "path": "./core/objects/meadow-play-props.js",
+      "revision": "8c3d1f4fe06cf704189367a92983fe56859a1f2d9325108ebedff01d032d749f"
+    },
+    {
       "path": "./core/objects/park-props.js",
-      "revision": "21d59fb26f7d4cf08ca0ac02c3cf72223977606cfa7cb10d4788ed3916315e8d"
+      "revision": "996d9c4293476f643118cd5ffc1fd4bc37390e3ffb58d371629d61d96dee31be"
     },
     {
       "path": "./core/objects/playset-characters.js",

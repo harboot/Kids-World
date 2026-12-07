@@ -167,41 +167,16 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
     poseWater();ripple.scale.setScalar(.22+.30*(.5+.5*Math.sin((pumping+ (drink?.time??0))*7)));
   }
 
-  // Brush returns to its station after a short brushing sequence.
-  const brush=at('Cow grooming brush',-.65,3.45),brushHome=brush.position.clone();
-  b(brush,0xb37c43,0,.12,0,.50,.13,.25);
-  b(brush,0xd9ae6a,.26,.13,0,.36,.10,.13);
-  for(let i=0;i<5;i++)for(let j=0;j<3;j++)b(brush,0xe7cea0,-.20+i*.10,.04,-.08+j*.08,.055,.10,.055);
-  const heart=addGroup(THREE,scene,'Grooming heart');
-  r(heart,0xf0839e,-.10,.07,0,.15,.15,.09);r(heart,0xf0839e,.10,.07,0,.15,.15,.09);
-  b(heart,0xf0839e,0,-.07,0,.23,.23,.12).rotation.z=Math.PI/4;heart.visible=false;
-  let grooming=null;
-  const brushTarget=drag('brush',brush,()=>!grooming);
-  for(const a of cows)zone('brush-cow-'+a.i,a.root,t=>t===brushTarget,()=>{
-    if(grooming||!ai.reserve(a,'brush'))return false;
-    grooming={actor:a,time:0};cue(a.root,'brush');return true;
-  });
-  function updateBrush(dt){
-    if(!grooming)return;const g=grooming,a=g.actor;g.time+=dt;
-    a.root.updateWorldMatrix(true,false);
-    point.set(Math.cos(a.root.rotation.y)>=0?.70:-.70,1.18,.28*Math.sin(g.time*8));a.root.localToWorld(point);
-    brush.position.copy(point);brush.rotation.set(0,a.root.rotation.y,Math.PI/2);
-    heart.visible=true;heart.position.copy(a.root.position);heart.position.y+=2.15+g.time*.22;heart.scale.setScalar(.8+.16*Math.sin(g.time*7));
-    if(g.time>=2.6){ai.release(a);grooming=null;brush.position.copy(brushHome);brush.rotation.set(0,0,0);heart.visible=false;}
-  }
-
   function reset(){
-    exitLay();detachMilk();stopDrink();if(grooming)ai.release(grooming.actor);grooming=null;
+    exitLay();detachMilk();stopDrink();
     count=0;milkCount=0;shake=0;poseWarehouse();eggs.forEach(e=>e.visible=true);eggDragging=false;layWait=3;
     bucket.position.copy(bucketHome);milkLevel=0;poseMilk();waterLevel=pumping=0;drinkWait=0;drinkServed=[];poseWater();
-    brush.position.copy(brushHome);brush.rotation.set(0,0,0);heart.visible=false;
   }
   return {props:{warehouse,bucket,trough,pump},canMoveProp(g){if(g===coop)return !lay&&!eggDragging;return g===trough||g===pump?pumping===0:g!==bucket||!milking;},
     onPropMoved(g){if(g===coop)refreshCoop();if(g===trough){stopDrink();drinkServed=[];}},tapTargets,dragTargets,dropZones,reset,
-    update(dt){dt=Math.min(dt,.1);shake=Math.max(0,shake-dt);poseWarehouse();updateLay(dt);updateMilk(dt);updateWater(dt);updateBrush(dt);},
+    update(dt){dt=Math.min(dt,.1);shake=Math.max(0,shake-dt);poseWarehouse();updateLay(dt);updateMilk(dt);updateWater(dt);},
     captureState(){return {eggs:eggs.map(e=>e.visible),count,milkCount,shake,layWait,lay:lay?{hen:lay.hen.i,slot:lay.slot,stage:lay.stage,time:lay.time,from:lay.from}:null,
-      bucket:bucket.position.toArray(),milkLevel,milkCow:milkCow?.i??null,milking,waterLevel,pumping,drinkWait,drinkServed:[...drinkServed],drink:drink?{actor:drink.actor.i,goal:drink.goal,time:drink.time,drinking:drink.drinking}:null,
-      grooming:grooming?{actor:grooming.actor.i,time:grooming.time}:null};},
+      bucket:bucket.position.toArray(),milkLevel,milkCow:milkCow?.i??null,milking,waterLevel,pumping,drinkWait,drinkServed:[...drinkServed],drink:drink?{actor:drink.actor.i,goal:drink.goal,time:drink.time,drinking:drink.drinking}:null};},
     restoreState(s){reset();refreshCoop();if(!s)return;
       eggs.forEach((e,i)=>e.visible=s.eggs?.[i]!==false);count=s.count??0;milkCount=s.milkCount??0;shake=s.shake??0;poseWarehouse();layWait=s.layWait??3;
       if(s.lay&&ai.reserve(actors[s.lay.hen],'lay')){lay={...s.lay,hen:actors[s.lay.hen]};if(lay.stage!=='approach')updateLay(0);}
@@ -209,6 +184,5 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
       if(s.milkCow!==null&&s.milkCow!==undefined&&ai.reserve(actors[s.milkCow],'milk')){milkCow=actors[s.milkCow];milking=!!s.milking;}poseMilk();
       waterLevel=s.waterLevel??0;pumping=s.pumping??0;drinkWait=s.drinkWait??0;drinkServed=s.drinkServed??[];
       if(s.drink&&ai.reserve(actors[s.drink.actor],'drink')){drink={...s.drink,actor:actors[s.drink.actor]};ai.eating(drink.actor,drink.drinking);}poseWater();
-      if(s.grooming&&ai.reserve(actors[s.grooming.actor],'brush')){grooming={actor:actors[s.grooming.actor],time:s.grooming.time};updateBrush(0);}
     }};
 }

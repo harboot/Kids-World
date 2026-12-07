@@ -1,3 +1,4 @@
+import {snapShortFence} from '../../core/object-placement.js';
 import {addGroup} from '../../core/geometry.js';
 import {farmRoadZ,farmTractorPlacementLimit} from './little-farm-extras.js';
 import {buildMeadowFlower} from '../../core/objects/vegetation.js';
@@ -74,11 +75,7 @@ export function addFarmInventory(THREE,{scene,surface,template,ground,mesh,matte
     if(coop.visible&&rec.object!==coop)placement.register(entrance,.78);
     let p;
     try{
-      if(extras.fences.includes(rec.object)){
-        const candidate=rec.constrain(hit.point.clone());
-        const snaps=extras.fences.filter(g=>g!==rec.object&&g.visible).flatMap(g=>[-1,1].map(side=>g.position.clone().add(new THREE.Vector3(side*1.92,0,0)))).sort((a,b)=>a.distanceTo(candidate)-b.distanceTo(candidate));
-        for(const snap of snaps){if(snap.distanceTo(candidate)>.65)break;const bounded=rec.constrain(snap.clone());if(bounded.distanceTo(snap)<.05&&placement.free(rec.object,bounded)){p=bounded;break;}}
-      }
+      if(extras.fences.includes(rec.object))p=snapShortFence(rec.object,hit.point,extras.fences,rec.constrain,placement);
       if(!p)p=placement.resolve(rec.object,hit.point,{radius:rec.object===bucket?.4:rec.object===coop?{halfX:1.9,halfZ:3.1}:undefined,margin:rec.margin,constrainPosition:rec.constrain});}
     finally{placement.unregister(entrance);}
     if(!p)return false;

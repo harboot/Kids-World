@@ -15,7 +15,7 @@ test('rabbit bounds and grouped movable picnic decorations',()=>{
   const pic=r.dragTargets.find(t=>t.id==='picnic-set'),dz=r.dropZones.find(t=>t.id==='decor-ground'),home=pic.object.position.clone();
   assert.equal(dz.onDrop(pic,{point:new THREE.Vector3(-.4,0,-.4)}),true);
   assert.ok(pic.object.position.distanceTo(home)>1);assert.ok(pic.object.children.length>0);
-  assert.equal(r.dragTargets.filter(t=>t.id.startsWith('decor-')).length,8);
+  assert.equal(r.dragTargets.filter(t=>t.id.startsWith('decor-')).length,9);
   r.reset();assert.ok(pic.object.position.distanceTo(home)<.001);
 });
 
