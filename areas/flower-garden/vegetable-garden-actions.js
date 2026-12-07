@@ -66,11 +66,11 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
     const shake=rests(matching(root,shakePrefix).filter(o=>o!==root));
     setup(rec,2.0,t=>{
       for(const {o,r} of shake)o.rotation.z=r.z+.12*Math.sin(t*24)*pulse(t,0,1.3);
-    },{available:()=>drop.state==='branch',begin:()=>harvest.release(drop,.22),settle(){resetNodes(shake);}});
+    },{available:()=>drop.state==='branch',settle(){resetNodes(shake);}});
   }
   for(const rec of records){
     const root=rec.object, get=n=>root.getObjectByName(n), group=n=>rests(matching(root,n));
-    if(rec.kind==='basket'||rec.kind==='plot')continue;
+    if(rec.kind==='plot')continue;
     if(rec.kind==='tomato'){fruitAction(rec,'Tomato fruit 1','Tomato plant');continue;}
     if(rec.kind==='eggplant'){fruitAction(rec,'Eggplant fruit 1','Eggplant plant',Math.PI/2);continue;}
     if(rec.kind==='tree'){fruitAction(rec,'Apple fruit 1','Apple tree crown');continue;}
@@ -87,16 +87,14 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
           root.updateWorldMatrix(true,false);eye.copy(root.localToWorld(eyeLocal));look.copy(root.localToWorld(lookLocal));return true;
         }})!==false;},settle(){door.rotation.y=0;}});
     }else if(rec.kind==='pumpkin'){
-      const fruit=get('Pumpkin fruit'),scale=fruit.scale.clone(),drop=registerFruit(rec,'Pumpkin fruit');
-      setup(rec,2.2,t=>{fruit.scale.copy(scale).multiplyScalar(1+.16*pulse(t,0,2.2));},
-        {available:()=>drop.state==='branch',finish:()=>harvest.release(drop),settle:()=>fruit.scale.copy(scale)});
+      fruitAction(rec,'Pumpkin fruit','Pumpkin plant');
     }else if(rec.kind==='cabbage'){
       const leaves=group('Cabbage leaf pivot'),worms=group('Hidden cabbage caterpillar'),drop=registerFruit(rec,'Cabbage head');
       setup(rec,3.4,t=>{
         const open=smooth(t/.75)*smooth((3.4-t)/.65);
         for(const {o,r} of leaves)o.rotation.x=r.x+.65*open;
         for(const {o,p} of worms){o.visible=open>.7;o.position.y=p.y+.07*open;o.rotation.y=Math.sin(t*8)*.42;o.scale.y=1+.12*Math.sin(t*12);}
-      },{available:()=>drop.state==='branch',finish:()=>harvest.release(drop),settle(){resetNodes(leaves);resetNodes(worms);}});
+      },{available:()=>drop.state==='branch',settle(){resetNodes(leaves);resetNodes(worms);}});
     }else if(rec.kind==='flowers'){
       const flowers=group('Flower bloom pivot'),butterfly=get('Flower butterfly'),wing=group('Butterfly wing'),base=butterfly.position.clone();
       setup(rec,3.5,t=>{
@@ -134,10 +132,10 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
       },{begin(){origin.copy(root.position);yaw=root.rotation.y;return true;},
         finish(){root.position.copy(origin);root.rotation.y=yaw;},settle:()=>resetNodes(wing),
         save:()=>({origin:origin.toArray(),yaw}),restore:s=>{if(s){origin.fromArray(s.origin);yaw=s.yaw;}}}));
-    }else if(['rabbit','cart','farmer'].includes(rec.kind)){
+    }else if(['rabbit','farmer'].includes(rec.kind)){
       const origin=new THREE.Vector3(),goal=new THREE.Vector3(),next=new THREE.Vector3();let yaw=0,blocked=false;
-      const isCart=rec.kind==='cart',isFarmer=rec.kind==='farmer',duration=isCart?3.2:isFarmer?5.5:3.2;
-      const wheels=group('Cart wheel'),head=group('Rabbit head'),body=group('Rabbit body');
+      const isFarmer=rec.kind==='farmer',duration=isFarmer?5.5:3.2;
+      const head=group('Rabbit head'),body=group('Rabbit body');
       const joints=isFarmer?rec.result.joints:null;
       const arm=isFarmer?joints.get('rightShoulder'):null,elbow=isFarmer?joints.get('rightElbow'):null;
       const limbs=isFarmer?rests([arm,elbow]):[],walkCycle=isFarmer?createNpcWalk(rec.result):null;
@@ -152,12 +150,9 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
         next.lerpVectors(origin,goal,k);next.y=ground(next.x,next.z);
         if(clearLine(rec,root.position,next))root.position.copy(next);else blocked=true;
       }
-      function settle(){walkCycle?.reset();lastT=0;resetNodes(wheels);resetNodes(head);resetNodes(body);resetNodes(limbs);if(can){can.visible=false;for(const p of droplets)p.visible=false;}}
+      function settle(){walkCycle?.reset();lastT=0;resetNodes(head);resetNodes(body);resetNodes(limbs);if(can){can.visible=false;for(const p of droplets)p.visible=false;}}
       setup(rec,duration,t=>{
-        if(isCart){
-          const k=Math.sin(Math.PI*t/duration);move(k);
-          for(const {o,r} of wheels)o.rotation.x=r.x+(root.position.z-origin.z)/(.32*root.scale.x);
-        }else if(isFarmer){
+        if(isFarmer){
           previous.copy(root.position);const walk=smooth((t-1.15)/1.65);move(walk);
           walkCycle.update(root.position.distanceTo(previous)/root.scale.x,Math.max(0,t-lastT),{still:t>=2.8||t<1.15});lastT=t;
           if(t<1.15){arm.rotation.z=limbs[0].r.z-2.2*pulse(t,0,1.15);elbow.rotation.x=limbs[1].r.x-.55*Math.sin(t*19);}
@@ -174,14 +169,10 @@ export function addVegetableGardenActions(THREE,{inventory,mesh,matte,round,grou
         }
       },{begin(){
         origin.copy(root.position);yaw=root.rotation.y;blocked=false;
-        if(isCart){
-          goal.copy(origin);for(const sign of [1,-1]){const candidate=origin.clone();candidate.z+=sign*1.05;candidate.y=ground(candidate.x,candidate.z);if(clearLine(rec,origin,candidate)){goal.copy(candidate);break;}}
-        }else{
           goal.copy(cropGoal(rec,isFarmer?3.2:4.5));
           if(goal.distanceTo(origin)>.06)root.rotation.y=Math.atan2(goal.x-origin.x,goal.z-origin.z);
-        }
         return true;
-      },finish(){if(isCart)move(0);else move(1);},settle,
+      },finish(){move(1);},settle,
         save:()=>({origin:origin.toArray(),goal:goal.toArray(),yaw,blocked}),
         restore:s=>{if(s){origin.fromArray(s.origin);goal.fromArray(s.goal);yaw=s.yaw;blocked=s.blocked;}}});
     }

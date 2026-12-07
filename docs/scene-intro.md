@@ -38,7 +38,7 @@ The final fade resets all action clocks, wind and object homes before the
 ## Vegetable Garden (Phase 5E)
 
 The five-second assembled garden introduction previews planting and watering
-a giant carrot, a falling giant tomato, a butterfly and blooming flowers, a falling giant corn cob,
+a growing carrot, the cart starting its route, a butterfly and blooming flowers, a swaying corn plant,
 and a flying sparrow. It uses the existing action sequences and planting
 system without starting the greenhouse camera ride. At full black, the
 normal scene reset clears the preview harvest, planting progress, moved

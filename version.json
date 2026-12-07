@@ -1,5 +1,5 @@
 {
-  "version": "bbb7966d2e6615fe93ccd8cd4133e41465f50aa25f214331177d254caf168ecd",
+  "version": "13735abe58c0e57b53c55e1d40665c96789fb7b75d28280f2605dea09429e759",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5a56b9908cbd787102a6b270cdb129aa7f2cc052f541a8cfc419c0de0b511f83"
+      "revision": "cb7527f09c78d492f6d7d91e5dd2682dbc1a230e5703ac0a93eca02d848f5125"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -143,7 +143,7 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-actions.js",
-      "revision": "5e834d83d573f1089606a9221578c164bd895140e9b784ddf8180c6b61f95921"
+      "revision": "37907d37ef14c4ae00492c8d1d2e1ad92dd80103bce4449c168aa18498ba68c4"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-audio.js",
@@ -155,19 +155,19 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-harvest.js",
-      "revision": "fe26aa894e74ac940a9750f8e6ec0aadaf166de2fe371701ba44fe08ad9b6c33"
+      "revision": "4bcb1d48a08d4f0f2fa867def61fc0fb9fb16a40029cf330005b06281e90ee3a"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-inventory.js",
-      "revision": "e1ebee9562edd117a9b2da4e8509b0fe793f80412a1cc3383ab64499729c288b"
+      "revision": "50630c5ad6fe52c3738508d3b46774e2dd6f91838403831a9d8fb1be1a86026e"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-models.js",
-      "revision": "84e144ea1a2fa9134ca276b0508e3e425e432cd13533560c759774b33ebc3f2f"
+      "revision": "ab2520a091906373b28e0e841a2d29950fd3eb927d261266b44fe9006df66d7b"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-scene.js",
-      "revision": "d429d7ee595c016ee3ef960349281c39eeb4f5946fc62b3f2ce7ef033873a0e2"
+      "revision": "70f50e12ade1186478896c0cdbf0419d95fd6b88cfe191bcc72e953e26b27c86"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-audio.js",

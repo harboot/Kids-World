@@ -5,7 +5,7 @@ import {createInteractiveClouds} from '../../core/interactive-clouds.js';
 import {createEnvironmentClock,createInstancedWind} from '../../core/environment-animation.js';
 import {createWindBladeGeometry,buildMeadowShrub} from '../../core/objects/vegetation.js';
 import {createSoftShadows} from '../../core/soft-shadows.js';
-import {addVegetableGardenInventory} from './vegetable-garden-inventory.js';
+import {addVegetableGardenInventory,cartRoadX} from './vegetable-garden-inventory.js';
 import {createVegetableHarvest,addVegetablePlanting} from './vegetable-garden-harvest.js';
 import {addVegetableGardenActions} from './vegetable-garden-actions.js';
 import {vegetableMusic,playVegetableSound} from './vegetable-garden-audio.js';
@@ -32,7 +32,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   };
   const mesh=(geo,mat,x,y,z,w,h,d,parent=scene)=>addMesh(THREE,parent,geo,mat,x,y,z,w,h,d);
   const batchParts=createGardenBatcher(THREE);
-  const terrain=new THREE.PlaneGeometry(72,60,72,60).rotateX(-Math.PI/2);
+  const terrain=new THREE.PlaneGeometry(96,72,96,72).rotateX(-Math.PI/2);
   const p=terrain.attributes.position,colors=[],c=new THREE.Color(),light=new THREE.Color(0xb1d377);
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),z=p.getZ(i)-12;
@@ -46,8 +46,8 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   surface.name='Vegetable Garden placement terrain';scene.add(surface);
   const template=createSceneTemplate({id:sceneId,title:'Vegetable Garden',renderScene:scene,
     ground:vegetableGround,preset:'wide-outdoor',position:vegetableCamera.position,target:vegetableCamera.target,
-    framing:{verticalFov:48,minVerticalFov:44,fitNarrow:true,photoMagnification:1.2},
-    arena:{minZ:-14,maxHalfWidth:19,perspectiveOriginZ:10.5,taper:.84}});
+    framing:{verticalFov:58,minVerticalFov:50,fitNarrow:true,photoMagnification:1.2},
+    arena:{minZ:-14,maxHalfWidth:24,perspectiveOriginZ:10.5,taper:1.04}});
 
   // Winding sandy trail, with a lighter center and wider irregular edges.
   const vertices=[],indices=[],trailColors=[];
@@ -68,6 +68,17 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   const trail=new THREE.Mesh(trailGeometry,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
   trail.name='Vegetable Garden winding path';scene.add(trail);
 
+  const roadVertices=[],roadIndices=[];
+  for(let i=0;i<=100;i++){
+    const z=-36+i*.54,x=cartRoadX(z);
+    for(const dx of [-1.6,1.6])roadVertices.push(x+dx,vegetableGround(x+dx,z)+.036,z);
+    if(i){const a=(i-1)*2;roadIndices.push(a,a+2,a+1,a+1,a+2,a+3);}
+  }
+  const roadGeometry=new THREE.BufferGeometry();
+  roadGeometry.setAttribute('position',new THREE.Float32BufferAttribute(roadVertices,3));
+  roadGeometry.setIndex(roadIndices);roadGeometry.computeVertexNormals();
+  const road=new THREE.Mesh(roadGeometry,matte(0xcdb688));road.name='Harvest cart road';scene.add(road);
+
   // Irrigation gutter sits behind the playable beds, leaving the placement arena dry.
   const channel=addGroup(THREE,scene,'Vegetable Garden irrigation channel',0,vegetableGround(0,-15.4),-15.4);
   const water=mesh(box,matte(0x4abac3),0,.036,0,21,.072,.72,channel);
@@ -86,17 +97,21 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   const hills=addGroup(THREE,scene,'Vegetable Garden distant rolling hills');
   for(let i=0;i<10;i++){
     const x=-34+i*7.6,z=-24-random()*8;
-    mesh(round,matte(i%2?0x8ebc80:0xa1c88d),x,.1,z,7.8,3.5+random()*3,6,hills);
+    const height=3.5+random()*3;
+    if(Math.abs(x-cartRoadX(z))<13)continue;
+    mesh(round,matte(i%2?0x8ebc80:0xa1c88d),x,.1,z,7.8,height,6,hills);
   }
   batchParts(hills);
   const shrubs=addGroup(THREE,scene,'Vegetable Garden outer greenery');
   for(let i=0;i<24;i++){
     const x=-26+i*2.25,z=-15-random()*4;
-    buildMeadowShrub(shrubs,{mesh,matte,round,ground:vegetableGround,x,z,scale:.65+random()*.55});
+    const scale=.65+random()*.55;
+    if(Math.abs(x-cartRoadX(z))<2.5)continue;
+    buildMeadowShrub(shrubs,{mesh,matte,round,ground:vegetableGround,x,z,scale});
   }
   batchParts(shrubs);
   const stones=addGroup(THREE,scene,'Vegetable Garden edge stones'),shadows=[];
-  for(const [i,x,z,s] of [[1,-7.8,3.7,.48],[2,7.8,3.7,.51],[3,-11.5,-4,.62],[4,11.8,-4.6,.52],[5,-12.8,-10.4,.5],[6,12.8,-10.4,.6]]){
+  for(const [i,x,z,s] of [[1,-7.8,3.7,.48],[2,7.8,3.7,.51],[3,-11.5,-4,.62],[4,10.2,-4.6,.52],[5,-12.8,-10.4,.5],[6,12.8,-10.4,.6]]){
     const root=addGroup(THREE,stones,'Garden rock '+i,x,vegetableGround(x,z),z);
     mesh(round,matte(0xadaf9d),0,s*.31,0,s,.45*s,.7*s,root).rotation.y=i*.7;
     shadows.push({object:root,rx:s,rz:s*.65});
@@ -115,8 +130,8 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
     positions:[[-10,4.9,-18],[0,5.3,-22],[10,4.9,-18]],bounds:[-19,19],idPrefix:'move-vegetable-cloud-'});
   const blades=[];
   for(let i=0;i<425;i++){
-    const x=-20+random()*40,z=-17+random()*23;
-    if(Math.abs(x-vegetablePathX(z))<1.18||Math.abs(z+15.4)<.75)continue;
+    const x=-25+random()*50,z=-17+random()*23;
+    if(Math.abs(x-vegetablePathX(z))<1.18||Math.abs(z+15.4)<.75||Math.abs(x-cartRoadX(z))<1.7)continue;
     blades.push({x,z,y:vegetableGround(x,z),h:.11+random()*.16,phase:random()*Math.PI*2,lean:(random()-.5)*.24});
   }
   const grass=new THREE.InstancedMesh(createWindBladeGeometry(THREE),matte(0x6f9f48),blades.length);
@@ -132,7 +147,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   return template.complete({music:vegetableMusic,
     intro:{duration:5,cameraOffset:[-.65,.32,.4],cues:[
       {at:.35,run:()=>preview('plant-carrot')},{at:.65,run:previewWater},
-      {at:1,run:()=>preview('tomato-1')},{at:1.55,run:()=>preview('flowers-2')},
+      {at:1,run:()=>preview('cart')},{at:1.55,run:()=>preview('flowers-2')},
       {at:2.1,run:()=>preview('corn-1')},{at:2.7,run:()=>preview('sparrow-1')},
     ]},dragTargets:[...clouds.dragTargets,...inventory.dragTargets,...harvest.dragTargets,...planting.dragTargets],dropZones:[...inventory.dropZones,...harvest.dropZones,...planting.dropZones],inventory:{order:inventory.order,surface},tapGuide:true,tapTargets,
     update(dt){if(clock.update(dt))pose();actions.update(dt);harvest.update(dt);planting.update(dt);ambientWait-=dt;if(ambientWait<=0){const key=ambientKeys[ambientIndex++%ambientKeys.length];cue(key,key==='irrigation'?channel:undefined);ambientWait=9;}shadowSystem.update();},

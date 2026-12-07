@@ -450,3 +450,26 @@ passed, 5 skipped (PHP CLI unavailable), 0 failures; 18 Vegetable Garden
 tests pass, including queue reset, all three planting cycles, actual
 raycast drag/drop and projection at multiple aspect ratios. Rendered
 visuals and GPU/mobile performance are not verified locally.
+
+### Vegetable Garden wider play area and harvest cart
+
+Nominal arena width expands from 38 to 48 units, camera position and target
+remain unchanged with a 58-degree reference vertical FOV. Side constraints
+keep the right-hand cart road clear and play objects in the landscape view.
+The cart is permanently available at a loading stop on the road; the two
+baskets and cart queue entry are removed (27 queue items). Three smaller
+cargo models fit on the cart; it departs when tapped or full, passes the
+camera, unloads out of view and returns from the far end. Fruit starts at
+14% scale, grows for 8–10.6 seconds after placement, then drops automatically;
+sown and watered plots grow for 8 seconds and also harvest automatically.
+The bounded fruit/cargo pools are constructed once, with growth and travel
+state saved and restored through CORE. No extra rendering loop is introduced.
+
+CPU-only Node v24.22.3, five builds and 1,500 idle samples: 283 visible
+meshes, 76,766 visible triangles (438 meshes, 134,956 triangles total),
+37 geometries and 72 materials. Build median 17.195 ms, update median
+0.049 ms, P95 0.066 ms, unload median 1.784 ms. Full regression: 331
+passed, 5 skipped (PHP CLI unavailable), 0 failures. All 18 scene-specific
+tests passed, including actual raycasting, automatic growth and harvest,
+cargo capacity, road clearance and delivery. Rendered visual/GPU and
+mobile checks are not verified locally.
