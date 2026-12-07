@@ -15,7 +15,7 @@ import { addDuckPondGameplay } from './duck-pond-gameplay.js';
 import { addPondCharacters } from './duck-pond-characters.js';
 import { addDuckPondObjects } from './duck-pond-objects.js';
 import { createGardenBatcher } from './garden-batches.js';
-import { buildDuckPondTerrain,pondPoint,pondRadius,POND_Z_OFFSET } from './duck-pond-terrain.js';
+import { buildDuckPondTerrain,pondPoint,pondRadius,POND_Z_OFFSET,POND_WIDTH_SCALE } from './duck-pond-terrain.js';
 
 export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion,signal,playCue,startSceneRide}={}) {
   scene.name='Duck Pond standalone scene';
@@ -50,7 +50,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   for(const [x,z,s] of [[-7.4,-15.2,.95],[7.6,-15.2,1.05],[-3.9,-14,.88],[1.4,-16.4,1],[-12,1,.9],[12,1,.95],[-16,-5,1.1],[16,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-18,-10,1.2],[19,-11,1.35],[0,-17,.9]])tree(x,z,s);
 
   // Long narrow bridge at the far left leaves a generous open main basin.
-  const bx=-5.25,bz=.85+POND_Z_OFFSET,half=3.85;
+  const bx=-5.25*POND_WIDTH_SCALE,bz=.60+POND_Z_OFFSET,half=4.1;
   const {root:bridge,deckY,footprint}=createArchedBridgeModel(THREE,{parent:scene,mesh,matte,box,batchParts,ground,bx,bz,half});
   // Keep future movable props clear of the bridge's footprint on either surface.
   const bridgeFootprint=new THREE.Vector3(bx,0,bz);

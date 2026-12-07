@@ -4,7 +4,7 @@ import { createObjectSpawner } from '../../core/object-spawner.js';
 // A single fixed grain bowl on the right bank.
 // Restocking is immediate and remains independent of the 7-item inventory.
 export function createDuckFood(THREE,{scene,mesh,box,round,facet,matte,batchParts,ground,water,placementSurface,surfacePlacement}){
-  const tray=addGroup(THREE,scene,'Duck food supply',8,ground(8,-1.2),-1.2);
+  const tray=addGroup(THREE,scene,'Duck food supply',9.2,ground(9.2,-2.1),-2.1);
   mesh(box,matte(0x986442),0,.075,0,.80,.15,.64,tray);
   mesh(box,matte(0xd7aa75),0,.16,0,.75,.025,.59,tray);
   const bowlGeo=new THREE.CylinderGeometry(.28,.24,.075,16);

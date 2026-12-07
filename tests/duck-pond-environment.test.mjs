@@ -127,3 +127,14 @@ test('close-up pond keeps rear left and right placement and subtle photo crop',(
     }
   }
 });
+
+test('pond expands 25 percent sideways and rearward without moving the front shoreline',()=>{
+  const [right]=pondPoint(0),[left]=pondPoint(Math.PI);
+  const [,rear]=pondPoint(3*Math.PI/2),[,front]=pondPoint(Math.PI/2);
+  assert.ok(Math.abs(right-8.221665950074208)<1e-8);
+  assert.ok(Math.abs(left+7.153334049925795)<1e-8);
+  assert.ok(Math.abs(rear+7.257150406014109)<1e-8);
+  assert.ok(Math.abs(front-2.838642299948233)<1e-8);
+  const r=createDuckPondScene(THREE),bridge=r.objectQueue.find(e=>e.id==='pond-bridge').object;
+  for(const offset of [-4.1,4.1])assert.ok(pondGround(bridge.position.x,bridge.position.z+offset)>POND_WATER_Y);
+});
