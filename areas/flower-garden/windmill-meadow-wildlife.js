@@ -59,7 +59,7 @@ export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory
     batchParts(g);return g;
   }
   const source=bunch('Meadow grass food supply'),food=bunch('Dropped meadow grass');
-  const home=template.constrainPosition(new THREE.Vector3(5.5,0,3.1),.3);
+  const home=template.constrainPosition(new THREE.Vector3(4.7,0,2.7),.3);
   source.position.copy(home);food.visible=false;
   inventory.placement.register(source,.30);
   const spawner=createObjectSpawner([source],{delay:0});

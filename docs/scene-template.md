@@ -91,3 +91,8 @@ The optional `framing.photoMagnification` sets PHOTO's final linear image
 magnification relative to the play camera (Little Farm: 1.2). Other scenes
 retain the previous crop by default. The transition, frame, crosshair, and
 three camera angles are unchanged.
+
+Windmill Meadow also opts in to the 48° / 1.2× close-up settings. Its slightly
+higher camera target allows tall windmills, trees and sky interactions to stay
+in the composition; its arena taper and foreground food/prop homes are adjusted
+for the new view. Other scenes remain on their previous settings.

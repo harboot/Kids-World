@@ -48,7 +48,9 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   surface.name='Windmill Meadow placement terrain';scene.add(surface);
 
   const template=createSceneTemplate({id:'windmill-meadow',title:'Windmill Meadow',renderScene:scene,
-    ground:meadowGround,preset:'wide-outdoor',arena:{minZ:-6.2}});
+    ground:meadowGround,preset:'wide-outdoor',position:[0,4.7,10.8],target:[0,1.8,-1.7],
+    framing:{verticalFov:48,minVerticalFov:44,fitNarrow:true,photoMagnification:1.2},
+    arena:{minZ:-6.2,maxHalfWidth:9.5,perspectiveOriginZ:10.8,taper:.72}});
   // Curved trail follows the same sampled surface, with small clearance to avoid z-fighting.
   const vertices=[],indices=[];
   for(let i=0;i<=100;i++){
@@ -97,7 +99,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   const clock={get time(){return wind.travel;}};
   const mechanics=addMeadowMechanics(THREE,{inventory,wind,startSceneRide,playCue});
   const clouds=createInteractiveClouds(THREE,{scene,sceneId:'windmill-meadow',mesh,matte,round,batchParts,clock,
-    positions:[[-10,7.2,-17],[1,8.4,-21],[11,7.4,-17]],bounds:[-21,21],
+    positions:[[-10,5.9,-17],[1,6.8,-21],[11,6,-17]],bounds:[-17,17],
     idPrefix:'move-meadow-cloud-',color:0xffd8bd,speed:.16,speedStep:.035});
   const blades=[];
   for(let i=0;i<480;i++){
@@ -111,7 +113,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   const pose=()=>{clouds.pose();poseWind(wind.time,wind.strength);};
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
   // Reversible sunset/night transition, independent of the reduced-motion wind clock.
-  const moon=mesh(round,new THREE.MeshBasicMaterial({color:0xf3edcf,fog:false}),8,13,-43,2.0,2.0,2.0);
+  const moon=mesh(round,new THREE.MeshBasicMaterial({color:0xf3edcf,fog:false}),2,13,-43,2.0,2.0,2.0);
   moon.name='Meadow moon';
   const starPoints=[],starRandom=seededRandom(117);
   for(let i=0;i<80;i++)starPoints.push((starRandom()-.5)*100,10+starRandom()*23,-48-starRandom()*5);
@@ -130,7 +132,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
     ambient.color.copy(dayAmbient).lerp(nightAmbient,k);ambient.intensity=2.1-1.0*k;
     sunlight.color.copy(dayLight).lerp(nightLight,k);sunlight.intensity=2.3-1.95*k;
     sun.position.y=10-17*k;sun.visible=night<.98;
-    moon.position.y=3+10*k;moon.visible=night>.35;
+    moon.position.y=3+8.5*k;moon.visible=night>.35;
     stars.visible=night>.25;stars.material.opacity=Math.max(0,(k-.25)/.75);
     shadowMaterial.opacity=.46-.38*k;
   }

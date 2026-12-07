@@ -40,7 +40,7 @@ test('meadow assembled homes and fixed food remain within landscape camera frami
   const r=createWindmillMeadowScene(THREE);
   r.scene.updateMatrixWorld(true);
   const objects=[...r.objectQueue.map(e=>e.object),r.scene.getObjectByName('Meadow grass food supply')];
-  for(const aspect of [16/9,2.4]){
+  for(const aspect of [4/3,16/9,2.4]){
     const camera=new THREE.PerspectiveCamera(sceneVerticalFov(aspect,r.config.framing),aspect,.1,100);
     camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld(true);
     for(const object of objects){
@@ -51,4 +51,29 @@ test('meadow assembled homes and fixed food remain within landscape camera frami
       }
     }
   }
+});
+
+test('close-up meadow retains accessible sky controls and 1.2x photo setting',()=>{
+  const r=createWindmillMeadowScene(THREE);
+  assert.equal(r.config.framing.verticalFov,48);
+  assert.equal(r.config.framing.photoMagnification,1.2);
+  const sun=r.scene.getObjectByName('Setting sun'),moon=r.scene.getObjectByName('Meadow moon');
+  const check=object=>{
+    for(const aspect of [4/3,16/9,2.4]){
+      const camera=new THREE.PerspectiveCamera(sceneVerticalFov(aspect,r.config.framing),aspect,.1,100);
+      camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld(true);
+      const p=object.getWorldPosition(new THREE.Vector3()).project(camera);
+      assert.ok(Math.abs(p.x)<.94&&Math.abs(p.y)<.94,object.name+' '+aspect);
+      if(object===sun||object===moon){
+        r.scene.updateMatrixWorld(true);const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(p.x,p.y),camera);
+        const hit=ray.intersectObjects(r.scene.children,true).find(h=>{for(let n=h.object;n;n=n.parent)if(!n.visible)return false;return true;});
+        assert.equal(hit?.object,object,object.name+' must not be obscured by mountains');
+      }
+    }
+  };
+  check(sun);
+  for(const t of r.dragTargets.filter(t=>t.id.startsWith('move-meadow-cloud-')))check(t.object);
+  assert.ok(r.tapTargets.find(t=>t.id==='tap-meadow-sun').onTap());
+  for(let i=0;i<100;i++)r.update(.05);
+  assert.ok(moon.visible);check(moon);
 });

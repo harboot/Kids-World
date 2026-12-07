@@ -1,5 +1,5 @@
 {
-  "version": "bbf25fca001723c5070dbad18f5f7ea4b24bc84bb2dbbdf8e2315e14333249cf",
+  "version": "5cbd4439321ca2a9e6a79ba06960d38ca48b1b2cdd954c64b03f25730c56013b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "bc5a523263ab1a920008a79f89e9a74a8dea17f1090f44ba04e751d7c7f48f9b"
+      "revision": "b9df4d4dd6488b627c08ec3f57474fa295a28ee9aa41dda1633bc2705ed10da6"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -139,7 +139,7 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-inventory.js",
-      "revision": "b7768410204deff19ae3fce8140c26b16130c354776ad06fa7af0bc71aa07ea3"
+      "revision": "9768f74703dc28b465f269f366140f105e25b7c643735376f5443e6c578c0c53"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-mechanics.js",
@@ -151,11 +151,11 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-scene.js",
-      "revision": "0fc7267418a238a5bc9567f08544120a415439966dcecd69a95f891c0db51ebf"
+      "revision": "f5863198caba92c0e48d27361914daacaf61ece18e771250686f86b01b3e59cb"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-wildlife.js",
-      "revision": "c3ade356ffc673d91bbe6af3c18531c127240c3e3e0aec75e3e71137989e093c"
+      "revision": "0484666e40523e6a00afb47aff60c5d0a619df61725bcc65099e83791ab1e97c"
     },
     {
       "path": "./assets/icons/icon-192.png",
