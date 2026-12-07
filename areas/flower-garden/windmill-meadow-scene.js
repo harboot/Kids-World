@@ -50,7 +50,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   const template=createSceneTemplate({id:'windmill-meadow',title:'Windmill Meadow',renderScene:scene,
     ground:meadowGround,preset:'wide-outdoor',position:[0,4.7,10.8],target:[0,1.8,-1.7],
     framing:{verticalFov:48,minVerticalFov:44,fitNarrow:true,photoMagnification:1.2},
-    arena:{minZ:-6.2,maxHalfWidth:9.5,perspectiveOriginZ:10.8,taper:.72}});
+    arena:{minZ:-12,maxHalfWidth:16,perspectiveOriginZ:10.8,taper:.72}});
   // Curved trail follows the same sampled surface, with small clearance to avoid z-fighting.
   const vertices=[],indices=[];
   for(let i=0;i<=100;i++){
@@ -76,7 +76,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   const treeGeo=createMeadowTreeGeometries(THREE),shadowSpecs=[];
   const borders=addGroup(THREE,scene,'Meadow background shrubs');
   for(let i=0;i<22;i++){
-    const x=-22+i*2.15,z=-9.2-random()*5,s=.52+random()*.55;
+    const x=-22+i*2.15,z=-15-random()*5,s=.52+random()*.55;
     if(Math.abs(x-meadowPathX(z))<1.8)continue;
     const tree=addGroup(THREE,scene,'Fixed meadow tree',x,meadowGround(x,z),z);
     tree.scale.setScalar(s);tree.rotation.y=random()*6.28;
@@ -84,7 +84,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
     shadowSpecs.push({object:tree,rx:1.1*s,rz:3.2*s,dx:.35*s,dz:2.25*s});
   }
   for(let i=0;i<38;i++){
-    const x=-23+random()*46,z=-7.8-random()*9;
+    const x=-23+random()*46,z=-13.8-random()*9;
     if(Math.abs(x-meadowPathX(z))<2)continue;
     buildMeadowShrub(borders,{mesh,matte,round,ground:meadowGround,x,z,scale:.45+random()*.55});
   }

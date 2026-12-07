@@ -77,3 +77,25 @@ test('close-up meadow retains accessible sky controls and 1.2x photo setting',()
   for(let i=0;i<100;i++)r.update(.05);
   assert.ok(moon.visible);check(moon);
 });
+
+test('wide rear meadow permits independent left and right placement in the close-up view',()=>{
+  const r=createWindmillMeadowScene(THREE);
+  const left=r.objectQueue.find(e=>e.id==='meadow-tree-1'),right=r.objectQueue.find(e=>e.id==='meadow-tree-2');
+  const q=createObjectQueue(r.objectQueue);
+  while(q.current){
+    const item=q.current,point=item===left?new THREE.Vector3(-13,0,-10):item===right?new THREE.Vector3(13,0,-10):item.object.position.clone();
+    assert.ok(q.place(item,{point}),item.id);
+  }
+  assert.ok(left.object.position.x<-12&&right.object.position.x>12);
+  for(const aspect of [4/3,16/9,2.4]){
+    const camera=new THREE.PerspectiveCamera(sceneVerticalFov(aspect,r.config.framing),aspect,.1,100);
+    camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld(true);
+    for(const item of [left,right]){
+      const b=new THREE.Box3().setFromObject(item.object);
+      for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
+        const p=new THREE.Vector3(x,y,z).project(camera);
+        assert.ok(Math.abs(p.x)<.97&&Math.abs(p.y)<.97,item.id+' '+aspect);
+      }
+    }
+  }
+});
