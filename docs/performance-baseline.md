@@ -561,3 +561,21 @@ CPU-only benchmark (five builds, 1,500 idle samples): 244 visible meshes,
 Build median 19.850 ms, update median 0.058 ms, P95 0.117 ms,
 unload median 1.642 ms. Full regression: 336 passed, 5 skipped, 0 failed;
 all 23 Scene 5 tests passed. Rendered device verification remains pending.
+
+### Vegetable Garden — collision-first farmer navigation
+
+Restore CORE footprint routing and collision-aware movement. The farmer
+tries clear direct approaches, then exact detours to all sampled free
+watering positions. Only if these fail (or the farmer is trapped inside
+a solid footprint) does the scene temporarily allow collision bypass.
+The fallback is re-evaluated when exiting an obstruction or when props
+move, and ordinary collision is restored on arrival. The farmer is again
+registered as a solid placement footprint. Fallback state is serialized.
+No new geometry, materials, or render passes.
+
+CPU-only benchmark (five builds, 1,500 idle samples): 244 visible meshes,
+62,626 visible triangles; 387 meshes and 120,832 triangles total.
+Build median 19.635 ms, update median 0.057 ms, P95 0.115 ms,
+unload median 1.385 ms. Full regression: 337 passed, 5 skipped, 0 failed;
+24 Scene 5 tests passed, including detour and trapped-route fallback.
+Rendered device verification remains pending.

@@ -1,37 +1,65 @@
 import {addGroup} from '../../core/geometry.js';
+import {createAnimalNavigator} from '../../core/animal-navigation.js';
 import {createNpcWalk} from '../../core/humanoid/walk.js';
 import {distanceXZ} from '../../core/object-attraction.js';
 import {gardenSideLimit,gardenRightLimit} from './vegetable-garden-inventory.js';
 
-// A single autonomous gardener: visit a visible dry plant, walk directly through props,
+// A single autonomous gardener: visit a visible dry plant, navigate around props,
 // pour water, then start that plant's growth. No player-operated watering can.
 export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,template,ground,mesh,matte,round,cue=()=>{}}){
-  const {farmer:root,rig,models,records}=inventory;
+  const {farmer:root,rig,models,records,placement}=inventory;
+  const actor={root,radius:.32};
+  const navigator=createAnimalNavigator(THREE,{boundary:[[-24,-14],[24,-14],[24,5.8],[-24,5.8]],
+    contains:(x,z,r)=>z>=-14+r&&z<=5.8-r&&x>=-gardenSideLimit(template,z,r)&&x<=gardenRightLimit(template,z,r),
+    heightAt:ground,collision:placement,actors:[actor],step:.42});
   const walk=createNpcWalk(rig),arm=rig.joints.get('rightShoulder'),elbow=rig.joints.get('rightElbow');
   const armRest=arm.rotation.clone(),elbowRest=elbow.rotation.clone();
   const can=addGroup(THREE,rig.sockets.get('rightHand'),'Farmer watering can',.08,-.16,.04);
   models.wateringCan(can);can.scale.setScalar(.40);can.rotation.y=-Math.PI/2;
   const droplets=Array.from({length:9},()=>{const d=mesh(round,matte(0x79d4ee),0,0,0,.045,.07,.045,scene);d.name='Farmer water droplet';d.visible=false;return d;});
   const scratch=new THREE.Vector3(),spout=new THREE.Vector3(),aim=new THREE.Vector3();
-  let target=null,route=[],timer=0,retry=0,mode='idle',targetOrigin=new THREE.Vector3(),flowerDone=new Set();
+  let target=null,route=[],timer=0,retry=0,mode='idle',targetOrigin=new THREE.Vector3(),flowerDone=new Set(),fallback=false,fallbackCheck=0,fallbackInside=false,fallbackLayout="";
   const dry=r=>r.object.visible&&(harvest.needsWater(r.object)||planting.needsWater(r.object)||r.kind==='flowers'&&!flowerDone.has(r.target.id));
   function clearPose(){walk.reset();arm.rotation.copy(armRest);elbow.rotation.copy(elbowRest);can.visible=false;for(const d of droplets)d.visible=false;}
-  function stop(){target=null;route=[];timer=0;mode='idle';retry=.15;clearPose();}
+  function stop(){target=null;route=[];timer=0;mode='idle';retry=.15;fallback=false;fallbackCheck=0;fallbackInside=false;fallbackLayout="";clearPose();}
   function plan(rec){
     const center=rec.object.position,shape=rec.shape;
     const reach=(typeof shape==='number'?shape:Math.max(shape?.halfX??.55,shape?.halfZ??.55))+.65;
     const angle=Math.atan2(root.position.x-center.x,root.position.z-center.z);
-    // This gardener is intentionally non-solid: any crop can be reached
-    // even when props or other plants fill the entire approach.
+    const goals=[];
+    for(let i=0;i<16;i++){
+      const a=angle+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/8;
+      const p={x:center.x+Math.sin(a)*reach,z:center.z+Math.cos(a)*reach};
+      if(navigator.clear(actor,p.x,p.z,true))goals.push(p);
+    }
+    goals.sort((a,b)=>distanceXZ(root.position,a)-distanceXZ(root.position,b));
+    // Prefer a direct collision-free path, then test detours around all props.
+    for(const p of goals)if(navigator.line(actor,root.position,p,true))return {route:[p],fallback:false};
+    if(navigator.clear(actor,root.position.x,root.position.z,true)){
+      for(const p of goals){
+        const path=navigator.route(actor,p,{exact:true,dynamic:true});
+        if(path.length&&distanceXZ(path.at(-1),p)<.16)return {route:path,fallback:false};
+      }
+    }
+    // All reachable approaches failed (or the gardener is trapped inside an
+    // object). Temporarily ignore footprints, using the nearest free approach
+    // if one exists so collision can resume immediately on arrival.
     const z=Math.max(-13.68,Math.min(5.48,center.z+Math.cos(angle)*reach));
     const x=Math.max(-gardenSideLimit(template,z,.32),Math.min(gardenRightLimit(template,z,.32),center.x+Math.sin(angle)*reach));
-    return [{x,z}];
+    return {route:[goals[0]??{x,z}],fallback:true};
+  }
+  const layoutKey=()=>records.map(r=>r.object.visible?[r.object.position.x,r.object.position.z].join(","):"hidden").join("|");
+  function replan(rec){
+    const result=plan(rec);
+    route=result.route;fallback=result.fallback;fallbackCheck=.5;
+    fallbackInside=fallback&&!navigator.clear(actor,root.position.x,root.position.z,true);
+    fallbackLayout=fallback?layoutKey():"";
+    targetOrigin.copy(rec.object.position);
   }
   function choose(){
     const candidates=records.filter(dry).sort((a,b)=>distanceXZ(root.position,a.object.position)-distanceXZ(root.position,b.object.position));
     for(const rec of candidates){
-      const path=plan(rec);if(!path)continue;
-      target=rec;targetOrigin.copy(rec.object.position);route=path;mode='walk';timer=0;
+      target=rec;replan(rec);mode='walk';timer=0;
       return;
     }
     retry=.65;
@@ -52,18 +80,33 @@ export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,te
       retry-=dt;if(retry<=0)choose();return;
     }
     if(mode==='walk'){
+      // Re-enable ordinary collision as soon as the remaining direct path
+      // opens; a moved obstacle may also invalidate an existing normal route.
+      if(fallback&&route.length){
+        const inside=!navigator.clear(actor,root.position.x,root.position.z,true);
+        const escaped=fallbackInside&&!inside;fallbackInside=inside;
+        fallbackCheck-=dt;
+        if(escaped||fallbackCheck<=0){
+          fallbackCheck=.5;
+          const layout=layoutKey();
+          if(!inside&&navigator.line(actor,root.position,route[0],true)){fallback=false;fallbackLayout="";}
+          else if(!inside&&(escaped||layout!==fallbackLayout))replan(target);
+          else fallbackLayout=layout;
+        }
+      }
       let budget=dt*1.6,travel=0;
       while(route.length&&budget>1e-8){
         const p=route[0],dist=distanceXZ(root.position,p),step=Math.min(dist,budget);
         if(dist<.001){route.shift();continue;}
         scratch.set(root.position.x+(p.x-root.position.x)*step/dist,0,root.position.z+(p.z-root.position.z)*step/dist);
         scratch.y=ground(scratch.x,scratch.z);
+        if(!fallback&&!navigator.line(actor,root.position,scratch,true)){replan(target);break;}
         root.rotation.y=Math.atan2(scratch.x-root.position.x,scratch.z-root.position.z);
         root.position.copy(scratch);travel+=step;budget-=step;
         if(step>=dist-.001)route.shift();
       }
       walk.update(travel/root.scale.x,dt);
-      if(!route.length){mode='pour';timer=0;cue('water',target.object);pourPose();}
+      if(!route.length){fallback=false;fallbackCheck=0;fallbackInside=false;fallbackLayout="";mode='pour';timer=0;cue('water',target.object);pourPose();}
     }else if(mode==='pour'){
       timer+=dt;pourPose();
       if(timer>=1.25){
@@ -77,11 +120,11 @@ export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,te
   clearPose();
   return {update,reset(){stop();flowerDone.clear();retry=0;},captureState(){
     return {target:target?.target.id??null,route:route.map(p=>({...p})),timer,retry,mode,targetOrigin:targetOrigin.toArray(),
-      position:root.position.toArray(),yaw:root.rotation.y,flowers:[...flowerDone]};
+      position:root.position.toArray(),yaw:root.rotation.y,flowers:[...flowerDone],fallback,fallbackCheck,fallbackInside,fallbackLayout};
   },restoreState(state){
     stop();flowerDone=new Set(state?.flowers??[]);if(!state)return;
     root.position.fromArray(state.position);root.rotation.y=state.yaw;target=records.find(r=>r.target.id===state.target)??null;
-    route=state.route??[];timer=state.timer??0;retry=state.retry??0;mode=target?state.mode:'idle';targetOrigin.fromArray(state.targetOrigin);
+    route=state.route??[];fallback=!!state.fallback;fallbackCheck=state.fallbackCheck??0;fallbackInside=!!state.fallbackInside;fallbackLayout=state.fallbackLayout??"";timer=state.timer??0;retry=state.retry??0;mode=target?state.mode:'idle';targetOrigin.fromArray(state.targetOrigin);
     if(mode==='pour')pourPose();
   }};
 }
