@@ -243,3 +243,12 @@ place; locomotion and feeding are gameplay state and must not be distance-thrott
 Only the active scene runs the loop. Regression covers taps, following, feeding,
 drag pause, replenishment and revisit state; physical-device FPS and visual review
 remain pending.
+
+Phase 4C adds pooled nest/basket eggs, milk and water levels, water ripple,
+pump/brush pivots and a grooming heart. Existing animal navigation and placement
+are reused with scene-local activity reservations, so feeding, roaming, laying,
+milking, drinking and grooming cannot control one animal simultaneously.
+Only active scene updates run; approach routing is bounded, geometry/materials
+are allocated at build time, and the cached shadow mesh follows large props.
+Egg collection, refill, milking, pumping, grooming and revisit-state tests
+cover the interaction logic. Mobile FPS and rendered review remain pending.

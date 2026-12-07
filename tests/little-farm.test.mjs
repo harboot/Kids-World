@@ -23,7 +23,7 @@ test('Little Farm phase 4A has fixed shelters, visible eggs and free-range anima
   assert.ok(s.getObjectByName('Farm soft shadows'));
   assert.notDeepEqual(cameraAnglePose(r.config,0).position,cameraAnglePose(r.config,2).position);
   assert.equal(r.objectQueue.length,0);
-  assert.equal(r.tapTargets.length,10);
+  assert.ok(r.tapTargets.length>10);
 });
 test('Little Farm cloud and wind lifecycle honors reduced motion and restores state',()=>{
   let reduced=false;
@@ -81,4 +81,45 @@ test('Food can be dragged without being consumed during the gesture',()=>{
   const before=r.captureState().wildlife.feeds[1].remaining;advance(r,4);
   assert.equal(r.captureState().wildlife.feeds[1].remaining,before);t.onDragState(false);
   assert.ok(drop(r,'corn',3,1,true));advance(r,40);assert.equal(t.object.visible,false);
+});
+
+const activityTap=(r,id)=>r.tapTargets.find(t=>t.id==='tap-farm-'+id);
+const activityDrop=(r,id,zone)=>r.dropZones.find(z=>z.id==='farm-'+zone).onDrop(target(r,'farm-'+id),{point:new THREE.Vector3()});
+test('Collecting eggs fills basket and a hen lays a replacement after entering the coop',()=>{
+  const r=createLittleFarmScene(THREE);
+  assert.ok(activityDrop(r,'egg-0','egg-basket-drop'));
+  assert.equal(r.captureState().activities.count,1);assert.equal(target(r,'farm-egg-0').object.visible,false);
+  assert.ok(r.scene.getObjectByName('Collected egg 1').visible);
+  let entered=false;
+  for(let i=0;i<600;i++){r.update(.05);const s=r.captureState().activities;entered||=s.lay?.stage==='sit';if(s.eggs[0])break;}
+  assert.ok(entered);assert.ok(target(r,'farm-egg-0').object.visible);
+  assert.equal(r.captureState().activities.count,1);
+  const restored=createLittleFarmScene(THREE);restored.restoreState(r.captureState());
+  assert.equal(restored.captureState().activities.count,1);
+  assert.ok(restored.scene.getObjectByName('Collected egg 1').visible);
+});
+test('Milk bucket attaches to adult cow, fills visibly, restores mid-action and can be reused',()=>{
+  const r=createLittleFarmScene(THREE),cow=r.scene.getObjectByName('Cow 1');
+  assert.ok(activityDrop(r,'milk-bucket','milk-cow-0'));
+  const pos=cow.position.clone();assert.ok(activityTap(r,'milk-bucket').onTap());
+  advance(r,1);assert.ok(cow.position.equals(pos));
+  assert.ok(r.scene.getObjectByName('Milk stream').visible);
+  const state=r.captureState(),restored=createLittleFarmScene(THREE);restored.restoreState(state);
+  assert.ok(restored.scene.getObjectByName('Milk stream').visible);
+  advance(restored,3);
+  assert.equal(restored.captureState().activities.milkLevel,1);
+  assert.equal(restored.captureState().activities.milkCow,null);
+  assert.ok(restored.scene.getObjectByName('Milk surface').visible);
+  assert.ok(activityTap(restored,'milk-bucket').onTap());
+  assert.equal(restored.captureState().activities.milkLevel,0);
+});
+test('Pump refills trough, animals drink; brush reserves cow and returns after grooming',()=>{
+  const r=createLittleFarmScene(THREE),brush=r.scene.getObjectByName('Cow grooming brush'),home=brush.position.clone();
+  assert.ok(activityTap(r,'pump').onTap());
+  assert.ok(activityDrop(r,'brush','brush-cow-1'));
+  assert.equal(activityDrop(r,'milk-bucket','milk-cow-1'),false);
+  advance(r,1);assert.ok(r.scene.getObjectByName('Grooming heart').visible);
+  advance(r,3);assert.ok(brush.position.equals(home));assert.equal(r.scene.getObjectByName('Grooming heart').visible,false);
+  advance(r,20);assert.ok(r.captureState().activities.waterLevel<1);
+  r.reset();assert.equal(r.captureState().activities.waterLevel,0);assert.equal(r.captureState().activities.count,0);
 });

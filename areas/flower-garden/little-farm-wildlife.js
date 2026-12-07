@@ -53,7 +53,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     a.root.position.y=ground(a.root.position.x,a.root.position.z)+(a.cow&&a.kind!=='calf'?0:Math.max(0,Math.sin(t*11))*k*.13*amount);
   }
   const tapTargets=actors.map(a=>({id:'tap-farm-'+a.root.name.toLowerCase().replaceAll(' ','-'),sceneId,object:a.root,silent:true,onTap(){
-    if(feeds.some(f=>f.assign?.actor===a)||!a.action.start())return false;
+    if(a.activity||feeds.some(f=>f.assign?.actor===a)||!a.action.start())return false;
     a.moving=false;pose(a);sound(a.kind,a.root);return true;
   }}));
   // Reusable fixed supplies; a dropped serving is consumed a portion at a time.
@@ -90,7 +90,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     if(f.assign){const a=f.assign.actor;a.eating=false;a.path=[];a.moving=false;a.blocked=0;a.reroute=0;f.assign=null;}
   }
   function findFeeder(f){
-    const candidates=nearbyActors(actors,f.food.position,{position:a=>a.root.position,eligible:a=>(f.kind==='hay'?a.cow:!a.cow)&&!f.served.includes(a.i)});
+    const candidates=nearbyActors(actors,f.food.position,{position:a=>a.root.position,eligible:a=>(f.kind==='hay'?a.cow:!a.cow)&&!a.activity&&!f.served.includes(a.i)});
     for(const a of candidates){
       const radius=a.cow?(a.kind==='calf'?.95:1.37):a.kind==='chick'?.28:.50;
       const result=findAttractionPosition(THREE,{origin:a.root.position,target:f.food.position,radius,ground,
@@ -162,17 +162,30 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     else a.wait=.55;
   }
   function reset(){
-    for(const a of actors){a.root.position.copy(a.home);a.root.rotation.y=a.yaw;a.path=[];a.moving=false;a.blocked=a.reroute=a.phase=a.turn=0;a.wait=1+a.i*.25;a.trail=[];a.eating=false;a.action.reset();pose(a);}
+    for(const a of actors){a.root.position.copy(a.home);a.root.rotation.y=a.yaw;a.path=[];a.moving=false;a.blocked=a.reroute=a.phase=a.turn=0;a.wait=1+a.i*.25;a.trail=[];a.eating=false;a.activity=null;a.action.reset();pose(a);}
     for(const f of feeds){clearAssignment(f);f.source.position.copy(f.home);f.source.visible=true;f.food.visible=false;f.food.scale.setScalar(1);f.remaining=f.retry=0;f.served=[];f.dragging=false;}
   }
-  return {tapTargets,dragTargets:feeds.flatMap(f=>[f.supply,f.dropped]),dropZones,reset,
+  // Scene-owned farming activities temporarily reserve an animal from its usual AI.
+  const activity={
+    actors,placement,
+    available(a){return !!a&&!a.activity&&!feeds.some(f=>f.assign?.actor===a);},
+    reserve(a,kind){if(!this.available(a))return false;a.activity=kind;a.action.reset();a.path=[];a.moving=false;a.eating=false;a.blocked=a.reroute=0;return true;},
+    release(a){if(!a)return;a.activity=null;a.path=[];a.moving=false;a.eating=false;a.wait=1.2;},
+    approach(a,goal,dt){motion.chase(a,goal,dt,{reach:.13,replanDelay:1});return distanceXZ(a.root.position,goal)<.18;},
+    turn(a,goal,dt){motion.turn(a,faceTargetYaw(a.root.position,goal),dt);},
+    stop(a){a.path=[];a.moving=false;},
+    eating(a,value){a.eating=value;},
+    reachable(a,point){return nav.clear(a,point.x,point.z,true);},
+    pose,
+  };
+  return {activity,tapTargets,dragTargets:feeds.flatMap(f=>[f.supply,f.dropped]),dropZones,reset,
     update(dt){
       const step=Math.min(dt,.1);if(step<=0)return;
       feeds.forEach(f=>updateFeed(f,step));
       for(const a of actors){
         if(a.action.active)a.action.update(step);
         const assigned=feeds.some(f=>f.assign?.actor===a);
-        if(!assigned)wander(a,step);
+        if(!assigned&&!a.activity)wander(a,step);
         a.phase+=step*(a.moving?1:.55);recordTrail(a.trail,a.root.position);pose(a);
       }
     },
