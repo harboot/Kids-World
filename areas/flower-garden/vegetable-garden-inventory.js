@@ -64,7 +64,7 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
     if(shape)placement.register(object,shape);
     const target={id:'vegetable-'+key,sceneId:'vegetable-garden',object,dragSurface:surface,constrainPosition:constrain,guideGesture:'drag'};
     dragTargets.push(target);
-    byTarget.set(target,{object,home,kind,shape,margin,constrain,result});
+    byTarget.set(target,{target,object,home,rotation:object.rotation.y,kind,shape,margin,constrain,result});
     if(!['flowers','sparrow','snail'].includes(kind)){
       const rx=kind==='tree'?1.5:kind==='greenhouse'?1.5:kind==='cart'?.85:typeof shape==='number'?shape*1.25:shape.halfX;
       const rz=kind==='tree'?1.15:kind==='greenhouse'?1.25:kind==='cart'?1.39:typeof shape==='number'?shape:shape.halfZ;
@@ -80,6 +80,6 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
       if(!p)return false;
       rec.object.position.copy(p);rec.object.updateMatrixWorld(true);return true;
     }};
-  return {dragTargets,dropZones:[zone],order:dragTargets.map(t=>t.id),records:[...byTarget.values()],can,
-    reset(){for(const rec of byTarget.values())rec.object.position.copy(rec.home);}};
+  return {dragTargets,dropZones:[zone],order:dragTargets.map(t=>t.id),records:[...byTarget.values()],can,placement,models,
+    reset(){for(const rec of byTarget.values()){rec.object.position.copy(rec.home);rec.object.rotation.y=rec.rotation;}}};
 }
