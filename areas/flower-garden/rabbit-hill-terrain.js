@@ -4,7 +4,7 @@ export function buildRabbitHillTerrain(THREE, { scene, mesh, round, matte }) {
   const ground = (x,z) => .95 * Math.exp(-((x/4.7)**2 + ((z+2.8)/3.9)**2)) +
     .18 * Math.exp(-(((x+5)/3)**2 + ((z-1)/4)**2)) +
     .22 * Math.exp(-(((x-8)/3)**2+((z+1)/3)**2));
-  const terrain = new THREE.PlaneGeometry(46,38,46,38).rotateX(-Math.PI/2);
+  const terrain = new THREE.PlaneGeometry(56,46,56,46).rotateX(-Math.PI/2);
   const v=terrain.attributes.position, colors=[], color=new THREE.Color();
   for(let i=0;i<v.count;i++){
     const x=v.getX(i),z=v.getZ(i);
@@ -16,7 +16,7 @@ export function buildRabbitHillTerrain(THREE, { scene, mesh, round, matte }) {
   const terrainMesh = new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true}));
   scene.add(terrainMesh);
   // Background layers are deliberately unobtrusive, no adjacent scene objects.
-  for(const [x,z,s,h,c] of [[-17,-24,11,8,0x9ab5a0],[-5,-26,11,9,0xa2bdab],[9,-25,12,10,0x91b39c],[20,-24,10,8,0xa1bda2],[-13,-13,10,4.1,0x85b773],[-4,-17,10,4.5,0x91be77],[8,-16,12,5.0,0x8fb875],[17,-11,9,3.7,0x88b56d]])
+  for(const [x,z,s,h,c] of [[-17,-24,11,8,0x9ab5a0],[-5,-26,11,9,0xa2bdab],[9,-25,12,10,0x91b39c],[20,-24,10,8,0xa1bda2],[-21,-20,10,4.1,0x85b773],[-4,-22,10,4.5,0x91be77],[8,-22,12,5.0,0x8fb875],[24,-18,9,3.7,0x88b56d]])
     mesh(round,matte(c),x,-.8,z,s,h,6);
   return { ground, terrainMesh };
 }
@@ -26,7 +26,7 @@ export function addRabbitHillTrail(THREE, { scene, ground }) {
   const trailPos=[],trailIdx=[];
   const segments=44;
   for(let i=0;i<=segments;i++){
-    const t=i/segments,z=6-t*16,x=-.8+2.1*Math.sin(t*3.6)-2.7*Math.exp(-(((z-2.95)/2.1)**2)),w=.72+.20*Math.sin(t*3);
+    const t=i/segments,z=6-t*19.5,x=-.8+2.1*Math.sin(t*3.6)-2.7*Math.exp(-(((z-2.95)/2.1)**2)),w=.72+.20*Math.sin(t*3);
     for(const dx of [-w,w])trailPos.push(x+dx,ground(x+dx,z)+.045,z);
     if(i<segments){const j=2*i;trailIdx.push(j,j+2,j+1,j+1,j+2,j+3);}
   }

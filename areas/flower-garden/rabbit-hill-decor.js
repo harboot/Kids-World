@@ -70,7 +70,7 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
       for(const dx of [-.45,.36])mesh(round,cream,x+dx*s,s*1.78,z+.13*s,.08,.035,.08,g);
     }
   });
-  for(const [i,x,z] of [[0,-6.6,3.1],[1,6.1,-2.6]]){
+  for(const [i,x,z] of [[0,-6.6,1.5],[1,6.1,-2.6]]){
     prop('decor-flower-clump-'+i,x,z,.65,g=>{
       const colors=[0xffd24a,0xf58bb3,0xc5a2ed,0xfff5d4];
       for(let j=0;j<9;j++){

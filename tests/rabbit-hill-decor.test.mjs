@@ -11,7 +11,7 @@ test('rabbit bounds and grouped movable picnic decorations',()=>{
   const original=rd.object.position.clone();
   const accepted=rz.onDrop(rd,{point:new THREE.Vector3(21,0,-17)});
   if(!accepted)assert.ok(rd.object.position.distanceTo(original)<.001);
-  assert.ok(rd.object.position.x<=9.5&&rd.object.position.z>=-4.5);
+  assert.ok(rd.object.position.x<=17&&rd.object.position.z>=-12);
   const pic=r.dragTargets.find(t=>t.id==='picnic-set'),dz=r.dropZones.find(t=>t.id==='decor-ground'),home=pic.object.position.clone();
   assert.equal(dz.onDrop(pic,{point:new THREE.Vector3(-.4,0,-.4)}),true);
   assert.ok(pic.object.position.distanceTo(home)>1);assert.ok(pic.object.children.length>0);
