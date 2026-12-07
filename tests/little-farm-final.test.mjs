@@ -27,7 +27,7 @@ test('Little Farm opening waits for Play, previews actions without camera ride, 
   assert.ok(water&&wing&&splash);assert.equal(ready,0);assert.equal(rides,0);
   assert.ok(cues.includes(farmSounds.cow)&&cues.includes(farmSounds.hen)&&cues.includes(farmSounds.pump));
   intro.update(.06);assert.equal(ready,1);assert.equal(opacity,1);
-  assert.equal(queue.remaining,12);
+  assert.equal(queue.remaining,23);
   assert.ok(r.objectQueue.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(homes[i])<1e-8));
   assert.equal(r.captureState().activities.waterLevel,0);
   intro.update(.5);assert.equal(intro.active,false);assert.equal(opacity,0);

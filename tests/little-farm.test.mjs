@@ -8,7 +8,7 @@ import {farmRoadZ,farmRoadLimit} from '../areas/flower-garden/little-farm-extras
 import {createObjectQueue} from '../core/object-queue.js';
 import {captureSceneState,restoreSceneState} from '../core/scene-state.js';
 
-test('Little Farm phase 4A has fixed shelters, visible eggs and free-range animal models',()=>{
+test('Little Farm phase 4A has movable shelters, visible eggs and free-range animal models',()=>{
   const r=createLittleFarmScene(THREE),s=r.scene;
   assert.equal(r.config.id,'little-farm');
   const names=['Open cow shelter','Chicken coop','Cow 1','Cow 2','Calf','Hen 1','Hen 2','Hen 3','Rooster','Chick 1','Chick 2','Chick 3'];
@@ -26,7 +26,7 @@ test('Little Farm phase 4A has fixed shelters, visible eggs and free-range anima
   assert.ok(s.getObjectByName('Egg 2-2'));
   assert.ok(s.getObjectByName('Farm soft shadows'));
   assert.notDeepEqual(cameraAnglePose(r.config,0).position,cameraAnglePose(r.config,2).position);
-  assert.equal(r.objectQueue.length,12);
+  assert.equal(r.objectQueue.length,23);
   assert.ok(r.tapTargets.length>10);
 });
 test('Little Farm cloud and wind lifecycle honors reduced motion and restores state',()=>{
@@ -128,10 +128,10 @@ test('Pump refills trough, animals drink; brush reserves cow and returns after g
   r.reset();assert.equal(r.captureState().activities.waterLevel,0);assert.equal(r.captureState().activities.count,0);
 });
 
-test('Inventory box hides twelve props, keeps wildlife and shelters present, and gates activities until placement',()=>{
+test('Inventory box hides all twenty-three objects, including wildlife and shelters, and gates activities until placement',()=>{
   const r=createLittleFarmScene(THREE),q=createObjectQueue(r.objectQueue);
-  assert.equal(q.remaining,12);assert.ok(r.objectQueue.every(i=>!i.object.visible));
-  assert.ok(r.scene.getObjectByName('Cow 1').visible);assert.ok(r.scene.getObjectByName('Chicken coop').visible);
+  assert.equal(q.remaining,23);assert.ok(r.objectQueue.every(i=>!i.object.visible));
+  assert.ok(!r.scene.getObjectByName('Cow 1').visible);assert.ok(!r.scene.getObjectByName('Chicken coop').visible);
   assert.equal(target(r,'farm-hay-supply').enabled(),false);
   assert.equal(target(r,'farm-egg-0').enabled(),false);
   assert.equal(activityTap(r,'pump').enabled(),false);
@@ -212,4 +212,26 @@ test('Fixed puddles have repeatable pooled splash particles and no inventory ent
     advance(r,1);assert.ok(particles.every(p=>!p.visible));
     assert.ok(tap.onTap());r.reset();assert.ok(particles.every(p=>!p.visible));
   }
+});
+
+test('Rear farm placement supports moved coop, animals and the combined pump',()=>{
+  const r=createLittleFarmScene(THREE),q=createObjectQueue(r.objectQueue);
+  const cow=r.scene.getObjectByName('Cow 1'),initial=cow.position.clone();
+  advance(r,5);assert.ok(cow.position.equals(initial));
+  assert.equal(activityTap(r,'cow-1').onTap(),false);
+  assert.ok(q.place(q.current,{point:new THREE.Vector3(-8,0,-8)}));
+  assert.ok(q.place(q.current,{point:new THREE.Vector3(7,0,-7)}));
+  assert.ok(q.place(q.current,{point:new THREE.Vector3(-2,0,-7)}));
+  assert.ok(cow.position.z<-6);
+  while(q.current){const item=q.current;assert.ok(q.place(item,{point:item.object.position.clone()}),item.id);}
+  const trough=target(r,'farm-water-trough').object,pump=r.scene.getObjectByName('Farm water pump');
+  assert.equal(pump.parent,trough);assert.ok(!r.objectQueue.some(e=>e.object===pump));
+  const zone=r.dropZones.find(z=>z.id==='farm-decoration-ground');
+  assert.ok(zone.onDrop(target(r,'farm-water-trough'),{point:new THREE.Vector3(0,0,-6)}));
+  assert.ok(trough.position.z<-5);assert.ok(activityTap(r,'pump').onTap());
+  assert.ok(activityDrop(r,'egg-0','egg-basket-drop'));
+  advance(r,35);
+  assert.ok(target(r,'farm-egg-0').object.visible);
+  const snapshot=captureSceneState(r),rebuilt=createLittleFarmScene(THREE);restoreSceneState(rebuilt,snapshot);
+  assert.deepEqual(rebuilt.scene.getObjectByName('Chicken coop').position.toArray(),r.scene.getObjectByName('Chicken coop').position.toArray());
 });

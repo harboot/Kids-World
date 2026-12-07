@@ -1,5 +1,5 @@
 {
-  "version": "80ae6a65e538be791c5301f885f9c7331c72b28bdc6006ffe18d3449314b4c70",
+  "version": "42c28ee1c5fe8dcf9221f88e2a57cdeda4e4e5cfd6fb3fa569eb32eb3bad2f96",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "33203ba49a6a5c32e3aac601aa95287bdb30673005cec1d8638f21127e6823e5"
+      "revision": "ab647e0828304d63d6bfe03b63fcd1ec60c1701a6813c58beb7795b2eb0e8c4c"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -67,7 +67,7 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-activities.js",
-      "revision": "927f01519412043e3b65eadb72b8b93623c799903d22279283812f41b1abff5e"
+      "revision": "cc0e01158cca8dec36b2d6a9c3720fba8937c6b14120d9b48600cad775bfb2a2"
     },
     {
       "path": "./areas/flower-garden/little-farm-audio.js",
@@ -79,7 +79,7 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-inventory.js",
-      "revision": "eccc288fa0ecc7bc705b83ce6a2cd228d2927c3eb19c573a86c44a7d717f7231"
+      "revision": "2a5ea1a68f274bcffa614ca36f3840d15e1eb43c3481bdcf4f2ad26af7e4e27b"
     },
     {
       "path": "./areas/flower-garden/little-farm-models.js",
@@ -87,11 +87,11 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-scene.js",
-      "revision": "42bdd2efe5b78a240ea0d20f7afd62682b18dc2c700903b2af98ba95097697aa"
+      "revision": "4d0c065c1a7b2d2f73e5df1060176cb823aaae4c7794898b5d078f003d0168f3"
     },
     {
       "path": "./areas/flower-garden/little-farm-wildlife.js",
-      "revision": "b9fbb6a814ae51eb38c25086765f13c0f4eed3fcdc35e515ce3b09508ab79643"
+      "revision": "0e26590d385a0d4ec69785e82395876225542081b6ce481f153bfdca6aa454e0"
     },
     {
       "path": "./areas/flower-garden/metadata.js",

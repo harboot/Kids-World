@@ -15,8 +15,8 @@ import {addFarmWildlife} from './little-farm-wildlife.js';
 import {farmMusic,playFarmSound} from './little-farm-audio.js';
 
 // Flat central yard allows stable barn floors, animal movement and future placement.
-export const farmGround=(x,z)=>.3+Math.max(0,Math.abs(x)-10)*.025+
-  Math.max(0,-z-8)*(.07+.03*Math.cos(x*.4));
+export const farmGround=(x,z)=>.3+Math.max(0,Math.abs(x)-13)*.025+
+  Math.max(0,-z-12)*(.07+.03*Math.cos(x*.4));
 export const farmPathX=z=>.7*Math.sin(z*.48);
 export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMotion,playCue,startSceneRide}={}){
   scene.name='Little Farm standalone scene';
@@ -37,7 +37,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   terrain.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();
   const surface=new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
   surface.name='Little Farm placement terrain';scene.add(surface);
-  const template=createSceneTemplate({id:'little-farm',title:'Little Farm',renderScene:scene,ground:farmGround,preset:'wide-outdoor',position:[0,4.3,10],arena:{minZ:-6.2}});
+  const template=createSceneTemplate({id:'little-farm',title:'Little Farm',renderScene:scene,ground:farmGround,preset:'wide-outdoor',position:[0,5.3,11.5],target:[0,.95,-2.5],arena:{minZ:-9.5,maxHalfWidth:12,perspectiveOriginZ:11.5}});
   const path=new THREE.BufferGeometry(),vertices=[],indices=[];
   for(let i=0;i<=90;i++){
     const z=-22+i*.34,x=farmPathX(z);
@@ -52,7 +52,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   batchParts(rear);
   const shrubs=addGroup(THREE,scene,'Farm background shrubs');
   for(let i=0;i<19;i++){
-    const x=-19+i*2.1,z=-9-random()*4;if(Math.abs(x)<1.9)continue;
+    const x=-19+i*2.1,z=-14-random()*4;if(Math.abs(x)<1.9)continue;
     const tree=addGroup(THREE,scene,'Farm background tree',x,farmGround(x,z),z);
     const s=.55+random()*.55;tree.scale.setScalar(s);tree.rotation.y=random()*6.28;
     buildMeadowTree(tree,{mesh,matte,round,...treeGeo,batchParts});
@@ -64,8 +64,8 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   function place(name,x,z,yaw,build,rx,rz){
     const g=addGroup(THREE,scene,name,x,farmGround(x,z),z,yaw);build(g);shadows.push({object:g,rx,rz});return g;
   }
-  place('Open cow shelter',-4.4,-4.5,.12,models.shelter,2.6,1.8);
-  place('Chicken coop',4.1,-4.1,-.13,models.coop,1.7,1.4);
+  place('Open cow shelter',-5.5,-6.6,.12,models.shelter,2.6,1.8);
+  place('Chicken coop',5.1,-6.1,-.13,models.coop,1.7,1.4);
   place('Cow 1',-4.1,-.7,.65,g=>models.cow(g),.95,1.25);
   place('Cow 2',-2.7,1.5,-.75,g=>models.cow(g,{brown:true}),.95,1.25);
   place('Calf',-5.65,-1.45,.9,g=>models.cow(g,{calf:true}),.65,.9);
@@ -84,7 +84,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   const blades=[];
   for(let i=0;i<340;i++){
     const x=-15+random()*30,z=-12+random()*18;
-    if(Math.hypot((x+6.6)/.95,(z+2.5)/.65)<1||Math.hypot((x-6.5)/1.05,(z-.9)/.75)<1||Math.abs(z-farmRoadZ)<.8||Math.abs(x-farmPathX(z))<1.3||Math.abs(x+4.4)<2.5&&z>-6&&z<-3||Math.abs(x-4.1)<1.6&&z>-5.5&&z<-2.8)continue;
+    if(Math.hypot((x+6.6)/.95,(z+2.5)/.65)<1||Math.hypot((x-6.5)/1.05,(z-.9)/.75)<1||Math.abs(z-farmRoadZ)<.8||Math.abs(x-farmPathX(z))<1.3)continue;
     blades.push({x,z,y:farmGround(x,z),h:.12+random()*.15,phase:random()*6.28,lean:(random()-.5)*.2});
   }
   const grass=new THREE.InstancedMesh(createWindBladeGeometry(THREE),matte(0x729e48),blades.length);
