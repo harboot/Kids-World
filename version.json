@@ -1,5 +1,5 @@
 {
-  "version": "0876ef1a4d43b8974e72a3edd101363b69696647a9706e6c671000424dce1988",
+  "version": "3e1017a49d29bdcdb62b4da73b2cbb980a62436c5a8aee6886c4f36a71b660e8",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "1913b9f93c3cb1d0ef93c48204be54e2b04078564f5ffab78c010b60592ec810"
+      "revision": "5969f1b26394949e855d070be87f899177cfd0b27ed37951cf4228fbfde4a939"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -23,7 +23,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-extras.js",
-      "revision": "b93f4a2d8fcfa1edf10a746d72fe8664b01d24f12d29fcfb57b29a8ad4ac89f3"
+      "revision": "0cb2fb2b5dbb039c77d4e8ee3078dd1aa901ddb11a480b9e91c7e97ff305ba35"
     },
     {
       "path": "./areas/flower-garden/duck-pond-food.js",
@@ -31,7 +31,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-gameplay.js",
-      "revision": "33df7d11c1beb7ee20329f6afc11c0f553b6119d620f507baad0ce381b881ffd"
+      "revision": "4ac3eebcc030b6e615fd136a6b49f185f3819103bbacd0815bb96c9e1032d403"
     },
     {
       "path": "./areas/flower-garden/duck-pond-navigation.js",
@@ -39,11 +39,15 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-objects.js",
-      "revision": "ecca77a6f1678e805c31988c535666dbf0ae8e0dd4f0fa7ece72926513eb05f4"
+      "revision": "a2ece242e7cd547ece9f0a32c31ca9a60af87b3726eaf1299a5d5e9b681dc503"
+    },
+    {
+      "path": "./areas/flower-garden/duck-pond-sakura.js",
+      "revision": "7dc2f5aa550b164a27a7b89cd357c8941a6c2a16f55f12c11109b425168688fc"
     },
     {
       "path": "./areas/flower-garden/duck-pond-scene.js",
-      "revision": "21b04d72d06d196817ca3180904dd3622c706b6cd636c1ed1091570bf97c72f2"
+      "revision": "428a25cebca15c46496cb481a5db3a8cf212a2e91c5e5ee84613c29e8063e119"
     },
     {
       "path": "./areas/flower-garden/duck-pond-terrain.js",
@@ -307,7 +311,7 @@
     },
     {
       "path": "./core/objects/park-props.js",
-      "revision": "3ed81b1f15eef4636d506d685ccf4d03238f26e72b4b9cd3bfa33ee98447586c"
+      "revision": "21d59fb26f7d4cf08ca0ac02c3cf72223977606cfa7cb10d4788ed3916315e8d"
     },
     {
       "path": "./core/objects/playset-characters.js",

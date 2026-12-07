@@ -19,10 +19,10 @@ export function addPondExtras(THREE,{scene,mesh,matte,round,box,facet=round,batc
   const koiTarget=add('pond-koi',koi,'water',.98,1.1,-1.5,{positionOffset:-.035});
 
   const {root:boat,body}=createToySailboatModel(THREE,{parent:scene,mesh,matte,round,box,batchParts});
-  add('pond-boat',boat,'water',.66,3.8,1.85);
+  add('pond-boat',boat,'water',.66,3.8,1.85,{yaw:Math.PI/2});
 
   let times=[0,0,0],clock=0;
-  const jumpDuration=.85,jumpSpacing=.95,jumpEnd=jumpSpacing*2+jumpDuration;
+  const jumpDuration=.85,jumpSpacing=.48,jumpEnd=jumpSpacing*2+jumpDuration;
   const landed=[];
   const koiSequence=createInteractionSequence({duration:jumpEnd,available:()=>koi.visible,
     markers:fish.map((f,i)=>({at:i*jumpSpacing+jumpDuration,run:()=>landed.push(f)}))});

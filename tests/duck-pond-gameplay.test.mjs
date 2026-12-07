@@ -29,7 +29,7 @@ test('mother swims and visible ducklings follow without leaving water',()=>{
   assert.ok(cues.length);
 });
 
-test('duckling flaps, frog splashes and returns, lily opens and closes',()=>{
+test('duckling flaps, frog splashes and crosses to another bank, lily opens and closes',()=>{
   const cues=[],r=make(cues),child=get(r,'pond-duckling-1'),frog=get(r,'pond-frog'),lily=get(r,'pond-lily-1');
   const wing=child.getObjectByName('Duck wing'),petal=lily.getObjectByName('Lily petal'),start=petal.rotation.x;
   const home=frog.position.clone(),frogTarget=r.dragTargets.find(t=>t.id==='pond-frog');
@@ -40,7 +40,11 @@ test('duckling flaps, frog splashes and returns, lily opens and closes',()=>{
   assert.equal(tap(r,'tap-pond-frog'),true);assert.equal(frogTarget.enabled(),false);
   tick(r,.4);assert.ok(frog.position.y>home.y+.2);
   tick(r,.45);assert.ok(r.scene.getObjectByName('Frog splash droplets').visible);
-  tick(r,1.4);assert.ok(frog.position.distanceTo(home)<1e-7);assert.equal(frogTarget.enabled(),true);
+  const {water}=buildDuckPondTerrain(THREE,{scene:new THREE.Scene(),matte:c=>new THREE.MeshLambertMaterial({color:c})});
+  tick(r,1.4);assert.ok(water.contains(frog.position.x,frog.position.z));assert.equal(frogTarget.enabled(),false);
+  tick(r,12);assert.ok(frog.position.distanceTo(home)>4);assert.equal(frogTarget.enabled(),true);
+  assert.ok(!water.contains(frog.position.x,frog.position.z));
+  const next=frog.position.clone();assert.ok(tap(r,'tap-pond-frog'));tick(r,12);assert.ok(frog.position.distanceTo(next)>4);assert.ok(frogTarget.enabled());
   assert.equal(tap(r,'tap-pond-lily-1'),true);tick(r,1);
   assert.ok(Math.abs(petal.rotation.x-start)>.2);
   markSceneIntroCompleted(r);const rebuilt=make();restoreSceneState(rebuilt,captureSceneState(r));
@@ -61,7 +65,7 @@ test('food is replenished, attracts nearby ducks and is eaten; hidden ducks rema
   assert.ok(ducks.some((e,i)=>e.object.position.distanceTo(homes[i])>.1));
   assert.equal(floating.visible,false);
   r.reset();const queue=createObjectQueue(r.objectQueue);
-  assert.equal(queue.remaining,14);
+  assert.equal(queue.remaining,18);
   assert.equal(tap(r,'tap-pond-mother-duck'),false);
   assert.equal(zone.onDrop(target,{point:V(p.x,p.z)}),true);tick(r,3);
   assert.ok(floating.visible);
@@ -116,7 +120,7 @@ test('new grouped objects animate and fisherman faces pond until greeted',()=>{
   assert.equal(r.tapTargets.find(t=>t.id==='duck-pond-water').onTap({hit:{point:V(3,-1)}}),true);
   tick(r,.65);
   assert.ok(limbs.scale.x<.3);
-  assert.ok(fish[0].position.y>.05&&fish.slice(1).every(f=>f.position.y===0));
+  assert.ok(fish[0].position.y>.05&&fish[1].position.y>.05&&fish[2].position.y===0);
   assert.ok(hull.position.y<-.08&&Math.abs(hull.rotation.z)>.05);
   assert.ok(blossoms.length===2&&blossoms.every(b=>b.scale.x>1.2));
   assert.ok(fly.position.y>.7);
@@ -141,7 +145,7 @@ test('dragonfly perches before and after timed flight; koi circle slowly; fisher
   assert.ok(get(r,'pond-fisherman').position.z>2.5+POND_Z_OFFSET);
 });
 
-test('water click makes koi jump one by one without moving the group',()=>{
+test('water click makes koi jump in overlapping succession without moving the group',()=>{
   const r=make(),koi=get(r,'pond-koi'),origin=koi.position.clone(),goal=V(3,-1);
   const waterTap=r.tapTargets.find(t=>t.id==='duck-pond-water');
   assert.equal(tap(r,'tap-pond-koi'),false);
@@ -149,18 +153,46 @@ test('water click makes koi jump one by one without moving the group',()=>{
   tick(r,.65);
   assert.ok(koi.position.equals(origin));
   assert.ok(koi.getObjectByName('Koi 1').position.y>.1);
-  const fish=[1,2,3].map(i=>koi.getObjectByName('Koi '+i)),jumped=new Set();
+  const fish=[1,2,3].map(i=>koi.getObjectByName('Koi '+i)),jumped=new Set();let overlapAB=false,overlapBC=false;
   for(let i=0;i<65;i++){
     r.update(.05);
     const airborne=fish.filter(f=>f.position.y>.001);
-    assert.ok(airborne.length<=1);
+    overlapAB ||= airborne.includes(fish[0])&&airborne.includes(fish[1]);
+    overlapBC ||= airborne.includes(fish[1])&&airborne.includes(fish[2]);
     airborne.forEach(f=>jumped.add(f));
     assert.ok(koi.position.equals(origin));
   }
-  assert.equal(jumped.size,3);
+  assert.equal(jumped.size,3);assert.ok(overlapAB&&overlapBC);
   assert.ok(fish.every(f=>f.position.y===0));
   const target=r.dragTargets.find(t=>t.id==='pond-koi');
   assert.equal(waterTap.onTap({hit:{point:V(-2,-1)}}),true);
   assert.equal(target.place(V(3,-1)),true);
   const placed=koi.position.clone();tick(r,3);assert.ok(koi.position.equals(placed));
+});
+
+test('three sakura trees have independent replayable falling petal effects',()=>{
+  const r=make(),trees=[1,2,3].map(i=>get(r,'pond-sakura-'+i));
+  const petals=[1,2,3].map(i=>r.scene.getObjectByName('Falling sakura petals '+i));
+  trees[2].visible=false;
+  assert.equal(tap(r,'tap-pond-sakura-3'),false);
+  assert.ok(tap(r,'tap-pond-sakura-1'));assert.equal(tap(r,'tap-pond-sakura-1'),false);
+  tick(r,1);assert.ok(petals[0].visible&&!petals[1].visible&&!petals[2].visible);
+  assert.ok(tap(r,'tap-pond-sakura-2'));tick(r,2);
+  assert.ok(petals[0].material.opacity<1&&petals[1].visible);
+  const state=r.captureState(),rebuilt=make();rebuilt.restoreState(state);
+  assert.ok(rebuilt.scene.getObjectByName('Falling sakura petals 1').visible);
+  tick(r,3);assert.ok(petals.every(p=>!p.visible));
+  assert.ok(tap(r,'tap-pond-sakura-1'));r.reset();assert.ok(petals.every(p=>!p.visible));
+});
+
+test('frog crossing resumes from saved state and lands on the reserved shore',()=>{
+  const r=make(),q=createObjectQueue(r.objectQueue);
+  while(q.current){const item=q.current;assert.ok(q.place(item,{point:item.object.position.clone()}));}
+  markSceneIntroCompleted(r);
+  assert.ok(tap(r,'tap-pond-frog'));tick(r,2);
+  const state=captureSceneState(r),rebuilt=make();restoreSceneState(rebuilt,state);
+  const frog=get(rebuilt,'pond-frog'),target=rebuilt.dragTargets.find(t=>t.id==='pond-frog');
+  assert.ok(frog.position.distanceTo(get(r,'pond-frog').position)<1e-7);assert.equal(target.enabled(),false);
+  tick(r,12);tick(rebuilt,12);
+  assert.ok(frog.position.distanceTo(get(r,'pond-frog').position)<1e-7);assert.ok(target.enabled());q.close();
 });

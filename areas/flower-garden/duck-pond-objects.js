@@ -1,4 +1,5 @@
 import {pondPoint,POND_Z_OFFSET,POND_WIDTH_SCALE} from './duck-pond-terrain.js';
+import {createSakuraEffects} from './duck-pond-sakura.js';
 import {addPondExtras} from './duck-pond-extras.js';
 import {createWillowModel} from '../../core/objects/willow.js';
 import {createLilyGeometries,createWaterLilyModel} from '../../core/objects/water-lily.js';
@@ -39,13 +40,14 @@ export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,bat
   });
   const dragonfly=createDragonflyModel(THREE,{parent:lilyGroup,mesh,matte,round});
   add('pond-lily-1',lilyGroup,'water',.98,-1.8,2.6,{positionOffset:.025});
-  const bench=createParkBenchModel(THREE,{...common,parent:scene});
   const [centerX,centerZ]=pondPoint(0,0);
-  const facePond=()=>{bench.rotation.y=Math.atan2(centerX-bench.position.x,centerZ-bench.position.z);bench.updateMatrixWorld(true);};
-  const benchTarget=add('pond-bench',bench,['land','shore'],.83,4.7,-3.55,{onPlaced:facePond});
-  benchTarget.onDragMove=facePond;
-  // DragDrop restores the old position before resolving a drop or cancelling.
-  benchTarget.onDragState=active=>{if(!active)facePond();};
+  for(const [id,x,z] of [['pond-bench',4.7,-3.55],['pond-bench-2',-10,-2.1]]){
+    const bench=createParkBenchModel(THREE,{...common,parent:scene});bench.scale.setScalar(1.3);
+    const facePond=()=>{bench.rotation.y=Math.atan2(centerX-bench.position.x,centerZ-bench.position.z);bench.updateMatrixWorld(true);};
+    const benchTarget=add(id,bench,['land','shore'],1.08,x,z,{onPlaced:facePond});
+    benchTarget.onDragMove=facePond;
+    benchTarget.onDragState=active=>{if(!active)facePond();};
+  }
   const willow=createWillowModel(THREE,{...common,parent:scene});willow.scale.setScalar(.90);
   add('pond-willow',willow,['land','shore'],.49,3.1,-5.25,{arenaMargin:.6,yaw:.12});
   for(const [i,x,z] of [[1,-3.5,-5.25],[2,6.7,-4.6]]){
@@ -53,11 +55,20 @@ export function addDuckPondObjects(THREE,{scene,mesh,matte,round,box,treeGeo,bat
     buildMeadowTree(tree,{mesh,matte,round,...treeGeo,batchParts});
     add('pond-tree-'+i,tree,['land','shore'],meadowTreeTrunkRadius(.83),x,z,{arenaMargin:.45,yaw:i*.4});
   }
+  const sakuraTrees=[];
+  const pink=new Map([[0x559b45,0xe69bb7],[0x4b9644,0xd97ba6],[0x65ae4c,0xefabc9],[0x80bf59,0xffd6e5],[0x69b44f,0xf4bbd4],[0x73b950,0xf198bb]]);
+  for(const [i,x,z] of [[1,-10,-9],[2,0,-10],[3,10,-9]]){
+    const tree=addGroup(THREE,scene,'Pink sakura tree '+i);tree.scale.setScalar(.91);
+    buildMeadowTree(tree,{mesh,matte:c=>matte(pink.get(c)??c),round,...treeGeo,batchParts});
+    add('pond-sakura-'+i,tree,['land','shore'],meadowTreeTrunkRadius(.91),x,z,{arenaMargin:.5,yaw:i*.9});
+    sakuraTrees.push(tree);
+  }
+  const sakura=createSakuraEffects(THREE,{scene,trees:sakuraTrees,playCue,reducedMotion});
   const extras=addPondExtras(THREE,{...common,add,water,ripples,playCue,reducedMotion});
   const dropZone=surfacePlacement.createDropZone({id:'duck-pond-drop',sceneId:'duck-pond',surface:placementSurface,targets});
   return {
     dragTargets:targets,dropZones:[dropZone],order:targets.map(t=>t.id),
-    mother,ducklings,frog,lilies,lilyGroup,dragonfly,willow,extras,
+    mother,ducklings,frog,lilies,lilyGroup,dragonfly,willow,extras,sakura,
     reset(){for(const {target,home,yaw} of records){target.object.position.copy(home);target.object.rotation.y=yaw;target.object.updateMatrixWorld(true);}},
   };
 }

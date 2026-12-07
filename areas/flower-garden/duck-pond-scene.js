@@ -37,7 +37,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     {x:.75,z:.65+POND_Z_OFFSET,radius:.62,duration:4.2,phase:.12},
   ]});
   // Distant hills and three-sided vegetation frame all CORE photo angles.
-  for(const [x,z,s,h,c] of [[-18,-23,10,7,0x98bb9f],[-6,-26,12,8,0x9bc2a6],[8,-24,11,8,0x8fb8a0],[20,-20,11,7,0x95b99e],[-25,-17,8,4,0x82b77a],[25,-17,8,5,0x81b47a]])
+  for(const [x,z,s,h,c] of [[-18,-23,10,7,0x98bb9f],[-6,-26,12,8,0x9bc2a6],[8,-24,11,8,0x8fb8a0],[20,-20,11,7,0x95b99e],[-25,-17,8,4,0x82b77a],[25,-17,8,5,0x81b47a],[-17,25,12,7,0x98bb9f],[0,30,13,8,0x9bc2a6],[18,24,12,7,0x95b99e]])
     mesh(round,matte(c),x,-.8,z,s,h,6);
   const treeGeo=createMeadowTreeGeometries(THREE),shadowSpecs=[];
   function tree(x,z,s){
@@ -47,7 +47,7 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     surfacePlacement.collision.register(g,meadowTreeTrunkRadius(s));
     shadowSpecs.push({object:g,rx:1.40*s,rz:.94*s,dx:.48*s,dz:-.25*s});
   }
-  for(const [x,z,s] of [[-7.4,-15.2,.95],[7.6,-15.2,1.05],[-3.9,-14,.88],[1.4,-16.4,1],[-12,1,.9],[12,1,.95],[-16,-5,1.1],[16,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-18,-10,1.2],[19,-11,1.35],[0,-17,.9]])tree(x,z,s);
+  for(const [x,z,s] of [[-7.4,-15.2,.95],[7.6,-15.2,1.05],[-3.9,-14,.88],[1.4,-16.4,1],[-12,1,.9],[12,1,.95],[-16,-5,1.1],[16,-6,1.2],[-13,3,1.3],[13,3,1.2],[-16,-1,1.45],[16,-2,1.3],[-18,-10,1.2],[19,-11,1.35],[0,-17,.9],[-14,11,1.2],[-9,16,1.3],[-3,18,1.1],[4,17,1.3],[10,15,1.2],[15,10,1.3]])tree(x,z,s);
 
   // Long narrow bridge at the far left leaves a generous open main basin.
   const bx=-5.25*POND_WIDTH_SCALE,bz=.60+POND_Z_OFFSET,half=4.1;
@@ -146,13 +146,14 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       ...[1,2].map(i=>spec('pond-duckling-'+i,.43,.34,.07,-.03)),
       spec('pond-frog',.44,.36,.08,-.04),
       spec('pond-turtle',.90,.99,.13,-.06),
-      spec('pond-bench',.91,.65,.14,-.10),
+      ...['pond-bench','pond-bench-2'].map(id=>spec(id,1.18,.85,.18,-.13)),
+      ...[1,2,3].map(i=>spec('pond-sakura-'+i,1.27,.86,.43,-.23)),
       spec('pond-boat',.49,.75,.08,-.04),
       spec('pond-bridge',1.15,4.05,.16,-.03),
       {...spec('pond-fisherman',.31,.42),heightAt:(x,z)=>deckY(z)+.075},
     ]});
   const previewTap=id=>gameplay.tapTargets.find(t=>t.id===id).onTap();
-  const bench=byId('pond-bench'),benchView=createBenchView(THREE,bench);
+  const benchTaps=['pond-bench','pond-bench-2'].map(id=>{const bench=byId(id),view=createBenchView(THREE,bench);return {id:'tap-'+id,sceneId:'duck-pond',object:bench,silent:true,onTap(){return bench.visible&&startSceneRide?.(view)===true;}};});
   return template.complete({tapGuide:true,
     music:pondMusic,
     intro:{duration:5,cameraOffset:[-1.15,.85,.6],cues:[
@@ -164,15 +165,15 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     dragTargets:[...objects.dragTargets,...gameplay.dragTargets,...characters.fixedTargets,...clouds.dragTargets],dropZones:[...objects.dropZones,...gameplay.dropZones,fixedZone],
     inventory:{order:[...objects.order,...characters.fixedTargets.map(t=>t.id)],surface:placementSurface},
     // Tapping the pond shows the same bounded ripple used by future actors.
-    tapTargets:[...gameplay.tapTargets,...characters.tapTargets,...objects.extras.tapTargets,{id:'tap-pond-bench',sceneId:'duck-pond',object:bench,silent:true,onTap(){return bench.visible&&startSceneRide?.(benchView)===true;}},{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
+    tapTargets:[...gameplay.tapTargets,...characters.tapTargets,...objects.extras.tapTargets,...objects.sakura.tapTargets,...benchTaps,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
       const p=hit?.point;if(!p||!surfacePlacement.allows(p.x,p.z,'water'))return false;
       const accepted=ripples.emit(p.x,p.z);
       if(accepted)playPondSound(playCue,pondSounds.ripple,p);
       return objects.extras.onWaterTap()||accepted;
     }}],
-    update(dt){if(clock.update(dt))pose();gameplay.update(dt);characters.update(dt);objects.extras.update(dt);ripples.update(dt);shadows.update();},
-    reset(){clock.reset();clouds.reset();pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();objects.extras.reset();shadows.update();},
-    captureState(){return {time:clock.time,clouds:clouds.captureState(),gameplay:gameplay.captureState(),characters:characters.captureState(),extras:objects.extras.captureState()};},
-    restoreState(state){clock.restore(state.time);clouds.restoreState(state.clouds);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);objects.extras.restoreState(state.extras);shadows.update();},
+    update(dt){if(clock.update(dt))pose();gameplay.update(dt);characters.update(dt);objects.extras.update(dt);objects.sakura.update(dt);ripples.update(dt);shadows.update();},
+    reset(){clock.reset();clouds.reset();pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();objects.extras.reset();objects.sakura.reset();shadows.update();},
+    captureState(){return {time:clock.time,clouds:clouds.captureState(),gameplay:gameplay.captureState(),characters:characters.captureState(),extras:objects.extras.captureState(),sakura:objects.sakura.captureState()};},
+    restoreState(state){clock.restore(state.time);clouds.restoreState(state.clouds);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);objects.extras.restoreState(state.extras);objects.sakura.restoreState(state.sakura);shadows.update();},
   });
 }

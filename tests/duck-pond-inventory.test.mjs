@@ -11,7 +11,7 @@ import { createSurfacePlacement } from '../core/surface-placement.js';
 
 const make=()=>createDuckPondScene(THREE,{reducedMotion:()=>true});
 const V=(x,z)=>new THREE.Vector3(x,0,z);
-const expected=['pond-mother-duck','pond-duckling-1','pond-duckling-2','pond-frog','pond-lily-1','pond-bench','pond-willow','pond-tree-1','pond-tree-2','pond-turtle','pond-koi','pond-boat','pond-bridge','pond-fisherman'];
+const expected=['pond-mother-duck','pond-duckling-1','pond-duckling-2','pond-frog','pond-lily-1','pond-bench','pond-bench-2','pond-willow','pond-tree-1','pond-tree-2','pond-sakura-1','pond-sakura-2','pond-sakura-3','pond-turtle','pond-koi','pond-boat','pond-bridge','pond-fisherman'];
 function assertSurfaces(entries){
   const scene=new THREE.Scene(),matte=c=>new THREE.MeshLambertMaterial({color:c});
   const {ground,water}=buildDuckPondTerrain(THREE,{scene,matte});
@@ -22,7 +22,7 @@ function assertSurfaces(entries){
     const {x,y,z}=entry.object.position,isFrog=entry.id==='pond-frog',isLily=entry.id.startsWith('pond-lily'),
       isDuck=entry.id.includes('duck'),isKoi=entry.id==='pond-koi',isBoat=entry.id==='pond-boat',isTurtle=entry.id==='pond-turtle';
     const allowed=isFrog?'shore':isLily||isDuck||isKoi||isBoat?'water':isTurtle?'land':['land','shore'];
-    const margin=isFrog?.34:isLily||isKoi?.98:isBoat?.66:isTurtle?.85:isDuck?entry.id==='pond-mother-duck'?.65:.43:entry.id==='pond-bench'?.83:entry.id==='pond-willow'?.49:.35*.83;
+    const margin=isFrog?.34:isLily||isKoi?.98:isBoat?.66:isTurtle?.85:isDuck?entry.id==='pond-mother-duck'?.65:.43:entry.id.startsWith('pond-bench')?1.08:entry.id==='pond-willow'?.49:entry.id.startsWith('pond-sakura')?.35*.91:.35*.83;
     assert.ok(policy.allows(x,z,allowed,margin),entry.id);
     assert.ok(Math.abs(y-(isLily?water.height+.025:isKoi?water.height-.035:isDuck||isBoat?water.height:isFrog?ground(x,z)+.015:ground(x,z)))<1e-7,entry.id);
     const bounded=template.constrainPosition(V(x,z),margin);
@@ -30,10 +30,10 @@ function assertSurfaces(entries){
   }
 }
 
-test('14 assembled roots are queued in order with shared movement pivots and valid surfaces',()=>{
+test('18 assembled roots are queued in order with shared movement pivots and valid surfaces',()=>{
   const r=make(),entries=validateObjectQueue(r.objectQueue,r.scene);
   assert.deepEqual(entries.map(e=>e.id),expected);
-  assert.equal(r.dragTargets.filter(t=>expected.includes(t.id)).length,14);
+  assert.equal(r.dragTargets.filter(t=>expected.includes(t.id)).length,18);
   assert.equal(r.dragTargets.filter(t=>t.id.startsWith('pond-food-')).length,1);
   assertSurfaces(entries);
   const mother=entries[0].object,child=entries[1].object,frog=entries[3].object;
