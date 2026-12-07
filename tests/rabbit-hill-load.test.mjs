@@ -14,7 +14,7 @@ test('Kids World active registry loads Rabbit Hill first and switches to Duck Po
   t.after(() => worlds.unload());
   const visit = await worlds.load('flower-garden');
   assert.equal(Object.hasOwn(visit, 'viewmodel'), false);
-  assert.deepEqual(visit.sceneSession.entries.map(scene => scene.id), ['rabbit-hill','duck-pond','windmill-meadow']);
+  assert.deepEqual(visit.sceneSession.entries.map(scene => scene.id), ['rabbit-hill','duck-pond','windmill-meadow','little-farm']);
   const { metadata } = await import('../areas/flower-garden/metadata.js');
   assert.equal(metadata.sceneCount, visit.sceneSession.entries.length);
   assert.ok(visit.sceneSession.current.tapTargets.length >= 3);
@@ -29,6 +29,11 @@ test('Kids World active registry loads Rabbit Hill first and switches to Duck Po
   assert.equal(visit.sceneSession.current.config.id, 'windmill-meadow');
   assert.ok(visit.sceneSession.current.config.renderScene.getObjectByName('Windmill Meadow placement terrain'));
   assert.equal(pond.children.length, 0);
+  const meadow = visit.sceneSession.current.config.renderScene;
+  worlds.selectScene(3);
+  assert.equal(visit.sceneSession.current.config.id, 'little-farm');
+  assert.ok(visit.sceneSession.current.config.renderScene.getObjectByName('Egg nesting rack'));
+  assert.equal(meadow.children.length, 0);
   worlds.selectScene(0);
   assert.equal(visit.sceneSession.current.config.id, 'rabbit-hill');
   worlds.reset();

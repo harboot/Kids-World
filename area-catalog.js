@@ -11,6 +11,6 @@ export const areaMetadata = {
     "loadingMessage": "Loading the garden…",
     "canvasLabel": "3D flower garden",
     "themeColor": "#e9eedc",
-    "sceneCount": 3
+    "sceneCount": 4
   }
 };
