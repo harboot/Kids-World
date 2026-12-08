@@ -329,7 +329,10 @@ test('wall pieces stay in the box until mounted, and the window glass and curtai
   room.update(1 / 60);
   assert.equal(scene.getObjectByName('Window and curtains placement outline').visible, false);
   assert.equal(scene.getObjectByName('Landscape Painting placement outline').visible, true);
-  assert.ok(window.object.getObjectByName('Window backdrop'));
+  const glass = window.object.getObjectByName('Window glass');
+  assert.ok(glass.material.transparent);
+  assert.ok(glass.material.opacity < 0.2);
+  assert.equal(glass.material.depthWrite, false);
   assert.ok(window.object.getObjectByName('Window curtains'));
   const tap = room.tapTargets.find(target => target.id === window.id);
   const panel = window.object.getObjectByName('Curtain pleat').parent;
@@ -345,7 +348,7 @@ test('wall pieces stay in the box until mounted, and the window glass and curtai
     assert.equal(hit?.target, tap);
     hit.target.onTap();
   }
-  tapPart('Window backdrop');
+  tapPart('Window glass');
   assert.ok(panel.scale.x > 1);
   tapPart('Curtain pleat');
   assert.equal(panel.scale.x, 1);
