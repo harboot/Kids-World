@@ -1,5 +1,5 @@
 {
-  "version": "a3a32927a0ab2c82eb48510083cbedca5570a2d054a61f5934e1e0670970cc35",
+  "version": "6be5bd78f16493bff59266c2c5179f2484326e24c380fc9428de6926da4e6fde",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "07ae6b0c7289ccbae816c05d5d7ae4092ebc4fa028dda1f101b92176ed9736be"
+      "revision": "60e09b3caae3fab6bf8c912eec6078b9d733e966a1e418905c9ed6b420a67213"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -211,7 +211,7 @@
     },
     {
       "path": "./areas/home-decor/living-room-activities.js",
-      "revision": "0f3146e1c3a004303a7868cb85397d5d5baa1c0001d1125c94580d253c143fea"
+      "revision": "d66cdede142ec2a8debf8df06508f6c19cba5405b3429716f82e3c05ccb91248"
     },
     {
       "path": "./areas/home-decor/living-room-cameras.js",
@@ -227,7 +227,7 @@
     },
     {
       "path": "./areas/home-decor/living-room-residents.js",
-      "revision": "c0574d8f1ab883bc70594f0c33aebcfef3d19ad9d4ce5c19445d3fe9318bc867"
+      "revision": "4ff9563bfc587278c80d040d96dd7661160490da916cce52c77deabe06ff36dd"
     },
     {
       "path": "./areas/home-decor/living-room-walls.js",
@@ -459,7 +459,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "9d1cc7c52f495b363ce22a3caa0455d2e4a16dea2e8ebb17229b646fd0e59c9e"
+      "revision": "22aa16916f71c9ffbf036f9106cd5cb69756971c9c97db0c51bf89e46295fa2c"
     },
     {
       "path": "./core/room/activity-library.js",
