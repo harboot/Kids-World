@@ -51,11 +51,13 @@ export function createResidentPerson(THREE, config, { child = false } = {}) {
           knee.rotation.x = 0.5 * blend;
           ankle.rotation.x = -0.25 * blend;
         }
-        chest.rotation.x += 0.95 * blend;
+        chest.rotation.x += 1.12 * blend;
         chest.rotation.y += 0.12 * sweep * blend;
-        arm.rotation.x -= (0.42 + 0.16 * Math.cos(t * 5)) * blend;
-        arm.rotation.z += 0.28 * sweep * blend;
-        elbow.rotation.x -= 0.22 * blend;
+        // The forward torso bend already swings the hanging arm backward.
+        // Counter-rotate the shoulder so the cloth reaches toward the table.
+        arm.rotation.x -= (1.65 + 0.12 * Math.cos(t * 5)) * blend;
+        arm.rotation.z += 0.32 * sweep * blend;
+        elbow.rotation.x -= 0.35 * blend;
         head.rotation.x += 0.18 * blend;
       }
       if (handActions.has(kind)) {
