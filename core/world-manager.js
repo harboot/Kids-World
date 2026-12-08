@@ -18,12 +18,14 @@ export function resolveArea(url, areas, defaultArea, savedArea) {
   return defaultArea;
 }
 
-export function areaURL(url, id) {
+export function areaURL(url, id, sceneId) {
   const target = new URL('./index.html', url);
   target.search = url.search;
   target.hash = url.hash;
   target.searchParams.delete('arrive');
   target.searchParams.set('area', id);
+  if (sceneId) target.searchParams.set('scene', sceneId);
+  else target.searchParams.delete('scene');
   return target;
 }
 

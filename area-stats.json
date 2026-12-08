@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T09:57:22.361Z",
+  "updatedAt": "2026-12-08T10:01:16.566Z",
   "summary": {
     "totalAreas": 2,
     "publicAreas": 2,
@@ -8,8 +8,8 @@
     "publicScenes": 7,
     "hiddenScenes": 0,
     "totalFiles": 68,
-    "totalBytes": 381086,
-    "projectBytes": 1681208
+    "totalBytes": 381514,
+    "projectBytes": 1684998
   },
   "areas": [
     {
@@ -18,10 +18,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/flower-garden/flower-garden.jpg",
       "sceneCount": 5,
-      "folderBytes": 330785,
+      "folderBytes": 331042,
       "totalFiles": 50,
       "jsFiles": 49,
-      "jsBytes": 317225,
+      "jsBytes": 317482,
       "imageFiles": 1,
       "imageBytes": 13560,
       "imageFormats": [
@@ -34,10 +34,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/home-decor/home-decor.jpg",
       "sceneCount": 2,
-      "folderBytes": 50301,
+      "folderBytes": 50472,
       "totalFiles": 18,
       "jsFiles": 17,
-      "jsBytes": 39838,
+      "jsBytes": 40009,
       "imageFiles": 1,
       "imageBytes": 10463,
       "imageFormats": [
