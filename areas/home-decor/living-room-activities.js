@@ -9,7 +9,7 @@ export const furnitureActivities = {
   bookshelf: { kind: 'read', names: ['Mom'], front: 0.33, lateral: [-0.52, 0.52], seconds: 20 },
   houseplant: { kind: 'water', names: ['Mom'], front: 0.43, seconds: 10 },
   'toy-basket': { kind: 'toys', names: ['Child'], front: 0.35, seconds: 18 },
-  'cat-house': { kind: 'hide', names: ['Cat'], front: 0.37, seat: 0.15, seconds: 25 },
+  'cat-house': { kind: 'hide', names: ['Cat'], front: 0.37, lateral: [-0.35, 0.35, -0.65, 0.65], seat: 0.15, seconds: 25 },
   'rocking-chair': { kind: 'rock', names: ['Child'], front: 0.62, seat: 0.55, seconds: 18 },
 };
 
