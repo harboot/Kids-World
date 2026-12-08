@@ -1,3 +1,5 @@
+import { createObjectPlacement } from '../../core/object-placement.js';
+import { createLivingRoomResidents } from './living-room-residents.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { createLivingRoomFurniture } from './living-room-furniture.js';
 
@@ -132,9 +134,22 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion }) {
     },
   });
 
-  const furniture = createLivingRoomFurniture(THREE, { scene, floor, template, reducedMotion });
+  const placement = createObjectPlacement(THREE, template.constrainPosition);
+  const furniture = createLivingRoomFurniture(THREE, { scene, floor, template, placement, reducedMotion });
+  const residents = createLivingRoomResidents(THREE, { scene, template, placement, reducedMotion });
   return {
-    ...template.complete(furniture),
+    ...template.complete({
+      ...furniture,
+      update(dt, viewer) {
+        furniture.update(dt);
+        residents.update(dt, viewer);
+      },
+      captureState: residents.captureState,
+      restoreState(state) {
+        furniture.restoreState();
+        residents.restoreState(state);
+      },
+    }),
     floor,
     constrainPosition: template.constrainPosition,
   };

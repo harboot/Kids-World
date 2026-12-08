@@ -160,3 +160,72 @@ test('a clear turn animates for a quarter second and restores its committed faci
   assert.equal(restoredSofa.object.children[0].rotation.y, 0);
   assert.equal(restoredSofa.object.rotation.y, Math.PI);
 });
+
+test('residents walk around a newly placed obstacle and keep clear of one another and the floor edges', () => {
+  const room = createCozyLivingRoomScene({ THREE, scene: new THREE.Scene() });
+  const actors = room.config.renderScene.getObjectByName('Living Room Residents').children;
+  assert.deepEqual(actors.map(actor => actor.name), ['Mom', 'Child', 'Cat']);
+  const starts = actors.map(actor => actor.position.clone());
+  const radii = [0.28, 0.24, 0.57];
+  const queue = createObjectQueue(room.objectQueue);
+  const dt = 1 / 60;
+  for (let frame = 0; frame < 57; frame++) room.update(dt);
+  assert.ok(actors[0].position.x > starts[0].x);
+
+  const sofa = queue.current.object;
+  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(-1.6, 0, 0.35) }), true);
+  const farthest = [0, 0, 0];
+  for (let frame = 0; frame < 1050; frame++) {
+    room.update(dt);
+    actors.forEach((actor, i) => {
+      const { x, z } = actor.position;
+      const radius = radii[i];
+      assert.ok(Math.abs(x) + radius <= 4.4 + 1e-6 && Math.abs(z) + radius <= 2.9 + 1e-6);
+      const dx = Math.max(0, Math.abs(x - sofa.position.x) - 1.23);
+      const dz = Math.max(0, Math.abs(z - sofa.position.z) - 0.53);
+      assert.ok(Math.hypot(dx, dz) >= radius - 1e-6, actor.name + ' entered sofa');
+      for (let j = 0; j < i; j++) {
+        assert.ok(actor.position.distanceTo(actors[j].position) >= radius + radii[j] - 1e-6);
+      }
+      farthest[i] = Math.max(farthest[i], actor.position.distanceTo(starts[i]));
+    });
+  }
+  assert.ok(farthest.every(distance => distance > 1.5), String(farthest));
+});
+
+test('furniture preview leaves the previous collision position active until the drag is committed', () => {
+  const room = createCozyLivingRoomScene({ THREE, scene: new THREE.Scene() });
+  const mom = room.config.renderScene.getObjectByName('Mom');
+  const queue = createObjectQueue(room.objectQueue);
+  const start = mom.position.clone();
+  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, 0) }), true);
+  const [sofa] = room.dragTargets;
+  sofa.onDragState(true);
+  sofa.object.position.set(-2.2, 0, 0.35);
+  for (let frame = 0; frame < 115; frame++) room.update(1 / 60);
+  assert.ok(mom.position.x - start.x > 0.7);
+  sofa.object.position.set(0, 0, 0);
+  sofa.onDragState(false);
+  assert.equal(room.dropZones[0].onDrop(sofa, { point: mom.position.clone() }), false);
+});
+
+test('resident positions and facing survive a room revisit, and reduced motion pauses autonomous walking', async t => {
+  let reduced = false;
+  const worlds = createWorldManager(THREE, {
+    areas, camera: new THREE.PerspectiveCamera(), services: { reducedMotion: () => reduced },
+  });
+  t.after(() => worlds.unload());
+  const visit = await worlds.load('home-decor');
+  const room = visit.sceneSession.current;
+  createObjectQueue(room.objectQueue);
+  for (let frame = 0; frame < 240; frame++) room.update(1 / 60);
+  const capture = () => worlds.active.sceneSession.current.config.renderScene
+    .getObjectByName('Living Room Residents').children.map(actor => [...actor.position.toArray(), actor.rotation.y]);
+  const snapshot = capture();
+  worlds.unload();
+  const restored = (await worlds.load('home-decor')).sceneSession.current;
+  assert.deepEqual(capture(), snapshot);
+  reduced = true;
+  for (let frame = 0; frame < 200; frame++) restored.update(1 / 60);
+  assert.deepEqual(capture(), snapshot);
+});
