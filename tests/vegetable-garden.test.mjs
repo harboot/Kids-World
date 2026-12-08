@@ -379,7 +379,7 @@ test('Farmer temporarily bypasses collision only when trapped and restores it af
   assert.ok(escaped,'collision restored before reaching the plant');
   assert.notEqual(plotState(r,'carrot'),'empty');assert.equal(r.captureState().farmer.fallback,false);
 });
-test('Farmer tap follows a moving first-person view and the CORE ride restores original camera',()=>{
+test('Farmer tap follows a moving third-person view and the CORE ride restores original camera',()=>{
   const camera=new THREE.PerspectiveCamera(),home=new THREE.Vector3(0,6.8,10.5);camera.position.copy(home);
   const ride=createSceneRide(THREE,{camera});
   const {r,tap}=placedGarden({startSceneRide:config=>ride.start(config)});
@@ -387,7 +387,8 @@ test('Farmer tap follows a moving first-person view and the CORE ride restores o
   const farmer=r.scene.getObjectByName('Garden farmer');
   for(let i=0;i<120;i++){r.update(1/60);ride.update(1/60);}
   const delta=camera.position.clone().sub(farmer.position);
-  assert.ok(Math.abs(delta.y-1.92)<.01);assert.ok(Math.abs(Math.hypot(delta.x,delta.z)-.36)<.01);
+  assert.ok(Math.abs(delta.y-3.45)<.01);assert.ok(Math.abs(Math.hypot(delta.x,delta.z)-4)<.01);
+  assert.ok(delta.x*Math.sin(farmer.rotation.y)+delta.z*Math.cos(farmer.rotation.y)<-3.99);
   const old=camera.position.clone();
   for(let i=0;i<90;i++){r.update(1/60);ride.update(1/60);}
   assert.ok(camera.position.distanceTo(old)>.05);
@@ -435,4 +436,25 @@ test('Farmer turns body and head gradually even when changing route',()=>{
     prev=state;
   }
   assert.ok(turned);
+});
+
+test('Farmer idle scans smoothly without moving feet, and watering has a gradual lift, stream and lower phase',()=>{
+  const empty=createVegetableGardenScene(THREE);
+  for(const item of empty.objectQueue)item.object.visible=false;
+  const initial=empty.captureState().farmer;
+  advance(empty,2);
+  const idle=empty.captureState().farmer;
+  assert.deepEqual(idle.position,initial.position);
+  assert.ok(Math.abs(idle.headYaw-initial.headYaw)>.25);
+  const {r}=placedGarden();
+  for(let i=0;i<1800&&r.captureState().farmer.mode!=='pour';i++)r.update(1/60);
+  assert.equal(r.captureState().farmer.mode,'pour');
+  const can=r.scene.getObjectByName('Farmer watering can');
+  const drops=[];r.scene.traverse(o=>{if(o.name==='Farmer water droplet')drops.push(o);});
+  assert.equal(drops.length,24);assert.ok(can.visible);
+  assert.ok(drops.every(d=>!d.visible));
+  advance(r,.8);assert.ok(drops.every(d=>d.visible));
+  const prev=drops[0].position.clone();advance(r,.05);assert.ok(prev.distanceTo(drops[0].position)>.001);
+  advance(r,.9);assert.ok(drops.every(d=>!d.visible));
+  advance(r,.25);assert.ok(!can.visible);
 });

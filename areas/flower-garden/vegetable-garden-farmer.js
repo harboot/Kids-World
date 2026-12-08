@@ -13,15 +13,17 @@ export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,te
     contains:(x,z,r)=>z>=-14+r&&z<=5.8-r&&x>=-gardenLeftLimit(template,z,r)&&x<=gardenRightLimit(template,z,r),
     heightAt:ground,collision:placement,actors:[actor],step:.42});
   const walk=createNpcWalk(rig),arm=rig.joints.get('rightShoulder'),elbow=rig.joints.get('rightElbow');
-  const armRest=arm.rotation.clone(),elbowRest=elbow.rotation.clone(),head=rig.joints.get('head'),headRest=head.rotation.y;
+  const armRest=arm.rotation.clone(),elbowRest=elbow.rotation.clone(),head=rig.joints.get('head'),headRest=head.rotation.y,headPitch=head.rotation.x,chest=rig.joints.get('chest'),chestRest=chest.rotation.clone();
   const can=addGroup(THREE,rig.sockets.get('rightHand'),'Farmer watering can',.08,-.16,.04);
   models.wateringCan(can);can.scale.setScalar(.40);can.rotation.y=-Math.PI/2;
-  const droplets=Array.from({length:9},()=>{const d=mesh(round,matte(0x79d4ee),0,0,0,.045,.07,.045,scene);d.name='Farmer water droplet';d.visible=false;return d;});
-  const scratch=new THREE.Vector3(),spout=new THREE.Vector3(),aim=new THREE.Vector3();
-  let target=null,route=[],timer=0,retry=0,mode='idle',targetOrigin=new THREE.Vector3(),flowerDone=new Set(),fallback=false,fallbackCheck=0,fallbackInside=false,fallbackLayout="";
+  const droplets=Array.from({length:24},()=>{const d=mesh(round,matte(0x79d4ee),0,0,0,.022,.055,.022,scene);d.name='Farmer water droplet';d.visible=false;return d;});
+  const scratch=new THREE.Vector3(),spout=new THREE.Vector3(),aim=new THREE.Vector3(),direction=new THREE.Vector3(),parentQ=new THREE.Quaternion(),canQ=new THREE.Quaternion(),tiltQ=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),axisZ=new THREE.Vector3(0,0,1);
+  const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+  const pourDuration=1.85;
+  let idleTime=0,target=null,route=[],timer=0,retry=0,mode='idle',targetOrigin=new THREE.Vector3(),flowerDone=new Set(),fallback=false,fallbackCheck=0,fallbackInside=false,fallbackLayout="";
   const dry=r=>r.object.visible&&(harvest.needsWater(r.object)||planting.needsWater(r.object)||r.kind==='flowers'&&!flowerDone.has(r.target.id));
   function clearPose(){walk.reset();arm.rotation.copy(armRest);elbow.rotation.copy(elbowRest);can.visible=false;for(const d of droplets)d.visible=false;}
-  function stop(){target=null;route=[];timer=0;mode='idle';retry=.15;fallback=false;fallbackCheck=0;fallbackInside=false;fallbackLayout="";clearPose();}
+  function stop(){idleTime=0;target=null;route=[];timer=0;mode='idle';retry=.15;fallback=false;fallbackCheck=0;fallbackInside=false;fallbackLayout="";clearPose();}
   function plan(rec){
     const center=rec.object.position,shape=rec.shape;
     const reach=(typeof shape==='number'?shape:Math.max(shape?.halfX??.55,shape?.halfZ??.55))+.65;
@@ -76,17 +78,43 @@ export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,te
   function pourPose(dt=0){
     const center=target.object.position;
     face(Math.atan2(center.x-root.position.x,center.z-root.position.z),dt);
-    walk.update(0,0,{still:true});arm.rotation.x=armRest.x-.72;arm.rotation.z=armRest.z-.32;
-    elbow.rotation.x=elbowRest.x-.68;can.rotation.z=-.55;can.visible=true;
-    can.updateWorldMatrix(true,false);spout.set(.62,.56,0);can.localToWorld(spout);
-    aim.copy(center);aim.y+=target.kind==='plot'?.28:.55;
-    for(let i=0;i<droplets.length;i++){const d=droplets[i],k=(timer*2.4+i/droplets.length)%1;
-      d.position.lerpVectors(spout,aim,k);d.position.y-=.25*k*(1-k);d.visible=true;}
+    const lift=smooth(timer/.38)*smooth((pourDuration-timer)/.32);
+    const tilt=smooth((timer-.30)/.30)*smooth((pourDuration-.12-timer)/.32);
+    walk.update(0,0,{still:true});
+    arm.rotation.x=armRest.x-.92*lift;arm.rotation.z=armRest.z-.22*lift;
+    elbow.rotation.x=elbowRest.x-.52*lift;
+    chest.rotation.x=chestRest.x+.10*tilt;
+    head.rotation.x+=(headPitch+.20*tilt-head.rotation.x)*(1-Math.exp(-6*dt));
+    can.visible=true;
+    // Keep the handle attached to the hand and aim the nozzle at the plant.
+    direction.copy(center).sub(root.position);direction.y=0;
+    if(direction.lengthSq()<1e-6)direction.set(Math.sin(root.rotation.y),0,Math.cos(root.rotation.y));
+    direction.normalize();
+    canQ.setFromAxisAngle(up,Math.atan2(-direction.z,direction.x));
+    tiltQ.setFromAxisAngle(axisZ,-.95*tilt);canQ.multiply(tiltQ);
+    can.parent.getWorldQuaternion(parentQ);can.quaternion.copy(parentQ.invert().multiply(canQ));
+    can.updateWorldMatrix(true,false);spout.set(.65,.60,0);can.localToWorld(spout);
+    aim.copy(center);aim.y=ground(center.x,center.z)+.12;
+    // Three narrow streams of drops fall in a curved arc from the actual rose.
+    for(let i=0;i<droplets.length;i++){
+      const d=droplets[i],stream=i%3-1,k=(timer*2.6+Math.floor(i/3)/8)%1;
+      d.position.lerpVectors(spout,aim,k);
+      d.position.y+=.16*4*k*(1-k);
+      const spread=stream*(.025+.17*k);
+      d.position.x+=direction.z*spread;d.position.z-=direction.x*spread;
+      d.scale.set(.022,.045+.05*k,.022);
+      d.visible=tilt>.55;
+    }
   }
   function update(dt){
     if(target&&(!dry(target)||distanceXZ(targetOrigin,target.object.position)>.35)){stop();}
     if(mode==='idle'){
-      head.rotation.y+=(headRest-head.rotation.y)*(1-Math.exp(-5*dt));
+      idleTime+=dt;
+      const scan=Math.sin(idleTime*.85)*.60+Math.sin(idleTime*.37)*.14;
+      head.rotation.y+=(headRest+scan-head.rotation.y)*(1-Math.exp(-3*dt));
+      head.rotation.x+=(headPitch+.065*Math.sin(idleTime*1.15)-head.rotation.x)*(1-Math.exp(-3*dt));
+      chest.rotation.y=chestRest.y+.045*Math.sin(idleTime*.85);
+      chest.rotation.z=chestRest.z+.018*Math.sin(idleTime*1.4);
       retry-=dt;if(retry<=0)choose();return;
     }
     if(mode==='walk'){
@@ -116,10 +144,11 @@ export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,te
         if(step>=dist-.001)route.shift();
       }
       walk.update(travel/root.scale.x,dt);
+      head.rotation.x+=(headPitch-head.rotation.x)*(1-Math.exp(-5*dt));
       if(!route.length){fallback=false;fallbackCheck=0;fallbackInside=false;fallbackLayout="";mode='pour';timer=0;cue('water',target.object);pourPose();}
     }else if(mode==='pour'){
       timer+=dt;pourPose(dt);
-      if(timer>=1.25){
+      if(timer>=pourDuration){
         const o=target.object;
         if(target.kind==='flowers')flowerDone.add(target.target.id);
         else if(!planting.water(o))harvest.water(o);
@@ -128,12 +157,12 @@ export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,te
     }
   }
   clearPose();
-  return {update,reset(){stop();head.rotation.y=headRest;flowerDone.clear();retry=0;},captureState(){
+  return {update,reset(){stop();head.rotation.y=headRest;head.rotation.x=headPitch;flowerDone.clear();retry=0;},captureState(){
     return {target:target?.target.id??null,route:route.map(p=>({...p})),timer,retry,mode,targetOrigin:targetOrigin.toArray(),
-      position:root.position.toArray(),yaw:root.rotation.y,headYaw:head.rotation.y,flowers:[...flowerDone],fallback,fallbackCheck,fallbackInside,fallbackLayout};
+      position:root.position.toArray(),yaw:root.rotation.y,headYaw:head.rotation.y,headPitch:head.rotation.x,idleTime,flowers:[...flowerDone],fallback,fallbackCheck,fallbackInside,fallbackLayout};
   },restoreState(state){
     stop();flowerDone=new Set(state?.flowers??[]);if(!state)return;
-    root.position.fromArray(state.position);root.rotation.y=state.yaw;head.rotation.y=state.headYaw??headRest;target=records.find(r=>r.target.id===state.target)??null;
+    root.position.fromArray(state.position);root.rotation.y=state.yaw;head.rotation.y=state.headYaw??headRest;head.rotation.x=state.headPitch??headPitch;idleTime=state.idleTime??0;target=records.find(r=>r.target.id===state.target)??null;
     route=state.route??[];fallback=!!state.fallback;fallbackCheck=state.fallbackCheck??0;fallbackInside=!!state.fallbackInside;fallbackLayout=state.fallbackLayout??"";timer=state.timer??0;retry=state.retry??0;mode=target?state.mode:'idle';targetOrigin.fromArray(state.targetOrigin);
     if(mode==='pour')pourPose();
   }};
