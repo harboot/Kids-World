@@ -63,11 +63,12 @@ test('the box places floor furniture and wall models in order and reuses floor c
   assert.equal(queue.place(objectQueue[1], hit(homes[1])), false);
   advanceTo(queue, 'sofa');
   assert.equal(queue.place(queue.current, hit(homes[3])), true);
-  assert.equal(queue.place(queue.current, hit(homes[3])), false);
-  assert.equal(queue.current.id, 'armchair');
-  assert.equal(queue.current.object.visible, false);
+  const armchairItem = queue.current;
+  assert.equal(queue.place(armchairItem, hit(homes[3])), true);
+  assert.ok(!armchairItem.object.position.equals(homes[3]));
+  assert.equal(dropZones[0].onDrop(dragTargets[1], hit(homes[4])), true);
 
-  for (let i = 4; i < homes.length; i++) {
+  for (let i = 5; i < homes.length; i++) {
     const item = queue.current;
     assert.equal(queue.place(item, hit(homes[i])), true, item.id);
     assert.ok(item.object.visible);
@@ -77,8 +78,9 @@ test('the box places floor furniture and wall models in order and reuses floor c
 
   const [sofa, armchair, table, rug] = dragTargets;
   const [floor] = dropZones;
-  assert.equal(floor.onDrop(sofa, hit(armchair.object.position.clone())), false);
-  assert.deepEqual(sofa.object.position.toArray(), homes[3].toArray());
+  const occupied = armchair.object.position.clone();
+  assert.equal(floor.onDrop(sofa, hit(occupied)), true);
+  assert.ok(!sofa.object.position.equals(occupied));
   const corner = sofa.constrainPosition(new THREE.Vector3(100, 0, 100));
   assert.deepEqual(corner.toArray(), [4.4 - 1.23, 0, 2.9 - 0.53]);
   assert.equal(floor.onDrop(sofa, hit(new THREE.Vector3(100, 0, 0.45))), true);
@@ -127,7 +129,7 @@ test('rotation cycles four orientations, fits a long sofa inside the wall, and r
   assert.equal(sofa.object.position.z, -2.9 + 1.23);
 });
 
-test('turning snaps around nearby furniture, or rejects a blocked turn without changing the sofa', () => {
+test('turning finds nearby space around furniture', () => {
   const createRoom = z => {
     const room = createCozyLivingRoomScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
     const queue = createObjectQueue(room.objectQueue);
@@ -143,9 +145,9 @@ test('turning snaps around nearby furniture, or rejects a blocked turn without c
   const blocked = createRoom(1.15);
   const [sofa] = blocked.tapTargets;
   const before = sofa.object.position.clone();
-  assert.equal(sofa.onRotate(), false);
-  assert.ok(sofa.object.position.equals(before));
-  assert.equal(sofa.object.rotation.y, 0);
+  assert.equal(sofa.onRotate(), true);
+  assert.ok(sofa.object.position.distanceTo(before) <= 1.5);
+  assert.equal(sofa.object.rotation.y, Math.PI / 2);
 });
 
 test('a clear turn animates for a quarter second and restores its committed facing after leaving mid-turn', async t => {
@@ -224,7 +226,7 @@ test('furniture preview leaves the previous collision position active until the 
   assert.ok(mom.position.x - start.x > 0.7);
   sofa.object.position.set(0, 0, 0);
   sofa.onDragState(false);
-  assert.equal(room.dropZones[0].onDrop(sofa, { point: mom.position.clone() }), false);
+  assert.equal(room.dropZones[0].onDrop(sofa, { point: mom.position.clone() }), true);
 });
 
 test('resident positions and facing survive a room revisit, and reduced motion pauses autonomous walking', async t => {
