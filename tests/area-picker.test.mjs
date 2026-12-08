@@ -29,7 +29,7 @@ test('the picker groups public scenes, keeps area thumbnails and marks the curre
   assert.deepEqual(gardenScenes.children.map(card => card.textContent), [
     'Rabbit Hill', 'Duck Pond', 'Windmill Meadow', 'Little Farm', 'Vegetable Garden',
   ]);
-  assert.deepEqual(homeScenes.children.map(card => card.textContent), ['Cozy Living Room', 'Cozy Bedroom', 'Cozy Kitchen']);
+  assert.deepEqual(homeScenes.children.map(card => card.textContent), ['Cozy Living Room', 'Cozy Bedroom', 'Cozy Kitchen', 'Storage & Bathroom']);
   assert.deepEqual([...gardenScenes.children, ...homeScenes.children].filter(
     card => card.attributes.get('aria-current') === 'location'
   ).map(card => card.textContent), ['Duck Pond']);
