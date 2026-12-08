@@ -1,11 +1,11 @@
 export const NIGHTSTAND_TOP = 0.8;
 
 export function addBedroomLampPlacement(THREE, scene, bedroom) {
-  const lamp = bedroom.dragTargets.find(target => target.id === 'bedside-lamp');
-  const queued = bedroom.objectQueue.find(item => item.id === lamp.id);
+  const supportedIds = new Set(['bedside-lamp', 'music-box', 'wobble-penguin', 'space-rocket']);
+  const supported = bedroom.dragTargets.filter(target => supportedIds.has(target.id));
+  const dragging = new Set();
   const cabinet = bedroom.objectQueue.find(item => item.id === 'nightstand').object;
   const floorZone = bedroom.dropZones.find(zone => zone.id === 'bedroom-floor');
-  const lampTap = bedroom.tapTargets.find(target => target.id === lamp.id);
   const surface = new THREE.Group();
   const hitMaterial = new THREE.MeshBasicMaterial({ visible: false });
   const ground = bedroom.floor.clone(false);
@@ -23,46 +23,54 @@ export function addBedroomLampPlacement(THREE, scene, bedroom) {
     top.position.set(cabinet.position.x, NIGHTSTAND_TOP, cabinet.position.z);
     top.rotation.z = cabinet.rotation.y;
   }
-  function constrain(point) {
-    if (point.y > 0.4 && cabinet.visible) {
-      return point.set(cabinet.position.x, NIGHTSTAND_TOP, cabinet.position.z);
-    }
-    return constrainFloor(point);
-  }
-  const constrainFloor = lamp.constrainPosition;
-  function place(point) {
+  const onTop = target => target.object.visible && target.object.position.y === NIGHTSTAND_TOP;
+  const available = target => cabinet.visible && !supported.some(other => other !== target && onTop(other));
+  const center = point => point.set(cabinet.position.x, NIGHTSTAND_TOP, cabinet.position.z);
+
+  function place(target, point) {
     if (point.y > 0.4) {
-      if (!cabinet.visible) return false;
-      lamp.object.position.set(cabinet.position.x, NIGHTSTAND_TOP, cabinet.position.z);
+      if (!available(target)) return false;
+      center(target.object.position);
       return true;
     }
-    return floorZone.onDrop(lamp, { point });
+    return floorZone.onDrop(target, { point });
   }
 
-  lamp.dragSurface = surface;
-  lamp.constrainPosition = constrain;
-  delete lamp.stableSurfaceDrag;
-  queued.surface = surface;
-  queued.constrainPreview = constrain;
-  queued.place = place;
+  for (const target of supported) {
+    const queued = bedroom.objectQueue.find(item => item.id === target.id);
+    const tap = bedroom.tapTargets.find(item => item.id === target.id);
+    const constrainFloor = target.constrainPosition;
+    const constrain = point => point.y > 0.4
+      ? available(target) ? center(point) : null
+      : constrainFloor(point);
+    target.dragSurface = surface;
+    target.constrainPosition = constrain;
+    delete target.stableSurfaceDrag;
+    queued.surface = surface;
+    queued.constrainPreview = constrain;
+    queued.place = point => place(target, point);
+    const rotate = tap.onRotate;
+    tap.onRotate = () => !onTop(target) && rotate();
+    const dragState = target.onDragState;
+    target.onDragState = active => {
+      if (active) dragging.add(target);
+      else dragging.delete(target);
+      dragState(active);
+    };
+  }
   const acceptsFloor = floorZone.accepts;
-  floorZone.accepts = target => target !== lamp && acceptsFloor(target);
+  floorZone.accepts = target => !supported.includes(target) && acceptsFloor(target);
   bedroom.dropZones.push({
-    sceneId: lamp.sceneId, id: 'bedside-lamp-surfaces', object: surface,
-    accepts: target => target === lamp && lamp.enabled(),
-    onDrop: (_, { point }) => place(point),
+    sceneId: supported[0].sceneId, id: 'bedside-lamp-surfaces', object: surface,
+    accepts: target => supported.includes(target) && target.enabled(),
+    onDrop: (target, { point }) => place(target, point),
   });
 
-  const rotate = lampTap.onRotate;
-  lampTap.onRotate = () => lamp.object.position.y < NIGHTSTAND_TOP && rotate();
-  const dragState = lamp.onDragState;
-  let dragging = false;
-  lamp.onDragState = active => { dragging = active; dragState(active); };
   const update = bedroom.update;
   bedroom.update = (dt, viewer) => {
     syncTop();
-    if (!dragging && cabinet.visible && lamp.object.visible && lamp.object.position.y === NIGHTSTAND_TOP) {
-      lamp.object.position.set(cabinet.position.x, NIGHTSTAND_TOP, cabinet.position.z);
+    for (const target of supported) {
+      if (!dragging.has(target) && cabinet.visible && onTop(target)) center(target.object.position);
     }
     update(dt, viewer);
   };
