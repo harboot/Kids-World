@@ -446,3 +446,29 @@ test('the very first furniture selection plays its feedback and requests its act
   room.update(0.25);
   assert.equal(model.scale.y, 1);
 });
+
+test('Cozy Bedroom unpacks its wall and floor inventory and restores the rotated bed', async t => {
+  const worlds = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera(),
+    services: { reducedMotion: () => true } });
+  t.after(() => worlds.unload());
+  const { sceneSession } = await worlds.load('home-decor');
+  sceneSession.select(1);
+  const bedroom = sceneSession.current;
+  const queue = createObjectQueue(bedroom.objectQueue);
+  assert.deepEqual(bedroom.objectQueue.map(item => item.id), [
+    'door', 'curtains', 'wall-photo', 'bed', 'nightstand', 'bedside-lamp', 'star-rug', 'bookshelf', 'cat-basket',
+  ]);
+  assert.equal(queue.place(queue.current, { point: new THREE.Vector3() }), false);
+  while (queue.current) {
+    const item = queue.current;
+    assert.ok(queue.place(item, { point: item.object.position.clone() }), item.id);
+  }
+  const bed = bedroom.tapTargets.find(target => target.id === 'bed');
+  assert.equal(bed.onRotate(), true);
+  const pose = bed.object.quaternion.toArray();
+  sceneSession.select(0);
+  sceneSession.select(1);
+  const restored = sceneSession.current.objectQueue.find(item => item.id === 'bed');
+  assert.equal(restored.object.visible, true);
+  assert.deepEqual(restored.object.quaternion.toArray(), pose);
+});

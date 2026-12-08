@@ -1,33 +1,53 @@
-import { createRoomEngine } from '../../core/room/room-engine.js';
-import { createSceneTemplate } from '../../core/scene-template.js';
+import { createRoomScene } from '../../core/room/room-scene.js';
+import { createBedroomFurniture } from './bedroom-furniture.js';
+import { createWallMount } from '../../core/room/wall-mount.js';
+import { createWallModels } from '../../core/room/wall-models.js';
 
-export function createCozyBedroomScene({ THREE, scene }) {
+const roomOptions = {
+  name: 'Cozy Bedroom shell',
+  width: 9,
+  depth: 6.8,
+  windowX: 2.45,
+  doorZ: 1.65,
+  wallPalette: [0xe0d4ea, 0xf1e5d5, 0xcddccf, 0xc7d8ea, 0xe9cdd6],
+  floorPalette: [0xdcc1a6, 0xe1c8ad, 0xd7bba2, 0xe5ccb2, 0xdec2a8],
+};
+
+function createBedroomWalls(THREE, { scene, sceneId, windowAssembly, doorAssembly, toggleCurtains, toggleDoor }) {
+  const { mount, decorate, block, complete } = createWallMount(THREE, {
+    scene, sceneId, planeZ: -roomOptions.depth / 2 + 0.01,
+  });
+  function attach(assembly, action) {
+    return root => {
+      assembly.position.sub(root.position);
+      root.add(assembly);
+      return action;
+    };
+  }
+  mount({ id: 'door', name: 'Door', side: true, horizontal: roomOptions.doorZ,
+    height: 1.22, span: 0.73, vertical: 1.24, fixed: true, build: attach(doorAssembly, toggleDoor) });
+  mount({ id: 'curtains', name: 'Window and curtains', horizontal: roomOptions.windowX,
+    height: 1.92, span: 1.48, vertical: 0.89, fixed: true, build: attach(windowAssembly, toggleCurtains) });
+  decorate('wall-photo', 'Framed Photo', { horizontal: -2.05, height: 2.2, span: 0.45, vertical: 0.4 },
+    createWallModels(THREE, block)['wall-photo']);
+  return complete();
+}
+
+export function createCozyBedroomScene({ THREE, scene, reducedMotion }) {
   scene.background = new THREE.Color(0xeee8f1);
   const ambient = new THREE.HemisphereLight(0xfff8ed, 0xb0a1ba, 2.05);
   const daylight = new THREE.DirectionalLight(0xffeedb, 2.1);
   daylight.position.set(3, 8, 5);
   scene.add(ambient, daylight);
 
-  const { room, arena, doorway, windowAssembly } = createRoomEngine(THREE, {
-    scene,
-    name: 'Cozy Bedroom shell',
-    width: 9,
-    depth: 6.8,
-    windowX: 2.45,
-    doorZ: 1.65,
-    wallPalette: [0xe0d4ea, 0xf1e5d5, 0xcddccf, 0xc7d8ea, 0xe9cdd6],
-    floorPalette: [0xdcc1a6, 0xe1c8ad, 0xd7bba2, 0xe5ccb2, 0xdec2a8],
+  return createRoomScene({
+    THREE, scene, reducedMotion, roomOptions, createWalls: createBedroomWalls,
+    createFurniture: createBedroomFurniture, first: ['door', 'curtains', 'wall-photo'],
+    floorId: 'bedroom-floor',
+    sceneOptions: {
+      id: 'cozy-bedroom', title: 'Cozy Bedroom',
+      position: [8.3, 9.6, 12.1], target: [0, 0.58, 0],
+      framing: { verticalFov: 38, minVerticalFov: 38, fitNarrow: true },
+    },
   });
-  room.add(doorway, windowAssembly);
-
-  return createSceneTemplate({
-    id: 'cozy-bedroom',
-    title: 'Cozy Bedroom',
-    renderScene: scene,
-    ground: () => 0,
-    arena,
-    position: [8.3, 9.6, 12.1],
-    target: [0, 0.58, 0],
-    framing: { verticalFov: 38, minVerticalFov: 38, fitNarrow: true },
-  }).complete();
 }
