@@ -21,11 +21,11 @@ test('5E opening waits for Play, previews watering, loaded cart, harvest and wil
   const homes=r.objectQueue.map(e=>e.object.position.clone());
   const intro=createSceneIntro({setOpacity:a=>opacity=a});
   intro.mount(r,()=>{ready++;queue=createObjectQueue(r.objectQueue);});
-  assert.equal(r.intro.duration,8);assert.equal(intro.waiting,true);
+  assert.equal(r.intro.duration,5);assert.equal(intro.waiting,true);
   intro.update(10);assert.equal(cues.length,0);assert.equal(ready,0);
   assert.ok(intro.start());
   let watering=false,cart=false,loaded=false,bird=false;
-  for(let i=0;i<149;i++){
+  for(let i=0;i<89;i++){
     intro.update(.05);r.update(.05);
     const s=state(r);
     watering||=s.farmer.mode==='pour';
@@ -36,7 +36,7 @@ test('5E opening waits for Play, previews watering, loaded cart, harvest and wil
   assert.ok(watering&&cart&&loaded&&bird);
   assert.equal(rides,0);assert.equal(ready,0);
   for(const key of ['water','cart','flowers','pull','collect','rolling','sparrow'])assert.ok(cues.includes(vegetableSounds[key]),key);
-  assert.ok(cues.filter(n=>n===vegetableSounds.water).length>=3,'spray continues during the longer watering animation');
+  assert.ok(cues.filter(n=>n===vegetableSounds.water).length>=2,'spray continues during the watering preview');
   intro.update(.06);assert.equal(ready,1);assert.equal(opacity,1);
   assert.equal(queue.remaining,19);
   assert.ok(r.objectQueue.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(homes[i])<1e-8));
@@ -55,7 +55,7 @@ test('5E cancelled cinematic cleans all preview state and remains replayable',()
   const r=createVegetableGardenScene(THREE),intro=createSceneIntro({setOpacity(){}});
   intro.mount(r,()=>assert.fail('cancelled intro should not initialize queue'));
   assert.ok(intro.start());
-  for(let i=0;i<100;i++){intro.update(.05);r.update(.05);}
+  for(let i=0;i<65;i++){intro.update(.05);r.update(.05);}
   assert.ok(state(r).harvest.cart.departing);assert.ok(state(r).harvest.cart.types.includes('apple'));
   intro.cancel();assert.ok(!hasSceneIntroCompleted(r));
   assert.ok(state(r).planting.plots.every(p=>p.state==='empty'));
