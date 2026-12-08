@@ -23,7 +23,7 @@ test('Home Decor opens Cozy Living Room through the area registry', async t => {
   const worlds = createWorldManager(THREE, { areas, camera, services: { reducedMotion: () => false } });
   t.after(() => worlds.unload());
   const visit = await worlds.load('home-decor');
-  assert.deepEqual(visit.sceneSession.entries.map(scene => scene.id), ['cozy-living-room', 'cozy-bedroom', 'cozy-kitchen']);
+  assert.deepEqual(visit.sceneSession.entries.map(scene => scene.id), ['cozy-living-room', 'cozy-bedroom', 'cozy-kitchen', 'storage-bathroom']);
   const scene = visit.sceneSession.current.config.renderScene;
   assert.ok(scene.getObjectByName('Cozy Living Room shell'));
   let disposed = false;
@@ -31,6 +31,42 @@ test('Home Decor opens Cozy Living Room through the area registry', async t => {
   worlds.unload();
   assert.equal(scene.parent, null);
   assert.equal(disposed, true);
+});
+
+test('Storage & Bathroom shows both rooms and their open front doorways in landscape', async t => {
+  const camera = new THREE.PerspectiveCamera();
+  const worlds = createWorldManager(THREE, { areas, camera });
+  t.after(() => worlds.unload());
+  const { sceneSession } = await worlds.load('home-decor', { sceneIndex: 3 });
+  const { config, tapTargets, dragTargets } = sceneSession.current;
+  assert.equal(config.id, 'storage-bathroom');
+  const shell = config.renderScene.getObjectByName('Storage & Bathroom shell');
+  const storageFloor = shell.getObjectByName('Storage floor');
+  const bathroomFloor = shell.getObjectByName('Bathroom floor');
+  assert.equal(storageFloor.scale.x / (storageFloor.scale.x + bathroomFloor.scale.x), .6);
+  assert.ok(shell.getObjectByName('Room divider'));
+  assert.deepEqual([...tapTargets, ...dragTargets], []);
+
+  const doorPoints = ['Storage', 'Bathroom'].flatMap(name => {
+    const door = shell.getObjectByName(name + ' front wireframe doorway');
+    assert.equal(door.position.z, storageFloor.scale.z / 2);
+    assert.equal(door.children.length, 1);
+    assert.ok(door.children[0].isLine);
+    const vertices = door.children[0].geometry.getAttribute('position');
+    return Array.from({ length: vertices.count }, (_, i) =>
+      new THREE.Vector3().fromBufferAttribute(vertices, i).add(door.position));
+  });
+
+  for (const aspect of [4 / 3, 16 / 9, 21 / 9]) {
+    const view = new THREE.PerspectiveCamera(sceneVerticalFov(aspect, config.framing), aspect, .07, 115);
+    view.position.set(...config.position);
+    view.lookAt(...config.target);
+    view.updateMatrixWorld();
+    for (const point of doorPoints) {
+      const { x, y } = point.clone().project(view);
+      assert.ok(Math.abs(x) < .85 && Math.abs(y) < .85, String(aspect));
+    }
+  }
 });
 
 test('Home Decor waits for Play, runs a five-second opening, and opens the box once', async t => {

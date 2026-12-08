@@ -1,13 +1,13 @@
 {
-  "version": "fcb9ccf9c94681a99770c1096e54a1ffe91c60b677c3bd349d34623baa5e60e9",
+  "version": "755a8d235085ea4f84158011064e3d9027271ef90605a3a3164ceb1fbc73bc9a",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "373994ff7d58cc040c5c7a600a3f4308a6db930b492cf76eda026047c52fda29"
+      "revision": "797699b8c23a9702fc62b1ebdedd124b2b12fb66f892af01fceea099c7bf05db"
     },
     {
       "path": "./area-stats.json",
-      "revision": "1eb319478e95f774262631f3022be2f1061de04c248ed7358d440f07484cf26a"
+      "revision": "2682c3b322065714d0ac39dc4a8417b84f001f62f478c5ed5568faac5e72bfae"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -243,7 +243,7 @@
     },
     {
       "path": "./areas/home-decor/index.js",
-      "revision": "a0ef37f094f01b10324ba4bf0b6bd34a655b11707855063e9686e75881a427b9"
+      "revision": "4789eff20982f6d09c04a094d419ae56d83ee8afbc968f05b6fb84c0da44d56c"
     },
     {
       "path": "./areas/home-decor/kitchen-cabinet-snaps.js",
@@ -295,11 +295,15 @@
     },
     {
       "path": "./areas/home-decor/metadata.js",
-      "revision": "b633f06108655ebca7c44253aed70881dbc5a3f68793977dfb494212547058fa"
+      "revision": "5e0b0da0d8147448381c73ed5687b0b9efe6708b8c6fa0b28ef3df57a996c073"
     },
     {
       "path": "./areas/home-decor/room-layout.js",
       "revision": "415fa605e66025d2f83641f01db5202834056ef32d0cc38451838f2e970715a9"
+    },
+    {
+      "path": "./areas/home-decor/storage-bathroom-scene.js",
+      "revision": "757eaf91167147473c30d06ce26aababfc11fc35b424b08f8dc51bb2b0ab004e"
     },
     {
       "path": "./assets/icons/icon-192.png",

@@ -107,3 +107,10 @@ to z = -12 and half-width 17; fence and background vegetation sit outside it.
 Rabbit Hill uses the same 48° / 1.2× close-up framing, with an elevated
 play camera, rear bounds at z = -12 and maximum half-width 17. Terrain,
 trail, background fence and vegetation extend beyond the widened play area.
+
+### Home Decor Storage & Bathroom
+
+The scene uses a 12 × 6.8 indoor footprint and a higher, nearly frontal
+camera to fit both rooms and their front doorway outlines in landscape.
+A low cutaway divider preserves sightlines across both floors. The doorway
+outlines are decorative lines outside the placement bounds.
