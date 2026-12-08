@@ -3,7 +3,7 @@ import { createSoftShadows } from '../soft-shadows.js';
 const quarterTurn = Math.PI / 2;
 const turnDuration = 0.25;
 
-export function createFurniturePlacement(THREE, { scene, floor, template, placement, reducedMotion = () => false, onUse = () => {}, onChange = () => {}, floorId = 'room-floor' }) {
+export function createFurniturePlacement(THREE, { scene, floor, template, placement, reducedMotion = () => false, onUse = () => {}, onChange = () => {}, dropSnaps, floorId = 'room-floor' }) {
   const entries = [];
   let rotating = false;
   function item(id, name, home, footprint, build, { solid = true, shadow = true } = {}) {
@@ -45,6 +45,17 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
       return solid
         ? placement.resolve(object, point, { radius: size, margin: 0, maxSearch, constrainPosition, ignore: placement.residents ?? [] })
         : constrainPosition(point.clone());
+    }
+    function settle(point) {
+      for (const { position, turn } of dropSnaps?.(object, point, turnIndex()) ?? []) {
+        const size = dimensions(turn);
+        const bounded = constrain(position.clone(), size);
+        if (bounded.distanceToSquared(position) > 1e-10 ||
+            !placement.free(object, bounded, size, placement.residents ?? [])) continue;
+        return { position: bounded, turn, size };
+      }
+      const position = resolve(point);
+      return position ? { position } : null;
     }
     function rotate() {
       if (!object.visible || rotating) return false;
@@ -103,7 +114,16 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
       },
     };
     entries.push({
-      target, tapTarget, resolve, station,
+      target, tapTarget, station,
+      settle,
+      applyPlacement({ position, turn, size }) {
+        object.position.copy(position);
+        if (turn !== undefined) {
+          object.rotation.y = turn * quarterTurn;
+          Object.assign(currentFootprint, size);
+        }
+        object.updateMatrixWorld(true);
+      },
       shadow: shadow ? { object, rx: halfX, rz: halfZ, getYaw: () => object.rotation.y + model.rotation.y } : null,
       syncRotation() {
         const turn = turnIndex();
@@ -134,10 +154,10 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
       accepts: target => !rotating && byTarget.has(target),
       onDrop(target, { point }) {
         const entry = byTarget.get(target);
-        const result = entry?.resolve(point);
+        const result = entry?.settle(point);
         if (!result) return false;
         onChange(entry.station);
-        target.object.position.copy(result);
+        entry.applyPlacement(result);
         return true;
       },
     }];
