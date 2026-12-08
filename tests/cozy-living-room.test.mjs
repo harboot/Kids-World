@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createWorldManager } from '../core/world-manager.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { sceneVerticalFov } from '../core/scene-framing.js';
+import { createSceneIntro } from '../core/cinematic.js';
 import { createSceneRide } from '../core/scene-ride.js';
 import { createDragDrop } from '../core/drag-drop.js';
 import { createTapPicker } from '../core/tap-interactions.js';
@@ -32,27 +33,63 @@ test('Home Decor opens Cozy Living Room through the area registry', async t => {
   assert.equal(disposed, true);
 });
 
+test('Home Decor waits for Play, runs a five-second opening, and opens the box once', async t => {
+  const camera = new THREE.PerspectiveCamera();
+  const worlds = createWorldManager(THREE, { areas, camera });
+  t.after(() => worlds.unload());
+  const { sceneSession } = await worlds.load('home-decor');
+  const living = sceneSession.current;
+  let ready = 0;
+  let pose;
+  const intro = createSceneIntro({ setOpacity() {}, setPose: value => { pose = value; } });
+  const openBox = () => {
+    ready++;
+    assert.equal(createObjectQueue(living.objectQueue).current.id, 'door');
+  };
+  intro.mount(living, openBox);
+  assert.equal(intro.waiting, true);
+  intro.update(5);
+  assert.equal(ready, 0);
+  assert.equal(intro.start(), true);
+  intro.update(0);
+  assert.notDeepEqual(pose.position, living.config.position);
+  intro.update(4.5);
+  assert.deepEqual(pose.position, living.config.position);
+  assert.equal(ready, 1);
+  assert.equal(intro.active, true);
+  intro.update(0.5);
+  assert.equal(intro.active, false);
+  assert.equal(intro.waiting, false);
+  sceneSession.select(1);
+  sceneSession.select(0);
+  intro.mount(sceneSession.current, () => { ready++; });
+  assert.equal(intro.waiting, false);
+  assert.equal(ready, 2);
+});
+
 test('Cozy Bedroom loads independently and frames its floor across landscape ratios', async t => {
   const camera = new THREE.PerspectiveCamera();
   const worlds = createWorldManager(THREE, { areas, camera });
   t.after(() => worlds.unload());
   const { sceneSession } = await worlds.load('home-decor');
+  const livingCamera = sceneSession.current.config;
   const config = sceneSession.select(1);
   assert.equal(config.id, 'cozy-bedroom');
   assert.ok(config.renderScene.getObjectByName('Cozy Bedroom shell'));
   assert.equal(config.renderScene.getObjectByName('Cozy Living Room shell'), undefined);
 
-  for (const aspect of [4 / 3, 16 / 9, 21 / 9]) {
-    const view = new THREE.PerspectiveCamera(sceneVerticalFov(aspect, config.framing), aspect, 0.07, 115);
-    view.position.set(...config.position);
-    view.lookAt(...config.target);
+  function floorProjection(frame, aspect, depth) {
+    const view = new THREE.PerspectiveCamera(sceneVerticalFov(aspect, frame.framing), aspect, 0.07, 115);
+    view.position.set(...frame.position);
+    view.lookAt(...frame.target);
     view.updateMatrixWorld();
-    for (const x of [-4.5, 4.5]) {
-      for (const z of [-3.4, 3.4]) {
-        const corner = new THREE.Vector3(x, 0, z).project(view);
-        assert.ok(Math.abs(corner.x) < 0.85 && Math.abs(corner.y) < 0.85, String(aspect));
-      }
-    }
+    return [-4.5, 4.5].flatMap(x => [-depth, depth].map(z => new THREE.Vector3(x, 0, z).project(view)));
+  }
+  const width = corners => Math.max(...corners.map(point => point.x)) - Math.min(...corners.map(point => point.x));
+  for (const aspect of [4 / 3, 16 / 9, 21 / 9]) {
+    const corners = floorProjection(config, aspect, 3.4);
+    assert.ok(corners.every(({ x, y }) => Math.abs(x) < 0.85 && Math.abs(y) < 0.85), String(aspect));
+    assert.ok(width(corners) >= width(floorProjection(livingCamera, aspect, 3)), String(aspect));
   }
   assert.equal(sceneSession.select(0).id, 'cozy-living-room');
 });

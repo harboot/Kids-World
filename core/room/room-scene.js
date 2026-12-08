@@ -4,7 +4,7 @@ import { getQueueIndex } from '../scene-state.js';
 import { createRoomSurroundings } from './room-surroundings.js';
 import { createRoomEngine } from './room-engine.js';
 
-export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, isSceneRide = () => false, roomOptions = {}, surroundings = false, sceneOptions, createWalls, createCameras, createFurniture, createResidents, first = [], floorId }) {
+export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, isSceneRide = () => false, roomOptions = {}, surroundings = false, sceneOptions, intro, createWalls, createCameras, createFurniture, createResidents, first = [], floorId }) {
   const room = createRoomEngine(THREE, { ...roomOptions, scene });
   if (surroundings) createRoomSurroundings(THREE, { ...roomOptions, ...surroundings, scene });
   const { floor, enclosure, windowAssembly, doorway, sideFinish, rearFinish } = room;
@@ -31,6 +31,7 @@ export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, i
   }));
   const result = template.complete({
     ...furniture,
+    intro,
     tapTargets: [...furniture.tapTargets, ...walls.tapTargets, ...cameras, ...surfaceTaps],
     dragTargets: [...furniture.dragTargets, ...walls.dragTargets],
     dropZones: [...furniture.dropZones, ...walls.dropZones],

@@ -49,8 +49,8 @@ export function createCozyBedroomScene({ THREE, scene, reducedMotion, playCue })
     floorId: 'bedroom-floor',
     sceneOptions: {
       id: 'cozy-bedroom', title: 'Cozy Bedroom',
-      position: [7.95, 9.25, 11.85], target: [0, 0.92, 0],
-      framing: { verticalFov: 41, minVerticalFov: 41, fitNarrow: true },
+      position: [7.35, 8.75, 10.65], target: [0, 0.19, 0],
+      framing: { verticalFov: 38, minVerticalFov: 38, fitNarrow: true },
     },
   });
   const musicBox = bedroom.tapTargets.find(target => target.id === 'music-box');
