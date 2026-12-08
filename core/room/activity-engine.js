@@ -63,7 +63,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
   }
   function request(station, onlyActor) {
     const action = activities[station.id];
-    if (!action || !station.available() || reservations.has(station) ||
+    if (!action || (onlyActor && action.manual) || !station.available() || reservations.has(station) ||
         (action.kind === 'watch' && !station.on)) return false;
     return actors.some(actor => (!onlyActor || actor === onlyActor) &&
       action.names.includes(actor.name) && start(actor, station, action));
