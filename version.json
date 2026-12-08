@@ -1,13 +1,13 @@
 {
-  "version": "ed7cc3b47b74d211bc125deafaa109028bb715b7c5454949261ffc4789393efc",
+  "version": "90aac6edad7a2d3939f9f278f0786d45ac543fdfc9a0f0ac19af63d329463889",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "9d0aa4cb7ded463a34db39ec6127036d0dae6ad6a3ae2856ecbf6cde7ec596e3"
+      "revision": "373994ff7d58cc040c5c7a600a3f4308a6db930b492cf76eda026047c52fda29"
     },
     {
       "path": "./area-stats.json",
-      "revision": "56300104a016886eaf50c26aa118358799f409ab7d0c410a93b16b1fc291dcf4"
+      "revision": "6a49d36d5d1a4428a19eed68831e292fa109420a19ff40a290df9a309cdd5316"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -227,7 +227,11 @@
     },
     {
       "path": "./areas/home-decor/cozy-bedroom-scene.js",
-      "revision": "8c8fc884b108af8503873b8b6f0d9a2ed674366bfbb2a2bb94375bbd6953a1cf"
+      "revision": "a7a0412935ca59beff159b2bbb077f3ca601aa152b692aeeac6558ffca7ba8c6"
+    },
+    {
+      "path": "./areas/home-decor/cozy-kitchen-scene.js",
+      "revision": "a418dc70bf8261444040bffc58e63a8a1a85987315b5fa559c7128748a59ab2f"
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
@@ -239,7 +243,7 @@
     },
     {
       "path": "./areas/home-decor/index.js",
-      "revision": "ec583b7e778f4cb1c07290905b710605322f4ad9d8122fa8179ff70324574dc4"
+      "revision": "a0ef37f094f01b10324ba4bf0b6bd34a655b11707855063e9686e75881a427b9"
     },
     {
       "path": "./areas/home-decor/living-room-activities.js",
@@ -267,7 +271,11 @@
     },
     {
       "path": "./areas/home-decor/metadata.js",
-      "revision": "420af534ae34ddd889d4d2e80117be5d1fdf83ec529988bae6c7098e159bc86a"
+      "revision": "b633f06108655ebca7c44253aed70881dbc5a3f68793977dfb494212547058fa"
+    },
+    {
+      "path": "./areas/home-decor/room-layout.js",
+      "revision": "415fa605e66025d2f83641f01db5202834056ef32d0cc38451838f2e970715a9"
     },
     {
       "path": "./assets/icons/icon-192.png",

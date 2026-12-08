@@ -46,7 +46,7 @@ export const areaMetadata = {
     "loadingMessage": "Opening the house…",
     "canvasLabel": "3D cutaway rooms",
     "themeColor": "#efe2d0",
-    "sceneCount": 2,
+    "sceneCount": 3,
     "scenes": [
       {
         "id": "cozy-living-room",
@@ -55,6 +55,10 @@ export const areaMetadata = {
       {
         "id": "cozy-bedroom",
         "title": "Cozy Bedroom"
+      },
+      {
+        "id": "cozy-kitchen",
+        "title": "Cozy Kitchen"
       }
     ]
   }

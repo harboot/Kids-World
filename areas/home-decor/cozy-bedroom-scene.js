@@ -1,3 +1,4 @@
+import { roomCamera, roomLayout } from './room-layout.js';
 import { bedroomMusic, bedroomSounds, playBedroomSound } from './bedroom-audio.js';
 import { createRoomCameras } from '../../core/room/cctv.js';
 import { addBedroomLampPlacement } from './bedroom-lamp-placement.js';
@@ -9,10 +10,7 @@ import { createWallModels } from '../../core/room/wall-models.js';
 
 const roomOptions = {
   name: 'Cozy Bedroom shell',
-  width: 9,
-  depth: 6.8,
-  windowX: 2.45,
-  doorZ: 1.65,
+  ...roomLayout,
   wallPalette: [0xe0d4ea, 0xf1e5d5, 0xcddccf, 0xc7d8ea, 0xe9cdd6],
   floorPalette: [0xdcc1a6, 0xe1c8ad, 0xd7bba2, 0xe5ccb2, 0xdec2a8],
 };
@@ -58,8 +56,7 @@ export function createCozyBedroomScene({ THREE, scene, reducedMotion, playCue, s
     floorId: 'bedroom-floor',
     sceneOptions: {
       id: 'cozy-bedroom', title: 'Cozy Bedroom',
-      position: [7.35, 8.75, 10.65], target: [0, 0.19, 0],
-      framing: { verticalFov: 38, minVerticalFov: 38, fitNarrow: true },
+      ...roomCamera,
     },
   });
   bedroom.music = bedroomMusic;
