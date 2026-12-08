@@ -1,5 +1,5 @@
 {
-  "version": "9840d9b7522727178ca208f8071eff723e795c294ce03bb5ead84914ade5a970",
+  "version": "ba15732306b421b3688ed2ee5844300d6107ecfae11aa47beb7e7272bdf820b7",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "f003876e02d365b22ec9e945c2a120122227177dbb9a300ca271b2363f220dd4"
+      "revision": "92d302956baf06cd463ee78e12be088115b49bcad86395a8b13eca2fa4dfee76"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -207,7 +207,7 @@
     },
     {
       "path": "./areas/home-decor/bedroom-lamp-placement.js",
-      "revision": "abeedf488f14d03a3277df4fcf1cddf13cbd5319d41551974f52a6462d4b9947"
+      "revision": "16a3d94f243521ce9420591231013746c2f4fe76fcd7d9c999e609f11f467188"
     },
     {
       "path": "./areas/home-decor/bedroom-motion-toys.js",

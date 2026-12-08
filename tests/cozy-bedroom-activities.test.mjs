@@ -351,3 +351,29 @@ for (const reduced of [false, true]) {
     }
   });
 }
+
+test('cabinet supports any one of the four small objects, rejecting a second until freed', () => {
+  const { room, target } = bedroom();
+  const ids = ['bedside-lamp', 'music-box', 'wobble-penguin', 'space-rocket'];
+  const objects = ids.map(id => room.dragTargets.find(item => item.id === id));
+  const cabinet = target('nightstand').object;
+  const surface = room.dropZones.find(zone => zone.id === 'bedside-lamp-surfaces');
+  for (const object of objects) {
+    const top = cabinet.position.clone().setY(0.8);
+    assert.ok(surface.accepts(object));
+    assert.ok(surface.onDrop(object, { point: top }));
+    assert.deepEqual(object.object.position.toArray(), top.toArray());
+    for (const other of objects.filter(item => item !== object)) {
+      const before = other.object.position.clone();
+      assert.equal(other.constrainPosition(top.clone()), null);
+      assert.equal(surface.onDrop(other, { point: top }), false);
+      assert.equal(room.objectQueue.find(item => item.id === other.id).place(top.clone()), false);
+      assert.ok(other.object.position.equals(before));
+    }
+    cabinet.position.x += 0.1;
+    room.update(1 / 60);
+    assert.equal(object.object.position.x, cabinet.position.x);
+    assert.ok(surface.onDrop(object, { point: new THREE.Vector3(0, 0, 2) }));
+    assert.equal(object.object.position.y, 0);
+  }
+});
