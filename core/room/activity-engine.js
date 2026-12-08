@@ -30,9 +30,14 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
       const side = action.side + clearance;
       approaches.push([-side, 0.4], [side, 0.4]);
     }
-    for (const [x, z] of approaches) {
-      const candidate = new THREE.Vector3(x, 0, z)
-        .applyQuaternion(station.object.quaternion).add(station.object.position);
+    const candidates = (action.approaches ?? approaches).map(([x, z]) => ({
+      x, point: new THREE.Vector3(x, 0, z)
+        .applyQuaternion(station.object.quaternion).add(station.object.position),
+    }));
+    if (action.approaches) {
+      candidates.sort((a, b) => a.point.distanceToSquared(actor.root.position) - b.point.distanceToSquared(actor.root.position));
+    }
+    for (const { x, point: candidate } of candidates) {
       if (!navigator.clear(actor, candidate.x, candidate.z, true)) continue;
       const distance = Math.hypot(candidate.x - actor.root.position.x, candidate.z - actor.root.position.z);
       const route = distance < 0.09 ? [] : navigator.route(actor, candidate, { exact: true, dynamic: true });

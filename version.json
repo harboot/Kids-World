@@ -1,5 +1,5 @@
 {
-  "version": "0295fe94eb15ba4bbbc4130601072ff52c9203584ffe887830d95f7f9e107f6e",
+  "version": "b5664e56e148ec48dfbbc292ec6df0d0a43555768abe1865f7addfddc583d704",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5a3cda57901f624b1fd32c443258c74c3e0db085a570860cc43bd3daab345309"
+      "revision": "6e3e15bfc067859b84d15c4bc6e717b55fab73c2ba76d835d503a206d2637329"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -246,12 +246,16 @@
       "revision": "a0ef37f094f01b10324ba4bf0b6bd34a655b11707855063e9686e75881a427b9"
     },
     {
+      "path": "./areas/home-decor/kitchen-cabinet-snaps.js",
+      "revision": "52e3088214cbf9782333083b3e6b728fe095534fb49c36a391f4f64f28f8a7f3"
+    },
+    {
       "path": "./areas/home-decor/kitchen-fire.js",
       "revision": "c3bb3b8eabe3328b57b012795afe4c530f36339fe23f3f6f3bd2b30e62cb7a5d"
     },
     {
       "path": "./areas/home-decor/kitchen-furniture.js",
-      "revision": "0981ca7f4b6fe55895ccab4bddc01cf24afc328aa54fff5c9fcd5028881f4685"
+      "revision": "34302f1c4a3fc2d1798116c3caf00438be11dd62a9f2f7487dde44bb44775c7b"
     },
     {
       "path": "./areas/home-decor/kitchen-idle.js",
@@ -259,7 +263,7 @@
     },
     {
       "path": "./areas/home-decor/kitchen-residents.js",
-      "revision": "ae7b24f51ef6dd9ce0d950ea254de3f3d4863718a6c77fab5cba3a35c031035d"
+      "revision": "ecb1108ba0e41247216913f9a93b0c13cf7b2425affb03d8303761be8d65d497"
     },
     {
       "path": "./areas/home-decor/living-room-activities.js",
@@ -515,7 +519,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "402d62a8b289ab6289c171afea6ab999c3434bd3837ce028fd2b9f1eda590714"
+      "revision": "c0a3298b4ee564eab7aa0563b07180c3124332933c8e44f7da5c6ae91f876f58"
     },
     {
       "path": "./core/room/activity-library.js",
@@ -539,7 +543,7 @@
     },
     {
       "path": "./core/room/furniture-placement.js",
-      "revision": "1bccae6951c9c483fb03633f5a35321a5c00a1a1a237b64a95b9a009428541ed"
+      "revision": "2edab9254f315214c415b745061d3c8d9ee08257b7bd0529638d60a7f757fbd3"
     },
     {
       "path": "./core/room/resident-animations.js",

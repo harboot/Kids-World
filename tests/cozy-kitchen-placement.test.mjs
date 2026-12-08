@@ -30,6 +30,9 @@ test('Kitchen unpacks thirteen independently placed items and restores their lay
   assert.equal(fridge.onRotate(), true);
   assert.equal(fridge.object.rotation.y, Math.PI / 2);
   const fridgePosition = fridge.object.position.clone();
+  for (const name of ['Milk bottle', 'Juice carton', 'Food jar', 'Produce tray', 'Leftovers box', 'Fridge snack']) {
+    assert.ok(fridge.object.getObjectByName(name), name);
+  }
   world.selectScene(1);
   world.selectScene(2);
   const restored = visit.sceneSession.current;
@@ -72,6 +75,7 @@ test('Kitchen residents cook, read, sing and finish the fridge sequence', async 
   assert.equal(newspaper.visible, true);
 
   while (queue.current) placeNext();
+  tick(1);
   tap('dining-table');
   tick(7);
   assert.equal(dad.userData.activity, 'newspaper');
@@ -83,6 +87,10 @@ test('Kitchen residents cook, read, sing and finish the fridge sequence', async 
   tick(3);
   assert.deepEqual(mom.position.toArray(), cookingPosition.toArray());
   assert.equal(child.userData.activity, 'sing');
+  tick(.5);
+  const chair = kitchen.objectQueue.find(item => item.id === 'dining-chair-2').object;
+  const seat = chair.worldToLocal(child.children[0].getWorldPosition(new THREE.Vector3()));
+  assert.ok(seat.z > .18);
   assert.ok(notes.length > 0);
   tick(5);
   tap('fridge');
@@ -243,4 +251,61 @@ test('The kitchen family uses idle routines without starting an oven fire', asyn
   }
   assert.ok(seen.some(activities => activities.has('kitchen-chat')));
   assert.equal(scene.getObjectByName('Oven fire').visible, false);
+});
+
+test('Dad can collect the newspaper by approaching any side of the table', async t => {
+  const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera() });
+  t.after(() => world.unload());
+  const { sceneSession } = await world.load('home-decor', { sceneIndex: 2 });
+  const kitchen = sceneSession.current;
+  const dad = kitchen.config.renderScene.getObjectByName('Dad');
+  const queue = createObjectQueue(kitchen.objectQueue);
+  const table = queue.current.object;
+  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, 0) }), true);
+  const tableTap = kitchen.tapTargets.find(target => target.id === 'dining-table');
+  for (const [x, z] of [[0, 1.1], [0, -1.1], [1.35, 0], [-1.35, 0]]) {
+    dad.position.set(x, 0, z);
+    tableTap.onTap();
+    for (let frame = 0; frame < 52; frame++) world.update(1 / 60);
+    assert.equal(dad.userData.activity, 'fetch-paper');
+    assert.equal(table.getObjectByName('Folded newspaper').visible, false);
+    assert.equal(dad.getObjectByName('Held newspaper').visible, true);
+    assert.ok(x ? dad.position.x * x > 0 : dad.position.z * z > 0);
+    for (let frame = 0; frame < 30 * 60; frame++) world.update(1 / 60);
+    assert.equal(table.getObjectByName('Folded newspaper').visible, true);
+  }
+});
+
+test('Cabinets snap along both corner edges and detach as independent units', async t => {
+  const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera() });
+  t.after(() => world.unload());
+  const { sceneSession } = await world.load('home-decor', { sceneIndex: 2 });
+  const kitchen = sceneSession.current;
+  const queue = createObjectQueue(kitchen.objectQueue);
+  while (queue.current?.id !== 'empty-corner-cabinet') {
+    const item = queue.current;
+    const point = item.id === 'dining-table' ? new THREE.Vector3(-3.1, 0, 2.15) : item.object.position.clone();
+    assert.ok(queue.place(item, { point }));
+  }
+  const floor = kitchen.dropZones.find(zone => zone.id === 'kitchen-floor');
+  function drop(id, x, z) {
+    const target = kitchen.dragTargets.find(item => item.id === id);
+    assert.ok(floor.onDrop(target, { point: new THREE.Vector3(x, 0, z) }));
+    return target.object;
+  }
+  const corner = drop('corner-cabinet', 0, -.8);
+  assert.equal(corner.getObjectByName('Cabinet door'), undefined);
+  const rear = drop('blender-cabinet', 1.57, -1.04);
+  assert.ok(rear.position.distanceTo(new THREE.Vector3(1.45, 0, -1.1)) < 1e-9);
+  const side = drop('oven-cabinet', -.25, .74);
+  assert.ok(side.position.distanceTo(new THREE.Vector3(-.30, 0, .65)) < 1e-9);
+  assert.equal(side.rotation.y, Math.PI / 2);
+  const extension = drop('stove-cabinet', 2.7, -1);
+  assert.ok(extension.position.distanceTo(new THREE.Vector3(2.65, 0, -1.1)) < 1e-9);
+  const fixedPositions = [corner, side, extension].map(object => object.position.toArray());
+
+  drop('blender-cabinet', 2.6, .26);
+  assert.equal(rear.parent, corner.parent);
+  assert.deepEqual([corner, side, extension].map(object => object.position.toArray()), fixedPositions);
+  assert.ok(rear.position.distanceTo(new THREE.Vector3(1.45, 0, -1.1)) > .5);
 });

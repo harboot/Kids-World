@@ -1,7 +1,9 @@
+import { createKitchenCabinetSnaps } from './kitchen-cabinet-snaps.js';
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
 
 export function createKitchenFurniture(THREE, options) {
-  const { item, complete } = createFurniturePlacement(THREE, options);
+  const snaps = createKitchenCabinetSnaps(THREE);
+  const { item, complete } = createFurniturePlacement(THREE, { ...options, dropSnaps: snaps.candidates });
   const cube = new THREE.BoxGeometry();
   const cylinder = new THREE.CylinderGeometry(.5, .5, 1, 12);
   const fruit = new THREE.IcosahedronGeometry(.5, 1);
@@ -33,10 +35,10 @@ export function createKitchenFurniture(THREE, options) {
     }
   }
   function cabinet(id, name, home, furnish) {
-    item(id, name, home, [.61, .56], root => {
+    item(id, name, home, [.60, .55], root => {
       base(root, 1.12);
       doors(root, 1.12, 1);
-      part(root, 'Countertop', cream, [0, .95, 0], [1.2, .1, 1.04]);
+      part(root, 'Countertop', cream, [0, .95, 0], [1.2, .1, 1.1]);
       furnish(root);
     });
   }
@@ -46,7 +48,7 @@ export function createKitchenFurniture(THREE, options) {
       part(root, 'Table leg', wood, [x, .4, z], [.105, .8, .105]);
     }
     part(root, 'Tabletop', wood, [0, .85, 0], [1.7, .1, 1.24]);
-    const paper = part(root, 'Folded newspaper', 0xf0e8d7, [-.42, .914, .04], [.51, .025, .39]);
+    const paper = part(root, 'Folded newspaper', 0xf0e8d7, [-.24, .914, .13], [.51, .025, .39]);
     paper.rotation.y = -.16;
     for (const z of [-.115, -.06, 0, .06]) {
       part(paper, 'Print column', 0x918981, [0, .56, z / .39], [.59, .12, .036]);
@@ -78,6 +80,24 @@ export function createKitchenFurniture(THREE, options) {
     for (const y of [.07, .63, 1.42, 2.03]) {
       part(root, 'Fridge shelf', 0xece7db, [0, y, .04], [1.11, .14, 1.01]);
     }
+    // Stock both visible shelves and keep the interactive snack near the door.
+    for (const [x, color, name] of [[-.36, 0xeee7cf, 'Milk bottle'], [-.13, 0xb8d4b8, 'Yogurt drink']]) {
+      part(root, name, color, [x, .87, -.11], [.16, .34, .16], cylinder);
+      part(root, name + ' cap', 0x79a4a9, [x, 1.055, -.11], [.123, .032, .123], cylinder);
+    }
+    part(root, 'Juice carton', 0xe9a65e, [-.33, .855, .24], [.17, .3, .15]);
+    part(root, 'Juice carton label', 0xffe6b2, [-.33, .857, .318], [.12, .139, .009]);
+    part(root, 'Egg carton', 0xd9c6a3, [.27, .761, -.16], [.34, .12, .23]);
+    for (const [x, color] of [[.03, 0xd8846b], [.23, 0xb8a279], [.42, 0xc1d6a3]]) {
+      part(root, 'Food jar', color, [x, .832, .1], [.15, .26, .15], cylinder);
+      part(root, 'Jar cap', 0xf0e1bb, [x, .977, .1], [.165, .036, .165], cylinder);
+    }
+    part(root, 'Produce tray', 0x9db8ad, [-.25, .2, .15], [.47, .11, .41]);
+    for (const [x, z, color] of [[-.39, .21, 0xd97d4b], [-.23, .26, 0x79a471], [-.15, .08, 0x9eb578]]) {
+      part(root, 'Vegetable', color, [x, .291, z], [.16, .16, .17], fruit);
+    }
+    part(root, 'Leftovers box', 0xc4b2d1, [.28, .254, .17], [.34, .23, .28]);
+    part(root, 'Leftovers lid', 0xe3d2df, [.28, .38, .17], [.36, .035, .3]);
     part(root, 'Fridge snack', 0xd9a263, [.25, .744, .39], [.17, .096, .13]);
     const door = new THREE.Group();
     door.name = 'Fridge hinge';
@@ -88,11 +108,11 @@ export function createKitchenFurniture(THREE, options) {
     part(root, 'Freezer door', 0xf5e7cf, [0, 1.75, .6], [1.28, .62, .08]);
     part(root, 'Freezer handle', wood, [.42, 1.85, .653], [.06, .25, .03]);
   });
-  item('sink-cabinet', 'Double Cabinet with Sink', [2.4, -2.65], [.94, .56], root => {
+  item('sink-cabinet', 'Double Cabinet with Sink', [2.4, -2.65], [.92, .55], root => {
     base(root, 1.8);
     doors(root, 1.8, 2);
-    for (const x of [-.731, .731]) part(root, 'Countertop side', cream, [x, .95, 0], [.378, .1, 1.04]);
-    for (const z of [-.445, .445]) part(root, 'Countertop rim', cream, [0, .95, z], [1.084, .1, .15]);
+    for (const x of [-.731, .731]) part(root, 'Countertop side', cream, [x, .95, 0], [.378, .1, 1.1]);
+    for (const z of [-.46, .46]) part(root, 'Countertop rim', cream, [0, .95, z], [1.084, .1, .18]);
     part(root, 'Sink basin', metal, [0, .915, 0], [1.08, .03, .74]);
     part(root, 'Drain', dark, [0, .932, 0], [.09, .006, .09], cylinder);
     part(root, 'Faucet stem', metal, [0, 1.15, -.44], [.07, .3, .07]);
@@ -146,20 +166,19 @@ export function createKitchenFurniture(THREE, options) {
     part(root, 'Pot handle', dark, [.406, 1.265, .18], [.105, .04, .053]);
   });
   function cornerCabinet(root) {
-    base(root, 1.57, 0, -.31, .9);
-    base(root, .82, -.375, .4275, .575);
-    doors(root, .76, 1, -.375, .23);
-    part(root, 'Corner rear countertop', cream, [0, .95, -.33], [1.69, .1, .96]);
-    part(root, 'Corner return countertop', cream, [-.404, .95, .464], [.882, .1, .628]);
+    base(root, 1.7, 0, -.30, 1.1);
+    base(root, 1.1, -.30, .55, .6);
+    part(root, 'Corner rear countertop', cream, [0, .95, -.30], [1.7, .1, 1.1]);
+    part(root, 'Corner return countertop', cream, [-.30, .95, .55], [1.1, .1, .6]);
   }
-  item('corner-cabinet', 'Corner Cabinet with Fruit Basket', [-3.45, .32], [.86, .82], root => {
+  item('corner-cabinet', 'Corner Cabinet with Fruit Basket', [-3.45, .32], [.85, .85], root => {
     cornerCabinet(root);
     part(root, 'Woven fruit basket', 0xb28457, [-.38, 1.075, .17], [.49, .15, .45], cylinder);
     for (const [x, z, color] of [[-.51, .11, 0xd56c54], [-.33, .1, 0xe5a749], [-.38, .28, 0xa9b965]]) {
       part(root, x === -.51 ? 'Basket apple' : 'Fruit', color, [x, 1.19, z], [.17, .18, .17], fruit);
     }
   });
-  item('empty-corner-cabinet', 'Empty Corner Cabinet', [3.5, 1.32], [.86, .82], cornerCabinet);
+  item('empty-corner-cabinet', 'Empty Corner Cabinet', [3.5, 1.32], [.85, .85], cornerCabinet);
   item('trash-bin', 'Trash Bin', [3.35, -.72], [.31, .31], root => {
     part(root, 'Bin body', 0x87999b, [0, .29, 0], [.54, .58, .54], cylinder);
     part(root, 'Bin opening', 0x4d5958, [0, .583, 0], [.49, .016, .49], cylinder);
@@ -172,6 +191,13 @@ export function createKitchenFurniture(THREE, options) {
     return open => { hinge.rotation.x = open ? -1.17 : 0; };
   });
   const furniture = complete();
+  const widths = new Map([
+    ['sink-cabinet', .92], ['blender-cabinet', .60], ['oven-cabinet', .60], ['stove-cabinet', .60],
+  ]);
+  for (const { id, object } of furniture.stations) {
+    if (widths.has(id)) snaps.registerStraight(object, widths.get(id));
+    else if (id === 'corner-cabinet' || id === 'empty-corner-cabinet') snaps.registerCorner(object);
+  }
   const bin = furniture.stations.find(station => station.id === 'trash-bin');
   const binTap = furniture.tapTargets.find(target => target.id === bin.id);
   binTap.onTap = () => {

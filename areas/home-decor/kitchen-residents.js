@@ -4,6 +4,13 @@ import { createResidentPerson } from '../../core/room/resident-animations.js';
 import { createResidentEngine } from '../../core/room/resident-engine.js';
 import { createHomeDecorChild, createHomeDecorMom } from './living-room-residents.js';
 
+const tableApproaches = [
+  [0, 1.06], [-.57, 1.06], [.57, 1.06],
+  [0, -1.06], [-.57, -1.06], [.57, -1.06],
+  [-1.28, 0], [-1.28, .42], [-1.28, -.42],
+  [1.28, 0], [1.28, .42], [1.28, -.42],
+];
+
 const dadProfile = {
   version: 1, id: 'kitchen-dad',
   body: { preset: 'normal', height: 1.78, headSize: 1.08 },
@@ -120,6 +127,7 @@ export function createKitchenResidents(THREE, options) {
     joint(dad, 'rightShoulder').rotation.x -= (pickup ? 1.16 : .71) * blend;
     joint(dad, 'rightElbow').rotation.x -= (pickup ? .18 : .89) * blend;
     joint(dad, 'head').rotation.x += .23 * blend;
+    if (pickup) joint(dad, 'chest').rotation.x += .27 * blend;
     if (use?.kind === 'newspaper') {
       joint(dad, 'leftShoulder').rotation.x -= .65 * blend;
       joint(dad, 'leftElbow').rotation.x -= .86 * blend;
@@ -216,7 +224,7 @@ export function createKitchenResidents(THREE, options) {
   }
   function drink(name, serving, next) {
     return residents.requestAction(blender, {
-      kind: 'drink-juice', names: [name], front: .52, side: .62, lateral: [-.45, .45],
+      kind: 'drink-juice', names: [name], front: .82, side: .62, lateral: [-.54, .54],
       faceStation: true, seconds: 3.2,
       onUpdate({ time }) { if (time >= .55) serving.visible = false; },
       onEnd({ time }) {
@@ -238,7 +246,7 @@ export function createKitchenResidents(THREE, options) {
     const nearest = [...chairs].sort((a, b) => a.object.position.distanceToSquared(dad.root.position) -
       b.object.position.distanceToSquared(dad.root.position));
     if (nearest.some(chair => residents.requestAction(chair, { ...action, front: .42, seat: .56, seatZ: -.02 }))) return;
-    if (!residents.requestAction(table, action)) returnPaper();
+    if (!residents.requestAction(table, { ...action, approaches: tableApproaches })) returnPaper();
   }
   const readingAction = {
     kind: 'newspaper', names: ['Dad'], front: .65, side: .87, lateral: [-.6, .6],
@@ -246,7 +254,7 @@ export function createKitchenResidents(THREE, options) {
   };
   const melody = [67, 69, 72, 72, 74, 72, 69, 67, 64, 67];
   const song = {
-    kind: 'sing', names: ['Child'], front: .42, side: .4, seat: .56, seatZ: -.02, seconds: 5.3, manual: true,
+    kind: 'sing', names: ['Child'], front: .42, side: .4, seat: .56, seatZ: .22, seconds: 5.3, manual: true,
     onUpdate(activity) {
       const index = Math.floor(activity.time / .43);
       const pitch = melody[index];
@@ -261,7 +269,7 @@ export function createKitchenResidents(THREE, options) {
   };
   const activities = {
     'dining-table': {
-      kind: 'fetch-paper', names: ['Dad'], front: .65, side: .87, lateral: [-.6, .6],
+      kind: 'fetch-paper', names: ['Dad'], approaches: tableApproaches,
       faceStation: true, seconds: .95, manual: true,
       onUpdate({ time }) {
         if (time < .52) return;
