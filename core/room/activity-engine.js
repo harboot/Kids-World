@@ -41,7 +41,8 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     actor.path = path;
     actor.goal = goal;
     const yaw = station.object.rotation.y;
-    const seatPoint = new THREE.Vector3(seatX, 0, action.kind === 'nap' ? 0.08 : 0.12)
+    const seatZ = action.seatZ ?? (action.kind === 'nap' ? 0.08 : 0.12);
+    const seatPoint = new THREE.Vector3(seatX, 0, seatZ)
       .applyQuaternion(station.object.quaternion).add(station.object.position);
     actor.activity = {
       ...action, station, goal, seatPoint, time: 0, approachTime: 0, blend: 0, arrived: false,
@@ -93,7 +94,8 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
       const { root } = actor;
       visualOffset.copy(activity.seatPoint).sub(root.position);
       visualOffset.applyAxisAngle(up, -root.rotation.y).multiplyScalar(activity.blend);
-      if (activity.kind === 'hide' || activity.kind === 'nap') visualOffset.y = activity.seat * activity.blend;
+      if (activity.kind === 'hide' || activity.kind === 'nap' || activity.kind === 'recline') visualOffset.y = activity.seat * activity.blend;
+      if (activity.kind === 'recline') actor.visual.rotation.x = -Math.PI / 2 * activity.blend;
       actor.visual.position.copy(visualOffset);
     }
     if (activity.kind === 'rock') {
