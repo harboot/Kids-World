@@ -66,10 +66,10 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
       return THREE.MathUtils.euclideanModulo(Math.round(Math.atan2(facing.x, facing.z) / quarterTurn), 4);
     }
     const constrainPosition = point => constrain(point, currentFootprint);
-    function resolve(point, size = currentFootprint, maxSearch = 0.45) {
+    function resolve(point, size = currentFootprint, maxSearch = 1.5) {
       const constrainPosition = candidate => constrain(candidate, size);
       return solid
-        ? placement.resolve(object, point, { radius: size, margin: 0, maxSearch, constrainPosition })
+        ? placement.resolve(object, point, { radius: size, margin: 0, maxSearch, constrainPosition, ignore: placement.residents ?? [] })
         : constrainPosition(point.clone());
     }
     function rotate() {
@@ -84,7 +84,7 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
       const sweepSize = { halfX: sweep, halfZ: sweep };
       const animate = !reducedMotion() && position.equals(object.position) &&
         constrain(position.clone(), sweepSize).equals(position) &&
-        (!solid || placement.free(object, position, sweepSize));
+        (!solid || placement.free(object, position, sweepSize, placement.residents ?? []));
       onChange(station);
       object.position.copy(position);
       object.rotation.y = next * quarterTurn;
@@ -106,7 +106,6 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
     const target = {
       id, sceneId: template.config.id, object, dragSurface: floor, constrainPosition,
       stableSurfaceDrag: 'floor',
-      acceptDragPosition: point => !solid || placement.free(object, point, currentFootprint),
       enabled: () => !rotating,
       onDragState(dragging) {
         moving = dragging;
@@ -324,9 +323,9 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
     sceneId: template.config.id,
     object: floor,
     accepts: target => !rotating && byTarget.has(target),
-    onDrop(target, { point, stable = false }) {
+    onDrop(target, { point }) {
       const entry = byTarget.get(target);
-      const result = entry?.resolve(point, undefined, stable ? 0 : undefined);
+      const result = entry?.resolve(point);
       if (!result) return false;
       onChange(entry.station);
       target.object.position.copy(result);

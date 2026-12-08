@@ -120,6 +120,7 @@ export function createLivingRoomResidents(THREE, { scene, template, placement, s
       poseDt: 0, poseTravel: 0, shouldPose: createAnimationDistanceGate(),
     };
   });
+  placement.residents = actors.map(actor => actor.root);
   const { minZ, maxZ, maxHalfWidth: halfX } = template.arena;
   const heightAt = () => 0;
   const navigator = createAnimalNavigator(THREE, {
