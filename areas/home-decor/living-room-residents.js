@@ -1,9 +1,7 @@
-import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
-import { createNpcWalk } from '../../core/humanoid/walk.js';
 import { createLivingRoomCat } from './living-room-cat.js';
-import { createResidentProps, furnitureActivities } from './living-room-activities.js';
+import { furnitureActivities } from './living-room-activities.js';
 
-const handActions = new Set(['read', 'tea', 'water', 'play', 'toys']);
+import { createResidentPerson } from '../../core/room/resident-animations.js';
 
 const grownup = {
   version: 1, id: 'living-room-mom',
@@ -31,53 +29,6 @@ const youngster = {
   },
 };
 
-function createPerson(THREE, config) {
-  const rig = createHumanoidCharacter(config);
-  const root = new THREE.Group();
-  const visual = new THREE.Group();
-  root.add(visual);
-  visual.add(rig.root);
-  const walk = createNpcWalk(rig);
-  const joint = name => rig.joints.get(name);
-  const head = joint('head');
-  const headRest = head.rotation.clone();
-  const hips = joint('hips');
-  const hipHeight = hips.position.y;
-  const legs = ['left', 'right'].map(side => ({
-    hip: joint(side + 'Hip'), knee: joint(side + 'Knee'), ankle: joint(side + 'Ankle'),
-  }));
-  const arm = joint('rightShoulder'), elbow = joint('rightElbow');
-  const showProp = createResidentProps(THREE, rig.sockets, config === youngster);
-  let facing = 0;
-  return {
-    root, visual,
-    pose(distance, dt, time, still, use) {
-      const { weight } = walk.update(distance, dt, { still: still || !!use });
-      const scan = still || use ? 0 : Math.sin(time * 1.7) * 0.48 * (1 - weight);
-      facing = THREE.MathUtils.lerp(facing, scan, 1 - Math.exp(-dt * 7));
-      head.rotation.set(headRest.x, headRest.y + facing, headRest.z);
-      showProp(use?.kind, use?.kind === 'water' ? 0.5 * use.blend : 0);
-      if (!use) return;
-      const { kind, seat, blend, time: t } = use;
-      const low = kind === 'watch' || kind === 'play';
-      if (seat || low) {
-        const height = seat || 0.26;
-        hips.position.y = THREE.MathUtils.lerp(hipHeight, height + 0.055, blend);
-        for (const { hip, knee, ankle } of legs) {
-          hip.rotation.x = -1.52 * blend;
-          knee.rotation.x = (low ? 2.12 : 1.49) * blend;
-          ankle.rotation.x = -0.35 * blend;
-        }
-      }
-      if (handActions.has(kind)) {
-        arm.rotation.x -= (kind === 'tea' ? 0.92 : 0.67) * blend;
-        elbow.rotation.x -= (0.77 + 0.15 * Math.sin(t * 3)) * blend;
-        head.rotation.x += (kind === 'tea' ? 0.07 : 0.24) * blend;
-      }
-    },
-  };
-}
-
 function createPet(THREE) {
   const cat = createLivingRoomCat(THREE);
   const root = new THREE.Group(), visual = new THREE.Group();
@@ -98,8 +49,8 @@ import { createResidentEngine } from '../../core/room/resident-engine.js';
 
 export function createLivingRoomResidents(THREE, { scene, template, placement, stations = [], reducedMotion = () => false }) {
   const actors = [
-    { ...createPerson(THREE, grownup), name: 'Mom', radius: 0.28, speed: 0.86, home: [-3.7, 0.27], delay: 0.8 },
-    { ...createPerson(THREE, youngster), name: 'Child', radius: 0.24, speed: 0.98, home: [1.64, -1.25], delay: 1.7 },
+    { ...createResidentPerson(THREE, grownup), name: 'Mom', radius: 0.28, speed: 0.86, home: [-3.7, 0.27], delay: 0.8 },
+    { ...createResidentPerson(THREE, youngster, { child: true }), name: 'Child', radius: 0.24, speed: 0.98, home: [1.64, -1.25], delay: 1.7 },
     { ...createPet(THREE), name: 'Cat', radius: 0.57, speed: 0.73, home: [3.75, 1.8], delay: 2.3 },
   ];
   const waypoints = [
