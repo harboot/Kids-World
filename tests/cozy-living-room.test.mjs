@@ -9,6 +9,13 @@ import { createTapPicker } from '../core/tap-interactions.js';
 import { areas } from '../game.js';
 import { createCozyLivingRoomScene } from '../areas/home-decor/cozy-living-room-scene.js';
 
+function advanceTo(queue, id) {
+  while (queue.current && queue.current.id !== id) {
+    assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
+  }
+  assert.equal(queue.current?.id, id);
+}
+
 test('Home Decor opens Cozy Living Room through the area registry', async t => {
   const camera = new THREE.PerspectiveCamera();
   const worlds = createWorldManager(THREE, { areas, camera, services: { reducedMotion: () => false } });
@@ -51,13 +58,15 @@ test('the box places floor furniture and wall models in order and reuses floor c
   assert.equal(queue.remaining, 17);
   assert.ok(objectQueue.every(item => !item.object.visible));
   const hit = (point) => ({ point });
+  assert.deepEqual(objectQueue.slice(0, 3).map(item => item.id), ['door', 'curtains', 'wall-painting']);
   assert.equal(queue.place(objectQueue[1], hit(homes[1])), false);
-  assert.equal(queue.place(queue.current, hit(homes[0])), true);
-  assert.equal(queue.place(queue.current, hit(homes[0])), false);
+  advanceTo(queue, 'sofa');
+  assert.equal(queue.place(queue.current, hit(homes[3])), true);
+  assert.equal(queue.place(queue.current, hit(homes[3])), false);
   assert.equal(queue.current.id, 'armchair');
   assert.equal(queue.current.object.visible, false);
 
-  for (let i = 1; i < homes.length; i++) {
+  for (let i = 4; i < homes.length; i++) {
     const item = queue.current;
     assert.equal(queue.place(item, hit(homes[i])), true, item.id);
     assert.ok(item.object.visible);
@@ -68,7 +77,7 @@ test('the box places floor furniture and wall models in order and reuses floor c
   const [sofa, armchair, table, rug] = dragTargets;
   const [floor] = dropZones;
   assert.equal(floor.onDrop(sofa, hit(armchair.object.position.clone())), false);
-  assert.deepEqual(sofa.object.position.toArray(), homes[0].toArray());
+  assert.deepEqual(sofa.object.position.toArray(), homes[3].toArray());
   const corner = sofa.constrainPosition(new THREE.Vector3(100, 0, 100));
   assert.deepEqual(corner.toArray(), [4.4 - 1.23, 0, 2.9 - 0.53]);
   assert.equal(floor.onDrop(sofa, hit(new THREE.Vector3(100, 0, 0.45))), true);
@@ -84,6 +93,7 @@ test('reopening Home Decor restores the current box item and placed furniture', 
   t.after(() => worlds.unload());
   const visit = await worlds.load('home-decor');
   const queue = createObjectQueue(visit.sceneSession.current.objectQueue);
+  advanceTo(queue, 'sofa');
   const position = new THREE.Vector3(0, 0, 1);
   assert.equal(queue.place(queue.current, { point: position }), true);
   worlds.unload();
@@ -92,9 +102,9 @@ test('reopening Home Decor restores the current box item and placed furniture', 
   const entries = reopened.sceneSession.current.objectQueue;
   const restored = createObjectQueue(entries);
   assert.equal(restored.current.id, 'armchair');
-  assert.equal(entries[0].object.visible, true);
-  assert.deepEqual(entries[0].object.position.toArray(), position.toArray());
-  assert.ok(entries.slice(1).every(item => !item.object.visible));
+  assert.ok(entries.slice(0, 4).every(item => item.object.visible));
+  assert.deepEqual(entries[3].object.position.toArray(), position.toArray());
+  assert.ok(entries.slice(4).every(item => !item.object.visible));
 });
 
 test('rotation cycles four orientations, fits a long sofa inside the wall, and restores its drag footprint', () => {
@@ -104,6 +114,7 @@ test('rotation cycles four orientations, fits a long sofa inside the wall, and r
   const [dragSofa] = room.dragTargets;
   const angle = Math.PI / 2;
   assert.equal(sofa.onRotate(), false);
+  advanceTo(queue, 'sofa');
   assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, -9) }), true);
   assert.equal(sofa.object.position.z, -2.9 + 0.53);
   for (const turn of [1, 2, 3, 0]) {
@@ -119,6 +130,7 @@ test('turning snaps around nearby furniture, or rejects a blocked turn without c
   const createRoom = z => {
     const room = createCozyLivingRoomScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
     const queue = createObjectQueue(room.objectQueue);
+    advanceTo(queue, 'sofa');
     assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, 0) }), true);
     assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, z) }), true);
     return room;
@@ -142,6 +154,7 @@ test('a clear turn animates for a quarter second and restores its committed faci
   const visit = await worlds.load('home-decor');
   const room = visit.sceneSession.current;
   const queue = createObjectQueue(room.objectQueue);
+  advanceTo(queue, 'sofa');
   assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, 0) }), true);
   const [sofa] = room.tapTargets;
   const model = sofa.object.children[0];
@@ -174,6 +187,7 @@ test('residents walk around a newly placed obstacle and keep clear of one anothe
   for (let frame = 0; frame < 57; frame++) room.update(dt);
   assert.ok(actors[0].position.x > starts[0].x);
 
+  advanceTo(queue, 'sofa');
   const sofa = queue.current.object;
   assert.equal(queue.place(queue.current, { point: new THREE.Vector3(-1.6, 0, 0.35) }), true);
   const farthest = [0, 0, 0];
@@ -200,6 +214,7 @@ test('furniture preview leaves the previous collision position active until the 
   const mom = room.config.renderScene.getObjectByName('Mom');
   const queue = createObjectQueue(room.objectQueue);
   const start = mom.position.clone();
+  advanceTo(queue, 'sofa');
   assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, 0) }), true);
   const [sofa] = room.dragTargets;
   sofa.onDragState(true);
@@ -237,7 +252,7 @@ test('wall pieces stay in the box until mounted, and the window glass and curtai
   const room = createCozyLivingRoomScene({ THREE, scene });
   const homes = room.objectQueue.map(item => item.object.position.clone());
   const queue = createObjectQueue(room.objectQueue);
-  for (const home of homes.slice(0, 12)) assert.ok(queue.place(queue.current, { point: home }));
+  advanceTo(queue, 'curtains');
   room.update(1 / 60);
   const window = queue.current;
   assert.equal(window.id, 'curtains');
@@ -245,10 +260,10 @@ test('wall pieces stay in the box until mounted, and the window glass and curtai
   assert.equal(window.requireSurfaceHit, true);
   assert.equal(scene.getObjectByName('Window and curtains placement outline').visible, true);
   assert.equal(queue.place(window, { point: new THREE.Vector3(0, 0, 0) }), false);
-  assert.ok(queue.place(window, { point: homes[12] }));
+  assert.ok(queue.place(window, { point: homes[1] }));
   room.update(1 / 60);
   assert.equal(scene.getObjectByName('Window and curtains placement outline').visible, false);
-  assert.equal(scene.getObjectByName('Door placement outline').visible, true);
+  assert.equal(scene.getObjectByName('Landscape Painting placement outline').visible, true);
   assert.ok(window.object.getObjectByName('Window backdrop'));
   assert.ok(window.object.getObjectByName('Window curtains'));
   const tap = room.tapTargets.find(target => target.id === window.id);
@@ -270,7 +285,7 @@ test('wall pieces stay in the box until mounted, and the window glass and curtai
   tapPart('Curtain pleat');
   assert.equal(panel.scale.x, 1);
 
-  for (const home of homes.slice(13)) assert.ok(queue.place(queue.current, { point: home }));
+  for (const home of homes.slice(2)) assert.ok(queue.place(queue.current, { point: home }));
   const photo = room.tapTargets.find(target => target.id === 'wall-photo');
   photo.onTap();
   assert.equal(photo.object.getObjectByName('Cat portrait').parent.visible, true);
@@ -282,24 +297,78 @@ test('wall pieces stay in the box until mounted, and the window glass and curtai
 });
 
 test('the two CCTV feeds hold their viewpoints and BACK restores the exact play pose', () => {
-  const camera = new THREE.PerspectiveCamera(37, 16 / 9);
+  const camera = new THREE.PerspectiveCamera(76, 16 / 9);
   const labels = [];
   const ride = createSceneRide(THREE, { camera, setActive: (active, label) => labels.push([active, label]) });
-  const room = createCozyLivingRoomScene({ THREE, scene: new THREE.Scene(), startSceneRide: options => ride.start(options) });
+  const scene = new THREE.Scene();
+  const room = createCozyLivingRoomScene({
+    THREE, scene, startSceneRide: options => ride.start(options), isSceneRide: () => ride.active,
+  });
+  const enclosure = scene.getObjectByName('CCTV room enclosure');
+  const ray = new THREE.Raycaster();
   camera.position.set(...room.config.position);
   camera.lookAt(...room.config.target);
   const start = camera.position.clone(), rotation = camera.quaternion.clone();
   const viewpoints = [];
   for (const target of room.tapTargets.filter(target => target.id.startsWith('cctv-'))) {
     assert.equal(target.onTap(), true);
+    ride.update(1 / 60);
+    room.update(1 / 60);
+    assert.equal(enclosure.visible, true);
+    assert.ok(camera.position.distanceTo(start) > 5, 'the camera cuts inside on the first frame');
+    enclosure.updateWorldMatrix(true, true);
+    ray.setFromCamera(new THREE.Vector2(0, 0.94), camera);
+    assert.equal(ray.intersectObject(enclosure, true)[0]?.object.name, 'CCTV ceiling');
     for (let i = 0; i < 600; i++) ride.update(1 / 60);
     assert.equal(ride.active, true);
     viewpoints.push(camera.position.clone());
     ride.cancel();
+    room.update(1 / 60);
+    assert.equal(enclosure.visible, false);
     assert.ok(camera.position.equals(start));
     assert.ok(camera.quaternion.equals(rotation));
   }
   assert.equal(viewpoints.length, 2);
   assert.ok(viewpoints[0].distanceTo(viewpoints[1]) > 6);
   assert.deepEqual(labels, [[true, 'CCTV 01'], [false, undefined], [true, 'CCTV 02'], [false, undefined]]);
+});
+
+test('both cutaway walls cycle five independent paint colors and restore the saved pair', () => {
+  const scene = new THREE.Scene();
+  let watching = false;
+  const room = createCozyLivingRoomScene({ THREE, scene, isSceneRide: () => watching });
+  const [side, rear] = ['side-wall-color', 'rear-wall-color'].map(id => room.tapTargets.find(target => target.id === id));
+  const color = target => target.object.children[0].material.color.getHex();
+  const originalRear = color(rear);
+  for (const target of [side, rear]) {
+    const original = color(target), seen = new Set();
+    for (let i = 0; i < 5; i++) {
+      target.onTap();
+      seen.add(color(target));
+      assert.ok(target.object.children.every(panel => panel.material.color.getHex() === color(target)));
+    }
+    assert.equal(seen.size, 5);
+    assert.equal(color(target), original);
+  }
+  side.onTap();
+  assert.equal(color(rear), originalRear);
+  const saved = room.captureState();
+  const expected = color(side);
+  side.onTap();
+  rear.onTap();
+  room.restoreState(saved);
+  assert.equal(color(side), expected);
+  assert.equal(color(rear), originalRear);
+
+  const enclosure = scene.getObjectByName('CCTV room enclosure');
+  assert.equal(enclosure.visible, false);
+  watching = true;
+  room.update(1 / 60);
+  assert.equal(enclosure.visible, true);
+  assert.ok(enclosure.getObjectByName('CCTV ceiling'));
+  assert.equal(enclosure.getObjectByName('CCTV right wall').material.color.getHex(), color(side));
+  assert.equal(enclosure.getObjectByName('CCTV front wall').material.color.getHex(), color(rear));
+  watching = false;
+  room.update(1 / 60);
+  assert.equal(enclosure.visible, false);
 });
