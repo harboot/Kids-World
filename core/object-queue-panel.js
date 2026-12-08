@@ -2,7 +2,7 @@ import { createObjectQueue } from './object-queue.js';
 import { createTutorialEngine, rectCenter } from './tutorial.js';
 
 /** A single real 3D drag proxy in the active scene; the queued root stays hidden until accepted. */
-export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,onAccepted=()=>{}}){
+export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,guideEnabled=()=>true,onAccepted=()=>{}}){
   const box=game.querySelector('#object-queue'),preview=game.querySelector('#object-queue-preview'),
     hand=game.querySelector('#object-queue-hand');
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),guidePoint=new THREE.Vector3(),listeners=new AbortController();
@@ -70,9 +70,9 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     proxy.position.copy(proxy.parent.worldToLocal(point.clone()));
     proxy.visible=true;proxy.updateMatrixWorld(true);view.invalidate();
   }
-  const needsGuide=()=>tutorialOptions!==false&&Boolean(entries&&queue?.current&&queue.remaining===entries.length);
+  const needsGuide=()=>tutorialOptions!==false&&Boolean(entries&&queue?.current);
   function hint(){
-    if(!needsGuide()||tutorial.running||press||!enabled())return;
+    if(!needsGuide()||tutorial.running||press||!enabled()||!guideEnabled())return;
     const item=queue.current;
     tutorial.start({
       ...tutorialOptions,gesture:'drag',resolvePoints(){
@@ -85,7 +85,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
         if (Math.abs(guidePoint.x) > 1 || Math.abs(guidePoint.y) > 1 || Math.abs(guidePoint.z) > 1) return null;
         return { from, to: { x: b.left + (guidePoint.x + 1) * b.width / 2, y: b.top + (1 - guidePoint.y) * b.height / 2 } };
       },
-      enabled:()=>enabled()&&!press,completed:()=>queue?.current!==item,
+      enabled:()=>enabled()&&guideEnabled()&&!press,completed:()=>queue?.current!==item,
     });
   }
   box.addEventListener('pointerdown',event=>{
@@ -104,5 +104,5 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     if(hit&&queue.place(item,hit)){onAccepted(item);view.invalidate();}
   },opts);
   for(const name of ['pointercancel','lostpointercapture'])box.addEventListener(name,event=>{if(press?.id===event.pointerId)cancel();},opts);
-  return {mount,cancel,hint,dispose(){cancel();queue?.close();mount();listeners.abort();},get dragging(){return press!==null;},get guiding(){return tutorial.running||needsGuide();}};
+  return {mount,cancel,hint,dispose(){cancel();queue?.close();mount();listeners.abort();},get dragging(){return press!==null;},get guiding(){return tutorial.running;}};
 }
