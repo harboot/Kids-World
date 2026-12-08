@@ -15,6 +15,7 @@ export function createResidentPerson(THREE, config, { child = false } = {}) {
   const head = joint('head');
   const headRest = head.rotation.clone();
   const hips = joint('hips');
+  const chest = joint('chest');
   const hipHeight = hips.position.y;
   const legs = ['left', 'right'].map(side => ({
     hip: joint(side + 'Hip'), knee: joint(side + 'Knee'), ankle: joint(side + 'Ankle'),
@@ -41,6 +42,21 @@ export function createResidentPerson(THREE, config, { child = false } = {}) {
           knee.rotation.x = (low ? 2.12 : 1.49) * blend;
           ankle.rotation.x = -0.35 * blend;
         }
+      }
+      if (kind === 'wipe') {
+        const sweep = Math.sin(t * 5);
+        hips.position.y = hipHeight - 0.14 * blend;
+        for (const { hip, knee, ankle } of legs) {
+          hip.rotation.x = -0.25 * blend;
+          knee.rotation.x = 0.5 * blend;
+          ankle.rotation.x = -0.25 * blend;
+        }
+        chest.rotation.x += 0.95 * blend;
+        chest.rotation.y += 0.12 * sweep * blend;
+        arm.rotation.x -= (0.42 + 0.16 * Math.cos(t * 5)) * blend;
+        arm.rotation.z += 0.28 * sweep * blend;
+        elbow.rotation.x -= 0.22 * blend;
+        head.rotation.x += 0.18 * blend;
       }
       if (handActions.has(kind)) {
         arm.rotation.x -= (kind === 'tea' ? 0.92 : 0.67) * blend;
