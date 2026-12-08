@@ -21,6 +21,14 @@ export function createObjectPlacement(THREE, constrain) {
     }
     return true;
   }
+  function blockers(object,p,footprint=entries.get(object)?.shape??.3,ignore=[]){
+    const own=shape(footprint), result=[];
+    for(const [other,e] of entries){
+      if(other===object||ignore.includes(other)||!other.visible)continue;
+      if(e.positions().some(q=>overlap(own,e.shape,p.x-q.x,p.z-q.z)))result.push(other);
+    }
+    return result;
+  }
   function resolve(object,point,{radius,margin,ignore=[],maxSearch=2.8,constrainPosition=constrain}={}){
     const own=radius===undefined?(entries.get(object)?.shape??shape(.3)):shape(radius);
     const m=margin??extent(own)*.65;
@@ -36,7 +44,7 @@ export function createObjectPlacement(THREE, constrain) {
     }
     return null;
   }
-  return {register,free,resolve,unregister:object=>entries.delete(object),clear:()=>entries.clear()};
+  return {register,free,resolve,blockers,unregister:object=>entries.delete(object),clear:()=>entries.clear()};
 }
 
 /** Ground constraint with scene-specific horizontal bounds and sampled height. */
