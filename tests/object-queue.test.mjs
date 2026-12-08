@@ -76,7 +76,7 @@ test('HUD drags the current preview, rejects outside drop, hides on final placem
 });
 
 
-test('hand tutorial repeats three gestures then rests five seconds until first accepted drop',()=>{
+test('hand tutorial repeats three gestures then rests five seconds for every queued item until accepted',()=>{
   const {scene,items}=fixture();
   class Element extends EventTarget {hidden=true;width=1;height=1;style={};setAttribute(){}getBoundingClientRect(){return {left:20,top:340,width:100,height:100};}}
   const game=new Element(),elements=new Map();
@@ -108,6 +108,10 @@ test('hand tutorial repeats three gestures then rests five seconds until first a
     panel.hint();assert.ok(callback);
     pointer('pointerdown',70,390);pointer('pointerup',400,225);
     assert.equal(items[0].object.visible,true);
+    panel.hint();assert.ok(callback);
+    callback(11000);callback(11900);assert.equal(hand.hidden,false);
+    pointer('pointerdown',70,390);pointer('pointerup',450,225);
+    assert.equal(items[1].object.visible,true);
     panel.hint();assert.equal(callback,null);
     panel.dispose();
   }finally{globalThis.requestAnimationFrame=oldRequest;globalThis.cancelAnimationFrame=oldCancel;}
