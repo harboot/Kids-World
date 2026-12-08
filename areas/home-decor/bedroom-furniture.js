@@ -1,3 +1,4 @@
+import { addBedroomMotionToys } from './bedroom-motion-toys.js';
 import { addBedroomPlayFurniture } from './bedroom-play-furniture.js';
 import { addBubbleToy } from '../../core/room/activity-library.js';
 import { createFurnitureModels } from '../../core/room/furniture-models.js';
@@ -101,11 +102,24 @@ export function createBedroomFurniture(THREE, options) {
     part(root, rim, wood, [1, 0.76, 1], [0, 0.17, 0]).rotation.x = -Math.PI / 2;
   });
   const updatePlay = addBedroomPlayFurniture(THREE, { item, box, disc, reducedMotion: options.reducedMotion });
+  const toys = addBedroomMotionToys(THREE, { item, box, disc, part, reducedMotion: options.reducedMotion });
   const furniture = complete();
+  for (const station of furniture.stations) {
+    const action = toys.actions[station.id];
+    if (!action) continue;
+    const tap = furniture.tapTargets.find(target => target.id === station.id);
+    const onTap = tap.onTap;
+    tap.onTap = () => {
+      if (!station.available() || !tap.enabled()) return;
+      onTap();
+      action();
+    };
+  }
   const update = furniture.update;
   furniture.update = dt => {
     update(dt);
     updatePlay(dt);
+    toys.update(dt);
   };
   return furniture;
 }

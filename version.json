@@ -1,5 +1,5 @@
 {
-  "version": "691d0b6b68d041cad22f4ffd595b86c96f7d1b78675da2e9548032587da36265",
+  "version": "018d9de8cc3ee46db6d3d0350f689e4253321bc3dc298f9a25cb3e998389c627",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "36de66b301187e36e8ed61824b3be79527bad938dd2852d15a5df4cbcb7a0333"
+      "revision": "01d4ea6252fa8db654ac47e2fd98a948296b86a500708c9427710e738569effe"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -203,11 +203,15 @@
     },
     {
       "path": "./areas/home-decor/bedroom-furniture.js",
-      "revision": "a40323a91bc9915fa4d1dbd4c3238c92a21ca6ace30aebe5ee7945d3c6f6c6a8"
+      "revision": "b7b18d314eebb1c82a725f9506ba3dccab3b0b7ebf466724498d60feac3b1eff"
     },
     {
       "path": "./areas/home-decor/bedroom-lamp-placement.js",
       "revision": "abeedf488f14d03a3277df4fcf1cddf13cbd5319d41551974f52a6462d4b9947"
+    },
+    {
+      "path": "./areas/home-decor/bedroom-motion-toys.js",
+      "revision": "2f3a821f3463c7e5b7e21de2bf326efab7d657fcfcd62fe867e40b9f69e9a48b"
     },
     {
       "path": "./areas/home-decor/bedroom-play-furniture.js",
@@ -219,11 +223,11 @@
     },
     {
       "path": "./areas/home-decor/cozy-bedroom-scene.js",
-      "revision": "13dc386103329ca07acd1a3913c69dbccba4a92702daeafd4d286a587437151b"
+      "revision": "4630e8be89bf0dd14063669cd6d3a7718c7fedbd9c1a4f2fa8e07210ffb798cf"
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
-      "revision": "93259ec9df513ba6d6bf4098f23265e88ed5ec6c460b09a5ec4ce165a5401ded"
+      "revision": "aa500d81412a32d2b38b3e052bdce188e97bb77ba159c64375550d992573d865"
     },
     {
       "path": "./areas/home-decor/home-decor.jpg",
