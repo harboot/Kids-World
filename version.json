@@ -1,5 +1,5 @@
 {
-  "version": "028ed623e91cd3f033cc0a4a1f3aac19583e4140738e08b352e598c6fdaea4ab",
+  "version": "4b1736e1167d782526b9b719a5c53b513146525d282a70e90c3c20f925e38df4",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "4b125b5678f80b7a29499733aa85ec4b7f7d2851b1b589bcc9f5e98fa68a7a26"
+      "revision": "b856f9f2cf66e988c315877a9526deae052c64443fcb85f1baa621b1b1294775"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -227,7 +227,7 @@
     },
     {
       "path": "./areas/home-decor/living-room-residents.js",
-      "revision": "07468ebb2eed80760e6a663fef61c0631a4984e9ab4c2def157497a803c36a9c"
+      "revision": "66dbd888f3df8c09f0293ca547bec70309a61d5a4326ca3bc8b9c458fd341eef"
     },
     {
       "path": "./areas/home-decor/living-room-walls.js",
@@ -375,7 +375,7 @@
     },
     {
       "path": "./core/object-placement.js",
-      "revision": "682534c286d53015512c69854c785ed175c39c57f7c036bb7444482964e22354"
+      "revision": "22154419e85a7064f0635f14bfd51d75f4682e6dc20ac1cc0cb4d722c7149113"
     },
     {
       "path": "./core/object-queue-panel.js",
