@@ -1,5 +1,5 @@
 {
-  "version": "ae14b6faae3d065e3f78c23b3fccf0d764948a6bbfe8d52fb1f8a082aea8f2ae",
+  "version": "028ed623e91cd3f033cc0a4a1f3aac19583e4140738e08b352e598c6fdaea4ab",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "fbf00a87bfa25bfb9b9cc5d5e61e368f58e0aa6a38f5ab92fea000f7410013a8"
+      "revision": "4b125b5678f80b7a29499733aa85ec4b7f7d2851b1b589bcc9f5e98fa68a7a26"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -223,11 +223,11 @@
     },
     {
       "path": "./areas/home-decor/living-room-furniture.js",
-      "revision": "c9504b0074c36035f9a5cee45acdc14eb60ddcaecd17d026bd47552d8d8eca57"
+      "revision": "0e2ee4aa5333e508e034e3979bdb405d3d244e0cbd6c241851f60023c7f22625"
     },
     {
       "path": "./areas/home-decor/living-room-residents.js",
-      "revision": "ab0aa1dcae32b669a5819c2408f98fb616cf7044942e5fe66491f7e23d44fec3"
+      "revision": "07468ebb2eed80760e6a663fef61c0631a4984e9ab4c2def157497a803c36a9c"
     },
     {
       "path": "./areas/home-decor/living-room-walls.js",
@@ -291,7 +291,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "cfdaef4c40553091b0ce2ab69f26b05b1046bda1770e84c35df0616f125a4d00"
+      "revision": "6496e93fffd6ff829e6fa8f8d7c2bb274f0f5df5be2e8453177460862dcb5df3"
     },
     {
       "path": "./core/geometry.js",
@@ -379,7 +379,7 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "c74501fa8dead48690f6e2f9c6272ef7be75fb47eedf3153bc093f348de19a27"
+      "revision": "71dad0035ae395690aa3810b31f59fab130680e066d3691a65d42a4512a384ca"
     },
     {
       "path": "./core/object-queue.js",
