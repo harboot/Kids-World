@@ -48,8 +48,8 @@ export function createKitchenFurniture(THREE, options) {
     part(root, 'Tabletop', wood, [0, .85, 0], [1.7, .1, 1.24]);
     const paper = part(root, 'Folded newspaper', 0xf0e8d7, [-.42, .914, .04], [.51, .025, .39]);
     paper.rotation.y = -.16;
-    for (const z of [-.075, -.02, .04, .1]) {
-      part(root, 'Print column', 0x918981, [-.42, .928, z], [.3, .003, .014]).rotation.y = -.16;
+    for (const z of [-.115, -.06, 0, .06]) {
+      part(paper, 'Print column', 0x918981, [0, .56, z / .39], [.59, .12, .036]);
     }
     for (const [x, color] of [[-.03, 0x86a5ab], [.49, 0xd6a596]]) {
       part(root, 'Coffee cup', color, [x, .983, -.32], [.19, .166, .19], cylinder);
@@ -73,11 +73,20 @@ export function createKitchenFurniture(THREE, options) {
   }
 
   item('fridge', 'Fridge', [-3.55, -2.65], [.69, .67], root => {
-    part(root, 'Fridge body', 0xe5d3ba, [0, 1.05, 0], [1.34, 2.1, 1.16]);
-    for (const [name, y, height] of [['Fridge door', .72, 1.38], ['Freezer door', 1.75, .62]]) {
-      part(root, name, 0xf5e7cf, [0, y, .6], [1.28, height, .08]);
-      part(root, 'Fridge handle', wood, [.42, y + .12, .653], [.06, .25, .03]);
+    part(root, 'Fridge back', 0xe5d3ba, [0, 1.05, -.46], [1.34, 2.1, .24]);
+    for (const x of [-.61, .61]) part(root, 'Fridge side', 0xe5d3ba, [x, 1.05, .04], [.12, 2.1, 1.01]);
+    for (const y of [.07, .63, 1.42, 2.03]) {
+      part(root, 'Fridge shelf', 0xece7db, [0, y, .04], [1.11, .14, 1.01]);
     }
+    part(root, 'Fridge snack', 0xd9a263, [.25, .744, .39], [.17, .096, .13]);
+    const door = new THREE.Group();
+    door.name = 'Fridge hinge';
+    door.position.set(-.64, 0, .565);
+    root.add(door);
+    part(door, 'Fridge door', 0xf5e7cf, [.64, .72, .035], [1.28, 1.38, .08]);
+    part(door, 'Fridge handle', wood, [1.06, .84, .088], [.06, .25, .03]);
+    part(root, 'Freezer door', 0xf5e7cf, [0, 1.75, .6], [1.28, .62, .08]);
+    part(root, 'Freezer handle', wood, [.42, 1.85, .653], [.06, .25, .03]);
   });
   item('sink-cabinet', 'Double Cabinet with Sink', [2.4, -2.65], [.94, .56], root => {
     base(root, 1.8);
@@ -106,6 +115,14 @@ export function createKitchenFurniture(THREE, options) {
     for (const x of [-.23, .23]) for (const z of [-.18, .18]) {
       part(root, 'Stove burner', 0x817d77, [x, 1.085, z], [.26, .024, .26], cylinder);
     }
+    const flame = part(root, 'Stove flame', 0x59a8ff, [.23, 1.108, .18], [.237, .04, .237], cylinder);
+    flame.material = flame.material.clone();
+    flame.material.emissive.setHex(0x286bff);
+    flame.material.emissiveIntensity = .65;
+    flame.visible = false;
+    part(root, 'Cooking pot', 0x749c9e, [.23, 1.23, .18], [.29, .22, .29], cylinder);
+    part(root, 'Soup', 0xdca96d, [.23, 1.341, .18], [.245, .008, .245], cylinder);
+    part(root, 'Pot handle', dark, [.406, 1.265, .18], [.105, .04, .053]);
   });
   item('corner-cabinet', 'Corner Cabinet with Fruit Basket', [-2.5, -.95], [.86, .82], root => {
     base(root, 1.57, 0, -.31, .9);

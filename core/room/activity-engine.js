@@ -65,7 +65,11 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
   function request(station, onlyActor) {
     const configured = activities[station.id];
     const action = typeof configured === 'function' ? configured() : configured;
-    if (!action || (onlyActor && action.manual) || !station.available() || reservations.has(station) ||
+    if (!action || (onlyActor && action.manual)) return false;
+    return requestAction(station, action, onlyActor);
+  }
+  function requestAction(station, action, onlyActor) {
+    if (!station.available() || reservations.has(station) ||
         (action.kind === 'watch' && !station.on)) return false;
     return actors.some(actor => (!onlyActor || actor === onlyActor) &&
       action.names.includes(actor.name) && start(actor, station, action));
@@ -96,6 +100,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     if (activity.time >= activity.seconds) {
       activity.onComplete?.();
       endActivity(actor);
+      activity.onFinish?.();
       return;
     }
     activity.blend = Math.min(1, activity.time / 0.38, (activity.seconds - activity.time) / 0.34);
@@ -128,5 +133,5 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     }
   }
 
-  return { endActivity, cancel, request, updateActivity };
+  return { endActivity, cancel, request, requestAction, updateActivity };
 }

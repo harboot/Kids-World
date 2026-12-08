@@ -29,6 +29,10 @@ const youngster = {
   },
 };
 
+export function createHomeDecorMom(THREE) {
+  return createResidentPerson(THREE, grownup);
+}
+
 export function createHomeDecorChild(THREE) {
   return createResidentPerson(THREE, youngster, { child: true });
 }
@@ -53,7 +57,7 @@ import { createResidentEngine } from '../../core/room/resident-engine.js';
 
 export function createLivingRoomResidents(THREE, { scene, template, placement, stations = [], reducedMotion = () => false }) {
   const actors = [
-    { ...createResidentPerson(THREE, grownup), name: 'Mom', radius: 0.28, speed: 0.86, home: [-3.7, 0.27], delay: 0.8 },
+    { ...createHomeDecorMom(THREE), name: 'Mom', radius: 0.28, speed: 0.86, home: [-3.7, 0.27], delay: 0.8 },
     { ...createHomeDecorChild(THREE), name: 'Child', radius: 0.24, speed: 0.98, home: [1.64, -1.25], delay: 1.7 },
     { ...createHomeDecorCat(THREE), name: 'Cat', radius: 0.32, speed: 0.73, home: [3.75, 1.8], delay: 2.3 },
   ];

@@ -34,7 +34,7 @@ export function createResidentPerson(THREE, config, { child = false } = {}) {
   const showProp = createResidentProps(THREE, rig.sockets, child);
   let facing = 0;
   return {
-    root, visual,
+    root, visual, rig,
     setOutfit(top, bottom) {
       const outfit = characterPalette({
         ...rig.config,
