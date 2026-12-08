@@ -16,7 +16,7 @@ test('Vegetable Garden retains three movable soil plots, dry play terrain and wi
   assert.equal(r.config.id,'vegetable-garden');
   assert.equal(r.config.title,'Vegetable Garden');
   assert.equal(r.objectQueue.length,19);
-  assert.equal(r.tapTargets.length,17);
+  assert.equal(r.tapTargets.length,20);
   assert.equal(r.dragTargets.length,33);
   const beds=r.objectQueue.filter(i=>i.id.startsWith('vegetable-plot-')).map(i=>i.object);
   assert.equal(beds.length,3);
@@ -155,7 +155,7 @@ test('Unplaced and placed dry fruits cannot grow until the farmer pours water',(
     if(f.watered){watered=true;assert.ok(source.visible&&source.scale.x<.3);break;}}
   assert.ok(watered,'farmer visits tomato');advance(placed,3);
   assert.ok(source.visible&&source.scale.x>.14&&source.scale.x<1);
-  advance(placed,40);assert.equal(fruitState(placed,'vegetable-tomato-1-0').state,'ground');
+  advance(placed,40);assert.equal(fruitState(placed,'vegetable-tomato-1-0').state,'branch');assert.ok(source.visible);assert.ok(tap('tomato-1').onTap());advance(placed,2);assert.equal(fruitState(placed,'vegetable-tomato-1-0').state,'ground');
 });
 test('Autonomous gardener waters every placed crop and both flower groups, with no manual targets',()=>{
   const {r}=placedGarden();assert.ok(!r.dragTargets.some(t=>t.id.includes('watering-can')));
@@ -167,8 +167,8 @@ test('Autonomous gardener waters every placed crop and both flower groups, with 
     for(const f of s.harvest.fruits.filter(f=>f.id.startsWith('vegetable-')))if(!f.watered)assert.equal(f.growth,0);
   }
   assert.equal(pours.size,13);assert.equal(seen.size,13);
-  assert.ok(r.captureState().harvest.fruits.every(f=>f.id.startsWith('vegetable-tree-')?f.state==='branch'&&f.watered:f.state==='ground'));
-  assert.ok(r.captureState().planting.plots.every(p=>p.state==='harvest'));
+  assert.ok(r.captureState().harvest.fruits.every(f=>f.state==='branch'&&(!f.id.startsWith('vegetable-')||f.watered)));
+  assert.ok(r.captureState().planting.plots.every(p=>p.state==='ripe'));
   assert.equal(r.captureState().farmer.flowers.length,2);
 });
 test('Flock is one queued group; each bird flies a high distinct path and returns to its own starting point',()=>{
@@ -208,7 +208,7 @@ test('Farmer replans when a dry plant is moved and restores watering without rep
   r.reset();assert.equal(r.captureState().farmer.mode,'idle');assert.ok(r.captureState().harvest.fruits.every(f=>!f.watered&&f.growth===0));
 });
 test('Growing crop moves with its fruit; mature crop is locked while harvested fruit can move and regrow',()=>{
-  const {r,root}=placedGarden();
+  const {r,root,tap}=placedGarden();
   const plant=drag(r,'vegetable-tomato-1'),fruit=drag(r,'move-vegetable-harvest-vegetable-tomato-1-0'),source=root('tomato-1').getObjectByName('Tomato fruit 1');
   for(let i=0;i<6000&&!fruitState(r,'vegetable-tomato-1-0').watered;i++)r.update(1/60);
   assert.ok(plant.enabled());assert.ok(!fruit.enabled());
@@ -216,15 +216,16 @@ test('Growing crop moves with its fruit; mature crop is locked while harvested f
   plant.onDragState(true);const growth=fruitState(r,'vegetable-tomato-1-0').growth;
   advance(r,40);assert.equal(fruitState(r,'vegetable-tomato-1-0').growth,growth);
   plant.onDragState(false);advance(r,40);
-  assert.ok(fruit.enabled());assert.equal(plant.enabled(),false);
+  assert.ok(!fruit.enabled()&&source.visible);assert.equal(plant.enabled(),false);
+  assert.ok(tap('tomato-1').onTap());advance(r,2);assert.ok(fruit.enabled());
   const p=plant.object.position.clone();
   assert.equal(r.dropZones[0].onDrop(plant,{point:new THREE.Vector3(7,.25,1)}),false);
   assert.ok(plant.object.position.equals(p));assert.ok(cartZone(r).onDrop(fruit));advance(r,.4);
   const f=fruitState(r,'vegetable-tomato-1-0');assert.equal(f.watered,false);assert.equal(f.growth,0);assert.equal(source.visible,false);
-  assert.ok(plant.enabled());advance(r,70);assert.ok(fruit.enabled(),'farmer rewaters and harvests again');
+  assert.ok(plant.enabled());advance(r,70);assert.ok(!fruit.enabled()&&source.visible,'farmer rewaters and fruit ripens on plant');assert.ok(tap('tomato-1').onTap());advance(r,2);assert.ok(fruit.enabled());
 });
 test('Actual raycast gestures drag a ripe giant fruit into the cart on landscape screens',()=>{
-  const {r}=placedGarden();advance(r,150);
+  const {r,tap}=placedGarden();advance(r,150);tap('plot-carrot').onTap();advance(r,1);
   const camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};
@@ -281,7 +282,8 @@ test('All three plots grow giant harvests, cart carries three larger fruits and 
   const {r,tap}=placedGarden();advance(r,150);
   const cart=cartZone(r).object,home=cart.position.clone();
   for(const id of ['carrot','watermelon','peanut']){
-    assert.equal(plotState(r,id),'harvest');
+    assert.equal(plotState(r,id),'ripe');assert.ok(!drag(r,'vegetable-plot-'+id).enabled());
+    assert.ok(tap('plot-'+id).onTap());advance(r,1);assert.equal(plotState(r,id),'harvest');
     const fruit=drag(r,'move-vegetable-harvest-planted-'+id);assert.ok(fruit.enabled());
     const size=new THREE.Box3().setFromObject(fruit.object).getSize(new THREE.Vector3());assert.ok(Math.max(size.x,size.y,size.z)>1.5);
     assert.ok(cartZone(r).onDrop(fruit,{point:cart.position.clone()}));advance(r,.4);
@@ -301,6 +303,7 @@ test('All three plots grow giant harvests, cart carries three larger fruits and 
 
 test('Partial orders persist after unmatched cargo and across restore',()=>{
   const {r,tap}=placedGarden();advance(r,150);
+  for(const key of ['plot-carrot','plot-watermelon','tomato-1'])assert.ok(tap(key).onTap());advance(r,2);
   for(const id of ['planted-carrot','planted-watermelon','vegetable-tomato-1-0']){
     assert.ok(cartZone(r).onDrop(drag(r,'move-vegetable-harvest-'+id)));advance(r,.4);
   }
@@ -308,6 +311,7 @@ test('Partial orders persist after unmatched cargo and across restore',()=>{
   assert.deepEqual(r.getHarvestOrders(),[null,null,'peanut']);
   const fresh=createVegetableGardenScene(THREE);restoreSceneState(fresh,captureSceneState(r));
   assert.deepEqual(fresh.getHarvestOrders(),[null,null,'peanut']);
+  assert.ok(tap('plot-peanut').onTap());advance(r,1);
   assert.ok(cartZone(r).onDrop(drag(r,'move-vegetable-harvest-planted-peanut')));advance(r,.4);
   assert.ok(tap('cart').enabled());tap('cart').onTap();advance(r,15);
   assert.deepEqual(r.getHarvestOrders(),['apple','tomato','corn']);
@@ -404,7 +408,7 @@ test('Farmer tap follows a moving third-person view and the CORE ride restores o
   assert.ok(Math.abs(delta.y-3.45)<.01);assert.ok(Math.abs(Math.hypot(delta.x,delta.z)-4)<.01);
   assert.ok(delta.x*Math.sin(farmer.rotation.y)+delta.z*Math.cos(farmer.rotation.y)<-3.99);
   const old=camera.position.clone();
-  for(let i=0;i<90;i++){r.update(1/60);ride.update(1/60);}
+  for(let i=0;i<420&&camera.position.distanceTo(old)<=.05;i++){r.update(1/60);ride.update(1/60);}
   assert.ok(camera.position.distanceTo(old)>.05);
   ride.cancel();assert.ok(camera.position.equals(home));assert.equal(ride.active,false);
 });
@@ -452,14 +456,14 @@ test('Farmer turns body and head gradually even when changing route',()=>{
   assert.ok(turned);
 });
 
-test('Farmer idle scans smoothly without moving feet, and watering has a gradual lift, stream and lower phase',()=>{
+test('Farmer patrols without watering and waters with a longer sweeping stream',()=>{
   const empty=createVegetableGardenScene(THREE);
   for(const item of empty.objectQueue)item.object.visible=false;
   const initial=empty.captureState().farmer;
   advance(empty,2);
   const idle=empty.captureState().farmer;
-  assert.deepEqual(idle.position,initial.position);
-  assert.ok(Math.abs(idle.headYaw-initial.headYaw)>.25);
+  assert.notDeepEqual(idle.position,initial.position);
+  assert.ok(['patrol','inspect'].includes(idle.mode));
   const {r}=placedGarden();
   for(let i=0;i<1800&&r.captureState().farmer.mode!=='pour';i++)r.update(1/60);
   assert.equal(r.captureState().farmer.mode,'pour');
@@ -469,6 +473,47 @@ test('Farmer idle scans smoothly without moving feet, and watering has a gradual
   assert.ok(drops.every(d=>!d.visible));
   advance(r,.8);assert.ok(drops.every(d=>d.visible));
   const prev=drops[0].position.clone();advance(r,.05);assert.ok(prev.distanceTo(drops[0].position)>.001);
-  advance(r,.9);assert.ok(drops.every(d=>!d.visible));
+  const first=can.getWorldQuaternion(new THREE.Quaternion());advance(r,1);
+  assert.ok(drops.every(d=>d.visible));assert.ok(first.angleTo(can.getWorldQuaternion(new THREE.Quaternion()))>.1);
+  advance(r,2.2);assert.ok(drops.every(d=>!d.visible));
   advance(r,.25);assert.ok(!can.visible);
+});
+
+test('All vegetable varieties remain attached and locked when ripe, and tap releases only produce',()=>{
+  const {r,tap,root}=placedGarden();advance(r,160);
+  const snapshot=captureSceneState(r),fresh=createVegetableGardenScene(THREE);
+  restoreSceneState(fresh,snapshot);
+  for(const [key,name] of [['tomato-1','Tomato fruit 1'],['corn-1','Corn ear'],['pumpkin-1','Pumpkin fruit'],['eggplant','Eggplant fruit 1'],
+    ['plot-carrot','Planted carrot'],['plot-watermelon','Planted watermelon'],['plot-peanut','Planted peanut']]){
+    const id=key.startsWith('plot-')?'planted-'+key.slice(5):'vegetable-'+key+'-0';
+    const owner=drag(r,'vegetable-'+key),fruit=drag(r,'move-vegetable-harvest-'+id),source=root(key).getObjectByName(name);
+    const before=owner.object.position.clone();
+    assert.equal(fruitState(r,id).state,'branch',key);assert.ok(source.visible,key);
+    assert.ok(!owner.enabled()&&!fruit.enabled(),key);
+    assert.ok(!drag(fresh,'vegetable-'+key).enabled(),key+' restored lock');
+    assert.equal(r.dropZones[0].onDrop(owner,{point:new THREE.Vector3(0,.25,3)}),false);
+    assert.ok(tap(key).onTap(),key);advance(r,2);
+    assert.ok(fruit.enabled()&&!source.visible,key);
+    assert.ok(owner.object.position.equals(before)&&!owner.enabled(),key);
+  }
+});
+test('Patrolling farmer inspects plants, restores route, and prioritizes a newly dry crop',()=>{
+  const {r,tap}=placedGarden();advance(r,150);
+  const inspected=new Set();let snapshot;
+  for(let i=0;i<2400;i++){
+    r.update(1/60);const f=r.captureState().farmer;
+    assert.ok(!r.scene.getObjectByName('Farmer watering can').visible);
+    if(f.mode==='inspect'&&f.target)inspected.add(f.target);
+    if(f.mode==='patrol'&&!snapshot)snapshot=captureSceneState(r);
+  }
+  assert.ok(inspected.size>=3);
+  const fresh=createVegetableGardenScene(THREE);restoreSceneState(fresh,snapshot);
+  assert.equal(fresh.captureState().farmer.mode,'patrol');
+  const before=fresh.captureState().farmer.position;advance(fresh,1);
+  assert.notDeepEqual(fresh.captureState().farmer.position,before);
+  assert.ok(tap('tomato-1').onTap());advance(r,2);
+  assert.ok(cartZone(r).onDrop(drag(r,'move-vegetable-harvest-vegetable-tomato-1-0')));
+  advance(r,1);
+  assert.equal(r.captureState().farmer.target,'vegetable-tomato-1');
+  assert.ok(['walk','pour'].includes(r.captureState().farmer.mode));
 });
