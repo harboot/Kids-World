@@ -1,3 +1,4 @@
+import { addBubbleToy } from '../../core/room/activity-library.js';
 import { createFurnitureModels } from '../../core/room/furniture-models.js';
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
 
@@ -27,15 +28,34 @@ export function createBedroomFurniture(THREE, options) {
     box(root, wood, [1.8, 0.3, 2.82], [0, 0.24, 0]);
     box(root, wood, [1.8, 0.98, 0.16], [0, 0.49, -1.34]);
     box(root, cream, [1.69, 0.25, 2.56], [0, 0.5, 0.02]);
-    for (const x of [-0.42, 0.42]) box(root, 0xfff7e9, [0.65, 0.15, 0.45], [x, 0.69, -0.94]);
+    box(root, 0xfff7e9, [1.15, 0.15, 0.45], [0, 0.69, -0.94]);
     box(root, lavender, [1.72, 0.12, 1.76], [0, 0.67, 0.43]);
     box(root, 0xcfc2e1, [1.72, 0.035, 0.23], [0, 0.737, -0.34]);
+    const tucked = box(root, lavender, [1.65, 0.23, 1.59], [0, 0.826, 0.49]);
+    tucked.name = 'Tucked blanket';
+    tucked.visible = false;
+    const fold = box(root, 0xcfc2e1, [1.67, 0.06, 0.19], [0, 0.932, -0.25]);
+    fold.name = 'Tucked blanket fold';
+    fold.visible = false;
   });
 
   item('nightstand', 'Nightstand', [-1.44, -2.35], [0.4, 0.35], root => {
-    box(root, wood, [0.78, 0.62, 0.65], [0, 0.38, 0]);
-    box(root, cream, [0.69, 0.27, 0.05], [0, 0.48, 0.335]);
-    box(root, lavender, [0.14, 0.055, 0.05], [0, 0.48, 0.375]);
+    for (const x of [-0.35, 0.35]) box(root, wood, [0.08, 0.65, 0.64], [x, 0.46, 0]);
+    box(root, wood, [0.78, 0.08, 0.65], [0, 0.18, 0]);
+    box(root, wood, [0.78, 0.08, 0.65], [0, 0.76, 0]);
+    box(root, wood, [0.66, 0.52, 0.07], [0, 0.48, -0.28]);
+    const door = new THREE.Group();
+    door.position.set(-0.325, 0, 0.32);
+    root.add(door);
+    box(door, cream, [0.65, 0.52, 0.055], [0.325, 0.48, 0]);
+    box(door, lavender, [0.09, 0.055, 0.05], [0.54, 0.48, 0.042]);
+    const toy = new THREE.Group();
+    toy.name = 'Cabinet bubble toy';
+    toy.position.set(0, 0.31, 0);
+    toy.rotation.z = -Math.PI / 2;
+    addBubbleToy(THREE, toy);
+    root.add(toy);
+    return open => { door.rotation.y = open ? -1.48 : 0; };
   });
   item('bedside-lamp', 'Bedside Lamp', [-0.55, -2.35], [0.27, 0.27], root => {
     disc(root, wood, [0.46, 0.08, 0.46], [0, 0.04, 0]);

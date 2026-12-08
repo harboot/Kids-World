@@ -22,7 +22,7 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
     const station = { id, object, model, available: () => object.visible && !moving && elapsed >= turnDuration };
     const settled = object.position.clone();
     const collisionPositions = [object.position];
-    if (solid) placement.register(object, currentFootprint, () => collisionPositions);
+    if (solid) placement.register(object, currentFootprint, () => collisionPositions[0].y > 0 ? [] : collisionPositions);
 
     function dimensions(turn) {
       return turn % 2 ? { halfX: halfZ, halfZ: halfX } : { halfX, halfZ };

@@ -1,3 +1,4 @@
+import { addBedroomLampPlacement } from './bedroom-lamp-placement.js';
 import { createBedroomResidents } from './bedroom-residents.js';
 import { createRoomScene } from '../../core/room/room-scene.js';
 import { createBedroomFurniture } from './bedroom-furniture.js';
@@ -8,6 +9,7 @@ const roomOptions = {
   name: 'Cozy Bedroom shell',
   width: 9,
   depth: 6.8,
+  windowBackdrop: false,
   windowX: 2.45,
   doorZ: 1.65,
   wallPalette: [0xe0d4ea, 0xf1e5d5, 0xcddccf, 0xc7d8ea, 0xe9cdd6],
@@ -41,14 +43,15 @@ export function createCozyBedroomScene({ THREE, scene, reducedMotion }) {
   daylight.position.set(3, 8, 5);
   scene.add(ambient, daylight);
 
-  return createRoomScene({
-    THREE, scene, reducedMotion, roomOptions, createWalls: createBedroomWalls,
+  const bedroom = createRoomScene({
+    THREE, scene, reducedMotion, roomOptions, surroundings: { backGardenOnly: true }, createWalls: createBedroomWalls,
     createFurniture: createBedroomFurniture, createResidents: createBedroomResidents, first: ['door', 'curtains', 'wall-photo'],
     floorId: 'bedroom-floor',
     sceneOptions: {
       id: 'cozy-bedroom', title: 'Cozy Bedroom',
-      position: [8.3, 9.6, 12.1], target: [0, 0.58, 0],
-      framing: { verticalFov: 38, minVerticalFov: 38, fitNarrow: true },
+      position: [8.9, 10.3, 13.2], target: [0, 0.58, 0],
+      framing: { verticalFov: 41, minVerticalFov: 41, fitNarrow: true },
     },
   });
+  return addBedroomLampPlacement(THREE, scene, bedroom);
 }

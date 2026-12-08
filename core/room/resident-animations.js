@@ -2,7 +2,7 @@ import { createHumanoidCharacter } from '../humanoid/character-builder.js';
 import { createNpcWalk } from '../humanoid/walk.js';
 import { createResidentProps } from './activity-library.js';
 
-const handActions = new Set(['read', 'tea', 'water', 'play', 'toys']);
+const handActions = new Set(['read', 'tea', 'water', 'play', 'toys', 'bubbles']);
 
 export function createResidentPerson(THREE, config, { child = false } = {}) {
   const rig = createHumanoidCharacter(config);
