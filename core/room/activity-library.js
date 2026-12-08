@@ -20,6 +20,10 @@ export function createResidentProps(THREE, sockets, child) {
     prop('toys', 'Toy block', root => block(root, 0xba6e66, [0.115, 0.115, 0.115]));
     items.play = items.toys;
   } else {
+    prop('wipe', 'Cleaning cloth', root => {
+      block(root, 0x92c4bd, [0.19, 0.025, 0.16], [0, -0.045, 0.035]);
+      block(root, 0xc5e0d8, [0.16, 0.012, 0.13], [0, -0.03, 0.035]);
+    });
     prop('read', 'Open book', root => {
       block(root, 0x668897, [0.23, 0.023, 0.17]);
       for (const x of [-0.057, 0.057]) block(root, 0xfbf0d6, [0.105, 0.013, 0.151], [x, 0.016, 0]);
