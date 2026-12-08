@@ -395,8 +395,9 @@ test('dragging furniture preserves the grab offset and releasing off the room ke
   assert.equal(drag.move(point(1.3, 0.8)), true);
   const preview = sofa.object.position.clone();
   assert.ok(preview.distanceTo(new THREE.Vector3(0.55, 0, 0.8)) < 1e-8);
-  drag.move(point(2, -1.2)); // The child blocks this placement.
-  assert.ok(sofa.object.position.equals(preview));
+  drag.move(point(2, -1.2)); // Residents must not block the preview.
+  assert.ok(sofa.object.position.distanceTo(new THREE.Vector3(1.25, 0, -1.2)) < 1e-8);
+  drag.move(point(1.3, 0.8));
   drag.move(point(5.4, 0.7)); // Inside the canvas but past the floor edge.
   assert.ok(sofa.object.position.equals(preview));
   drag.finish(point(6.5, 0.7));
