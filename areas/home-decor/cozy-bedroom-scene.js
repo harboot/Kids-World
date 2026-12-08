@@ -10,7 +10,6 @@ const roomOptions = {
   name: 'Cozy Bedroom shell',
   width: 9,
   depth: 6.8,
-  windowBackdrop: false,
   windowX: 2.45,
   doorZ: 1.65,
   wallPalette: [0xe0d4ea, 0xf1e5d5, 0xcddccf, 0xc7d8ea, 0xe9cdd6],

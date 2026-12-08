@@ -5,7 +5,7 @@ export function createRoomEngine(THREE, {
   wallPalette = [0xf1e1c9, 0xaabfa7, 0xe5bdc6, 0xb9cedd, 0xcdc4e0],
   floorPalette = [0xd3a781, 0xc99a73, 0xd7ad89, 0xcda17a, 0xd0a482],
   initialPaint = [0, 1], trim = 0xf7e9d3,
-  windowBackdrop = true, windowX = 1.40, windowWidth = 2.55, sill = 1.18, header = 2.66,
+  windowX = 1.40, windowWidth = 2.55, sill = 1.18, header = 2.66,
   doorZ = -0.72,
 }) {
   const halfWidth = width / 2, halfDepth = depth / 2;
@@ -122,7 +122,10 @@ export function createRoomEngine(THREE, {
 
   const windowAssembly = new THREE.Group();
   const addWindow = (...args) => windowAssembly.add(box(...args));
-  if (windowBackdrop) addWindow('Window backdrop', [windowWidth, header - sill, 0.035], [windowX, (header + sill) / 2, rearZ - 0.065], 0xb7dbe2);
+  const glass = new THREE.MeshStandardMaterial({
+    color: 0xd8edf2, transparent: true, opacity: 0.12, depthWrite: false, roughness: 0.25,
+  });
+  addWindow('Window glass', [windowWidth, header - sill, 0.012], [windowX, (header + sill) / 2, rearZ - 0.065], glass);
   for (const x of [windowLeft, windowX, windowRight]) {
     addWindow('Window upright', [0.075, header - sill, 0.09], [x, (header + sill) / 2, -halfDepth], trim);
   }
