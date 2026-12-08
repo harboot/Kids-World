@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
+import { furnitureActivities } from '../areas/home-decor/living-room-activities.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { createCozyLivingRoomScene } from '../areas/home-decor/cozy-living-room-scene.js';
 
@@ -106,7 +107,10 @@ test('each resident activity reaches its pose when the furniture has an open app
       const actor = scene.getObjectByName(name);
       assert.ok(until(room, () => actor.userData.activity === action, 14));
       if (prop) assert.equal(actor.getObjectByName(prop).visible, true);
-      assert.ok(until(room, () => actor.userData.activity === '', 6));
+      const duration = furnitureActivities[id].seconds;
+      for (let i = 0; i < (duration - 1) * 60; i++) step(room);
+      assert.equal(actor.userData.activity, action);
+      assert.ok(until(room, () => actor.userData.activity === '', 2));
       if (prop) assert.equal(actor.getObjectByName(prop).visible, false);
     });
   }
