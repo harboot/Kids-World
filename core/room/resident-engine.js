@@ -62,10 +62,10 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
   function walk(actor, dt) {
     if (actor.goal) {
       if (motion.followRoute(actor, dt)) {
-        stop(actor, 0.9);
+        stop(actor, 4 + actors.indexOf(actor) * 1.5);
       } else if (actor.blocked > 0.22) {
         const goal = actor.goal;
-        if (!plan(actor, goal)) stop(actor, 0.48);
+        if (!plan(actor, goal)) stop(actor, 2);
       }
       return;
     }
@@ -74,7 +74,7 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
     if (!waypoints.length) return;
     const goal = waypoints[actor.waypoint];
     actor.waypoint = (actor.waypoint + 1) % waypoints.length;
-    if (!plan(actor, goal)) actor.pause = 0.32;
+    if (!plan(actor, goal)) actor.pause = 2;
   }
   return {
     update(dt, viewer) {
