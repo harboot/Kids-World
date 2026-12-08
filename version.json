@@ -1,5 +1,5 @@
 {
-  "version": "2aa6ec5efc5ebdb8310922d4d833d77a4fb112dff6cfc5329fc552ffa88b59fe",
+  "version": "ae14b6faae3d065e3f78c23b3fccf0d764948a6bbfe8d52fb1f8a082aea8f2ae",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "998831e0c9ec5eb25c4c859df4be54e495c6154d288c5866b8dca301e8ddf905"
+      "revision": "fbf00a87bfa25bfb9b9cc5d5e61e368f58e0aa6a38f5ab92fea000f7410013a8"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -199,7 +199,7 @@
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
-      "revision": "9b4eda63269494e933cad004089088c4a71c8f7a35d7cf986a60a57763175e47"
+      "revision": "42187e13dad18965a232060fff362f8abe6396e8408a800be6c3e610539824c1"
     },
     {
       "path": "./areas/home-decor/home-decor.jpg",
@@ -223,7 +223,7 @@
     },
     {
       "path": "./areas/home-decor/living-room-furniture.js",
-      "revision": "85e9d6d958e2525f4fd99c9bb1138beb0983d6b0840193f3f2160f2614ea648b"
+      "revision": "c9504b0074c36035f9a5cee45acdc14eb60ddcaecd17d026bd47552d8d8eca57"
     },
     {
       "path": "./areas/home-decor/living-room-residents.js",
@@ -231,7 +231,7 @@
     },
     {
       "path": "./areas/home-decor/living-room-walls.js",
-      "revision": "a82720b7871fe509d7c0f969fef4b45426ad462c923f0d3adc56a78efce63a75"
+      "revision": "dc6c61c53e78d9c764bb13c2ef5266dd3402d704e5e050e91c797591ed0eba90"
     },
     {
       "path": "./areas/home-decor/metadata.js",
@@ -279,7 +279,7 @@
     },
     {
       "path": "./core/drag-drop.js",
-      "revision": "7eaaee9d1cce5356df47f5e3f7f29ac0621edede28839ff2b7de0437264f1398"
+      "revision": "c167efea315146e665273f5bbc18282bf6232e699b9e77e938b31efea5cef483"
     },
     {
       "path": "./core/environment-animation.js",
@@ -291,7 +291,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "3a755d1de451323d0ffc9f6773c4100ad023fd0b12d16a208d1a54d43f222fc8"
+      "revision": "cfdaef4c40553091b0ce2ab69f26b05b1046bda1770e84c35df0616f125a4d00"
     },
     {
       "path": "./core/geometry.js",
@@ -379,7 +379,7 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "3d822b0ae9927acb5507630032526d78d05e2d1c403e76c90eed4f2e090cafa5"
+      "revision": "c74501fa8dead48690f6e2f9c6272ef7be75fb47eedf3153bc093f348de19a27"
     },
     {
       "path": "./core/object-queue.js",
@@ -555,7 +555,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "16181031d54c418acbe5182032cc9dcbd09fcab81d25c6e237d6c78dafb4bce1"
+      "revision": "a89d1f2a0913b826ad8bc3d4532c8b50101d18a90ef43e6616a12b0a3e0c739f"
     },
     {
       "path": "./vendor/three.LICENSE",

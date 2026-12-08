@@ -5,6 +5,7 @@ import { createWorldManager } from '../core/world-manager.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { sceneVerticalFov } from '../core/scene-framing.js';
 import { createSceneRide } from '../core/scene-ride.js';
+import { createDragDrop } from '../core/drag-drop.js';
 import { createTapPicker } from '../core/tap-interactions.js';
 import { areas } from '../game.js';
 import { createCozyLivingRoomScene } from '../areas/home-decor/cozy-living-room-scene.js';
@@ -371,4 +372,49 @@ test('both cutaway walls cycle five independent paint colors and restore the sav
   watching = false;
   room.update(1 / 60);
   assert.equal(enclosure.visible, false);
+});
+
+test('dragging furniture preserves the grab offset and releasing off the room keeps the last valid preview', () => {
+  const scene = new THREE.Scene();
+  const room = createCozyLivingRoomScene({ THREE, scene });
+  const queue = createObjectQueue(room.objectQueue);
+  advanceTo(queue, 'sofa');
+  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-1, 0, 0.4) }));
+  const [sofa] = room.dragTargets;
+  const camera = new THREE.OrthographicCamera(-6, 6, 4, -4, 0.1, 30);
+  camera.position.set(0, 10, 0);
+  camera.up.set(0, 0, -1);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
+  const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 1200, height: 800 }) };
+  const point = (x, z) => ({ clientX: (x + 6) * 100, clientY: (z + 4) * 100, pointerType: 'mouse' });
+  const accepted = [];
+  const drag = createDragDrop(THREE, { canvas, camera, onAccepted: target => accepted.push(target.id) });
+  drag.setScene(room.config.id, room.dragTargets, room.dropZones);
+  drag.prepare(point(-0.25, 0.4));
+  assert.equal(drag.move(point(1.3, 0.8)), true);
+  const preview = sofa.object.position.clone();
+  assert.ok(preview.distanceTo(new THREE.Vector3(0.55, 0, 0.8)) < 1e-8);
+  drag.move(point(2, -1.2)); // The child blocks this placement.
+  assert.ok(sofa.object.position.equals(preview));
+  drag.move(point(5.4, 0.7)); // Inside the canvas but past the floor edge.
+  assert.ok(sofa.object.position.equals(preview));
+  drag.finish(point(6.5, 0.7));
+  assert.ok(sofa.object.position.equals(preview));
+  assert.deepEqual(accepted, ['sofa']);
+});
+
+test('the very first furniture selection plays its feedback and requests its action', () => {
+  const scene = new THREE.Scene();
+  const room = createCozyLivingRoomScene({ THREE, scene });
+  const queue = createObjectQueue(room.objectQueue);
+  advanceTo(queue, 'sofa');
+  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-1, 0, -0.65) }));
+  const [sofa] = room.tapTargets;
+  const model = sofa.object.children[0];
+  sofa.onTap();
+  assert.ok(model.scale.y < 1);
+  assert.equal(scene.getObjectByName('Mom').userData.activity, 'approach:sit');
+  room.update(0.25);
+  assert.equal(model.scale.y, 1);
 });

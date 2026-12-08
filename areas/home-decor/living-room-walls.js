@@ -54,10 +54,10 @@ export function createLivingRoomWalls(THREE, { scene, sceneId, windowAssembly, d
       object.position.copy(position);
       return true;
     }
-    queue.push({ id, object, surface, constrainPreview: constrain, place, requireSurfaceHit: true });
+    queue.push({ id, object, surface, constrainPreview: constrain, place, requireSurfaceHit: true, wallMount: true });
     tapTargets.push({ id, sceneId, object, onTap() { if (object.visible) onTap(); } });
     if (!fixed) {
-      const target = { id, sceneId, object, dragSurface: surface, constrainPosition: constrain };
+      const target = { id, sceneId, object, dragSurface: surface, constrainPosition: constrain, stableSurfaceDrag: 'wall' };
       dragTargets.push(target);
       dropZones.push({
         id: id + '-wall', sceneId, object: surface, accepts: candidate => candidate === target,

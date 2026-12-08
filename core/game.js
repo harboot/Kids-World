@@ -198,8 +198,9 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const rotateButton = game.querySelector('#rotate-object');
   const rotateStatus = game.querySelector('#rotate-object-status');
   const projectRotateCorner = createObjectCornerProjector(THREE);
-  let selectedRotatable = null;
+  let selectedRotatable = null, rotateAnchor = null;
   function selectRotatable(target) {
+    if (target !== selectedRotatable) rotateAnchor = null;
     selectedRotatable = target;
     if (rotateStatus) rotateStatus.textContent = '';
     if (!rotateButton) return;
@@ -209,13 +210,21 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   }
   function updateRotateButton() {
     if (!rotateButton || !selectedRotatable) return;
-    const anchor = unlockedInput() && !levelPicker.open && !queuePanel.dragging && !dragDrop.active
-      ? projectRotateCorner(selectedRotatable.object, camera, canvas.clientWidth, canvas.clientHeight)
-      : null;
-    rotateButton.hidden = !anchor;
-    if (!anchor) return;
-    rotateButton.style.setProperty('--rotate-x', Math.round(anchor.x + 8) + 'px');
-    rotateButton.style.setProperty('--rotate-y', Math.round(anchor.y + 8) + 'px');
+    if (!unlockedInput() || levelPicker.open || queuePanel.dragging || dragDrop.active ||
+        !selectedRotatable.object.visible) {
+      rotateButton.hidden = true;
+      return;
+    }
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    if (!rotateAnchor || rotateAnchor.width !== width || rotateAnchor.height !== height) {
+      const point = projectRotateCorner(selectedRotatable.object, camera, width, height);
+      rotateAnchor = point ? { width, height, x: Math.round(point.x + 8), y: Math.round(point.y + 8) } : null;
+      if (rotateAnchor) {
+        rotateButton.style.setProperty('--rotate-x', rotateAnchor.x + 'px');
+        rotateButton.style.setProperty('--rotate-y', rotateAnchor.y + 'px');
+      }
+    }
+    rotateButton.hidden = !rotateAnchor;
   }
   rotateButton?.addEventListener('click', () => {
     const target = selectedRotatable;
@@ -244,7 +253,11 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   });
   const dragDrop = createDragDrop(THREE, {
     canvas, camera, invalidate: view.invalidate,
-    onAccepted(target) { if(target.guideGesture==='drag')tapGuide.mark(target); audio.effect('interact'); view.invalidate(); },
+    onAccepted(target) {
+      if (selectedRotatable?.object === target.object) rotateAnchor = null;
+      if (target.guideGesture === 'drag') tapGuide.mark(target);
+      audio.effect('interact'); view.invalidate();
+    },
   });
   const tapInteractions = createTapInteractions(THREE, {
     canvas, camera, dragDrop,
@@ -357,6 +370,9 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       const exit = game.querySelector('#scene-ride-exit');
       if (exit) exit.hidden = !active;
     },
+  });
+  cctvOverlay?.addEventListener('click', () => {
+    if (game.dataset.sceneCctv) sceneRide.cancel();
   });
   game.querySelector('#scene-ride-exit')?.addEventListener('click',()=>sceneRide.cancel());
   function closePhoto(){scenePhoto.close();sceneRide.cancel();}
