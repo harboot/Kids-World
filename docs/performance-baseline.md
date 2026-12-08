@@ -615,3 +615,23 @@ ripe-owner movement lock as crop plants. Tap releases ripe fruit,
 which is independently draggable once landed; harvesting into the cart
 unlocks its tree for placement again. No geometry or render changes.
 All 27 Scene 5 tests pass, including lock restoration and collection.
+
+### Vegetable Garden — inspection patrol and manual vegetable harvest
+
+The farmer waters for 4.2 seconds with synchronized arm, can and water
+sweep; when all crops are watered, he walks collision-aware inspection
+routes between visible plants, briefly looks at each, and prioritizes a
+new dry plant. Open garden waypoints provide a fallback patrol with no
+reachable plants. Patrol uses the existing walk rig and persisted route.
+All seven vegetable/plot varieties remain attached and lock their owners
+when ripe; tapping releases produce into the independent drag pool.
+The existing five-second intro previews the longer watering action
+without requiring a completed growth transition before Play.
+No geometry or rendering additions.
+
+CPU-only benchmark (five builds, 1,500 idle samples): 250 visible meshes,
+59,398 visible triangles; 408 meshes and 119,404 triangles total.
+Build median 16.340 ms, update median 0.056 ms, P95 0.084 ms,
+unload median 1.581 ms. All 29 Scene 5 tests passed, including inspection
+and dry-crop priority, state restoration and all manual harvest variants.
+Browser/device visual verification remains pending.

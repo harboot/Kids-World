@@ -15,7 +15,7 @@ const zone=(r,id)=>r.dropZones.find(z=>z.id===id);
 const advance=(r,seconds)=>{for(let i=0;i<Math.ceil(seconds*60);i++)r.update(1/60);};
 const state=r=>r.captureState();
 
-test('5E opening waits for Play, previews planting, watering, fruit, corn and wildlife under CORE camera',()=>{
+test('5E opening waits for Play, previews watering, cart, corn and wildlife under CORE camera',()=>{
   const cues=[];let rides=0,opacity,ready=0,queue;
   const r=createVegetableGardenScene(THREE,{startSceneRide:()=>rides++,playCue:notes=>cues.push(notes)});
   const homes=r.objectQueue.map(e=>e.object.position.clone());
@@ -24,17 +24,16 @@ test('5E opening waits for Play, previews planting, watering, fruit, corn and wi
   assert.equal(r.intro.duration,5);assert.equal(intro.waiting,true);
   intro.update(10);assert.equal(cues.length,0);assert.equal(ready,0);
   assert.ok(intro.start());
-  let watering=false,growing=false,cart=false,corn=false,bird=false;
+  let watering=false,cart=false,corn=false,bird=false;
   for(let i=0;i<89;i++){
     intro.update(.05);r.update(.05);
     const s=state(r);
     watering||=s.farmer.mode==='pour';
-    growing||=s.planting.plots[0].state==='growing';
     cart||=s.harvest.cart.departing;
     corn||=s.actions['vegetable-corn-1']!==undefined;
     bird||=r.scene.getObjectByName('Flock sparrow 1').position.y>1;
   }
-  assert.ok(watering&&growing&&cart&&corn&&bird);
+  assert.ok(watering&&cart&&corn&&bird);
   assert.equal(rides,0);assert.equal(ready,0);
   for(const key of ['water','cart','flowers','corn','sparrow'])assert.ok(cues.includes(vegetableSounds[key]),key);
   intro.update(.06);assert.equal(ready,1);assert.equal(opacity,1);
@@ -80,6 +79,7 @@ test('5E dedicated audio responds only to accepted actions; no restore replay an
   const fresh=createVegetableGardenScene(THREE,{playCue:()=>assert.fail('restore must not replay effects')});
   restoreSceneState(fresh,captureSceneState(r));
   advance(r,148);
+  assert.ok(tap(r,'tomato-1').onTap());assert.ok(tap(r,'plot-carrot').onTap());advance(r,2);
   const cartZone=zone(r,'vegetable-harvest-drop-vegetable-cart');
   const fruits=r.dragTargets.filter(t=>t.id.startsWith('move-vegetable-harvest-vegetable-tomato-1'));
   for(const f of fruits)assert.ok(cartZone.onDrop(f,{point:cartZone.object.position.clone()}));
@@ -93,7 +93,8 @@ test('5E guide suggests available harvest rather than manual sowing or watering'
   assert.ok(!r.tapTargets.some(t=>t.id.includes('-plant-')));
   assert.equal(drag(r,'move-vegetable-watering-can'),undefined);
   const fruit=drag(r,'move-vegetable-harvest-planted-carrot');
-  assert.equal(fruit.guideRepeat(),false);advance(r,150);assert.ok(fruit.guideRepeat());
+  assert.equal(fruit.guideRepeat(),false);advance(r,150);assert.equal(fruit.guideRepeat(),false);
+  assert.ok(tap(r,'plot-carrot').onTap());advance(r,1);assert.ok(fruit.guideRepeat());
   const camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};

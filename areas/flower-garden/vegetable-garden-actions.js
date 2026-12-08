@@ -43,7 +43,7 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
     rec.target.onDragState=active=>{onDrag(active);harvest.setOwnerDragging(rec.object,active);};
   }
   function registerFruit(rec,name,landingAngle=0){
-    return harvest.register({id:rec.target.id+'-0',type:rec.kind==='tree'?rec.object.userData.fruitType:rec.kind,manualRelease:rec.kind==='tree',
+    return harvest.register({id:rec.target.id+'-0',type:rec.kind==='tree'?rec.object.userData.fruitType:rec.kind,manualRelease:true,
       source:rec.object.getObjectByName(name),owner:rec.object,landingAngle});
   }
   function fruitAction(rec,name,shakePrefix,landingAngle=0){
@@ -51,7 +51,7 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
     const shake=rests(matching(root,shakePrefix).filter(o=>o!==root));
     setup(rec,2.0,t=>{
       for(const {o,r} of shake)o.rotation.z=r.z+.12*Math.sin(t*24)*pulse(t,0,1.3);
-    },{available:()=>drop.state==='branch',settle(){resetNodes(shake);}});
+    },{available:()=>drop.state==='branch',begin:()=>!drop.watered||drop.growth<drop.duration||harvest.release(drop,.38),settle(){resetNodes(shake);}});
     lockRipeOwner(rec,drop);
   }
   for(const rec of records){

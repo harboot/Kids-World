@@ -124,7 +124,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     if(!candidate){f.state='queued';f.time=0;f.delay=.75;return false;}
     f.end.copy(candidate);
     f.end.y=ground(f.end.x,f.end.z)+f.landingHeight+(f.landingOnPlot?.29:0);
-    f.source.visible=false;f.object.visible=true;f.state='fall';f.time=0;if(f.canRegrow)cue('ripe',f.owner);return true;
+    f.source.visible=false;f.object.visible=true;f.state='fall';f.time=0;if(f.canRegrow&&!f.manualRelease)cue('ripe',f.owner);return true;
   }
   function collect(f,b,hit){
     if(!f||f.state!=='ground'||!availableCart())return false;
@@ -186,9 +186,9 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     update(dt){
       for(const f of fruits){
         if(f.canRegrow&&f.watered&&f.state==='branch'&&f.owner.visible&&!movingOwners.has(f.owner)){
-          f.growth=Math.min(f.duration,f.growth+dt);
+          const was=f.growth;f.growth=Math.min(f.duration,f.growth+dt);
           f.source.scale.copy(f.sourceScale).multiplyScalar(.14+.86*clamp(f.growth/f.duration));
-          if(f.growth===f.duration&&!f.manualRelease)release(f);
+          if(was<f.duration&&f.growth===f.duration){if(f.manualRelease)cue('ripe',f.owner);else release(f);}
         }
         let remaining=dt;
         if(f.state==='queued'){f.time+=remaining;if(f.time<f.delay)continue;remaining=f.time-f.delay;if(!launch(f))continue;}
@@ -258,6 +258,12 @@ export function addVegetablePlanting(THREE,{scene,inventory,harvest,ground,mesh,
     const f=harvest.register({id:'planted-'+id,type:id,source:crop,owner:root,landingAngle,
       canRegrow:false,landingOnPlot:true,onFailed(){p.state='ripe';pose(p);},onCollected(){p.state='empty';p.growth=0;pose(p);}});
     p.fruit=f;plots.push(p);
+    harvest.tapTargets.push({id:'tap-'+rec.target.id,sceneId,object:root,
+      enabled:()=>root.visible&&p.state==='ripe',
+      onTap:()=>{
+        if(!root.visible||p.state!=='ripe'||!harvest.release(f))return false;
+        p.state='harvest';pose(p);cue('pull',p.root);return true;
+      }});
     // Keep ripe produce with its plot until collected; otherwise the plot can be moved.
     rec.target.enabled=()=>p.state==='empty'||p.state==='growing';
     rec.target.onDragState=active=>{p.dragging=active;};
@@ -281,7 +287,6 @@ export function addVegetablePlanting(THREE,{scene,inventory,harvest,ground,mesh,
         p.growth=Math.min(GROWTH_SECONDS,p.growth+dt);
         if(p.growth===GROWTH_SECONDS){p.state='ripe';cue('ripe',p.root);}pose(p);
       }
-      for(const p of plots)if(p.state==='ripe'&&harvest.release(p.fruit)){p.state='harvest';pose(p);cue('pull',p.root);}
     },
     captureState(){return {plots:plots.map(p=>({id:p.id,state:p.state,growth:p.growth}))};},
     restoreState(state){
