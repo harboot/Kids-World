@@ -146,14 +146,13 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   const ambientKeys=['birds','breeze','irrigation'];
   let ambientWait=8,ambientIndex=0;
   return {...template.complete({music:vegetableMusic,
-    intro:{duration:8,cameraOffset:[-.85,.48,.55],cues:[
+    intro:{duration:5,cameraOffset:[-.85,.48,.55],cues:[
       // A pre-grown sample shows the result of watering; only the intro uses it.
       {at:0,run:()=>harvest.previewRipe('vegetable-tree-1-0')},
-      {at:1.2,run:()=>preview('flowers-2')},
-      {at:2.35,run:()=>preview('sparrows')},
-      {at:3.2,run:()=>harvest.previewCollect('vegetable-tree-1-0')},
-      {at:4.0,run:()=>preview('cart')},
-
+      {at:.6,run:()=>preview('flowers-2')},
+      {at:1.1,run:()=>preview('sparrows')},
+      {at:1.6,run:()=>harvest.previewCollect('vegetable-tree-1-0')},
+      {at:2.2,run:()=>preview('cart')},
     ]},dragTargets:[...clouds.dragTargets,...inventory.dragTargets,...harvest.dragTargets],dropZones:[...inventory.dropZones,...harvest.dropZones],inventory:{order:inventory.order,surface},tapGuide:true,tapTargets,
     update(dt){if(clock.update(dt))pose();actions.update(dt);harvest.update(dt);planting.update(dt);farmer.update(dt);ambientWait-=dt;if(ambientWait<=0){const key=ambientKeys[ambientIndex++%ambientKeys.length];cue(key,key==='irrigation'?channel:undefined);ambientWait=9;}shadowSystem.update();},
     reset(){ambientWait=8;ambientIndex=0;clock.reset();clouds.reset();actions.reset();inventory.reset();harvest.reset();planting.reset();farmer.reset();pose();shadowSystem.update();},
