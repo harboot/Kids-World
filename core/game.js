@@ -1,3 +1,4 @@
+import { createObjectCornerProjector } from './object-screen-corner.js';
 import { createTapGuide, createTapGuideProjector } from './tap-guide.js';
 import { renderAreaList } from './area-picker.js';
 import { hasArea, isPublicArea, validateAreaRegistry } from './area-registry.js';
@@ -195,27 +196,34 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const unlockedNavigation = () => sceneInput() && !explorationFade.active && !sceneIntro.active && !game.dataset.cameraMode && !game.dataset.sceneRide;
   const unlockedInput = () => unlockedNavigation() && !sceneIntro.waiting;
   const rotateButton = game.querySelector('#rotate-object');
-  const rotateLabel = game.querySelector('#rotate-object-label');
   const rotateStatus = game.querySelector('#rotate-object-status');
+  const projectRotateCorner = createObjectCornerProjector(THREE);
   let selectedRotatable = null;
   function selectRotatable(target) {
     selectedRotatable = target;
+    if (rotateStatus) rotateStatus.textContent = '';
     if (!rotateButton) return;
-    rotateButton.hidden = !target;
-    if (rotateStatus) rotateStatus.hidden = true;
-    if (!target) return;
-    rotateButton.setAttribute('aria-label', 'Rotate ' + target.object.name + ' 90 degrees');
-    if (rotateLabel) rotateLabel.textContent = target.object.name;
+    rotateButton.removeAttribute?.('data-blocked');
+    if (!target) rotateButton.hidden = true;
+    else rotateButton.setAttribute('aria-label', 'Rotate ' + target.object.name + ' 90 degrees');
+  }
+  function updateRotateButton() {
+    if (!rotateButton || !selectedRotatable) return;
+    const anchor = unlockedInput() && !levelPicker.open && !queuePanel.dragging && !dragDrop.active
+      ? projectRotateCorner(selectedRotatable.object, camera, canvas.clientWidth, canvas.clientHeight)
+      : null;
+    rotateButton.hidden = !anchor;
+    if (!anchor) return;
+    rotateButton.style.setProperty('--rotate-x', Math.round(anchor.x + 8) + 'px');
+    rotateButton.style.setProperty('--rotate-y', Math.round(anchor.y + 8) + 'px');
   }
   rotateButton?.addEventListener('click', () => {
     const target = selectedRotatable;
     if (!unlockedInput() || levelPicker.open || queuePanel.dragging || dragDrop.active ||
         !target?.object.visible || target.enabled?.() === false) return;
     const turned = target.onRotate();
-    if (rotateStatus) {
-      rotateStatus.hidden = turned;
-      rotateStatus.textContent = turned ? '' : 'No room to turn';
-    }
+    rotateButton.toggleAttribute('data-blocked', !turned);
+    if (rotateStatus) rotateStatus.textContent = turned ? '' : 'No room to turn';
     if (turned) audio.effect('interact');
     view.invalidate();
   });
@@ -243,6 +251,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     enabled: () => playing() && !explorationFade.active && !sceneIntro.active && !sceneIntro.waiting && !game.dataset.sceneRide && !game.dataset.photoPreview && !game.dataset.cameraTransition && !queuePanel.dragging && interactiveScenes.active,
     observationMode: () => Boolean(game.dataset.cameraMode),
     onPan(dx,dy) { view.panSceneZoom(dx,dy); },
+    onMiss() { selectRotatable(null); },
     runAction(target, hit) {
       try {
         if (target.onTap({ hit, scene: interactiveScenes.current }) === false) return;
@@ -621,6 +630,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         sceneRide.update(dt);
         syncAudioListener();
         if (worlds.active !== visit || terminal) return;
+        updateRotateButton();
       }
       const rendered = view.render(interactiveScenes.current?.renderScene ?? visit.scene, activeScene);
       if (rendered && route?.fps) frameMeter.sample(stamp, () => view.readMetrics(), interactiveScenes.current?.renderScene ?? visit.scene);

@@ -60,7 +60,7 @@ export function createTapPicker(THREE, camera) {
   };
 }
 
-export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, onPan, observationMode = () => false, threshold = 12 }) {
+export function createTapInteractions(THREE, { canvas, camera, enabled, runAction, dragDrop, onPan, onMiss, observationMode = () => false, threshold = 12 }) {
   const pick = createTapPicker(THREE, camera);
   let targets = [], sceneId = null, press = null;
   const listeners = new AbortController();
@@ -113,6 +113,7 @@ export function createTapInteractions(THREE, { canvas, camera, enabled, runActio
     const b=canvas.getBoundingClientRect();
     const result = observationMode() ? null : pick(targets,b,event.clientX,event.clientY,event.pointerType === 'touch' ? 8 : 0);
     if(result) runAction(result.target,result.hit);
+    else if (!observationMode()) onMiss?.();
   }, { signal });
   for (const name of ['pointercancel', 'lostpointercapture']) canvas.addEventListener(name, event => {
     if (press?.id === event.pointerId) cancel();

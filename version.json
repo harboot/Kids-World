@@ -1,5 +1,5 @@
 {
-  "version": "48fe30bb27ed7ab0a0cd79557ddd4fbbeb2e34c778de590894c10a0820f855e6",
+  "version": "5af5b3a73cdd32cdc19455f7f81cc82f796980d08418a57db14754067fd13b0d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -291,7 +291,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "72cac472530a10fc95279ff00ea4e14d2ba25bf5235f64897a7a453e658fca73"
+      "revision": "3a755d1de451323d0ffc9f6773c4100ad023fd0b12d16a208d1a54d43f222fc8"
     },
     {
       "path": "./core/geometry.js",
@@ -384,6 +384,10 @@
     {
       "path": "./core/object-queue.js",
       "revision": "9d014b1cebb484d2cc33af2f11b8728850b46cf34c71c9152a626df5bbd1a307"
+    },
+    {
+      "path": "./core/object-screen-corner.js",
+      "revision": "8ca0f78d25be587ef120307543cb61b842e31d0600ce71a4f06b52083764dd77"
     },
     {
       "path": "./core/object-spawner.js",
@@ -495,7 +499,7 @@
     },
     {
       "path": "./core/tap-interactions.js",
-      "revision": "f5f53e293ec5ed6ad31aca5a0557cabe1c64bb7d5d6256f55b518b255368a6a8"
+      "revision": "a520473d9098ae68741e30be43fe66f5da1ae7ea72d69f989c1b9abb50f13a7e"
     },
     {
       "path": "./core/tutorial.js",
@@ -515,7 +519,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "16f6222b4868120c9f820d4ee98d937b812e760658ed2e7f465f49ed577cf9e8"
+      "revision": "16edd47eb31a8a086e9db2e037c67850b8731d121f61b84b3a6e80492bd674cc"
     },
     {
       "path": "./manifest.webmanifest",
@@ -551,7 +555,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "8db79eb963d68786601cd38f3a7fc7e8799a3c86286f475311b8d30630978cbd"
+      "revision": "16181031d54c418acbe5182032cc9dcbd09fcab81d25c6e237d6c78dafb4bce1"
     },
     {
       "path": "./vendor/three.LICENSE",
