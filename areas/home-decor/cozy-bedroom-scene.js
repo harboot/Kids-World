@@ -1,3 +1,4 @@
+import { createRoomCameras } from '../../core/room/cctv.js';
 import { addBedroomLampPlacement } from './bedroom-lamp-placement.js';
 import { createBedroomResidents } from './bedroom-residents.js';
 import { createRoomScene } from '../../core/room/room-scene.js';
@@ -36,7 +37,14 @@ function createBedroomWalls(THREE, { scene, sceneId, windowAssembly, doorAssembl
   return complete();
 }
 
-export function createCozyBedroomScene({ THREE, scene, reducedMotion, playCue }) {
+function createBedroomCameras(THREE, { scene, sceneId, startSceneRide }) {
+  return createRoomCameras(THREE, { scene, sceneId, startSceneRide, cameras: [
+    { mount: [-4.47, 2.93, 2.76], eye: [-4.07, 2.83, 2.68], target: [0.68, 0.5, -0.95], side: true },
+    { mount: [4.12, 2.93, -3.37], eye: [3.95, 2.84, -2.96], target: [-0.75, 0.5, 0.73], side: false },
+  ] });
+}
+
+export function createCozyBedroomScene({ THREE, scene, reducedMotion, playCue, startSceneRide, isSceneRide }) {
   scene.background = new THREE.Color(0xeee8f1);
   const ambient = new THREE.HemisphereLight(0xfff8ed, 0xb0a1ba, 2.05);
   const daylight = new THREE.DirectionalLight(0xffeedb, 2.1);
@@ -44,8 +52,9 @@ export function createCozyBedroomScene({ THREE, scene, reducedMotion, playCue })
   scene.add(ambient, daylight);
 
   const bedroom = createRoomScene({
-    THREE, scene, reducedMotion, roomOptions, surroundings: { backGardenOnly: true }, createWalls: createBedroomWalls,
-    createFurniture: createBedroomFurniture, createResidents: createBedroomResidents, first: ['door', 'curtains', 'wall-photo'],
+    THREE, scene, reducedMotion, startSceneRide, isSceneRide, roomOptions, surroundings: { backGardenOnly: true }, createWalls: createBedroomWalls,
+    intro: { duration: 5, cameraOffset: [1.05, 0.66, 1.2] },
+    createCameras: createBedroomCameras, createFurniture: createBedroomFurniture, createResidents: createBedroomResidents, first: ['door', 'curtains', 'wall-photo'],
     floorId: 'bedroom-floor',
     sceneOptions: {
       id: 'cozy-bedroom', title: 'Cozy Bedroom',

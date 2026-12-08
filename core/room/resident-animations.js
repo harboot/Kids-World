@@ -49,7 +49,7 @@ export function createResidentPerson(THREE, config, { child = false } = {}) {
       const scan = still || use ? 0 : Math.sin(time * 1.7) * 0.48 * (1 - weight);
       facing = THREE.MathUtils.lerp(facing, scan, 1 - Math.exp(-dt * 7));
       head.rotation.set(headRest.x, headRest.y + facing, headRest.z);
-      showProp(use?.kind, use?.kind === 'water' ? 0.5 * use.blend : 0);
+      showProp(use?.showProp === false ? undefined : use?.kind, use?.kind === 'water' ? 0.5 * use.blend : 0);
       if (!use) return;
       const { kind, seat, blend, time: t } = use;
       const low = kind === 'watch' || kind === 'play';
@@ -91,7 +91,12 @@ export function createResidentPerson(THREE, config, { child = false } = {}) {
         joint('leftShoulder').rotation.z += (tidy ? 0.14 : 0.44) * blend;
         joint('leftElbow').rotation.x -= (tidy ? 0.55 : 1.44) * blend;
       }
-      if (handActions.has(kind)) {
+      if (kind === 'bubbles' && use.showProp === false) {
+        chest.rotation.x += 0.2 * blend;
+        arm.rotation.x -= 0.55 * blend;
+        elbow.rotation.x -= 0.5 * blend;
+      }
+      if (handActions.has(kind) && use.showProp !== false) {
         arm.rotation.x -= (kind === 'tea' ? 0.92 : 0.67) * blend;
         elbow.rotation.x -= (0.77 + 0.15 * Math.sin(t * 3)) * blend;
         head.rotation.x += (kind === 'tea' ? 0.07 : 0.24) * blend;

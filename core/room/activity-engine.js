@@ -14,6 +14,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     actor.pose(0, 0, actor.poseTime, true);
     actor.autoDelay = 7;
     stop(actor, 0.7);
+    activity.onEnd?.(activity);
   }
   function cancel(station) {
     const actor = reservations.get(station);
@@ -98,7 +99,8 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
       return;
     }
     activity.blend = Math.min(1, activity.time / 0.38, (activity.seconds - activity.time) / 0.34);
-    motion.turn(actor, activity.yaw, dt);
+    activity.onUpdate?.(activity);
+    motion.turn(actor, activity.turnYaw ?? activity.yaw, dt);
     if (activity.seat) {
       const { root } = actor;
       visualOffset.copy(activity.seatPoint).sub(root.position);
