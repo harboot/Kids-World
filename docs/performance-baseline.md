@@ -645,3 +645,17 @@ materials. Static meshes use native frustum culling. Animation distance
 gates and selective distance culling are inapplicable to this static room,
 whose whole floor and walls remain visible together. Browser/device visual
 verification and mobile frame timings are pending.
+
+### Home Decor — furniture and object queue
+
+The room uses the shared drag, queue, placement, scene-state and contact
+shadow systems. Twelve static furniture roots share primitive geometry and
+materials. Larger furniture uses one batched contact-shadow overlay.
+The room remains in one camera view, so static furniture uses native
+frustum culling. There are no cosmetic animations to throttle.
+Browser/device visual verification and mobile GPU measurements are pending.
+
+CPU-only assembled-scene benchmark (five builds, 1,500 update samples):
+191 visible meshes, 5,864 triangles, seven geometries, 34 materials.
+Median build 2.141 ms, median update 0.003 ms, P95 update 0.005 ms,
+median unload 0.399 ms.

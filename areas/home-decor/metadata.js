@@ -2,7 +2,7 @@ export const metadata = {
   id: 'home-decor',
   title: 'Home Decor',
   heading: ['Home', 'Decor'],
-  description: 'Discover a cozy living room in a miniature house.',
+  description: 'Unpack and arrange furniture in a cozy miniature living room.',
   loadingMessage: 'Opening the house…',
   canvasLabel: '3D cutaway living room',
   themeColor: '#efe2d0',

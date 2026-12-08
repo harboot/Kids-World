@@ -1,4 +1,5 @@
 import { createSceneTemplate } from '../../core/scene-template.js';
+import { createLivingRoomFurniture } from './living-room-furniture.js';
 
 const width = 9;
 const depth = 6;
@@ -131,8 +132,9 @@ export function createCozyLivingRoomScene({ THREE, scene }) {
     },
   });
 
+  const furniture = createLivingRoomFurniture(THREE, { scene, floor, template });
   return {
-    ...template.complete(),
+    ...template.complete(furniture),
     floor,
     constrainPosition: template.constrainPosition,
   };
