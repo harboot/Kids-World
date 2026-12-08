@@ -1,7 +1,10 @@
 import { createObjectPlacement } from '../../core/object-placement.js';
 import { createLivingRoomResidents } from './living-room-residents.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
+import { getQueueIndex } from '../../core/scene-state.js';
 import { createLivingRoomFurniture } from './living-room-furniture.js';
+import { createLivingRoomWalls } from './living-room-walls.js';
+import { createLivingRoomCameras } from './living-room-cameras.js';
 
 const width = 9;
 const depth = 6;
@@ -10,7 +13,7 @@ const halfDepth = depth / 2;
 const wallHeight = 3.25;
 const wallThickness = 0.18;
 
-export function createCozyLivingRoomScene({ THREE, scene, reducedMotion }) {
+export function createCozyLivingRoomScene({ THREE, scene, reducedMotion, startSceneRide, isSceneRide = () => false }) {
   scene.background = new THREE.Color(0xefe2d0);
   const daylight = new THREE.HemisphereLight(0xfff7ec, 0xb8a6a2, 2.05);
   const key = new THREE.DirectionalLight(0xffecd2, 2.1);
@@ -92,18 +95,20 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion }) {
   sideWall('Side wall in front of doorway', doorEnd, halfDepth, wallHeight / 2, wallHeight);
   sideWall('Side wall above doorway', doorStart, doorEnd, (2.42 + wallHeight) / 2, wallHeight - 2.42);
 
-  box('Window backdrop', [windowWidth, header - sill, 0.035], [windowX, (header + sill) / 2, rearZ - 0.065], 0xb7dbe2);
+  const windowAssembly = new THREE.Group();
+  const addWindow = (...args) => windowAssembly.add(box(...args));
+  addWindow('Window backdrop', [windowWidth, header - sill, 0.035], [windowX, (header + sill) / 2, rearZ - 0.065], 0xb7dbe2);
   for (const x of [windowLeft, windowX, windowRight]) {
-    box('Window upright', [0.075, header - sill, 0.09], [x, (header + sill) / 2, -halfDepth], trim);
+    addWindow('Window upright', [0.075, header - sill, 0.09], [x, (header + sill) / 2, -halfDepth], trim);
   }
   for (const y of [sill, (header + sill) / 2, header]) {
-    box('Window crossbar', [windowWidth + 0.075, 0.075, 0.09], [windowX, y, -halfDepth], trim);
+    addWindow('Window crossbar', [windowWidth + 0.075, 0.075, 0.09], [windowX, y, -halfDepth], trim);
   }
-  box('Window ledge', [windowWidth + 0.2, 0.09, 0.25], [windowX, sill - 0.04, -halfDepth + 0.07], trim);
-  box('Curtain rail', [windowWidth + 0.62, 0.07, 0.07], [windowX, 2.84, -halfDepth + 0.22], 0xa67557);
+  addWindow('Window ledge', [windowWidth + 0.2, 0.09, 0.25], [windowX, sill - 0.04, -halfDepth + 0.07], trim);
+  addWindow('Curtain rail', [windowWidth + 0.62, 0.07, 0.07], [windowX, 2.84, -halfDepth + 0.22], 0xa67557);
   const curtains = new THREE.Group();
   curtains.name = 'Window curtains';
-  room.add(curtains);
+  windowAssembly.add(curtains);
   const curtainPanels = [windowLeft, windowRight].map(edge => {
     const panel = new THREE.Group();
     panel.position.x = edge;
@@ -119,7 +124,6 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion }) {
 
   const doorway = new THREE.Group();
   doorway.name = 'Doorway';
-  room.add(doorway);
   doorway.add(box('Door frame header', [0.115, 0.11, 1.39], [-halfWidth + 0.055, 2.45, doorZ], trim));
   for (const z of [doorZ - 0.64, doorZ + 0.64]) {
     doorway.add(box('Door frame upright', [0.115, 2.45, 0.1], [-halfWidth + 0.055, 1.225, z], trim));
@@ -145,8 +149,8 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion }) {
     renderScene: scene,
     ground: () => 0,
     position: [7.7, 8.4, 10.7],
-    target: [0, 0.8, 0],
-    framing: { verticalFov: 39, minVerticalFov: 39, fitNarrow: true },
+    target: [0, 0.52, 0],
+    framing: { verticalFov: 37, minVerticalFov: 37, fitNarrow: true },
     arena: {
       minZ: -halfDepth + floorInset,
       maxZ: halfDepth - floorInset,
@@ -168,10 +172,11 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion }) {
     // The doorway opens away from the playable floor.
     door.rotation.y = open ? -Math.PI * 0.43 : 0;
   }
-  const fixtures = [
-    { id: 'curtains', object: curtains, onTap: () => setCurtains(!curtainsClosed) },
-    { id: 'door', object: doorway, onTap: () => setDoor(!doorOpen) },
-  ].map(fixture => ({ ...fixture, sceneId: template.config.id }));
+  const walls = createLivingRoomWalls(THREE, {
+    scene, sceneId: template.config.id, windowAssembly, doorAssembly: doorway,
+    toggleCurtains: () => setCurtains(!curtainsClosed), toggleDoor: () => setDoor(!doorOpen),
+  });
+  const cameras = createLivingRoomCameras(THREE, { scene, sceneId: template.config.id, startSceneRide });
   const placement = createObjectPlacement(THREE, template.constrainPosition);
   const furniture = createLivingRoomFurniture(THREE, {
     scene, floor, template, placement, reducedMotion,
@@ -181,23 +186,30 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion }) {
   const residents = createLivingRoomResidents(THREE, {
     scene, template, placement, reducedMotion, stations: furniture.stations,
   });
+  const result = template.complete({
+    ...furniture,
+    tapTargets: [...furniture.tapTargets, ...walls.tapTargets, ...cameras],
+    dragTargets: [...furniture.dragTargets, ...walls.dragTargets],
+    dropZones: [...furniture.dropZones, ...walls.dropZones],
+    tapGuide: true,
+    update(dt, viewer) {
+      walls.showMount(!isSceneRide() ? objectQueue[getQueueIndex(objectQueue)]?.id : null);
+      furniture.update(dt);
+      residents.update(dt, viewer);
+    },
+    captureState: () => ({ furniture: furniture.captureState(), residents: residents.captureState(), walls: walls.captureState(), curtainsClosed, doorOpen }),
+    restoreState(state) {
+      setCurtains(!!state?.curtainsClosed);
+      setDoor(!!state?.doorOpen);
+      walls.restoreState(state?.walls);
+      furniture.restoreState(state?.furniture);
+      residents.restoreState(state?.residents);
+    },
+  });
+  const objectQueue = [...result.objectQueue, ...walls.queue];
   return {
-    ...template.complete({
-      ...furniture,
-      tapTargets: [...furniture.tapTargets, ...fixtures],
-      tapGuide: true,
-      update(dt, viewer) {
-        furniture.update(dt);
-        residents.update(dt, viewer);
-      },
-      captureState: () => ({ furniture: furniture.captureState(), residents: residents.captureState(), curtainsClosed, doorOpen }),
-      restoreState(state) {
-        setCurtains(!!state?.curtainsClosed);
-        setDoor(!!state?.doorOpen);
-        furniture.restoreState(state?.furniture);
-        residents.restoreState(state?.residents);
-      },
-    }),
+    ...result,
+    objectQueue,
     floor,
     constrainPosition: template.constrainPosition,
   };

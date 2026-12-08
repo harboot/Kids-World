@@ -4,6 +4,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createWorldManager } from '../core/world-manager.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { sceneVerticalFov } from '../core/scene-framing.js';
+import { createSceneRide } from '../core/scene-ride.js';
+import { createTapPicker } from '../core/tap-interactions.js';
 import { areas } from '../game.js';
 import { createCozyLivingRoomScene } from '../areas/home-decor/cozy-living-room-scene.js';
 
@@ -41,12 +43,12 @@ test('the placement bounds keep all four floor corners in landscape camera view'
   }
 });
 
-test('the box places twelve furniture models in order and reuses floor collision when moving them', () => {
+test('the box places floor furniture and wall models in order and reuses floor collision when moving them', () => {
   const scene = new THREE.Scene();
   const { objectQueue, dragTargets, dropZones } = createCozyLivingRoomScene({ THREE, scene });
   const homes = objectQueue.map(item => item.object.position.clone());
   const queue = createObjectQueue(objectQueue);
-  assert.equal(queue.remaining, 12);
+  assert.equal(queue.remaining, 17);
   assert.ok(objectQueue.every(item => !item.object.visible));
   const hit = (point) => ({ point });
   assert.equal(queue.place(objectQueue[1], hit(homes[1])), false);
@@ -228,4 +230,76 @@ test('resident positions and facing survive a room revisit, and reduced motion p
   reduced = true;
   for (let frame = 0; frame < 200; frame++) restored.update(1 / 60);
   assert.deepEqual(capture(), snapshot);
+});
+
+test('wall pieces stay in the box until mounted, and the window glass and curtains share one tap target', () => {
+  const scene = new THREE.Scene();
+  const room = createCozyLivingRoomScene({ THREE, scene });
+  const homes = room.objectQueue.map(item => item.object.position.clone());
+  const queue = createObjectQueue(room.objectQueue);
+  for (const home of homes.slice(0, 12)) assert.ok(queue.place(queue.current, { point: home }));
+  room.update(1 / 60);
+  const window = queue.current;
+  assert.equal(window.id, 'curtains');
+  assert.equal(window.object.visible, false);
+  assert.equal(window.requireSurfaceHit, true);
+  assert.equal(scene.getObjectByName('Window and curtains placement outline').visible, true);
+  assert.equal(queue.place(window, { point: new THREE.Vector3(0, 0, 0) }), false);
+  assert.ok(queue.place(window, { point: homes[12] }));
+  room.update(1 / 60);
+  assert.equal(scene.getObjectByName('Window and curtains placement outline').visible, false);
+  assert.equal(scene.getObjectByName('Door placement outline').visible, true);
+  assert.ok(window.object.getObjectByName('Window backdrop'));
+  assert.ok(window.object.getObjectByName('Window curtains'));
+  const tap = room.tapTargets.find(target => target.id === window.id);
+  const panel = window.object.getObjectByName('Curtain pleat').parent;
+  const camera = new THREE.PerspectiveCamera(37, 16 / 9);
+  camera.position.set(...room.config.position);
+  camera.lookAt(...room.config.target);
+  camera.updateMatrixWorld(true);
+  const pick = createTapPicker(THREE, camera);
+  function tapPart(name) {
+    const position = window.object.getObjectByName(name).getWorldPosition(new THREE.Vector3()).project(camera);
+    const hit = pick([tap], { left: 0, top: 0, width: 1600, height: 900 },
+      (position.x + 1) * 800, (1 - position.y) * 450);
+    assert.equal(hit?.target, tap);
+    hit.target.onTap();
+  }
+  tapPart('Window backdrop');
+  assert.ok(panel.scale.x > 1);
+  tapPart('Curtain pleat');
+  assert.equal(panel.scale.x, 1);
+
+  for (const home of homes.slice(13)) assert.ok(queue.place(queue.current, { point: home }));
+  const photo = room.tapTargets.find(target => target.id === 'wall-photo');
+  photo.onTap();
+  assert.equal(photo.object.getObjectByName('Cat portrait').parent.visible, true);
+  const photoDrop = room.dropZones.find(zone => zone.id === 'wall-photo-wall');
+  const photoDrag = room.dragTargets.find(target => target.id === photo.id);
+  assert.equal(photoDrop.onDrop(photoDrag, { point: new THREE.Vector3(0, 0, 0) }), false);
+  assert.ok(photoDrop.onDrop(photoDrag, { point: new THREE.Vector3(-4.49, 2.22, 1.8) }));
+  assert.equal(photo.object.position.z, 1.8);
+});
+
+test('the two CCTV feeds hold their viewpoints and BACK restores the exact play pose', () => {
+  const camera = new THREE.PerspectiveCamera(37, 16 / 9);
+  const labels = [];
+  const ride = createSceneRide(THREE, { camera, setActive: (active, label) => labels.push([active, label]) });
+  const room = createCozyLivingRoomScene({ THREE, scene: new THREE.Scene(), startSceneRide: options => ride.start(options) });
+  camera.position.set(...room.config.position);
+  camera.lookAt(...room.config.target);
+  const start = camera.position.clone(), rotation = camera.quaternion.clone();
+  const viewpoints = [];
+  for (const target of room.tapTargets.filter(target => target.id.startsWith('cctv-'))) {
+    assert.equal(target.onTap(), true);
+    for (let i = 0; i < 600; i++) ride.update(1 / 60);
+    assert.equal(ride.active, true);
+    viewpoints.push(camera.position.clone());
+    ride.cancel();
+    assert.ok(camera.position.equals(start));
+    assert.ok(camera.quaternion.equals(rotation));
+  }
+  assert.equal(viewpoints.length, 2);
+  assert.ok(viewpoints[0].distanceTo(viewpoints[1]) > 6);
+  assert.deepEqual(labels, [[true, 'CCTV 01'], [false, undefined], [true, 'CCTV 02'], [false, undefined]]);
 });

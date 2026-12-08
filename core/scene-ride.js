@@ -12,11 +12,11 @@ export function createSceneRide(THREE,{camera,setActive=()=>{},invalidate=()=>{}
   }
   return {
     get active(){return !!run;},
-    start({sample,duration=8,transition=.6}={}){
-      if(run||typeof sample!=='function'||!Number.isFinite(duration)||duration<=0||
-        !Number.isFinite(transition)||transition<=0||duration<=2*transition)return false;
+    start({sample,duration=8,transition=.6,hold=false,label}={}){
+      if(run||typeof sample!=='function'||(!hold&&(!Number.isFinite(duration)||duration<=2*transition))||
+        !Number.isFinite(transition)||transition<=0)return false;
       onStart();startPosition.copy(camera.position);startRotation.copy(camera.quaternion);
-      run={sample,duration,transition,time:0};setActive(true);invalidate();return true;
+      run={sample,duration:hold?Infinity:duration,transition,time:0};setActive(true,label);invalidate();return true;
     },
     update(dt){
       if(!run||!Number.isFinite(dt)||dt<=0)return;

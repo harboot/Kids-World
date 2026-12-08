@@ -227,6 +227,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     areas, camera, touch: touchDevice, prepare: preparePresentation,
     services: {
       isPlaying: sceneInput,
+      isSceneRide: () => Boolean(game.dataset.sceneRide),
       playCue: (notes, source) => { if (!playing()) return false; if (source) syncAudioListener(); return audio.playCue(notes, source); },
       setMusicDuck: active => audio.setMusicDuck(playing() && active),
       reducedMotion: () => motionPreference.matches,
@@ -327,10 +328,26 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     getConfig:()=>interactiveScenes.current,
     onCancelInput:cancelInputs,reducedMotion:()=>motionPreference.matches,
   });
+  const cctvOverlay = game.querySelector('#scene-cctv');
+  const cctvLabel = game.querySelector('#scene-cctv-label');
   const sceneRide=createSceneRide(THREE,{camera,invalidate:view.invalidate,reducedMotion:()=>motionPreference.matches,
     onStart(){cancelInputs();view.resetSceneZoom();},
-    setActive(active){if(active)game.dataset.sceneRide='true';else delete game.dataset.sceneRide;
-      const exit=game.querySelector('#scene-ride-exit');if(exit)exit.hidden=!active;},
+    setActive(active, label) {
+      const wasCctv = Boolean(game.dataset.sceneCctv);
+      if (active) game.dataset.sceneRide = 'true';
+      else delete game.dataset.sceneRide;
+      if (label && active) {
+        game.dataset.sceneCctv = 'true';
+        view.setSceneFrame({ verticalFov: 76, minVerticalFov: 64, fitNarrow: true });
+        if (cctvLabel) cctvLabel.textContent = label;
+      } else if (wasCctv) {
+        delete game.dataset.sceneCctv;
+        view.setSceneFrame(interactiveScenes.current?.framing ?? null);
+      }
+      if (cctvOverlay) cctvOverlay.hidden = !(label && active);
+      const exit = game.querySelector('#scene-ride-exit');
+      if (exit) exit.hidden = !active;
+    },
   });
   game.querySelector('#scene-ride-exit')?.addEventListener('click',()=>sceneRide.cancel());
   function closePhoto(){scenePhoto.close();sceneRide.cancel();}
