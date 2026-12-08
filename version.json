@@ -1,5 +1,5 @@
 {
-  "version": "9f378704e5275afddb09a54f07169fe3e7209d131261137493e84954e2552904",
+  "version": "a3a32927a0ab2c82eb48510083cbedca5570a2d054a61f5934e1e0670970cc35",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "2a0fbaa4a2beea0ed555f1f44d37f5344f6d7e69c92db565b8ba43b1cefe1f40"
+      "revision": "07ae6b0c7289ccbae816c05d5d7ae4092ebc4fa028dda1f101b92176ed9736be"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -211,7 +211,7 @@
     },
     {
       "path": "./areas/home-decor/living-room-activities.js",
-      "revision": "d7d7c11cd31e26e8725e78303a0d3b9942452d1c1cf99e3959d1004c0b965978"
+      "revision": "0f3146e1c3a004303a7868cb85397d5d5baa1c0001d1125c94580d253c143fea"
     },
     {
       "path": "./areas/home-decor/living-room-cameras.js",
@@ -491,7 +491,7 @@
     },
     {
       "path": "./core/room/resident-engine.js",
-      "revision": "26b1ba376a48c38c656e67ecd91dcf9a24b68a6c8df4799183ade3e7a0a10c88"
+      "revision": "732b8b9bde1f3704f2359dd32f11c05b01cdd00a2df728d73ba8a01916179bad"
     },
     {
       "path": "./core/room/room-engine.js",
