@@ -69,7 +69,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     if (!activity.arrived) {
       activity.approachTime += dt;
       if (!motion.followRoute(actor, dt)) {
-        if (activity.approachTime > 14 || !navigator.clear(actor, activity.goal.x, activity.goal.z)) {
+        if (activity.approachTime > (activity.kind === 'hide' ? 25 : 14)) {
           endActivity(actor);
         } else if (actor.blocked > 0.55) {
           const path = navigator.route(actor, activity.goal, { exact: true, dynamic: true });
