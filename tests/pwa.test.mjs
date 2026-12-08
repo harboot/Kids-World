@@ -53,11 +53,11 @@ async function fixture(changes = {}, entries = manifest.files, optionalEntries =
   return { manifest: { version: await versionFor(files, onDemandFiles), files, onDemandFiles }, payloads };
 }
 
-test('checked-in release matches active Flower Garden and excludes removed areas', () => {
+test('checked-in release matches the active areas and excludes removed areas', () => {
   execFileSync(process.execPath, ['scripts/generate-pwa-manifest.mjs', '--check'], { cwd: root });
   const paths = [...manifest.files, ...manifest.onDemandFiles].map(file => file.path);
   assert.ok(paths.includes('./areas/flower-garden/index.js'));
-  assert.deepEqual([...new Set(paths.filter(path => path.startsWith('./areas/')).map(path => path.split('/')[2]))], ['flower-garden']);
+  assert.deepEqual([...new Set(paths.filter(path => path.startsWith('./areas/')).map(path => path.split('/')[2]))], ['flower-garden', 'home-decor']);
 });
 
 test('the game entry and pinned Three.js resolve from local modules', async () => {

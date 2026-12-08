@@ -1,13 +1,13 @@
 {
-  "version": "8956aa0795c632e2147f9c31948c4c542f23f8487a85ef9b94479dfa9d272080",
+  "version": "cd56693bd8e59a02fe13069362e1adc207656c7389149410a6378f030de7d4c4",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "9fc0ce9e65681e88715eb5a49961b4c1325a823c152c9974e1f5abe24fe938ef"
+      "revision": "1eb5147d5ecedd7845df3d59a99ac5216313e7c7582354555a897fd8e7a4ac85"
     },
     {
       "path": "./area-stats.json",
-      "revision": "d08d2812fa0fb84855025560fc4b967390f3af7cc4f4badd2a6fdf70c7db9359"
+      "revision": "d298de0c3b4b0e3c6b9e9155d5a96b1402a13ea2d7eab5524367ebb3e17948df"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -196,6 +196,22 @@
     {
       "path": "./areas/flower-garden/windmill-meadow-wildlife.js",
       "revision": "8068317f7d37940dfd38a65e44c26e9352fdf022bf0ea2e33b7a32f045232bbc"
+    },
+    {
+      "path": "./areas/home-decor/cozy-living-room-scene.js",
+      "revision": "ea3dc163e7bdc9dc7bbbfa934b1eb711a4fd815e9f049d7800636b939697e4e0"
+    },
+    {
+      "path": "./areas/home-decor/home-decor.jpg",
+      "revision": "9093a2a2d2685be069b2c89b376e6f657ce10513112b7668a7fe683b43009a43"
+    },
+    {
+      "path": "./areas/home-decor/index.js",
+      "revision": "555330e64eae95cdee922777dcbd75c9314b806402071106ffc1b9c74e664a67"
+    },
+    {
+      "path": "./areas/home-decor/metadata.js",
+      "revision": "6fef7abe6d9ebda779f8e971f42aedf741d6b5fa68e1458e806f8e3c80254e01"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -467,7 +483,7 @@
     },
     {
       "path": "./game.js",
-      "revision": "be4607b2000daa7822469f0bb7b224a9482f60b4fc51bedbdbd49f58a3c11548"
+      "revision": "be25cf00edd9fc5c7705db50e503157bdd3ec2dd224aa64678a612d4781d238d"
     },
     {
       "path": "./index.html",

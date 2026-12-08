@@ -17,15 +17,15 @@ test('importing the entry loads the central catalog and each lazy module stays i
   t.after(() => hooks.deregister());
   const { areas } = await import('../game.js');
   assert.deepEqual(loaded, []);
-  assert.deepEqual(Object.keys(areas), ['flower-garden']);
+  assert.deepEqual(Object.keys(areas), ['flower-garden', 'home-decor']);
 
-  for (const [id, folder] of [['flower-garden', 'flower-garden']]) {
+  for (const [id, folder] of [['flower-garden', 'flower-garden'], ['home-decor', 'home-decor']]) {
     loaded.length = 0;
     const module = await areas[id].loadModule();
     assert.equal(module.default.id, id);
     assert.ok(loaded.includes(folder + '/index.js'));
     assert.ok(loaded.includes(folder + '/metadata.js'));
-    assert.ok(loaded.includes(folder + '/music.js'));
+    if (id === 'flower-garden') assert.ok(loaded.includes(folder + '/music.js'));
     assert.ok(loaded.every(file => file.startsWith(folder + '/')), loaded.join(', '));
   }
 });
