@@ -1,3 +1,4 @@
+import { createBedroomResidents } from './bedroom-residents.js';
 import { createRoomScene } from '../../core/room/room-scene.js';
 import { createBedroomFurniture } from './bedroom-furniture.js';
 import { createWallMount } from '../../core/room/wall-mount.js';
@@ -42,7 +43,7 @@ export function createCozyBedroomScene({ THREE, scene, reducedMotion }) {
 
   return createRoomScene({
     THREE, scene, reducedMotion, roomOptions, createWalls: createBedroomWalls,
-    createFurniture: createBedroomFurniture, first: ['door', 'curtains', 'wall-photo'],
+    createFurniture: createBedroomFurniture, createResidents: createBedroomResidents, first: ['door', 'curtains', 'wall-photo'],
     floorId: 'bedroom-floor',
     sceneOptions: {
       id: 'cozy-bedroom', title: 'Cozy Bedroom',

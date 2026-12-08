@@ -1,5 +1,5 @@
 {
-  "version": "df5ea47498bd1d924a5984baa979117b9acd0478c14a60e651488a11239220ff",
+  "version": "97bf140ff6e10042b63b6754e5b2928417d02c90d0a1d26ca2e7b0d0b4f41e76",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "8e6c0e3ec1420b6e636d3b7af7e93741a9c2db3f2b6ee7ca0d7f5878616988ef"
+      "revision": "6df43ab2eb9fd831a6cb201589fe9d8ab6c79bcda1a5355cfb539a2c14e81d60"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -199,11 +199,15 @@
     },
     {
       "path": "./areas/home-decor/bedroom-furniture.js",
-      "revision": "969b5c0b8bad9070a2db322ddfd4c5cda500143bae3000c523b6d7f04153f222"
+      "revision": "0adf4c6da85f1bf2ee6a816e9410d48caff4a0c74f5a6f157467afe00444ce3b"
+    },
+    {
+      "path": "./areas/home-decor/bedroom-residents.js",
+      "revision": "1452b42ab9426b2ae335619c4a519e899e1ec21f016d0465f55b56593ff3dc09"
     },
     {
       "path": "./areas/home-decor/cozy-bedroom-scene.js",
-      "revision": "38696d7e0578395dfffe13e0a4315a342f1e76ed39e749a6606d262d8607b8ed"
+      "revision": "cfbcd166d8d0bd71c703b39e96d61d3f6a9e4c09d72db60acc0435c8f7150364"
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
@@ -235,7 +239,7 @@
     },
     {
       "path": "./areas/home-decor/living-room-residents.js",
-      "revision": "4ff9563bfc587278c80d040d96dd7661160490da916cce52c77deabe06ff36dd"
+      "revision": "175c384a441c5dc3eadd5dc891097d02621f14e60eefaff46fafc4e1fa4c2f83"
     },
     {
       "path": "./areas/home-decor/living-room-walls.js",
@@ -467,7 +471,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "22aa16916f71c9ffbf036f9106cd5cb69756971c9c97db0c51bf89e46295fa2c"
+      "revision": "4a18cc8a2729b881b75b205941a7c3ab5cc81a2053f61f961d0dcbd6706d5680"
     },
     {
       "path": "./core/room/activity-library.js",
@@ -495,7 +499,7 @@
     },
     {
       "path": "./core/room/resident-animations.js",
-      "revision": "669622db9ce469dd5bed4dcb59a093afe287a19079bc5aa0914b05024167cfc0"
+      "revision": "0453b9a80133fc07248cad89c884789e811d6ef6a586bfe1fe87b8d4c6958a7e"
     },
     {
       "path": "./core/room/resident-engine.js",

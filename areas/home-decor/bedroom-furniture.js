@@ -40,7 +40,11 @@ export function createBedroomFurniture(THREE, options) {
   item('bedside-lamp', 'Bedside Lamp', [-0.55, -2.35], [0.27, 0.27], root => {
     disc(root, wood, [0.46, 0.08, 0.46], [0, 0.04, 0]);
     disc(root, lavender, [0.09, 0.69, 0.09], [0, 0.39, 0]);
-    part(root, shade, cream, [0.5, 0.31, 0.5], [0, 0.83, 0]);
+    const lampshade = part(root, shade, cream, [0.5, 0.31, 0.5], [0, 0.83, 0]);
+    lampshade.material = lampshade.material.clone();
+    lampshade.material.emissive.setHex(0xffb96b);
+    lampshade.material.emissiveIntensity = 0;
+    return on => { lampshade.material.emissiveIntensity = on ? 0.85 : 0; };
   });
   item('star-rug', 'Star Rug', [0, 0.8], [1.19, 0.93], root => {
     disc(root, 0x9384b2, [2.36, 0.026, 1.84], [0, 0.013, 0]);
