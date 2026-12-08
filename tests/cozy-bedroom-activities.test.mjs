@@ -9,9 +9,9 @@ import { areas } from '../game.js';
 import { createCozyBedroomScene } from '../areas/home-decor/cozy-bedroom-scene.js';
 import { createObjectQueue } from '../core/object-queue.js';
 
-function bedroom() {
+function bedroom(reducedMotion = () => true) {
   const scene = new THREE.Scene();
-  const room = createCozyBedroomScene({ THREE, scene, reducedMotion: () => true });
+  const room = createCozyBedroomScene({ THREE, scene, reducedMotion });
   const queue = createObjectQueue(room.objectQueue);
   while (queue.current) {
     assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
@@ -251,3 +251,23 @@ test('the train starts and stops, and the music box opens without replaying audi
   assert.equal(dancer.visible, true);
   assert.equal(cues, 1);
 });
+
+for (const reduced of [false, true]) {
+  test(`the new penguin and rocket toys react, settle and can be retriggered (reduced motion: ${reduced})`, () => {
+    const { room, target } = bedroom(() => reduced);
+    const penguin = target('wobble-penguin');
+    const rocket = target('space-rocket');
+    const body = penguin.object.getObjectByName('Wobble penguin body');
+    const ship = rocket.object.getObjectByName('Toy rocket body');
+    for (let i = 0; i < 2; i++) {
+      penguin.onTap();
+      rocket.onTap();
+      room.update(0.16);
+      assert.ok(Math.abs(body.rotation.z) > 0.05);
+      assert.ok(ship.position.y > 0.15);
+      for (let j = 0; j < 20; j++) room.update(0.1);
+      assert.equal(body.rotation.z, 0);
+      assert.equal(ship.position.y, 0);
+    }
+  });
+}

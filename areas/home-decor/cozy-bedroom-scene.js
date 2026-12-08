@@ -49,7 +49,7 @@ export function createCozyBedroomScene({ THREE, scene, reducedMotion, playCue })
     floorId: 'bedroom-floor',
     sceneOptions: {
       id: 'cozy-bedroom', title: 'Cozy Bedroom',
-      position: [8.9, 10.3, 13.2], target: [0, 0.58, 0],
+      position: [7.95, 9.25, 11.85], target: [0, 0.92, 0],
       framing: { verticalFov: 41, minVerticalFov: 41, fitNarrow: true },
     },
   });
