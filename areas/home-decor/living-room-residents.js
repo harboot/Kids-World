@@ -41,8 +41,8 @@ export function createHomeDecorCat(THREE) {
   return {
     root, visual,
     pose(distance, dt, time, still, use) {
-      cat.pose(distance, dt, time, still || !!use);
       const curl = use?.blend ?? 0;
+      cat.pose(distance, dt, time, still || !!use, use?.curl ? curl : 0);
       cat.root.scale.set(1 - 0.075 * curl, 1 - 0.36 * curl, 1 - 0.28 * curl);
       cat.root.rotation.z = 0.16 * curl;
     },

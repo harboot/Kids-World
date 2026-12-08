@@ -53,7 +53,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
       .applyQuaternion(station.object.quaternion).add(station.object.position);
     actor.activity = {
       ...action, station, goal, seatPoint, time: 0, approachTime: 0, blend: 0, arrived: false,
-      yaw: action.kind === 'watch' || action.kind === 'read'
+      yaw: action.kind === 'watch' || action.kind === 'read' || action.faceStation
         ? Math.atan2(station.object.position.x - goal.x, station.object.position.z - goal.z)
         : yaw + (action.seat && action.kind !== 'hide' ? 0 : Math.PI),
     };
@@ -62,7 +62,8 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     return true;
   }
   function request(station, onlyActor) {
-    const action = activities[station.id];
+    const configured = activities[station.id];
+    const action = typeof configured === 'function' ? configured() : configured;
     if (!action || (onlyActor && action.manual) || !station.available() || reservations.has(station) ||
         (action.kind === 'watch' && !station.on)) return false;
     return actors.some(actor => (!onlyActor || actor === onlyActor) &&
@@ -92,6 +93,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     }
     activity.time += dt;
     if (activity.time >= activity.seconds) {
+      activity.onComplete?.();
       endActivity(actor);
       return;
     }

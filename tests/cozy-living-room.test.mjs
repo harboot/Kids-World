@@ -456,7 +456,7 @@ test('Cozy Bedroom unpacks its wall and floor inventory and restores the rotated
   const bedroom = sceneSession.current;
   const queue = createObjectQueue(bedroom.objectQueue);
   assert.deepEqual(bedroom.objectQueue.map(item => item.id), [
-    'door', 'curtains', 'wall-photo', 'bed', 'nightstand', 'bedside-lamp', 'star-rug', 'bookshelf', 'cat-basket',
+    'door', 'curtains', 'wall-photo', 'bed', 'nightstand', 'bedside-lamp', 'star-rug', 'bookshelf', 'cat-basket', 'wardrobe', 'toy-train', 'music-box',
   ]);
   assert.equal(queue.place(queue.current, { point: new THREE.Vector3() }), false);
   while (queue.current) {

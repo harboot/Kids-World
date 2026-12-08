@@ -31,7 +31,13 @@ for (const [id, name, activity] of [
     assert.equal(actor.userData.activity, activity);
     for (let i = 0; i < 28; i++) room.update(1 / 60);
     if (activity === 'recline') assert.ok(actor.children[0].rotation.x < -1.5);
-    if (activity === 'nap') assert.ok(actor.children[0].position.y > 0.15);
+    if (activity === 'nap') {
+      const visual = actor.children[0];
+      assert.ok(visual.position.y > 0.15);
+      assert.ok(visual.getObjectByName('Cat eye').scale.y < 0.01);
+      const center = visual.getWorldPosition(new THREE.Vector3());
+      assert.ok(Math.hypot(center.x - target(id).object.position.x, center.z - target(id).object.position.z) < 0.035);
+    }
     room.dragTargets.find(target => target.id === id).onDragState(true);
     assert.equal(actor.userData.activity, '');
     assert.equal(actor.children[0].rotation.x, 0);
@@ -160,4 +166,88 @@ test('opening the cabinet gives the child the toy and releases soap bubbles', ()
   for (let i = 0; i < 180; i++) room.update(1 / 60);
   assert.equal(child.getObjectByName('Held bubble toy').visible, false);
   assert.equal(scene.children.some(object => object.name === 'Soap bubble' && object.visible), false);
+});
+
+test('waking up leaves the bed messy, and the next tap tidies it before sleep is available again', () => {
+  const { room, target, scene } = bedroom();
+  const bed = target('bed');
+  const child = scene.getObjectByName('Child');
+  const messy = bed.object.getObjectByName('Messy bedding');
+  const tickUntil = predicate => {
+    for (let i = 0; i < 1_440 && !predicate(); i++) room.update(1 / 60);
+    assert.ok(predicate());
+  };
+  bed.onTap();
+  tickUntil(() => child.userData.activity === 'recline');
+  tickUntil(() => messy.visible);
+  const saved = room.captureState();
+  bed.onTap();
+  tickUntil(() => child.userData.activity === 'tidy');
+  tickUntil(() => !messy.visible);
+  room.restoreState(saved);
+  assert.equal(messy.visible, true);
+  bed.onTap();
+  tickUntil(() => child.userData.activity === 'tidy');
+  tickUntil(() => !messy.visible);
+  bed.onTap();
+  tickUntil(() => child.userData.activity === 'recline');
+});
+
+test('the wardrobe animates and cycles three outfit color pairs, with save and restore', () => {
+  const { room, target, scene } = bedroom();
+  const wardrobe = target('wardrobe');
+  const child = scene.getObjectByName('Child');
+  const shirt = child.getObjectByName('top');
+  const shorts = child.getObjectByName('shorts');
+  const color = () => [shirt.material.color.getHex(), shorts.material.color.getHex()];
+  const initial = color();
+  function changeOutfit() {
+    wardrobe.onTap();
+    for (let i = 0; i < 1_200 && child.userData.activity !== 'dress'; i++) room.update(1 / 60);
+    assert.equal(child.userData.activity, 'dress');
+    assert.ok(wardrobe.object.getObjectByName('Wardrobe left door').rotation.y < -1);
+    for (let i = 0; i < 180; i++) room.update(1 / 60);
+    assert.equal(child.userData.activity, '');
+    return color();
+  }
+  const second = changeOutfit();
+  const saved = room.captureState();
+  const third = changeOutfit();
+  for (let i = 0; i < 2; i++) assert.equal(new Set([initial[i], second[i], third[i]]).size, 3);
+  assert.deepEqual(changeOutfit(), initial);
+  room.restoreState(saved);
+  assert.deepEqual(color(), second);
+});
+
+test('the train starts and stops, and the music box opens without replaying audio on restore', () => {
+  const scene = new THREE.Scene();
+  let cues = 0;
+  const room = createCozyBedroomScene({ THREE, scene, playCue: () => { cues++; } });
+  const queue = createObjectQueue(room.objectQueue);
+  while (queue.current) {
+    assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
+  }
+  const find = id => room.tapTargets.find(target => target.id === id);
+  const toy = find('toy-train');
+  const engine = toy.object.getObjectByName('Train engine');
+  const start = engine.position.clone();
+  toy.onTap();
+  room.update(0.15);
+  assert.ok(engine.position.distanceTo(start) > 0.05);
+  toy.onTap();
+  const stop = engine.position.clone();
+  room.update(0.2);
+  assert.ok(engine.position.equals(stop));
+  const box = find('music-box');
+  const dancer = box.object.getObjectByName('Music box dancer');
+  box.onTap();
+  room.update(0.15);
+  assert.ok(dancer.visible && dancer.rotation.y > 0);
+  assert.equal(cues, 1);
+  const saved = room.captureState();
+  box.onTap();
+  assert.equal(dancer.visible, false);
+  room.restoreState(saved);
+  assert.equal(dancer.visible, true);
+  assert.equal(cues, 1);
 });
