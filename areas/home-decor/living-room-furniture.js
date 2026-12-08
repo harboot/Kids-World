@@ -1,7 +1,10 @@
 import { createObjectPlacement } from '../../core/object-placement.js';
 import { createSoftShadows } from '../../core/soft-shadows.js';
 
-export function createLivingRoomFurniture(THREE, { scene, floor, template }) {
+const quarterTurn = Math.PI / 2;
+const turnDuration = 0.25;
+
+export function createLivingRoomFurniture(THREE, { scene, floor, template, reducedMotion = () => false }) {
   const placement = createObjectPlacement(THREE, template.constrainPosition);
   const geometry = {
     box: new THREE.BoxGeometry(),
@@ -30,23 +33,86 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template }) {
   const box = (root, color, size, position) => part(root, 'box', color, size, position);
   const circle = (root, color, size, position) => part(root, 'cylinder', color, size, position);
   const entries = [];
+  let rotating = false;
   function item(id, name, home, footprint, build, { solid = true, shadow = true } = {}) {
     const object = new THREE.Group();
     object.name = name;
     object.position.set(home[0], 0, home[1]);
-    build(object);
+    const model = new THREE.Group();
+    object.add(model);
+    build(model);
     scene.add(object);
     const [halfX, halfZ] = footprint;
-    if (solid) placement.register(object, { halfX, halfZ });
-    function constrainPosition(point) {
+    const currentFootprint = { halfX, halfZ };
+    const sweep = Math.hypot(halfX, halfZ);
+    let elapsed = turnDuration;
+    if (solid) placement.register(object, currentFootprint);
+
+    function dimensions(turn) {
+      return turn % 2 ? { halfX: halfZ, halfZ: halfX } : { halfX, halfZ };
+    }
+    function constrain(point, size) {
       template.constrainPosition(point);
       const { minZ, maxZ, maxHalfWidth } = template.arena;
-      point.x = THREE.MathUtils.clamp(point.x, halfX - maxHalfWidth, maxHalfWidth - halfX);
-      point.z = THREE.MathUtils.clamp(point.z, minZ + halfZ, maxZ - halfZ);
+      point.x = THREE.MathUtils.clamp(point.x, size.halfX - maxHalfWidth, maxHalfWidth - size.halfX);
+      point.z = THREE.MathUtils.clamp(point.z, minZ + size.halfZ, maxZ - size.halfZ);
       return point;
     }
-    const target = { id, sceneId: template.config.id, object, dragSurface: floor, constrainPosition };
-    entries.push({ target, solid, shadow: shadow ? { object, rx: halfX, rz: halfZ } : null });
+    const facing = new THREE.Vector3();
+    function turnIndex() {
+      facing.set(0, 0, 1).applyQuaternion(object.quaternion);
+      return THREE.MathUtils.euclideanModulo(Math.round(Math.atan2(facing.x, facing.z) / quarterTurn), 4);
+    }
+    const constrainPosition = point => constrain(point, currentFootprint);
+    function resolve(point, size = currentFootprint) {
+      const constrainPosition = candidate => constrain(candidate, size);
+      return solid
+        ? placement.resolve(object, point, { radius: size, margin: 0, maxSearch: 0.45, constrainPosition })
+        : constrainPosition(point.clone());
+    }
+    function rotate() {
+      if (!object.visible || rotating) return false;
+      const next = (turnIndex() + 1) % 4;
+      const size = dimensions(next);
+      const position = resolve(object.position, size);
+      if (!position) return false;
+
+      // If the turn needs a snap or the swept corners lack room, commit instantly.
+      // This keeps the animation from passing through neighboring props or walls.
+      const sweepSize = { halfX: sweep, halfZ: sweep };
+      const animate = !reducedMotion() && position.equals(object.position) &&
+        constrain(position.clone(), sweepSize).equals(position) &&
+        (!solid || placement.free(object, position, sweepSize));
+      object.position.copy(position);
+      object.rotation.y = next * quarterTurn;
+      Object.assign(currentFootprint, size);
+      elapsed = animate ? 0 : turnDuration;
+      rotating = animate;
+      model.rotation.y = animate ? -quarterTurn : 0;
+      object.updateMatrixWorld(true);
+      return true;
+    }
+    const target = {
+      id, sceneId: template.config.id, object, dragSurface: floor, constrainPosition,
+      enabled: () => !rotating,
+    };
+    const tapTarget = { id, sceneId: template.config.id, object, silent: true, onTap() {}, onRotate: rotate, enabled: target.enabled };
+    entries.push({
+      target, tapTarget, resolve,
+      shadow: shadow ? { object, rx: halfX, rz: halfZ, getYaw: () => object.rotation.y + model.rotation.y } : null,
+      syncRotation() {
+        const turn = turnIndex();
+        object.rotation.set(0, turn * quarterTurn, 0);
+        Object.assign(currentFootprint, dimensions(turn));
+      },
+      update(dt) {
+        if (elapsed >= turnDuration) return;
+        elapsed = reducedMotion() ? turnDuration : Math.min(turnDuration, elapsed + dt);
+        if (elapsed >= turnDuration) rotating = false;
+        const t = elapsed / turnDuration;
+        model.rotation.y = t === 1 ? 0 : -quarterTurn * (1 - t) ** 3;
+      },
+    });
   }
 
   function feet(root, width, depth) {
@@ -188,14 +254,9 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template }) {
     id: 'living-room-floor',
     sceneId: template.config.id,
     object: floor,
-    accepts: target => byTarget.has(target),
+    accepts: target => !rotating && byTarget.has(target),
     onDrop(target, { point }) {
-      const { solid } = byTarget.get(target);
-      const result = solid
-        ? placement.resolve(target.object, point, {
-          margin: 0, maxSearch: 0.45, constrainPosition: target.constrainPosition,
-        })
-        : target.constrainPosition(point.clone());
+      const result = byTarget.get(target)?.resolve(point);
       if (!result) return false;
       target.object.position.copy(result);
       return true;
@@ -214,8 +275,18 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template }) {
 
   return {
     dragTargets,
+    tapTargets: entries.map(({ tapTarget }) => tapTarget),
     dropZones,
     inventory: { order: dragTargets.map(({ id }) => id), surface: floor },
-    update: shadows.update,
+    update(dt) {
+      for (const entry of entries) entry.update(dt);
+      shadows.update();
+    },
+    captureState: () => null,
+    restoreState() {
+      // CORE has already restored the queued roots' quaternions.
+      for (const entry of entries) entry.syncRotation();
+      shadows.update();
+    },
   };
 }

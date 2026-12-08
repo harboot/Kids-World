@@ -8,7 +8,7 @@ const halfDepth = depth / 2;
 const wallHeight = 3.25;
 const wallThickness = 0.18;
 
-export function createCozyLivingRoomScene({ THREE, scene }) {
+export function createCozyLivingRoomScene({ THREE, scene, reducedMotion }) {
   scene.background = new THREE.Color(0xefe2d0);
   const daylight = new THREE.HemisphereLight(0xfff7ec, 0xb8a6a2, 2.05);
   const key = new THREE.DirectionalLight(0xffecd2, 2.1);
@@ -132,7 +132,7 @@ export function createCozyLivingRoomScene({ THREE, scene }) {
     },
   });
 
-  const furniture = createLivingRoomFurniture(THREE, { scene, floor, template });
+  const furniture = createLivingRoomFurniture(THREE, { scene, floor, template, reducedMotion });
   return {
     ...template.complete(furniture),
     floor,

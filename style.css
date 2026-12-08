@@ -379,3 +379,25 @@ kbd {
 #harvest-orders[hidden],#game:not([data-state="playing"]) #harvest-orders,#game[data-camera-mode] #harvest-orders,#game[data-scene-ride] #harvest-orders,#game[data-scene-intro] #harvest-orders {display:none;}
 
 #harvest-orders .durian-order::before {content:'';width:65%;aspect-ratio:1;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M30 13L32 3 37 3 36 14' fill='%23765431'/%3E%3Cpath d='M32 9L39 15 47 13 49 21 57 25 54 33 59 40 51 45 48 54 39 53 32 61 25 54 16 56 13 47 5 42 9 34 5 26 14 22 17 14 25 16Z' fill='%237e9b44' stroke='%235b7133' stroke-width='2'/%3E%3Cpath d='M18 27L24 19 30 30ZM37 26L43 18 49 29ZM12 42L19 34 25 45ZM28 43L34 33 41 45ZM42 47L48 38 53 46Z' fill='%23b2c46a'/%3E%3C/svg%3E");}
+
+.rotate-object {
+  min-width: 44px;
+  min-height: 44px;
+  width: auto;
+  padding: 0 9px;
+  white-space: nowrap;
+  font-size: clamp(11px, 2vw, 14px);
+}
+.rotate-object > span:first-child { font-size: 19px; }
+.rotate-object-status {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  top: calc(60px + env(safe-area-inset-top));
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #253e29;
+  color: white;
+  font-size: 13px;
+  pointer-events: none;
+}
+#game:not([data-state="playing"]) :is(.rotate-object, .rotate-object-status) { display: none; }
