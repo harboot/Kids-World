@@ -1,3 +1,4 @@
+import { bedroomMusic, bedroomSounds, playBedroomSound } from './bedroom-audio.js';
 import { createRoomCameras } from '../../core/room/cctv.js';
 import { addBedroomLampPlacement } from './bedroom-lamp-placement.js';
 import { createBedroomResidents } from './bedroom-residents.js';
@@ -53,7 +54,7 @@ export function createCozyBedroomScene({ THREE, scene, reducedMotion, playCue, s
   const bedroom = createRoomScene({
     THREE, scene, reducedMotion, startSceneRide, isSceneRide, roomOptions, surroundings: { backGardenOnly: true }, createWalls: createBedroomWalls,
     intro: { duration: 5, cameraOffset: [1.05, 0.66, 1.2] },
-    createCameras: createBedroomCameras, createFurniture: createBedroomFurniture, createResidents: createBedroomResidents, first: ['door', 'curtains', 'wall-photo'],
+    createCameras: createBedroomCameras, createFurniture: createBedroomFurniture, createResidents: (THREE, options) => createBedroomResidents(THREE, { ...options, playCue }), first: ['door', 'curtains', 'wall-photo'],
     floorId: 'bedroom-floor',
     sceneOptions: {
       id: 'cozy-bedroom', title: 'Cozy Bedroom',
@@ -61,21 +62,21 @@ export function createCozyBedroomScene({ THREE, scene, reducedMotion, playCue, s
       framing: { verticalFov: 38, minVerticalFov: 38, fitNarrow: true },
     },
   });
-  const musicBox = bedroom.tapTargets.find(target => target.id === 'music-box');
-  const playMusicBox = musicBox.onTap;
-  const dancer = musicBox.object.getObjectByName('Music box dancer');
-  musicBox.onTap = () => {
-    const wasOpen = dancer.visible;
-    playMusicBox();
-    if (!wasOpen && dancer.visible) {
-      const { x, y, z } = musicBox.object.position;
-      playCue?.([
-        [72, { duration: 0.22, level: 0.08 }],
-        [76, { duration: 0.22, level: 0.07 }, 0.21],
-        [79, { duration: 0.28, level: 0.07 }, 0.44],
-        [84, { duration: 0.42, level: 0.06 }, 0.72],
-      ], { x, z, eyeY: y + 0.4, range: 16, floorTolerance: 8 });
-    }
-  };
+  bedroom.music = bedroomMusic;
+  for (const target of bedroom.tapTargets) {
+    if (!bedroomSounds[target.id]) continue;
+    const onTap = target.onTap;
+    const dancer = target.id === 'music-box' ? target.object.getObjectByName('Music box dancer') : null;
+    target.silent = true;
+    target.onTap = (...args) => {
+      if (!target.object.visible || target.enabled?.() === false) return false;
+      const wasOpen = dancer?.visible;
+      const result = onTap(...args);
+      if (result !== false && (!dancer || (!wasOpen && dancer.visible))) {
+        playBedroomSound(playCue, target.id, target.object);
+      }
+      return result;
+    };
+  }
   return addBedroomLampPlacement(THREE, scene, bedroom);
 }
