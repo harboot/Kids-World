@@ -216,16 +216,16 @@ test('Growing crop moves with its fruit; mature crop is locked while harvested f
   plant.onDragState(true);const growth=fruitState(r,'vegetable-tomato-1-0').growth;
   advance(r,40);assert.equal(fruitState(r,'vegetable-tomato-1-0').growth,growth);
   plant.onDragState(false);advance(r,40);
-  assert.ok(!fruit.enabled()&&source.visible);assert.equal(plant.enabled(),false);
+  assert.ok(fruit.enabled()&&source.visible);assert.equal(plant.enabled(),false);
   assert.ok(tap('tomato-1').onTap());advance(r,2);assert.ok(fruit.enabled());
   const p=plant.object.position.clone();
   assert.equal(r.dropZones[0].onDrop(plant,{point:new THREE.Vector3(7,.25,1)}),false);
   assert.ok(plant.object.position.equals(p));assert.ok(cartZone(r).onDrop(fruit));advance(r,.4);
   const f=fruitState(r,'vegetable-tomato-1-0');assert.equal(f.watered,false);assert.equal(f.growth,0);assert.equal(source.visible,false);
-  assert.ok(plant.enabled());advance(r,70);assert.ok(!fruit.enabled()&&source.visible,'farmer rewaters and fruit ripens on plant');assert.ok(tap('tomato-1').onTap());advance(r,2);assert.ok(fruit.enabled());
+  assert.ok(plant.enabled());advance(r,70);assert.ok(fruit.enabled()&&source.visible,'farmer rewaters and fruit ripens on plant');assert.ok(tap('tomato-1').onTap());advance(r,2);assert.ok(fruit.enabled());
 });
 test('Actual raycast gestures drag a ripe giant fruit into the cart on landscape screens',()=>{
-  const {r,tap}=placedGarden();advance(r,150);tap('plot-carrot').onTap();advance(r,1);
+  const {r,tap}=placedGarden();advance(r,150);
   const camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};
@@ -234,6 +234,7 @@ test('Actual raycast gestures drag a ripe giant fruit into the cart on landscape
   gestures.setScene('vegetable-garden',r.dragTargets,r.dropZones);
   const fruit=drag(r,'move-vegetable-harvest-planted-carrot'),hint=project(fruit,r.dragTargets);
   assert.ok(hint?.to);const event=p=>({clientX:p.x,clientY:p.y,pointerType:'touch'});
+  const attached=fruit.object;gestures.prepare(event(hint));assert.ok(gestures.move(event(hint.to)));assert.equal(attached.visible,false);gestures.cancel();assert.equal(fruit.object,attached);assert.equal(attached.visible,true);
   gestures.prepare(event(hint));assert.ok(gestures.move(event(hint.to)));assert.ok(gestures.finish(event(hint.to)));
   assert.deepEqual(accepted.at(-1),[fruit.id,'vegetable-harvest-drop-vegetable-cart']);advance(r,.4);
   assert.deepEqual(r.captureState().harvest.cart.types,['carrot']);
@@ -330,21 +331,17 @@ test('All four trees lock when their fruit ripens; tapping releases only the fru
     const source=root(key).getObjectByName('Orchard fruit'),before=tree.object.position.clone();
     assert.equal(tree.enabled(),false,'ripe tree is locked');
     assert.equal(drag(fresh,'vegetable-'+key).enabled(),false,'lock survives restore');
-    assert.equal(fruit.enabled(),false,'fruit remains attached until tap');
+    assert.equal(fruit.enabled(),true,'ripe fruit directly draggable');
     assert.equal(r.dropZones[0].onDrop(tree,{point:new THREE.Vector3(-5+i*2,.25,3)}),false);
     assert.ok(tree.object.position.equals(before));
     assert.ok(source.visible);
+    if(i===0){assert.ok(cartZone(r).onDrop(fruit));advance(r,.4);assert.ok(!source.visible);assert.ok(tree.enabled());continue;}
     assert.ok(tap(key).onTap());advance(r,2);
     assert.equal(fruitState(r,id).state,'ground');
     assert.ok(!source.visible&&fruit.enabled());
     assert.equal(tree.enabled(),false,'tree stays locked until harvest is collected');
     assert.ok(tree.object.position.equals(before));
-    if(i===0){
-      assert.ok(cartZone(r).onDrop(fruit));advance(r,.4);
-      assert.ok(tree.enabled(),'tree is movable again after collection');
-      assert.equal(fruitState(r,id).state,'branch');
-      assert.equal(fruitState(r,id).growth,0);
-    }
+
   }
 });
 test('Cart is unavailable before box placement and the two snails patrol together and hide in place on one tap',()=>{
@@ -489,7 +486,7 @@ test('All vegetable varieties remain attached and locked when ripe, and tap rele
     const owner=drag(r,'vegetable-'+key),fruit=drag(r,'move-vegetable-harvest-'+id),source=root(key).getObjectByName(name);
     const before=owner.object.position.clone();
     assert.equal(fruitState(r,id).state,'branch',key);assert.ok(source.visible,key);
-    assert.ok(!owner.enabled()&&!fruit.enabled(),key);
+    assert.ok(!owner.enabled()&&fruit.enabled(),key);
     assert.ok(!drag(fresh,'vegetable-'+key).enabled(),key+' restored lock');
     assert.equal(r.dropZones[0].onDrop(owner,{point:new THREE.Vector3(0,.25,3)}),false);
     assert.ok(tap(key).onTap(),key);advance(r,2);
