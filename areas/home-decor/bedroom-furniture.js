@@ -1,3 +1,4 @@
+import { addBedroomPlayFurniture } from './bedroom-play-furniture.js';
 import { addBubbleToy } from '../../core/room/activity-library.js';
 import { createFurnitureModels } from '../../core/room/furniture-models.js';
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
@@ -29,8 +30,18 @@ export function createBedroomFurniture(THREE, options) {
     box(root, wood, [1.8, 0.98, 0.16], [0, 0.49, -1.34]);
     box(root, cream, [1.69, 0.25, 2.56], [0, 0.5, 0.02]);
     box(root, 0xfff7e9, [1.15, 0.15, 0.45], [0, 0.69, -0.94]);
-    box(root, lavender, [1.72, 0.12, 1.76], [0, 0.67, 0.43]);
-    box(root, 0xcfc2e1, [1.72, 0.035, 0.23], [0, 0.737, -0.34]);
+    const neat = new THREE.Group();
+    neat.name = 'Neat bedding';
+    root.add(neat);
+    box(neat, lavender, [1.72, 0.12, 1.76], [0, 0.67, 0.43]);
+    box(neat, 0xcfc2e1, [1.72, 0.035, 0.23], [0, 0.737, -0.34]);
+    const messy = new THREE.Group();
+    messy.name = 'Messy bedding';
+    messy.visible = false;
+    root.add(messy);
+    box(messy, lavender, [1.34, 0.15, 1.15], [0.13, 0.698, 0.59]).rotation.y = -0.23;
+    box(messy, 0xb6a7cf, [1.04, 0.15, 0.33], [0.1, 0.762, 0.23]).rotation.y = 0.33;
+    box(messy, 0xcfc2e1, [0.8, 0.11, 0.19], [-0.24, 0.815, 0.79]).rotation.y = -0.41;
     const tucked = box(root, lavender, [1.65, 0.23, 1.59], [0, 0.826, 0.49]);
     tucked.name = 'Tucked blanket';
     tucked.visible = false;
@@ -86,8 +97,15 @@ export function createBedroomFurniture(THREE, options) {
   item('cat-basket', 'Cat Basket', [2.6, 1.8], [0.55, 0.43], root => {
     disc(root, wood, [1.06, 0.12, 0.81], [0, 0.06, 0]);
     disc(root, lavender, [0.89, 0.09, 0.64], [0, 0.13, 0]);
-    const rim = new THREE.TorusGeometry(0.46, 0.055, 8, 24);
+    const rim = new THREE.TorusGeometry(0.46, 0.055, 8, 24, 5.15).rotateZ(5.28);
     part(root, rim, wood, [1, 0.76, 1], [0, 0.17, 0]).rotation.x = -Math.PI / 2;
   });
-  return complete();
+  const updatePlay = addBedroomPlayFurniture(THREE, { item, box, disc, reducedMotion: options.reducedMotion });
+  const furniture = complete();
+  const update = furniture.update;
+  furniture.update = dt => {
+    update(dt);
+    updatePlay(dt);
+  };
+  return furniture;
 }

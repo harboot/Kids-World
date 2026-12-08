@@ -1,3 +1,4 @@
+import { characterPalette } from '../humanoid/materials.js';
 import { createHumanoidCharacter } from '../humanoid/character-builder.js';
 import { createNpcWalk } from '../humanoid/walk.js';
 import { createResidentProps } from './activity-library.js';
@@ -5,7 +6,16 @@ import { createResidentProps } from './activity-library.js';
 const handActions = new Set(['read', 'tea', 'water', 'play', 'toys', 'bubbles']);
 
 export function createResidentPerson(THREE, config, { child = false } = {}) {
-  const rig = createHumanoidCharacter(config);
+  const clothingMaterials = new Map();
+  const clothingRoles = new Set(['rust', 'rustLight', 'darkRust', 'pants', 'seam']);
+  const rig = createHumanoidCharacter(config, { hooks: {
+    material(role, color) {
+      if (!child || !clothingRoles.has(role)) return undefined;
+      const material = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.84 });
+      clothingMaterials.set(role, material);
+      return material;
+    },
+  } });
   const root = new THREE.Group();
   const visual = new THREE.Group();
   root.add(visual);
@@ -25,6 +35,15 @@ export function createResidentPerson(THREE, config, { child = false } = {}) {
   let facing = 0;
   return {
     root, visual,
+    setOutfit(top, bottom) {
+      const outfit = characterPalette({
+        ...rig.config,
+        clothing: { ...rig.config.clothing,
+          top: { ...rig.config.clothing.top, ...top },
+          bottom: { ...rig.config.clothing.bottom, ...bottom } },
+      });
+      for (const [role, material] of clothingMaterials) material.color.set(outfit[role]);
+    },
     pose(distance, dt, time, still, use) {
       const { weight } = walk.update(distance, dt, { still: still || !!use });
       const scan = still || use ? 0 : Math.sin(time * 1.7) * 0.48 * (1 - weight);
@@ -59,6 +78,18 @@ export function createResidentPerson(THREE, config, { child = false } = {}) {
         arm.rotation.z += 0.32 * sweep * blend;
         elbow.rotation.x -= 0.35 * blend;
         head.rotation.x += 0.18 * blend;
+      }
+      if (kind === 'tidy' || kind === 'dress') {
+        const tidy = kind === 'tidy';
+        const rhythm = Math.sin(t * (tidy ? 7 : 9));
+        chest.rotation.x += (tidy ? 0.44 : 0.17) * blend;
+        head.rotation.x += 0.19 * blend;
+        arm.rotation.x -= ((tidy ? 1.19 : 0.68) + 0.13 * rhythm) * blend;
+        elbow.rotation.x -= (tidy ? 0.55 : 1.48) * blend;
+        arm.rotation.z -= (tidy ? 0.14 : 0.44) * blend;
+        joint('leftShoulder').rotation.x -= ((tidy ? 1.13 : 0.72) - 0.13 * rhythm) * blend;
+        joint('leftShoulder').rotation.z += (tidy ? 0.14 : 0.44) * blend;
+        joint('leftElbow').rotation.x -= (tidy ? 0.55 : 1.44) * blend;
       }
       if (handActions.has(kind)) {
         arm.rotation.x -= (kind === 'tea' ? 0.92 : 0.67) * blend;

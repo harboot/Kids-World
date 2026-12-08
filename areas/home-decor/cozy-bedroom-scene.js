@@ -36,7 +36,7 @@ function createBedroomWalls(THREE, { scene, sceneId, windowAssembly, doorAssembl
   return complete();
 }
 
-export function createCozyBedroomScene({ THREE, scene, reducedMotion }) {
+export function createCozyBedroomScene({ THREE, scene, reducedMotion, playCue }) {
   scene.background = new THREE.Color(0xeee8f1);
   const ambient = new THREE.HemisphereLight(0xfff8ed, 0xb0a1ba, 2.05);
   const daylight = new THREE.DirectionalLight(0xffeedb, 2.1);
@@ -53,5 +53,21 @@ export function createCozyBedroomScene({ THREE, scene, reducedMotion }) {
       framing: { verticalFov: 41, minVerticalFov: 41, fitNarrow: true },
     },
   });
+  const musicBox = bedroom.tapTargets.find(target => target.id === 'music-box');
+  const playMusicBox = musicBox.onTap;
+  const dancer = musicBox.object.getObjectByName('Music box dancer');
+  musicBox.onTap = () => {
+    const wasOpen = dancer.visible;
+    playMusicBox();
+    if (!wasOpen && dancer.visible) {
+      const { x, y, z } = musicBox.object.position;
+      playCue?.([
+        [72, { duration: 0.22, level: 0.08 }],
+        [76, { duration: 0.22, level: 0.07 }, 0.21],
+        [79, { duration: 0.28, level: 0.07 }, 0.44],
+        [84, { duration: 0.42, level: 0.06 }, 0.72],
+      ], { x, z, eyeY: y + 0.4, range: 16, floorTolerance: 8 });
+    }
+  };
   return addBedroomLampPlacement(THREE, scene, bedroom);
 }
