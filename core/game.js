@@ -1,3 +1,4 @@
+import { createTutorialEngine, rectCenter } from './tutorial.js';
 import { createObjectCornerProjector } from './object-screen-corner.js';
 import { createTapGuide, createTapGuideProjector } from './tap-guide.js';
 import { renderAreaList } from './area-picker.js';
@@ -284,11 +285,21 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       }
     },
   });
+  let lastGuideInput = performance.now();
+  const guideIdle = () => performance.now() - lastGuideInput >= 5000;
+  const guideActivity = () => { lastGuideInput = performance.now(); };
+  const guideListeners = new AbortController();
+  for (const type of ['pointerdown', 'pointerup', 'keydown', 'wheel']) {
+    game.addEventListener(type, guideActivity, {capture:true, signal:guideListeners.signal});
+  }
+  const cctvGuide = createTutorialEngine({hand:game.querySelector('#tap-guide-hand')});
+  let cctvExitLearned = false;
   const queuePanel=createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled:()=>unlockedInput()&&!dragDrop.active,
+    guideEnabled:()=>guideIdle()&&!tapInteractions.pressing,
     onAccepted(item){selectMovedObject(item.object);audio.effect('interact');}});
   const tapGuide=createTapGuide({hand:game.querySelector('#tap-guide-hand'),project:createTapGuideProjector(THREE,{camera,canvas}),
-    enabled:()=>unlockedInput()&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active&&!tapInteractions.pressing});
-  function cancelInputs(){tapInteractions.cancel();queuePanel.cancel();tapGuide.cancel();selectRotatable(null);}
+    enabled:()=>guideIdle()&&unlockedInput()&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active&&!tapInteractions.pressing});
+  function cancelInputs(){guideActivity();cctvGuide.cancel();tapInteractions.cancel();queuePanel.cancel();tapGuide.cancel();selectRotatable(null);}
   window.addEventListener('blur', cancelInputs);
   function syncFrameMeter() {
     frameMeter.setActive(Boolean(route?.fps && sceneInput() && !document.hidden));
@@ -378,9 +389,9 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     },
   });
   cctvOverlay?.addEventListener('click', () => {
-    if (game.dataset.sceneCctv) sceneRide.cancel();
+    if (game.dataset.sceneCctv) { cctvExitLearned=true; cctvGuide.cancel(); sceneRide.cancel(); }
   });
-  game.querySelector('#scene-ride-exit')?.addEventListener('click',()=>sceneRide.cancel());
+  game.querySelector('#scene-ride-exit')?.addEventListener('click',()=>{if(game.dataset.sceneCctv)cctvExitLearned=true;cctvGuide.cancel();sceneRide.cancel();});
   function closePhoto(){scenePhoto.close();sceneRide.cancel();}
   for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
     game.querySelector('#' + id).addEventListener('click', () => {
@@ -422,7 +433,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   }
 
   function disposeView() {
-    sceneIntro.cancel();tapInteractions.dispose();queuePanel.dispose();tapGuide.dispose();
+    guideListeners.abort();cctvGuide.dispose();sceneIntro.cancel();tapInteractions.dispose();queuePanel.dispose();tapGuide.dispose();
     window.removeEventListener('blur', cancelInputs);
     try {
       view.dispose();
@@ -646,6 +657,13 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         scenePhoto.update(elapsed);
         if(!explorationFade.active)sceneIntro.update(elapsed);
         queuePanel.hint();tapGuide.hint();
+        if (game.dataset.sceneCctv && guideIdle() && !cctvExitLearned && !cctvGuide.running) {
+          const exit = game.querySelector('#scene-ride-exit');
+          if (exit && !exit.hidden) cctvGuide.start({gesture:'tap',
+            enabled:()=>playing()&&guideIdle()&&Boolean(game.dataset.sceneCctv),
+            completed:()=>cctvExitLearned,
+            resolvePoints:()=>exit.hidden?null:{from:rectCenter(exit.getBoundingClientRect())}});
+        }
         syncAudioListener();
         if(!sceneIntro.waiting)worlds.update(dt, camera.position, elapsed, { interactiveScene: interactiveScenes.current });
         syncHarvestOrders(worlds.active?.sceneSession?.current);
