@@ -5,7 +5,7 @@ import { areas } from '../game.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { createWorldManager } from '../core/world-manager.js';
 
-test('Kitchen unpacks eleven independently placed items and restores their layout', async t => {
+test('Kitchen unpacks thirteen independently placed items and restores their layout', async t => {
   const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera(),
     services: { reducedMotion: () => true } });
   t.after(() => world.unload());
@@ -13,15 +13,15 @@ test('Kitchen unpacks eleven independently placed items and restores their layou
   const kitchen = visit.sceneSession.current;
   const entries = kitchen.objectQueue;
   assert.deepEqual(entries.map(item => item.id), [
-    'dining-table', 'dining-chair-1', 'dining-chair-2', 'spice-shelf', 'fridge',
-    'sink-cabinet', 'blender-cabinet', 'oven-cabinet', 'stove-cabinet', 'corner-cabinet', 'empty-corner-cabinet',
+    'dining-table', 'dining-chair-1', 'dining-chair-2', 'spice-shelf', 'extinguisher', 'fridge',
+    'sink-cabinet', 'blender-cabinet', 'oven-cabinet', 'stove-cabinet', 'corner-cabinet', 'empty-corner-cabinet', 'trash-bin',
   ]);
   const queue = createObjectQueue(entries);
   assert.ok(entries.every(item => !item.object.visible && item.requireSurfaceHit));
   assert.ok(entries[0].object.getObjectByName('Folded newspaper'));
   while (queue.current) {
     const { id, object } = queue.current;
-    if (id === 'spice-shelf') {
+    if (id === 'spice-shelf' || id === 'extinguisher') {
       assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, 0) }), false);
     }
     assert.equal(queue.place(queue.current, { point: object.position.clone() }), true, id);
@@ -81,6 +81,7 @@ test('Kitchen residents cook, read, sing and finish the fridge sequence', async 
   const cookingPosition = mom.position.clone();
   tap('dining-chair-2');
   tick(3);
+  assert.deepEqual(mom.position.toArray(), cookingPosition.toArray());
   assert.equal(child.userData.activity, 'sing');
   assert.ok(notes.length > 0);
   tick(5);
@@ -97,7 +98,6 @@ test('Kitchen residents cook, read, sing and finish the fridge sequence', async 
   assert.ok(ate && turned, 'child takes snack and faces away while eating');
   assert.equal(fridge.rotation.y, 0);
   assert.equal(scene.getObjectByName('Fridge snack').visible, true);
-  assert.deepEqual(mom.position.toArray(), cookingPosition.toArray());
 });
 
 test('Kitchen appliances sequence washing, juice, oven and fruit with two CCTV views', async t => {
@@ -141,6 +141,7 @@ test('Kitchen appliances sequence washing, juice, oven and fruit with two CCTV v
   tap('oven-cabinet');
   tickUntil(() => object('Oven light').visible);
   assert.equal(mom.userData.activity, 'use-oven');
+  tap('sink-cabinet');
   tickUntil(() => flame.visible);
   assert.equal(object('Oven light').visible, false);
 
@@ -165,4 +166,81 @@ test('Kitchen appliances sequence washing, juice, oven and fruit with two CCTV v
   world.update(1 / 60);
   watching = false;
   world.update(1 / 60);
+});
+
+
+test('Wall extinguisher puts out the oven fire, returns to its mount and unlocks the oven', async t => {
+  const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera() });
+  t.after(() => world.unload());
+  const { sceneSession } = await world.load('home-decor', { sceneIndex: 2 });
+  const kitchen = sceneSession.current;
+  const scene = kitchen.config.renderScene;
+  const queue = createObjectQueue(kitchen.objectQueue);
+  const tick = (condition, frames = 2400) => {
+    for (let i = 0; i < frames && !condition(); i++) world.update(1 / 60);
+    assert.ok(condition());
+  };
+  const object = name => scene.getObjectByName(name);
+  const tap = id => kitchen.tapTargets.find(target => target.id === id).onTap();
+  while (queue.current) {
+    const item = queue.current;
+    if (item.id === 'extinguisher') {
+      assert.equal(item.wallMount, true);
+      assert.equal(queue.place(item, { point: new THREE.Vector3(0, 0, 0) }), false);
+    }
+    assert.ok(queue.place(item, { point: item.object.position.clone() }));
+  }
+
+  tap('trash-bin');
+  assert.ok(object('Trash lid hinge').rotation.x < -1);
+  tap('trash-bin');
+  assert.equal(object('Trash lid hinge').rotation.x, 0);
+
+  tap('oven-cabinet');
+  tick(() => object('Oven light').visible);
+  tick(() => object('Oven fire').visible);
+  const motherYaw = object('Mom').rotation.y;
+  const childYaw = object('Child').rotation.y;
+  for (let i = 0; i < 30; i++) world.update(1 / 60);
+  assert.ok(Math.abs(object('Mom').rotation.y - motherYaw) > .5);
+  assert.ok(Math.abs(object('Child').rotation.y - childYaw) > .5);
+  tap('oven-cabinet');
+  assert.equal(object('Oven light').visible, false);
+
+  tap('extinguisher');
+  tick(() => object('Held fire extinguisher').visible);
+  const mounted = object('Fire Extinguisher').getObjectByName('Extinguisher cylinder');
+  assert.equal(mounted.visible, false);
+  tick(() => object('Extinguisher spray').visible);
+  tick(() => !object('Oven fire').visible);
+  tick(() => mounted.visible);
+  assert.equal(object('Held fire extinguisher').visible, false);
+  assert.equal(object('Extinguisher spray').visible, false);
+
+  for (let i = 0; i < 300; i++) world.update(1 / 60);
+  tap('oven-cabinet');
+  tick(() => object('Oven light').visible);
+});
+
+test('The kitchen family uses idle routines without starting an oven fire', async t => {
+  const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera() });
+  t.after(() => world.unload());
+  const { sceneSession } = await world.load('home-decor', { sceneIndex: 2 });
+  const kitchen = sceneSession.current;
+  const scene = kitchen.config.renderScene;
+  const queue = createObjectQueue(kitchen.objectQueue);
+  while (queue.current) assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
+  const actors = ['Dad', 'Mom', 'Child'].map(name => scene.getObjectByName(name));
+  const seen = actors.map(() => new Set());
+  for (let frame = 0; frame < 160 * 30; frame++) {
+    world.update(1 / 30);
+    actors.forEach((actor, index) => seen[index].add(actor.userData.activity));
+  }
+  assert.ok(seen[0].has('newspaper'));
+  assert.ok(seen[1].has('cook') && seen[1].has('check-fruit') && seen[1].has('wipe'));
+  for (const activity of ['look-around', 'peek-fridge', 'watch-mom', 'sing']) {
+    assert.ok(seen[2].has(activity), activity);
+  }
+  assert.ok(seen.some(activities => activities.has('kitchen-chat')));
+  assert.equal(scene.getObjectByName('Oven fire').visible, false);
 });

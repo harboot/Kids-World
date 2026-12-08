@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T10:37:44.679Z",
+  "updatedAt": "2026-12-08T10:44:57.807Z",
   "summary": {
     "totalAreas": 2,
     "publicAreas": 2,
@@ -7,9 +7,9 @@
     "totalScenes": 8,
     "publicScenes": 8,
     "hiddenScenes": 0,
-    "totalFiles": 72,
-    "totalBytes": 409519,
-    "projectBytes": 1713215
+    "totalFiles": 74,
+    "totalBytes": 423679,
+    "projectBytes": 1727514
   },
   "areas": [
     {
@@ -34,10 +34,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/home-decor/home-decor.jpg",
       "sceneCount": 3,
-      "folderBytes": 78477,
-      "totalFiles": 22,
-      "jsFiles": 21,
-      "jsBytes": 68014,
+      "folderBytes": 92637,
+      "totalFiles": 24,
+      "jsFiles": 23,
+      "jsBytes": 82174,
       "imageFiles": 1,
       "imageBytes": 10463,
       "imageFormats": [

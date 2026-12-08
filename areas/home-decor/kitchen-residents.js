@@ -1,3 +1,5 @@
+import { createKitchenFire } from './kitchen-fire.js';
+import { createKitchenIdle } from './kitchen-idle.js';
 import { createResidentPerson } from '../../core/room/resident-animations.js';
 import { createResidentEngine } from '../../core/room/resident-engine.js';
 import { createHomeDecorChild, createHomeDecorMom } from './living-room-residents.js';
@@ -73,9 +75,38 @@ export function createKitchenResidents(THREE, options) {
     joint(actor, 'head').rotation.x -= (raised ? .12 : 0) * use.blend;
     glass.rotation.x = raised ? -.33 : 0;
   }
+  function panic(actor) {
+    if (!fire.panicking) return false;
+    for (const [side, sign] of [['left', 1], ['right', -1]]) {
+      joint(actor, side + 'Shoulder').rotation.x -= 2.08;
+      joint(actor, side + 'Shoulder').rotation.z += sign * .55;
+      joint(actor, side + 'Elbow').rotation.x -= 1.17;
+    }
+    joint(actor, 'head').rotation.x += .17;
+    return true;
+  }
+  function talk(actor, name, use) {
+    const speaker = use?.kind === 'kitchen-chat';
+    if (!speaker && !idle.companion(name)) return;
+    const sway = speaker ? Math.sin(use.time * 6) : Math.sin(conversationTime * 6 + Math.PI);
+    const mouth = actor.visual.getObjectByName('mouth');
+    mouth.scale.y *= 1 + Math.max(0, sway) * .6;
+    joint(actor, 'head').rotation.x += sway * .08;
+    joint(actor, 'rightShoulder').rotation.x -= .48 + sway * .19;
+    joint(actor, 'rightElbow').rotation.x -= .57;
+  }
+  let conversationTime = 0;
+  const dadMouth = dad.visual.getObjectByName('mouth');
+  const dadMouthHeight = dadMouth.scale.y;
   let reading = false;
   extendPose(dad, use => {
     paper.visible = reading;
+    dadMouth.scale.y = dadMouthHeight;
+    talk(dad, 'Dad', use);
+    if (fire.holding || use?.kind === 'take-extinguisher') {
+      joint(dad, 'rightShoulder').rotation.x -= use?.kind === 'spray-oven' ? 1.34 : .68;
+      joint(dad, 'rightElbow').rotation.x -= .59;
+    }
     sip(dad, dadGlass, use);
     apple.visible = use?.kind === 'eat-fruit' && use.time >= .65 && use.time < 3.75;
     if (use?.kind === 'eat-fruit') {
@@ -99,6 +130,9 @@ export function createKitchenResidents(THREE, options) {
     sip(child, childGlass, use);
     biscuit.visible = use?.kind === 'snack' && use.showProp;
     mouth.scale.y = mouthHeight;
+    if (panic(child)) return;
+    talk(child, 'Child', use);
+    if (use?.kind === 'watch-mom' || use?.kind === 'peek-fridge') joint(child, 'head').rotation.x -= .19 * use.blend;
     if (use?.kind === 'sing') {
       mouth.scale.y *= 1 + use.blend * (1.25 + Math.sin(use.time * 23));
       joint(child, 'head').rotation.z += Math.sin(use.time * 5) * .12 * use.blend;
@@ -114,6 +148,12 @@ export function createKitchenResidents(THREE, options) {
   extendPose(mom, use => {
     spoon.visible = use?.kind === 'cook';
     plate.visible = use?.kind === 'wash-dishes';
+    if (panic(mom)) return;
+    if (use?.kind === 'check-fruit') {
+      joint(mom, 'head').rotation.x += .37 * use.blend;
+      joint(mom, 'rightShoulder').rotation.x -= .76 * use.blend;
+      joint(mom, 'rightElbow').rotation.x -= .52 * use.blend;
+    }
     if (plate.visible) {
       const scrub = Math.sin(use.time * 9);
       joint(mom, 'rightShoulder').rotation.x -= (1.21 + .13 * scrub) * use.blend;
@@ -148,6 +188,7 @@ export function createKitchenResidents(THREE, options) {
   const table = stations.get('dining-table');
   const fridge = stations.get('fridge');
   const stove = stations.get('stove-cabinet');
+  const oven = stations.get('oven-cabinet');
   const chairs = [stations.get('dining-chair-1'), stations.get('dining-chair-2')];
   const tablePaper = table.object.getObjectByName('Folded newspaper');
   const hinge = fridge.object.getObjectByName('Fridge hinge');
@@ -281,9 +322,10 @@ export function createKitchenResidents(THREE, options) {
     },
     'oven-cabinet': {
       kind: 'use-oven', names: ['Mom'], front: .53, side: .62, lateral: [-.4, .4],
-      faceStation: true, seconds: 6.5, manual: true,
+      faceStation: true, seconds: 14, manual: true,
       onUpdate({ time }) { ovenLight.visible = time >= .65; },
       onEnd() { ovenLight.visible = false; },
+      onFinish() { fire.ignite(); },
     },
     'corner-cabinet': {
       kind: 'eat-fruit', names: ['Dad'], front: .77, side: .86, lateral: [-.44, .45],
@@ -307,11 +349,27 @@ export function createKitchenResidents(THREE, options) {
     { ...child, name: 'Child', home: [2.25, .78], yaw: -.7, radius: .24, speed: 1.06, delay: 0 },
   ];
   const residents = createResidentEngine(THREE, { ...options, actors, waypoints: [], activities, name: 'Kitchen Residents' });
+  const fire = createKitchenFire(THREE, {
+    ...options, oven, dad, cancelActor: residents.cancelActor, requestAction: residents.requestAction,
+  });
+  const idle = createKitchenIdle(THREE, {
+    residents, dad, mom, child, stations, song,
+    peek: {
+      kind: 'peek-fridge', names: ['Child'], front: .83, side: .68, lateral: [.39, -.39],
+      faceStation: true, seconds: 3.2,
+      onUpdate({ time }) { doorOpen = time < 2.6; },
+      onEnd() { doorOpen = false; },
+    },
+  });
   return {
     ...residents,
     request(station) {
-      if (station === table && reading) return false;
+      if (station === options.extinguisher) return fire.take();
+      if (fire.panicking || (fire.busy && station === oven) ||
+          (fire.busy && (station === table || station.id === 'corner-cabinet' || station === blender)) ||
+          (station === table && reading)) return false;
       const started = residents.request(station);
+      if (started) idle.noteInput();
       if (started && station === fridge) {
         doorOpen = true;
         if (options.reducedMotion?.()) hinge.rotation.y = -1.55;
@@ -319,12 +377,22 @@ export function createKitchenResidents(THREE, options) {
       return started;
     },
     update(dt, viewer) {
-      cookingRetry -= dt;
-      if (cookingRetry <= 0 && !mom.root.userData.activity) {
-        cookingRetry = .65;
-        residents.request(stove);
+      conversationTime += dt;
+      if (!fire.panicking) {
+        cookingRetry -= dt;
+        if (cookingRetry <= 0 && !mom.root.userData.activity) {
+          cookingRetry = .65;
+          residents.request(stove);
+        }
       }
+      if (!fire.busy) idle.update(dt);
+      fire.update(dt);
       residents.update(dt, viewer);
+      if (!fire.busy) idle.faceCompanions(dt);
+      if (fire.panicking && !options.reducedMotion?.()) {
+        mom.root.rotation.y += dt * 3.8;
+        child.root.rotation.y -= dt * 4.4;
+      }
       hinge.rotation.y = THREE.MathUtils.lerp(hinge.rotation.y, doorOpen ? -1.55 : 0,
         options.reducedMotion?.() ? 1 : 1 - Math.exp(-dt * 9));
     },
