@@ -51,7 +51,7 @@ export function createLivingRoomResidents(THREE, { scene, template, placement, s
   const actors = [
     { ...createResidentPerson(THREE, grownup), name: 'Mom', radius: 0.28, speed: 0.86, home: [-3.7, 0.27], delay: 0.8 },
     { ...createResidentPerson(THREE, youngster, { child: true }), name: 'Child', radius: 0.24, speed: 0.98, home: [1.64, -1.25], delay: 1.7 },
-    { ...createPet(THREE), name: 'Cat', radius: 0.57, speed: 0.73, home: [3.75, 1.8], delay: 2.3 },
+    { ...createPet(THREE), name: 'Cat', radius: 0.32, speed: 0.73, home: [3.75, 1.8], delay: 2.3 },
   ];
   const waypoints = [
     { x: -2.85, z: 0.35 }, { x: -1.52, z: -1.11 }, { x: 0.5, z: -1.78 },
