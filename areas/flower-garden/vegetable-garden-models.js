@@ -141,20 +141,58 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     part(body,cyl,0xa16b3e,0,.95,0,.49,.055,.46);
     batchParts(body);
   }
+  function bananaTree(g){
+    const tree=addGroup(THREE,g,'Banana pseudostem');
+    part(tree,tapered,0x8ba758,0,1.1,0,.51,2.2,.51);
+    for(let i=0;i<5;i++)part(tree,cyl,i%2?0xa4b96b:0x779b4d,0,.30+i*.36,0,.50-i*.035,.08,.50-i*.035);
+    const canopy=addGroup(THREE,tree,'Apple tree crown — banana leaf crown',0,2.23,0);
+    const vertices=[],indices=[],width=[.04,.26,.45,.42,.26,0],height=[0,.42,.57,.48,.19,-.20];
+    for(let i=0;i<width.length;i++){
+      const z=i*.32,w=Math.max(.005,width[i]),y=height[i];
+      vertices.push(-w,y,z,0,y+.07,z,w,y,z);
+      if(i){const k=(i-1)*3;indices.push(k,k+3,k+1,k+1,k+3,k+4,k+1,k+4,k+2,k+2,k+4,k+5);}
+    }
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();
+    const greens=[0x66a342,0x79b24d,0x508e3d].map(color=>new THREE.MeshLambertMaterial({color,flatShading:true,side:THREE.DoubleSide}));
+    for(let i=0;i<7;i++){
+      const a=i*Math.PI*2/7,leaf=mesh(geo,greens[i%3],0,0,0,1,1,1,canopy);
+      leaf.rotation.y=a;leaf.rotation.x=.13*Math.sin(i*2);leaf.scale.setScalar(.95+(i%3)*.12);
+      beam(canopy,[0,.06,0],[Math.sin(a)*.75,.44,Math.cos(a)*.75],.035,0x9dbb64,cyl);
+    }
+    part(canopy,tapered,0x8ab750,0,.43,0,.13,.92,.18).rotation.z=.17;
+    return {tree,canopy};
+  }
   function tree(g,index){
     const type=['apple','orange','durian','banana'][index-1]??'apple';
     g.userData.fruitType=type;
-    const model=createOrchardTreeModel(THREE,{parent:g,mesh,box,round,matte,name:'Garden orchard tree'});
+    const model=type==='banana'?bananaTree(g):createOrchardTreeModel(THREE,{parent:g,mesh,box,round,matte,name:'Garden orchard tree'});
     model.tree.scale.setScalar(.76);
-    const f=addGroup(THREE,model.canopy,'Orchard fruit',0,-.20,1.04);
+    const f=addGroup(THREE,model.canopy,'Orchard fruit',0,type==='banana'?-.46:-.20,type==='banana'?.78:1.04);
     if(type==='banana'){
-      // One large curved banana with tapered ends and a darker tip.
-      const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-.79,.30,0),new THREE.Vector3(-.45,-.20,0),
-        new THREE.Vector3(0,-.32,0),new THREE.Vector3(.48,-.14,0),new THREE.Vector3(.77,.35,0)]),12,.23,7,false);
-      part(f,geo,0xf5d34b,0,0,0,1,1,1);
-      part(f,cyl,0x89743b,.77,.42,0,.15,.22,.15).rotation.z=-.32;
-      part(f,round,0x8a6938,-.79,.30,0,.13,.13,.13);
+      // Closed tapered curved fruit: thick middle, narrow ends, warm peel
+      // ridges and a visible green-brown stalk, rather than a uniform tube.
+      const curve=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-.83,.27,0),new THREE.Vector3(-.54,-.12,0),
+        new THREE.Vector3(-.05,-.27,0),new THREE.Vector3(.48,-.02,0),new THREE.Vector3(.77,.58,0)]);
+      const vertices=[],indices=[],rings=15,sides=9;
+      for(let i=0;i<=rings;i++){
+        const t=i/rings,center=curve.getPoint(t),tangent=curve.getTangent(t);
+        const n=new THREE.Vector3(-tangent.y,tangent.x,0).normalize();
+        const radius=.025+.26*Math.pow(Math.sin(Math.PI*t),.64);
+        for(let j=0;j<sides;j++){
+          const a=j*Math.PI*2/sides;
+          vertices.push(center.x+n.x*radius*Math.cos(a),center.y+n.y*radius*Math.cos(a),center.z+radius*.85*Math.sin(a));
+          if(i){const k=(i-1)*sides+j,l=(i-1)*sides+(j+1)%sides;indices.push(k,l,k+sides,l,l+sides,k+sides);}
+        }
+      }
+      for(const end of [0,rings]){
+        const center=curve.getPoint(end/rings),idx=vertices.length/3;vertices.push(center.x,center.y,center.z);
+        for(let j=0;j<sides;j++){const a=end*sides+j,b=end*sides+(j+1)%sides;indices.push(idx,end?a:b,end?b:a);}
+      }
+      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();
+      part(f,geo,0xf6d34e,0,0,0,1,1,1);
+      part(f,tapered,0x82934b,.79,.67,0,.14,.25,.14).rotation.z=-.30;
+      part(f,round,0x82633e,-.83,.27,0,.065,.07,.06);
     }else if(type==='durian'){
       part(f,round,0x819b42,0,0,0,.68,.76,.65);
       const spike=new THREE.ConeGeometry(1,1,5);
@@ -202,6 +240,7 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
     for(const side of [-1,1]){
       part(head,round,0x382c22,side*.105,.037,.098,.036,.04,.025);
       const wing=addGroup(THREE,body,'Sparrow wing',side*.13,.27,-.035);
+      wing.rotation.y=side*1.08;wing.rotation.z=-side*.62;
       part(wing,round,0x865d44,side*.145,0,-.06,.19,.035,.23);
       part(wing,round,0xc69a6c,side*.24,.018,-.13,.10,.023,.16);
       batchParts(wing);
@@ -221,19 +260,27 @@ export function createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,ba
   }
   function snail(g,index){
     const body=addGroup(THREE,g,'Snail retractable body');
-    const color=index%2?0xe4bd72:0x91b963;
-    part(body,round,color,0,.105,.06,.13,.10,.29);
-    part(body,round,color,0,.19,.23,.12,.15,.115);
+    const color=index%2?0xe6bb78:0x93b966;
+    part(body,round,color,0,.11,.045,.18,.10,.39);
+    part(body,round,color,0,.23,.26,.17,.17,.17);
+    part(body,round,0xf5d7a0,0,.16,.38,.11,.065,.05);
     for(const side of [-1,1]){
-      beam(body,[side*.055,.26,.24],[side*.10,.43,.29],.028,color,cyl);
-      part(body,round,0x37312a,side*.10,.43,.29,.046,.046,.046);
+      beam(body,[side*.076,.32,.28],[side*.14,.53,.35],.042,color,cyl);
+      part(body,round,0xf8f3dc,side*.14,.53,.35,.075,.078,.072);
+      part(body,round,0x332b23,side*.14,.535,.402,.041,.046,.025);
+      part(body,round,0xffffff,side*.14-.014,.555,.423,.013,.014,.008);
     }
-    const shell=addGroup(THREE,g,'Snail shell',0,.25,-.07);
-    part(shell,round,index%2?0xc7824b:0xc59b60,0,0,0,.235,.24,.22);
-    // Spiral ridges on both visible sides of the shell.
-    for(const side of [-1,1])for(let i=0;i<17;i++){
-      const a=i*.47,r=.025+i*.009;
-      part(shell,round,0x956544,side*(.202-r*.18),Math.sin(a)*r,Math.cos(a)*r,.024,.027,.027);
+    const shell=addGroup(THREE,g,'Snail shell',0,.31,-.09);
+    part(shell,round,index%2?0xc7824b:0xc7a260,0,0,0,.29,.31,.28);
+    // Continuous raised spiral with a visible ridge rather than dotted beads.
+    for(const side of [-1,1]){
+      const points=[];
+      for(let i=0;i<=36;i++){
+        const a=i/36*Math.PI*4.6,r=.025+i/36*.235;
+        points.push(new THREE.Vector3(side*(.285*Math.sqrt(Math.max(.08,1-(r/.31)**2))+.018),Math.sin(a)*r,Math.cos(a)*r));
+      }
+      const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),36,.024,5,false);
+      part(shell,geo,0x945a37,0,0,0,1,1,1);
     }
     batchParts(shell);batchParts(body);
   }

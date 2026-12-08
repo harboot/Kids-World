@@ -31,8 +31,10 @@ export const vegetableModelScales=Object.freeze({greenhouse:1.25,tree:1.25,farme
 export const cartRoadX=z=>Math.max(3.2,.83*(10.5-z)+.45)+.045*Math.max(0,-z-25)**2;
 export const cartDockZ=-5;
 export const gardenFrontLimit=4.25-.75*vegetableModelScales.flowers*.35;
+export const gardenFrontLimitAt=x=>gardenFrontLimit+.65*Math.max(0,Math.min(1,(-x-1.5)/2.5));
 export const cartRoadHeading=z=>Math.atan2(cartRoadX(z+.2)-cartRoadX(z-.2),.4);
 export const gardenSideLimit=(template,z,margin)=>Math.max(0,Math.min(24-margin,.91*((10.5-z)*.895+6.55*.445)-margin));
+export const gardenLeftLimit=(template,z,margin)=>gardenSideLimit(template,z,margin)+.6*Math.max(0,Math.min(1,(z+3)/6));
 export const gardenRightLimit=(template,z,margin)=>Math.max(0,Math.min(gardenSideLimit(template,z,margin),cartRoadX(z)-1.65-margin));
 export function addVegetableGardenInventory(THREE,{scene,surface,template,ground,mesh,matte,round,box,batchParts,shadows,stones}){
   const models=createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,batchParts});
@@ -68,10 +70,12 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
     const constrain=p=>{
       // Preserve the common front edge; larger objects still retain lateral
       // clearance and their own rear footprint margin.
-      p.z=Math.max(-14+margin,Math.min(gardenFrontLimit,p.z));
+      p.z=Math.max(-14+margin,Math.min(gardenFrontLimitAt(p.x),p.z));
       const x=p.x,z=p.z;p=template.constrainPosition(p,margin);p.x=x;p.z=z;
       const side=Math.min(gardenSideLimit(template,p.z,margin),screenLimit(p.z));
-      p.x=Math.max(-side,Math.min(side,gardenRightLimit(template,p.z,margin),p.x));
+      const left=Math.min(gardenLeftLimit(template,p.z,margin),screenLimit(p.z)+.45*Math.max(0,Math.min(1,(p.z+3)/6)));
+      p.x=Math.max(-left,Math.min(side,gardenRightLimit(template,p.z,margin),p.x));
+      p.z=Math.min(p.z,gardenFrontLimitAt(p.x));
       p.y=ground(p.x,p.z);return p;
     };
     constrain(object.position);

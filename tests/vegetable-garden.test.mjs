@@ -240,7 +240,7 @@ test('Actual raycast gestures drag a ripe giant fruit into the cart on landscape
 test('Vegetable Garden closer camera and larger props retain safe placement across landscape ratios',()=>{
   const r=createVegetableGardenScene(THREE);
   assert.deepEqual(r.config.position,[0,6.8,10.5]);
-  assert.deepEqual(r.config.target,[0,.8,-1.6]);
+  assert.deepEqual(r.config.target,[0,.8,-1]);
   const scales={greenhouse:1.25,tree:1.25,flock:1.5,snail:1.5,
     tomato:1.25,corn:1.25,pumpkin:1.25,cabbage:1.3,eggplant:1.25};
   for(const item of r.objectQueue){
@@ -267,7 +267,8 @@ test('Vegetable Garden closer camera and larger props retain safe placement acro
   const left=sparrow.constrainPosition(new THREE.Vector3(-100,0,-4));
   const right=sparrow.constrainPosition(new THREE.Vector3(100,0,-4));
   assert.ok(-left.x>11&&right.x>9.23,'front-left extension without moving the right road');
-  assert.ok(sparrow.constrainPosition(new THREE.Vector3(-100,0,3)).x<-7);
+  assert.ok(sparrow.constrainPosition(new THREE.Vector3(-100,0,3)).x<-7.4);
+  assert.ok(sparrow.constrainPosition(new THREE.Vector3(-100,0,50)).z>4.5);
   assert.ok(right.x<cartRoadX(right.z)-1.65,'road stays clear');
   const pad=r.objectQueue.find(i=>i.id==='vegetable-plot-carrot').object.getObjectByName('Planting soil');
   assert.ok(pad);
@@ -318,6 +319,12 @@ test('Four distinct orchard fruits stay on watered trees until tapped, then regr
     const key='tree-'+(i+1),id='vegetable-'+key+'-0';
     assert.equal(root(key).userData.fruitType,type);
     assert.equal(fruitState(r,id).state,'branch');assert.ok(tap(key).enabled());
+    const tree=drag(r,'vegetable-'+key),fruit=root(key).getObjectByName('Orchard fruit');
+    assert.ok(tree.enabled(),'mature tree remains draggable');
+    const before=fruit.getWorldPosition(new THREE.Vector3());
+    assert.ok(r.dropZones[0].onDrop(tree,{point:new THREE.Vector3(-5+i*2,.25,3)}));
+    assert.ok(fruit.getWorldPosition(new THREE.Vector3()).distanceTo(before)>1);
+    assert.ok(fruit.visible);assert.equal(fruitState(r,id).state,'branch');
     assert.ok(tap(key).onTap());advance(r,2);
     assert.equal(fruitState(r,id).state,'ground');
   }
@@ -401,4 +408,31 @@ test('Idle sparrows independently look around, peck and ruffle wings; phase rest
   reduced=false;assert.ok(tap('sparrows').onTap());advance(r,3);assert.ok(birds.every(b=>b.position.y>5));
   advance(r,4);assert.ok(birds.every(b=>b.position.y===0));advance(r,1);
   assert.notDeepEqual(heads.map(h=>h.rotation.toArray()),pose);
+});
+
+test('Refined banana tree has broad double-sided leaves and a closed tapered fruit; birds fold and spread wings',()=>{
+  const {r,root,tap}=placedGarden(),banana=root('tree-4'),crown=banana.getObjectByName('Apple tree crown — banana leaf crown');
+  assert.ok(banana.getObjectByName('Banana pseudostem'));assert.ok(crown);
+  assert.ok(crown.children.some(o=>o.isInstancedMesh&&o.material.side===THREE.DoubleSide&&o.count>=7));
+  const fruit=banana.getObjectByName('Orchard fruit');
+  const curved=fruit.children.find(o=>o.isMesh&&o.geometry.type==='BufferGeometry');
+  assert.ok(curved&&curved.geometry.index.count>600);
+  const wings=[];root('sparrows').traverse(o=>{if(o.name==='Sparrow wing')wings.push(o);});
+  assert.equal(wings.length,6);assert.ok(wings.every(w=>Math.abs(w.rotation.y)>1));
+  assert.ok(tap('sparrows').onTap());advance(r,3);assert.ok(wings.every(w=>Math.abs(w.rotation.y)<.1));
+  advance(r,4);assert.ok(wings.every(w=>Math.abs(w.rotation.y)>1));
+});
+test('Farmer turns body and head gradually even when changing route',()=>{
+  const {r,root}=placedGarden(),farmer=r.scene.getObjectByName('Garden farmer');
+  const plot=root('plot-carrot');for(const item of r.objectQueue)if(item.object!==plot)item.object.visible=false;
+  farmer.position.set(0,.25,2);farmer.rotation.y=0;plot.position.set(0,.25,-5);
+  const dt=1/60;let prev=r.captureState().farmer,turned=false;
+  for(let i=0;i<180;i++){
+    r.update(dt);const state=r.captureState().farmer;
+    assert.ok(Math.abs(state.yaw-prev.yaw)<=3.2*dt+1e-8);
+    assert.ok(Math.abs(state.headYaw-prev.headYaw)<.075);
+    if(Math.abs(state.yaw)>1)turned=true;
+    prev=state;
+  }
+  assert.ok(turned);
 });

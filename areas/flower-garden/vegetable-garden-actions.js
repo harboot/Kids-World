@@ -39,7 +39,7 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
   }
   function lockRipeOwner(rec,fruit){
     const enabled=rec.target.enabled,onDrag=rec.target.onDragState;
-    rec.target.enabled=()=>enabled()&&harvest.ownerMovable(fruit);
+    rec.target.enabled=()=>enabled()&&(rec.kind==='tree'||harvest.ownerMovable(fruit));
     rec.target.onDragState=active=>{onDrag(active);harvest.setOwnerDragging(rec.object,active);};
   }
   function registerFruit(rec,name,landingAngle=0){
@@ -140,7 +140,11 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
           const reach=[4.7,5.3,4.2][i],h=[7.0,8.4,7.7][i];
           o.position.set(p.x+Math.sin(a)*reach*arc,p.y+h*arc,p.z+Math.cos(a)*reach*arc);
           o.rotation.y=r.y+(u<.5?a:a+Math.PI)*smooth(arc*5);
-          for(const {o:w,r:wr} of wings[i])w.rotation.z=wr.z+Math.sign(w.position.x)*1.15*Math.sin(t*(14+i*2)+i)*smooth(arc*5);
+          for(const {o:w,r:wr} of wings[i]){
+            const spread=smooth(arc*5);
+            w.rotation.y=wr.y*(1-spread);
+            w.rotation.z=wr.z*(1-spread)+Math.sign(w.position.x)*1.15*Math.sin(t*(14+i*2)+i)*spread;
+          }
         }
       },{idle:idlePose,begin(){resetNodes(heads);return true;},settle(){resetNodes(rest);resetNodes(heads);for(const w of wings)resetNodes(w);}}));
     }
@@ -152,7 +156,8 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
     enabled:()=>farmer.visible&&typeof startSceneRide==='function',
     onTap:()=>startSceneRide?.({duration:14,transition:1.6,sample(eye,look){
       if(!farmer.visible)return false;
-      const x=Math.sin(farmer.rotation.y),z=Math.cos(farmer.rotation.y);
+      const yaw=farmer.rotation.y+(inventory.rig.joints.get('head')?.rotation.y??0);
+      const x=Math.sin(yaw),z=Math.cos(yaw);
       eye.set(farmer.position.x+x*.36,farmer.position.y+1.92,farmer.position.z+z*.36);
       look.set(eye.x+x*5,eye.y-.7,eye.z+z*5);return true;
     }})===true});
