@@ -93,7 +93,7 @@ test('5E guide suggests available harvest rather than manual sowing or watering'
   assert.ok(!r.tapTargets.some(t=>t.id.includes('-plant-')));
   assert.equal(drag(r,'move-vegetable-watering-can'),undefined);
   const fruit=drag(r,'move-vegetable-harvest-planted-carrot');
-  assert.equal(fruit.guideRepeat(),false);advance(r,150);assert.equal(fruit.guideRepeat(),false);
+  assert.equal(fruit.guideRepeat(),false);advance(r,150);assert.equal(fruit.guideRepeat(),true);
   assert.ok(tap(r,'plot-carrot').onTap());advance(r,1);assert.ok(fruit.guideRepeat());
   const camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();

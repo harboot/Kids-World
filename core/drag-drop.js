@@ -31,6 +31,7 @@ export function createDragDrop(THREE, { canvas, camera, invalidate = () => {}, o
       const { target, point: grab } = pending;
       pending = null;
       if (!active(target) || !target.object.visible || !target.object.parent) return false;
+      if(target.onDragStart?.()===false)return false;
       const object = target.object;
       drag = { target, parent: object.parent, position: object.position.clone() };
       target.dragSurface?.updateWorldMatrix(true, true);

@@ -1,5 +1,5 @@
 {
-  "version": "cd56693bd8e59a02fe13069362e1adc207656c7389149410a6378f030de7d4c4",
+  "version": "676f919ff811531c87eb33709d11c9cf92163f36984d92f3eea0c5ebeeff63b8",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d298de0c3b4b0e3c6b9e9155d5a96b1402a13ea2d7eab5524367ebb3e17948df"
+      "revision": "fad4ae3ea590987ee5d53350289c2eb5b41671f917f63346e2f61b5fb5642758"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -159,7 +159,7 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-harvest.js",
-      "revision": "8377fe5aef874b1abefacce4feffc9c2a08571e14bd8501b4df6e2e8d48fa501"
+      "revision": "b3f32263054e35d9837d8e3fa97d9092b27d7932dbee9d4dba02f486d192082a"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-inventory.js",
@@ -251,7 +251,7 @@
     },
     {
       "path": "./core/drag-drop.js",
-      "revision": "9ff07dc92bd1da46261e281893fe927d11e3008fb1a88c4598f15c4c53ee0547"
+      "revision": "7eaaee9d1cce5356df47f5e3f7f29ac0621edede28839ff2b7de0437264f1398"
     },
     {
       "path": "./core/environment-animation.js",
