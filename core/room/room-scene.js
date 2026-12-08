@@ -13,14 +13,14 @@ export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, i
     scene, sceneId: template.config.id, room, windowAssembly, doorAssembly: doorway,
     toggleCurtains: room.toggleCurtains, toggleDoor: room.toggleDoor,
   });
-  const cameras = createCameras(THREE, { scene, sceneId: template.config.id, startSceneRide });
+  const cameras = createCameras?.(THREE, { scene, sceneId: template.config.id, startSceneRide }) ?? [];
   const placement = createObjectPlacement(THREE, template.constrainPosition);
   const furniture = createFurniture(THREE, {
     scene, floor, template, placement, reducedMotion, floorId,
-    onUse: station => residents.request(station),
-    onChange: station => residents.cancel(station),
+    onUse: station => residents?.request(station),
+    onChange: station => residents?.cancel(station),
   });
-  const residents = createResidents(THREE, {
+  const residents = createResidents?.(THREE, {
     scene, template, placement, reducedMotion, stations: furniture.stations,
   });
   const surfaceTaps = [sideFinish, rearFinish].map((wall, i) => ({
@@ -39,9 +39,9 @@ export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, i
       room.setEnclosed(isSceneRide());
       walls.showMount(enclosure.visible ? null : objectQueue[getQueueIndex(objectQueue)]?.id);
       furniture.update(dt);
-      residents.update(dt, viewer);
+      residents?.update(dt, viewer);
     },
-    captureState: () => ({ furniture: furniture.captureState(), residents: residents.captureState(), walls: walls.captureState(), paint: [sideFinish.index, rearFinish.index], curtainsClosed: room.curtainsClosed, doorOpen: room.doorOpen }),
+    captureState: () => ({ furniture: furniture.captureState(), residents: residents?.captureState(), walls: walls.captureState(), paint: [sideFinish.index, rearFinish.index], curtainsClosed: room.curtainsClosed, doorOpen: room.doorOpen }),
     restoreState(state) {
       sideFinish.setColor(state?.paint?.[0]);
       rearFinish.setColor(state?.paint?.[1]);
@@ -49,7 +49,7 @@ export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, i
       room.setDoor(!!state?.doorOpen);
       walls.restoreState(state?.walls);
       furniture.restoreState(state?.furniture);
-      residents.restoreState(state?.residents);
+      residents?.restoreState(state?.residents);
     },
   });
   const objectQueue = [

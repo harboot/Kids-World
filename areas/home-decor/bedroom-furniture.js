@@ -1,0 +1,69 @@
+import { createFurnitureModels } from '../../core/room/furniture-models.js';
+import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
+
+export function createBedroomFurniture(THREE, options) {
+  const { item, complete } = createFurniturePlacement(THREE, options);
+  const { bookshelf } = createFurnitureModels(THREE, { oak: 0xbe9272, blue: 0x8a87aa });
+  const block = new THREE.BoxGeometry();
+  const round = new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
+  const shade = new THREE.CylinderGeometry(0.27, 0.5, 1, 12);
+  const materials = new Map();
+  const wood = 0xbe9272;
+  const cream = 0xffeed1;
+  const lavender = 0xa69ac6;
+
+  function part(root, geometry, color, size, position) {
+    if (!materials.has(color)) materials.set(color, new THREE.MeshStandardMaterial({ color, flatShading: true }));
+    const mesh = new THREE.Mesh(geometry, materials.get(color));
+    mesh.scale.set(...size);
+    mesh.position.set(...position);
+    root.add(mesh);
+    return mesh;
+  }
+  const box = (root, color, size, position) => part(root, block, color, size, position);
+  const disc = (root, color, size, position) => part(root, round, color, size, position);
+
+  item('bed', 'Bed', [-2.85, -1.65], [0.91, 1.45], root => {
+    box(root, wood, [1.8, 0.3, 2.82], [0, 0.24, 0]);
+    box(root, wood, [1.8, 0.98, 0.16], [0, 0.49, -1.34]);
+    box(root, cream, [1.69, 0.25, 2.56], [0, 0.5, 0.02]);
+    for (const x of [-0.42, 0.42]) box(root, 0xfff7e9, [0.65, 0.15, 0.45], [x, 0.69, -0.94]);
+    box(root, lavender, [1.72, 0.12, 1.76], [0, 0.67, 0.43]);
+    box(root, 0xcfc2e1, [1.72, 0.035, 0.23], [0, 0.737, -0.34]);
+  });
+
+  item('nightstand', 'Nightstand', [-1.44, -2.35], [0.4, 0.35], root => {
+    box(root, wood, [0.78, 0.62, 0.65], [0, 0.38, 0]);
+    box(root, cream, [0.69, 0.27, 0.05], [0, 0.48, 0.335]);
+    box(root, lavender, [0.14, 0.055, 0.05], [0, 0.48, 0.375]);
+  });
+  item('bedside-lamp', 'Bedside Lamp', [-0.55, -2.35], [0.27, 0.27], root => {
+    disc(root, wood, [0.46, 0.08, 0.46], [0, 0.04, 0]);
+    disc(root, lavender, [0.09, 0.69, 0.09], [0, 0.39, 0]);
+    part(root, shade, cream, [0.5, 0.31, 0.5], [0, 0.83, 0]);
+  });
+  item('star-rug', 'Star Rug', [0, 0.8], [1.19, 0.93], root => {
+    disc(root, 0x9384b2, [2.36, 0.026, 1.84], [0, 0.013, 0]);
+    disc(root, 0xcfc2e1, [2.16, 0.009, 1.64], [0, 0.027, 0]);
+    const star = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const angle = Math.PI / 2 + i * Math.PI / 5;
+      const radius = i % 2 === 0 ? 0.51 : 0.22;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      if (i === 0) star.moveTo(x, y);
+      else star.lineTo(x, y);
+    }
+    star.closePath();
+    part(root, new THREE.ShapeGeometry(star), cream, [1, 1, 1], [0, 0.033, 0]).rotation.x = -Math.PI / 2;
+  }, { solid: false, shadow: false });
+
+  item('bookshelf', 'Bookshelf', [3.44, -2.4], [0.56, 0.33], bookshelf);
+  item('cat-basket', 'Cat Basket', [2.6, 1.8], [0.55, 0.43], root => {
+    disc(root, wood, [1.06, 0.12, 0.81], [0, 0.06, 0]);
+    disc(root, lavender, [0.89, 0.09, 0.64], [0, 0.13, 0]);
+    const rim = new THREE.TorusGeometry(0.46, 0.055, 8, 24);
+    part(root, rim, wood, [1, 0.76, 1], [0, 0.17, 0]).rotation.x = -Math.PI / 2;
+  });
+  return complete();
+}
