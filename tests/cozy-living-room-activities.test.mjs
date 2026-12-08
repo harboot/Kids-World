@@ -26,6 +26,7 @@ test('a rotated sofa is approached on its new front side, and dragging frees the
   const mom = scene.getObjectByName('Mom');
   sofa.onTap();
   assert.equal(mom.userData.activity, undefined);
+  for (let i = 0; i < 3; i++) assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
   assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-1, 0, -0.65) }));
   assert.ok(sofa.onRotate());
   for (let i = 0; i < 16; i++) step(room);

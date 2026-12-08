@@ -41,7 +41,7 @@ export function createLivingRoomCameras(THREE, { scene, sceneId, startSceneRide 
       id: 'cctv-' + (index + 1), sceneId, object,
       onTap() {
         return startSceneRide?.({
-          hold: true, label: name, transition: 0.25,
+          hold: true, label: name, transition: 0,
           sample(position, look) {
             position.set(...eye);
             look.set(...target);

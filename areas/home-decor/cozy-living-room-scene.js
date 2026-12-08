@@ -12,6 +12,7 @@ const halfWidth = width / 2;
 const halfDepth = depth / 2;
 const wallHeight = 3.25;
 const wallThickness = 0.18;
+const wallPalette = [0xf1e1c9, 0xaabfa7, 0xe5bdc6, 0xb9cedd, 0xcdc4e0];
 
 export function createCozyLivingRoomScene({ THREE, scene, reducedMotion, startSceneRide, isSceneRide = () => false }) {
   scene.background = new THREE.Color(0xefe2d0);
@@ -33,7 +34,7 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion, startSc
     return materials.get(color);
   }
   function box(name, size, position, color) {
-    const mesh = new THREE.Mesh(unitBox, material(color));
+    const mesh = new THREE.Mesh(unitBox, typeof color === 'number' ? material(color) : color);
     mesh.name = name;
     mesh.scale.set(...size);
     mesh.position.set(...position);
@@ -68,8 +69,26 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion, startSc
   planks.computeBoundingSphere();
   room.add(planks);
 
-  const cream = 0xf1e1c9;
-  const sage = 0xaabfa7;
+  const sideFinish = createWallFinish('Side wall', 0);
+  const rearFinish = createWallFinish('Rear wall', 1);
+  function createWallFinish(name, initialColor) {
+    const group = new THREE.Group();
+    group.name = name;
+    room.add(group);
+    const paint = new THREE.MeshStandardMaterial({ flatShading: true, color: wallPalette[initialColor] });
+    let index = initialColor;
+    function setColor(next) {
+      index = Number.isInteger(next) && next >= 0 && next < wallPalette.length ? next : initialColor;
+      paint.color.setHex(wallPalette[index]);
+    }
+    return {
+      group, paint,
+      get index() { return index; },
+      setColor,
+      cycle() { setColor((index + 1) % wallPalette.length); },
+      add(panel) { group.add(panel); },
+    };
+  }
   const trim = 0xf7e9d3;
   const rearZ = -halfDepth - wallThickness / 2;
   const leftX = -halfWidth - wallThickness / 2;
@@ -80,7 +99,7 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion, startSc
   const windowLeft = windowX - windowWidth / 2;
   const windowRight = windowX + windowWidth / 2;
   function rearWall(name, x1, x2, y1, y2) {
-    box(name, [x2 - x1, y2 - y1, wallThickness], [(x1 + x2) / 2, (y1 + y2) / 2, rearZ], sage);
+    rearFinish.add(box(name, [x2 - x1, y2 - y1, wallThickness], [(x1 + x2) / 2, (y1 + y2) / 2, rearZ], rearFinish.paint));
   }
   rearWall('Window wall left', -halfWidth, windowLeft, 0, wallHeight);
   rearWall('Window wall right', windowRight, halfWidth, 0, wallHeight);
@@ -89,11 +108,27 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion, startSc
   const doorZ = -0.72;
   const doorStart = doorZ - 0.59, doorEnd = doorZ + 0.59;
   function sideWall(name, z1, z2, y, height) {
-    box(name, [wallThickness, height, z2 - z1], [leftX, y, (z1 + z2) / 2], cream);
+    sideFinish.add(box(name, [wallThickness, height, z2 - z1], [leftX, y, (z1 + z2) / 2], sideFinish.paint));
   }
   sideWall('Side wall behind doorway', -halfDepth - wallThickness, doorStart, wallHeight / 2, wallHeight);
   sideWall('Side wall in front of doorway', doorEnd, halfDepth, wallHeight / 2, wallHeight);
   sideWall('Side wall above doorway', doorStart, doorEnd, (2.42 + wallHeight) / 2, wallHeight - 2.42);
+
+  // Close the dollhouse only for the internal CCTV viewpoints. The two added
+  // walls share the finish of their opposing walls, without changing collision.
+  const enclosure = new THREE.Group();
+  enclosure.name = 'CCTV room enclosure';
+  enclosure.visible = false;
+  room.add(enclosure);
+  const enclosurePanel = (...args) => enclosure.add(box(...args));
+  enclosurePanel('CCTV front wall', [width + 2 * wallThickness, wallHeight, wallThickness],
+    [0, wallHeight / 2, halfDepth + wallThickness / 2], rearFinish.paint);
+  enclosurePanel('CCTV right wall', [wallThickness, wallHeight, depth + wallThickness],
+    [halfWidth + wallThickness / 2, wallHeight / 2, -wallThickness / 2], sideFinish.paint);
+  enclosurePanel('CCTV ceiling', [width + 2 * wallThickness, 0.14, depth + 2 * wallThickness],
+    [0, wallHeight + 0.07, 0], 0xf3e8d6);
+  enclosurePanel('CCTV front baseboard', [width, 0.13, 0.07], [0, 0.065, halfDepth - 0.035], trim);
+  enclosurePanel('CCTV right baseboard', [0.07, 0.13, depth], [halfWidth - 0.035, 0.065, 0], trim);
 
   const windowAssembly = new THREE.Group();
   const addWindow = (...args) => windowAssembly.add(box(...args));
@@ -186,19 +221,28 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion, startSc
   const residents = createLivingRoomResidents(THREE, {
     scene, template, placement, reducedMotion, stations: furniture.stations,
   });
+  const surfaceTaps = [sideFinish, rearFinish].map((wall, i) => ({
+    id: i === 0 ? 'side-wall-color' : 'rear-wall-color',
+    sceneId: template.config.id,
+    object: wall.group,
+    onTap: wall.cycle,
+  }));
   const result = template.complete({
     ...furniture,
-    tapTargets: [...furniture.tapTargets, ...walls.tapTargets, ...cameras],
+    tapTargets: [...furniture.tapTargets, ...walls.tapTargets, ...cameras, ...surfaceTaps],
     dragTargets: [...furniture.dragTargets, ...walls.dragTargets],
     dropZones: [...furniture.dropZones, ...walls.dropZones],
     tapGuide: true,
     update(dt, viewer) {
-      walls.showMount(!isSceneRide() ? objectQueue[getQueueIndex(objectQueue)]?.id : null);
+      enclosure.visible = isSceneRide();
+      walls.showMount(enclosure.visible ? null : objectQueue[getQueueIndex(objectQueue)]?.id);
       furniture.update(dt);
       residents.update(dt, viewer);
     },
-    captureState: () => ({ furniture: furniture.captureState(), residents: residents.captureState(), walls: walls.captureState(), curtainsClosed, doorOpen }),
+    captureState: () => ({ furniture: furniture.captureState(), residents: residents.captureState(), walls: walls.captureState(), paint: [sideFinish.index, rearFinish.index], curtainsClosed, doorOpen }),
     restoreState(state) {
+      sideFinish.setColor(state?.paint?.[0]);
+      rearFinish.setColor(state?.paint?.[1]);
       setCurtains(!!state?.curtainsClosed);
       setDoor(!!state?.doorOpen);
       walls.restoreState(state?.walls);
@@ -206,7 +250,12 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion, startSc
       residents.restoreState(state?.residents);
     },
   });
-  const objectQueue = [...result.objectQueue, ...walls.queue];
+  const first = ['door', 'curtains', 'wall-painting'];
+  const objectQueue = [
+    ...first.map(id => walls.queue.find(item => item.id === id)),
+    ...result.objectQueue,
+    ...walls.queue.filter(item => !first.includes(item.id)),
+  ];
   return {
     ...result,
     objectQueue,

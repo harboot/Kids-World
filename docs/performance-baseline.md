@@ -712,3 +712,14 @@ CPU benchmark of the assembled room, including the default unlit CCTV
 models, recorded 386 visible meshes, 20,530 visible triangles, 0.013 ms
 median update and 0.034 ms P95. This does not measure GPU or CSS composition
 cost. Direct browser and mobile visuals are pending.
+
+### Home Decor — wall colors and enclosed CCTV
+
+The cutaway room now reveals two closing walls, a ceiling, and trim only
+during scene rides in this area. The feed cuts directly to an interior
+camera position to keep the enclosure from blocking a transition shot.
+These static pieces share the shell geometry and opposing wall finishes.
+Each playable wall cycles one shared material color and stores its
+palette index in the room snapshot. Normal gameplay still renders the
+cutaway. Camera rays verify the ceiling coverage for both feeds, and
+browser/mobile visual verification remains pending.

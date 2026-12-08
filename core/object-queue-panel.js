@@ -5,7 +5,7 @@ import { createTutorialEngine, rectCenter } from './tutorial.js';
 export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,onAccepted=()=>{}}){
   const box=game.querySelector('#object-queue'),preview=game.querySelector('#object-queue-preview'),
     hand=game.querySelector('#object-queue-hand');
-  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),listeners=new AbortController();
+  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),guidePoint=new THREE.Vector3(),listeners=new AbortController();
   const opts={signal:listeners.signal},queues=new WeakMap();
   const tutorial=createTutorialEngine({hand});
   let entries=null,queue=null,press=null,proxy=null, tutorialOptions;
@@ -78,7 +78,12 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
       ...tutorialOptions,gesture:'drag',resolvePoints(){
         const source=box.getBoundingClientRect(),b=canvas.getBoundingClientRect();
         if(box.hidden||!source.width||!source.height||!b.width||!b.height)return null;
-        return {from:rectCenter(source),to:{x:b.left+b.width*.48,y:b.top+b.height*.68}};
+        const from = rectCenter(source);
+        if (!item.requireSurfaceHit) return { from, to: { x: b.left + b.width * .48, y: b.top + b.height * .68 } };
+        camera.updateWorldMatrix(true, false);
+        item.surface.getWorldPosition(guidePoint).project(camera);
+        if (Math.abs(guidePoint.x) > 1 || Math.abs(guidePoint.y) > 1 || Math.abs(guidePoint.z) > 1) return null;
+        return { from, to: { x: b.left + (guidePoint.x + 1) * b.width / 2, y: b.top + (1 - guidePoint.y) * b.height / 2 } };
       },
       enabled:()=>enabled()&&!press,completed:()=>queue?.current!==item,
     });
