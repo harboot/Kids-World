@@ -579,3 +579,19 @@ Build median 19.635 ms, update median 0.057 ms, P95 0.115 ms,
 unload median 1.385 ms. Full regression: 337 passed, 5 skipped, 0 failed;
 24 Scene 5 tests passed, including detour and trapped-route fallback.
 Rendered device verification remains pending.
+
+### Vegetable Garden — foreground and model refinement
+
+Extend the front-left placement boundary while preserving the cart road.
+Adjust the camera target and vertical FOV (61 degrees) to keep the enlarged
+area and model silhouettes within landscape framing. Trees remain movable
+with attached fruit. Farmer body and head use gradual yaw changes without
+altering collision-first navigation. Refine banana, crop foliage, sparrow
+wings and snail geometry; instanced foliage preserves double-sided materials.
+
+CPU-only benchmark (five builds, 1,500 idle samples): 250 visible meshes,
+59,398 visible triangles; 393 meshes and 118,204 triangles total.
+Build median 17.688 ms, update median 0.057 ms, P95 0.128 ms,
+unload median 1.506 ms. Full regression: 339 passed, 5 skipped, 0 failed;
+all 26 Scene 5 tests passed. Rendered device verification remains pending
+because no Chromium executable is installed in the local environment.

@@ -15,7 +15,7 @@ import {createGardenBatcher} from './garden-batches.js';
 export const vegetableGround=(x,z)=>.25+Math.max(0,Math.abs(x)-21)*.035+
   Math.max(0,-z-16)*(.06+.025*Math.cos(x*.4));
 export const vegetablePathX=z=>.65*Math.sin(z*.43);
-export const vegetableCamera=Object.freeze({position:[0,6.8,10.5],target:[0,.8,-1.6]});
+export const vegetableCamera=Object.freeze({position:[0,6.8,10.5],target:[0,.8,-1]});
 
 export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reducedMotion,startSceneRide,playCue}={}){
   const sceneId='vegetable-garden';
@@ -47,7 +47,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   surface.name='Vegetable Garden placement terrain';scene.add(surface);
   const template=createSceneTemplate({id:sceneId,title:'Vegetable Garden',renderScene:scene,
     ground:vegetableGround,preset:'wide-outdoor',position:vegetableCamera.position,target:vegetableCamera.target,
-    framing:{verticalFov:58,minVerticalFov:56,fitNarrow:true,photoMagnification:1.2},
+    framing:{verticalFov:61,minVerticalFov:61,fitNarrow:true,photoMagnification:1.2},
     arena:{minZ:-14,maxZ:5.8,maxHalfWidth:24,perspectiveOriginZ:10.5,taper:1.32}});
 
   // Winding sandy trail, with a lighter center and wider irregular edges.

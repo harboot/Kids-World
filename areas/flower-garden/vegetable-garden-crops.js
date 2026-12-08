@@ -8,12 +8,43 @@ export function createVegetableCropModels(THREE,{mesh,matte,round,box,facet,batc
   function leaf(g,x,y,z,a,size=1){
     const o=part(g,round,0x649b42,x,y,z,.26*size,.07*size,.43*size);o.rotation.y=a;return o;
   }
-  function support(g,h){
-    part(g,stem,0x5f9442,0,h/2,0,.12,h,.12);
-    for(let i=0;i<4;i++){const a=i*2.4;leaf(g,.25*Math.sin(a),.35+i*.18,.25*Math.cos(a),a,1.3);}
+  // Folded central vein and tapered silhouette; each species gets its own
+  // leaf shape rather than a stack of identical oval discs.
+  function bladeGeometry(widths,heights){
+    const vertices=[],indices=[],n=widths.length;
+    for(let i=0;i<n;i++){
+      const z=i/(n-1),w=Math.max(.005,widths[i]),y=heights[i];
+      vertices.push(-w,y,z,0,y+.045*Math.sin(Math.PI*z),z,w,y,z);
+      if(i){const k=(i-1)*3;indices.push(k,k+3,k+1,k+1,k+3,k+4,k+1,k+4,k+2,k+2,k+4,k+5);}
+    }
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();
+    return geo;
+  }
+  const longLeaf=bladeGeometry([0,.11,.14,.09,0],[0,.37,.49,.40,.12]);
+  const broadLeaf=bladeGeometry([0,.27,.35,.20,0],[0,.12,.13,.07,0]);
+  const lobedLeaf=bladeGeometry([0,.21,.38,.24,.32,.13,0],[0,.08,.12,.08,.09,.04,0]);
+  const leafMats=new Map();
+  function blade(g,geo,c,x,y,z,a,len,width=1){
+    if(!leafMats.has(c))leafMats.set(c,new THREE.MeshLambertMaterial({color:c,flatShading:true,side:THREE.DoubleSide}));
+    const o=mesh(geo,leafMats.get(c),x,y,z,width*len,len,len,g);o.rotation.y=a;return o;
+  }
+  function stalk(g,a,b,width,color=0x558a40){
+    const from=new THREE.Vector3(...a),to=new THREE.Vector3(...b),d=to.sub(from);
+    const p=from.addScaledVector(d,.5),o=part(g,stem,color,p.x,p.y,p.z,width,d.length(),width);
+    o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
   }
   function tomato(g){
-    const p=addGroup(THREE,g,'Tomato plant 1');support(p,1.65);
+    const p=addGroup(THREE,g,'Tomato plant 1');
+    stalk(p,[0,0,0],[.05,1.65,0],.13);
+    // Compound tomato leaves on branching stems, with alternating leaflets.
+    for(let i=0;i<4;i++){
+      const a=i*2.4,y=.38+i*.28,x=Math.sin(a)*.62,z=Math.cos(a)*.62;
+      stalk(p,[0,y,0],[x,y+.18,z],.075);
+      for(let j=0;j<3;j++)for(const side of [-1,1]){
+        const t=.23+j*.25;
+        blade(p,lobedLeaf,j%2?0x619b40:0x79ad49,x*t,y+.18*t,z*t,a+side*.95,.44,.72);
+      }
+    }
     part(p,box,0xbe8b59,-.32,.9,-.2,.09,1.8,.09);
     const f=addGroup(THREE,p,'Tomato fruit 1',.18,1.1,.37);
     part(f,round,0xe84e34,0,0,0,.64,.55,.62);
@@ -22,8 +53,11 @@ export function createVegetableCropModels(THREE,{mesh,matte,round,box,facet,batc
     batchParts(f);batchParts(p);
   }
   function corn(g){
-    const p=addGroup(THREE,g,'Corn plant 1');support(p,2.05);
-    for(const side of [-1,1])leaf(p,side*.54,.55,0,side*Math.PI/2,1.65).rotation.z=side*.48;
+    const p=addGroup(THREE,g,'Corn plant 1');
+    stalk(p,[0,0,0],[0,2.25,0],.15,0x6a9c41);
+    for(let i=0;i<5;i++)blade(p,longLeaf,i%2?0x75aa42:0x548b38,0,.30+i*.34,0,i*2.4,1.25-i*.07,1.35);
+    // Tassel at the top of the stalk, distinct from the single giant ear.
+    for(let i=0;i<5;i++){const a=i*2.4;stalk(p,[0,2.12,0],[Math.sin(a)*.19,2.43,Math.cos(a)*.19],.055,0xd6b85e);}
     const f=addGroup(THREE,p,'Corn ear',.27,1.26,.28);
     part(f,round,0xf4c84b,0,0,0,.42,.79,.41);
     // A few clear rows mark the single ear, rather than tiny scattered corn.
@@ -36,7 +70,11 @@ export function createVegetableCropModels(THREE,{mesh,matte,round,box,facet,batc
   }
   function pumpkin(g){
     const p=addGroup(THREE,g,'Pumpkin plant 1');
-    for(let i=0;i<5;i++){const a=i*Math.PI*2/5;leaf(p,.64*Math.sin(a),.11,.64*Math.cos(a),a,1.35);}
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*2/5,x=.68*Math.sin(a),z=.68*Math.cos(a);
+      stalk(p,[0,.10,0],[x,.15,z],.10);
+      blade(p,lobedLeaf,i%2?0x7db34b:0x609b3e,x,.14,z,a,.68,1.6);
+    }
     const f=addGroup(THREE,p,'Pumpkin fruit',0,.58,0);
     for(let i=0;i<9;i++){const a=i*Math.PI*2/9;part(f,round,i%2?0xef8b27:0xf5a335,Math.cos(a)*.31,0,Math.sin(a)*.31,.48,.58,.48);}
     part(f,stem,0x648c36,0,.65,0,.19,.35,.19).rotation.z=.25;
@@ -57,7 +95,13 @@ export function createVegetableCropModels(THREE,{mesh,matte,round,box,facet,batc
     batchParts(worm);worm.visible=false;batchParts(f);batchParts(p);
   }
   function eggplant(g){
-    const p=addGroup(THREE,g,'Eggplant plant 1');support(p,1.75);
+    const p=addGroup(THREE,g,'Eggplant plant 1');
+    stalk(p,[0,0,0],[0,1.65,0],.15,0x73894b);
+    for(let i=0;i<5;i++){
+      const a=i*2.4,y=.4+i*.23,x=Math.sin(a)*.25,z=Math.cos(a)*.25;
+      stalk(p,[0,y,0],[x,y+.12,z],.07,0x7c9650);
+      blade(p,broadLeaf,i%2?0x749d4a:0x638c43,x,y+.12,z,a,.78,1.15);
+    }
     const f=addGroup(THREE,p,'Eggplant fruit 1',.15,.95,.45);
     part(f,round,0x8650a0,0,-.18,0,.53,.72,.52);
     part(f,round,0x8650a0,0,.42,0,.34,.43,.34);
