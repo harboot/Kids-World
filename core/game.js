@@ -199,6 +199,12 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const rotateStatus = game.querySelector('#rotate-object-status');
   const projectRotateCorner = createObjectCornerProjector(THREE);
   let selectedRotatable = null, rotateAnchor = null;
+  function selectMovedObject(object) {
+    const targets = worlds.active?.sceneSession?.current ?? worlds.active?.area;
+    const target = targets?.tapTargets?.find(t => t.object === object && typeof t.onRotate === 'function');
+    selectRotatable(target ?? null);
+    rotateAnchor = null;
+  }
   function selectRotatable(target) {
     if (target !== selectedRotatable) rotateAnchor = null;
     selectedRotatable = target;
@@ -254,7 +260,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const dragDrop = createDragDrop(THREE, {
     canvas, camera, invalidate: view.invalidate,
     onAccepted(target) {
-      if (selectedRotatable?.object === target.object) rotateAnchor = null;
+      selectMovedObject(target.object);
       if (target.guideGesture === 'drag') tapGuide.mark(target);
       audio.effect('interact'); view.invalidate();
     },
@@ -279,7 +285,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     },
   });
   const queuePanel=createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled:()=>unlockedInput()&&!dragDrop.active,
-    onAccepted(){audio.effect('interact');}});
+    onAccepted(item){selectMovedObject(item.object);audio.effect('interact');}});
   const tapGuide=createTapGuide({hand:game.querySelector('#tap-guide-hand'),project:createTapGuideProjector(THREE,{camera,canvas}),
     enabled:()=>unlockedInput()&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active&&!tapInteractions.pressing});
   function cancelInputs(){tapInteractions.cancel();queuePanel.cancel();tapGuide.cancel();selectRotatable(null);}
