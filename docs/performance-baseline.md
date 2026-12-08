@@ -667,3 +667,19 @@ swaps the rectangular footprint at each quarter turn and updates the
 existing contact-shadow patch. Only an active 250 ms turn changes the
 render pose. Reduced motion and turns that require a positional snap
 commit immediately. Settled turns are saved in the queued root transform.
+
+### Home Decor — residents and indoor navigation
+
+Mom and Child use the Universal Humanoid rig and distance-driven walk.
+The cat uses a local articulated model. The shared navigator checks
+committed furniture footprints and the other residents. It plans on
+waypoint changes and when a route stays blocked, with exact clearance
+checks on each step. The shared animation distance gate throttles cosmetic
+poses, and native frustum culling and one batched resident shadow overlay
+serve the fixed indoor camera. The whole room is in view, so selective
+distance culling is unnecessary for its residents.
+
+CPU-only benchmark of the assembled room (five builds, 1,500 update
+samples): 337 visible meshes, 19,904 triangles, 43 geometries, 72 materials.
+Median build 6.283 ms, median update 0.013 ms, P95 update 0.031 ms,
+median unload 0.976 ms. Browser visual and mobile GPU checks are pending.

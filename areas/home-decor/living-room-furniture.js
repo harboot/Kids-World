@@ -1,11 +1,9 @@
-import { createObjectPlacement } from '../../core/object-placement.js';
 import { createSoftShadows } from '../../core/soft-shadows.js';
 
 const quarterTurn = Math.PI / 2;
 const turnDuration = 0.25;
 
-export function createLivingRoomFurniture(THREE, { scene, floor, template, reducedMotion = () => false }) {
-  const placement = createObjectPlacement(THREE, template.constrainPosition);
+export function createLivingRoomFurniture(THREE, { scene, floor, template, placement, reducedMotion = () => false }) {
   const geometry = {
     box: new THREE.BoxGeometry(),
     cylinder: new THREE.CylinderGeometry(0.5, 0.5, 1, 16),
@@ -46,7 +44,9 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, reduc
     const currentFootprint = { halfX, halfZ };
     const sweep = Math.hypot(halfX, halfZ);
     let elapsed = turnDuration;
-    if (solid) placement.register(object, currentFootprint);
+    const settled = object.position.clone();
+    const collisionPositions = [object.position];
+    if (solid) placement.register(object, currentFootprint, () => collisionPositions);
 
     function dimensions(turn) {
       return turn % 2 ? { halfX: halfZ, halfZ: halfX } : { halfX, halfZ };
@@ -95,6 +95,10 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, reduc
     const target = {
       id, sceneId: template.config.id, object, dragSurface: floor, constrainPosition,
       enabled: () => !rotating,
+      onDragState(dragging) {
+        if (dragging) settled.copy(object.position);
+        collisionPositions[0] = dragging ? settled : object.position;
+      },
     };
     const tapTarget = { id, sceneId: template.config.id, object, silent: true, onTap() {}, onRotate: rotate, enabled: target.enabled };
     entries.push({
