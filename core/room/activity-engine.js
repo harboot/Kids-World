@@ -22,8 +22,15 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
   function start(actor, station, action) {
     let goal, path, seatX = 0;
     const isRug = action.kind === 'play';
-    for (const x of [0, ...(action.lateral ?? [])]) {
-      const candidate = new THREE.Vector3(x, 0, action.front + (isRug ? 0 : actor.radius + 0.13))
+    const clearance = actor.radius + 0.13;
+    const front = action.front + (isRug ? 0 : clearance);
+    const approaches = [0, ...(action.lateral ?? [])].map(x => [x, front]);
+    if (action.side !== undefined) {
+      const side = action.side + clearance;
+      approaches.push([-side, 0.4], [side, 0.4]);
+    }
+    for (const [x, z] of approaches) {
+      const candidate = new THREE.Vector3(x, 0, z)
         .applyQuaternion(station.object.quaternion).add(station.object.position);
       if (!navigator.clear(actor, candidate.x, candidate.z, true)) continue;
       const distance = Math.hypot(candidate.x - actor.root.position.x, candidate.z - actor.root.position.z);

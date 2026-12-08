@@ -2,8 +2,8 @@ import { createResidentEngine } from '../../core/room/resident-engine.js';
 import { createHomeDecorCat, createHomeDecorChild } from './living-room-residents.js';
 
 const activities = {
-  bed: { kind: 'recline', names: ['Child'], front: 1.45, lateral: [-0.68, 0.68], seat: 0.84, seatZ: 0.66, seconds: 8 },
-  'cat-basket': { kind: 'nap', names: ['Cat'], front: 0.43, lateral: [-0.4, 0.4], seat: 0.17, seatZ: 0, seconds: 14 },
+  bed: { kind: 'recline', names: ['Child'], front: 1.45, side: 0.91, lateral: [-0.68, 0.68], seat: 0.84, seatZ: 0.66, seconds: 8 },
+  'cat-basket': { kind: 'nap', names: ['Cat'], front: 0.43, side: 0.55, lateral: [-0.4, 0.4], seat: 0.17, seatZ: 0, seconds: 14 },
   bookshelf: { kind: 'read', names: ['Child'], front: 0.36, lateral: [-0.48, 0.48], seconds: 12 },
   'star-rug': { kind: 'play', names: ['Child'], front: 0.44, lateral: [-0.64, 0.64], seconds: 12 },
 };
