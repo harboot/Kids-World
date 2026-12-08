@@ -23,7 +23,7 @@ test('Home Decor opens Cozy Living Room through the area registry', async t => {
   const worlds = createWorldManager(THREE, { areas, camera, services: { reducedMotion: () => false } });
   t.after(() => worlds.unload());
   const visit = await worlds.load('home-decor');
-  assert.deepEqual(visit.sceneSession.entries.map(scene => scene.id), ['cozy-living-room', 'cozy-bedroom']);
+  assert.deepEqual(visit.sceneSession.entries.map(scene => scene.id), ['cozy-living-room', 'cozy-bedroom', 'cozy-kitchen']);
   const scene = visit.sceneSession.current.config.renderScene;
   assert.ok(scene.getObjectByName('Cozy Living Room shell'));
   let disposed = false;
