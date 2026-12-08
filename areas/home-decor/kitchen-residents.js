@@ -15,8 +15,8 @@ const dadProfile = {
   },
 };
 
-function handProp(THREE, actor, name, size, color) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size),
+function handProp(THREE, actor, name, size, color, geometry = new THREE.BoxGeometry(...size)) {
+  const mesh = new THREE.Mesh(geometry,
     new THREE.MeshStandardMaterial({ color, flatShading: true }));
   mesh.name = name;
   mesh.position.set(0, -.02, .07);
@@ -50,13 +50,40 @@ export function createKitchenResidents(THREE, options) {
   }
   const biscuit = handProp(THREE, child, 'Held snack', [.11, .039, .084], 0xd9a263);
   const spoon = handProp(THREE, mom, 'Cooking spoon', [.046, .04, .34], 0xb08055);
+  const plate = handProp(THREE, mom, 'Held plate', null, 0xf5e7cf, new THREE.CylinderGeometry(.112, .09, .027, 12));
+  const apple = handProp(THREE, dad, 'Held apple', null, 0xd56c54, new THREE.IcosahedronGeometry(.078, 1));
+  const glassGeometry = new THREE.CylinderGeometry(.058, .046, .145, 12);
+  const dadGlass = handProp(THREE, dad, 'Held juice glass', null, 0xeaa54f, glassGeometry);
+  const childGlass = handProp(THREE, child, 'Held juice glass', null, 0xeaa54f, glassGeometry);
+  for (const glass of [dadGlass, childGlass]) {
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(.061, .061, .016, 12),
+      new THREE.MeshStandardMaterial({ color: 0xcde2dd }));
+    rim.position.y = .071;
+    glass.add(rim);
+  }
   const mouth = child.visual.getObjectByName('mouth');
   const mouthHeight = mouth.scale.y;
   const joint = (actor, name) => actor.rig.joints.get(name);
+  function sip(actor, glass, use) {
+    glass.visible = use?.kind === 'drink-juice' && use.time >= .55;
+    if (use?.kind !== 'drink-juice') return;
+    const raised = glass.visible;
+    joint(actor, 'rightShoulder').rotation.x -= (raised ? .77 : 1.25) * use.blend;
+    joint(actor, 'rightElbow').rotation.x -= (raised ? 1.55 + Math.sin(use.time * 6) * .11 : .35) * use.blend;
+    joint(actor, 'head').rotation.x -= (raised ? .12 : 0) * use.blend;
+    glass.rotation.x = raised ? -.33 : 0;
+  }
   let reading = false;
   extendPose(dad, use => {
     paper.visible = reading;
-    if (!use && !reading) return;
+    sip(dad, dadGlass, use);
+    apple.visible = use?.kind === 'eat-fruit' && use.time >= .65 && use.time < 3.75;
+    if (use?.kind === 'eat-fruit') {
+      joint(dad, 'rightShoulder').rotation.x -= (apple.visible ? .78 : 1.3) * use.blend;
+      joint(dad, 'rightElbow').rotation.x -= (apple.visible ? 1.5 + Math.sin(use.time * 5) * .22 : .26) * use.blend;
+      joint(dad, 'head').rotation.x += .12 * use.blend;
+    }
+    if (!reading && use?.kind !== 'fetch-paper') return;
     const blend = use?.blend ?? 1;
     const pickup = use?.kind === 'fetch-paper' && !reading;
     joint(dad, 'rightShoulder').rotation.x -= (pickup ? 1.16 : .71) * blend;
@@ -69,6 +96,7 @@ export function createKitchenResidents(THREE, options) {
     }
   });
   extendPose(child, use => {
+    sip(child, childGlass, use);
     biscuit.visible = use?.kind === 'snack' && use.showProp;
     mouth.scale.y = mouthHeight;
     if (use?.kind === 'sing') {
@@ -85,6 +113,29 @@ export function createKitchenResidents(THREE, options) {
   });
   extendPose(mom, use => {
     spoon.visible = use?.kind === 'cook';
+    plate.visible = use?.kind === 'wash-dishes';
+    if (plate.visible) {
+      const scrub = Math.sin(use.time * 9);
+      joint(mom, 'rightShoulder').rotation.x -= (1.21 + .13 * scrub) * use.blend;
+      joint(mom, 'leftShoulder').rotation.x -= (1.18 - .16 * scrub) * use.blend;
+      joint(mom, 'rightElbow').rotation.x -= .44 * use.blend;
+      joint(mom, 'leftElbow').rotation.x -= .5 * use.blend;
+      joint(mom, 'chest').rotation.x += .26 * use.blend;
+      joint(mom, 'head').rotation.x += .24 * use.blend;
+    }
+    if (use?.kind === 'make-juice' || use?.kind === 'use-oven') {
+      const working = use.kind === 'make-juice' || use.time < .9;
+      if (working) {
+        joint(mom, 'rightShoulder').rotation.x -= (1.32 + .12 * Math.sin(use.time * 4)) * use.blend;
+        joint(mom, 'rightElbow').rotation.x -= .55 * use.blend;
+      } else if (!options.reducedMotion?.()) {
+        const swing = (.5 + .5 * Math.sin(use.time * 10)) * use.blend;
+        joint(mom, 'rightHip').rotation.x -= .16 * swing;
+        joint(mom, 'rightKnee').rotation.x += .34 * swing;
+        joint(mom, 'rightAnkle').rotation.x -= .28 * swing;
+      }
+      joint(mom, 'head').rotation.x += .17 * use.blend;
+    }
     if (!spoon.visible) return;
     const stir = Math.sin(use.time * 5);
     joint(mom, 'rightShoulder').rotation.x -= (1.03 + .15 * stir) * use.blend;
@@ -102,6 +153,38 @@ export function createKitchenResidents(THREE, options) {
   const hinge = fridge.object.getObjectByName('Fridge hinge');
   const storedSnack = fridge.object.getObjectByName('Fridge snack');
   const flame = stove.object.getObjectByName('Stove flame');
+  const blender = stations.get('blender-cabinet');
+  const part = (id, name) => stations.get(id).object.getObjectByName(name);
+  const water = part('sink-cabinet', 'Sink water stream');
+  const splash = part('sink-cabinet', 'Sink splash');
+  const sinkDish = part('sink-cabinet', 'Dish in sink');
+  const juice = part('blender-cabinet', 'Blender juice');
+  const blenderJar = part('blender-cabinet', 'Blender jar');
+  const blenderLid = part('blender-cabinet', 'Blender lid');
+  const childServing = part('blender-cabinet', 'Child juice glass');
+  const dadServing = part('blender-cabinet', 'Dad juice glass');
+  const ovenLight = part('oven-cabinet', 'Oven light');
+  const basketApple = part('corner-cabinet', 'Basket apple');
+  function serveJuice() {
+    childServing.visible = dadServing.visible = true;
+    const serveDad = () => {
+      childServing.visible = false;
+      if (!drink('Dad', dadServing)) dadServing.visible = false;
+    };
+    if (!drink('Child', childServing, serveDad)) serveDad();
+  }
+  function drink(name, serving, next) {
+    return residents.requestAction(blender, {
+      kind: 'drink-juice', names: [name], front: .52, side: .62, lateral: [-.45, .45],
+      faceStation: true, seconds: 3.2,
+      onUpdate({ time }) { if (time >= .55) serving.visible = false; },
+      onEnd({ time }) {
+        serving.visible = false;
+        if (time < 3.2) dadServing.visible = false;
+      },
+      onFinish: next,
+    });
+  }
   let doorOpen = false;
   let cookingRetry = 0;
   function returnPaper() {
@@ -166,6 +249,47 @@ export function createKitchenResidents(THREE, options) {
         storedSnack.visible = true;
         biscuit.visible = false;
       },
+    },
+    'sink-cabinet': {
+      kind: 'wash-dishes', names: ['Mom'], front: .51, side: .94, lateral: [-.38, .38],
+      faceStation: true, seconds: 6, manual: true,
+      onUpdate({ time }) {
+        water.visible = splash.visible = true;
+        sinkDish.visible = false;
+        const ripple = options.reducedMotion?.() ? .15 : .15 + .04 * Math.sin(time * 13);
+        splash.scale.x = splash.scale.z = ripple;
+      },
+      onEnd() {
+        water.visible = splash.visible = plate.visible = false;
+        sinkDish.visible = true;
+      },
+    },
+    'blender-cabinet': {
+      kind: 'make-juice', names: ['Mom'], front: .52, side: .62, lateral: [-.38, .38],
+      faceStation: true, seconds: 4.4, manual: true,
+      onUpdate({ time }) {
+        juice.visible = time >= .52;
+        const shake = juice.visible && !options.reducedMotion?.() ? Math.sin(time * 34) * .012 : 0;
+        blenderJar.position.x = blenderLid.position.x = shake;
+        juice.rotation.z = -shake * 8;
+      },
+      onEnd() {
+        juice.visible = false;
+        blenderJar.position.x = blenderLid.position.x = juice.rotation.z = 0;
+      },
+      onFinish: serveJuice,
+    },
+    'oven-cabinet': {
+      kind: 'use-oven', names: ['Mom'], front: .53, side: .62, lateral: [-.4, .4],
+      faceStation: true, seconds: 6.5, manual: true,
+      onUpdate({ time }) { ovenLight.visible = time >= .65; },
+      onEnd() { ovenLight.visible = false; },
+    },
+    'corner-cabinet': {
+      kind: 'eat-fruit', names: ['Dad'], front: .77, side: .86, lateral: [-.44, .45],
+      faceStation: true, seconds: 4.8, manual: true,
+      onUpdate({ time }) { basketApple.visible = time < .65; },
+      onEnd() { basketApple.visible = true; apple.visible = false; },
     },
     'stove-cabinet': {
       kind: 'cook', names: ['Mom'], front: .49, side: .61, lateral: [.24, -.3],

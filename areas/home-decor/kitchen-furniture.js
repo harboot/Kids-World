@@ -97,16 +97,37 @@ export function createKitchenFurniture(THREE, options) {
     part(root, 'Drain', dark, [0, .932, 0], [.09, .006, .09], cylinder);
     part(root, 'Faucet stem', metal, [0, 1.15, -.44], [.07, .3, .07]);
     part(root, 'Faucet spout', metal, [0, 1.3, -.31], [.07, .07, .31]);
+    const water = part(root, 'Sink water stream', 0x8fc9de, [0, 1.1, -.18], [.037, .34, .037], cylinder);
+    water.visible = false;
+    const splash = part(root, 'Sink splash', 0xb4e1e9, [0, .938, -.18], [.15, .018, .14], cylinder);
+    splash.visible = false;
+    part(root, 'Dish in sink', 0xf5e7cf, [.22, .938, .08], [.24, .025, .24], cylinder);
   });
   cabinet('blender-cabinet', 'Cabinet with Blender', [-1.8, -2.65], root => {
     part(root, 'Blender base', 0xd2a49c, [0, 1.09, -.03], [.4, .18, .38]);
-    part(root, 'Blender jar', 0xc5dadd, [0, 1.39, -.03], [.34, .42, .34], cylinder);
+    const jar = part(root, 'Blender jar', 0xc5dadd, [0, 1.39, -.03], [.34, .42, .34], cylinder);
+    jar.material = new THREE.MeshStandardMaterial({ color: 0xc5dadd, transparent: true, opacity: .38, depthWrite: false, flatShading: true });
+    part(root, 'Blender juice', 0xe7a058, [0, 1.295, -.03], [.265, .19, .265], cylinder).visible = false;
     part(root, 'Blender lid', 0x8b9f9f, [0, 1.62, -.03], [.37, .055, .37], cylinder);
     part(root, 'Blender handle', 0x8b9f9f, [.19, 1.42, -.03], [.08, .19, .07]);
+    for (const [name, x] of [['Child juice glass', -.4], ['Dad juice glass', .4]]) {
+      const glass = new THREE.Group();
+      glass.name = name;
+      glass.position.set(x, 1, .27);
+      glass.visible = false;
+      root.add(glass);
+      part(glass, 'Glass rim', 0xcde2dd, [0, .15, 0], [.143, .025, .143], cylinder);
+      part(glass, 'Juice', 0xeaa54f, [0, .079, 0], [.128, .145, .128], cylinder);
+    }
   });
   cabinet('oven-cabinet', 'Cabinet with Oven', [-.5, -2.65], root => {
     part(root, 'Oven body', metal, [0, 1.29, -.03], [.87, .58, .65]);
     part(root, 'Oven glass', dark, [0, 1.27, .3], [.68, .36, .027]);
+    const ovenLight = part(root, 'Oven light', 0xffa453, [0, 1.276, .315], [.56, .23, .008]);
+    ovenLight.material = ovenLight.material.clone();
+    ovenLight.material.emissive.setHex(0xc35719);
+    ovenLight.material.emissiveIntensity = .55;
+    ovenLight.visible = false;
     part(root, 'Oven handle', 0xe8d5bd, [0, 1.42, .329], [.53, .035, .035]);
     part(root, 'Oven dial', cream, [.32, 1.52, .318], [.09, .06, .035]);
   });
@@ -124,17 +145,21 @@ export function createKitchenFurniture(THREE, options) {
     part(root, 'Soup', 0xdca96d, [.23, 1.341, .18], [.245, .008, .245], cylinder);
     part(root, 'Pot handle', dark, [.406, 1.265, .18], [.105, .04, .053]);
   });
-  item('corner-cabinet', 'Corner Cabinet with Fruit Basket', [-2.5, -.95], [.86, .82], root => {
+  function cornerCabinet(root) {
     base(root, 1.57, 0, -.31, .9);
     base(root, .82, -.375, .4275, .575);
     doors(root, .76, 1, -.375, .23);
     part(root, 'Corner rear countertop', cream, [0, .95, -.33], [1.69, .1, .96]);
     part(root, 'Corner return countertop', cream, [-.404, .95, .464], [.882, .1, .628]);
+  }
+  item('corner-cabinet', 'Corner Cabinet with Fruit Basket', [-3.45, .32], [.86, .82], root => {
+    cornerCabinet(root);
     part(root, 'Woven fruit basket', 0xb28457, [-.38, 1.075, .17], [.49, .15, .45], cylinder);
     for (const [x, z, color] of [[-.51, .11, 0xd56c54], [-.33, .1, 0xe5a749], [-.38, .28, 0xa9b965]]) {
-      part(root, 'Fruit', color, [x, 1.19, z], [.17, .18, .17], fruit);
+      part(root, x === -.51 ? 'Basket apple' : 'Fruit', color, [x, 1.19, z], [.17, .18, .17], fruit);
     }
   });
+  item('empty-corner-cabinet', 'Empty Corner Cabinet', [3.5, 1.32], [.86, .82], cornerCabinet);
   return complete();
 }
 

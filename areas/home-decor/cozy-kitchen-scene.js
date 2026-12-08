@@ -1,3 +1,4 @@
+import { createRoomCameras } from '../../core/room/cctv.js';
 import { createKitchenResidents } from './kitchen-residents.js';
 import { createObjectPlacement } from '../../core/object-placement.js';
 import { createWallMount } from '../../core/room/wall-mount.js';
@@ -8,7 +9,7 @@ import { createRoomSurroundings } from '../../core/room/room-surroundings.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { roomCamera, roomLayout } from './room-layout.js';
 
-export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue }) {
+export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue, startSceneRide, isSceneRide = () => false }) {
   scene.background = new THREE.Color(0xeee8f1);
   const daylight = new THREE.DirectionalLight(0xffeedb, 2.1);
   daylight.position.set(3, 8, 5);
@@ -41,10 +42,14 @@ export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue })
     build(root, yaw) { return buildSpiceShelf(root, mount.block, yaw); },
   });
   const wall = mount.complete();
+  const cameras = createRoomCameras(THREE, { scene, sceneId: template.config.id, startSceneRide, cameras: [
+    { mount: [-4.47, 2.93, 2.76], eye: [-4.07, 2.83, 2.68], target: [.65, .85, -1.45], side: true },
+    { mount: [4.12, 2.93, -3.37], eye: [3.95, 2.84, -2.96], target: [-.95, .66, .68], side: false },
+  ] });
 
   const kitchen = template.complete({
     ...furniture,
-    tapTargets: [...furniture.tapTargets, ...wall.tapTargets],
+    tapTargets: [...furniture.tapTargets, ...wall.tapTargets, ...cameras],
     dragTargets: [...furniture.dragTargets, ...wall.dragTargets],
     dropZones: [...furniture.dropZones, ...wall.dropZones],
     tapGuide: true,
@@ -56,7 +61,8 @@ export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue })
     update(dt, viewer) {
       furniture.update(dt);
       residents.update(dt, viewer);
-      wall.showMount(objectQueue[getQueueIndex(objectQueue)]?.id);
+      room.setEnclosed(isSceneRide());
+      wall.showMount(room.enclosure.visible ? null : objectQueue[getQueueIndex(objectQueue)]?.id);
     },
   });
   const objectQueue = [

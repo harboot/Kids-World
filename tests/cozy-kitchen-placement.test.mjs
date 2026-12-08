@@ -5,7 +5,7 @@ import { areas } from '../game.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { createWorldManager } from '../core/world-manager.js';
 
-test('Kitchen unpacks ten independently placed items and restores their layout', async t => {
+test('Kitchen unpacks eleven independently placed items and restores their layout', async t => {
   const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera(),
     services: { reducedMotion: () => true } });
   t.after(() => world.unload());
@@ -14,7 +14,7 @@ test('Kitchen unpacks ten independently placed items and restores their layout',
   const entries = kitchen.objectQueue;
   assert.deepEqual(entries.map(item => item.id), [
     'dining-table', 'dining-chair-1', 'dining-chair-2', 'spice-shelf', 'fridge',
-    'sink-cabinet', 'blender-cabinet', 'oven-cabinet', 'stove-cabinet', 'corner-cabinet',
+    'sink-cabinet', 'blender-cabinet', 'oven-cabinet', 'stove-cabinet', 'corner-cabinet', 'empty-corner-cabinet',
   ]);
   const queue = createObjectQueue(entries);
   assert.ok(entries.every(item => !item.object.visible && item.requireSurfaceHit));
@@ -98,4 +98,71 @@ test('Kitchen residents cook, read, sing and finish the fridge sequence', async 
   assert.equal(fridge.rotation.y, 0);
   assert.equal(scene.getObjectByName('Fridge snack').visible, true);
   assert.deepEqual(mom.position.toArray(), cookingPosition.toArray());
+});
+
+test('Kitchen appliances sequence washing, juice, oven and fruit with two CCTV views', async t => {
+  const feeds = [];
+  let watching = false;
+  const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera(),
+    services: { startSceneRide: ride => feeds.push(ride), isSceneRide: () => watching } });
+  t.after(() => world.unload());
+  const { sceneSession } = await world.load('home-decor', { sceneIndex: 2 });
+  const kitchen = sceneSession.current;
+  const scene = kitchen.config.renderScene;
+  const queue = createObjectQueue(kitchen.objectQueue);
+  while (queue.current) assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
+
+  const object = name => scene.getObjectByName(name);
+  const tap = id => kitchen.tapTargets.find(target => target.id === id).onTap();
+  const tickUntil = (condition, seconds = 16) => {
+    for (let i = 0; i < seconds * 60 && !condition(); i++) world.update(1 / 60);
+    assert.ok(condition());
+  };
+  const mom = object('Mom');
+  const dad = object('Dad');
+  const child = object('Child');
+  const flame = object('Stove flame');
+  tickUntil(() => flame.visible);
+  tap('sink-cabinet');
+  tickUntil(() => object('Sink water stream').visible);
+  assert.equal(mom.getObjectByName('Held plate').visible, true);
+  tickUntil(() => flame.visible);
+  assert.equal(object('Sink water stream').visible, false);
+
+  tap('blender-cabinet');
+  tickUntil(() => object('Blender juice').visible);
+  tickUntil(() => child.getObjectByName('Held juice glass').visible);
+  assert.equal(object('Child juice glass').visible, false);
+  assert.equal(object('Dad juice glass').visible, true);
+  tickUntil(() => dad.getObjectByName('Held juice glass').visible);
+  assert.equal(object('Dad juice glass').visible, false);
+  tickUntil(() => !dad.getObjectByName('Held juice glass').visible);
+
+  tap('oven-cabinet');
+  tickUntil(() => object('Oven light').visible);
+  assert.equal(mom.userData.activity, 'use-oven');
+  tickUntil(() => flame.visible);
+  assert.equal(object('Oven light').visible, false);
+
+  tap('corner-cabinet');
+  tickUntil(() => dad.getObjectByName('Held apple').visible);
+  assert.equal(object('Basket apple').visible, false);
+  tickUntil(() => object('Basket apple').visible);
+
+  const empty = object('Empty Corner Cabinet');
+  assert.ok(empty.getObjectByName('Corner return countertop'));
+  assert.equal(empty.getObjectByName('Woven fruit basket'), undefined);
+
+  tap('cctv-1');
+  tap('cctv-2');
+  assert.deepEqual(feeds.map(feed => feed.label), ['CCTV 01', 'CCTV 02']);
+  const firstPosition = new THREE.Vector3();
+  const secondPosition = new THREE.Vector3();
+  feeds[0].sample(firstPosition, new THREE.Vector3());
+  feeds[1].sample(secondPosition, new THREE.Vector3());
+  assert.ok(firstPosition.distanceTo(secondPosition) > 5);
+  watching = true;
+  world.update(1 / 60);
+  watching = false;
+  world.update(1 / 60);
 });
