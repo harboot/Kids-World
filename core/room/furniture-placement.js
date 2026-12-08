@@ -1,0 +1,177 @@
+import { createSoftShadows } from '../soft-shadows.js';
+
+const quarterTurn = Math.PI / 2;
+const turnDuration = 0.25;
+
+export function createFurniturePlacement(THREE, { scene, floor, template, placement, reducedMotion = () => false, onUse = () => {}, onChange = () => {}, floorId = 'room-floor' }) {
+  const entries = [];
+  let rotating = false;
+  function item(id, name, home, footprint, build, { solid = true, shadow = true } = {}) {
+    const object = new THREE.Group();
+    object.name = name;
+    object.position.set(home[0], 0, home[1]);
+    const model = new THREE.Group();
+    object.add(model);
+    const effect = build(model);
+    scene.add(object);
+    const [halfX, halfZ] = footprint;
+    const currentFootprint = { halfX, halfZ };
+    const sweep = Math.hypot(halfX, halfZ);
+    let elapsed = turnDuration;
+    let moving = false, response = 0;
+    const station = { id, object, model, available: () => object.visible && !moving && elapsed >= turnDuration };
+    const settled = object.position.clone();
+    const collisionPositions = [object.position];
+    if (solid) placement.register(object, currentFootprint, () => collisionPositions);
+
+    function dimensions(turn) {
+      return turn % 2 ? { halfX: halfZ, halfZ: halfX } : { halfX, halfZ };
+    }
+    function constrain(point, size) {
+      template.constrainPosition(point);
+      const { minZ, maxZ, maxHalfWidth } = template.arena;
+      point.x = THREE.MathUtils.clamp(point.x, size.halfX - maxHalfWidth, maxHalfWidth - size.halfX);
+      point.z = THREE.MathUtils.clamp(point.z, minZ + size.halfZ, maxZ - size.halfZ);
+      return point;
+    }
+    const facing = new THREE.Vector3();
+    function turnIndex() {
+      facing.set(0, 0, 1).applyQuaternion(object.quaternion);
+      return THREE.MathUtils.euclideanModulo(Math.round(Math.atan2(facing.x, facing.z) / quarterTurn), 4);
+    }
+    const constrainPosition = point => constrain(point, currentFootprint);
+    function resolve(point, size = currentFootprint, maxSearch = 1.5) {
+      const constrainPosition = candidate => constrain(candidate, size);
+      return solid
+        ? placement.resolve(object, point, { radius: size, margin: 0, maxSearch, constrainPosition, ignore: placement.residents ?? [] })
+        : constrainPosition(point.clone());
+    }
+    function rotate() {
+      if (!object.visible || rotating) return false;
+      const next = (turnIndex() + 1) % 4;
+      const size = dimensions(next);
+      const position = resolve(object.position, size);
+      if (!position) return false;
+
+      // If the turn needs a snap or the swept corners lack room, commit instantly.
+      // This keeps the animation from passing through neighboring props or walls.
+      const sweepSize = { halfX: sweep, halfZ: sweep };
+      const animate = !reducedMotion() && position.equals(object.position) &&
+        constrain(position.clone(), sweepSize).equals(position) &&
+        (!solid || placement.free(object, position, sweepSize, placement.residents ?? []));
+      onChange(station);
+      object.position.copy(position);
+      object.rotation.y = next * quarterTurn;
+      Object.assign(currentFootprint, size);
+      elapsed = animate ? 0 : turnDuration;
+      rotating = animate;
+      model.rotation.y = animate ? -quarterTurn : 0;
+      object.updateMatrixWorld(true);
+      return true;
+    }
+    if (effect) {
+      station.on = false;
+      station.toggle = () => {
+        station.on = !station.on;
+        effect(station.on);
+        return station.on;
+      };
+    }
+    const target = {
+      id, sceneId: template.config.id, object, dragSurface: floor, constrainPosition,
+      stableSurfaceDrag: 'floor',
+      enabled: () => !rotating,
+      onDragState(dragging) {
+        moving = dragging;
+        if (dragging) {
+          settled.copy(object.position);
+          onChange(station);
+        }
+        collisionPositions[0] = dragging ? settled : object.position;
+      },
+    };
+    const tapTarget = {
+      id, sceneId: template.config.id, object, silent: true, onRotate: rotate, enabled: target.enabled,
+      onTap() {
+        if (!station.available()) return;
+        if (!reducedMotion()) {
+          response = 0.25;
+          model.scale.y = 0.955;
+        }
+        if (station.toggle?.() === false) onChange(station);
+        else onUse(station);
+      },
+    };
+    entries.push({
+      target, tapTarget, resolve, station,
+      shadow: shadow ? { object, rx: halfX, rz: halfZ, getYaw: () => object.rotation.y + model.rotation.y } : null,
+      syncRotation() {
+        const turn = turnIndex();
+        object.rotation.set(0, turn * quarterTurn, 0);
+        Object.assign(currentFootprint, dimensions(turn));
+      },
+      update(dt) {
+        if (response > 0) {
+          response = Math.max(0, response - dt);
+          model.scale.y = 1 - 0.045 * (response / 0.25) ** 2;
+        }
+        if (elapsed >= turnDuration) return;
+        elapsed = reducedMotion() ? turnDuration : Math.min(turnDuration, elapsed + dt);
+        if (elapsed >= turnDuration) rotating = false;
+        const t = elapsed / turnDuration;
+        model.rotation.y = t === 1 ? 0 : -quarterTurn * (1 - t) ** 3;
+      },
+    });
+  }
+
+  function complete() {
+    const dragTargets = entries.map(({ target }) => target);
+    const byTarget = new Map(entries.map(entry => [entry.target, entry]));
+    const dropZones = [{
+      id: floorId,
+      sceneId: template.config.id,
+      object: floor,
+      accepts: target => !rotating && byTarget.has(target),
+      onDrop(target, { point }) {
+        const entry = byTarget.get(target);
+        const result = entry?.resolve(point);
+        if (!result) return false;
+        onChange(entry.station);
+        target.object.position.copy(result);
+        return true;
+      },
+    }];
+  
+    const shadows = createSoftShadows(THREE, {
+      scene,
+      ground: () => 0,
+      heightAt: () => 0.031,
+      objects: entries.flatMap(entry => entry.shadow ? [entry.shadow] : []),
+      color: 0x6d4835,
+      opacity: 0.29,
+      name: 'Furniture contact shadows',
+    });
+  
+    return {
+      dragTargets,
+      tapTargets: entries.map(({ tapTarget }) => tapTarget),
+      dropZones,
+      inventory: { order: dragTargets.map(({ id }) => id), surface: floor },
+      update(dt) {
+        for (const entry of entries) entry.update(dt);
+        shadows.update();
+      },
+      stations: entries.map(({ station }) => station),
+      captureState: () => entries.filter(({ station }) => station.on).map(({ station }) => station.id),
+      restoreState(active = []) {
+        for (const { station } of entries) {
+          if (station.toggle && station.on !== active.includes(station.id)) station.toggle();
+        }
+        // CORE has already restored the queued roots' quaternions.
+        for (const entry of entries) entry.syncRotation();
+        shadows.update();
+      },
+    };
+  }
+  return { item, complete };
+}
