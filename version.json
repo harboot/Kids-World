@@ -1,13 +1,13 @@
 {
-  "version": "42f146920278cc3e8d3623415ba90e1c1ae9e20427c992ff32d81ea2f6e2b263",
+  "version": "ed7cc3b47b74d211bc125deafaa109028bb715b7c5454949261ffc4789393efc",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "9b56594ec163567d82b96835de9a3741cdefc1024abfbaa9c030110135c4d974"
+      "revision": "9d0aa4cb7ded463a34db39ec6127036d0dae6ad6a3ae2856ecbf6cde7ec596e3"
     },
     {
       "path": "./area-stats.json",
-      "revision": "b1d6e8c9ba7b43ad18b618a5e87f12ed8747d111afb893cfeed1e1c0b7ba9d22"
+      "revision": "56300104a016886eaf50c26aa118358799f409ab7d0c410a93b16b1fc291dcf4"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -67,7 +67,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "acf70db8c0a25814c959f1464dd2b78db12091caf0c7bc3bd42d36ec561c26ab"
+      "revision": "8ac7621981db109e277261ae9ffa84b198b2c28f77b5e2c0d99f809f67536c43"
     },
     {
       "path": "./areas/flower-garden/little-farm-activities.js",
@@ -99,7 +99,7 @@
     },
     {
       "path": "./areas/flower-garden/metadata.js",
-      "revision": "2cb011722c1bffd560121b24cb6630b7bdd8d6e80f017fe2e416682484c5f85f"
+      "revision": "1af0b116eeaecee126fdd218cf0771e7fbd3261b11dc8eb19d508404a3962715"
     },
     {
       "path": "./areas/flower-garden/music.js",
@@ -239,7 +239,7 @@
     },
     {
       "path": "./areas/home-decor/index.js",
-      "revision": "93e7e768b318c12e4ed3175ab8716bc20da5fc6be3344c264418a514d66c4448"
+      "revision": "ec583b7e778f4cb1c07290905b710605322f4ad9d8122fa8179ff70324574dc4"
     },
     {
       "path": "./areas/home-decor/living-room-activities.js",
@@ -267,7 +267,7 @@
     },
     {
       "path": "./areas/home-decor/metadata.js",
-      "revision": "cbdb5d8f669fc77aea9a3b422e47e83b2c8ad4a22f523ef0bbc633c09d29a52d"
+      "revision": "420af534ae34ddd889d4d2e80117be5d1fdf83ec529988bae6c7098e159bc86a"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -295,11 +295,11 @@
     },
     {
       "path": "./core/area-picker.js",
-      "revision": "0b9548fb695f210a0b91282bd50e4bc775ad479e93ff0c9b80505a6f6ea8f9e4"
+      "revision": "32f019f648756231182db5afcb1bd882cb7d8a783e6cc995396929480c0c13c6"
     },
     {
       "path": "./core/area-registry.js",
-      "revision": "21d6cb88c4222865518f740e4d671a3bd5c10c4147f54406fb010f04c9d9d621"
+      "revision": "4ad0b3b356edf2ad6ba5bc2eea218314df3ca2d21bce1c25f5a0f3f251b2913f"
     },
     {
       "path": "./core/audio.js",
@@ -323,7 +323,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "8df257b83d2f1cbbc9622d655878bea0e454357ef0a713c841bc148731ef9c35"
+      "revision": "5558790f9343a93685ba457bf2fa6bbcb19bc3e98559a7712ab04d2463d7fba1"
     },
     {
       "path": "./core/geometry.js",
@@ -387,7 +387,7 @@
     },
     {
       "path": "./core/interactive-scenes.js",
-      "revision": "a252b6faa0682e3d055c2a037524699d294116b1d01b51520d05ac5e5c1a004a"
+      "revision": "eb8d3657882a718e0615bc38367172a88606801eabdbbb229056c3a6b334ad68"
     },
     {
       "path": "./core/mechanical-animation.js",
@@ -599,7 +599,7 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "29495e5d8797aeebcef1bf7627e80fd4dfbc3c6d1efcf340e09680fb644749e4"
+      "revision": "a4ed0cfc2d3af78374b940f2fdb5d317725bbdcccbe2706f13f1feb601a7fc8a"
     },
     {
       "path": "./game.js",
@@ -607,7 +607,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "16edd47eb31a8a086e9db2e037c67850b8731d121f61b84b3a6e80492bd674cc"
+      "revision": "b4c0a9caa23d06a1099fc2b5fbc0142d1060ade5446af2ad4c9360613e6d88bf"
     },
     {
       "path": "./manifest.webmanifest",
@@ -643,7 +643,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "a89d1f2a0913b826ad8bc3d4532c8b50101d18a90ef43e6616a12b0a3e0c739f"
+      "revision": "8a80495ac7ab55b03ec9a8f74b450cbb3f29269cd32946b858b15704d8cbaf9f"
     },
     {
       "path": "./vendor/three.LICENSE",

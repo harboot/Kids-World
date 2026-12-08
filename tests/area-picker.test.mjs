@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import * as THREE from '../vendor/three.module.min.js';
 import { areas } from '../game.js';
 import { renderAreaList } from '../core/area-picker.js';
-import { createWorldManager } from '../core/world-manager.js';
 
 class Element extends EventTarget {
   children = []; dataset = {}; attributes = new Map();
@@ -12,23 +9,31 @@ class Element extends EventTarget {
   replaceChildren(...children) { this.children = children; }
   setAttribute(name,value) { this.attributes.set(name,value); }
 }
-test('the picker lists both public areas with thumbnail and no mission badges', async () => {
+test('the picker groups public scenes, keeps area thumbnails and marks the current scene', () => {
   const list = new Element();
   list.ownerDocument = { createElement: () => new Element() };
   const selected = [];
-  renderAreaList(list, { areas, current: 'flower-garden', select: id => selected.push(id) });
+  renderAreaList(list, {
+    areas: { ...areas, hidden: { ...areas['flower-garden'], show: false } },
+    currentArea: 'flower-garden', currentScene: 1,
+    select: (...destination) => selected.push(destination),
+  });
   assert.equal(list.children.length, 2);
-  const card = list.children[0];
-  assert.equal(card.dataset.area, 'flower-garden');
-  assert.equal(card.attributes.get('aria-current'), 'location');
-  assert.equal(card.children.length, 2);
-  assert.equal(card.children[1].textContent, 'Flower Garden');
-  assert.ok(card.children[0].src.endsWith('/flower-garden/flower-garden.jpg'));
-  card.dispatchEvent(new Event('click'));
-  const homeDecor = list.children[1];
-  assert.equal(homeDecor.dataset.area, 'home-decor');
-  assert.equal(homeDecor.children[1].textContent, 'Home Decor');
-  assert.ok(homeDecor.children[0].src.endsWith('/home-decor/home-decor.jpg'));
-  homeDecor.dispatchEvent(new Event('click'));
-  assert.deepEqual(selected, ['flower-garden', 'home-decor']);
+  const [garden, home] = list.children;
+  const [gardenHeader, gardenScenes] = garden.children;
+  const [homeHeader, homeScenes] = home.children;
+  assert.equal(gardenHeader.children[1].textContent, 'Flower Garden');
+  assert.ok(gardenHeader.children[0].src.endsWith('/flower-garden/flower-garden.jpg'));
+  assert.equal(homeHeader.children[1].textContent, 'Home Decor');
+  assert.ok(homeHeader.children[0].src.endsWith('/home-decor/home-decor.jpg'));
+  assert.deepEqual(gardenScenes.children.map(card => card.textContent), [
+    'Rabbit Hill', 'Duck Pond', 'Windmill Meadow', 'Little Farm', 'Vegetable Garden',
+  ]);
+  assert.deepEqual(homeScenes.children.map(card => card.textContent), ['Cozy Living Room', 'Cozy Bedroom']);
+  assert.deepEqual([...gardenScenes.children, ...homeScenes.children].filter(
+    card => card.attributes.get('aria-current') === 'location'
+  ).map(card => card.textContent), ['Duck Pond']);
+  gardenScenes.children[1].dispatchEvent(new Event('click'));
+  homeScenes.children[1].dispatchEvent(new Event('click'));
+  assert.deepEqual(selected, [['flower-garden', 1], ['home-decor', 1]]);
 });

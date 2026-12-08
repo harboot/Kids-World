@@ -1,16 +1,16 @@
 import { isPublicArea } from './area-registry.js';
 
-export function renderAreaList(list, { areas, current, select }) {
+export function renderAreaList(list, { areas, currentArea, currentScene, select }) {
   const document = list.ownerDocument;
-  const cards = [];
+  const groups = [];
   for (const [id, area] of Object.entries(areas)) {
     if (!isPublicArea(areas, id)) continue;
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'area-card';
-    card.dataset.area = id;
-    if (id === current) card.setAttribute('aria-current', 'location');
+    const group = document.createElement('section');
+    group.className = 'area-group';
+    group.setAttribute('aria-labelledby', 'picker-area-' + id);
 
+    const header = document.createElement('header');
+    header.className = 'area-group-header';
     if (area.thumbnail) {
       const image = document.createElement('img');
       image.src = area.thumbnail;
@@ -18,15 +18,27 @@ export function renderAreaList(list, { areas, current, select }) {
       image.width = 640;
       image.height = 360;
       image.decoding = 'async';
-      card.append(image);
+      header.append(image);
     }
-    const title = document.createElement('span');
-    title.className = 'area-card-title';
+    const title = document.createElement('h3');
+    title.id = 'picker-area-' + id;
     title.textContent = area.title;
-    card.append(title);
+    header.append(title);
 
-    card.addEventListener('click', () => select(id));
-    cards.push(card);
+    const scenes = document.createElement('div');
+    scenes.className = 'scene-list';
+    for (let index = 0; index < area.sceneCount; index++) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'scene-card';
+      card.textContent = area.scenes?.[index].title ?? `Scene ${index + 1}`;
+      if (id === currentArea && index === currentScene) card.setAttribute('aria-current', 'location');
+      card.addEventListener('click', () => select(id, index));
+      scenes.append(card);
+    }
+
+    group.append(header, scenes);
+    groups.push(group);
   }
-  list.replaceChildren(...cards);
+  list.replaceChildren(...groups);
 }

@@ -35,6 +35,13 @@ export function validateAreaRegistry(areas) {
       throw new TypeError(`Area "${id}" must provide a "loadModule" function.`);
     }
     validateMetadata(id, area);
+    const { scenes } = area;
+    if (scenes !== undefined && (!Array.isArray(scenes) || scenes.length !== area.sceneCount ||
+        scenes.some(scene => !scene || typeof scene.id !== 'string' || !scene.id.trim() ||
+          typeof scene.title !== 'string' || !scene.title.trim()) ||
+        new Set(scenes.map(scene => scene.id)).size !== scenes.length)) {
+      throw new TypeError(`Area "${id}" must provide named scenes with unique IDs matching sceneCount.`);
+    }
   }
 }
 

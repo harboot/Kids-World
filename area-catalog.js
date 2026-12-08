@@ -11,7 +11,29 @@ export const areaMetadata = {
     "loadingMessage": "Loading the garden…",
     "canvasLabel": "3D flower garden",
     "themeColor": "#e9eedc",
-    "sceneCount": 5
+    "sceneCount": 5,
+    "scenes": [
+      {
+        "id": "rabbit-hill",
+        "title": "Rabbit Hill"
+      },
+      {
+        "id": "duck-pond",
+        "title": "Duck Pond"
+      },
+      {
+        "id": "windmill-meadow",
+        "title": "Windmill Meadow"
+      },
+      {
+        "id": "little-farm",
+        "title": "Little Farm"
+      },
+      {
+        "id": "vegetable-garden",
+        "title": "Vegetable Garden"
+      }
+    ]
   },
   "home-decor": {
     "id": "home-decor",
@@ -24,6 +46,16 @@ export const areaMetadata = {
     "loadingMessage": "Opening the house…",
     "canvasLabel": "3D cutaway rooms",
     "themeColor": "#efe2d0",
-    "sceneCount": 2
+    "sceneCount": 2,
+    "scenes": [
+      {
+        "id": "cozy-living-room",
+        "title": "Cozy Living Room"
+      },
+      {
+        "id": "cozy-bedroom",
+        "title": "Cozy Bedroom"
+      }
+    ]
   }
 };

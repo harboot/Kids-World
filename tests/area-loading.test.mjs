@@ -183,7 +183,7 @@ test('picker and history transitions handle failure and keep the newest destinat
   await ready;
   const select = id => {
     game.querySelector('#choose-level').click();
-    game.querySelector('#area-list').children.find(item => item.dataset.area === id).click();
+    game.querySelector('#area-list').children.find(group => group.children[0].children[0].textContent === id).children[1].children[0].click();
   };
 
   select('broken');
@@ -369,8 +369,8 @@ test('root startup opens the public area picker without loading the last area', 
   assert.deepEqual(f.writes, []);
   assert.ok(f.game.querySelector('#level-picker').open);
   const cards = f.game.querySelector('#area-list').children;
-  assert.deepEqual(cards.map(card => card.dataset.area), ['garden', 'snow']);
-  cards[0].click();
+  assert.deepEqual(cards.map(group => group.children[0].children[0].textContent), ['garden', 'snow']);
+  cards[0].children[1].children[0].click();
   await setImmediate();
   assert.deepEqual(scenes, ['garden']);
   assert.equal(f.game.dataset.home, undefined);
@@ -389,12 +389,12 @@ test('a failed first selection leaves the area menu usable', async t => {
   const broken = area('broken', async () => { throw new Error('bad import'); });
   const f = gameFixture(t, { garden, broken }, null);
   await f.ready;
-  f.game.querySelector('#area-list').children[1].click();
+  f.game.querySelector('#area-list').children[1].children[1].children[0].click();
   await setImmediate();
   assert.equal(f.game.dataset.home, 'true');
   assert.match(f.game.querySelector('#notice').textContent, /broken could not load/);
   f.game.querySelector('#start').click();
-  f.game.querySelector('#area-list').children[0].click();
+  f.game.querySelector('#area-list').children[0].children[1].children[0].click();
   await setImmediate();
   assert.equal(f.game.dataset.level, 'garden');
 });
@@ -434,3 +434,70 @@ test('legacy garden route is canonicalized to flower-garden without adding a sec
   assert.equal(f.game.dataset.level,'flower-garden');
 });
 
+
+test('the picker opens the chosen scene directly and restores scene URLs through history', async t => {
+  const built = [];
+  const loads = [];
+  function areaWithScenes(id) {
+    const scenes = ['first', 'second'].map((key, index) => ({ id: key, title: `${id} ${index + 1}` }));
+    const entry = {
+      ...area(id, async () => {
+        loads.push(id);
+        return { default: { ...entry, load: () => ({
+          sceneFactories: scenes.map(scene => ({
+            id: scene.id,
+            build({ scene: renderScene }) {
+              built.push([id, scene.id]);
+              return { config: { ...scene, renderScene, position: [0, 3, 8], target: [0, 0, 0] } };
+            },
+          })),
+        }) } };
+      }),
+      scenes, sceneCount: scenes.length,
+    };
+    return entry;
+  }
+  const areas = { garden: areaWithScenes('garden'), home: areaWithScenes('home') };
+  const f = gameFixture(t, areas, null);
+  await f.ready;
+  const pick = (areaIndex, sceneIndex) => f.game.querySelector('#area-list').children[areaIndex].children[1].children[sceneIndex].click();
+  const open = () => f.game.querySelector('#choose-level').click();
+  pick(0, 1);
+  await setImmediate();
+  assert.deepEqual(built, [['garden', 'second']]);
+  assert.equal(f.game.dataset.scene, 'second');
+  assert.equal(f.location.searchParams.get('scene'), 'second');
+  assert.equal(f.game.dataset.state, 'menu');
+  const gardenSecond = f.location.href;
+
+  open();
+  pick(0, 0);
+  assert.equal(f.game.dataset.scene, 'first');
+  assert.equal(f.location.searchParams.get('scene'), 'first');
+  assert.deepEqual(loads, ['garden']);
+  f.location.href = gardenSecond;
+  send(f.window, 'popstate');
+  assert.equal(f.game.dataset.scene, 'second');
+  assert.deepEqual(loads, ['garden']);
+
+  open();
+  pick(1, 1);
+  await setImmediate();
+  assert.deepEqual(built.at(-1), ['home', 'second']);
+  assert.equal(f.location.searchParams.get('area'), 'home');
+  assert.equal(f.game.dataset.scene, 'second');
+});
+
+test('startup loads the scene named in a direct link', async t => {
+  const garden = area('garden', async () => ({ default: {
+    ...garden, load: () => ({
+      interactiveScenes: garden.scenes.map(scene => ({ ...scene, position: [0, 3, 8], target: [0, 0, 0] })),
+    }),
+  } }));
+  garden.sceneCount = 2;
+  garden.scenes = [{ id: 'hill', title: 'The Hill' }, { id: 'pond', title: 'The Pond' }];
+  const f = gameFixture(t, { garden }, 'garden&scene=pond');
+  await f.ready;
+  assert.equal(f.game.dataset.scene, 'pond');
+  assert.equal(f.location.searchParams.get('scene'), 'pond');
+});

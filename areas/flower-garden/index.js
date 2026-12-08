@@ -6,18 +6,20 @@ import { createVegetableGardenScene } from './vegetable-garden-scene.js';
 import { metadata } from './metadata.js';
 import { music } from './music.js';
 
+const sceneBuilders = {
+  'rabbit-hill': context => createRabbitHillScene(context.THREE, context),
+  'duck-pond': context => createDuckPondScene(context.THREE, context),
+  'windmill-meadow': context => createWindmillMeadowScene(context.THREE, context),
+  'little-farm': context => createLittleFarmScene(context.THREE, context),
+  'vegetable-garden': context => createVegetableGardenScene(context.THREE, context),
+};
+
 export const flowerGarden = {
   ...metadata,
   music,
   load() {
     return {
-      sceneFactories: [
-        { id: 'rabbit-hill', build: context => createRabbitHillScene(context.THREE, context) },
-        { id: 'duck-pond', build: context => createDuckPondScene(context.THREE, context) },
-        { id: 'windmill-meadow', build: context => createWindmillMeadowScene(context.THREE, context) },
-        { id: 'little-farm', build: context => createLittleFarmScene(context.THREE, context) },
-        { id: 'vegetable-garden', build: context => createVegetableGardenScene(context.THREE, context) },
-      ],
+      sceneFactories: metadata.scenes.map(({ id }) => ({ id, build: sceneBuilders[id] })),
     };
   },
 };

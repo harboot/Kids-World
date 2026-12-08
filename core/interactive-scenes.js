@@ -16,7 +16,7 @@ export function createInteractiveSceneManager({ applyCamera, fade, onChange = ()
   let scenes = [];
   let index = -1;
   let current = null;
-  function select(next) {
+  function select(next, reason) {
     if (!scenes.length) return false;
     const selected = ((next % scenes.length) + scenes.length) % scenes.length;
     let scene;
@@ -26,7 +26,7 @@ export function createInteractiveSceneManager({ applyCamera, fade, onChange = ()
     index = selected;
     current = scene;
     applyCamera(scene);
-    onChange(scene, index, scenes.length);
+    onChange(scene, index, scenes.length, reason);
     return true;
   }
   return {
@@ -34,16 +34,17 @@ export function createInteractiveSceneManager({ applyCamera, fade, onChange = ()
     get current() { return current; },
     get index() { return index; },
     get count() { return scenes.length; },
-    mount(next) {
+    select,
+    mount(next, initialIndex = 0) {
       if (!Array.isArray(next) || !next.length) throw new TypeError('Expected interactive scenes');
       if (!next.every(scene => typeof scene?.build === 'function')) validateInteractiveScenes(next);
       fade.cancel();
       scenes = next.slice();
-      select(0);
+      select(initialIndex);
     },
     navigate(direction) {
       if (index < 0 || scenes.length < 2 || ![-1, 1].includes(direction) || fade.active) return false;
-      return fade.start(() => select(index + direction));
+      return fade.start(() => select(index + direction, 'navigate'));
     },
     clear() {
       fade.cancel();

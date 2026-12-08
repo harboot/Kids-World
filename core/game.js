@@ -84,12 +84,23 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     const arrival = canonical(url.searchParams.get('arrive'));
     return isPublicArea(areas, arrival) ? arrival : null;
   }
+  function requestedScene(url, id) {
+    const sceneId = url.searchParams.get('scene');
+    const index = areas[id].scenes?.findIndex(scene => scene.id === sceneId) ?? -1;
+    return index < 0 ? { sceneIndex: 0 } : { sceneIndex: index, sceneId };
+  }
+
+  function writeSceneURL(historyMode, id, sceneId) {
+    if (historyMode) history[historyMode](null, '', areaURL(new URL(location.href), id, sceneId));
+    activeURL = new URL(location.href);
+  }
+
   const initialArea = requestedArea(new URL(location.href));
   if (initialArea) {
     showArea(initialArea);
     notice.textContent = areas[initialArea].loadingMessage ?? `Loading ${areas[initialArea].title}…`;
   } else {
-    notice.textContent = 'Preparing the area menu…';
+    notice.textContent = 'Preparing the scene menu…';
   }
 
   let THREE;
@@ -171,7 +182,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       camera.updateMatrixWorld();
       view.invalidate();
     },
-    onChange(scene, index, count) {
+    onChange(scene, index, count, reason) {
       closePhoto();
       worlds.active?.area.onInteractiveSceneChange?.(scene);
       view.sceneChanged();
@@ -186,6 +197,15 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       syncHarvestOrders(scene?targets:null);
       if (scene) {
         game.dataset.scene = scene.id;
+        const id = worlds.active.id;
+        const title = areas[id].scenes?.[index].title;
+        if (title) {
+          const split = title.lastIndexOf(' ');
+          heading.firstChild.textContent = split < 0 ? '' : title.slice(0, split + 1);
+          heading.querySelector('span').textContent = title.slice(split + 1);
+          document.title = `Kids World — ${title}`;
+          if (reason === 'navigate') writeSceneURL('replaceState', id, scene.id);
+        }
         game.querySelector('#scene-position').textContent = (index + 1) + ' / ' + count;
         for (const button of explorationButtons) if (button.id !== 'scene-camera') button.disabled = count <= 1;
       } else {
@@ -344,21 +364,21 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     delete game.dataset.level;
     game.dataset.home = 'true';
     game.dataset.state = 'menu';
-    areaName.textContent = 'Choose area';
+    areaName.textContent = 'Choose scene';
     document.title = 'Kids World';
     theme.content = areas[defaultArea].themeColor;
     canvas.setAttribute('aria-label', 'Kids World');
     heading.firstChild.textContent = 'Kids ';
     heading.querySelector('span').textContent = 'World';
-    menuMessage.textContent = 'Choose an area to play.';
-    startLabel.textContent = 'Choose area';
+    menuMessage.textContent = 'Choose a scene to play.';
+    startLabel.textContent = 'Choose scene';
     start.hidden = false;
     start.disabled = false;
     chooseLevel.disabled = false;
     notice.textContent = '';
     retryArea.hidden = true;
     view.sceneChanged();
-    if (open && !game.inert) openAreaPicker();
+    if (open && !game.inert) openScenePicker();
     finishStartup();
   }
 
@@ -411,9 +431,9 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     return { scenes };
   }
 
-  function prepareVisit({ scenes }) {
+  function prepareVisit({ scenes }, sceneIndex) {
     game.dataset.interactiveScenes = 'true';
-    interactiveScenes.mount(scenes);
+    interactiveScenes.mount(scenes, sceneIndex);
   }
 
   function clearVisitPresentation() {
@@ -454,15 +474,18 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     finishStartup();
   }
 
-  async function enterArea(id, historyMode) {
+  async function enterArea(id, { sceneIndex, sceneId }, historyMode) {
     if (terminal || suspended) return;
-    if (transition?.id === id) {
-      // A history navigation to the same pending area already chose its URL.
+    if (transition?.id === id && transition.sceneIndex === sceneIndex) {
       transition.historyMode = historyMode;
+      transition.sceneId = sceneId;
       return;
     }
     cancelTransition();
-    const request = { id, historyMode, fromHome: game.dataset.home === 'true', url: areaURL(new URL(location.href), id) };
+    const request = {
+      id, sceneIndex, historyMode, sceneId, fromHome: game.dataset.home === 'true',
+      url: areaURL(new URL(location.href), id, sceneId),
+    };
     transition = request;
     try {
       game.dataset.state = 'traveling';
@@ -478,17 +501,16 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       request.timer = setTimeout(() => {
         if (transition === request) worlds.cancelLoad();
       }, areaLoadTimeout);
-      const visit = await worlds.load(id);
+      const visit = await worlds.load(id, { sceneIndex });
       if (transition !== request) return;
       if (!visit) throw new Error('Area loading timed out.');
       clearVisitPresentation();
       audio.setScore(visit.definition.music);
-      prepareVisit(visit.presentation);
+      showArea(id);
+      prepareVisit(visit.presentation, sceneIndex);
       delete visit.presentation;
       view.sceneChanged();
-      showArea(id);
-      if (request.historyMode) history[request.historyMode](null, '', areaURL(new URL(location.href), id));
-      activeURL = new URL(location.href);
+      writeSceneURL(request.historyMode, id, request.sceneId);
       menu(false);
     } catch (error) {
       if (transition !== request) return;
@@ -510,7 +532,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         retryArea.hidden = false;
       } else if (request.fromHome) {
         showHome();
-        notice.textContent = `${message} Choose another area or reload to retry.`;
+        notice.textContent = `${message} Choose another scene or reload to retry.`;
         retryArea.href = request.url.href;
         retryArea.hidden = false;
       } else {
@@ -525,20 +547,38 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     }
   }
 
-  function openAreaPicker() {
+  function switchScene(id, index, historyMode) {
+    stopPlaying();
+    if (levelPicker.open) levelPicker.close();
+    const selected = interactiveScenes.select(index);
+    menu(false);
+    if (selected) {
+      writeSceneURL(historyMode, id, areas[id].scenes?.[index].id);
+    } else {
+      notice.textContent = 'This scene could not load. Choose another scene or try again.';
+      if (activeURL && location.href !== activeURL.href) history.replaceState(null, '', activeURL);
+    }
+  }
+
+  function openScenePicker() {
     if (levelPicker.open || transition || terminal || game.dataset.state === 'error') return;
     if (!worlds.active && game.dataset.home !== 'true') return;
     if (playing()) menu(true);
     renderAreaList(areaList, {
-      areas, current: worlds.active?.id,
-      select(id) {
-        if (id === worlds.active?.id) levelPicker.close();
-        else enterArea(id, 'pushState');
+      areas, currentArea: worlds.active?.id, currentScene: interactiveScenes.index,
+      select(id, index) {
+        if (id !== worlds.active?.id) {
+          enterArea(id, { sceneIndex: index, sceneId: areas[id].scenes?.[index].id }, 'pushState');
+        } else if (index === interactiveScenes.index) {
+          levelPicker.close();
+        } else {
+          switchScene(id, index, 'pushState');
+        }
       },
     });
     levelPicker.showModal();
   }
-  chooseLevel.addEventListener('click', openAreaPicker);
+  chooseLevel.addEventListener('click', openScenePicker);
 
   function startPlaying(pointerType) {
     if (terminal || suspended || document.hidden || portrait.matches || !worlds.active || !['menu', 'paused'].includes(game.dataset.state)) return;
@@ -557,7 +597,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
 
   start.addEventListener('click', event => {
     if (game.dataset.state === 'error') location.reload();
-    else if (game.dataset.home === 'true') openAreaPicker();
+    else if (game.dataset.home === 'true') openScenePicker();
     else startPlaying(event.pointerType);
   });
   function restoreArea(fromCache = false) {
@@ -565,12 +605,17 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     const url = new URL(location.href);
     const id = requestedArea(url);
     if (!id) { showHome(true); return; }
+    const destination = requestedScene(url, id);
     if (worlds.active?.id !== id) {
-      enterArea(id);
+      enterArea(id, destination);
       return;
     }
     const wasTraveling = Boolean(transition);
     cancelTransition();
+    if (interactiveScenes.index !== destination.sceneIndex) {
+      switchScene(id, destination.sceneIndex);
+      return;
+    }
     activeURL = url;
     if (fromCache) {
       menu(game.dataset.state === 'paused');
@@ -681,8 +726,9 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     }
   }
 
-  const id = requestedArea(new URL(location.href));
-  if (id) enterArea(id, 'replaceState');
+  const url = new URL(location.href);
+  const id = requestedArea(url);
+  if (id) enterArea(id, requestedScene(url, id), 'replaceState');
   else showHome(true);
   await ready;
 }
