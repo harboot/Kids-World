@@ -1,5 +1,5 @@
 {
-  "version": "08c2278f88556122b5d2601ffdacc4e9a13d81eaac8887ddb99b53fac7ed561d",
+  "version": "3e735af283ed87720ec445aba84e303c697ab259a301a8b3fce4ec1c5220ac21",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "feee1a396a1110cb61440769a0ad9da5d7dfe42b62090e7985361db93043fc41"
+      "revision": "4311825fd768d7b7d2525caab2f88245fbec240eee028bfd79b54065102e3c53"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -199,7 +199,7 @@
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
-      "revision": "3dee1f72688a268b9ae0a2c6cc2aafc52488eefb70024ea770f0316d0b9b6e22"
+      "revision": "41f9818230f0968ee4363b3ee550837627c3fd1dab6f119a0abd6d878618243d"
     },
     {
       "path": "./areas/home-decor/home-decor.jpg",
@@ -211,7 +211,7 @@
     },
     {
       "path": "./areas/home-decor/living-room-furniture.js",
-      "revision": "2172af6d12d8b7c0d925b34238cb36ea9025e1eed97193d3aa19ef83e9a2e348"
+      "revision": "00d414028e25c0beb38009026f1e408382947e60bddd67b1205ed263c9b54932"
     },
     {
       "path": "./areas/home-decor/metadata.js",
@@ -267,7 +267,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "c03f45bcd0f4451500ebbb1a032ab526fb727360c0710ffddc27ac8f0c5f653b"
+      "revision": "e43d8454ac50f30f3bad32f20869b2bd677b941c2433d5def2a2130e89c3af3a"
     },
     {
       "path": "./core/geometry.js",
@@ -455,7 +455,7 @@
     },
     {
       "path": "./core/soft-shadows.js",
-      "revision": "574a2e215563d90c0a2f68beb90f60a28275ca14e93cb47a2c2f8fe11d4fd2dc"
+      "revision": "8fa94671815d6b0ae458e87c32ff481293e732db031686ecd361f8cc744665c2"
     },
     {
       "path": "./core/spatial-audio.js",
@@ -491,7 +491,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "c4f2eb612642e84005aecf655ba0103c45bf9f670617436b3d64bb9f87a2de0d"
+      "revision": "21a1151c13d1f4ba51e2368d12951b58887cf88dc0f61675c5c8c3d75278bc16"
     },
     {
       "path": "./manifest.webmanifest",
@@ -527,7 +527,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "32c101e1d0017c67b8a546755269a5b378db3b8c3cad3e42b33572a1ce8a3c8f"
+      "revision": "1c0cc7b2363eb86f0837ed56f3c27e9a70952a31ddd74f9b72b46c05158ac44e"
     },
     {
       "path": "./vendor/three.LICENSE",

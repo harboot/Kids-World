@@ -23,18 +23,21 @@ export function createSoftShadows(THREE,{scene,ground,objects,name='Soft object 
   const material=new THREE.MeshBasicMaterial({map:texture,color,transparent:true,opacity,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   const overlay=new THREE.Mesh(geometry,material);
   overlay.name=name;overlay.frustumCulled=false;scene.add(overlay);
-  const cache=objects.map(()=>({x:NaN,z:NaN,visible:null})),p=new THREE.Vector3();
+  const cache=objects.map(()=>({x:NaN,z:NaN,yaw:NaN,visible:null})),p=new THREE.Vector3();
   function update(){
     let changed=false;
-    objects.forEach(({object,rx,rz,dx=0,dz=0,heightAt:objectHeight=heightAt},k)=>{
+    objects.forEach(({object,rx,rz,dx=0,dz=0,getYaw,heightAt:objectHeight=heightAt},k)=>{
       let visible=true;for(let node=object;node;node=node.parent)if(!node.visible){visible=false;break;}
       if(visible)object.getWorldPosition(p);
       const x=visible?p.x+dx:0,z=visible?p.z+dz:0,c=cache[k];
-      if(c.visible===visible&&Math.abs(c.x-x)<.0001&&Math.abs(c.z-z)<.0001)return;
-      c.visible=visible;c.x=x;c.z=z;changed=true;
+      const yaw=visible?(getYaw?.()??0):0;
+      if(c.visible===visible&&Math.abs(c.x-x)<.0001&&Math.abs(c.z-z)<.0001&&Math.abs(c.yaw-yaw)<.0001)return;
+      c.visible=visible;c.x=x;c.z=z;c.yaw=yaw;changed=true;
+      const cos=Math.cos(yaw),sin=Math.sin(yaw);
       for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
         const v=(k*stride+j*(n+1)+i)*3;
-        const wx=visible?x+(i/n*2-1)*rx:0,wz=visible?z+(j/n*2-1)*rz:0;
+        const u=(i/n*2-1)*rx,w=(j/n*2-1)*rz;
+        const wx=visible?x+u*cos+w*sin:0,wz=visible?z+w*cos-u*sin:0;
         positions[v]=wx;positions[v+1]=visible?objectHeight(wx,wz):0;positions[v+2]=wz;
       }
     });

@@ -94,3 +94,69 @@ test('reopening Home Decor restores the current box item and placed furniture', 
   assert.deepEqual(entries[0].object.position.toArray(), position.toArray());
   assert.ok(entries.slice(1).every(item => !item.object.visible));
 });
+
+test('rotation cycles four orientations, fits a long sofa inside the wall, and restores its drag footprint', () => {
+  const room = createCozyLivingRoomScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
+  const queue = createObjectQueue(room.objectQueue);
+  const [sofa] = room.tapTargets;
+  const [dragSofa] = room.dragTargets;
+  const angle = Math.PI / 2;
+  assert.equal(sofa.onRotate(), false);
+  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, -9) }), true);
+  assert.equal(sofa.object.position.z, -2.9 + 0.53);
+  for (const turn of [1, 2, 3, 0]) {
+    assert.equal(sofa.onRotate(), true);
+    assert.equal(sofa.object.rotation.y, turn * angle);
+    const halfX = turn % 2 ? 0.53 : 1.23;
+    assert.equal(dragSofa.constrainPosition(new THREE.Vector3(99, 0, 0)).x, 4.4 - halfX);
+  }
+  assert.equal(sofa.object.position.z, -2.9 + 1.23);
+});
+
+test('turning snaps around nearby furniture, or rejects a blocked turn without changing the sofa', () => {
+  const createRoom = z => {
+    const room = createCozyLivingRoomScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
+    const queue = createObjectQueue(room.objectQueue);
+    assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, 0) }), true);
+    assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, z) }), true);
+    return room;
+  };
+  const snug = createRoom(1.65);
+  assert.equal(snug.tapTargets[0].onRotate(), true);
+  assert.ok(snug.tapTargets[0].object.position.z < 0);
+
+  const blocked = createRoom(1.15);
+  const [sofa] = blocked.tapTargets;
+  const before = sofa.object.position.clone();
+  assert.equal(sofa.onRotate(), false);
+  assert.ok(sofa.object.position.equals(before));
+  assert.equal(sofa.object.rotation.y, 0);
+});
+
+test('a clear turn animates for a quarter second and restores its committed facing after leaving mid-turn', async t => {
+  const camera = new THREE.PerspectiveCamera();
+  const worlds = createWorldManager(THREE, { areas, camera, services: { reducedMotion: () => false } });
+  t.after(() => worlds.unload());
+  const visit = await worlds.load('home-decor');
+  const room = visit.sceneSession.current;
+  const queue = createObjectQueue(room.objectQueue);
+  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0, 0) }), true);
+  const [sofa] = room.tapTargets;
+  const model = sofa.object.children[0];
+  assert.equal(sofa.onRotate(), true);
+  assert.equal(model.rotation.y, -Math.PI / 2);
+  assert.equal(sofa.onRotate(), false);
+  room.update(0.125);
+  assert.ok(model.rotation.y > -Math.PI / 2 && model.rotation.y < 0);
+  worlds.unload();
+
+  const restored = (await worlds.load('home-decor')).sceneSession.current;
+  const [restoredSofa] = restored.tapTargets;
+  assert.equal(restoredSofa.object.rotation.y, Math.PI / 2);
+  assert.equal(restoredSofa.object.children[0].rotation.y, 0);
+  assert.equal(restored.dragTargets[0].constrainPosition(new THREE.Vector3(99, 0, 0)).x, 4.4 - 0.53);
+  assert.equal(restoredSofa.onRotate(), true);
+  restored.update(0.25);
+  assert.equal(restoredSofa.object.children[0].rotation.y, 0);
+  assert.equal(restoredSofa.object.rotation.y, Math.PI);
+});

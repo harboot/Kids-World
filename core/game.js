@@ -174,6 +174,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       worlds.active?.area.onInteractiveSceneChange?.(scene);
       view.sceneChanged();
       const targets = worlds.active?.sceneSession?.current ?? worlds.active?.area;
+      selectRotatable(null);
       tapInteractions.setScene(scene?.id ?? null, targets?.tapTargets ?? []);
       dragDrop.setScene(scene?.id ?? null, targets?.dragTargets ?? [], targets?.dropZones ?? []);
       audio.setScore(scene ? targets?.music ?? worlds.active?.definition.music : undefined);
@@ -193,6 +194,31 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   });
   const unlockedNavigation = () => sceneInput() && !explorationFade.active && !sceneIntro.active && !game.dataset.cameraMode && !game.dataset.sceneRide;
   const unlockedInput = () => unlockedNavigation() && !sceneIntro.waiting;
+  const rotateButton = game.querySelector('#rotate-object');
+  const rotateLabel = game.querySelector('#rotate-object-label');
+  const rotateStatus = game.querySelector('#rotate-object-status');
+  let selectedRotatable = null;
+  function selectRotatable(target) {
+    selectedRotatable = target;
+    if (!rotateButton) return;
+    rotateButton.hidden = !target;
+    if (rotateStatus) rotateStatus.hidden = true;
+    if (!target) return;
+    rotateButton.setAttribute('aria-label', 'Rotate ' + target.object.name + ' 90 degrees');
+    if (rotateLabel) rotateLabel.textContent = target.object.name;
+  }
+  rotateButton?.addEventListener('click', () => {
+    const target = selectedRotatable;
+    if (!unlockedInput() || levelPicker.open || queuePanel.dragging || dragDrop.active ||
+        !target?.object.visible || target.enabled?.() === false) return;
+    const turned = target.onRotate();
+    if (rotateStatus) {
+      rotateStatus.hidden = turned;
+      rotateStatus.textContent = turned ? '' : 'No room to turn';
+    }
+    if (turned) audio.effect('interact');
+    view.invalidate();
+  });
   scenePlay.addEventListener('click',()=>{
     if(!unlockedNavigation()||!sceneIntro.waiting)return;
     cancelInputs();sceneIntro.start();scenePlay.blur();view.invalidate();
@@ -219,6 +245,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     runAction(target, hit) {
       try {
         if (target.onTap({ hit, scene: interactiveScenes.current }) === false) return;
+        selectRotatable(typeof target.onRotate === 'function' ? target : null);
         tapGuide.mark(target);
         if (!target.silent) audio.effect('interact');
         view.invalidate();
@@ -232,7 +259,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     onAccepted(){audio.effect('interact');}});
   const tapGuide=createTapGuide({hand:game.querySelector('#tap-guide-hand'),project:createTapGuideProjector(THREE,{camera,canvas}),
     enabled:()=>unlockedInput()&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active&&!tapInteractions.pressing});
-  function cancelInputs(){tapInteractions.cancel();queuePanel.cancel();tapGuide.cancel();}
+  function cancelInputs(){tapInteractions.cancel();queuePanel.cancel();tapGuide.cancel();selectRotatable(null);}
   window.addEventListener('blur', cancelInputs);
   function syncFrameMeter() {
     frameMeter.setActive(Boolean(route?.fps && sceneInput() && !document.hidden));

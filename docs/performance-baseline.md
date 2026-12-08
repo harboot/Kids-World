@@ -659,3 +659,11 @@ CPU-only assembled-scene benchmark (five builds, 1,500 update samples):
 191 visible meshes, 5,864 triangles, seven geometries, 34 materials.
 Median build 2.141 ms, median update 0.003 ms, P95 update 0.005 ms,
 median unload 0.399 ms.
+
+### Home Decor — quarter-turn placement
+
+Rotation reuses the existing furniture groups and placement solver. It
+swaps the rectangular footprint at each quarter turn and updates the
+existing contact-shadow patch. Only an active 250 ms turn changes the
+render pose. Reduced motion and turns that require a positional snap
+commit immediately. Settled turns are saved in the queued root transform.
