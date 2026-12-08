@@ -184,9 +184,11 @@ export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,te
       head.rotation.x+=(headPitch-head.rotation.x)*(1-Math.exp(-5*dt));
       if(mode==='idle')return;
       if(!route.length&&mode==='patrol'){walk.reset();mode='inspect';timer=0;return;}
-      if(!route.length){fallback=false;fallbackCheck=0;fallbackInside=false;fallbackLayout="";mode='pour';timer=0;cue('water',target.object);pourPose();}
+      if(!route.length){fallback=false;fallbackCheck=0;fallbackInside=false;fallbackLayout="";mode='pour';timer=0;cue('water',root);pourPose();}
     }else if(mode==='pour'){
-      timer+=dt;pourPose(dt);
+      const before=timer;timer+=dt;pourPose(dt);
+      // Renew the gentle spray only while the can is pouring; no long queued audio tail.
+      if(Math.floor(before/1.05)<Math.floor(timer/1.05)&&timer<pourDuration-.35)cue('water',root);
       if(timer>=pourDuration){
         const o=target.object;
         if(target.kind==='flowers')flowerDone.add(target.target.id);

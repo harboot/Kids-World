@@ -51,11 +51,12 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
       return;
     }
     const was=travel;travel+=dt;
-    if(was<frontTime&&travel>=frontTime){fulfill();cargo.types.length=0;refreshCargo();cue('empty',cart);}
+    if(was<frontTime&&travel>=frontTime){const delivered=cargo.types.length>0;fulfill();cargo.types.length=0;refreshCargo();if(delivered)cue('empty');}
     if(travel>=tripTime){
     if(orders.every(type=>type===null)){orderRound++;orders=Array.from({length:3},(_,i)=>orderTypes[(orderRound*3+i)%orderTypes.length]);}
       departing=false;travel=0;fullDelay=0;for(const w of wheels)w.rotation.x=0;}
     poseCart();
+    if(departing&&Math.floor(was/.95)<Math.floor(travel/.95)&&cart.position.z>-15&&cart.position.z<9)cue('rolling',cart);
   }
   function register({id,type,source,owner,landingAngle=0,landingOnPlot=false,onCollected=()=>{},onFailed=()=>{},canRegrow=true,manualRelease=false,ready=()=>false,onDetach=()=>{}}){
     source.updateWorldMatrix(true,true);source.matrixWorld.decompose(world,q,s);
@@ -132,7 +133,7 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
   function detach(f){
     if(f.state!=='branch'||(!f.attached()&&!f.dragging))return;
     if(!f.dragging){f.source.updateWorldMatrix(true,true);f.source.matrixWorld.decompose(f.object.position,f.object.quaternion,f.object.scale);}
-    f.source.visible=false;f.object.visible=true;f.state='ground';f.onDetach();
+    f.source.visible=false;f.object.visible=true;f.state='ground';f.onDetach();cue('pull',f.owner);
   }
   function collect(f,b,hit){
     if(!f||!(f.state==='ground'||f.attached()||f.dragging)||!availableCart())return false;
@@ -191,7 +192,14 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     }
     refreshCargo();
   }
-  return {getOrders:()=>orders,register,release,ownerMovable,setOwnerDragging,needsWater,water,finishBuild,tapTargets,dragTargets,dropZones,reset,captureState,restoreState,
+  function previewRipe(id){
+    const f=fruits.find(f=>f.id===id&&f.canRegrow&&f.owner.visible&&f.state==='branch');
+    if(!f)return false;
+    f.watered=true;f.growth=f.duration;f.source.visible=true;f.source.scale.copy(f.sourceScale);
+    return true;
+  }
+  function previewCollect(id){return collect(fruits.find(f=>f.id===id),cargo);}
+  return {previewRipe,previewCollect,getOrders:()=>orders,register,release,ownerMovable,setOwnerDragging,needsWater,water,finishBuild,tapTargets,dragTargets,dropZones,reset,captureState,restoreState,
     update(dt){
       for(const f of fruits){
         if(f.canRegrow&&f.watered&&f.state==='branch'&&f.owner.visible&&!movingOwners.has(f.owner)){
