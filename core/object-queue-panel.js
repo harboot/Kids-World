@@ -24,8 +24,8 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     box.hidden=!item;preview.width=1;preview.height=1;
     if(!item)return;
     const name = item.object.name || 'next object';
-    box.setAttribute('aria-label', 'Drag ' + name + (item.requireSurfaceHit ? ' to its wall mount' : ' to the play area'));
-    if (item.requireSurfaceHit) box.setAttribute('data-wall-item', '');
+    box.setAttribute('aria-label', 'Drag ' + name + (item.wallMount ? ' to its wall mount' : ' to the play area'));
+    if (item.wallMount) box.setAttribute('data-wall-item', '');
     else box.removeAttribute?.('data-wall-item');
     view.requestObjectPreview(item.object,preview);
   }
@@ -79,7 +79,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
         const source=box.getBoundingClientRect(),b=canvas.getBoundingClientRect();
         if(box.hidden||!source.width||!source.height||!b.width||!b.height)return null;
         const from = rectCenter(source);
-        if (!item.requireSurfaceHit) return { from, to: { x: b.left + b.width * .48, y: b.top + b.height * .68 } };
+        if (!item.wallMount) return { from, to: { x: b.left + b.width * .48, y: b.top + b.height * .68 } };
         camera.updateWorldMatrix(true, false);
         item.surface.getWorldPosition(guidePoint).project(camera);
         if (Math.abs(guidePoint.x) > 1 || Math.abs(guidePoint.y) > 1 || Math.abs(guidePoint.z) > 1) return null;

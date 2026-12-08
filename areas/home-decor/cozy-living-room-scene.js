@@ -253,7 +253,7 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion, startSc
   const first = ['door', 'curtains', 'wall-painting'];
   const objectQueue = [
     ...first.map(id => walls.queue.find(item => item.id === id)),
-    ...result.objectQueue,
+    ...result.objectQueue.map(item => ({ ...item, requireSurfaceHit: true })),
     ...walls.queue.filter(item => !first.includes(item.id)),
   ];
   return {

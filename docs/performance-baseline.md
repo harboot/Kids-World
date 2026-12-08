@@ -723,3 +723,12 @@ Each playable wall cycles one shared material color and stores its
 palette index in the room snapshot. Normal gameplay still renders the
 cutaway. Camera rays verify the ceiling coverage for both feeds, and
 browser/mobile visual verification remains pending.
+
+### Home Decor — stable interaction controls
+
+Floor and wall drag previews keep their original grab offset and require
+a hit on the valid surface. Releases reuse the last valid drag position
+instead of performing a second tolerant pick. The rotate icon projects
+its corner only on selection, repositioning or viewport resize. Its pin
+stays fixed throughout the quarter-turn sequence, reducing geometry
+projection and DOM updates during rotations.

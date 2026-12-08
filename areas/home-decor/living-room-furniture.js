@@ -66,10 +66,10 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
       return THREE.MathUtils.euclideanModulo(Math.round(Math.atan2(facing.x, facing.z) / quarterTurn), 4);
     }
     const constrainPosition = point => constrain(point, currentFootprint);
-    function resolve(point, size = currentFootprint) {
+    function resolve(point, size = currentFootprint, maxSearch = 0.45) {
       const constrainPosition = candidate => constrain(candidate, size);
       return solid
-        ? placement.resolve(object, point, { radius: size, margin: 0, maxSearch: 0.45, constrainPosition })
+        ? placement.resolve(object, point, { radius: size, margin: 0, maxSearch, constrainPosition })
         : constrainPosition(point.clone());
     }
     function rotate() {
@@ -105,6 +105,8 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
     }
     const target = {
       id, sceneId: template.config.id, object, dragSurface: floor, constrainPosition,
+      stableSurfaceDrag: 'floor',
+      acceptDragPosition: point => !solid || placement.free(object, point, currentFootprint),
       enabled: () => !rotating,
       onDragState(dragging) {
         moving = dragging;
@@ -119,9 +121,12 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
       id, sceneId: template.config.id, object, silent: true, onRotate: rotate, enabled: target.enabled,
       onTap() {
         if (!station.available()) return;
-        const switchedOff = station.toggle?.() === false;
-        if (switchedOff) onChange(station);
-        else if (!onUse(station) && !station.toggle && !reducedMotion()) response = 0.34;
+        if (!reducedMotion()) {
+          response = 0.25;
+          model.scale.y = 0.955;
+        }
+        if (station.toggle?.() === false) onChange(station);
+        else onUse(station);
       },
     };
     entries.push({
@@ -135,7 +140,7 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
       update(dt) {
         if (response > 0) {
           response = Math.max(0, response - dt);
-          model.scale.y = 1 - 0.045 * Math.sin(Math.PI * response / 0.34);
+          model.scale.y = 1 - 0.045 * (response / 0.25) ** 2;
         }
         if (elapsed >= turnDuration) return;
         elapsed = reducedMotion() ? turnDuration : Math.min(turnDuration, elapsed + dt);
@@ -319,9 +324,9 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
     sceneId: template.config.id,
     object: floor,
     accepts: target => !rotating && byTarget.has(target),
-    onDrop(target, { point }) {
+    onDrop(target, { point, stable = false }) {
       const entry = byTarget.get(target);
-      const result = entry?.resolve(point);
+      const result = entry?.resolve(point, undefined, stable ? 0 : undefined);
       if (!result) return false;
       onChange(entry.station);
       target.object.position.copy(result);
