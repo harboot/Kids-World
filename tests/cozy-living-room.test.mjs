@@ -22,7 +22,7 @@ test('Home Decor opens Cozy Living Room through the area registry', async t => {
   const worlds = createWorldManager(THREE, { areas, camera, services: { reducedMotion: () => false } });
   t.after(() => worlds.unload());
   const visit = await worlds.load('home-decor');
-  assert.deepEqual(visit.sceneSession.entries.map(scene => scene.id), ['cozy-living-room']);
+  assert.deepEqual(visit.sceneSession.entries.map(scene => scene.id), ['cozy-living-room', 'cozy-bedroom']);
   const scene = visit.sceneSession.current.config.renderScene;
   assert.ok(scene.getObjectByName('Cozy Living Room shell'));
   let disposed = false;
@@ -30,6 +30,31 @@ test('Home Decor opens Cozy Living Room through the area registry', async t => {
   worlds.unload();
   assert.equal(scene.parent, null);
   assert.equal(disposed, true);
+});
+
+test('Cozy Bedroom loads independently and frames its floor across landscape ratios', async t => {
+  const camera = new THREE.PerspectiveCamera();
+  const worlds = createWorldManager(THREE, { areas, camera });
+  t.after(() => worlds.unload());
+  const { sceneSession } = await worlds.load('home-decor');
+  const config = sceneSession.select(1);
+  assert.equal(config.id, 'cozy-bedroom');
+  assert.ok(config.renderScene.getObjectByName('Cozy Bedroom shell'));
+  assert.equal(config.renderScene.getObjectByName('Cozy Living Room shell'), undefined);
+
+  for (const aspect of [4 / 3, 16 / 9, 21 / 9]) {
+    const view = new THREE.PerspectiveCamera(sceneVerticalFov(aspect, config.framing), aspect, 0.07, 115);
+    view.position.set(...config.position);
+    view.lookAt(...config.target);
+    view.updateMatrixWorld();
+    for (const x of [-4.5, 4.5]) {
+      for (const z of [-3.4, 3.4]) {
+        const corner = new THREE.Vector3(x, 0, z).project(view);
+        assert.ok(Math.abs(corner.x) < 0.85 && Math.abs(corner.y) < 0.85, String(aspect));
+      }
+    }
+  }
+  assert.equal(sceneSession.select(0).id, 'cozy-living-room');
 });
 
 test('the placement bounds keep all four floor corners in landscape camera view', () => {

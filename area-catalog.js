@@ -20,10 +20,10 @@ export const areaMetadata = {
       "Home",
       "Decor"
     ],
-    "description": "Unpack and arrange furniture in a cozy miniature living room.",
+    "description": "Unpack and arrange furniture in cozy miniature rooms.",
     "loadingMessage": "Opening the house…",
-    "canvasLabel": "3D cutaway living room",
+    "canvasLabel": "3D cutaway rooms",
     "themeColor": "#efe2d0",
-    "sceneCount": 1
+    "sceneCount": 2
   }
 };
