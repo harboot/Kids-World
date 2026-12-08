@@ -78,13 +78,13 @@ test('fixtures and switches repeat and restore, and an idle resident uses placed
   room.restoreState(saved);
   assert.equal(glow.visible, true);
   assert.notEqual(door.object.getObjectByName('Living room door').rotation.y, 0);
-  assert.ok(until(room, () => /^(sit|tea|read|water)$/.test(mom.userData.activity), 30));
+  assert.ok(until(room, () => /^(sit|wipe|read|water)$/.test(mom.userData.activity), 30));
 });
 
 test('each resident activity reaches its pose when the furniture has an open approach', async t => {
   const actions = [
     ['armchair', 'nap', 'Cat'],
-    ['coffee-table', 'tea', 'Mom', 'Tea cup'],
+    ['coffee-table', 'wipe', 'Mom', 'Cleaning cloth'],
     ['rug', 'play', 'Child', 'Toy block'],
     ['tv-console', 'watch', 'Child'],
     ['bookshelf', 'read', 'Mom', 'Open book'],
