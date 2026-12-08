@@ -1,5 +1,5 @@
 {
-  "version": "600af34a2fff3c2c0dfa737ecf8ebfceb7ff70ba35520e6eb25bbe53a4979c56",
+  "version": "0295fe94eb15ba4bbbc4130601072ff52c9203584ffe887830d95f7f9e107f6e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "cde7545f49cff6cf89bc55443a19bdab2a70b0843fe91800c7649f8716e6f26d"
+      "revision": "5a3cda57901f624b1fd32c443258c74c3e0db085a570860cc43bd3daab345309"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -231,7 +231,7 @@
     },
     {
       "path": "./areas/home-decor/cozy-kitchen-scene.js",
-      "revision": "65696e5cd40914db5a56b792c0e68f802b357f0362aee1a8643cce58c7a92a9e"
+      "revision": "7ce96a03aacc3a1117fc925556859a101fb5566deef2ddb92172bf579f48adc4"
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
@@ -246,12 +246,20 @@
       "revision": "a0ef37f094f01b10324ba4bf0b6bd34a655b11707855063e9686e75881a427b9"
     },
     {
+      "path": "./areas/home-decor/kitchen-fire.js",
+      "revision": "c3bb3b8eabe3328b57b012795afe4c530f36339fe23f3f6f3bd2b30e62cb7a5d"
+    },
+    {
       "path": "./areas/home-decor/kitchen-furniture.js",
-      "revision": "4ce5bf54c40e31f4d650f3f672f4abca28ff5d3fe97e0e9e2694af93a5e649cc"
+      "revision": "0981ca7f4b6fe55895ccab4bddc01cf24afc328aa54fff5c9fcd5028881f4685"
+    },
+    {
+      "path": "./areas/home-decor/kitchen-idle.js",
+      "revision": "84961182e9381736088d735a9ca728b7831d016f80f275bcc70d9f72a675f578"
     },
     {
       "path": "./areas/home-decor/kitchen-residents.js",
-      "revision": "7ae5b8514f79705b5860d0313bdce155616e5fc73c291ba9d49dd1ac6dffa8cd"
+      "revision": "ae7b24f51ef6dd9ce0d950ea254de3f3d4863718a6c77fab5cba3a35c031035d"
     },
     {
       "path": "./areas/home-decor/living-room-activities.js",
@@ -539,7 +547,7 @@
     },
     {
       "path": "./core/room/resident-engine.js",
-      "revision": "86a7412ba39d6cbd9e0b7a092195f21f41642725624f7dd983f11c42e25e5ddf"
+      "revision": "4abfc88812a0e8b0baa9b80a415a99b8e276849ce7e4e5893a7d54c7ff6bf3e4"
     },
     {
       "path": "./core/room/room-engine.js",

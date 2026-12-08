@@ -1,3 +1,4 @@
+import { buildKitchenExtinguisher } from './kitchen-fire.js';
 import { createRoomCameras } from '../../core/room/cctv.js';
 import { createKitchenResidents } from './kitchen-residents.js';
 import { createObjectPlacement } from '../../core/object-placement.js';
@@ -33,13 +34,26 @@ export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue, s
     onUse: station => residents.request(station),
     onChange: station => residents.cancel(station),
   });
-  const residents = createKitchenResidents(THREE, {
-    scene, template, placement, reducedMotion, playCue, stations: furniture.stations,
-  });
   const mount = createWallMount(THREE, { scene, sceneId: template.config.id, planeZ: -roomLayout.depth / 2 + .01 });
   mount.mount({
     id: 'spice-shelf', name: 'Spice Shelf', horizontal: -1.35, height: 2.32, span: 1.08, vertical: .35,
     build(root, yaw) { return buildSpiceShelf(root, mount.block, yaw); },
+  });
+  let extinguisher;
+  mount.mount({
+    id: 'extinguisher', name: 'Fire Extinguisher', side: true,
+    horizontal: 2.72, height: 1.28, span: .34, vertical: .42, fixed: true,
+    build(root, yaw) {
+      root.rotation.y = yaw;
+      const model = buildKitchenExtinguisher(THREE);
+      model.position.set(0, 0, .18);
+      root.add(model);
+      extinguisher = { id: 'extinguisher', object: root, model, available: () => root.visible };
+      return () => residents.request(extinguisher);
+    },
+  });
+  const residents = createKitchenResidents(THREE, {
+    scene, template, placement, reducedMotion, playCue, stations: furniture.stations, extinguisher,
   });
   const wall = mount.complete();
   const cameras = createRoomCameras(THREE, { scene, sceneId: template.config.id, startSceneRide, cameras: [

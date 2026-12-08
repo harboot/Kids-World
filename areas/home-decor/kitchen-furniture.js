@@ -160,7 +160,24 @@ export function createKitchenFurniture(THREE, options) {
     }
   });
   item('empty-corner-cabinet', 'Empty Corner Cabinet', [3.5, 1.32], [.86, .82], cornerCabinet);
-  return complete();
+  item('trash-bin', 'Trash Bin', [3.35, -.72], [.31, .31], root => {
+    part(root, 'Bin body', 0x87999b, [0, .29, 0], [.54, .58, .54], cylinder);
+    part(root, 'Bin opening', 0x4d5958, [0, .583, 0], [.49, .016, .49], cylinder);
+    const hinge = new THREE.Group();
+    hinge.name = 'Trash lid hinge';
+    hinge.position.set(0, .597, -.235);
+    root.add(hinge);
+    part(hinge, 'Trash lid', 0xa9b6b5, [0, .026, .235], [.56, .052, .56], cylinder);
+    part(hinge, 'Lid handle', 0x586968, [0, .06, .285], [.14, .037, .08]);
+    return open => { hinge.rotation.x = open ? -1.17 : 0; };
+  });
+  const furniture = complete();
+  const bin = furniture.stations.find(station => station.id === 'trash-bin');
+  const binTap = furniture.tapTargets.find(target => target.id === bin.id);
+  binTap.onTap = () => {
+    if (bin.available()) bin.toggle();
+  };
+  return furniture;
 }
 
 export function buildSpiceShelf(root, block, yaw) {

@@ -102,6 +102,10 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
       shadows.update();
     },
     request, requestAction, cancel,
+    cancelActor(name) {
+      const actor = actors.find(candidate => candidate.name === name);
+      if (actor) endActivity(actor);
+    },
     captureState() {
       return actors.map(({ root, waypoint }) => ({ x: root.position.x, z: root.position.z, yaw: root.rotation.y, waypoint }));
     },
