@@ -1,5 +1,5 @@
 {
-  "version": "2d38e7d20ce1f870306fe1d98d4091f590b9df99ac303c312fa75ecce09af5b3",
+  "version": "2b70ac2fd44cd883ee42fb0284c0d9199ff867f0ee1c9f9896c5bc727c8b104e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "55c18d478956a49d827118520fec7857a1610690bf0c0623d8f8bab734e522a8"
+      "revision": "ed8638daef5940976a634936ac52ba6d891e981467a904c29c61387eb2af6ec7"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -503,7 +503,7 @@
     },
     {
       "path": "./core/room/room-surroundings.js",
-      "revision": "149ef366ea711d7e475338e231d1d8973d842bc5cccb0c931e6d1487c5c5d142"
+      "revision": "a62f8c9a34f33167ed23bd57083ff70fa1c45a83e6c8845ebb1ee9f5c8ed7e79"
     },
     {
       "path": "./core/room/wall-models.js",
