@@ -609,3 +609,9 @@ CPU-only benchmark (five builds, 1,500 idle samples): 250 visible meshes,
 Build median 16.554 ms, update median 0.057 ms, P95 0.089 ms,
 unload median 1.914 ms. All 27 Scene 5 tests passed; full regression
 runs in GitHub Actions. Browser/device visual verification remains pending.
+
+Vegetable Garden follow-up: all four orchard trees now use the same
+ripe-owner movement lock as crop plants. Tap releases ripe fruit,
+which is independently draggable once landed; harvesting into the cart
+unlocks its tree for placement again. No geometry or render changes.
+All 27 Scene 5 tests pass, including lock restoration and collection.

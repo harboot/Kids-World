@@ -313,20 +313,34 @@ test('Partial orders persist after unmatched cargo and across restore',()=>{
   assert.deepEqual(r.getHarvestOrders(),['apple','tomato','corn']);
 });
 
-test('Four distinct orchard fruits stay on watered trees until tapped, then regrow after collection',()=>{
-  const {r,tap,root}=placedGarden();advance(r,170);
+test('All four trees lock when their fruit ripens; tapping releases only the fruit for dragging',()=>{
+  const {r,tap,root}=placedGarden();
+  for(let i=1;i<=4;i++)assert.ok(drag(r,'vegetable-tree-'+i).enabled(),'unripe tree is movable');
+  advance(r,170);
+  const fresh=createVegetableGardenScene(THREE);restoreSceneState(fresh,captureSceneState(r));
   for(const [i,type] of ['apple','orange','durian','banana'].entries()){
     const key='tree-'+(i+1),id='vegetable-'+key+'-0';
     assert.equal(root(key).userData.fruitType,type);
     assert.equal(fruitState(r,id).state,'branch');assert.ok(tap(key).enabled());
-    const tree=drag(r,'vegetable-'+key),fruit=root(key).getObjectByName('Orchard fruit');
-    assert.ok(tree.enabled(),'mature tree remains draggable');
-    const before=fruit.getWorldPosition(new THREE.Vector3());
-    assert.ok(r.dropZones[0].onDrop(tree,{point:new THREE.Vector3(-5+i*2,.25,3)}));
-    assert.ok(fruit.getWorldPosition(new THREE.Vector3()).distanceTo(before)>1);
-    assert.ok(fruit.visible);assert.equal(fruitState(r,id).state,'branch');
+    const tree=drag(r,'vegetable-'+key),fruit=drag(r,'move-vegetable-harvest-'+id);
+    const source=root(key).getObjectByName('Orchard fruit'),before=tree.object.position.clone();
+    assert.equal(tree.enabled(),false,'ripe tree is locked');
+    assert.equal(drag(fresh,'vegetable-'+key).enabled(),false,'lock survives restore');
+    assert.equal(fruit.enabled(),false,'fruit remains attached until tap');
+    assert.equal(r.dropZones[0].onDrop(tree,{point:new THREE.Vector3(-5+i*2,.25,3)}),false);
+    assert.ok(tree.object.position.equals(before));
+    assert.ok(source.visible);
     assert.ok(tap(key).onTap());advance(r,2);
     assert.equal(fruitState(r,id).state,'ground');
+    assert.ok(!source.visible&&fruit.enabled());
+    assert.equal(tree.enabled(),false,'tree stays locked until harvest is collected');
+    assert.ok(tree.object.position.equals(before));
+    if(i===0){
+      assert.ok(cartZone(r).onDrop(fruit));advance(r,.4);
+      assert.ok(tree.enabled(),'tree is movable again after collection');
+      assert.equal(fruitState(r,id).state,'branch');
+      assert.equal(fruitState(r,id).growth,0);
+    }
   }
 });
 test('Cart is unavailable before box placement and the two snails patrol together and hide in place on one tap',()=>{

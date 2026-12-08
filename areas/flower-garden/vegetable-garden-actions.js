@@ -39,7 +39,7 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
   }
   function lockRipeOwner(rec,fruit){
     const enabled=rec.target.enabled,onDrag=rec.target.onDragState;
-    rec.target.enabled=()=>enabled()&&(rec.kind==='tree'||harvest.ownerMovable(fruit));
+    rec.target.enabled=()=>enabled()&&harvest.ownerMovable(fruit);
     rec.target.onDragState=active=>{onDrag(active);harvest.setOwnerDragging(rec.object,active);};
   }
   function registerFruit(rec,name,landingAngle=0){
