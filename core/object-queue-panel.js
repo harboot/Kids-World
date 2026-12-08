@@ -23,7 +23,10 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     cancel();view.cancelObjectPreview();
     box.hidden=!item;preview.width=1;preview.height=1;
     if(!item)return;
-    box.setAttribute('aria-label','Drag next object to the play area');
+    const name = item.object.name || 'next object';
+    box.setAttribute('aria-label', 'Drag ' + name + (item.requireSurfaceHit ? ' to its wall mount' : ' to the play area'));
+    if (item.requireSurfaceHit) box.setAttribute('data-wall-item', '');
+    else box.removeAttribute?.('data-wall-item');
     view.requestObjectPreview(item.object,preview);
   }
   function mount(next=[],options){
@@ -47,7 +50,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     const hit=ray.intersectObject(item.surface,true)[0];
     // A release over the playable canvas may miss the terrain (e.g. sky).
     // Use the same ray fallback as the 3D preview for constrained queue entries.
-    return hit??(requireCanvas&&item.constrainPreview?{point:ray.ray.at(8,new THREE.Vector3())}:null);
+    return hit??(requireCanvas&&!item.requireSurfaceHit&&item.constrainPreview?{point:ray.ray.at(8,new THREE.Vector3())}:null);
   }
   function moveProxy(item,x,y){
     if(!proxy){
@@ -59,7 +62,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     // A ray fallback still provides a position when the pointer misses terrain;
     // constrained items never preview outside the playable footprint.
     const b=canvas.getBoundingClientRect();
-    if(!b.width||!b.height){proxy.visible=false;return;}
+    if(!b.width||!b.height||(item.requireSurfaceHit&&!hit)){proxy.visible=false;view.invalidate();return;}
     ndc.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);
     ray.setFromCamera(ndc,camera);
     const point=hit?.point??ray.ray.at(8,new THREE.Vector3());

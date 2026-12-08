@@ -698,3 +698,17 @@ CPU-only assembled-room benchmark (five builds, 1,500 update samples):
 ms median update and 0.042 ms P95. This is the default benchmark layout,
 not a measurement of a lamp-lit or fully active frame. Browser visuals
 and mobile GPU timings remain unverified.
+
+### Home Decor — wall mounts and CCTV viewpoints
+
+Wall pieces share primitive render geometry. Their fixed hit planes and
+placement outlines only represent mounting regions, and only the current
+wall queue item shows its outline. The two CCTV objects use simple static
+geometry and the normal scene render. Their monitor effect is a CSS frame
+and canvas filter. Temporary views reuse the existing scene-ride lifecycle
+and do not render a second camera or a preview texture.
+
+CPU benchmark of the assembled room, including the default unlit CCTV
+models, recorded 386 visible meshes, 20,530 visible triangles, 0.013 ms
+median update and 0.034 ms P95. This does not measure GPU or CSS composition
+cost. Direct browser and mobile visuals are pending.

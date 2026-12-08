@@ -1,5 +1,5 @@
 {
-  "version": "6b8964a39c56f1016f37d88f95e44744e588800bb1b5af976968a9f53912446d",
+  "version": "48fe30bb27ed7ab0a0cd79557ddd4fbbeb2e34c778de590894c10a0820f855e6",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "f53e8654e3c5ce708a368f58223063bebdf366be50a4000d7265f9ee51b59c0d"
+      "revision": "8c3a70d25bf20fdd0226b1d4fbffa667481296ab1477a868a78118cc94073949"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -199,7 +199,7 @@
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
-      "revision": "d25835a4a02f1b9b43c316068847309fc76b3ee044ab593dbc36d7d345aeb79e"
+      "revision": "e72a02896a4664495dbd091eed9454b861ce9fcd3c4ca539a6fbd5e6db9e0d1d"
     },
     {
       "path": "./areas/home-decor/home-decor.jpg",
@@ -214,16 +214,24 @@
       "revision": "edf93a9f1c25f39e0bbfa339ef19972f638f4a6954b67e3f87581a5088d24942"
     },
     {
+      "path": "./areas/home-decor/living-room-cameras.js",
+      "revision": "1ff1e3707f5f8415c65d904f8994a5331a57cf6df5356ff5b4f618bed121e956"
+    },
+    {
       "path": "./areas/home-decor/living-room-cat.js",
       "revision": "6c68890ecd7e7fa58e49ec08e2dd8bb26b7f1c462b0f724293b785e293f983ce"
     },
     {
       "path": "./areas/home-decor/living-room-furniture.js",
-      "revision": "02dd1f02380ef0afc08cf1ac770125935a09e39f85975c1966be9fc6c25da050"
+      "revision": "85e9d6d958e2525f4fd99c9bb1138beb0983d6b0840193f3f2160f2614ea648b"
     },
     {
       "path": "./areas/home-decor/living-room-residents.js",
       "revision": "ab0aa1dcae32b669a5819c2408f98fb616cf7044942e5fe66491f7e23d44fec3"
+    },
+    {
+      "path": "./areas/home-decor/living-room-walls.js",
+      "revision": "a82720b7871fe509d7c0f969fef4b45426ad462c923f0d3adc56a78efce63a75"
     },
     {
       "path": "./areas/home-decor/metadata.js",
@@ -283,7 +291,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "e43d8454ac50f30f3bad32f20869b2bd677b941c2433d5def2a2130e89c3af3a"
+      "revision": "72cac472530a10fc95279ff00ea4e14d2ba25bf5235f64897a7a453e658fca73"
     },
     {
       "path": "./core/geometry.js",
@@ -371,7 +379,7 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "0d517f30739b5c8641e9526c27b696980eff28413513ec69c3c1ac9740e5b2b4"
+      "revision": "348f4347f12ae8539caf4c09227f508c5f0dbfe5b16f522f63decfd514f3f9a2"
     },
     {
       "path": "./core/object-queue.js",
@@ -459,7 +467,7 @@
     },
     {
       "path": "./core/scene-ride.js",
-      "revision": "ecfbf7d38226a88e3185e4577722b9977164a564e89d89cbe394ea807e78bcc7"
+      "revision": "0de8b66b080c2bd8bc0a7785ab4071d9d244554a1b5a688b061b9ddae962dce7"
     },
     {
       "path": "./core/scene-state.js",
@@ -499,7 +507,7 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "62f109301408b5330df49a9052aa8b95f76a371697b4b10d82eaafb7b56fc502"
+      "revision": "29495e5d8797aeebcef1bf7627e80fd4dfbc3c6d1efcf340e09680fb644749e4"
     },
     {
       "path": "./game.js",
@@ -507,7 +515,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "21a1151c13d1f4ba51e2368d12951b58887cf88dc0f61675c5c8c3d75278bc16"
+      "revision": "16f6222b4868120c9f820d4ee98d937b812e760658ed2e7f465f49ed577cf9e8"
     },
     {
       "path": "./manifest.webmanifest",
@@ -543,7 +551,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "1c0cc7b2363eb86f0837ed56f3c27e9a70952a31ddd74f9b72b46c05158ac44e"
+      "revision": "8db79eb963d68786601cd38f3a7fc7e8799a3c86286f475311b8d30630978cbd"
     },
     {
       "path": "./vendor/three.LICENSE",

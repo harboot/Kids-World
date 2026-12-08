@@ -44,7 +44,7 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
     const currentFootprint = { halfX, halfZ };
     const sweep = Math.hypot(halfX, halfZ);
     let elapsed = turnDuration;
-    let moving = false;
+    let moving = false, response = 0;
     const station = { id, object, model, available: () => object.visible && !moving && elapsed >= turnDuration };
     const settled = object.position.clone();
     const collisionPositions = [object.position];
@@ -121,7 +121,7 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
         if (!station.available()) return;
         const switchedOff = station.toggle?.() === false;
         if (switchedOff) onChange(station);
-        else onUse(station);
+        else if (!onUse(station) && !station.toggle && !reducedMotion()) response = 0.34;
       },
     };
     entries.push({
@@ -133,6 +133,10 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
         Object.assign(currentFootprint, dimensions(turn));
       },
       update(dt) {
+        if (response > 0) {
+          response = Math.max(0, response - dt);
+          model.scale.y = 1 - 0.045 * Math.sin(Math.PI * response / 0.34);
+        }
         if (elapsed >= turnDuration) return;
         elapsed = reducedMotion() ? turnDuration : Math.min(turnDuration, elapsed + dt);
         if (elapsed >= turnDuration) rotating = false;
