@@ -101,7 +101,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,on
     const {item}=press;cancel();
     if(!enabled()||queue?.current!==item)return;
     const hit=rayHit(item,event.clientX,event.clientY,true);
-    if(hit&&queue.place(item,hit)){onAccepted();view.invalidate();}
+    if(hit&&queue.place(item,hit)){onAccepted(item);view.invalidate();}
   },opts);
   for(const name of ['pointercancel','lostpointercapture'])box.addEventListener(name,event=>{if(press?.id===event.pointerId)cancel();},opts);
   return {mount,cancel,hint,dispose(){cancel();queue?.close();mount();listeners.abort();},get dragging(){return press!==null;},get guiding(){return tutorial.running||needsGuide();}};
