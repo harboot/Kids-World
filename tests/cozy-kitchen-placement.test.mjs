@@ -5,7 +5,7 @@ import { areas } from '../game.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { createWorldManager } from '../core/world-manager.js';
 
-test('Kitchen unpacks thirteen independently placed items and restores their layout', async t => {
+test('Kitchen unpacks sixteen independently placed items and restores their layout', async t => {
   const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera(),
     services: { reducedMotion: () => true } });
   t.after(() => world.unload());
@@ -14,7 +14,7 @@ test('Kitchen unpacks thirteen independently placed items and restores their lay
   const entries = kitchen.objectQueue;
   assert.deepEqual(entries.map(item => item.id), [
     'dining-table', 'dining-chair-1', 'dining-chair-2', 'spice-shelf', 'extinguisher', 'fridge',
-    'sink-cabinet', 'blender-cabinet', 'oven-cabinet', 'stove-cabinet', 'corner-cabinet', 'empty-corner-cabinet', 'trash-bin',
+    'sink-cabinet', 'blender-cabinet', 'oven-cabinet', 'stove-cabinet', 'corner-cabinet', 'empty-corner-cabinet', 'trash-bin', 'doormat', 'broom', 'tray',
   ]);
   const queue = createObjectQueue(entries);
   assert.ok(entries.every(item => !item.object.visible && item.requireSurfaceHit));
@@ -70,6 +70,11 @@ test('Kitchen residents cook, read, sing and finish the fridge sequence', async 
   assert.equal(dad.userData.activity, 'newspaper');
   assert.equal(newspaper.visible, false);
   assert.equal(dad.getObjectByName('Held newspaper').visible, true);
+  const spread = dad.getObjectByName('Open newspaper spread');
+  assert.equal(spread.visible, true);
+  assert.ok(spread.getObjectByName('Newspaper left page').position.x < 0);
+  assert.ok(spread.getObjectByName('Newspaper right page').position.x > 0);
+  assert.equal(dad.getObjectByName('Folded reading prop').visible, false);
   assert.equal(dad.children[0].position.length(), 0, 'reads standing with no placed chair');
   tick(30);
   assert.equal(newspaper.visible, true);
@@ -270,6 +275,8 @@ test('Dad can collect the newspaper by approaching any side of the table', async
     assert.equal(dad.userData.activity, 'fetch-paper');
     assert.equal(table.getObjectByName('Folded newspaper').visible, false);
     assert.equal(dad.getObjectByName('Held newspaper').visible, true);
+    assert.equal(dad.getObjectByName('Folded reading prop').visible, true);
+    assert.equal(dad.getObjectByName('Open newspaper spread').visible, false);
     assert.ok(x ? dad.position.x * x > 0 : dad.position.z * z > 0);
     for (let frame = 0; frame < 30 * 60; frame++) world.update(1 / 60);
     assert.equal(table.getObjectByName('Folded newspaper').visible, true);
@@ -308,4 +315,50 @@ test('Cabinets snap along both corner edges and detach as independent units', as
   assert.equal(rear.parent, corner.parent);
   assert.deepEqual([corner, side, extension].map(object => object.position.toArray()), fixedPositions);
   assert.ok(rear.position.distanceTo(new THREE.Vector3(1.45, 0, -1.1)) > .5);
+});
+
+test('Kitchen door and curtains toggle, and a tappable spill is mopped off the floor', async t => {
+  const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera() });
+  t.after(() => world.unload());
+  const { sceneSession } = await world.load('home-decor', { sceneIndex: 2 });
+  const kitchen = sceneSession.current;
+  const scene = kitchen.config.renderScene;
+  createObjectQueue(kitchen.objectQueue);
+  const tap = id => kitchen.tapTargets.find(target => target.id === id).onTap();
+  const door = scene.getObjectByName('Living room door');
+  const curtains = scene.getObjectByName('Window curtains');
+  tap('door');
+  assert.ok(door.rotation.y < -1);
+  tap('curtains');
+  assert.ok(curtains.children[0].scale.x > 1);
+
+  const spill = scene.getObjectByName('Sauce spill');
+  const mop = scene.getObjectByName('Cleaning mop');
+  assert.equal(spill.visible, false);
+  for (let i = 0; i < 49 * 30 && !spill.visible; i++) world.update(1 / 30);
+  assert.equal(spill.visible, true);
+  assert.equal(mop.visible, false);
+  const location = spill.position.toArray();
+  world.selectScene(1);
+  world.selectScene(2);
+
+  const restored = sceneSession.current;
+  const restoredScene = restored.config.renderScene;
+  const restoredSpill = restoredScene.getObjectByName('Sauce spill');
+  const restoredMop = restoredScene.getObjectByName('Cleaning mop');
+  assert.equal(restoredSpill.visible, true);
+  assert.deepEqual(restoredSpill.position.toArray(), location);
+  assert.ok(restoredScene.getObjectByName('Living room door').rotation.y < -1);
+  assert.ok(restoredScene.getObjectByName('Window curtains').children[0].scale.x > 1);
+  const target = restored.tapTargets.find(item => item.id === 'sauce-spill');
+  assert.equal(target.onTap(), true);
+  assert.equal(target.onTap(), false);
+  assert.equal(restoredMop.visible, true);
+  const startX = restoredMop.position.x;
+  for (let i = 0; i < 18; i++) world.update(1 / 30);
+  assert.ok(Math.abs(restoredMop.position.x - startX) > .1);
+  assert.ok(restoredSpill.scale.x < 1);
+  for (let i = 0; i < 50; i++) world.update(1 / 30);
+  assert.equal(restoredSpill.visible, false);
+  assert.equal(restoredMop.visible, false);
 });
