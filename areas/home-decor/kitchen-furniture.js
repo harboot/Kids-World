@@ -190,6 +190,29 @@ export function createKitchenFurniture(THREE, options) {
     part(hinge, 'Lid handle', 0x586968, [0, .06, .285], [.14, .037, .08]);
     return open => { hinge.rotation.x = open ? -1.17 : 0; };
   });
+  item('doormat', 'Doormat', [-3.85, 1.65], [.5, .4], root => {
+    part(root, 'Mat backing', 0x9b7356, [0, .014, 0], [.97, .028, .75]);
+    part(root, 'Mat weave', 0xc29b6c, [0, .03, 0], [.88, .02, .66]);
+    for (const z of [-.25, -.16, -.07, .02, .11, .20, .29]) {
+      part(root, 'Woven stripe', 0xad835e, [0, .041, z], [.86, .008, .021]);
+    }
+  }, { solid: false, shadow: false });
+  item('broom', 'Broom', [-4.03, -1.13], [.33, .22], root => {
+    part(root, 'Broom handle', 0xb18a61, [.08, .83, 0], [.061, 1.42, .061], cylinder).rotation.z = -.10;
+    part(root, 'Broom collar', 0x819a94, [0, .226, 0], [.33, .09, .17]);
+    part(root, 'Broom bristles', 0xd2a662, [0, .105, 0], [.42, .21, .16]);
+    for (const x of [-.15, -.075, 0, .075, .15]) {
+      part(root, 'Bristle seam', 0xb98d54, [x, .078, .082], [.013, .14, .008]);
+    }
+  });
+  item('tray', 'Serving Tray', [3.2, .18], [.38, .29], root => {
+    part(root, 'Tray bottom', 0xbb8b69, [0, .043, 0], [.73, .065, .54]);
+    for (const z of [-.245, .245]) part(root, 'Tray rim', 0xd6ae86, [0, .089, z], [.7, .06, .038]);
+    for (const x of [-.344, .344]) {
+      part(root, 'Tray short rim', 0xd6ae86, [x, .087, 0], [.042, .06, .49]);
+      part(root, 'Tray handle', 0xa87d61, [x, .13, 0], [.058, .04, .16]);
+    }
+  }, { shadow: false });
   const furniture = complete();
   const widths = new Map([
     ['sink-cabinet', .92], ['blender-cabinet', .60], ['oven-cabinet', .60], ['stove-cabinet', .60],

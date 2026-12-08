@@ -49,14 +49,44 @@ export function createKitchenResidents(THREE, options) {
   dad.visual.traverse(part => {
     if (part.name === 'mustache') part.scale.multiply(new THREE.Vector3(1.15, 1.55, 1.15));
   });
-  const paper = handProp(THREE, dad, 'Held newspaper', [.33, .025, .24], 0xefe4d0);
-  const ink = new THREE.Mesh(new THREE.BoxGeometry(.23, .003, .012),
-    new THREE.MeshStandardMaterial({ color: 0x89817a }));
-  for (const z of [-.06, -.025, .01, .045]) {
-    const line = ink.clone();
-    line.position.set(0, .014, z);
-    paper.add(line);
+  const paper = new THREE.Group();
+  paper.name = 'Held newspaper';
+  paper.visible = false;
+  dad.visual.add(paper);
+  const pageMaterial = new THREE.MeshStandardMaterial({ color: 0xefe4d0, flatShading: true });
+  const inkMaterial = new THREE.MeshStandardMaterial({ color: 0x89817a, flatShading: true });
+  function newspaperPage(name, width, depth, heading) {
+    const page = new THREE.Mesh(new THREE.BoxGeometry(width, .012, depth), pageMaterial);
+    page.name = name;
+    const line = new THREE.BoxGeometry(width * .34, .002, .007);
+    for (const x of [-width * .23, width * .23]) for (let row = 0; row < 6; row++) {
+      const print = new THREE.Mesh(line, inkMaterial);
+      print.position.set(x, .008, (-.21 + row * .081) * depth);
+      page.add(print);
+    }
+    if (heading) {
+      const title = new THREE.Mesh(new THREE.BoxGeometry(width * .77, .002, .018), inkMaterial);
+      title.position.set(0, .008, -depth * .32);
+      page.add(title);
+    }
+    return page;
   }
+  const folded = newspaperPage('Folded reading prop', .31, .22, true);
+  paper.add(folded);
+  const spread = new THREE.Group();
+  spread.name = 'Open newspaper spread';
+  spread.visible = false;
+  paper.add(spread);
+  for (const sign of [-1, 1]) {
+    const page = newspaperPage(sign < 0 ? 'Newspaper left page' : 'Newspaper right page', .29, .36, sign < 0);
+    page.position.x = sign * .145;
+    page.rotation.z = sign * .14;
+    spread.add(page);
+  }
+  const leftHand = dad.rig.sockets.get('leftHand');
+  const rightHand = dad.rig.sockets.get('rightHand');
+  const leftPoint = new THREE.Vector3();
+  const rightPoint = new THREE.Vector3();
   const biscuit = handProp(THREE, child, 'Held snack', [.11, .039, .084], 0xd9a263);
   const spoon = handProp(THREE, mom, 'Cooking spoon', [.046, .04, .34], 0xb08055);
   const plate = handProp(THREE, mom, 'Held plate', null, 0xf5e7cf, new THREE.CylinderGeometry(.112, .09, .027, 12));
@@ -128,11 +158,21 @@ export function createKitchenResidents(THREE, options) {
     joint(dad, 'rightElbow').rotation.x -= (pickup ? .18 : .89) * blend;
     joint(dad, 'head').rotation.x += .23 * blend;
     if (pickup) joint(dad, 'chest').rotation.x += .27 * blend;
-    if (use?.kind === 'newspaper') {
+    const opened = use?.kind === 'newspaper';
+    if (opened) {
       joint(dad, 'leftShoulder').rotation.x -= .65 * blend;
       joint(dad, 'leftElbow').rotation.x -= .86 * blend;
       joint(dad, 'head').rotation.y += .1 * Math.sin(use.time * 1.3) * blend;
     }
+    rightHand.getWorldPosition(rightPoint);
+    if (opened) rightPoint.lerp(leftHand.getWorldPosition(leftPoint), .5);
+    paper.position.copy(dad.visual.worldToLocal(rightPoint));
+    paper.position.y += .042;
+    paper.position.z += opened ? .105 : .07;
+    paper.rotation.x = opened ? -.48 : -.18;
+    folded.visible = !opened;
+    spread.visible = opened;
+    spread.scale.x = .58 + .42 * blend;
   });
   extendPose(child, use => {
     sip(child, childGlass, use);

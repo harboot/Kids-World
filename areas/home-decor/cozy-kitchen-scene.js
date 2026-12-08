@@ -1,3 +1,5 @@
+import { playBedroomSound } from './bedroom-audio.js';
+import { createKitchenSpill } from './kitchen-spill.js';
 import { buildKitchenExtinguisher } from './kitchen-fire.js';
 import { createRoomCameras } from '../../core/room/cctv.js';
 import { createKitchenResidents } from './kitchen-residents.js';
@@ -34,6 +36,19 @@ export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue, s
     onUse: station => residents.request(station),
     onChange: station => residents.cancel(station),
   });
+  const spill = createKitchenSpill(THREE, {
+    scene, template, placement, reducedMotion, mat: furniture.stations.find(station => station.id === 'doormat').object,
+  });
+  const fixtures = [
+    { id: 'door', object: room.doorway, toggle: room.toggleDoor },
+    { id: 'curtains', object: room.windowAssembly, toggle: room.toggleCurtains },
+  ].map(({ id, object, toggle }) => ({
+    id, object, sceneId: template.config.id, silent: true,
+    onTap() {
+      toggle();
+      playBedroomSound(playCue, id, object);
+    },
+  }));
   const mount = createWallMount(THREE, { scene, sceneId: template.config.id, planeZ: -roomLayout.depth / 2 + .01 });
   mount.mount({
     id: 'spice-shelf', name: 'Spice Shelf', horizontal: -1.35, height: 2.32, span: 1.08, vertical: .35,
@@ -63,18 +78,25 @@ export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue, s
 
   const kitchen = template.complete({
     ...furniture,
-    tapTargets: [...furniture.tapTargets, ...wall.tapTargets, ...cameras],
+    tapTargets: [...furniture.tapTargets, ...wall.tapTargets, ...fixtures, ...cameras, spill.tapTarget],
     dragTargets: [...furniture.dragTargets, ...wall.dragTargets],
     dropZones: [...furniture.dropZones, ...wall.dropZones],
     tapGuide: true,
-    captureState: () => ({ furniture: furniture.captureState(), residents: residents.captureState() }),
+    captureState: () => ({
+      furniture: furniture.captureState(), residents: residents.captureState(), spill: spill.captureState(),
+      doorOpen: room.doorOpen, curtainsClosed: room.curtainsClosed,
+    }),
     restoreState(state) {
       furniture.restoreState(state?.furniture);
       residents.restoreState(state?.residents);
+      spill.restoreState(state?.spill);
+      room.setDoor(Boolean(state?.doorOpen));
+      room.setCurtains(Boolean(state?.curtainsClosed));
     },
     update(dt, viewer) {
       furniture.update(dt);
       residents.update(dt, viewer);
+      spill.update(dt);
       room.setEnclosed(isSceneRide());
       wall.showMount(room.enclosure.visible ? null : objectQueue[getQueueIndex(objectQueue)]?.id);
     },
