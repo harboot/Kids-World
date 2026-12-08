@@ -1,5 +1,5 @@
 {
-  "version": "ba15732306b421b3688ed2ee5844300d6107ecfae11aa47beb7e7272bdf820b7",
+  "version": "42f146920278cc3e8d3623415ba90e1c1ae9e20427c992ff32d81ea2f6e2b263",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "92d302956baf06cd463ee78e12be088115b49bcad86395a8b13eca2fa4dfee76"
+      "revision": "b1d6e8c9ba7b43ad18b618a5e87f12ed8747d111afb893cfeed1e1c0b7ba9d22"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -198,6 +198,10 @@
       "revision": "8068317f7d37940dfd38a65e44c26e9352fdf022bf0ea2e33b7a32f045232bbc"
     },
     {
+      "path": "./areas/home-decor/bedroom-audio.js",
+      "revision": "1980d578a8d5b5f85366fc9a6f667826a0e16c1c834574305f3864cc12e3a583"
+    },
+    {
       "path": "./areas/home-decor/bedroom-bubbles.js",
       "revision": "08f7fabb9f833b5f2e683f5c37e5ac49df2df275b134c2b2858cb1822f02432d"
     },
@@ -219,11 +223,11 @@
     },
     {
       "path": "./areas/home-decor/bedroom-residents.js",
-      "revision": "caf419b7e30a9336c2e0f893c88785b06c8c8a836fa76c43c7631ee749f2457a"
+      "revision": "8071603b46f9580120f3966d3b8f794050379dce91f98eb4a5e7a0dc43de223f"
     },
     {
       "path": "./areas/home-decor/cozy-bedroom-scene.js",
-      "revision": "e63f1eedd107868490805f5ece060dd81ad3eafe9cf6c515d8179ca98c2b1130"
+      "revision": "8c8fc884b108af8503873b8b6f0d9a2ed674366bfbb2a2bb94375bbd6953a1cf"
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",

@@ -10,9 +10,9 @@ import { areas } from '../game.js';
 import { createCozyBedroomScene } from '../areas/home-decor/cozy-bedroom-scene.js';
 import { createObjectQueue } from '../core/object-queue.js';
 
-function bedroom(reducedMotion = () => true) {
+function bedroom(reducedMotion = () => true, playCue) {
   const scene = new THREE.Scene();
-  const room = createCozyBedroomScene({ THREE, scene, reducedMotion });
+  const room = createCozyBedroomScene({ THREE, scene, reducedMotion, playCue });
   const queue = createObjectQueue(room.objectQueue);
   while (queue.current) {
     assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
@@ -155,7 +155,8 @@ test('the sleeptime blanket covers the child and clears once the bed is moved', 
 });
 
 test('the child picks up the bubble toy, turns, blows bubbles, and returns it before the cabinet closes', () => {
-  const { room, target, scene } = bedroom();
+  const cues = [];
+  const { room, target, scene } = bedroom(() => true, notes => cues.push(notes));
   const child = scene.getObjectByName('Child');
   const cabinet = target('nightstand').object;
   const door = cabinet.getObjectByName('Bubble cabinet door');
@@ -174,9 +175,11 @@ test('the child picks up the bubble toy, turns, blows bubbles, and returns it be
   assert.ok(toy.visible && !stored.visible);
   assert.ok(facingCabinet() > 0.88);
   assert.equal(bubbles(), 0);
+  assert.equal(cues.length, 1);
   tick(145);
   assert.ok(facingCabinet() < -0.94);
   assert.ok(bubbles() >= 4);
+  assert.ok(cues.length > 1);
   tick(207);
   assert.ok(facingCabinet() > 0.94);
   assert.ok(toy.visible);
@@ -185,8 +188,10 @@ test('the child picks up the bubble toy, turns, blows bubbles, and returns it be
   assert.equal(toy.visible, false);
   assert.equal(stored.visible, true);
   assert.equal(door.rotation.y, 0);
+  const finishedCues = cues.length;
   tick(160);
   assert.equal(bubbles(), 0);
+  assert.equal(cues.length, finishedCues);
 });
 
 test('the bedroom waits for Play and finishes its own five-second opening', () => {
@@ -318,18 +323,19 @@ test('the train starts and stops, and the music box opens without replaying audi
   const stop = engine.position.clone();
   room.update(0.2);
   assert.ok(engine.position.equals(stop));
+  assert.equal(cues, 2);
   const box = find('music-box');
   const dancer = box.object.getObjectByName('Music box dancer');
   box.onTap();
   room.update(0.15);
   assert.ok(dancer.visible && dancer.rotation.y > 0);
-  assert.equal(cues, 1);
+  assert.equal(cues, 3);
   const saved = room.captureState();
   box.onTap();
   assert.equal(dancer.visible, false);
   room.restoreState(saved);
   assert.equal(dancer.visible, true);
-  assert.equal(cues, 1);
+  assert.equal(cues, 3);
 });
 
 for (const reduced of [false, true]) {
@@ -376,4 +382,26 @@ test('cabinet supports any one of the four small objects, rejecting a second unt
     assert.ok(surface.onDrop(object, { point: new THREE.Vector3(0, 0, 2) }));
     assert.equal(object.object.position.y, 0);
   }
+});
+
+test('bedroom score and furniture cues use the shared audio bus and current object height', () => {
+  const scene = new THREE.Scene();
+  const cues = [];
+  const room = createCozyBedroomScene({ THREE, scene, playCue: (notes, source) => cues.push({ notes, source }) });
+  assert.ok(room.music.bars.length >= 8);
+  const queue = createObjectQueue(room.objectQueue);
+  const find = id => room.tapTargets.find(target => target.id === id);
+  assert.equal(find('space-rocket').onTap(), false);
+  assert.equal(cues.length, 0);
+  while (queue.current) assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
+  for (const id of ['bedside-lamp', 'wobble-penguin', 'space-rocket']) {
+    const target = find(id);
+    target.object.position.y = .8;
+    target.onTap();
+    assert.ok(target.silent);
+    assert.ok(Math.abs(cues.at(-1).source.eyeY - 1.2) < 1e-6);
+    assert.ok(cues.at(-1).notes.length);
+    target.object.position.y = 0;
+  }
+  assert.equal(cues.length, 3);
 });

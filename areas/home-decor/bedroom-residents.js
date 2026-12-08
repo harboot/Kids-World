@@ -1,3 +1,4 @@
+import { playBedroomSound } from './bedroom-audio.js';
 import { createBedroomBubbles } from './bedroom-bubbles.js';
 import { createResidentEngine } from '../../core/room/resident-engine.js';
 import { createHomeDecorCat, createHomeDecorChild } from './living-room-residents.js';
@@ -28,6 +29,7 @@ export function createBedroomResidents(THREE, options) {
   let outfit = 0;
   let hasBubbleToy = false;
   let blowing = false;
+  let bubbleSoundCooldown = 0;
   const bed = options.stations.find(station => station.id === 'bed').object;
   const neatBedding = bed.getObjectByName('Neat bedding');
   const messyBedding = bed.getObjectByName('Messy bedding');
@@ -99,7 +101,15 @@ export function createBedroomResidents(THREE, options) {
     blanket.visible = tucked;
     fold.visible = tucked;
     storedToy.visible = !hasBubbleToy;
-    updateBubbles(blowing && heldToy.visible, dt);
+    const spraying = blowing && heldToy.visible;
+    updateBubbles(spraying, dt);
+    if (spraying) {
+      bubbleSoundCooldown -= dt;
+      if (bubbleSoundCooldown <= 0) {
+        playBedroomSound(options.playCue, 'bubbles', child);
+        bubbleSoundCooldown = .85;
+      }
+    } else bubbleSoundCooldown = 0;
   };
   return residents;
 }
