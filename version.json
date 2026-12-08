@@ -1,5 +1,5 @@
 {
-  "version": "8f8853cc9b19e8c0dc2c69b3bfe3a6035ecd095d82cf9561cb3f7a50bde24c02",
+  "version": "0757f30a33c781c2ef5e64fd68c2af1436f1170394d21632756c4dcdfc2a0291",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "9db2a10428bc540b6ba0cfb3f3abfb39490ab70206ac059cc0b5976ba23dde0a"
+      "revision": "6ae47de64ee8c252a8937c2ee0b9470d9f059062060043ffc7331ab668d95176"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -231,7 +231,7 @@
     },
     {
       "path": "./areas/home-decor/cozy-kitchen-scene.js",
-      "revision": "d460b58ff0dee54db3b602e15f9da8529ef4dbed588cfec952da83e4632adee8"
+      "revision": "af9d070237fe1a0942d98544baf02ef0be70e7bf7ea0ebd5e0cdd65b4ce8347a"
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
@@ -247,7 +247,11 @@
     },
     {
       "path": "./areas/home-decor/kitchen-furniture.js",
-      "revision": "24856fc1a6b6bda118dc763870bac0128e326ff187ad141b021566ebd18fe029"
+      "revision": "8b442b82cc5d3be7fc2b83c7dabdac33f1157ed96558d89799eb8ade407de1c3"
+    },
+    {
+      "path": "./areas/home-decor/kitchen-residents.js",
+      "revision": "dfb11d9460103682cf25083e82c3c1981552034196c952f4a3725659a4195603"
     },
     {
       "path": "./areas/home-decor/living-room-activities.js",
@@ -267,7 +271,7 @@
     },
     {
       "path": "./areas/home-decor/living-room-residents.js",
-      "revision": "f64e83caf185c9d4f607a51c087fe56439e5bd804cf964e60e20c00128487dd7"
+      "revision": "f4d8f95a039a2255131ebaade975f2ff186915f567dc2b4029960a02fad789eb"
     },
     {
       "path": "./areas/home-decor/living-room-walls.js",
@@ -503,7 +507,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "1fc61b0a900e0a73988fc5aaff8396aaf9b49808bf40cd114996b8871b2f7d88"
+      "revision": "402d62a8b289ab6289c171afea6ab999c3434bd3837ce028fd2b9f1eda590714"
     },
     {
       "path": "./core/room/activity-library.js",
@@ -531,11 +535,11 @@
     },
     {
       "path": "./core/room/resident-animations.js",
-      "revision": "976e159c8c147dd3bc44b513d0a7de518a3b9435291563f2741c28352991ad8c"
+      "revision": "9fefe750169f5f93236216b745060aca3a97e86c3e0f232c3cc9e959651b8b08"
     },
     {
       "path": "./core/room/resident-engine.js",
-      "revision": "3825a2b6ae8654fe48f0cb98df699eec63f3f523058f41a0c0d53852d73f9d1e"
+      "revision": "86a7412ba39d6cbd9e0b7a092195f21f41642725624f7dd983f11c42e25e5ddf"
     },
     {
       "path": "./core/room/room-engine.js",

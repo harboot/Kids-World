@@ -41,7 +41,7 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
     name: 'Resident contact shadows', color: 0x6d4835, opacity: 0.26,
   });
 
-  const { endActivity, cancel, request, updateActivity } = createActivityEngine(THREE, { actors, activities, navigator, motion, stop, reducedMotion });
+  const { endActivity, cancel, request, requestAction, updateActivity } = createActivityEngine(THREE, { actors, activities, navigator, motion, stop, reducedMotion });
 
   function stop(actor, pause) {
     actor.goal = null;
@@ -101,7 +101,7 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
       }
       shadows.update();
     },
-    request, cancel,
+    request, requestAction, cancel,
     captureState() {
       return actors.map(({ root, waypoint }) => ({ x: root.position.x, z: root.position.z, yaw: root.rotation.y, waypoint }));
     },

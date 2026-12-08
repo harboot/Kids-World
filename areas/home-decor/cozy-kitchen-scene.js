@@ -1,3 +1,4 @@
+import { createKitchenResidents } from './kitchen-residents.js';
 import { createObjectPlacement } from '../../core/object-placement.js';
 import { createWallMount } from '../../core/room/wall-mount.js';
 import { getQueueIndex } from '../../core/scene-state.js';
@@ -7,7 +8,7 @@ import { createRoomSurroundings } from '../../core/room/room-surroundings.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { roomCamera, roomLayout } from './room-layout.js';
 
-export function createCozyKitchenScene({ THREE, scene, reducedMotion }) {
+export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue }) {
   scene.background = new THREE.Color(0xeee8f1);
   const daylight = new THREE.DirectionalLight(0xffeedb, 2.1);
   daylight.position.set(3, 8, 5);
@@ -28,6 +29,11 @@ export function createCozyKitchenScene({ THREE, scene, reducedMotion }) {
   const placement = createObjectPlacement(THREE, template.constrainPosition);
   const furniture = createKitchenFurniture(THREE, {
     scene, floor: room.floor, template, placement, reducedMotion, floorId: 'kitchen-floor',
+    onUse: station => residents.request(station),
+    onChange: station => residents.cancel(station),
+  });
+  const residents = createKitchenResidents(THREE, {
+    scene, template, placement, reducedMotion, playCue, stations: furniture.stations,
   });
   const mount = createWallMount(THREE, { scene, sceneId: template.config.id, planeZ: -roomLayout.depth / 2 + .01 });
   mount.mount({
@@ -41,8 +47,15 @@ export function createCozyKitchenScene({ THREE, scene, reducedMotion }) {
     tapTargets: [...furniture.tapTargets, ...wall.tapTargets],
     dragTargets: [...furniture.dragTargets, ...wall.dragTargets],
     dropZones: [...furniture.dropZones, ...wall.dropZones],
-    update(dt) {
+    tapGuide: true,
+    captureState: () => ({ furniture: furniture.captureState(), residents: residents.captureState() }),
+    restoreState(state) {
+      furniture.restoreState(state?.furniture);
+      residents.restoreState(state?.residents);
+    },
+    update(dt, viewer) {
       furniture.update(dt);
+      residents.update(dt, viewer);
       wall.showMount(objectQueue[getQueueIndex(objectQueue)]?.id);
     },
   });
