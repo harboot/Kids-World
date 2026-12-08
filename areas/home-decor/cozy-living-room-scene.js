@@ -83,7 +83,14 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion }) {
   rearWall('Window wall right', windowRight, halfWidth, 0, wallHeight);
   rearWall('Window wall below sill', windowLeft, windowRight, 0, sill);
   rearWall('Window wall above header', windowLeft, windowRight, header, wallHeight);
-  box('Side wall', [wallThickness, wallHeight, depth + wallThickness], [leftX, wallHeight / 2, -wallThickness / 2], cream);
+  const doorZ = -0.72;
+  const doorStart = doorZ - 0.59, doorEnd = doorZ + 0.59;
+  function sideWall(name, z1, z2, y, height) {
+    box(name, [wallThickness, height, z2 - z1], [leftX, y, (z1 + z2) / 2], cream);
+  }
+  sideWall('Side wall behind doorway', -halfDepth - wallThickness, doorStart, wallHeight / 2, wallHeight);
+  sideWall('Side wall in front of doorway', doorEnd, halfDepth, wallHeight / 2, wallHeight);
+  sideWall('Side wall above doorway', doorStart, doorEnd, (2.42 + wallHeight) / 2, wallHeight - 2.42);
 
   box('Window backdrop', [windowWidth, header - sill, 0.035], [windowX, (header + sill) / 2, rearZ - 0.065], 0xb7dbe2);
   for (const x of [windowLeft, windowX, windowRight]) {
@@ -94,22 +101,36 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion }) {
   }
   box('Window ledge', [windowWidth + 0.2, 0.09, 0.25], [windowX, sill - 0.04, -halfDepth + 0.07], trim);
   box('Curtain rail', [windowWidth + 0.62, 0.07, 0.07], [windowX, 2.84, -halfDepth + 0.22], 0xa67557);
-  for (const edge of [windowLeft, windowRight]) {
+  const curtains = new THREE.Group();
+  curtains.name = 'Window curtains';
+  room.add(curtains);
+  const curtainPanels = [windowLeft, windowRight].map(edge => {
+    const panel = new THREE.Group();
+    panel.position.x = edge;
+    curtains.add(panel);
     for (let fold = -2; fold <= 2; fold++) {
-      box('Curtain pleat', [0.079, 1.56, 0.065],
-        [edge + fold * 0.076, 2.02, -halfDepth + 0.25 + 0.018 * (fold % 2)],
+      const pleat = box('Curtain pleat', [0.079, 1.56, 0.065],
+        [fold * 0.076, 2.02, -halfDepth + 0.25 + 0.018 * (fold % 2)],
         fold % 2 === 0 ? 0xe8ba9e : 0xdca88d);
+      panel.add(pleat);
     }
-  }
+    return panel;
+  });
 
-  const doorZ = -0.72;
-  box('Door frame header', [0.115, 0.11, 1.39], [-halfWidth + 0.055, 2.45, doorZ], trim);
+  const doorway = new THREE.Group();
+  doorway.name = 'Doorway';
+  room.add(doorway);
+  doorway.add(box('Door frame header', [0.115, 0.11, 1.39], [-halfWidth + 0.055, 2.45, doorZ], trim));
   for (const z of [doorZ - 0.64, doorZ + 0.64]) {
-    box('Door frame upright', [0.115, 2.45, 0.1], [-halfWidth + 0.055, 1.225, z], trim);
+    doorway.add(box('Door frame upright', [0.115, 2.45, 0.1], [-halfWidth + 0.055, 1.225, z], trim));
   }
-  box('Door panel', [0.065, 2.37, 1.18], [-halfWidth + 0.055, 1.185, doorZ], 0xc39271);
-  box('Recessed door detail', [0.023, 1.65, 0.84], [-halfWidth + 0.097, 1.35, doorZ], 0xd1a181);
-  box('Door handle', [0.058, 0.055, 0.14], [-halfWidth + 0.135, 1.05, doorZ + 0.43], 0x9b774a);
+  const door = new THREE.Group();
+  door.name = 'Living room door';
+  door.position.set(-halfWidth + 0.055, 0, doorStart);
+  doorway.add(door);
+  door.add(box('Door panel', [0.065, 2.37, 1.18], [0, 1.185, 0.59], 0xc39271));
+  door.add(box('Recessed door detail', [0.023, 1.65, 0.84], [0.042, 1.35, 0.59], 0xd1a181));
+  door.add(box('Door handle', [0.058, 0.055, 0.14], [0.08, 1.05, 1.02], 0x9b774a));
   box('Rear baseboard', [width, 0.13, 0.07], [0, 0.065, -halfDepth + 0.035], trim);
   for (const [start, end] of [[-halfDepth, doorZ - 0.69], [doorZ + 0.69, halfDepth]]) {
     box('Side baseboard', [0.07, 0.13, end - start],
@@ -134,20 +155,47 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion }) {
     },
   });
 
+  let curtainsClosed = false, doorOpen = false;
+  function setCurtains(closed) {
+    curtainsClosed = closed;
+    curtainPanels.forEach((panel, i) => {
+      panel.scale.x = closed ? windowWidth / (2 * 0.38) + 0.02 : 1;
+      panel.position.x = closed ? windowX + (i ? 1 : -1) * windowWidth / 4 : (i ? windowRight : windowLeft);
+    });
+  }
+  function setDoor(open) {
+    doorOpen = open;
+    // The doorway opens away from the playable floor.
+    door.rotation.y = open ? -Math.PI * 0.43 : 0;
+  }
+  const fixtures = [
+    { id: 'curtains', object: curtains, onTap: () => setCurtains(!curtainsClosed) },
+    { id: 'door', object: doorway, onTap: () => setDoor(!doorOpen) },
+  ].map(fixture => ({ ...fixture, sceneId: template.config.id }));
   const placement = createObjectPlacement(THREE, template.constrainPosition);
-  const furniture = createLivingRoomFurniture(THREE, { scene, floor, template, placement, reducedMotion });
-  const residents = createLivingRoomResidents(THREE, { scene, template, placement, reducedMotion });
+  const furniture = createLivingRoomFurniture(THREE, {
+    scene, floor, template, placement, reducedMotion,
+    onUse: station => residents.request(station),
+    onChange: station => residents.cancel(station),
+  });
+  const residents = createLivingRoomResidents(THREE, {
+    scene, template, placement, reducedMotion, stations: furniture.stations,
+  });
   return {
     ...template.complete({
       ...furniture,
+      tapTargets: [...furniture.tapTargets, ...fixtures],
+      tapGuide: true,
       update(dt, viewer) {
         furniture.update(dt);
         residents.update(dt, viewer);
       },
-      captureState: residents.captureState,
+      captureState: () => ({ furniture: furniture.captureState(), residents: residents.captureState(), curtainsClosed, doorOpen }),
       restoreState(state) {
-        furniture.restoreState();
-        residents.restoreState(state);
+        setCurtains(!!state?.curtainsClosed);
+        setDoor(!!state?.doorOpen);
+        furniture.restoreState(state?.furniture);
+        residents.restoreState(state?.residents);
       },
     }),
     floor,

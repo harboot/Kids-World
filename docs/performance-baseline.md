@@ -683,3 +683,18 @@ CPU-only benchmark of the assembled room (five builds, 1,500 update
 samples): 337 visible meshes, 19,904 triangles, 43 geometries, 72 materials.
 Median build 6.283 ms, median update 0.013 ms, P95 update 0.031 ms,
 median unload 0.976 ms. Browser visual and mobile GPU checks are pending.
+
+### Home Decor — furniture interactions
+
+Residents reuse indoor routing and their distance-gated pose updates for
+furniture activities. Each activity reserves one station and releases it
+on completion, movement, rotation, or an unreachable approach. Lamps,
+screens, and fixtures change their existing model state, while carried
+props stay allocated but hidden outside their pose. The fixed room uses
+native frustum culling and the existing batched shadows.
+
+CPU-only assembled-room benchmark (five builds, 1,500 update samples):
+345 initially visible meshes, 20,000 initially visible triangles, 0.016
+ms median update and 0.042 ms P95. This is the default benchmark layout,
+not a measurement of a lamp-lit or fully active frame. Browser visuals
+and mobile GPU timings remain unverified.

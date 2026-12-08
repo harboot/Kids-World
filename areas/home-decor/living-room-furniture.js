@@ -3,7 +3,7 @@ import { createSoftShadows } from '../../core/soft-shadows.js';
 const quarterTurn = Math.PI / 2;
 const turnDuration = 0.25;
 
-export function createLivingRoomFurniture(THREE, { scene, floor, template, placement, reducedMotion = () => false }) {
+export function createLivingRoomFurniture(THREE, { scene, floor, template, placement, reducedMotion = () => false, onUse, onChange }) {
   const geometry = {
     box: new THREE.BoxGeometry(),
     cylinder: new THREE.CylinderGeometry(0.5, 0.5, 1, 16),
@@ -38,12 +38,14 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
     object.position.set(home[0], 0, home[1]);
     const model = new THREE.Group();
     object.add(model);
-    build(model);
+    const effect = build(model);
     scene.add(object);
     const [halfX, halfZ] = footprint;
     const currentFootprint = { halfX, halfZ };
     const sweep = Math.hypot(halfX, halfZ);
     let elapsed = turnDuration;
+    let moving = false;
+    const station = { id, object, model, available: () => object.visible && !moving && elapsed >= turnDuration };
     const settled = object.position.clone();
     const collisionPositions = [object.position];
     if (solid) placement.register(object, currentFootprint, () => collisionPositions);
@@ -83,6 +85,7 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
       const animate = !reducedMotion() && position.equals(object.position) &&
         constrain(position.clone(), sweepSize).equals(position) &&
         (!solid || placement.free(object, position, sweepSize));
+      onChange(station);
       object.position.copy(position);
       object.rotation.y = next * quarterTurn;
       Object.assign(currentFootprint, size);
@@ -92,17 +95,37 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
       object.updateMatrixWorld(true);
       return true;
     }
+    if (effect) {
+      station.on = false;
+      station.toggle = () => {
+        station.on = !station.on;
+        effect(station.on);
+        return station.on;
+      };
+    }
     const target = {
       id, sceneId: template.config.id, object, dragSurface: floor, constrainPosition,
       enabled: () => !rotating,
       onDragState(dragging) {
-        if (dragging) settled.copy(object.position);
+        moving = dragging;
+        if (dragging) {
+          settled.copy(object.position);
+          onChange(station);
+        }
         collisionPositions[0] = dragging ? settled : object.position;
       },
     };
-    const tapTarget = { id, sceneId: template.config.id, object, silent: true, onTap() {}, onRotate: rotate, enabled: target.enabled };
+    const tapTarget = {
+      id, sceneId: template.config.id, object, silent: true, onRotate: rotate, enabled: target.enabled,
+      onTap() {
+        if (!station.available()) return;
+        const switchedOff = station.toggle?.() === false;
+        if (switchedOff) onChange(station);
+        else onUse(station);
+      },
+    };
     entries.push({
-      target, tapTarget, resolve,
+      target, tapTarget, resolve, station,
       shadow: shadow ? { object, rx: halfX, rz: halfZ, getYaw: () => object.rotation.y + model.rotation.y } : null,
       syncRotation() {
         const turn = turnIndex();
@@ -166,7 +189,16 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
     }
     box(root, 0x3c3b44, [0.53, 0.06, 0.31], [0, 0.59, 0]);
     box(root, 0x343842, [1.25, 0.69, 0.1], [0, 0.96, -0.02]);
-    box(root, 0x6e8e9a, [1.14, 0.56, 0.015], [0, 0.975, 0.034]);
+    const screen = box(root, 0x6e8e9a, [1.14, 0.56, 0.015], [0, 0.975, 0.034]);
+    const picture = new THREE.Group();
+    picture.name = 'TV picture';
+    root.add(picture);
+    box(picture, 0x87b6cb, [1.11, 0.53, 0.012], [0, 0.975, 0.05]);
+    circle(picture, 0xe5cc71, [0.19, 0.011, 0.19], [0.33, 1.1, 0.063]).rotation.x = Math.PI / 2;
+    box(picture, 0x799d78, [1.11, 0.16, 0.012], [0, 0.796, 0.064]);
+    const show = on => { screen.visible = !on; picture.visible = on; };
+    show(false);
+    return show;
   });
   item('bookshelf', 'Bookshelf', [3.43, -2.34], [0.56, 0.33], root => {
     box(root, darkWood, [1.09, 1.63, 0.07], [0, 0.815, -0.285]);
@@ -186,8 +218,19 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
   item('floor-lamp', 'Floor Lamp', [2.15, -2.18], [0.3, 0.3], root => {
     circle(root, darkWood, [0.47, 0.09, 0.47], [0, 0.045, 0]);
     circle(root, 0xb08a59, [0.07, 1.34, 0.07], [0, 0.71, 0]);
-    part(root, 'shade', cream, [0.56, 0.38, 0.56], [0, 1.35, 0]);
+    const shade = part(root, 'shade', cream, [0.56, 0.38, 0.56], [0, 1.35, 0]);
+    shade.material = shade.material.clone();
+    const glow = new THREE.PointLight(0xffce82, 2.1, 3.5);
+    glow.position.set(0, 1.1, 0);
+    root.add(glow);
     circle(root, 0xd1ab78, [0.09, 0.065, 0.09], [0, 1.555, 0]);
+    const show = on => {
+      glow.visible = on;
+      shade.material.emissive.setHex(on ? 0xd89137 : 0);
+      shade.material.emissiveIntensity = on ? 0.45 : 0;
+    };
+    show(false);
+    return show;
   });
   item('houseplant', 'Houseplant', [3.53, -0.96], [0.43, 0.43], root => {
     part(root, 'pot', 0xbb7455, [0.53, 0.42, 0.53], [0, 0.21, 0]);
@@ -203,14 +246,27 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
       leaf.rotation.set(0.37, angle, -0.31);
     }
   });
-  item('sideboard', 'Small Cabinet', [-2.9, -2.36], [0.49, 0.32], root => {
+  item('sideboard', 'Small Cabinet', [-2.9, -2.36], [0.49, 0.42], root => {
     feet(root, 0.75, 0.45);
-    box(root, oak, [0.93, 0.7, 0.57], [0, 0.46, 0]);
+    box(root, darkWood, [0.9, 0.7, 0.06], [0, 0.46, -0.255]);
+    for (const x of [-0.44, 0.44]) box(root, oak, [0.06, 0.7, 0.57], [x, 0.46, 0]);
+    for (const y of [0.151, 0.44]) box(root, oak, [0.88, 0.07, 0.57], [0, y, 0]);
+    box(root, cream, [0.27, 0.15, 0.22], [-0.18, 0.57, 0]);
+    box(root, coral, [0.24, 0.2, 0.22], [0.19, 0.285, 0]);
     box(root, darkWood, [0.97, 0.075, 0.61], [0, 0.842, 0]);
-    for (const x of [-0.22, 0.22]) {
-      box(root, green, [0.41, 0.57, 0.035], [x, 0.47, 0.3]);
-      box(root, cream, [0.04, 0.13, 0.033], [x * 0.37, 0.5, 0.326]);
-    }
+    const doors = [-1, 1].map(side => {
+      const hinge = new THREE.Group();
+      hinge.position.set(side * 0.425, 0, 0.3);
+      root.add(hinge);
+      box(hinge, green, [0.41, 0.57, 0.035], [-side * 0.205, 0.47, 0]);
+      box(hinge, cream, [0.04, 0.13, 0.033], [-side * 0.344, 0.5, 0.026]);
+      return hinge;
+    });
+    // Slide one panel across the other, so toggling cannot swing into the walkway.
+    return on => {
+      doors[0].position.x = on ? -0.014 : -0.425;
+      doors[0].position.z = on ? 0.369 : 0.3;
+    };
   });
   item('toy-basket', 'Toy Basket', [-2.89, 1.6], [0.41, 0.35], root => {
     box(root, darkWood, [0.75, 0.11, 0.62], [0, 0.055, 0]);
@@ -235,7 +291,7 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
       box(root, green, [0.54, 0.085, 0.73], [side * 0.241, 0.75, 0]).rotation.z = side * -0.49;
     }
   });
-  item('rocking-chair', 'Rocking Chair', [-1.8, 1.9], [0.43, 0.62], root => {
+  item('rocking-chair', 'Rocking Chair', [-1.8, 1.52], [0.43, 0.62], root => {
     for (const side of [-1, 1]) {
       const x = side * 0.32;
       for (let i = -4; i <= 4; i++) {
@@ -260,8 +316,10 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
     object: floor,
     accepts: target => !rotating && byTarget.has(target),
     onDrop(target, { point }) {
-      const result = byTarget.get(target)?.resolve(point);
+      const entry = byTarget.get(target);
+      const result = entry?.resolve(point);
       if (!result) return false;
+      onChange(entry.station);
       target.object.position.copy(result);
       return true;
     },
@@ -286,8 +344,12 @@ export function createLivingRoomFurniture(THREE, { scene, floor, template, place
       for (const entry of entries) entry.update(dt);
       shadows.update();
     },
-    captureState: () => null,
-    restoreState() {
+    stations: entries.map(({ station }) => station),
+    captureState: () => entries.filter(({ station }) => station.on).map(({ station }) => station.id),
+    restoreState(active = []) {
+      for (const { station } of entries) {
+        if (station.toggle && station.on !== active.includes(station.id)) station.toggle();
+      }
       // CORE has already restored the queued roots' quaternions.
       for (const entry of entries) entry.syncRotation();
       shadows.update();
