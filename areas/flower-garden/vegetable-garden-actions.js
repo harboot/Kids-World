@@ -149,17 +149,17 @@ export function addVegetableGardenActions(THREE,{inventory,startSceneRide,harves
       },{idle:idlePose,begin(){resetNodes(heads);return true;},settle(){resetNodes(rest);resetNodes(heads);for(const w of wings)resetNodes(w);}}));
     }
   }
-  // First-person viewpoint in front of the farmer's face. The existing
+  // Third-person viewpoint above and behind the farmer. The existing
   // ride controller handles smooth entry, exit, and cancellation.
   const farmer=inventory.farmer;
   tapTargets.push({id:'tap-vegetable-farmer',sceneId:'vegetable-garden',object:farmer,
     enabled:()=>farmer.visible&&typeof startSceneRide==='function',
     onTap:()=>startSceneRide?.({duration:14,transition:1.6,sample(eye,look){
       if(!farmer.visible)return false;
-      const yaw=farmer.rotation.y+(inventory.rig.joints.get('head')?.rotation.y??0);
+      const yaw=farmer.rotation.y;
       const x=Math.sin(yaw),z=Math.cos(yaw);
-      eye.set(farmer.position.x+x*.36,farmer.position.y+1.92,farmer.position.z+z*.36);
-      look.set(eye.x+x*5,eye.y-.7,eye.z+z*5);return true;
+      eye.set(farmer.position.x-x*4.0,farmer.position.y+3.45,farmer.position.z-z*4.0);
+      look.set(farmer.position.x+x*.95,farmer.position.y+1.05,farmer.position.z+z*.95);return true;
     }})===true});
   return {tapTargets,update(dt){for(const c of controllers)c.update(dt);},
     reset(){for(const c of controllers)c.reset();},

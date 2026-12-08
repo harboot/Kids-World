@@ -595,3 +595,17 @@ Build median 17.688 ms, update median 0.057 ms, P95 0.128 ms,
 unload median 1.506 ms. Full regression: 339 passed, 5 skipped, 0 failed;
 all 26 Scene 5 tests passed. Rendered device verification remains pending
 because no Chromium executable is installed in the local environment.
+
+### Vegetable Garden — farmer idle, watering and third-person ride
+
+The gardener scans left and right while idle; the watering pose eases
+through lift, tilt, flow and recovery. Twenty-four reusable droplets
+follow three curved streams and are hidden outside the flow phase.
+The existing CORE ride follows behind and above the farmer's body.
+Collision-first navigation and watering-triggered growth are unchanged.
+
+CPU-only benchmark (five builds, 1,500 idle samples): 250 visible meshes,
+59,398 visible triangles; 408 meshes and 119,404 triangles total.
+Build median 16.554 ms, update median 0.057 ms, P95 0.089 ms,
+unload median 1.914 ms. All 27 Scene 5 tests passed; full regression
+runs in GitHub Actions. Browser/device visual verification remains pending.
