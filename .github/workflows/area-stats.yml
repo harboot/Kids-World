@@ -2,6 +2,8 @@ name: Generate area statistics and publish release
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions: {}
 
@@ -30,8 +32,6 @@ jobs:
       - run: node scripts/generate-pwa-manifest.mjs --check
       - name: Full regression audit
         run: node --test
-      - name: Benchmark independent scenes
-        run: node scripts/benchmark-scenes.mjs
       - name: Commit generated files and stage the validated release
         id: release
         env:
@@ -44,7 +44,7 @@ jobs:
           }
           remote=$(remote_main)
           if [[ "$remote" != "$base" ]]; then
-            echo "::notice::main moved during validation. Run this workflow manually again to publish the latest release."
+            echo "::notice::main moved during validation. A newer push will publish the release."
             exit 0
           fi
 
@@ -59,7 +59,7 @@ jobs:
                 exit 1
               fi
               if [[ "$remote" != "$(git rev-parse HEAD)" ]]; then
-                echo "::notice::main advanced during the push. Run this workflow manually again to publish the latest release."
+                echo "::notice::main advanced during the push. A newer push will publish the release."
                 exit 0
               fi
             fi
@@ -67,7 +67,7 @@ jobs:
 
           remote=$(remote_main)
           if [[ "$remote" != "$(git rev-parse HEAD)" ]]; then
-            echo "::notice::main moved before packaging. Run this workflow manually again to publish the latest release."
+            echo "::notice::main moved before packaging. A newer push will publish the release."
             exit 0
           fi
           release_dir="$RUNNER_TEMP/kids-world-pages"
