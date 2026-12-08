@@ -1,0 +1,133 @@
+import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
+
+export function createKitchenFurniture(THREE, options) {
+  const { item, complete } = createFurniturePlacement(THREE, options);
+  const cube = new THREE.BoxGeometry();
+  const cylinder = new THREE.CylinderGeometry(.5, .5, 1, 12);
+  const fruit = new THREE.IcosahedronGeometry(.5, 1);
+  const materials = new Map();
+  function part(root, name, color, position, size, geometry = cube) {
+    if (!materials.has(color)) materials.set(color, new THREE.MeshStandardMaterial({ color, flatShading: true }));
+    const mesh = new THREE.Mesh(geometry, materials.get(color));
+    mesh.name = name;
+    mesh.position.set(...position);
+    mesh.scale.set(...size);
+    root.add(mesh);
+    return mesh;
+  }
+  const wood = 0xbf9670;
+  const cream = 0xf3dfc3;
+  const sage = 0x9fb9a3;
+  const metal = 0xbfcbd0;
+  const dark = 0x504a46;
+
+  function base(root, width, x = 0, z = 0, depth = .94) {
+    part(root, 'Cabinet base', sage, [x, .45, z], [width, .9, depth]);
+  }
+  function doors(root, width, count, x = 0, z = 0) {
+    const panel = width / count;
+    for (let i = 0; i < count; i++) {
+      const center = x - width / 2 + panel * (i + .5);
+      part(root, 'Cabinet door', 0xb3c9b3, [center, .46, z + .487], [panel - .065, .75, .035]);
+      part(root, 'Cabinet pull', wood, [center, .7, z + .52], [.17, .035, .032]);
+    }
+  }
+  function cabinet(id, name, home, furnish) {
+    item(id, name, home, [.61, .56], root => {
+      base(root, 1.12);
+      doors(root, 1.12, 1);
+      part(root, 'Countertop', cream, [0, .95, 0], [1.2, .1, 1.04]);
+      furnish(root);
+    });
+  }
+
+  item('dining-table', 'Small Dining Table', [0, 1.2], [.87, .65], root => {
+    for (const x of [-.69, .69]) for (const z of [-.47, .47]) {
+      part(root, 'Table leg', wood, [x, .4, z], [.105, .8, .105]);
+    }
+    part(root, 'Tabletop', wood, [0, .85, 0], [1.7, .1, 1.24]);
+    const paper = part(root, 'Folded newspaper', 0xf0e8d7, [-.42, .914, .04], [.51, .025, .39]);
+    paper.rotation.y = -.16;
+    for (const z of [-.075, -.02, .04, .1]) {
+      part(root, 'Print column', 0x918981, [-.42, .928, z], [.3, .003, .014]).rotation.y = -.16;
+    }
+    for (const [x, color] of [[-.03, 0x86a5ab], [.49, 0xd6a596]]) {
+      part(root, 'Coffee cup', color, [x, .983, -.32], [.19, .166, .19], cylinder);
+      part(root, 'Coffee', 0x664332, [x, 1.068, -.32], [.155, .008, .155], cylinder);
+      part(root, 'Cup handle', color, [x + .102, .987, -.32], [.075, .06, .05]);
+    }
+    part(root, 'Snack plate', 0xfff2dc, [.37, .923, .17], [.36, .046, .36], cylinder);
+    for (const [x, z] of [[.3, .13], [.4, .22], [.45, .12]]) {
+      part(root, 'Biscuit', 0xdca96d, [x, .961, z], [.083, .036, .074], cylinder);
+    }
+  });
+  for (const [id, x, color] of [['dining-chair-1', -1.35, sage], ['dining-chair-2', 1.35, 0xd3a78c]]) {
+    item(id, 'Dining Chair', [x, 1.35], [.4, .42], root => {
+      for (const legX of [-.27, .27]) for (const z of [-.29, .27]) {
+        part(root, 'Chair leg', wood, [legX, .25, z], [.075, .5, .075]);
+      }
+      part(root, 'Chair seat', color, [0, .51, 0], [.7, .1, .73]);
+      for (const backX of [-.27, .27]) part(root, 'Back support', wood, [backX, .8, -.31], [.075, .58, .075]);
+      part(root, 'Chair backrest', color, [0, 1.02, -.31], [.65, .24, .085]);
+    });
+  }
+
+  item('fridge', 'Fridge', [-3.55, -2.65], [.69, .67], root => {
+    part(root, 'Fridge body', 0xe5d3ba, [0, 1.05, 0], [1.34, 2.1, 1.16]);
+    for (const [name, y, height] of [['Fridge door', .72, 1.38], ['Freezer door', 1.75, .62]]) {
+      part(root, name, 0xf5e7cf, [0, y, .6], [1.28, height, .08]);
+      part(root, 'Fridge handle', wood, [.42, y + .12, .653], [.06, .25, .03]);
+    }
+  });
+  item('sink-cabinet', 'Double Cabinet with Sink', [2.4, -2.65], [.94, .56], root => {
+    base(root, 1.8);
+    doors(root, 1.8, 2);
+    for (const x of [-.731, .731]) part(root, 'Countertop side', cream, [x, .95, 0], [.378, .1, 1.04]);
+    for (const z of [-.445, .445]) part(root, 'Countertop rim', cream, [0, .95, z], [1.084, .1, .15]);
+    part(root, 'Sink basin', metal, [0, .915, 0], [1.08, .03, .74]);
+    part(root, 'Drain', dark, [0, .932, 0], [.09, .006, .09], cylinder);
+    part(root, 'Faucet stem', metal, [0, 1.15, -.44], [.07, .3, .07]);
+    part(root, 'Faucet spout', metal, [0, 1.3, -.31], [.07, .07, .31]);
+  });
+  cabinet('blender-cabinet', 'Cabinet with Blender', [-1.8, -2.65], root => {
+    part(root, 'Blender base', 0xd2a49c, [0, 1.09, -.03], [.4, .18, .38]);
+    part(root, 'Blender jar', 0xc5dadd, [0, 1.39, -.03], [.34, .42, .34], cylinder);
+    part(root, 'Blender lid', 0x8b9f9f, [0, 1.62, -.03], [.37, .055, .37], cylinder);
+    part(root, 'Blender handle', 0x8b9f9f, [.19, 1.42, -.03], [.08, .19, .07]);
+  });
+  cabinet('oven-cabinet', 'Cabinet with Oven', [-.5, -2.65], root => {
+    part(root, 'Oven body', metal, [0, 1.29, -.03], [.87, .58, .65]);
+    part(root, 'Oven glass', dark, [0, 1.27, .3], [.68, .36, .027]);
+    part(root, 'Oven handle', 0xe8d5bd, [0, 1.42, .329], [.53, .035, .035]);
+    part(root, 'Oven dial', cream, [.32, 1.52, .318], [.09, .06, .035]);
+  });
+  cabinet('stove-cabinet', 'Cabinet with Stove', [.8, -2.65], root => {
+    part(root, 'Stovetop', dark, [0, 1.038, 0], [.96, .076, .79]);
+    for (const x of [-.23, .23]) for (const z of [-.18, .18]) {
+      part(root, 'Stove burner', 0x817d77, [x, 1.085, z], [.26, .024, .26], cylinder);
+    }
+  });
+  item('corner-cabinet', 'Corner Cabinet with Fruit Basket', [-2.5, -.95], [.86, .82], root => {
+    base(root, 1.57, 0, -.31, .9);
+    base(root, .82, -.375, .4275, .575);
+    doors(root, .76, 1, -.375, .23);
+    part(root, 'Corner rear countertop', cream, [0, .95, -.33], [1.69, .1, .96]);
+    part(root, 'Corner return countertop', cream, [-.404, .95, .464], [.882, .1, .628]);
+    part(root, 'Woven fruit basket', 0xb28457, [-.38, 1.075, .17], [.49, .15, .45], cylinder);
+    for (const [x, z, color] of [[-.51, .11, 0xd56c54], [-.33, .1, 0xe5a749], [-.38, .28, 0xa9b965]]) {
+      part(root, 'Fruit', color, [x, 1.19, z], [.17, .18, .17], fruit);
+    }
+  });
+  return complete();
+}
+
+export function buildSpiceShelf(root, block, yaw) {
+  root.rotation.y = yaw;
+  block(root, 'Spice shelf board', 0xbf9670, [0, 0, .15], [1.25, .07, .3]);
+  for (const x of [-.46, .46]) block(root, 'Shelf bracket', 0x9d7754, [x, -.13, .07], [.075, .23, .14]);
+  for (const [x, color] of [[-.44, 0xb96d56], [-.15, 0xdfad62], [.14, 0xa9b878], [.43, 0xc3a084]]) {
+    block(root, 'Spice jar', color, [x, .149, .16], [.16, .22, .145]);
+    block(root, 'Jar lid', 0x715b48, [x, .274, .16], [.174, .04, .16]);
+  }
+  return () => {};
+}
