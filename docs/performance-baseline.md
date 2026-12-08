@@ -635,3 +635,13 @@ Build median 16.340 ms, update median 0.056 ms, P95 0.084 ms,
 unload median 1.581 ms. All 29 Scene 5 tests passed, including inspection
 and dry-crop priority, state restoration and all manual harvest variants.
 Browser/device visual verification remains pending.
+
+### Home Decor — Cozy Living Room shell
+
+Phase 1A registers one independent indoor scene. The raised fixed camera
+keeps the open front and rectangular floor in view across landscape ratios.
+Floorboards use one instanced mesh, and structural boxes share geometry and
+materials. Static meshes use native frustum culling. Animation distance
+gates and selective distance culling are inapplicable to this static room,
+whose whole floor and walls remain visible together. Browser/device visual
+verification and mobile frame timings are pending.

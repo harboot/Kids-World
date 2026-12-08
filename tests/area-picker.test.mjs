@@ -12,12 +12,12 @@ class Element extends EventTarget {
   replaceChildren(...children) { this.children = children; }
   setAttribute(name,value) { this.attributes.set(name,value); }
 }
-test('the picker lists only the active area with thumbnail and no mission badges', async () => {
+test('the picker lists both public areas with thumbnail and no mission badges', async () => {
   const list = new Element();
   list.ownerDocument = { createElement: () => new Element() };
   const selected = [];
   renderAreaList(list, { areas, current: 'flower-garden', select: id => selected.push(id) });
-  assert.equal(list.children.length, 1);
+  assert.equal(list.children.length, 2);
   const card = list.children[0];
   assert.equal(card.dataset.area, 'flower-garden');
   assert.equal(card.attributes.get('aria-current'), 'location');
@@ -25,5 +25,10 @@ test('the picker lists only the active area with thumbnail and no mission badges
   assert.equal(card.children[1].textContent, 'Flower Garden');
   assert.ok(card.children[0].src.endsWith('/flower-garden/flower-garden.jpg'));
   card.dispatchEvent(new Event('click'));
-  assert.deepEqual(selected, ['flower-garden']);
+  const homeDecor = list.children[1];
+  assert.equal(homeDecor.dataset.area, 'home-decor');
+  assert.equal(homeDecor.children[1].textContent, 'Home Decor');
+  assert.ok(homeDecor.children[0].src.endsWith('/home-decor/home-decor.jpg'));
+  homeDecor.dispatchEvent(new Event('click'));
+  assert.deepEqual(selected, ['flower-garden', 'home-decor']);
 });

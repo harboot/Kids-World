@@ -9,6 +9,7 @@ const loadThree = () => import('./vendor/three.module.min.js');
 
 export const areas = {
   'flower-garden': publicArea(areaMetadata['flower-garden'], 'flower-garden', () => import('./areas/flower-garden/index.js')),
+  'home-decor': publicArea(areaMetadata['home-decor'], 'home-decor', () => import('./areas/home-decor/index.js')),
 
 };
 

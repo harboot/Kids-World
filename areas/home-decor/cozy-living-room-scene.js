@@ -1,0 +1,139 @@
+import { createSceneTemplate } from '../../core/scene-template.js';
+
+const width = 9;
+const depth = 6;
+const halfWidth = width / 2;
+const halfDepth = depth / 2;
+const wallHeight = 3.25;
+const wallThickness = 0.18;
+
+export function createCozyLivingRoomScene({ THREE, scene }) {
+  scene.background = new THREE.Color(0xefe2d0);
+  const daylight = new THREE.HemisphereLight(0xfff7ec, 0xb8a6a2, 2.05);
+  const key = new THREE.DirectionalLight(0xffecd2, 2.1);
+  key.position.set(4, 8, 5);
+  scene.add(daylight, key);
+
+  const room = new THREE.Group();
+  room.name = 'Cozy Living Room shell';
+  scene.add(room);
+
+  const unitBox = new THREE.BoxGeometry();
+  const materials = new Map();
+  function material(color) {
+    if (!materials.has(color)) {
+      materials.set(color, new THREE.MeshStandardMaterial({ color, flatShading: true }));
+    }
+    return materials.get(color);
+  }
+  function box(name, size, position, color) {
+    const mesh = new THREE.Mesh(unitBox, material(color));
+    mesh.name = name;
+    mesh.scale.set(...size);
+    mesh.position.set(...position);
+    room.add(mesh);
+    return mesh;
+  }
+
+  box('Raised foundation', [width + 0.44, 0.36, depth + 0.44], [0, -0.25, 0], 0xa46f56);
+  const floor = box('Living room subfloor', [width, 0.08, depth], [0, -0.046, 0], 0xb58b69);
+  const wood = [0xd3a781, 0xc99a73, 0xd7ad89, 0xcda17a, 0xd0a482];
+  const transform = new THREE.Object3D();
+  const rows = 18;
+  const plankWidth = depth / rows;
+  const plankLength = 1.8;
+  const planks = new THREE.InstancedMesh(unitBox, material(0xffffff), rows * 6);
+  const tint = new THREE.Color();
+  let plankCount = 0;
+  for (let row = 0; row < rows; row++) {
+    const offset = row % 3 * plankLength / 3;
+    for (let x = -halfWidth - offset, col = 0; x < halfWidth; x += plankLength, col++) {
+      const start = Math.max(-halfWidth, x);
+      const end = Math.min(halfWidth, x + plankLength);
+      transform.position.set((start + end) / 2, -0.005, -halfDepth + (row + 0.5) * plankWidth);
+      transform.scale.set(end - start - 0.012, 0.01, plankWidth - 0.012);
+      transform.updateMatrix();
+      planks.setMatrixAt(plankCount, transform.matrix);
+      planks.setColorAt(plankCount++, tint.setHex(wood[(row * 7 + col * 3) % wood.length]));
+    }
+  }
+  planks.count = plankCount;
+  planks.name = 'Staggered oak planks';
+  planks.computeBoundingSphere();
+  room.add(planks);
+
+  const cream = 0xf1e1c9;
+  const sage = 0xaabfa7;
+  const trim = 0xf7e9d3;
+  const rearZ = -halfDepth - wallThickness / 2;
+  const leftX = -halfWidth - wallThickness / 2;
+  const windowX = 1.40;
+  const windowWidth = 2.55;
+  const sill = 1.18;
+  const header = 2.66;
+  const windowLeft = windowX - windowWidth / 2;
+  const windowRight = windowX + windowWidth / 2;
+  function rearWall(name, x1, x2, y1, y2) {
+    box(name, [x2 - x1, y2 - y1, wallThickness], [(x1 + x2) / 2, (y1 + y2) / 2, rearZ], sage);
+  }
+  rearWall('Window wall left', -halfWidth, windowLeft, 0, wallHeight);
+  rearWall('Window wall right', windowRight, halfWidth, 0, wallHeight);
+  rearWall('Window wall below sill', windowLeft, windowRight, 0, sill);
+  rearWall('Window wall above header', windowLeft, windowRight, header, wallHeight);
+  box('Side wall', [wallThickness, wallHeight, depth + wallThickness], [leftX, wallHeight / 2, -wallThickness / 2], cream);
+
+  box('Window backdrop', [windowWidth, header - sill, 0.035], [windowX, (header + sill) / 2, rearZ - 0.065], 0xb7dbe2);
+  for (const x of [windowLeft, windowX, windowRight]) {
+    box('Window upright', [0.075, header - sill, 0.09], [x, (header + sill) / 2, -halfDepth], trim);
+  }
+  for (const y of [sill, (header + sill) / 2, header]) {
+    box('Window crossbar', [windowWidth + 0.075, 0.075, 0.09], [windowX, y, -halfDepth], trim);
+  }
+  box('Window ledge', [windowWidth + 0.2, 0.09, 0.25], [windowX, sill - 0.04, -halfDepth + 0.07], trim);
+  box('Curtain rail', [windowWidth + 0.62, 0.07, 0.07], [windowX, 2.84, -halfDepth + 0.22], 0xa67557);
+  for (const edge of [windowLeft, windowRight]) {
+    for (let fold = -2; fold <= 2; fold++) {
+      box('Curtain pleat', [0.079, 1.56, 0.065],
+        [edge + fold * 0.076, 2.02, -halfDepth + 0.25 + 0.018 * (fold % 2)],
+        fold % 2 === 0 ? 0xe8ba9e : 0xdca88d);
+    }
+  }
+
+  const doorZ = -0.72;
+  box('Door frame header', [0.115, 0.11, 1.39], [-halfWidth + 0.055, 2.45, doorZ], trim);
+  for (const z of [doorZ - 0.64, doorZ + 0.64]) {
+    box('Door frame upright', [0.115, 2.45, 0.1], [-halfWidth + 0.055, 1.225, z], trim);
+  }
+  box('Door panel', [0.065, 2.37, 1.18], [-halfWidth + 0.055, 1.185, doorZ], 0xc39271);
+  box('Recessed door detail', [0.023, 1.65, 0.84], [-halfWidth + 0.097, 1.35, doorZ], 0xd1a181);
+  box('Door handle', [0.058, 0.055, 0.14], [-halfWidth + 0.135, 1.05, doorZ + 0.43], 0x9b774a);
+  box('Rear baseboard', [width, 0.13, 0.07], [0, 0.065, -halfDepth + 0.035], trim);
+  for (const [start, end] of [[-halfDepth, doorZ - 0.69], [doorZ + 0.69, halfDepth]]) {
+    box('Side baseboard', [0.07, 0.13, end - start],
+      [-halfWidth + 0.035, 0.065, (start + end) / 2], trim);
+  }
+
+  // Raised 3/4 view keeps the open front and the full rectangular floor available.
+  const floorInset = 0.1;
+  const template = createSceneTemplate({
+    id: 'cozy-living-room',
+    title: 'Cozy Living Room',
+    renderScene: scene,
+    ground: () => 0,
+    position: [7.7, 8.4, 10.7],
+    target: [0, 0.8, 0],
+    framing: { verticalFov: 39, minVerticalFov: 39, fitNarrow: true },
+    arena: {
+      minZ: -halfDepth + floorInset,
+      maxZ: halfDepth - floorInset,
+      maxHalfWidth: halfWidth - floorInset,
+      taper: 1,
+    },
+  });
+
+  return {
+    ...template.complete(),
+    floor,
+    constrainPosition: template.constrainPosition,
+  };
+}
