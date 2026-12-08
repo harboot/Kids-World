@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createTapPicker } from '../core/tap-interactions.js';
-import { createFadeTransition } from '../core/cinematic.js';
+import { createFadeTransition, createSceneIntro } from '../core/cinematic.js';
 import { createInteractiveSceneManager } from '../core/interactive-scenes.js';
+import { createSceneRide } from '../core/scene-ride.js';
 import { createWorldManager } from '../core/world-manager.js';
 import { areas } from '../game.js';
 import { createCozyBedroomScene } from '../areas/home-decor/cozy-bedroom-scene.js';
@@ -153,19 +154,98 @@ test('the sleeptime blanket covers the child and clears once the bed is moved', 
   assert.equal(blanket.visible, false);
 });
 
-test('opening the cabinet gives the child the toy and releases soap bubbles', () => {
+test('the child picks up the bubble toy, turns, blows bubbles, and returns it before the cabinet closes', () => {
   const { room, target, scene } = bedroom();
   const child = scene.getObjectByName('Child');
+  const cabinet = target('nightstand').object;
+  const door = cabinet.getObjectByName('Bubble cabinet door');
+  const toy = child.getObjectByName('Held bubble toy');
+  const stored = cabinet.getObjectByName('Cabinet bubble toy');
+  const bubbles = () => scene.children.filter(object => object.name === 'Soap bubble' && object.visible).length;
+  const tick = frames => { for (let i = 0; i < frames; i++) room.update(1 / 60); };
+  const facingCabinet = () => {
+    const toward = cabinet.position.clone().sub(child.position).setY(0).normalize();
+    return toward.dot(child.getWorldDirection(new THREE.Vector3()));
+  };
   target('nightstand').onTap();
-  for (let i = 0; i < 840 && child.userData.activity !== 'bubbles'; i++) room.update(1 / 60);
+  for (let i = 0; i < 840 && child.userData.activity !== 'bubbles'; i++) tick(1);
   assert.equal(child.userData.activity, 'bubbles');
-  for (let i = 0; i < 72; i++) room.update(1 / 60);
-  assert.ok(child.getObjectByName('Held bubble toy').visible);
-  assert.ok(scene.children.filter(object => object.name === 'Soap bubble' && object.visible).length >= 4);
-  target('nightstand').onTap();
-  for (let i = 0; i < 180; i++) room.update(1 / 60);
-  assert.equal(child.getObjectByName('Held bubble toy').visible, false);
-  assert.equal(scene.children.some(object => object.name === 'Soap bubble' && object.visible), false);
+  tick(36);
+  assert.ok(toy.visible && !stored.visible);
+  assert.ok(facingCabinet() > 0.88);
+  assert.equal(bubbles(), 0);
+  tick(145);
+  assert.ok(facingCabinet() < -0.94);
+  assert.ok(bubbles() >= 4);
+  tick(207);
+  assert.ok(facingCabinet() > 0.94);
+  assert.ok(toy.visible);
+  tick(77);
+  assert.equal(child.userData.activity, '');
+  assert.equal(toy.visible, false);
+  assert.equal(stored.visible, true);
+  assert.equal(door.rotation.y, 0);
+  tick(160);
+  assert.equal(bubbles(), 0);
+});
+
+test('the bedroom waits for Play and finishes its own five-second opening', () => {
+  const room = createCozyBedroomScene({ THREE, scene: new THREE.Scene() });
+  const intro = createSceneIntro({ setOpacity() {} });
+  let ready = false;
+  intro.mount(room, () => { ready = true; });
+  assert.ok(intro.waiting);
+  assert.equal(ready, false);
+  assert.ok(intro.start());
+  intro.update(4.5);
+  assert.equal(ready, true);
+  assert.ok(intro.active);
+  intro.update(0.5);
+  assert.equal(intro.active, false);
+});
+
+test('both bedroom CCTV viewpoints close the room and BACK restores the main camera', () => {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  const labels = [];
+  const ride = createSceneRide(THREE, { camera, setActive: (active, label) => { if (active) labels.push(label); } });
+  const room = createCozyBedroomScene({ THREE, scene,
+    startSceneRide: config => ride.start(config), isSceneRide: () => ride.active });
+  const main = camera.position.fromArray(room.config.position).clone();
+  const views = [];
+  const enclosure = scene.getObjectByName('CCTV room enclosure');
+  const cameras = room.tapTargets.filter(target => target.id.startsWith('cctv-'));
+  assert.equal(cameras.length, 2);
+  for (const target of cameras) {
+    assert.ok(target.onTap());
+    ride.update(0.1);
+    room.update(0.1);
+    assert.equal(enclosure.visible, true);
+    views.push(camera.position.clone());
+    ride.cancel();
+    room.update(0.1);
+    assert.equal(enclosure.visible, false);
+    assert.ok(camera.position.equals(main));
+  }
+  assert.ok(views[0].distanceTo(views[1]) > 5);
+  assert.deepEqual(labels, ['CCTV 01', 'CCTV 02']);
+});
+
+test('overlapping bedroom residents separate and can use furniture afterwards', () => {
+  const { room, target, scene } = bedroom();
+  const child = scene.getObjectByName('Child');
+  const cat = scene.getObjectByName('Cat');
+  cat.position.copy(child.position);
+  room.update(1 / 60);
+  for (let i = 0; i < 120; i++) room.update(1 / 60);
+  assert.ok(cat.position.distanceTo(child.position) >= 0.56 - 1e-6);
+  target('cat-basket').onTap();
+  target('bed').onTap();
+  for (let i = 0; i < 840 && (cat.userData.activity !== 'nap' || child.userData.activity !== 'recline'); i++) {
+    room.update(1 / 60);
+  }
+  assert.equal(cat.userData.activity, 'nap');
+  assert.equal(child.userData.activity, 'recline');
 });
 
 test('waking up leaves the bed messy, and the next tap tidies it before sleep is available again', () => {

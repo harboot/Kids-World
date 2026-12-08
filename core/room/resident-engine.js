@@ -31,7 +31,7 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
     contains: (x, z, radius) => Math.abs(x) + radius <= halfX && z - radius >= minZ && z + radius <= maxZ,
     heightAt, collision: placement, actors,
   });
-  const motion = createAnimalMotion({ nav: navigator, heightAt, offsets: [0], turnRate: 7 });
+  const motion = createAnimalMotion({ nav: navigator, heightAt, offsets: [0, 0.46, -0.46, 0.85, -0.85], turnRate: 7 });
   const shadows = createSoftShadows(THREE, {
     scene, ground: heightAt, heightAt: () => 0.034,
     objects: actors.map(({ root, shadow }) => ({
@@ -108,6 +108,7 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
     restoreState(state) {
       if (!state) return;
       actors.forEach((actor, i) => {
+        endActivity(actor);
         const { x, z, yaw, waypoint } = state[i];
         actor.root.position.set(x, 0, z);
         actor.root.rotation.y = yaw;

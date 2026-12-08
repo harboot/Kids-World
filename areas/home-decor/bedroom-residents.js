@@ -11,7 +11,6 @@ const outfits = [
 const activities = {
   'cat-basket': { kind: 'nap', names: ['Cat'], front: 0.43, side: 0.55, lateral: [-0.4, 0.4], seat: 0.165, seatZ: 0.01, seconds: 14, curl: true },
   bookshelf: { kind: 'read', names: ['Child'], front: 0.36, lateral: [-0.48, 0.48], seconds: 12 },
-  nightstand: { kind: 'bubbles', names: ['Child'], front: 0.35, side: 0.4, seconds: 7, manual: true },
   'star-rug': { kind: 'play', names: ['Child'], front: 0.44, lateral: [-0.64, 0.64], seconds: 12 },
 };
 
@@ -27,6 +26,8 @@ export function createBedroomResidents(THREE, options) {
   ];
   let messy = false;
   let outfit = 0;
+  let hasBubbleToy = false;
+  let blowing = false;
   const bed = options.stations.find(station => station.id === 'bed').object;
   const neatBedding = bed.getObjectByName('Neat bedding');
   const messyBedding = bed.getObjectByName('Messy bedding');
@@ -44,6 +45,21 @@ export function createBedroomResidents(THREE, options) {
     bed: () => messy
       ? { ...bedAccess, kind: 'tidy', faceStation: true, seconds: 2.5, onComplete: () => setMessy(false) }
       : { ...bedAccess, kind: 'recline', seat: 0.763, seatZ: 0.66, seconds: 8, onComplete: () => setMessy(true) },
+    nightstand: {
+      kind: 'bubbles', names: ['Child'], front: 0.35, side: 0.4, seconds: 7.6, manual: true, faceStation: true,
+      onUpdate(activity) {
+        const { time, yaw } = activity;
+        hasBubbleToy = time >= 0.55 && time < 7.08;
+        blowing = time >= 1.72 && time < 5.48;
+        activity.showProp = hasBubbleToy;
+        activity.turnYaw = time >= 0.72 && time < 5.55 ? yaw + Math.PI : yaw;
+      },
+      onEnd({ station }) {
+        hasBubbleToy = false;
+        blowing = false;
+        if (station.on) station.toggle();
+      },
+    },
     wardrobe: {
       kind: 'dress', names: ['Child'], front: 0.36, side: 0.66, manual: true,
       faceStation: true, seconds: 2.4, onComplete: () => setOutfit((outfit + 1) % outfits.length),
@@ -82,8 +98,7 @@ export function createBedroomResidents(THREE, options) {
     const tucked = child.userData.activity === 'recline' && actors[0].visual.rotation.x < -1.2;
     blanket.visible = tucked;
     fold.visible = tucked;
-    const blowing = child.userData.activity === 'bubbles';
-    storedToy.visible = !blowing;
+    storedToy.visible = !hasBubbleToy;
     updateBubbles(blowing && heldToy.visible, dt);
   };
   return residents;

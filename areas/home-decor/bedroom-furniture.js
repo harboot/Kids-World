@@ -5,7 +5,13 @@ import { createFurnitureModels } from '../../core/room/furniture-models.js';
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
 
 export function createBedroomFurniture(THREE, options) {
-  const { item, complete } = createFurniturePlacement(THREE, options);
+  const { item, complete } = createFurniturePlacement(THREE, {
+    ...options,
+    onUse(station) {
+      const started = options.onUse?.(station);
+      if (station.id === 'nightstand' && started === false && station.on) station.toggle();
+    },
+  });
   const { bookshelf } = createFurnitureModels(THREE, { oak: 0xbe9272, blue: 0x8a87aa });
   const block = new THREE.BoxGeometry();
   const round = new THREE.CylinderGeometry(0.5, 0.5, 1, 24);
@@ -57,6 +63,7 @@ export function createBedroomFurniture(THREE, options) {
     box(root, wood, [0.78, 0.08, 0.65], [0, 0.76, 0]);
     box(root, wood, [0.66, 0.52, 0.07], [0, 0.48, -0.28]);
     const door = new THREE.Group();
+    door.name = 'Bubble cabinet door';
     door.position.set(-0.325, 0, 0.32);
     root.add(door);
     box(door, cream, [0.65, 0.52, 0.055], [0.325, 0.48, 0]);
@@ -104,6 +111,8 @@ export function createBedroomFurniture(THREE, options) {
   const updatePlay = addBedroomPlayFurniture(THREE, { item, box, disc, reducedMotion: options.reducedMotion });
   const toys = addBedroomMotionToys(THREE, { item, box, disc, part, reducedMotion: options.reducedMotion });
   const furniture = complete();
+  const capture = furniture.captureState;
+  furniture.captureState = () => capture().filter(id => id !== 'nightstand');
   for (const station of furniture.stations) {
     const action = toys.actions[station.id];
     if (!action) continue;

@@ -1,5 +1,5 @@
 {
-  "version": "869d28b5be57ffbdfa66bd3d2c912756f90fbf711432d2842831fdfc76f34808",
+  "version": "334d1b44bd22d1c9f2e7d160915093f7e0417b7235cf662142f00c925b002040",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "4dcb88de62e87e9936ee3da3252de391f2a90c2bcac498805c684f463db087e2"
+      "revision": "25c25eea53aa413c04831f77850d042d94ee25f72cee3cf5e7c323abec655079"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -203,7 +203,7 @@
     },
     {
       "path": "./areas/home-decor/bedroom-furniture.js",
-      "revision": "b7b18d314eebb1c82a725f9506ba3dccab3b0b7ebf466724498d60feac3b1eff"
+      "revision": "3229984991279e025d4afb3d407235327753fdb202eb3642f7b97bcc2e48d798"
     },
     {
       "path": "./areas/home-decor/bedroom-lamp-placement.js",
@@ -219,11 +219,11 @@
     },
     {
       "path": "./areas/home-decor/bedroom-residents.js",
-      "revision": "d76f29e544137b783a0a554a938d0c7f9abf0e89727c992799e971a1b2e23b12"
+      "revision": "caf419b7e30a9336c2e0f893c88785b06c8c8a836fa76c43c7631ee749f2457a"
     },
     {
       "path": "./areas/home-decor/cozy-bedroom-scene.js",
-      "revision": "b7db93619d7dd18b00fdcce6699c90f5ce8f5d3949faa7bb80ec46202a42856a"
+      "revision": "27ec3154a5cdbe20b31ac9601fbd5ce01810f26985eadd97f0e9a08b966fbb5e"
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
@@ -487,7 +487,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "56bf32311ab226eb205cf24776c417cd811584a02cb095987ef3002b6c45a70a"
+      "revision": "1fc61b0a900e0a73988fc5aaff8396aaf9b49808bf40cd114996b8871b2f7d88"
     },
     {
       "path": "./core/room/activity-library.js",
@@ -503,7 +503,7 @@
     },
     {
       "path": "./core/room/collision-recovery.js",
-      "revision": "e18406fd0806544ff879bf9b26f5a0d113881adbfdc7510f2af32ac28621007e"
+      "revision": "d6d671fce533493e12692997fb206dffb396c90aab858a88d776ac5325dd04f0"
     },
     {
       "path": "./core/room/furniture-models.js",
@@ -515,11 +515,11 @@
     },
     {
       "path": "./core/room/resident-animations.js",
-      "revision": "21f58d2b80e36fa86c1a706feb6193d4326acd520d747a130105f830adffd593"
+      "revision": "976e159c8c147dd3bc44b513d0a7de518a3b9435291563f2741c28352991ad8c"
     },
     {
       "path": "./core/room/resident-engine.js",
-      "revision": "732b8b9bde1f3704f2359dd32f11c05b01cdd00a2df728d73ba8a01916179bad"
+      "revision": "3825a2b6ae8654fe48f0cb98df699eec63f3f523058f41a0c0d53852d73f9d1e"
     },
     {
       "path": "./core/room/room-engine.js",
