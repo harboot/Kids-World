@@ -1,73 +1,83 @@
-// Decorative surroundings only: never registered as playable surfaces or colliders.
-export function createRoomSurroundings(THREE, { scene, width = 9, depth = 6, doorZ = -0.72, extent = 5, background = 0xefe2d0 } = {}) {
+// Decorative diorama: no playable surfaces, targets or colliders.
+export function createRoomSurroundings(THREE, { scene, width = 9, depth = 6, doorZ = -.72 } = {}) {
   const group = new THREE.Group();
   group.name = 'Room surroundings';
   scene.add(group);
-  const hx = width / 2 + .22, hz = depth / 2 + .22;
-  const bg = new THREE.Color(background);
-  const palette = new Map();
-  function mat(color) {
-    if (!palette.has(color)) palette.set(color, new THREE.MeshStandardMaterial({color, flatShading:true, roughness:1}));
-    return palette.get(color);
+  const hx=width/2+.22,hz=depth/2+.22, garden=2.65, terrace=1.65;
+  const left=-hx-garden,right=hx+terrace,back=-hz-garden,front=hz+terrace;
+  const ground=-.43;
+  const cube=new THREE.BoxGeometry(), leaf=new THREE.IcosahedronGeometry(1,1);
+  const trunk=new THREE.CylinderGeometry(.07,.12,1,7);
+  const batches=new Map(), transform=new THREE.Object3D();
+  function part(geometry,color,x,y,z,sx,sy,sz,yaw=0) {
+    const key=geometry.uuid+':'+color;
+    if(!batches.has(key)) batches.set(key,{geometry,color,matrices:[]});
+    transform.position.set(x,y,z);transform.scale.set(sx,sy,sz);
+    transform.rotation.set(0,yaw,0);transform.updateMatrix();
+    batches.get(key).matrices.push(transform.matrix.clone());
   }
-  const cube = new THREE.BoxGeometry();
-  const foliage = new THREE.IcosahedronGeometry(1, 0);
-  const trunk = new THREE.CylinderGeometry(.065,.11,1,6);
-  function mesh(geometry,color,x,y,z,sx,sy,sz) {
-    const m = new THREE.Mesh(geometry,mat(color));
-    m.position.set(x,y,z); m.scale.set(sx,sy,sz); group.add(m); return m;
+  const box=(color,x,y,z,sx,sy,sz,yaw)=>part(cube,color,x,y,z,sx,sy,sz,yaw);
+  function patch(color,x0,x1,z0,z1,y=ground) {
+    box(color,(x0+x1)/2,y-.045,(z0+z1)/2,x1-x0,.09,z1-z0);
   }
-  function floorPatch(x0,x1,z0,z1,garden) {
-    const positions=[], colors=[];
-    const base=new THREE.Color(garden ? 0xc8d1b5 : 0xe0d0b8);
-    const n=24;
-    function vertex(x,z) {
-      const d=Math.hypot(Math.max(0,Math.abs(x)-hx),Math.max(0,Math.abs(z)-hz));
-      const fade=THREE.MathUtils.smoothstep(d,.25,extent);
-      positions.push(x,-.43,z);
-      const c=base.clone().lerp(bg,fade);
-      colors.push(c.r,c.g,c.b);
-    }
-    for(let i=0;i<n;i++) for(let j=0;j<n;j++){
-      const a=x0+(x1-x0)*i/n,b=x0+(x1-x0)*(i+1)/n,c=z0+(z1-z0)*j/n,d=z0+(z1-z0)*(j+1)/n;
-      vertex(a,c);vertex(a,d);vertex(b,c);vertex(b,c);vertex(a,d);vertex(b,d);
-    }
-    const g=new THREE.BufferGeometry();
-    g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true}));
-    m.name=garden?'Muted garden ground':'Fading adjoining floor';group.add(m);
+  // A finite, softly colored base instead of a fading infinite plane.
+  box(0xc7b9a5,(left+right)/2,ground-.17,(back+front)/2,right-left,.25,front-back);
+  patch(0xbac9a6,left,-hx,back,front);
+  patch(0xbac9a6,-hx,right,back,-hz);
+  function paving(x0,x1,z0,z1) {
+    patch(0xc8bbaa,x0,x1,z0,z1,-.08);
+    const nx=Math.ceil((x1-x0)/.72),nz=Math.ceil((z1-z0)/.72);
+    const dx=(x1-x0)/nx,dz=(z1-z0)/nz;
+    const colors=[0xe3d8c8,0xddd1bf,0xe7ddce,0xded5c7];
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)
+      box(colors[(i*7+j*3)%4],x0+(i+.5)*dx,-.045,z0+(j+.5)*dz,dx-.025,.07,dz-.025);
   }
-  floorPatch(-hx,hx+extent,hz,hz+extent,false);
-  floorPatch(hx,hx+extent,-hz,hz,false);
-  floorPatch(-hx-extent,hx+extent,-hz-extent,-hz,true);
-  floorPatch(-hx-extent,-hx,-hz,hz+extent,true);
-  // Subtle plank seams on the two open sides, fading into the ground.
-  const seams=new THREE.LineBasicMaterial({color:0xc8b79f,transparent:true,opacity:.22});
-  const lines=[];
-  for(let z=hz+.35;z<hz+extent;z+=.35) {
-    const length=extent*(1-(z-hz)/extent);
-    lines.push(-hx,-.428,z,hx+length,-.428,z);
-  }
-  for(let z=-hz+.35;z<hz;z+=.35) lines.push(hx,-.428,z,hx+extent*.78,-.428,z);
-  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
-  const line=new THREE.LineSegments(lg,seams);group.add(line);
+  paving(-hx,right,hz,front);
+  paving(hx,right,-hz,hz);
+  // A narrow edging strip separates planting beds from the adjoining floor.
+  box(0xd1c5b0,-hx-.045,ground+.06,(back+front)/2,.09,.12,front-back);
+  box(0xd1c5b0,(right-hx)/2,ground+.06,-hz-.045,right+hx,.12,.09);
   function tree(x,z,s) {
-    mesh(trunk,0xb6a28a,x,-.43+.65*s,z,s,1.3*s,s);
-    mesh(foliage,0xb7c5a6,x,-.43+1.65*s,z,.78*s,.9*s,.72*s);
-    mesh(foliage,0xc2cdb0,x+.38*s,-.43+1.4*s,z,.58*s,.62*s,.55*s);
+    part(trunk,0xa9957e,x,ground+.65*s,z,s,1.3*s,s);
+    for(const [dx,dy,dz,r,c] of [[0,1.72,0,.79,0x9eb58d],[-.42,1.45,.08,.57,0xb2c49e],[.39,1.48,-.06,.62,0xa9be96],[.05,2.05,.05,.56,0xb7c9a5]])
+      part(leaf,c,x+dx*s,ground+dy*s,z+dz*s,r*s,r*.95*s,r*s);
   }
   function bush(x,z,s) {
-    for(let i=-1;i<=1;i++) mesh(foliage,i===0?0xb8c6a9:0xc5cfb6,x+i*.34*s,-.43+.25*s,z,.42*s,.36*s,.38*s);
+    for(let i=-1;i<=1;i++)part(leaf,i===0?0xa9be94:0xb9caa7,x+i*.31*s,ground+.24*s,z,.39*s,.34*s,.35*s);
   }
-  tree(-hx-1.65,-hz+.25,1.05);tree(hx+.75,-hz-1.55,1.15);
-  tree(-hx-1.15,-hz-1.6,.85);
-  bush(-hx-1.3,hz-.3,1);bush(-hx-2.1,doorZ-1.3,.85);bush(hx+.65,-hz-.65,1);
-  bush(-hx+1.1,-hz-1.2,.85);
-  // Door-side stepping stones and a short, muted garden fence.
-  for(let i=0;i<5;i++) mesh(cube,0xd8d1c0,-hx-.25-i*.43,-.405,doorZ,.34,.05,.75);
-  const fenceX=-hx-2.6;
-  for(let i=0;i<8;i++) mesh(cube,0xdcd5c5,fenceX,-.43+.35,-hz+i*.48,.08,.7,.12);
-  for(const y of [-.23,.03]) mesh(cube,0xdcd5c5,fenceX,y,-hz+1.68,.065,.085,3.48);
+  function flowers(x,z) {
+    for(let i=0;i<5;i++){
+      const a=i*2.4,px=x+Math.cos(a)*.23,pz=z+Math.sin(a)*.19;
+      box(0x9db38b,px,ground+.10,pz,.035,.20,.035);
+      part(leaf,[0xd7b9b6,0xe4d2a4,0xe4d9c6][i%3],px,ground+.22,pz,.085,.065,.085);
+    }
+  }
+  // Keep trees outside the silhouette of the two open room edges.
+  tree(left+.8,-hz+.25,1.25);
+  tree(right-.65,back+.8,1.35);
+  tree(left+.85,back+.8,1.1);
+  bush(left+.85,hz-.15,1.2);bush(-hx-.7,hz+.65,.85);
+  bush(right-.65,-hz-.7,1.15);bush(-hx+1.2,back+.65,1);
+  for(const [x,z] of [[-hx-.75,hz+.2],[-hx-1.65,hz-.6],[right-.5,-hz-1.15],[hx-.4,-hz-.85],[-hx-.8,doorZ+1.05]]) flowers(x,z);
+  // Raised doorstep and stepping stones leading to the side garden.
+  box(0xd7cbb9,-hx-.25,-.18,doorZ,.5,.5,1.25);
+  for(let i=0;i<4;i++)box(0xd9cebd,-hx-.75-i*.43,ground+.025,doorZ,.36,.05,.83);
+  function fence(x0,z0,x1,z1) {
+    const length=Math.hypot(x1-x0,z1-z0),n=Math.ceil(length/.48),yaw=Math.atan2(x1-x0,z1-z0);
+    for(let i=0;i<=n;i++){
+      const t=i/n;
+      box(0xded5c4,x0+(x1-x0)*t,ground+.35,z0+(z1-z0)*t,.11,.7,.12,yaw);
+    }
+    for(const y of [.22,.47])box(0xded5c4,(x0+x1)/2,ground+y,(z0+z1)/2,.075,.085,length,yaw);
+  }
+  fence(left+.12,back+.12,right-.12,back+.12);
+  fence(left+.12,back+.12,left+.12,doorZ-.65);
+  fence(left+.12,doorZ+.65,left+.12,hz+.65);
+  for(const {geometry,color,matrices} of batches.values()){
+    const material=new THREE.MeshStandardMaterial({color,flatShading:true,roughness:1});
+    const mesh=new THREE.InstancedMesh(geometry,material,matrices.length);
+    matrices.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));
+    mesh.computeBoundingSphere();group.add(mesh);
+  }
   return group;
 }
