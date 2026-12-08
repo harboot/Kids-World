@@ -10,7 +10,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     actor.activity = null;
     actor.root.userData.activity = '';
     actor.visual.position.set(0, 0, 0);
-    actor.visual.rotation.y = 0;
+    actor.visual.rotation.set(0, 0, 0);
     actor.pose(0, 0, actor.poseTime, true);
     actor.autoDelay = 7;
     stop(actor, 0.7);
@@ -99,7 +99,19 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     if (activity.kind === 'rock') {
       const rocking = reducedMotion() ? 0 : Math.sin(activity.time * 4) * 0.105 * activity.blend;
       activity.station.model.rotation.x = rocking;
-      actor.visual.position.y += Math.abs(rocking) * 0.12;
+      // Rotate the seated hip around the same pivot as the chair model.
+      // Keep the collision root on the floor and move only the visual rig.
+      const seatHeight = activity.seat + 0.055;
+      const localSeat = new THREE.Vector3(0, seatHeight, 0.12);
+      const shiftedSeat = localSeat.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), rocking);
+      const shift = shiftedSeat.sub(localSeat).applyQuaternion(activity.station.object.quaternion);
+      shift.applyAxisAngle(up, -actor.root.rotation.y);
+      actor.visual.position.add(shift);
+      actor.visual.rotation.x = rocking * Math.cos(activity.station.object.rotation.y - actor.root.rotation.y);
+      actor.visual.rotation.z = -rocking * Math.sin(activity.station.object.rotation.y - actor.root.rotation.y);
+      // Compensate for the visual rig rotating around its floor-level origin.
+      const hip = new THREE.Vector3(0, seatHeight, 0);
+      actor.visual.position.add(hip.clone().sub(hip.applyEuler(actor.visual.rotation)));
     }
   }
 
