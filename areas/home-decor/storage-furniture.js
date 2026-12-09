@@ -1,3 +1,4 @@
+import { buildSmallChestContents } from './storage-chest-contents.js';
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
 import { buildBroom } from './broom.js';
 
@@ -46,7 +47,8 @@ export function createStorageFurniture(THREE, options) {
   cartonHomes.forEach((home, i) => {
     item(i ? 'cardboard-box-' + (i + 1) : 'cardboard-box', 'Cardboard Box', home, [.33, .32], buildCarton, { shadow: false });
   });
-  function buildChest(root) {
+  const smallChests = new Map();
+  function buildChest(root, kind) {
     part(root, 'Chest bottom', 0xb38360, [0, .08, 0], [1.06, .16, .76]);
     for (const x of [-.49, .49]) part(root, 'Chest end', 0xc7976e, [x, .3, 0], [.08, .44, .76]);
     for (const z of [-.34, .34]) part(root, 'Chest side', 0xc7976e, [0, .3, z], [.9, .44, .08]);
@@ -56,10 +58,15 @@ export function createStorageFurniture(THREE, options) {
     root.add(hinge);
     part(hinge, 'Chest lid', 0xd9ad82, [0, .048, .37], [1.1, .096, .79]);
     part(hinge, 'Lid pull', 0x78665a, [0, .039, .776], [.19, .057, .036]);
-    return open => { hinge.rotation.x = open ? -Math.PI * .54 : 0; };
+    const interior = kind ? buildSmallChestContents(THREE, root, part, cylinder, kind) : null;
+    if (interior) smallChests.set(kind, interior);
+    return open => {
+      hinge.rotation.x = open ? -Math.PI * .54 : 0;
+      if (interior) interior.contents.visible = open;
+    };
   }
-  item('storage-chest', 'Storage Chest', [-1.15, -.85], [.56, .40], buildChest);
-  item('storage-chest-2', 'Storage Chest', [-2.85, .25], [.56, .40], buildChest);
+  item('storage-chest', 'Storage Chest', [-1.15, -.85], [.56, .40], root => buildChest(root, 'toy'));
+  item('storage-chest-2', 'Storage Chest', [-2.85, .25], [.56, .40], root => buildChest(root, 'cleaning'));
   item('storage-large-chest', 'Large Storage Chest', [-1.45, 1.3], [.82, .56], root => {
     const body = new THREE.Group();
     body.scale.set(1.45, 1.28, 1.36);
@@ -95,7 +102,7 @@ export function createStorageFurniture(THREE, options) {
     part(root, 'Bucket handle', 0x6d7774, [0, .35, 0], [1, .85, 1], handle);
     part(root, 'Bucket grip', 0xb79774, [0, .575, 0], [.115, .042, .047]);
   });
-  return complete();
+  return { ...complete(), smallChests };
 }
 
 export function addStorageRackPlacement(THREE, scene, floor, furniture, result) {

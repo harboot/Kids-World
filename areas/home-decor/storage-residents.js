@@ -39,6 +39,17 @@ function addPrivacyMosaic(THREE, actor, size) {
       head.rotation.y += Math.sin(use.time * 2.4) * .32 * use.blend;
     }
     const washing = use?.kind === 'wash-storage-hands';
+    if (use?.kind === 'play-storage-car' || use?.kind === 'collect-storage-duster' || use?.kind === 'dust-storage-rack') {
+      const brushing = use.kind === 'dust-storage-rack';
+      const reaching = use.kind === 'play-storage-car' && use.time > .65 && use.time < 3.5;
+      actor.rig.joints.get('head').rotation.x += (reaching ? .38 : .16) * use.blend;
+      actor.rig.joints.get('chest').rotation.x += (reaching ? .47 : .09) * use.blend;
+      actor.rig.joints.get('rightShoulder').rotation.x -=
+        (brushing ? 1.13 + .24 * Math.sin(use.time * 8) : reaching ? 1.32 : .69) * use.blend;
+      actor.rig.joints.get('rightShoulder').rotation.z +=
+        (brushing ? .3 + .25 * Math.sin(use.time * 6) : .12) * use.blend;
+      actor.rig.joints.get('rightElbow').rotation.x -= (brushing ? .44 : .67) * use.blend;
+    }
     if (!showering && !washing) return;
     for (const [side, phase] of [['left', 0], ['right', Math.PI]]) {
       const shoulder = actor.rig.joints.get(side + 'Shoulder');
@@ -243,6 +254,11 @@ export function createStorageResidents(THREE, {
       if (inspection) residents.cancel(inspection);
     },
     useFixture,
+    actor(name) { return actors.find(actor => actor.name === name); },
+    requestStorageTask(name, station, action) {
+      if (uses.has(name) || pending?.actor.name === name || occupant?.actor === name) return false;
+      return residents.requestAction(station, { ...action, names: [name] }, name);
+    },
     atStorageDoor() {
       return actors.some(({ root }) =>
         Math.abs(root.position.z - halfDepth) < .83 &&

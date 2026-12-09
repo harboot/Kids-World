@@ -1,3 +1,4 @@
+import { createTapPicker } from '../core/tap-interactions.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
@@ -288,4 +289,62 @@ test('a wall-facing shower has a reachable fallback, and a sink user waits besid
   assert.ok(sawWaiting && sawShower && faucet.visible);
   assert.equal(child.userData.activity, 'wash-storage-hands');
   assert.equal(water.visible, false);
+});
+
+test('the small chests expose pickable props, the child rolls the car, and dad clears rack dust', () => {
+  const scene = new THREE.Scene();
+  const storage = createStorageBathroomScene({ THREE, scene });
+  createObjectQueue(storage.objectQueue);
+  const tap = id => storage.tapTargets.find(target => target.id === id);
+  const toyChest = tap('storage-chest'), cleaningChest = tap('storage-chest-2');
+  const rack = storage.objectQueue[0].object;
+  rack.visible = toyChest.object.visible = cleaningChest.object.visible = true;
+  rack.position.set(-4.5, 0, -1.4);
+  toyChest.object.position.set(-1.8, 0, -.65);
+  cleaningChest.object.position.set(-3.8, 0, .55);
+  const car = tap('storage-chest-car'), duster = tap('storage-chest-duster');
+  const dust = scene.getObjectByName('Storage rack dust');
+  const toy = scene.getObjectByName('Toy car in play');
+  const camera = new THREE.PerspectiveCamera(38, 16 / 9, .07, 115);
+  camera.position.set(...storage.config.position);
+  camera.lookAt(...storage.config.target);
+  const pick = createTapPicker(THREE, camera);
+  const bounds = { left: 0, top: 0, width: 1280, height: 720 };
+  function pickProp(target, meshName) {
+    camera.updateMatrixWorld();
+    const point = target.object.getObjectByName(meshName).getWorldPosition(new THREE.Vector3()).project(camera);
+    return pick(storage.tapTargets, bounds, (point.x + 1) * 640, (1 - point.y) * 360)?.target;
+  }
+  assert.notEqual(pickProp(car, 'Car cabin'), car);
+  toyChest.onTap();
+  assert.equal(pickProp(car, 'Car cabin'), car);
+  car.onTap();
+  let firstFloorPoint, moved = false;
+  for (let i = 0; i < 360; i++) {
+    storage.update(1 / 30);
+    if (toy.visible && toy.parent === scene) {
+      firstFloorPoint ??= toy.position.clone();
+      if (firstFloorPoint.distanceTo(toy.position) > .12) moved = true;
+    }
+  }
+  assert.ok(moved);
+  assert.equal(toy.visible, false);
+  assert.equal(car.object.visible, true);
+
+  assert.equal(dust.visible, false);
+  cleaningChest.onTap();
+  storage.update(0);
+  assert.equal(pickProp(duster, 'Duster feathers'), duster);
+  assert.equal(dust.visible, true);
+  duster.onTap();
+  const dad = scene.getObjectByName('Dad');
+  let cleaned = false;
+  for (let i = 0; i < 420 && dust.visible; i++) {
+    storage.update(1 / 30);
+    if (dad.userData.activity === 'dust-storage-rack' && dust.count < 10) cleaned = true;
+  }
+  assert.ok(cleaned);
+  assert.equal(dust.visible, false);
+  assert.equal(duster.object.visible, true);
+  assert.equal(scene.getObjectByName('Held storage duster').visible, false);
 });

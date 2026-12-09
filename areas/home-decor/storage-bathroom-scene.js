@@ -1,3 +1,4 @@
+import { createStorageChestActivities } from './storage-chest-activities.js';
 import { createStorageResidents } from './storage-residents.js';
 import { createBathroomFurniture } from './bathroom-furniture.js';
 import { createWallMount } from '../../core/room/wall-mount.js';
@@ -161,7 +162,10 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   });
   const placement = createObjectPlacement(THREE, template.constrainPosition);
   placement.register(divider, { halfX: (wallThickness + .045) / 2, halfZ: halfDepth });
-  const onChange = station => residents.cancel(station);
+  const onChange = station => {
+    chestActivities.cancel(station);
+    residents.cancel(station);
+  };
   const furniture = createStorageFurniture(THREE, { scene, floor, template, reducedMotion, placement, onChange });
   const bathroom = createBathroomFurniture(THREE, {
     scene, floor, template, reducedMotion, placement, playCue, onChange,
@@ -171,6 +175,10 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
     scene, template, placement, storageStations: furniture.stations, bathroom,
     halfDepth, doorWidth, doorCenters: [storageCenter, (dividerX + halfWidth) / 2],
     dividerX, playCue, reducedMotion,
+  });
+  const chestActivities = createStorageChestActivities(THREE, {
+    scene, sceneId: template.config.id, furniture, residents, placement, reducedMotion,
+    constrainPosition: template.constrainPosition,
   });
   const wallMount = createWallMount(THREE, { scene, sceneId: template.config.id, planeZ: -halfDepth + .01 });
   wallMount.mount({
@@ -226,24 +234,27 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   });
   const result = template.complete({
     inventory: { order: [...furniture.inventory.order, ...bathroom.inventory.order] },
-    tapTargets: [...furniture.tapTargets, ...bathroom.tapTargets, ...cctv],
+    tapTargets: [...furniture.tapTargets, ...chestActivities.tapTargets, ...bathroom.tapTargets, ...cctv],
     dragTargets: [...furniture.dragTargets, ...bathroom.dragTargets, ...wall.dragTargets],
     dropZones: [...furniture.dropZones, ...bathroom.dropZones, ...wall.dropZones],
     tapGuide: true,
     captureState: () => ({
       storage: furniture.captureState(), bathroom: bathroom.captureState(), residents: residents.captureState(),
+      chestDust: chestActivities.captureState(),
     }),
     restoreState(state) {
       furniture.restoreState(state?.storage);
       bathroom.restoreState(state?.bathroom);
       racks.restore();
       residents.restoreState(state?.residents);
+      chestActivities.restoreState(state?.chestDust);
     },
     update(dt, viewer) {
       racks.sync();
       furniture.update(dt);
       bathroom.update(dt);
       residents.update(dt, viewer);
+      chestActivities.update();
       const doorAngle = residents.atStorageDoor() ? -1.6 : 0;
       doorHinge.rotation.y = reducedMotion?.() ? doorAngle
         : THREE.MathUtils.lerp(doorHinge.rotation.y, doorAngle, 1 - Math.exp(-dt * 10));
