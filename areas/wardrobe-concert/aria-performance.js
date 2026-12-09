@@ -10,15 +10,37 @@ const actions = [
 ];
 
 const symbols = [
-  [[[-.070,-.041],[0,-.005],[.050,.045]],[[0,-.005],[.060,-.047]],[[0,-.005],[0,.056]]],
-  [[[-.069,.042],[-.044,.012],[0,.002],[.038,.032]],[[0,.002],[-.040,-.057]],[[0,.002],[.039,-.059]]],
-  [[[-.070,.040],[0,.005],[.070,.040]],[[0,.005],[-.049,-.059]],[[0,.005],[.049,-.059]]],
-  [[[-.082,-.030],[-.052,-.005],[-.021,-.032],[.013,-.017],[.045,.042],[.076,.050]],
-    [[.032,.039],[.044,.077],[.076,.081]]],
-  [[[-.044,-.056],[-.044,.053],[.055,.067],[.055,-.038]],
-    [[-.072,-.057],[-.044,-.045]],[[.029,-.048],[.055,-.036]]],
-  [[[-.075,.027],[-.031,.028],[.011,-.022],[.067,-.025]],
-    [[-.032,.028],[-.043,-.057]],[[.025,.006],[.054,.034]]],
+  // Greeting, runway and star silhouettes.
+  { head: [0,.074], paths: [
+    [[0,.048],[0,-.028],[-.033,-.082]],[[0,-.028],[.036,-.082]],
+    [[-.049,-.017],[-.027,.024],[0,.033],[.031,.024],[.059,.065],[.059,.085]],
+  ] },
+  { head: [.013,.074], paths: [
+    [[.013,.048],[.003,.015],[-.007,-.027],[-.034,-.082]],
+    [[-.007,-.027],[.026,-.055],[.017,-.082]],
+    [[-.036,-.036],[-.043,-.005],[-.016,.029],[.021,.033],[.049,.009],[.021,-.021]],
+  ] },
+  { head: [0,.074], paths: [
+    [[0,.048],[0,-.016],[-.052,-.079]],[[0,-.016],[.052,-.079]],
+    [[-.080,.055],[0,.025],[.080,.055]],
+  ] },
+  // An open waving hand, musical notes and a bowed figure.
+  { paths: [
+    [[-.035,-.077],[-.051,-.044],[-.072,-.016],[-.061,-.004],[-.038,-.024],
+      [-.046,.054],[-.033,.060],[-.020,.011],[-.019,.078],[-.005,.080],[.000,.019],
+      [.012,.067],[.026,.063],[.020,.015],[.042,.049],[.053,.042],[.043,-.022],
+      [.030,-.053],[.017,-.077],[-.035,-.077]],
+    [[.063,.058],[.074,.046],[.079,.031]],
+  ] },
+  { dots: [[-.052,-.055],[.046,-.030]], paths: [
+    [[-.036,-.052],[-.036,.051],[.062,.075],[.062,-.025]],
+    [[-.036,.025],[.062,.049]],
+  ] },
+  { head: [.070,.006], paths: [
+    [[-.040,-.079],[-.032,-.007],[-.010,.022],[.045,.013]],
+    [[-.032,-.007],[.001,-.079]],[[.005,.019],[.020,-.031],[.052,-.048]],
+    [[.045,.057],[.064,.041]],[[.072,.071],[.086,.052]],
+  ] },
 ];
 
 const ease = value => value * value * (3 - 2 * value);
@@ -30,7 +52,8 @@ export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isS
   const outline = new THREE.MeshBasicMaterial({ color: 0x684486, depthWrite: false });
   const ink = new THREE.MeshBasicMaterial({ color: 0x57366f, depthWrite: false });
   const stroke = new THREE.PlaneGeometry(1, 1);
-  const dot = new THREE.CircleGeometry(.012, 12);
+  const dot = new THREE.CircleGeometry(.014, 20);
+  const join = new THREE.CircleGeometry(.006, 8);
   const facing = new THREE.Quaternion();
   const buttons = new THREE.Group();
   buttons.name = 'Aria pose and animation controls';
@@ -44,7 +67,7 @@ export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isS
     const x = index < 3 ? -1.91 + index * .43 : 1.05 + (index - 3) * .43;
     object.position.set(x, .158, .67);
     const frame = new THREE.Mesh(rim, outline);
-    const face = new THREE.Mesh(disc, new THREE.MeshBasicMaterial({ color: 0xfff2d9, depthWrite: false }));
+    const face = new THREE.Mesh(disc, new THREE.MeshBasicMaterial({ color: index < 3 ? 0xf3e9fa : 0xfff2d9, depthWrite: false }));
     face.position.z = .002;
     frame.renderOrder = 4;
     face.renderOrder = 5;
@@ -56,16 +79,19 @@ export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isS
       object.add(mark);
       return mark;
     };
-    for (const path of symbols[index]) {
+    const symbol = symbols[index];
+    for (const path of symbol.paths) {
+      for (const [x, y] of path) addInk(join, x, y);
       for (let i = 1; i < path.length; i++) {
         const [x, y] = path[i - 1];
         const [u, v] = path[i];
         const line = addInk(stroke, (x + u) / 2, (y + v) / 2);
-        line.scale.set(Math.hypot(u - x, v - y) + .006, .016, 1);
+        line.scale.set(Math.hypot(u - x, v - y), .012, 1);
         line.rotation.z = Math.atan2(v - y, u - x);
       }
     }
-    if (index < 3) addInk(dot, index === 1 ? -.019 : 0, .079);
+    if (symbol.head) addInk(dot, ...symbol.head);
+    for (const point of symbol.dots ?? []) addInk(dot, ...point).scale.x = 1.35;
     buttons.add(object);
     return {
       id: `aria-action-${entry.id}`, sceneId, object, guide: false, entry, face,
@@ -85,7 +111,10 @@ export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isS
   });
 
   function syncButtons() {
-    for (const { entry, face } of tapTargets) face.material.color.setHex(entry === action || entry === selected ? 0xf4cd83 : 0xfff2d9);
+    for (const { entry, face } of tapTargets) {
+      face.material.color.setHex(entry === action || entry === selected ? 0xf4cd83
+        : entry.pose ? 0xf3e9fa : 0xfff2d9);
+    }
   }
 
   function update(dt, makeover) {
@@ -103,6 +132,7 @@ export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isS
     if (!still) idle += dt;
     blend = still ? 1 : Math.min(1, blend + dt / .30);
     let chestX = 0, chestY = 0, chestZ = 0, headY = 0, headZ = 0;
+    let wristTurn = 0;
     let leftX = 0, leftZ = 0, leftElbow = 0, rightX = 0, rightZ = 0, rightElbow = 0;
     if (selected) {
       const [turn, lean, look, armX, armZ, elbow, otherX, otherZ] = selected.pose;
@@ -122,6 +152,7 @@ export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isS
         leftZ = mix(leftZ, .81);
         leftElbow = mix(leftElbow, -1.27 + .26 * Math.sin(t * 8 * Math.PI));
         headZ = mix(headZ, -.12);
+        wristTurn = .86 * weight;
       } else if (action.id === 'dance') {
         const swing = Math.sin(t * 6 * Math.PI);
         chestY = mix(chestY, .28 * swing);
@@ -158,6 +189,7 @@ export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isS
     pose.rotate('leftShoulder', leftX, 0, leftZ);
     pose.rotate('rightShoulder', rightX, 0, rightZ);
     pose.rotate('leftElbow', leftElbow);
+    pose.rotate('leftWrist', 0, wristTurn);
     pose.rotate('rightElbow', rightElbow);
   }
 
