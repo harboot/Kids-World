@@ -1,5 +1,5 @@
 {
-  "version": "edfe077067f78938f1a1b6c236c2ee4c1121ff0e8cf28223b1b5dd5670ea173b",
+  "version": "7e6df6c1dd9e27e28d356754e12dda1d40dc304357045f4301923a03e4c2be60",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "dbfe020f477807b2fb5c4335de58a5de4b2aa0899b90ff8f8ace3481906ede44"
+      "revision": "bab06ea3396c5531298140085fe4cacb5a9217519f75c88e749b26c1434ca479"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -338,8 +338,12 @@
       "revision": "9187cea21e664f079bd65037f6e83446dd9077322a3693c7c5280e1dd370a780"
     },
     {
+      "path": "./areas/wardrobe-concert/concert-audio.js",
+      "revision": "3ea0a168d419f2e77a90899f14ad9981f3cb710623a144912653c8f1cbb0afe1"
+    },
+    {
       "path": "./areas/wardrobe-concert/concert-equipment.js",
-      "revision": "302547bf141001a94cbcbb1476d8a23fd0d53889a05b24f18a0d3d5a6b6ebe5b"
+      "revision": "b265bc03d8df90f2e5e07099e081825bdf211c8168e1066e697a14df22eed08a"
     },
     {
       "path": "./areas/wardrobe-concert/concert-idle.js",
@@ -347,11 +351,11 @@
     },
     {
       "path": "./areas/wardrobe-concert/concert-scenery.js",
-      "revision": "186dd7f9ab631c83d424d042cfa2b624ba022b1398e58c2b31cf41a54013406f"
+      "revision": "b0e7a7d814b944b39614adb7048ddcc1d4a048de6d915c08c7602496a1f24444"
     },
     {
       "path": "./areas/wardrobe-concert/concert-speakers.js",
-      "revision": "d5073cae940424e31a979da34998e593ca222dbdba0e912698a1982f5df100d6"
+      "revision": "4d66a95fe7f443c2d771c51863a9b295dd01e73999698adc7550c9fdd33814c5"
     },
     {
       "path": "./areas/wardrobe-concert/dressing-audio.js",
@@ -367,7 +371,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/index.js",
-      "revision": "09e61f1a0b36692ba3391b1d520ff149599e40170a5a5eba00d7a982ee125eb3"
+      "revision": "f757f57d2553f9ac242605e582dbad4c18e1c59f04a085a5737c8455a8db76e6"
     },
     {
       "path": "./areas/wardrobe-concert/metadata.js",
@@ -451,7 +455,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "dc5df889c04658313a1e18e70dbe9df51d8ea64191e5fff832f69cd4a8fe3aee"
+      "revision": "69cf921170c810bb38ec328b6487d5e7a0edbea53724e53ce635b7cf1fad0a72"
     },
     {
       "path": "./core/geometry.js",
@@ -567,7 +571,7 @@
     },
     {
       "path": "./core/object-queue.js",
-      "revision": "be0f11696e15e97ad4a0cc51cca63cbf411f64861892e5ad58cd42adbcc098d2"
+      "revision": "0f2bcfeb477f5a695cd0a1db53a6ceec930931a0a6b7787988e4eec570b337a9"
     },
     {
       "path": "./core/object-screen-corner.js",
@@ -755,7 +759,7 @@
     },
     {
       "path": "./core/world-manager.js",
-      "revision": "a4ed0cfc2d3af78374b940f2fdb5d317725bbdcccbe2706f13f1feb601a7fc8a"
+      "revision": "b497e1709e35da449fb0b9c38f4eff1e99b8661e46362f3032efbbc5a97c4c71"
     },
     {
       "path": "./game.js",

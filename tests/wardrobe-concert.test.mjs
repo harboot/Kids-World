@@ -644,7 +644,7 @@ test('curtains, backdrop and floor cycle through five independent motifs and res
   stage.tapTargets[0].onTap();
   stage.tapTargets[2].onTap();
   stage.tapTargets[2].onTap();
-  assert.deepEqual(stage.captureState(), { curtain: 1, backdrop: 0, floor: 2, poweredSpeakers: [], poweredLights: [] });
+  assert.deepEqual(stage.captureState(), { curtain: 1, backdrop: 0, floor: 2, powered: false });
   const queue = createObjectQueue(stage.objectQueue);
   const states = createSceneStateManager();
   states.save('wardrobe-concert', factory.id, stage);
@@ -688,9 +688,7 @@ test('concert mounts four working spotlights and places three non-rotating micro
   }
   stage.update(.016);
   assert.ok(beams.every(light => !light.visible));
-  for (const target of stage.tapTargets.filter(target => target.id.startsWith('power-concert-spotlight'))) {
-    target.onTap();
-  }
+  stage.tapTargets.find(target => target.id === 'power-concert-spotlight-1').onTap();
   stage.update(.016);
   assert.ok(beams.every(light => light.visible && light.position.y > light.target.position.y));
   assert.equal(new Set(beams.map(light => light.position.x)).size, 4);
@@ -706,48 +704,63 @@ test('concert mounts four working spotlights and places three non-rotating micro
   stage.unload();
 });
 
-test('stage light and speaker switches animate in place, turn off and restore independently', () => {
+test('any device switches the entire stage, changes music and restores power on revisit', () => {
   const factory = area.load().sceneFactories[3];
   const scene = new THREE.Scene();
-  const stage = factory.build({ THREE, scene });
+  const cues = [], scores = [];
+  const stage = factory.build({
+    THREE, scene, playCue: notes => cues.push(notes), setSceneMusic: score => scores.push(score),
+  });
+  const standby = stage.music;
   const queue = createObjectQueue(stage.objectQueue);
-  for (let i = 0; i < 8; i++) {
-    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(0, .02, i < 4 ? 2.14 : -1.04) }));
+  for (let i = 0; i < 4; i++) {
+    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(0, .02, 2.14) }));
+  }
+  assert.equal(cues.length, 4);
+  assert.ok(cues.every(cue => cue === cues[0]));
+
+  const speaker = stage.tapTargets.find(target => target.id === 'power-concert-speaker-1');
+  speaker.onTap();
+  const show = stage.music;
+  assert.notEqual(show, standby);
+  assert.ok(show.beat < standby.beat && show.rhythm.length);
+  assert.equal(scores.at(-1), show);
+  assert.notEqual(cues.at(-1), cues[0]);
+
+  for (let i = 0; i < 4; i++) {
+    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(0, 2.98, -1.04) }));
   }
   const fixtures = stage.tapTargets.filter(target => target.id.startsWith('power-concert-spotlight'));
-  const speaker = stage.tapTargets.find(target => target.id === 'power-concert-speaker-1');
-  for (const fixture of fixtures) fixture.onTap();
-  speaker.onTap();
   const beams = scene.getObjectByName('Stage spotlight beams').children.filter(object => object.isSpotLight);
   const mounts = fixtures.map(target => target.object.position.clone());
-  const speakerPosition = speaker.object.position.clone();
   const woofer = speaker.object.getObjectByName('Speaker moving woofer');
-  const firstColor = beams[0].color.getHex();
-  const firstPoint = beams[0].target.position.clone();
-
   stage.update(.35);
   assert.ok(beams.every(light => light.visible));
   assert.equal(new Set(beams.map(light => light.target.position.toArray().join(','))).size, 4);
-  assert.notEqual(beams[0].color.getHex(), firstColor);
-  assert.ok(firstPoint.distanceTo(beams[0].target.position) > .05);
   assert.deepEqual(fixtures.map(target => target.object.position), mounts);
-  assert.deepEqual(speaker.object.position, speakerPosition);
   assert.notEqual(woofer.scale.x, 1);
 
   fixtures[1].onTap();
-  speaker.onTap();
-  assert.equal(beams[1].visible, false);
+  assert.ok(beams.every(light => !light.visible));
   assert.equal(woofer.scale.x, 1);
-  assert.ok(beams[0].visible);
+  assert.equal(stage.music, standby);
+  assert.equal(scores.at(-1), standby);
+  const offCue = cues.at(-1);
+
+  fixtures[0].onTap();
+  assert.ok(beams.every(light => light.visible));
+  assert.notEqual(cues.at(-1), offCue);
+  const backdrop = stage.tapTargets.find(target => target.id === 'concert-motif-backdrop');
+  backdrop.onTap();
+  assert.notEqual(cues.at(-1), cues.at(-2));
 
   const states = createSceneStateManager();
   states.save('wardrobe-concert', factory.id, stage);
   const rebuilt = factory.build({ THREE, scene: new THREE.Scene() });
   states.restore('wardrobe-concert', factory.id, rebuilt);
-  rebuilt.update(.1);
-  assert.deepEqual(rebuilt.captureState().poweredLights,
-    ['concert-spotlight-1', 'concert-spotlight-3', 'concert-spotlight-4']);
-  assert.deepEqual(rebuilt.captureState().poweredSpeakers, []);
+  assert.equal(rebuilt.captureState().powered, true);
+  assert.equal(rebuilt.music, show);
+  assert.equal(rebuilt.captureState().backdrop, 1);
   rebuilt.unload();
   queue.close();
   stage.unload();

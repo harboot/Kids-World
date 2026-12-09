@@ -4,7 +4,7 @@ const floor = -.39;
 const footprint = { halfX: .30, halfZ: .23 };
 const accents = [0xb899e2, 0xc482a4, 0x7d9ed3, 0x83b8cd];
 
-export function createConcertSpeakers({ THREE, scene, reducedMotion }, sceneId) {
+export function createConcertSpeakers({ THREE, scene, reducedMotion }, sceneId, onPlace) {
   const constrain = createGroundPlacement({
     ground: () => floor, minZ: 1.76, maxZ: 2.53, horizontalLimit: () => 3.03,
   });
@@ -68,7 +68,7 @@ export function createConcertSpeakers({ THREE, scene, reducedMotion }, sceneId) 
       id: `concert-speaker-${index + 1}`, sceneId, object, surface: dragSurface, placement, constrain,
       footprint, margin: .23,
     });
-    return { ...target, inventorySurface: surface, stableSurfaceDrag: true, housing, woofer, signal, index, powered: false };
+    return { ...target, inventorySurface: surface, stableSurfaceDrag: true, silent: true, housing, woofer, signal, index };
   }
 
   const dragTargets = accents.map((_, index) => buildSpeaker(index));
@@ -80,37 +80,30 @@ export function createConcertSpeakers({ THREE, scene, reducedMotion }, sceneId) 
       const position = placement.resolve(target.object, point, { margin: .23 });
       if (!position) return false;
       target.object.position.copy(position);
+      onPlace?.('speaker');
       return true;
     },
   };
-  let clock = 0;
+  let clock = 0, powered = false;
   function update(dt) {
     const reduced = reducedMotion?.();
     if (!reduced) clock += dt;
-    for (const { powered, housing, woofer, signal, index } of dragTargets) {
-      const rumble = powered && !reduced ? Math.sin(clock * 36 + index * 1.2) : 0;
-      const beat = powered && !reduced ? .65 + .35 * Math.sin(clock * 9 + index) : 1;
+    for (const { object, housing, woofer, signal, index } of dragTargets) {
+      const active = powered && object.visible;
+      const rumble = active && !reduced ? Math.sin(clock * 36 + index * 1.2) : 0;
+      const beat = active && !reduced ? .65 + .35 * Math.sin(clock * 9 + index) : 1;
       housing.position.x = rumble * .011;
       housing.rotation.z = rumble * .015;
       woofer.position.z = .232 + rumble * beat * .008;
       woofer.scale.setScalar(1 + rumble * beat * .035);
-      signal.emissiveIntensity = powered ? .65 + beat * .65 : 0;
+      signal.emissiveIntensity = active ? .65 + beat * .65 : 0;
     }
   }
 
   return {
     dragTargets,
-    tapTargets: dragTargets.map(target => ({
-      id: `power-${target.id}`, sceneId, object: target.object,
-      onTap() {
-        target.powered = !target.powered;
-        update(0);
-        return true;
-      },
-    })),
-    capturePower: () => dragTargets.filter(target => target.powered).map(target => target.id),
-    restorePower(ids) {
-      for (const target of dragTargets) target.powered = Array.isArray(ids) && ids.includes(target.id);
+    setPower(active) {
+      powered = active;
       update(0);
     },
     update,
