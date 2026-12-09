@@ -29,9 +29,12 @@ export function createStorageChestActivities(THREE, {
   scene.add(dust);
 
   const approach = {
-    front: .54, side: .58, lateral: [-.37, .37], faceStation: true, approachTimeout: 25,
+    approaches: [[0, .78], [-.38, .76], [.38, .76], [-.9, 0], [.9, 0], [0, -.78], [-.38, -.76], [.38, -.76]],
+    faceStation: true, approachTimeout: 25,
   };
+  const pending = new Map();
   const toyStart = new THREE.Vector3(), toyEnd = new THREE.Vector3(), candidate = new THREE.Vector3();
+  const start = new THREE.Vector3(), end = new THREE.Vector3();
   const rackOffset = new THREE.Vector3(0, 1.54, 0);
   let targetRack = null, dustCleared = false, cleaningJob = null, playing = false;
 
@@ -44,26 +47,35 @@ export function createStorageChestActivities(THREE, {
   }
   function placeToyRun() {
     const ignored = [child.root];
+    let best = 0;
     for (const x of [-.50, .50, -.30, .30]) {
-      toyStart.set(x, .009, .16).applyQuaternion(child.root.quaternion).add(child.root.position);
-      if (!placement.free(toyInUse, toyStart, .18, ignored)) continue;
-      toyEnd.set(x, .009, .87).applyQuaternion(child.root.quaternion).add(child.root.position);
-      for (let f = .25; f <= 1; f += .25) {
-        candidate.copy(toyStart).lerp(toyEnd, f);
-        const x = candidate.x, z = candidate.z;
-        constrainPosition(candidate);
-        if (candidate.x !== x || candidate.z !== z || !placement.free(toyInUse, candidate, .18, ignored)) {
-          toyEnd.copy(toyStart).lerp(toyEnd, f - .25);
-          break;
+      start.set(x, .009, .16).applyQuaternion(child.root.quaternion).add(child.root.position);
+      if (!placement.free(toyInUse, start, .18, ignored)) continue;
+      for (const z of [.87, -.55]) {
+        end.set(x, .009, z).applyQuaternion(child.root.quaternion).add(child.root.position);
+        let distance = 1;
+        for (let f = .25; f <= 1; f += .25) {
+          candidate.copy(start).lerp(end, f);
+          const x = candidate.x, z = candidate.z;
+          constrainPosition(candidate);
+          if (candidate.x !== x || candidate.z !== z || !placement.free(toyInUse, candidate, .18, ignored)) {
+            distance = f - .25;
+            break;
+          }
         }
+        if (distance <= best) continue;
+        best = distance;
+        toyStart.copy(start);
+        toyEnd.copy(start).lerp(end, distance);
+        if (best === 1) return true;
       }
-      return true;
     }
-    return false;
+    return best > 0;
   }
 
   function playCar() {
-    if (!toys.on || !toys.available() || playing) return;
+    if (!toys.on || !toys.available() || playing) return false;
+    residents.cancel(toys);
     let canRoll;
     playing = residents.requestStorageTask('Child', toys, {
       ...approach, kind: 'play-storage-car', seconds: 4.6,
@@ -81,12 +93,14 @@ export function createStorageChestActivities(THREE, {
         toyInUse.position.copy(toyStart).lerp(toyEnd, reducedMotion() ? .45 : progress);
         toyInUse.rotation.set(0, child.root.rotation.y + Math.PI / 2, 0);
       },
-      onEnd() {
+      onEnd({ time, seconds }) {
         playing = false;
         toy.visible = true;
         toyInUse.visible = false;
+        if (time < seconds && toys.on) pending.set(toys, .65);
       },
     });
+    return playing;
   }
 
   function finishCleaning() {
@@ -106,9 +120,10 @@ export function createStorageChestActivities(THREE, {
     return nearest;
   }
   function dustRack() {
-    if (!cleaning.on || !cleaning.available() || cleaningJob) return;
+    if (!cleaning.on || !cleaning.available() || cleaningJob) return false;
     const rack = nearestRack();
-    if (!rack || dustCleared) return;
+    if (!rack || dustCleared) return false;
+    residents.cancel(cleaning);
     const started = residents.requestStorageTask('Dad', cleaning, {
       ...approach, kind: 'collect-storage-duster', seconds: .85,
       onUpdate({ time }) {
@@ -116,22 +131,51 @@ export function createStorageChestActivities(THREE, {
         duster.visible = false;
         handCarry(dusterInUse, dad);
       },
-      onEnd({ time, seconds }) { if (time < seconds) finishCleaning(); },
+      onEnd({ time, seconds }) {
+        if (time >= seconds) return;
+        finishCleaning();
+        if (cleaning.on) pending.set(cleaning, .65);
+      },
       onFinish() {
         residents.cancel(rack);
         const started = residents.requestStorageTask('Dad', rack, {
-          ...approach, front: .53, side: .91, kind: 'dust-storage-rack', seconds: 3.2,
+          faceStation: true, approachTimeout: 25, kind: 'dust-storage-rack', seconds: 3.2,
+          approaches: [[0, .76], [-.43, .76], [.43, .76], [-1.13, 0], [1.13, 0], [0, -.76]],
           onUpdate({ time, seconds }) { dust.count = Math.ceil(11 * (1 - time / seconds)); },
           onComplete() { dustCleared = true; },
-          onEnd: finishCleaning,
+          onEnd() {
+            finishCleaning();
+            if (cleaning.on && !dustCleared) pending.set(cleaning, .65);
+          },
         });
-        if (!started) finishCleaning();
+        if (!started) {
+          finishCleaning();
+          if (cleaning.on) pending.set(cleaning, .65);
+        }
       },
     });
     if (started) cleaningJob = rack;
+    return started;
   }
 
-  function update() {
+  function tryStart(station) {
+    const started = station === toys ? playCar() : dustRack();
+    if (started) pending.delete(station);
+    else pending.set(station, .65);
+  }
+
+  function open(station) {
+    if ((station === toys && !playing) || (station === cleaning && !cleaningJob && !dustCleared)) {
+      tryStart(station);
+    }
+  }
+
+  function update(dt) {
+    for (const [station, delay] of pending) {
+      if (!station.on || !station.object.visible) pending.delete(station);
+      else if (delay <= dt) tryStart(station);
+      else pending.set(station, delay - dt);
+    }
     if (!cleaning.on) dustCleared = false;
     targetRack = cleaning.on && !dustCleared && cleaning.object.visible ? cleaningJob ?? nearestRack() : null;
     dust.visible = Boolean(targetRack?.object.visible);
@@ -142,10 +186,13 @@ export function createStorageChestActivities(THREE, {
 
   return {
     tapTargets: [
-      { id: 'storage-chest-car', sceneId, object: toy, silent: true, onTap: playCar },
-      { id: 'storage-chest-duster', sceneId, object: duster, silent: true, onTap: dustRack },
+      { id: 'storage-chest-car', sceneId, object: toy, silent: true, onTap: () => open(toys) },
+      { id: 'storage-chest-duster', sceneId, object: duster, silent: true, onTap: () => open(cleaning) },
     ],
+    open,
     cancel(station) {
+      if (!station.on) pending.delete(station);
+      if (station === cleaning && !station.on) dustCleared = false;
       if (cleaningJob && (station === cleaning || station === cleaningJob)) {
         residents.cancel(cleaning);
         if (cleaningJob) residents.cancel(cleaningJob);
@@ -155,7 +202,8 @@ export function createStorageChestActivities(THREE, {
     captureState: () => dustCleared,
     restoreState(cleared) {
       dustCleared = Boolean(cleared);
-      update();
+      pending.clear();
+      update(0);
     },
   };
 }
