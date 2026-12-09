@@ -203,6 +203,19 @@ export function itemModel(THREE, { style, name, color, trimColor }) {
         }
       }
       break;
+    case 'stage-jacket': {
+      const white = new THREE.MeshStandardMaterial({ color: 0xfffaf2, roughness: .83, flatShading: true });
+      band([[-.095,.097,.042],[.067,.116,.050],[.126,.052,.039]],0,0,0,white);
+      for (const side of [-1,1]) {
+        const front = roundedPlate(.098,.208,.017,.045,.005,side*.083,.013,.019);
+        front.rotation.z = side*.075;
+        const sleeve = band([[-.162,.028,.026],[-.030,.038,.034],[.074,.045,.038]],side*.128,.016);
+        sleeve.rotation.z = side*.31;
+        pipe([[side*.046,-.081,.048],[side*.044,.026,.050],[side*.040,.113,.048]],.006);
+        bead(side*.105,.043,.051,.019,.013,.006);
+      }
+      break;
+    }
     case 'shorts':
     case 'trousers': {
       band([[.072,.111,.041],[.125,.116,.046],[.168,.110,.041]]);

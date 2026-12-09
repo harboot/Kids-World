@@ -77,7 +77,9 @@ const catalog = {
 };
 
 export function wardrobeItems(performer) {
-  return catalog[performer.id].map(([slot, style, name, color, trimColor, variant = style]) => ({
+  return [...catalog[performer.id],
+    ['top', 'stage-jacket', 'Open stage jacket & white crop tee', '#e8a93e', '#40354d'],
+  ].map(([slot, style, name, color, trimColor, variant = style]) => ({
     id: `${performer.id}-${variant}`, slot, style, name, color, trimColor,
   }));
 }

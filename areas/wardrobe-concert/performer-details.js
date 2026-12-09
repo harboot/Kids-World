@@ -1,3 +1,4 @@
+import { buildTorso } from '../../core/humanoid/body.js';
 import { facets, sweep } from '../../core/humanoid/geometry.js';
 
 function sculptHair({ shaped, rounded, mesh, config, palette }, material, headwear) {
@@ -60,7 +61,49 @@ function sculptHair({ shaped, rounded, mesh, config, palette }, material, headwe
   mesh('head', strands.finish(), material, { name: 'layered brushed hair' });
 }
 
-export function performerHooks(THREE, top, headwear) {
+function buildOpenJacket(THREE, context, color) {
+  const { shaped, detail, mesh, config } = context;
+  buildTorso({ ...context, config: { ...config, clothing: {
+    ...config.clothing, top: { ...config.clothing.top, style: 'bare' },
+  } } });
+  const white = new THREE.MeshStandardMaterial({ color: 0xfffaf2, roughness: .86, flatShading: true });
+  const tee = shaped('chest', 'White crop tee', [
+    [-.058,.181,.130,.012],[.014,.196,.142,.028],[.096,.219,.145,.036],
+    [.151,.221,.133,.021],[.208,.142,.089],[.230,.080,.075],
+  ], white, undefined, 28);
+  const positions = [], indices = [];
+  const rows = [
+    [-.079,.192,.141,.016],[-.015,.207,.152,.026],[.093,.238,.158,.037],
+    [.153,.239,.147,.020],[.208,.161,.100,.005],[.232,.090,.090,0],
+  ];
+  const steps = 28;
+  for (const [y, width, depth, center] of rows) {
+    for (let segment = 0; segment <= steps; segment++) {
+      const angle = .63 + segment / steps * (Math.PI * 2 - 1.26);
+      positions.push(Math.sin(angle) * width, y, center + Math.cos(angle) * depth);
+    }
+  }
+  const stride = steps + 1;
+  for (let row = 0; row < rows.length - 1; row++) {
+    for (let column = 0; column < steps; column++) {
+      const a = row * stride + column;
+      indices.push(a,a+1,a+stride,a+1,a+stride+1,a+stride);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const shell = new THREE.MeshStandardMaterial({ color, roughness: .68, flatShading: true, side: THREE.DoubleSide });
+  mesh('chest', geometry, shell, { name: 'Open jacket shell', scale: tee.scale.toArray() });
+  for (const side of [-1,1]) {
+    detail('chest','brow',[side*.120,.011,.153],[.012,.142,.016],[.23,0,side*.11]);
+    detail('chest','brow',[side*.133,.132,.159],[.011,.105,.017],[-.23,0,side*-.09]);
+    detail('chest','gold',[side*.160,.074,.152],[.039,.020,.013],[0,side*.42,side*.13]);
+  }
+}
+
+export function performerHooks(THREE, top, headwear, openJacket) {
   return {
     material(role, color) {
       if (role === 'darkRust') {
@@ -108,7 +151,9 @@ export function performerHooks(THREE, top, headwear) {
         }
         rounded('rightWrist', 'warm', [.029,-.047,.032], [.014,.030,.018], [.46,0,.34], 'grip thumb');
       },
-      torso({ detail, config, rounded }, buildDefault) {
+      torso(context, buildDefault) {
+        if (openJacket) return buildOpenJacket(THREE, context, top.color);
+        const { detail, config, rounded } = context;
         buildDefault();
         if (config.clothing.top.style === 'jacket') {
           // Follow the front contour with three zipper segments.

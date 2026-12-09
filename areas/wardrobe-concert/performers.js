@@ -53,7 +53,7 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
   function replace(outfit) {
     const { top, bottom, dress, head, hand, footwear } = outfit;
     const skirt = !dress && bottom?.style === 'skirt' ? bottom : null;
-    const garment = item => ({ style: item.style, color: item.color, trimColor: item.trimColor });
+    const garment = item => ({ style: item.style === 'stage-jacket' ? 'jacket' : item.style, color: item.color, trimColor: item.trimColor });
     const fittedTop = top ? garment(top) : clothing.top;
     const profile = {
       joints: {
@@ -73,7 +73,7 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
           : bottom ? garment(bottom) : clothing.bottom,
         footwear: footwear ? garment(footwear) : clothing.footwear,
       },
-    }, { profile, hooks: performerHooks(THREE, fittedTop, head?.style) });
+    }, { profile, hooks: performerHooks(THREE, fittedTop, head?.style, !dress && top?.style === 'stage-jacket') });
     const accessories = [];
     let costume;
     function mount(item, parent) {
