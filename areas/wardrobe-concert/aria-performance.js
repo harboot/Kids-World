@@ -45,7 +45,7 @@ const symbols = [
 
 const ease = value => value * value * (3 - 2 * value);
 
-export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isScenePhoto }, actor, sceneId) {
+export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isScenePhoto, cue }, actor, sceneId) {
   const radius = .146;
   const disc = new THREE.CircleGeometry(radius, 36);
   const rim = new THREE.CircleGeometry(radius + .011, 36);
@@ -94,7 +94,7 @@ export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isS
     for (const point of symbol.dots ?? []) addInk(dot, ...point).scale.x = 1.35;
     buttons.add(object);
     return {
-      id: `aria-action-${entry.id}`, sceneId, object, guide: false, entry, face,
+      id: `aria-action-${entry.id}`, sceneId, object, guide: false, silent: true, entry, face,
       onTap() {
         if (entry.pose) {
           selected = selected === entry ? null : entry;
@@ -105,6 +105,7 @@ export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isS
           elapsed = 0;
         }
         syncButtons();
+        cue(entry.pose ? 'pose' : entry.id);
         return true;
       },
     };
