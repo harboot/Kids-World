@@ -438,3 +438,72 @@ test('opening the cleaning chest waits for a rack and cancels the request if clo
   storage.update(.8);
   assert.equal(dad.userData.activity, 'approach:collect-storage-duster');
 });
+
+test('both residents assemble and dismantle the lit Christmas tree from clear sides of the large chest', () => {
+  const { scene, storage } = setup();
+  const chest = storage.tapTargets.find(target => target.id === 'storage-large-chest');
+  const tree = storage.tapTargets.find(target => target.id === 'storage-christmas-tree');
+  const rack = storage.objectQueue[0].object;
+  const hinge = chest.object.getObjectByName('Storage chest lid hinge');
+  const lights = tree.object.getObjectByName('Christmas tree lights');
+  const star = tree.object.getObjectByName('Christmas tree star');
+  chest.object.position.set(-2.8, 0, .5);
+  rack.position.set(-2.8, 0, 1.48);
+  rack.visible = chest.object.visible = true;
+  assert.equal(tree.object.visible, false);
+  chest.onTap();
+  assert.ok(hinge.rotation.x < 0);
+
+  const dad = scene.getObjectByName('Dad'), child = scene.getObjectByName('Child');
+  let workedTogether = false;
+  for (let i = 0; i < 500 && !lights.visible; i++) {
+    storage.update(1 / 30);
+    if ([dad, child].every(actor => actor.userData.activity === 'christmas-tree-work')) {
+      workedTogether = true;
+      assert.ok(dad.position.distanceTo(child.position) > .6);
+      assert.equal(hinge.rotation.x, 0);
+      for (const actor of [dad, child]) {
+        assert.ok(actor.position.z < 1.34 || Math.abs(actor.position.x + 2.8) > .95);
+      }
+    }
+  }
+  assert.ok(workedTogether && lights.visible && star.visible);
+  assert.ok(star.children.every(mesh => mesh.material.emissiveIntensity > 0));
+  assert.equal(tree.object.parent, chest.object);
+  chest.onTap();
+  assert.equal(hinge.rotation.x, 0);
+  const saved = captureSceneState(storage);
+  const reopened = setup();
+  restoreSceneState(reopened.storage, saved);
+  assert.equal(reopened.scene.getObjectByName('Christmas tree lights').visible, true);
+
+  workedTogether = false;
+  tree.onTap();
+  for (let i = 0; i < 500 && tree.object.visible; i++) {
+    storage.update(1 / 30);
+    if ([dad, child].every(actor => actor.userData.activity === 'christmas-tree-work')) workedTogether = true;
+  }
+  assert.ok(workedTogether);
+  assert.equal(tree.object.visible, false);
+  assert.equal(lights.visible, false);
+  assert.equal(hinge.rotation.x, 0);
+});
+
+test('the small chests can be used from behind when blocked across the front and sides', () => {
+  const { scene, storage } = setup();
+  const chest = storage.tapTargets.find(target => target.id === 'storage-chest');
+  chest.object.position.set(-2.3, 0, 0);
+  chest.object.visible = true;
+  for (const [index, x, z] of [[0, -2.3, .85], [1, -3.31, 0], [2, -1.29, 0]]) {
+    const rack = storage.objectQueue[index].object;
+    rack.position.set(x, 0, z);
+    rack.visible = true;
+  }
+  const child = scene.getObjectByName('Child');
+  child.position.set(-2.3, 0, -2);
+  scene.getObjectByName('Dad').position.set(-5.25, 0, -2);
+  chest.onTap();
+  for (let i = 0; i < 180 && child.userData.activity !== 'play-storage-car'; i++) storage.update(1 / 30);
+  assert.equal(child.userData.activity, 'play-storage-car');
+  assert.ok(child.position.z < -.62);
+});

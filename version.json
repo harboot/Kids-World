@@ -1,5 +1,5 @@
 {
-  "version": "587eaa263f82ff2a8d01cefe0f368551db5dfd58f6811e1514984b3882a8bffa",
+  "version": "c9686a0c8242e1a2e3d27cf35e5293e06f2f126fb82c561d1e1c620f28d71fde",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "0a3723abbd8aa22ab55c378e9c0c72bb19ddc40f4ba64aa7cc22b2601d8567b3"
+      "revision": "5019f948524952453d4e1ab89e3d6b445c5630c7cdfc6382af509341021bb905"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -311,23 +311,31 @@
     },
     {
       "path": "./areas/home-decor/storage-bathroom-scene.js",
-      "revision": "ed6533f833c11697f186d584c735c2d8e2be8a643254af1bf3fb457ad57fe569"
+      "revision": "9c17188d5c7180cff60a3a312236e96f79d9305cf99adefc6f85b77b8d70a7b9"
     },
     {
       "path": "./areas/home-decor/storage-chest-activities.js",
-      "revision": "78334ce1df74cf4664035ed6dfca3b07357ace1911bdc147e64a0f5f8aa3a25d"
+      "revision": "7ca4b969789f064fca7c61cc51c1c3886bc2dae57a2bd0ac2c5da7a34ee65dbb"
+    },
+    {
+      "path": "./areas/home-decor/storage-chest-approaches.js",
+      "revision": "dfc33bc73d16e934f6ca4cacafd46a8bcc7b4284141380eb890cee67889bc9ba"
     },
     {
       "path": "./areas/home-decor/storage-chest-contents.js",
       "revision": "6dc1ea764909aaccf03f9aae1844e8762d1e69c72da09425b4b0a328c083946c"
     },
     {
+      "path": "./areas/home-decor/storage-christmas-tree.js",
+      "revision": "e1101b20a0f70b7c78680189882608c99cc13176bd750d1797ec68299580c2a7"
+    },
+    {
       "path": "./areas/home-decor/storage-furniture.js",
-      "revision": "70b3f3af1434debda0973adbff00dde093ecc9b05bfe3f0a98979ce948b7feba"
+      "revision": "736cfcbe4832328a2928eabc578e8fdda02d72ea209089be5a0d745623b60278"
     },
     {
       "path": "./areas/home-decor/storage-residents.js",
-      "revision": "1083d512ca5ca3bf5adce6f14ed2b35c2d2d608ab664c18ff9157daae37de951"
+      "revision": "302bd1f938a567772a88f38006ff3328e834ce12058f8157652c3b46a0f82c08"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -551,7 +559,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "c074c4b197a9de1696ba3e1b4c4d92cad206583c1d46e919b175e49eb08de8b7"
+      "revision": "7c383ac010de8ef83944d2a3955a4d26a59a25d31f1022f8622ced16d015daae"
     },
     {
       "path": "./core/room/activity-library.js",
