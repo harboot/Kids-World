@@ -6,6 +6,7 @@ const plum = 0x805daf;
 const lining = 0xb28ecc;
 const back = -.98;
 const displayDepth = -.49;
+const rugWidth = 1.46;
 
 const garmentPlaces = {
   'aria-t_shirt': [-2.01, 1.99],
@@ -28,7 +29,53 @@ const shelfPlaces = {
   boots: [1.64, .45],
 };
 
-export function buildAriaRoom({ THREE, scene }, panel) {
+export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, panel) {
+  const leftCabinet = new THREE.Group();
+  const rightCabinet = new THREE.Group();
+  leftCabinet.name = 'Aria clothing cabinet';
+  rightCabinet.name = 'Aria accessory cabinet';
+  scene.add(leftCabinet, rightCabinet);
+  const displayParent = item => item.id in garmentPlaces ? leftCabinet : rightCabinet;
+  let slide = 0;
+  function update(dt) {
+    const end = isScenePhoto?.() ? 1 : 0;
+    if (slide === end) return;
+    const step = reducedMotion?.() ? 1 : dt / .52;
+    slide = end ? Math.min(end, slide + step) : Math.max(end, slide - step);
+    const distance = rugWidth * slide * slide * (3 - 2 * slide);
+    leftCabinet.position.x = distance ? -distance : 0;
+    rightCabinet.position.x = distance;
+  }
+
+  // Staggered diamonds sit on the main wall behind the alcove and cabinets.
+  const wallMotif = new THREE.InstancedMesh(new THREE.PlaneGeometry(.115, .115),
+    new THREE.MeshStandardMaterial({ color: 0xcbb3dc, roughness: .93 }), 133);
+  const ornament = new THREE.Matrix4().makeRotationZ(Math.PI / 4);
+  let diamond = 0;
+  for (let row = 0; row < 7; row++) {
+    for (let column = -9; column <= 9; column++) {
+      wallMotif.setMatrixAt(diamond++, ornament.setPosition(column * .47 + row % 2 * .235, .24 + row * .38, -1.631));
+    }
+  }
+  scene.add(wallMotif);
+
+  const glow = new THREE.MeshStandardMaterial({
+    color: 0xfff2d4, emissive: 0xffdfab, emissiveIntensity: .78, roughness: .54,
+  });
+  const diffuser = new THREE.BoxGeometry(1, 1, 1);
+  function lamp(parent, size, position) {
+    const mesh = new THREE.Mesh(diffuser, glow);
+    mesh.scale.set(...size);
+    mesh.position.set(...position);
+    parent.add(mesh);
+  }
+  for (const x of [-.94, .94]) {
+    panel(gold, [.112, .245, .075], [x, 1.89, -1.585]);
+    panel(plum, [.084, .034, .062], [x, 1.775, -1.54]);
+    lamp(scene, [.059, .176, .048], [x, 1.89, -1.52]);
+    panel(gold, [.082, .026, .060], [x, 1.995, -1.52]);
+  }
+
   // The alcove sits behind the standing space and its warm border frames Aria.
   panel(cream, [1.55, 1.97, .08], [0, 1.16, -1.57]);
   panel(0xdac1ed, [1.41, 1.83, .045], [0, 1.16, -1.51]);
@@ -40,14 +87,14 @@ export function buildAriaRoom({ THREE, scene }, panel) {
 
   const oak = [0xe4c9ac, 0xe9d1b5, 0xe0c1a3, 0xecd5bc];
   const planks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ roughness: .83 }), 56);
+    new THREE.MeshStandardMaterial({ roughness: .83 }), 72);
   const grain = new THREE.InstancedMesh(new THREE.BoxGeometry(.44, .0004, .007),
-    new THREE.MeshStandardMaterial({ color: 0xdcc0a5, roughness: .88 }), 56);
+    new THREE.MeshStandardMaterial({ color: 0xdcc0a5, roughness: .88 }), 72);
   const tile = new THREE.Matrix4();
   const color = new THREE.Color();
   let plank = 0;
   for (let row = 0; row < 8; row++) {
-    for (let column = -3; column <= 3; column++) {
+    for (let column = -4; column <= 4; column++) {
       const x = column * 1.16 + (row % 2) * .58;
       const z = -1.42 + row * .34;
       const tone = (row * 3 + column + 4) % oak.length;
@@ -59,31 +106,47 @@ export function buildAriaRoom({ THREE, scene }, panel) {
   }
   scene.add(planks, grain);
 
-  panel(0xc9a8de, [1.46, .019, 1.04], [0, -.0085, .04]);
+  panel(0xc9a8de, [rugWidth, .019, 1.04], [0, -.0085, .04]);
   panel(0xf4dfad, [1.34, .018, .92], [0, -.007, .04]);
   panel(0xb291d1, [1.23, .017, .82], [0, -.0055, .04]);
 
-  for (const [x, width] of [[-1.50, 1.40], [1.40, 1.10]]) {
-    panel(lining, [width, 1.86, .07], [x, 1.23, back]);
-    for (const side of [-1, 1]) {
-      panel(cream, [.066, 1.93, .54], [x + side * width / 2, 1.22, -.72]);
-      panel(gold, [.022, 1.80, .022], [x + side * width / 2, 1.22, -.438]);
-    }
-    panel(cream, [width + .09, .09, .60], [x, 2.15, -.70]);
-    panel(plum, [width + .07, .053, .57], [x, 2.08, -.70]);
-    panel(plum, [width + .07, .09, .57], [x, .27, -.70]);
-    panel(cream, [width - .075, .128, .055], [x, .128, -.49]);
-    panel(0xd4b9e7, [width - .15, .086, .025], [x, .128, -.459]);
-    panel(gold, [.16, .024, .032], [x, .133, -.435]);
-    for (const side of [-1, 1]) {
-      panel(plum, [.14, .07, .39], [x + side * (width / 2 - .095), .035, -.70]);
-      panel(gold, [.045, .042, .029], [x + side * (width / 2 - .075), 2.071, -.400]);
-    }
+  function cabinetPanel(parent, ...args) {
+    parent.add(panel(...args));
   }
-  for (const y of [1.99, 1.40, .79]) panel(gold, [1.39, .029, .029], [-1.50, y, displayDepth]);
+  const foot = new THREE.CylinderGeometry(.066, .048, .103, 8);
+  const footFinish = new THREE.MeshStandardMaterial({ color: plum, flatShading: true, roughness: .72 });
+  for (const [parent, x, width] of [[leftCabinet, -1.50, 1.40], [rightCabinet, 1.40, 1.10]]) {
+    const part = (...args) => cabinetPanel(parent, ...args);
+    part(lining, [width, 1.86, .07], [x, 1.23, back]);
+    for (const side of [-1, 1]) {
+      part(cream, [.066, 1.93, .54], [x + side * width / 2, 1.22, -.72]);
+      part(gold, [.022, 1.80, .022], [x + side * width / 2, 1.22, -.438]);
+      part(gold, [.045, .042, .029], [x + side * (width / 2 - .075), 2.071, -.400]);
+      for (const z of [-.505, -.905]) {
+        const leg = new THREE.Mesh(foot, footFinish);
+        leg.position.set(x + side * (width / 2 - .092), .052, z);
+        parent.add(leg);
+      }
+    }
+    part(cream, [width + .09, .09, .60], [x, 2.15, -.70]);
+    part(plum, [width + .07, .053, .57], [x, 2.08, -.70]);
+    part(plum, [width + .07, .09, .57], [x, .27, -.70]);
+    part(cream, [width - .015, .145, .538], [x, .156, -.72]);
+    part(0xd4b9e7, [width - .132, .082, .031], [x, .155, -.444]);
+    part(gold, [.16, .024, .032], [x, .157, -.422]);
+    part(gold, [width - .17, .031, .045], [x, 2.049, -.595]);
+    lamp(parent, [width - .22, .020, .029], [x, 2.034, -.59]);
+    const cabinetLight = new THREE.PointLight(0xffdfad, 1.4, 1.4, 2);
+    cabinetLight.position.set(x, 1.98, -.60);
+    parent.add(cabinetLight);
+  }
+  for (const y of [1.99, 1.40, .79]) {
+    cabinetPanel(leftCabinet, gold, [1.39, .029, .029], [-1.50, y, displayDepth]);
+  }
   for (const top of [.45, .96, 1.50]) {
-    panel(cream, [1.04, .065, .50], [1.40, top - .0325, -.70]);
-    panel(gold, [1.04, .017, .020], [1.40, top - .02, -.444]);
+    cabinetPanel(rightCabinet, cream, [1.04, .065, .50], [1.40, top - .0325, -.70]);
+    cabinetPanel(rightCabinet, gold, [1.04, .017, .020], [1.40, top - .02, -.444]);
+    if (top > .45) lamp(rightCabinet, [.90, .014, .024], [1.40, top - .066, -.57]);
   }
 
   const hangerMaterial = new THREE.MeshStandardMaterial({ color: 0xe2a651, flatShading: true });
@@ -118,10 +181,10 @@ export function buildAriaRoom({ THREE, scene }, panel) {
     bar(hanger, 0, -.062, -.119, -.13);
     bar(hanger, 0, -.062, .119, -.13);
     bar(hanger, -.119, -.13, .119, -.13);
-    scene.add(hanger);
+    leftCabinet.add(hanger);
   }
 
-  return { arrange, reactionDuration: 1.05, makeReaction: makeAriaPose };
+  return { arrange, displayParent, update, reactionDuration: 1.05, makeReaction: makeAriaPose };
 }
 
 function makeAriaPose(character) {

@@ -61,15 +61,17 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
   }
 
   const cameraPosition = new THREE.Vector3();
+  const dragPosition = new THREE.Vector3();
   function bringToFront(object) {
     if (!camera) return;
     camera.getWorldPosition(cameraPosition);
     const depth = .54;
     // Move along the viewing ray so advancing the preview preserves its screen position.
-    const position = object.position;
+    const position = object.getWorldPosition(dragPosition);
     const distance = cameraPosition.z - position.z;
     if (distance <= 0 || cameraPosition.z <= depth) return;
     position.lerp(cameraPosition, (depth - position.z) / distance);
+    object.position.copy(object.parent.worldToLocal(position));
     object.updateMatrixWorld(true);
   }
 
@@ -93,7 +95,8 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     const bounds = new THREE.Box3().setFromObject(object);
     bounds.getCenter(hit.position);
     hit.scale.y = Math.max(.18, bounds.max.y - bounds.min.y + .025);
-    scene.add(object, hit);
+    const displayParent = design?.displayParent(item) ?? scene;
+    displayParent.add(object, hit);
     return {
       id: item.id, sceneId, object, pickObject: hit, item,
       guideGesture: 'drag', guideDestination: target,
@@ -121,7 +124,7 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
 
   const returnTargets = colorEnabled ? dragTargets.map(({ item, pickObject }) => {
     const object = pickObject.clone();
-    scene.add(object);
+    pickObject.parent.add(object);
     return { id: `return-${item.id}`, sceneId, object, guide: false, onTap: () => changeItem(item) };
   }) : [];
 
@@ -200,6 +203,7 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     tapTargets: [...wornTargets, ...returnTargets, ...(performance?.tapTargets ?? [])],
     tapGuide: true,
     update(dt) {
+      design?.update(dt);
       performance?.update(dt, Boolean(pose));
       if (pose) {
         reactionTime = reducedMotion?.() ? reactionDuration : Math.min(reactionDuration, reactionTime + dt);

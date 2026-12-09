@@ -116,7 +116,7 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
   const revisited = enter(area.load({ camera }).sceneFactories[0]);
   assert.equal(revisited.dragTargets[4].object.visible, false);
   assert.equal(revisited.dragTargets[4].pickObject.visible, false);
-  const wornWand = revisited.scene.getObjectByName('Magic wand');
+  const wornWand = revisited.scene.getObjectByName('Aria').getObjectByName('Magic wand');
   const wandPoint = new THREE.Box3().setFromObject(wornWand).getCenter(new THREE.Vector3()).project(camera);
   const picked = createTapPicker(THREE, camera)(revisited.tapTargets, canvas.getBoundingClientRect(),
     (wandPoint.x + 1) * 480, (1 - wandPoint.y) * 270);
@@ -320,5 +320,41 @@ test('Aria’s six controls are pickable and her poses, actions and idle animate
   room.update(.2);
   assert.equal(buttons.visible, false);
   assert.equal(chest.scale.z, 1);
+  room.unload();
+});
+
+test('Aria’s Photo mode slides both cabinet assemblies one rug width and restores them', () => {
+  let photo = false, reduced = false;
+  const scene = new THREE.Scene();
+  const room = area.load().sceneFactories[0].build({
+    THREE, scene, isScenePhoto: () => photo, reducedMotion: () => reduced,
+  });
+  const left = scene.getObjectByName('Aria clothing cabinet');
+  const right = scene.getObjectByName('Aria accessory cabinet');
+  const shirt = room.dragTargets.find(target => target.id === 'aria-t_shirt');
+  const shoes = room.dragTargets.find(target => target.id === 'aria-shoes');
+  assert.equal(shirt.object.parent, left);
+  assert.equal(shirt.pickObject.parent, left);
+  assert.equal(scene.getObjectByName('Hanger for Gold T-shirt').parent, left);
+  assert.equal(shoes.object.parent, right);
+  assert.equal(room.tapTargets.find(target => target.id === 'return-aria-shoes').object.parent, right);
+  const worldX = object => object.getWorldPosition(new THREE.Vector3()).x;
+  const initial = [worldX(shirt.object), worldX(shoes.object)];
+
+  photo = true;
+  room.update(.26);
+  assert.ok(left.position.x < 0 && left.position.x > -1.46);
+  room.update(.26);
+  assert.deepEqual([left.position.x, right.position.x], [-1.46, 1.46]);
+  assert.ok(Math.abs(worldX(shirt.object) - initial[0] + 1.46) < 1e-8);
+  assert.ok(Math.abs(worldX(shoes.object) - initial[1] - 1.46) < 1e-8);
+  photo = false;
+  room.update(.52);
+  assert.deepEqual([worldX(shirt.object), worldX(shoes.object)], initial);
+
+  reduced = true;
+  photo = true;
+  room.update(0);
+  assert.deepEqual([left.position.x, right.position.x], [-1.46, 1.46]);
   room.unload();
 });

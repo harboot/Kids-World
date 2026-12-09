@@ -762,3 +762,8 @@ Scene 1's six pose and animation controls share disc and stroke geometry and
 hide during photo mode. Aria's idle pose and worn accessory hit volumes update
 only in the active room, within the fixed close-up camera. Reduced Motion
 suppresses ambient motion.
+
+Scene 1 batches its wallpaper motif in one instanced mesh. Cabinet LEDs share
+a diffuser geometry and material and use two non-shadow-casting cabinet
+lights. Photo mode moves the two cabinet groups, including displayed items
+and their pointer volumes, only while they are changing position.

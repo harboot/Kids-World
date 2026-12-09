@@ -1,5 +1,5 @@
 {
-  "version": "0d889c935bbed1423f249e1805bc200f8320150cd4c032041c6a9d7ec363a60c",
+  "version": "34a720e5ba0c9979571b4dcc55b0e78d3b8be5d0b3ad07cf3bcb4967a47ab437",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "77060ba9d259e5f70d6d9ff1429044ec35ce741c011fb599d88cd44851756b33"
+      "revision": "8c562b2cb2193f6350a3e78dbe57349ea441b0c498d2597fc22b0f267844cdf5"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -343,7 +343,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/aria-room.js",
-      "revision": "4b6ddf742973a66580750d552ff7bd316dfe63160729cc4ab76e2154f79c75d7"
+      "revision": "d100fd357249894290984ddcc3e9dfe5ae1dd6741c3be84795372ec01474f753"
     },
     {
       "path": "./areas/wardrobe-concert/index.js",
@@ -375,7 +375,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe.js",
-      "revision": "60b930dfc1767660b4b4c6a7aa1e92a306566180c9834460bb436325d2ebe663"
+      "revision": "3f25f3a45ec310b4677d9a59b3fc61135140f0dc956e949a6d85bbc496978237"
     },
     {
       "path": "./assets/icons/icon-192.png",
