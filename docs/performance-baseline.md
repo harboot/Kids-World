@@ -803,3 +803,8 @@ With stage power on, the three visible performer rigs blend from idle into
 alternating steps and upper-body movement at the show score tempo. Character
 taps briefly override the pose of the selected rig. Only performers wearing
 a fitted dress update costume geometry, using its existing shared updater.
+
+The five stage decorations share box and star geometry where appropriate.
+Only placed panels update their active display, and hanging stars rotate only
+after a tap. Reduced Motion keeps LED displays stationary and settles stars
+directly at the next orientation.
