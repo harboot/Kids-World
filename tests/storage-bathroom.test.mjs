@@ -1,3 +1,4 @@
+import { createSceneIntro } from '../core/cinematic.js';
 import { createTapPicker } from '../core/tap-interactions.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -506,4 +507,33 @@ test('the small chests can be used from behind when blocked across the front and
   for (let i = 0; i < 180 && child.userData.activity !== 'play-storage-car'; i++) storage.update(1 / 30);
   assert.equal(child.userData.activity, 'play-storage-car');
   assert.ok(child.position.z < -.62);
+});
+
+test('Scene 4 waits for Play and returns to the main camera after its five-second intro', () => {
+  const room = createStorageBathroomScene({ THREE, scene: new THREE.Scene() });
+  let pose, opens = 0;
+  const intro = createSceneIntro({ setOpacity() {}, setPose(value) { pose = value; } });
+  const openBox = () => {
+    opens++;
+    assert.equal(createObjectQueue(room.objectQueue).current.id, 'storage-rack');
+  };
+  intro.mount(room, openBox);
+  assert.equal(intro.waiting, true);
+  intro.update(5);
+  assert.equal(opens, 0);
+  assert.equal(intro.start(), true);
+  intro.update(0);
+  assert.ok(pose.position[0] < room.config.position[0]);
+  intro.update(4);
+  assert.equal(opens, 0);
+  intro.update(.5);
+  assert.deepEqual(pose.position, room.config.position);
+  assert.deepEqual(pose.target, room.config.target);
+  assert.equal(opens, 1);
+  assert.equal(intro.active, true);
+  intro.update(.5);
+  assert.equal(intro.active, false);
+  intro.mount(room, openBox);
+  assert.equal(intro.waiting, false);
+  assert.equal(opens, 2);
 });

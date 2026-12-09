@@ -276,6 +276,7 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
     id, object: group, sceneId: template.config.id, onTap: finish.cycle,
   }));
   const result = template.complete({
+    intro: { duration: 5, cameraOffset: [-2.25, .65, 1.25] },
     inventory: { order: [...furniture.inventory.order, ...bathroom.inventory.order] },
     tapTargets: [...furniture.tapTargets, ...chestActivities.tapTargets, christmasTree.tapTarget, ...bathroom.tapTargets, ...wallTaps, ...cctv],
     dragTargets: [...furniture.dragTargets, ...bathroom.dragTargets, ...wall.dragTargets],
