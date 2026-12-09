@@ -272,6 +272,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     services: {
       isPlaying: sceneInput,
       isSceneRide: () => Boolean(game.dataset.sceneRide),
+      isScenePhoto: () => Boolean(game.dataset.cameraMode),
       playCue: (notes, source) => { if (!playing()) return false; if (source) syncAudioListener(); return audio.playCue(notes, source); },
       setMusicDuck: active => audio.setMusicDuck(playing() && active),
       reducedMotion: () => motionPreference.matches,

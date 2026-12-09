@@ -757,3 +757,8 @@ hair and wardrobe meshes. The same counting method applies.
 
 Aria's floor uses two instanced batches for planks and grain. Outfit recolors
 use the same replacement path as equipment changes and run only on taps.
+
+Scene 1's six pose and animation controls share disc and stroke geometry and
+hide during photo mode. Aria's idle pose and worn accessory hit volumes update
+only in the active room, within the fixed close-up camera. Reduced Motion
+suppresses ambient motion.

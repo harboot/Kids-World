@@ -15,7 +15,7 @@ const roomCamera = {
 };
 const ariaCamera = {
   ...roomCamera,
-  position: [0, 1.53, 3.86],
+  position: [0, 1.56, 4.10],
   framing: { ...roomCamera.framing, photoMagnification: 1.16 },
 };
 const stageCamera = {

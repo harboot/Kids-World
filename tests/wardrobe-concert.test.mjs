@@ -265,3 +265,60 @@ test('Aria cycles seven colors per item and the stage uses the selected color', 
   stage.unload();
   room.unload();
 });
+
+test('Aria’s six controls are pickable and her poses, actions and idle animate the rig', () => {
+  const camera = new THREE.PerspectiveCamera();
+  let photo = false, reduced = false;
+  const scene = new THREE.Scene();
+  const room = area.load().sceneFactories[0].build({
+    THREE, scene, camera, reducedMotion: () => reduced, isScenePhoto: () => photo,
+  });
+  const aria = scene.getObjectByName('Aria');
+  const buttons = scene.getObjectByName('Aria pose and animation controls');
+  const { config } = room;
+  const tap = createTapPicker(THREE, camera);
+  camera.position.fromArray(config.position);
+  camera.lookAt(...config.target);
+  camera.updateMatrixWorld();
+  const targets = room.tapTargets.filter(target => target.id.startsWith('aria-action-'));
+  assert.equal(targets.length, 6);
+  for (const aspect of [4 / 3, 16 / 9, 20 / 9]) {
+    camera.aspect = aspect;
+    camera.fov = sceneVerticalFov(aspect, config.framing);
+    camera.updateProjectionMatrix();
+    room.update(0);
+    const bounds = { width: 960, height: 960 / aspect, left: 0, top: 0 };
+    for (const target of targets) {
+      const point = target.object.position.clone().project(camera);
+      assert.ok(Math.abs(point.x) < .91 && point.y > -.91, target.id);
+      assert.equal(tap(room.tapTargets, bounds, (point.x + 1) * bounds.width / 2,
+        (1 - point.y) * bounds.height / 2)?.target, target);
+    }
+  }
+
+  const chest = aria.getObjectByName('chest');
+  const head = aria.getObjectByName('head');
+  room.update(.8);
+  assert.notEqual(chest.scale.z, 1);
+  room.update(8);
+  assert.ok(Math.abs(head.rotation.y) > .15);
+  const poses = targets.slice(0, 3).map(target => {
+    target.onTap();
+    room.update(.35);
+    return chest.rotation.y;
+  });
+  assert.equal(new Set(poses).size, 3);
+  const moves = targets.slice(3).map(target => {
+    target.onTap();
+    room.update(.65);
+    return [chest.rotation.x, aria.getObjectByName('leftElbow').rotation.x];
+  });
+  assert.equal(new Set(moves.map(String)).size, 3);
+  room.update(4);
+  photo = true;
+  reduced = true;
+  room.update(.2);
+  assert.equal(buttons.visible, false);
+  assert.equal(chest.scale.z, 1);
+  room.unload();
+});
