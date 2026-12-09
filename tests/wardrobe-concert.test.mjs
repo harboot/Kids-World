@@ -578,3 +578,80 @@ test('the concert trio holds distinct poses and waves one performer at a time', 
   assert.equal(chest.scale.z, 1);
   stage.unload();
 });
+
+test('placed concert speakers track a high grip and stay in their lane when dragged far away', () => {
+  const stage = area.load().sceneFactories[3].build({ THREE, scene: new THREE.Scene() });
+  const queue = createObjectQueue(stage.objectQueue);
+  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-1, -.39, 2.15) }));
+  const speaker = stage.dragTargets[0].object;
+  const config = stage.config;
+  const camera = new THREE.PerspectiveCamera(config.framing.verticalFov, 16 / 9, .1, 30);
+  camera.position.fromArray(config.position);
+  camera.lookAt(...config.target);
+  camera.updateMatrixWorld();
+  const bounds = { left: 0, top: 0, width: 960, height: 540 };
+  const drag = createDragDrop(THREE, { camera, canvas: { getBoundingClientRect: () => bounds } });
+  drag.setScene(config.id, stage.dragTargets, stage.dropZones);
+  function pointer(x, y, z) {
+    const point = new THREE.Vector3(x, y, z).project(camera);
+    return { clientX: (point.x + 1) * 480, clientY: (1 - point.y) * 270, pointerType: 'touch' };
+  }
+  drag.prepare(pointer(-1, .13, 2.35));
+  assert.ok(drag.move(pointer(1.2, .13, 2.35)));
+  assert.ok(Math.abs(speaker.position.x - 1.2) < .05);
+  const beyond = pointer(1.7, .13, .55);
+  assert.ok(drag.move(beyond));
+  const preview = speaker.position.clone();
+  assert.ok(preview.x > 1.5);
+  assert.ok(preview.z >= 1.98);
+  assert.equal(preview.y, -.39);
+  assert.ok(drag.finish(beyond));
+  assert.deepEqual(speaker.position, preview);
+  queue.close();
+  stage.unload();
+});
+
+test('curtains, backdrop and floor cycle through five independent motifs and restore the selection', () => {
+  const factory = area.load().sceneFactories[3];
+  const stage = factory.build({ THREE, scene: new THREE.Scene() });
+  const { config } = stage;
+  const camera = new THREE.PerspectiveCamera(config.framing.verticalFov, 16 / 9, .1, 30);
+  camera.position.fromArray(config.position);
+  camera.lookAt(...config.target);
+  camera.updateMatrixWorld();
+  const bounds = { left: 0, top: 0, width: 960, height: 540 };
+  const pick = createTapPicker(THREE, camera);
+  const clickable = [
+    ['curtain', [4.25,1.65,-2.42]], ['backdrop', [0,1.92,-2.82]], ['floor', [.67,.001,1.10]],
+  ];
+  for (const [part, position] of clickable) {
+    const id = `concert-motif-${part}`;
+    const target = stage.tapTargets.find(entry => entry.id === id);
+    const projected = new THREE.Vector3(...position).project(camera);
+    assert.equal(pick(stage.tapTargets, bounds, (projected.x + 1) * 480, (1 - projected.y) * 270)?.target.id, id);
+    const mesh = target.object.isMesh ? target.object : target.object.children[0];
+    const signature = () => Buffer.from(mesh.material.map.image.data).toString('base64');
+    const initial = signature();
+    const motifSet = new Set([initial]);
+    for (let index = 0; index < 4; index++) {
+      target.onTap();
+      motifSet.add(signature());
+    }
+    assert.equal(motifSet.size, 5);
+    target.onTap();
+    assert.equal(signature(), initial);
+  }
+  stage.tapTargets[0].onTap();
+  stage.tapTargets[2].onTap();
+  stage.tapTargets[2].onTap();
+  assert.deepEqual(stage.captureState(), { curtain: 1, backdrop: 0, floor: 2 });
+  const queue = createObjectQueue(stage.objectQueue);
+  const states = createSceneStateManager();
+  states.save('wardrobe-concert', factory.id, stage);
+  queue.close();
+  const revisit = factory.build({ THREE, scene: new THREE.Scene() });
+  states.restore('wardrobe-concert', factory.id, revisit);
+  assert.deepEqual(revisit.captureState(), stage.captureState());
+  revisit.unload();
+  stage.unload();
+});
