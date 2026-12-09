@@ -15,7 +15,7 @@ const regions = {
   footwear: [.62, .23, .14, 0],
 };
 
-export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, performer, actor, outfits, design) {
+export function createWardrobe({ THREE, scene, camera, reducedMotion }, sceneId, performer, actor, outfits, design) {
   const items = wardrobeItems(performer);
   let outfit = outfits.get(performer.id) ?? {};
   const targetMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -23,13 +23,47 @@ export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, perform
   target.position.y = .95;
   scene.add(target);
 
-  const outlineBox = new THREE.BoxGeometry(1, 1, 1);
-  const highlight = new THREE.LineSegments(new THREE.EdgesGeometry(outlineBox),
-    new THREE.LineBasicMaterial({ color: 0xffdb74, depthTest: false }));
-  outlineBox.dispose();
+  const highlight = new THREE.Group();
+  highlight.name = "Wardrobe placement guide";
+  const guideMaterial = new THREE.MeshBasicMaterial({ color: 0xffd26a, depthTest: false, depthWrite: false });
+  const guideGeometry = new THREE.PlaneGeometry(1, 1);
+  const borders = Array.from({ length: 4 }, () => {
+    const border = new THREE.Mesh(guideGeometry, guideMaterial);
+    border.renderOrder = 3;
+    highlight.add(border);
+    return border;
+  });
   highlight.visible = false;
-  highlight.renderOrder = 1;
   scene.add(highlight);
+
+  function showGuide(width, height, y, x) {
+    const thickness = .026;
+    highlight.position.set(x, y, .15);
+    if (camera) camera.getWorldQuaternion(highlight.quaternion);
+    for (const [index, border] of borders.entries()) {
+      const side = index % 2 ? 1 : -1;
+      if (index < 2) {
+        border.position.set(0, side * height / 2, 0);
+        border.scale.set(width + thickness, thickness, 1);
+      } else {
+        border.position.set(side * width / 2, 0, 0);
+        border.scale.set(thickness, height - thickness, 1);
+      }
+    }
+  }
+
+  const cameraPosition = new THREE.Vector3();
+  function bringToFront(object) {
+    if (!camera) return;
+    camera.getWorldPosition(cameraPosition);
+    const depth = .54;
+    // Move along the viewing ray so advancing the preview preserves its screen position.
+    const position = object.position;
+    const distance = cameraPosition.z - position.z;
+    if (distance <= 0 || cameraPosition.z <= depth) return;
+    position.lerp(cameraPosition, (depth - position.z) / distance);
+    object.updateMatrixWorld(true);
+  }
 
   const hangerMaterial = design ? null : new THREE.MeshStandardMaterial({ color: 0xfad48b, flatShading: true });
   const hangerGeometry = design ? null : new THREE.CylinderGeometry(.011, .011, .20, 6);
@@ -55,10 +89,9 @@ export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, perform
     return {
       id: item.id, sceneId, object, pickObject: hit, item,
       guideGesture: 'drag', guideDestination: target,
+      onDragMove: () => bringToFront(object),
       onDragState(active) {
-        const [width, height, y, x] = regions[item.slot];
-        highlight.scale.set(width, height, .27);
-        highlight.position.set(x, y, .13);
+        if (active) showGuide(...regions[item.slot]);
         highlight.visible = active;
       },
     };

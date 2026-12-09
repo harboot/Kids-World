@@ -129,16 +129,18 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
   fresh.unload();
 });
 
-test('Aria reference room keeps all ten rack targets reachable and poses after changes', () => {
+test('Aria reference room keeps all sixteen rack targets reachable and poses after changes', () => {
   const [{ build }] = area.load().sceneFactories;
   let reduced = false;
   const scene = new THREE.Scene();
-  const room = build({ THREE, scene, reducedMotion: () => reduced });
+  const camera = new THREE.PerspectiveCamera();
+  const room = build({ THREE, scene, camera, reducedMotion: () => reduced });
   const { config, dragTargets, dropZones: [outfitZone] } = room;
-  assert.equal(dragTargets.length, 10);
+  assert.equal(dragTargets.length, 16);
+  for (const slot of ['top', 'bottom']) assert.equal(dragTargets.filter(entry => entry.item.slot === slot).length, 5);
   const [shirt,, dress,,, shoes, jacket,,, boots] = dragTargets;
   const ariasRoot = scene.getObjectByName('Aria');
-  const camera = new THREE.PerspectiveCamera();
+  const guide = scene.getObjectByName('Wardrobe placement guide');
   const width = 960;
   let height = 540;
   const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width, height }) };
@@ -160,7 +162,13 @@ test('Aria reference room keeps all ten rack targets reachable and poses after c
       drag.prepare({ clientX: (screen.x + 1) * width / 2, clientY: (1 - screen.y) * height / 2 });
       assert.ok(drag.move({ clientX: width / 2, clientY: height / 2 }), item.id);
       assert.ok(item.object.position.distanceTo(home) > .1, item.id);
+      assert.ok(item.object.position.z > .5, item.id);
+      assert.equal(guide.visible, true);
+      assert.ok(guide.children.every(border => border.position.z === 0));
+      assert.ok(guide.children.every(border => Math.min(border.scale.x, border.scale.y) >= .025));
       drag.cancel();
+      assert.deepEqual(item.object.position, home);
+      assert.equal(guide.visible, false);
     }
   }
 
