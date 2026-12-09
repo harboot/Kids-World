@@ -18,10 +18,16 @@ test('the picker groups public scenes, keeps area thumbnails and marks the curre
     currentArea: 'flower-garden', currentScene: 1,
     select: (...destination) => selected.push(destination),
   });
-  assert.equal(list.children.length, 2);
-  const [garden, home] = list.children;
+  assert.equal(list.children.length, 3);
+  const [garden, home, wardrobe] = list.children;
   const [gardenHeader, gardenScenes] = garden.children;
   const [homeHeader, homeScenes] = home.children;
+  const [wardrobeHeader, wardrobeScenes] = wardrobe.children;
+  assert.equal(wardrobeHeader.children[1].textContent, 'Wardrobe & Concert');
+  assert.ok(wardrobeHeader.children[0].src.endsWith('/wardrobe-concert/wardrobe-concert.jpg'));
+  assert.deepEqual(wardrobeScenes.children.map(card => card.textContent), [
+    'Aria’s Wardrobe', 'Nova’s Wardrobe', 'Luma’s Wardrobe', 'Concert Stage',
+  ]);
   assert.equal(gardenHeader.children[1].textContent, 'Flower Garden');
   assert.ok(gardenHeader.children[0].src.endsWith('/flower-garden/flower-garden.jpg'));
   assert.equal(homeHeader.children[1].textContent, 'Home Decor');
@@ -30,10 +36,11 @@ test('the picker groups public scenes, keeps area thumbnails and marks the curre
     'Rabbit Hill', 'Duck Pond', 'Windmill Meadow', 'Little Farm', 'Vegetable Garden',
   ]);
   assert.deepEqual(homeScenes.children.map(card => card.textContent), ['Cozy Living Room', 'Cozy Bedroom', 'Cozy Kitchen', 'Storage & Bathroom']);
-  assert.deepEqual([...gardenScenes.children, ...homeScenes.children].filter(
+  assert.deepEqual([...gardenScenes.children, ...homeScenes.children, ...wardrobeScenes.children].filter(
     card => card.attributes.get('aria-current') === 'location'
   ).map(card => card.textContent), ['Duck Pond']);
   gardenScenes.children[1].dispatchEvent(new Event('click'));
   homeScenes.children[1].dispatchEvent(new Event('click'));
-  assert.deepEqual(selected, [['flower-garden', 1], ['home-decor', 1]]);
+  wardrobeScenes.children[3].dispatchEvent(new Event('click'));
+  assert.deepEqual(selected, [['flower-garden', 1], ['home-decor', 1], ['wardrobe-concert', 3]]);
 });

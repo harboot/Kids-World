@@ -1,13 +1,13 @@
 {
-  "version": "38c9ea7461cc10c4d085ea2843dde70b4b66a2062c78188ec73ba16628aae74b",
+  "version": "c97e201870747472e845323dcfc178e13f89ab92033d413230fad4baa1ad823a",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "797699b8c23a9702fc62b1ebdedd124b2b12fb66f892af01fceea099c7bf05db"
+      "revision": "f745645a439a078830af6f7fbf3326f2733ff3bd6e20f1584b1b288dac47cfc3"
     },
     {
       "path": "./area-stats.json",
-      "revision": "aab57bfae60486b37ef2b4e670b1f3fd955d6e185ed71ea85476c0a1c814c87c"
+      "revision": "b214105f0abd0d54dc5aa2858c8f2850186c7019a777f9a9ddaa8036f10a46b6"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -336,6 +336,22 @@
     {
       "path": "./areas/home-decor/storage-residents.js",
       "revision": "9187cea21e664f079bd65037f6e83446dd9077322a3693c7c5280e1dd370a780"
+    },
+    {
+      "path": "./areas/wardrobe-concert/index.js",
+      "revision": "87c399bf5f58cd45fe4cb135b384ae3a63e088740b88fce41ef00913e46fdf64"
+    },
+    {
+      "path": "./areas/wardrobe-concert/metadata.js",
+      "revision": "4bbb7f72560f7555b34f5c2fb734586b001618468e7c2542553c8a483f14d5e5"
+    },
+    {
+      "path": "./areas/wardrobe-concert/performers.js",
+      "revision": "f4ef371c9353bf6253001fe48e36b27fdfc9863a95fb27e65e5381b60b64b9ce"
+    },
+    {
+      "path": "./areas/wardrobe-concert/wardrobe-concert.jpg",
+      "revision": "5d28145b5b79c0fec0968bf5a8caf209ded882d559cf86ec6984081e60f14324"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -675,7 +691,7 @@
     },
     {
       "path": "./game.js",
-      "revision": "be25cf00edd9fc5c7705db50e503157bdd3ec2dd224aa64678a612d4781d238d"
+      "revision": "42fe6f0ef2eaaf6e209afd4f192009399030a0de125f8c3295a3a99e02c966c0"
     },
     {
       "path": "./index.html",
