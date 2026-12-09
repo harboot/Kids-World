@@ -1,92 +1,200 @@
-// Accessory shapes are shared by the cabinet preview and the actual rig mount.
+import { loftGeometry } from '../../core/humanoid/geometry.js';
+
+function roundedShape(THREE, w, h, radius) {
+  const shape = new THREE.Shape();
+  const x = w / 2, y = h / 2, r = radius;
+  shape.moveTo(-x + r, -y);
+  shape.lineTo(x - r, -y);
+  shape.quadraticCurveTo(x, -y, x, -y + r);
+  shape.lineTo(x, y - r);
+  shape.quadraticCurveTo(x, y, x - r, y);
+  shape.lineTo(-x + r, y);
+  shape.quadraticCurveTo(-x, y, -x, y - r);
+  shape.lineTo(-x, -y + r);
+  shape.quadraticCurveTo(-x, -y, -x + r, -y);
+  return shape;
+}
+
+function pleatedFabric(THREE, top, hem, length) {
+  const positions = [], indices = [], segments = 32;
+  for (const [height, radius, fold] of [[-length, hem, .12], [-length*.61, hem*.88, .10], [0, top, .02]]) {
+    for (let point = 0; point < segments; point++) {
+      const angle = point * 2 * Math.PI / segments;
+      const r = radius * (1 + (point % 2 ? -fold : fold));
+      positions.push(Math.cos(angle)*r, height, Math.sin(angle)*r*.53);
+    }
+  }
+  for (let ring = 0; ring < 2; ring++) {
+    for (let point = 0; point < segments; point++) {
+      const a = ring*segments + point;
+      const b = ring*segments + (point + 1)%segments;
+      indices.push(a, a+segments, b, b, a+segments, b+segments);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+// The same detailed accessories are displayed in the cabinet and mounted on the rig.
 export function itemModel(THREE, { style, name, color, trimColor }) {
   const model = new THREE.Group();
   model.name = name;
-  const cloth = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: .82 });
-  const trim = new THREE.MeshStandardMaterial({ color: trimColor, flatShading: true, roughness: .78 });
-  function mesh(geometry, x, y, z, material) {
+  const cloth = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: .75, side: THREE.DoubleSide });
+  const trim = new THREE.MeshStandardMaterial({ color: trimColor, flatShading: true, roughness: .65 });
+  function mesh(geometry, x, y, z, material = cloth) {
     const piece = new THREE.Mesh(geometry, material);
     piece.position.set(x, y, z);
     model.add(piece);
     return piece;
   }
-  function box(w, h, d, x, y, z, material = cloth) {
-    return mesh(new THREE.BoxGeometry(w, h, d), x, y, z, material);
+  function bead(x, y, z, width, height, depth, material = trim) {
+    const piece = mesh(new THREE.SphereGeometry(1, 10, 7), x, y, z, material);
+    piece.scale.set(width, height, depth);
+    return piece;
   }
-  function ring(radius, tube, y) {
-    return mesh(new THREE.TorusGeometry(radius, tube, 5, 14), 0, y, 0, trim);
+  function plate(shape, depth, bevel, x, y, z, material = cloth) {
+    return mesh(new THREE.ExtrudeGeometry(shape, {
+      depth, curveSegments: 5, bevelEnabled: true, bevelSegments: 2, bevelSize: bevel, bevelThickness: bevel,
+    }), x, y, z - depth / 2, material);
   }
+  function roundedPlate(w, h, radius, depth, bevel, x, y, z, material) {
+    return plate(roundedShape(THREE, w, h, radius), depth, bevel, x, y, z, material);
+  }
+  function pipe(points, radius, material = trim) {
+    const path = new THREE.CatmullRomCurve3(points.map(values => new THREE.Vector3(...values)));
+    return mesh(new THREE.TubeGeometry(path, 16, radius, 6), 0, 0, 0, material);
+  }
+  function band(rows, x = 0, y = 0, z = 0, material = cloth) {
+    return mesh(loftGeometry(rows, 16), x, y, z, material);
+  }
+
   switch (style) {
-    case 'bow':
+    case 'bow': {
+      const loop = new THREE.Shape();
+      loop.moveTo(0, 0);
+      loop.bezierCurveTo(.044,.038,.095,.071,.122,.042);
+      loop.bezierCurveTo(.133,.008,.121,-.045,.097,-.040);
+      loop.bezierCurveTo(.061,-.035,.039,-.017,0,0);
       for (const side of [-1, 1]) {
-        const loop = mesh(new THREE.OctahedronGeometry(.073), side * .059, 0, 0, cloth);
-        loop.scale.set(1.22, .74, .42);
-        loop.rotation.z = side * .3;
+        plate(loop, .022, .008, 0, 0, 0).scale.x = side;
+        pipe([[side*.016,0,.017],[side*.049,.012,.025],[side*.096,.031,.022]], .0036);
       }
-      box(.05, .05, .04, 0, 0, .012, trim);
+      bead(0, 0, .016, .022, .022, .020);
+      bead(0, 0, .034, .010, .010, .007, cloth);
       break;
-    case 'cap':
-      mesh(new THREE.SphereGeometry(.111, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0, 0, 0, cloth);
-      mesh(new THREE.CylinderGeometry(.1, .1, .014, 10), 0, 0, .07, trim).scale.z = .65;
+    }
+    case 'cap': {
+      mesh(new THREE.SphereGeometry(.113, 20, 8, 0, Math.PI*2, 0, Math.PI/2), 0, 0, -.01);
+      band([[-.009,.112,.105],[.006,.114,.108]], 0, 0, -.01, trim);
+      const brim = new THREE.Shape();
+      brim.moveTo(-.103,.005);
+      brim.quadraticCurveTo(0,-.041,.103,.005);
+      brim.quadraticCurveTo(.094,.105,0,.108);
+      brim.quadraticCurveTo(-.094,.105,-.103,.005);
+      plate(brim, .014, .006, 0, -.005, .035).rotation.x = Math.PI / 2 * -1;
+      for (const x of [-.073,.073]) {
+        pipe([[x,.034,.072],[x*.66,.081,.057],[x*.18,.11,.010]], .0026);
+      }
+      bead(0,.113,-.01,.012,.006,.012);
       break;
+    }
     case 'bag':
-      box(.17, .14, .075, 0, -.14, 0);
-      ring(.055, .011, -.053);
-      box(.052, .03, .012, 0, -.125, .039, trim);
+      roundedPlate(.162,.115,.026,.057,.009,0,-.135,0);
+      roundedPlate(.145,.055,.020,.015,.005,0,-.108,.032,trim);
+      pipe([[-.058,-.084,0],[-.043,-.019,0],[0,.006,0],[.043,-.019,0],[.058,-.084,0]], .009);
+      pipe([[-.068,-.155,.031],[-.052,-.186,.031],[.052,-.186,.031],[.068,-.155,.031]], .003);
+      bead(0,-.126,.047,.015,.014,.006,cloth);
       break;
     case 'wand': {
-      mesh(new THREE.CylinderGeometry(.012, .012, .23, 7), 0, .06, 0, cloth);
+      band([[-.063,.009,.009],[-.055,.014,.014],[.107,.012,.012],[.152,.008,.008]]);
+      for (const y of [-.054,-.030,.096,.128]) {
+        band([[-.005,.014,.014],[.005,.014,.014]],0,y,0,trim);
+      }
       const star = new THREE.Shape();
       for (let point = 0; point < 10; point++) {
-        const angle = Math.PI / 2 + point * Math.PI / 5;
-        const radius = point % 2 === 0 ? .071 : .032;
-        const x = Math.cos(angle) * radius;
-        const y = Math.sin(angle) * radius;
-        if (point === 0) star.moveTo(x, y);
-        else star.lineTo(x, y);
+        const angle = Math.PI/2 + point*Math.PI/5;
+        const radius = point%2 === 0 ? .069 : .032;
+        const x = Math.cos(angle)*radius, y = Math.sin(angle)*radius;
+        if (point === 0) star.moveTo(x,y);
+        else star.lineTo(x,y);
       }
       star.closePath();
-      mesh(new THREE.ExtrudeGeometry(star, { depth: .025, bevelEnabled: false }), 0, .198, -.0125, trim);
-      mesh(new THREE.OctahedronGeometry(.023), 0, .198, .02, cloth);
+      plate(star,.019,.004,0,.198,0,trim);
+      mesh(new THREE.IcosahedronGeometry(.023, 1),0,.198,.019);
       break;
     }
     case 'umbrella':
-      mesh(new THREE.CylinderGeometry(.01, .01, .30, 7), 0, .13, 0, trim);
-      // The folded canopy leaves space beside the performer.
-      mesh(new THREE.CylinderGeometry(.014, .051, .25, 8), 0, .195, 0, cloth);
+      band([[-.032,.008,.008],[.329,.008,.008]],0,0,0,trim);
+      mesh(pleatedFabric(THREE,.010,.052,.245),0,.323,0).scale.z = 1.7;
+      band([[-.009,.030,.023],[.009,.030,.023]],0,.151,0,trim);
+      pipe([[0,.033,0],[0,-.033,0],[.027,-.047,0],[.047,-.027,0]],.010,cloth);
+      bead(0,.332,0,.010,.012,.010);
       break;
     case 'shoes':
     case 'boots':
-      for (const x of [-.064, .064]) {
-        box(.1, .03, .178, x, -.051, .027, trim);
-        box(.091, .079, .15, x, -.007, .027);
-        if (style === 'boots') box(.089, .107, .09, x, .076, -.004);
+      for (const x of [-.068,.068]) {
+        band([[-.064,.043,.078,.024],[-.058,.054,.092,.026],[-.039,.054,.092,.026]],x,0,0,trim);
+        band([[-.040,.050,.089,.026],[-.015,.052,.081,.023],[.013,.045,.066,.010],
+          [.043,.036,.039,-.012]],x);
+        if (style === 'boots') {
+          band([[.019,.038,.043,-.012],[.074,.039,.045,-.014],[.116,.043,.046,-.014]],x);
+          band([[.108,.044,.047,-.014],[.122,.044,.047,-.014]],x,0,0,trim);
+          bead(x+.023,.090,.026,.008,.008,.005);
+        }
+        for (let lace = 0; lace < 3; lace++) {
+          pipe([[x-.027,.027-lace*.012,.023+lace*.022],[x,.031-lace*.012,.031+lace*.022],
+            [x+.027,.028-lace*.012,.026+lace*.022]],.004);
+        }
       }
       break;
     case 'shorts':
-    case 'trousers':
-      box(.24, .071, .046, 0, .146, 0, trim);
-      for (const x of [-.065, .065]) box(.113, .265, .051, x, -.011, 0);
+    case 'trousers': {
+      band([[.072,.111,.041],[.125,.116,.046],[.168,.110,.041]]);
+      band([[.140,.115,.045],[.173,.111,.043]],0,0,0,trim);
+      const hem = style === 'shorts' ? -.049 : -.183;
+      for (const x of [-.060,.060]) {
+        band([[hem,.041,.030],[hem+.035,.044,.034],[.034,.050,.039],[.109,.055,.041]],x);
+        band([[hem,.043,.032],[hem+.018,.044,.033]],x,0,0,trim);
+        pipe([[x,.117,.045],[x,.044,.044],[x,hem+.024,.035]],.0028);
+      }
       break;
+    }
     case 'skirt':
-      mesh(new THREE.CylinderGeometry(.103, .157, .23, 10), 0, .029, 0, cloth).scale.z = .43;
-      box(.21, .027, .097, 0, .146, 0, trim);
+      mesh(pleatedFabric(THREE,.101,.147,.231),0,.153,0);
+      band([[.137,.104,.056],[.162,.104,.056]],0,0,0,trim);
       break;
-    default:
-      box(.235, .221, .058, 0, style === 'dress' ? .113 : .015, 0);
+    default: {
+      const dress = style === 'dress', jacket = style === 'jacket';
+      const shift = dress ? .086 : 0;
+      band([[-.11,.102,.041],[-.047,.097,.042],[.017,.108,.047],[.088,.125,.041],
+        [.113,.093,.034],[.128,.047,.029]],0,shift);
+      band([[.117,.051,.034],[.131,.048,.033]],0,shift,0,trim);
       for (const side of [-1, 1]) {
-        const sleeve = box(.089, style === 'jacket' ? .194 : .102, .066, side * .146, .047, 0, trim);
-        sleeve.rotation.z = side * .23;
+        const sleeve = band([[jacket ? -.120 : -.037,.029,.030],
+          [.027,.046,.035],[.066,.049,.038],[.087,.031,.033]],side*.107,.021+shift);
+        sleeve.rotation.z = side*.37;
+        if (jacket) bead(side*.158,-.086+shift,.026,.011,.010,.006);
       }
-      if (style === 'dress') {
-        mesh(new THREE.CylinderGeometry(.105, .169, .227, 10), 0, -.099, 0, cloth).scale.z = .43;
-        box(.228, .028, .077, 0, .023, .012, trim);
-      } else if (style === 'jacket') {
-        box(.033, .219, .008, 0, .016, .031, trim);
+      if (dress) {
+        mesh(pleatedFabric(THREE,.102,.158,.217),0,-.012,0);
+        band([[-.029,.106,.059],[-.003,.104,.057]],0,0,0,trim);
+        bead(0,-.017,.059,.016,.013,.007);
+      } else if (jacket) {
+        pipe([[0,-.099,.042],[0,.004,.048],[0,.109,.034]],.005);
+        bead(.006,.064,.050,.008,.014,.006);
+        for (const side of [-1,1]) {
+          pipe([[side*.042,-.033,.045],[side*.066,-.043,.043],[side*.088,-.056,.032]],.004);
+        }
+      } else {
+        bead(0,.040,.047,.026,.025,.006);
+        bead(0,.040,.051,.012,.011,.003,cloth);
       }
+    }
   }
-  // Branches without trim meshes need no orphaned material.
-  if (!model.children.some(mesh => mesh.material === trim)) trim.dispose();
+  if (!model.children.some(piece => piece.material === trim)) trim.dispose();
   return model;
 }
 

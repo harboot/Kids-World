@@ -34,10 +34,6 @@ export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, perform
   const hangerMaterial = design ? null : new THREE.MeshStandardMaterial({ color: 0xfad48b, flatShading: true });
   const hangerGeometry = design ? null : new THREE.CylinderGeometry(.011, .011, .20, 6);
   const hitGeometry = new THREE.BoxGeometry(.28, 1, .30);
-  const chipGeometry = new THREE.SphereGeometry(.08, 10, 6);
-  const checkGeometry = new THREE.BoxGeometry(.078, .016, .014);
-  const chipMaterial = new THREE.MeshStandardMaterial({ color: performer.accent, flatShading: true });
-  const checkMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const dragTargets = items.map((item, index) => {
     const object = itemModel(THREE, item);
     if (design) {
@@ -55,19 +51,9 @@ export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, perform
     const bounds = new THREE.Box3().setFromObject(object);
     bounds.getCenter(hit.position);
     hit.scale.y = Math.max(.18, bounds.max.y - bounds.min.y + .025);
-    const chip = new THREE.Mesh(chipGeometry, chipMaterial);
-    chip.position.copy(hit.position);
-    chip.position.z = -.43;
-    for (const [x, y, angle, scale] of [[-.023, -.008, -.76, .6], [.022, .006, .84, 1]]) {
-      const line = new THREE.Mesh(checkGeometry, checkMaterial);
-      line.position.set(x, y, .076);
-      line.rotation.z = angle;
-      line.scale.x = scale;
-      chip.add(line);
-    }
-    scene.add(object, hit, chip);
+    scene.add(object, hit);
     return {
-      id: item.id, sceneId, object, pickObject: hit, item, chip,
+      id: item.id, sceneId, object, pickObject: hit, item,
       guideGesture: 'drag', guideDestination: target,
       onDragState(active) {
         const [width, height, y, x] = regions[item.slot];
@@ -78,10 +64,35 @@ export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, perform
     };
   });
 
+  // Tap the worn item to return it to its original shelf or hanger.
+  const wornHit = new THREE.BoxGeometry(1, 1, .025);
+  const accessoryBounds = new THREE.Box3();
+  const tapTargets = Object.entries(regions).map(([slot, [width, height, y, x]]) => {
+    const object = new THREE.Mesh(wornHit, targetMaterial);
+    object.scale.set(width, height, 1);
+    object.position.set(x, y, .19);
+    scene.add(object);
+    return {
+      id: `return-${slot}`, sceneId, object, slot, guide: false,
+      onTap: () => changeItem(outfit[slot]),
+    };
+  });
+
   function refreshShelf() {
-    for (const entry of dragTargets) {
-      entry.chip.visible = isWorn(outfit, entry.item);
-      entry.object.visible = entry.pickObject.visible = !entry.chip.visible;
+    for (const { object, pickObject, item } of dragTargets) {
+      object.visible = pickObject.visible = !isWorn(outfit, item);
+    }
+    for (const { object, slot } of tapTargets) {
+      const item = outfit[slot];
+      object.visible = Boolean(item && isWorn(outfit, item));
+      if (object.visible && (slot === 'hand' || slot === 'head')) {
+        const accessory = actor.character.root.getObjectByName(item.name);
+        accessoryBounds.setFromObject(accessory).getCenter(object.position);
+        // Keep the accessory pick ahead of the broader torso and dress targets.
+        object.position.z = .25;
+        object.scale.set(Math.max(.18, accessoryBounds.max.x - accessoryBounds.min.x + .045),
+          Math.max(.18, accessoryBounds.max.y - accessoryBounds.min.y + .045), 1);
+      }
     }
   }
   refreshShelf();
@@ -95,6 +106,7 @@ export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, perform
     return progress => { head.rotation.x = rest + .20 * Math.sin(Math.PI * progress); };
   }
   function changeItem(item) {
+    if (!item) return false;
     const next = withWardrobeItem(outfit, item);
     actor.replace(next);
     outfit = next;
@@ -113,10 +125,7 @@ export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, perform
   return {
     dragTargets,
     dropZones: [dropZone],
-    tapTargets: dragTargets.map(({ item, chip }) => ({
-      id: `return-${item.id}`, sceneId, object: chip, guide: false,
-      onTap: () => changeItem(item),
-    })),
+    tapTargets,
     tapGuide: true,
     update(dt) {
       if (!pose) return;

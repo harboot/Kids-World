@@ -1,0 +1,109 @@
+import { facets, sweep } from '../../core/humanoid/geometry.js';
+
+function sculptHair({ shaped, rounded, mesh, config, palette }, material) {
+  const { style } = config.hair;
+  shaped('head', 'sculpted hair crown', [
+    [.111,.113,.078,-.039], [.151,.128,.108,-.012], [.188,.130,.113,-.009],
+    [.226,.112,.101,-.006], [.253,.079,.081,-.007], [.269,.042,.054,-.009],
+  ], 'hair', undefined, 22);
+  const strands = facets();
+  const headScale = config.body.headSize;
+  const lock = (path, color = palette.hair) =>
+    sweep(strands, path.map(([x, y, z, w, d]) =>
+      [[x * headScale, y * headScale, z * headScale], w * headScale, d * headScale]), color, 10);
+  const light = palette.hairLight;
+
+  // Layer brushed locks over the crown, with tapered tips clear of the eyes.
+  lock([[.048,.254,.047,.030,.023],[.015,.243,.086,.041,.024],[-.045,.216,.103,.033,.022],
+    [-.095,.182,.091,.022,.017],[-.120,.155,.063,.005,.006]], light);
+  lock([[.057,.246,.053,.026,.021],[.084,.218,.087,.036,.025],[.107,.178,.077,.029,.024],
+    [.119,.126,.050,.020,.018],[.115,.101,.037,.004,.005]]);
+  lock([[.026,.259,.029,.021,.020],[-.044,.247,.055,.037,.025],[-.085,.228,.073,.033,.028],
+    [-.117,.199,.049,.019,.015],[-.129,.163,.023,.005,.004]]);
+
+  if (style === 'long') {
+    for (const side of [-1, 1]) {
+      lock([[side*.089,.196,-.044,.043,.051],[side*.115,.106,-.053,.039,.051],
+        [side*.115,.004,-.071,.046,.055],[side*.097,-.100,-.075,.038,.058],
+        [side*.113,-.185,-.082,.007,.013]]);
+      lock([[side*.111,.146,-.011,.025,.029],[side*.130,.068,-.026,.024,.034],
+        [side*.124,-.027,-.035,.030,.029],[side*.143,-.112,-.048,.022,.030],
+        [side*.153,-.151,-.061,.006,.009]], light);
+      lock([[side*.061,.157,-.088,.036,.041],[side*.069,.040,-.112,.052,.039],
+        [side*.065,-.101,-.123,.047,.037],[side*.041,-.178,-.115,.014,.015]]);
+    }
+  } else if (style === 'ponytail') {
+    rounded('head', 'gold', [0,.166,-.127], [.044,.035,.043], [0,0,.14], 'ponytail clasp');
+    lock([[0,.165,-.144,.030,.031],[.000,.137,-.195,.052,.047],[.025,.065,-.225,.054,.044],
+      [.051,-.019,-.225,.040,.037],[.040,-.111,-.213,.010,.009]]);
+    lock([[.017,.156,-.158,.023,.021],[.040,.115,-.199,.030,.043],[.060,.054,-.226,.030,.038],
+      [.076,-.009,-.220,.023,.024],[.060,-.061,-.208,.003,.006]], light);
+  } else {
+    for (const side of [-1, 1]) {
+      rounded('head', 'hair', [side*.046,.239,-.100], [.064,.068,.072], [.28,0,side*.27], 'rolled bun');
+      lock([[side*.008,.260,-.103,.021,.026],[side*.057,.290,-.109,.029,.027],
+        [side*.091,.257,-.124,.025,.025],[side*.068,.213,-.139,.005,.008]], light);
+    }
+  }
+  mesh('head', strands.finish(), material, { name: 'layered brushed hair' });
+}
+
+export function performerHooks(THREE, top) {
+  return {
+    material(role, color) {
+      if (role === 'darkRust') {
+        return new THREE.MeshStandardMaterial({
+          color: new THREE.Color(top.color).multiplyScalar(.71),
+          flatShading: true, roughness: .78,
+        });
+      }
+      if (['skin', 'warm', 'innerEar'].includes(role)) {
+        return new THREE.MeshStandardMaterial({ color, roughness: .83 });
+      }
+    },
+    parts: {
+      hair(context) {
+        // Builder owns custom geometry and material, alongside the other rig meshes.
+        const material = new THREE.MeshStandardMaterial({
+          vertexColors: true, flatShading: true, roughness: .69,
+        });
+        sculptHair(context, material);
+      },
+      head({ rounded, config }, buildDefault) {
+        buildDefault();
+        const { earSize, eyeSpacing, eyeSize } = config.face;
+        for (const side of [-1, 1]) {
+          rounded('head', 'gold', [side * .139,.058,.014], [.012*earSize,.013*earSize,.009],
+            undefined, 'earring stud');
+          rounded('head', 'cream', [side * .142,.045,.013], [.008,.011,.008],
+            [0,0,side*.14], 'earring drop');
+          rounded('head', 'brow', [side * .050 * eyeSpacing,.126,.104], [.024*eyeSize,.0045,.007],
+            [0,side*.22,side*.08], 'upper lash line');
+        }
+      },
+      torso({ detail, config, rounded }, buildDefault) {
+        buildDefault();
+        if (config.clothing.top.style === 'jacket') {
+          // Follow the front contour with three zipper segments.
+          detail('chest', 'gold', [0,.014,.166], [.009,.072,.009], [.43,0,0]);
+          detail('chest', 'gold', [0,.074,.191], [.009,.053,.008], [.20,0,0]);
+          detail('chest', 'gold', [0,.122,.179], [.009,.047,.008], [-.60,0,0]);
+          rounded('chest', 'cream', [0,.124,.184], [.009,.013,.007], undefined, 'zipper pull');
+        } else {
+          rounded('chest', 'darkRust', [.075,.100,.180], [.032,.034,.007], [0,.32,-.12], 'embroidered patch');
+          rounded('chest', 'cream', [.075,.100,.185], [.019,.022,.006], [0,.32,-.12], 'embroidered badge');
+        }
+      },
+      foot({ detail, config }, buildDefault, side) {
+        buildDefault();
+        if (config.clothing.footwear.style === 'sandals') return;
+        const ankle = side + 'Ankle';
+        for (let lace = 0; lace < 3; lace++) {
+          detail(ankle, 'sole', [0,.016-lace*.01,.079+lace*.023],
+            [.076+lace*.006,.010,.012], [.50,0,lace%2 ? .10 : -.10]);
+        }
+        detail(ankle, 'sole', [0,-.052,-.052], [.066,.015,.025]);
+      },
+    },
+  };
+}

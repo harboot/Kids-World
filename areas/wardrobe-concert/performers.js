@@ -1,3 +1,4 @@
+import { performerHooks } from './performer-details.js';
 import { createNpcCostume } from '../../core/humanoid/costume.js';
 import { disposeItem, itemModel } from './wardrobe-models.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
@@ -53,18 +54,19 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
     const { top, bottom, dress, head, hand, footwear } = outfit;
     const skirt = !dress && bottom?.style === 'skirt' ? bottom : null;
     const garment = item => ({ style: item.style, color: item.color, trimColor: item.trimColor });
+    const fittedTop = top ? garment(top) : clothing.top;
     const character = createHumanoidCharacter({
       version: 1,
       ...config,
       body: { ...config.body, handPose: hand ? 'grip' : 'relaxed' },
       clothing: {
-        top: top ? garment(top) : clothing.top,
+        top: fittedTop,
         bottom: dress || skirt
           ? { style: 'shorts', color: (dress ?? skirt).color }
           : bottom ? garment(bottom) : clothing.bottom,
         footwear: footwear ? garment(footwear) : clothing.footwear,
       },
-    });
+    }, { hooks: performerHooks(THREE, fittedTop) });
     const accessories = [];
     let costume;
     function mount(item, parent) {

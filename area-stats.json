@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T02:48:05.550Z",
+  "updatedAt": "2026-12-09T05:01:45.893Z",
   "summary": {
     "totalAreas": 3,
     "publicAreas": 3,
@@ -7,9 +7,9 @@
     "totalScenes": 13,
     "publicScenes": 13,
     "hiddenScenes": 0,
-    "totalFiles": 93,
-    "totalBytes": 537637,
-    "projectBytes": 1844974
+    "totalFiles": 94,
+    "totalBytes": 548270,
+    "projectBytes": 1855607
   },
   "areas": [
     {
@@ -50,12 +50,12 @@
       "visibility": "Public",
       "thumbnail": "./areas/wardrobe-concert/wardrobe-concert.jpg",
       "sceneCount": 4,
-      "folderBytes": 37302,
-      "totalFiles": 8,
-      "jsFiles": 7,
-      "jsBytes": 24429,
+      "folderBytes": 47935,
+      "totalFiles": 9,
+      "jsFiles": 8,
+      "jsBytes": 34978,
       "imageFiles": 1,
-      "imageBytes": 12873,
+      "imageBytes": 12957,
       "imageFormats": [
         "JPG"
       ]
