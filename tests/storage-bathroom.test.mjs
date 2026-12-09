@@ -115,7 +115,7 @@ test('floor placement works in either room, with wall mounting and a dedicated e
   place(new THREE.Vector3(-.75, 0, -2.2));
   assert.ok(sink.position.x < 1.2);
   const mirror = queue.current;
-  assert.equal(scene.getObjectByName('Bathroom Mirror placement outline').visible, true);
+  assert.equal(scene.getObjectByName('Bathroom Mirror placement outline').visible, false);
   assert.equal(queue.place(mirror, { point: new THREE.Vector3(3.55, 0, 0) }), false);
   place(new THREE.Vector3(-2.25, 1.85, -3.39));
   assert.deepEqual(mirror.object.position.toArray(), [-2.25, 1.85, -3.39]);
@@ -123,8 +123,7 @@ test('floor placement works in either room, with wall mounting and a dedicated e
   place(new THREE.Vector3(-.1, 0, 1));
   assert.equal(queue.current.id, 'bathroom-exhaust');
   scene.updateMatrixWorld(true);
-  const rearPanels = scene.getObjectByName('Storage & Bathroom shell').children.filter(child =>
-    child.name.startsWith('Bathroom rear wall '));
+  const rearPanels = scene.getObjectByName('bathroom-rear-wall-color').children;
   const ray = new THREE.Raycaster(new THREE.Vector3(5.14, 2.57, -2), new THREE.Vector3(0, 0, -1));
   assert.equal(ray.intersectObjects(rearPanels, false).length, 0);
   assert.equal(queue.place(queue.current, { point: new THREE.Vector3(2.5, 2.57, -3.39) }), false);
@@ -347,4 +346,33 @@ test('the small chests expose pickable props, the child rolls the car, and dad c
   assert.equal(dust.visible, false);
   assert.equal(duster.object.visible, true);
   assert.equal(scene.getObjectByName('Held storage duster').visible, false);
+});
+
+test('Scene 4 walls cycle independently and retain their paint after restoration', () => {
+  const { scene, storage } = setup();
+  const ids = ['storage-rear-wall-color', 'storage-side-wall-color', 'bathroom-rear-wall-color', 'divider-wall-color'];
+  const targets = ids.map(id => storage.tapTargets.find(target => target.id === id));
+  const colors = () => targets.map(({ object }) => object.children[0].material.color.getHex());
+  const initial = colors();
+  for (const [index, target] of targets.entries()) {
+    const choices = new Set();
+    for (let n = 0; n < 5; n++) {
+      target.onTap();
+      choices.add(colors()[index]);
+      for (const other of [0, 1, 2, 3].filter(other => other !== index)) {
+        assert.equal(colors()[other], initial[other]);
+      }
+    }
+    assert.equal(choices.size, 5);
+    assert.equal(colors()[index], initial[index]);
+  }
+  for (const target of targets) target.onTap();
+  const expected = colors();
+  const state = captureSceneState(storage);
+  for (const target of targets) target.onTap();
+  restoreSceneState(storage, state);
+  assert.deepEqual(colors(), expected);
+  assert.equal(scene.getObjectByName('Storage CCTV front wall').material.color.getHex(), expected[0]);
+  assert.equal(scene.getObjectByName('Storage CCTV upper divider').material.color.getHex(), expected[3]);
+  for (const panel of targets[2].object.children) assert.equal(panel.material.color.getHex(), expected[2]);
 });

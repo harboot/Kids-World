@@ -16,7 +16,9 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,gu
     proxy=null;view.invalidate();
   }
   function cancel(){
-    const id=press?.id;press=null;tutorial.cancel();removeProxy();
+    const previous=press;press=null;
+    if(previous?.moving)previous.item.onDragState?.(false);
+    const id=previous?.id;tutorial.cancel();removeProxy();
     if(id!==undefined&&box.hasPointerCapture?.(id)){try{box.releasePointerCapture(id);}catch{}}
   }
   function show(item){
@@ -92,10 +94,17 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,gu
     if(!queue?.current||!enabled()||press||event.button!==0||event.isPrimary===false)return;
     if(preview.width<=1)return;
     tutorial.cancel();
-    press={id:event.pointerId,item:queue.current};
+    press={id:event.pointerId,item:queue.current,x:event.clientX,y:event.clientY,moving:false};
     box.setPointerCapture?.(event.pointerId);moveProxy(press.item,event.clientX,event.clientY);event.preventDefault();
   },opts);
-  box.addEventListener('pointermove',event=>{if(press?.id===event.pointerId){if(!enabled())cancel();else moveProxy(press.item,event.clientX,event.clientY);}},opts);
+  box.addEventListener('pointermove',event=>{
+    if(press?.id!==event.pointerId)return;
+    if(!enabled()){cancel();return;}
+    if(!press.moving&&Math.hypot(event.clientX-press.x,event.clientY-press.y)>=4){
+      press.moving=true;press.item.onDragState?.(true);
+    }
+    moveProxy(press.item,event.clientX,event.clientY);
+  },opts);
   box.addEventListener('pointerup',event=>{
     if(press?.id!==event.pointerId)return;
     const {item}=press;cancel();

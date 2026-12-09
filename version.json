@@ -1,5 +1,5 @@
 {
-  "version": "46206cfd40bb0e13a467e9245f2b5fbc08a0ca2ace38fe1c631949cc9540fd2b",
+  "version": "3f6ff60706cb0a3263a8dd94d441eec57ab2861576909838b9660a2be276842a",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "c4db964df8be25954014c86000db3d7fac6b8126ac933d0ff280273280adf658"
+      "revision": "0b7cf46ceb22a1dd559aca25e9fd40845e1b8280fb08612488d088a338245fb2"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -239,7 +239,7 @@
     },
     {
       "path": "./areas/home-decor/cozy-kitchen-scene.js",
-      "revision": "99fb4eee9345a7c78afde41092cb7dd1e99df4ab51308da22a09bcd014368bd4"
+      "revision": "945c751b413ba830f867afc7b14b6ad14d81fecfe10ebe1e060d3e438b2d0704"
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
@@ -311,7 +311,7 @@
     },
     {
       "path": "./areas/home-decor/storage-bathroom-scene.js",
-      "revision": "65395f0cf9d0ea1d419a2cde67276cb0696daad7e24b3e632fb0604c3e84024c"
+      "revision": "d37a9ed732cf56d9c61e830ad035927cd822759c0e79f34501726e6ee529ca0d"
     },
     {
       "path": "./areas/home-decor/storage-chest-activities.js",
@@ -371,7 +371,7 @@
     },
     {
       "path": "./core/drag-drop.js",
-      "revision": "3e6e1b7ddc6f70d27df7ce9e50743ce5e61b25c7a1c93abc3191fdd8d6098622"
+      "revision": "0c62633a2e0e904d956488ec6d618755208cebae27d1a6aa0ab765527c6d5972"
     },
     {
       "path": "./core/environment-animation.js",
@@ -471,7 +471,7 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "490da83c031698a63cfe171e09f2d57db1f38993decebd9521613f0e45c44555"
+      "revision": "2729cd235d01f710c2d73f35802cfbdf35b3048b35cf4f0334cadb5000431f73"
     },
     {
       "path": "./core/object-queue.js",
@@ -587,11 +587,11 @@
     },
     {
       "path": "./core/room/room-engine.js",
-      "revision": "654820d7339d9afc120c25d1a6d52b2e5cccc9b9f9637f9a3c7fe9ccc40e18ca"
+      "revision": "671253d71fd2dba710b386f9d7ace16adc31f6003a11414850af59fbe38e4cb2"
     },
     {
       "path": "./core/room/room-scene.js",
-      "revision": "a52e88e7a3d6afdab64d65e34fd85557b68d76d01899e23f35ba416f878300a4"
+      "revision": "175978b350a74a68a67eb7721953f8c87c020bbc2a23e7039171b4f26b208351"
     },
     {
       "path": "./core/room/room-surroundings.js",
@@ -603,7 +603,11 @@
     },
     {
       "path": "./core/room/wall-mount.js",
-      "revision": "d3874f50d5f64954c98db4019fbab211ad0e8b734219ddf66d205287d7ec215e"
+      "revision": "52ee637d9fbb6eca8956db2ff3cdc3429a1b4a3b289d77bf72231b5cf8de7dbc"
+    },
+    {
+      "path": "./core/room/wall-paint.js",
+      "revision": "0ee1b7e8497b6b5deb10f2d231e31e631dae7ab7654e8c75f16b5cec25b15320"
     },
     {
       "path": "./core/scene-camera.js",

@@ -4,7 +4,7 @@ export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ 
   const boxGeometry = new THREE.BoxGeometry();
   const materials = new Map();
   const hitMaterial = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
-  const decorated = [], markers = new Map();
+  const decorated = [];
   const markerStyle = new THREE.LineBasicMaterial({ color: 0xe8bc65, depthTest: false, toneMapped: false });
   function block(parent, name, color, position, size) {
     if (!materials.has(color)) materials.set(color, new THREE.MeshStandardMaterial({ color, flatShading: true }));
@@ -38,7 +38,7 @@ export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ 
     else outline.position.z += 0.02;
     outline.renderOrder = 5;
     outline.visible = false;
-    markers.set(id, outline);
+    const onDragState = dragging => { outline.visible = dragging; };
     scene.add(surface, object, outline);
     const onTap = build(object, surface.rotation.y);
     function constrain(point) {
@@ -53,10 +53,10 @@ export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ 
       object.position.copy(position);
       return true;
     }
-    queue.push({ id, object, surface, constrainPreview: constrain, place, requireSurfaceHit: true, wallMount: true });
+    queue.push({ id, object, surface, constrainPreview: constrain, place, onDragState, requireSurfaceHit: true, wallMount: true });
     tapTargets.push({ id, sceneId, object, onTap() { if (object.visible) onTap(); } });
     if (!fixed) {
-      const target = { id, sceneId, object, dragSurface: surface, constrainPosition: constrain, stableSurfaceDrag: 'wall' };
+      const target = { id, sceneId, object, dragSurface: surface, constrainPosition: constrain, stableSurfaceDrag: 'wall', onDragState };
       dragTargets.push(target);
       dropZones.push({
         id: id + '-wall', sceneId, object: surface, accepts: candidate => candidate === target,
@@ -81,9 +81,6 @@ export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ 
   function complete() {
     return {
       queue, tapTargets, dragTargets, dropZones,
-      showMount(nextId) {
-        for (const [id, marker] of markers) marker.visible = id === nextId;
-      },
       captureState: () => decorated.filter(item => item.on).map(item => item.id),
       restoreState(active = []) {
         for (const item of decorated) item.set(active.includes(item.id));
