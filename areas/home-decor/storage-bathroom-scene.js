@@ -16,6 +16,9 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   const dividerX = -halfWidth + width * .6;
   const wallHeight = 3.25;
   const wallThickness = .18;
+  const exhaust = { x: 5.14, y: 2.57, size: .62 };
+  const doorWidth = 1.32;
+  const doorHeight = 2.32;
 
   scene.background = new THREE.Color(0xefe8e0);
   const daylight = new THREE.DirectionalLight(0xffeedb, 2.1);
@@ -41,7 +44,7 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   }
   box('Raised foundation', 0xa46f56, [width + .44, .36, depth + .44], [0, -.25, 0]);
 
-  function buildRoom({ name, left, right, wall, floor, tile, frame }) {
+  function buildRoom({ name, left, right, wall, floor, tile, frame, vent }) {
     const span = right - left;
     const center = (left + right) / 2;
     const surface = box(name + ' floor', floor, [span, .08, depth], [center, -.04, 0]);
@@ -61,15 +64,23 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
       }
       shell.add(tiles);
     }
-    box(name + ' rear wall', wall, [span, wallHeight, wallThickness],
-      [center, wallHeight / 2, -halfDepth - wallThickness / 2]);
+    const rearPanel = (label, x0, x1, y0, y1) => box(label, wall,
+      [x1 - x0, y1 - y0, wallThickness], [(x0 + x1) / 2, (y0 + y1) / 2, -halfDepth - wallThickness / 2]);
+    if (vent) {
+      const x0 = vent.x - vent.size / 2, x1 = vent.x + vent.size / 2;
+      const y0 = vent.y - vent.size / 2, y1 = vent.y + vent.size / 2;
+      rearPanel(name + ' rear wall left of exhaust', left, x0, 0, wallHeight);
+      rearPanel(name + ' rear wall right of exhaust', x1, right, 0, wallHeight);
+      rearPanel(name + ' rear wall below exhaust', x0, x1, 0, y0);
+      rearPanel(name + ' rear wall above exhaust', x0, x1, y1, wallHeight);
+    } else {
+      rearPanel(name + ' rear wall', left, right, 0, wallHeight);
+    }
     box(name + ' rear baseboard', 0xfff1dd, [span, .13, .07], [center, .065, -halfDepth + .035]);
 
     const door = new THREE.Group();
     door.name = name + ' front wireframe doorway';
     door.position.set(center, 0, halfDepth);
-    const doorWidth = 1.32;
-    const doorHeight = 2.32;
     const outline = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(-doorWidth / 2, 0, 0),
       new THREE.Vector3(-doorWidth / 2, doorHeight, 0),
@@ -86,13 +97,13 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   });
   const bathroomFloor = buildRoom({
     name: 'Bathroom', left: dividerX, right: halfWidth, wall: 0xcfe3df, floor: 0xa9c4bf,
-    tile: 0xddebe7, frame: 0x668b86,
+    tile: 0xddebe7, frame: 0x668b86, vent: exhaust,
   });
   box('Storage side wall', 0xe6cfb3, [wallThickness, wallHeight, depth + wallThickness],
     [-halfWidth - wallThickness / 2, wallHeight / 2, -wallThickness / 2]);
   // A cutaway divider keeps the back and floor of both rooms visible from above.
   const dividerHeight = 1.46;
-  box('Room divider', 0xe0dacf, [wallThickness, dividerHeight, depth], [dividerX, dividerHeight / 2, 0]);
+  const divider = box('Room divider', 0xe0dacf, [wallThickness, dividerHeight, depth], [dividerX, dividerHeight / 2, 0]);
   box('Divider cap', 0xfff1dd, [wallThickness + .045, .065, depth], [dividerX, dividerHeight + .0325, 0]);
 
   const enclosure = new THREE.Group();
@@ -101,14 +112,37 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   shell.add(enclosure);
   const storageWidth = dividerX + halfWidth;
   const storageCenter = -halfWidth + storageWidth / 2;
+  const frontZ = halfDepth + wallThickness / 2;
+  const wingWidth = (storageWidth - doorWidth) / 2;
   enclosure.add(
-    box('Storage CCTV front wall', 0xe6cfb3, [storageWidth, wallHeight, wallThickness],
-      [storageCenter, wallHeight / 2, halfDepth + wallThickness / 2]),
+    box('Storage CCTV wall above door', 0xe6cfb3, [doorWidth, wallHeight - doorHeight, wallThickness],
+      [storageCenter, (wallHeight + doorHeight) / 2, frontZ]),
+    box('Storage CCTV solid door', 0xb88662, [doorWidth - .10, doorHeight, .10],
+      [storageCenter, doorHeight / 2, halfDepth + .035]),
+    box('Storage CCTV door inset', 0xc59673, [.93, 1.59, .024],
+      [storageCenter, 1.24, halfDepth - .027]),
+    box('Storage CCTV door handle', 0xa88150, [.14, .062, .10],
+      [storageCenter + .43, 1.02, halfDepth - .051]),
+    box('Storage CCTV door header', 0xf4e1c7, [doorWidth + .10, .075, .10],
+      [storageCenter, doorHeight, halfDepth - .02]),
     box('Storage CCTV upper divider', 0xe0dacf, [wallThickness, wallHeight - dividerHeight, depth],
       [dividerX, (dividerHeight + wallHeight) / 2, 0]),
     box('Storage CCTV ceiling', 0xf6e9d7, [storageWidth, .12, depth],
       [storageCenter, wallHeight + .06, 0]),
   );
+  for (const direction of [-1, 1]) {
+    enclosure.add(
+      box('Storage CCTV front wall', 0xe6cfb3, [wingWidth, wallHeight, wallThickness],
+        [storageCenter + direction * (doorWidth + wingWidth) / 2, wallHeight / 2, frontZ]),
+      box('Storage CCTV door jamb', 0xf4e1c7, [.068, doorHeight, .10],
+        [storageCenter + direction * (doorWidth - .06) / 2, doorHeight / 2, halfDepth - .02]),
+    );
+  }
+  const wireframe = shell.getObjectByName('Storage front wireframe doorway');
+  const floor = new THREE.Group();
+  floor.name = 'Scene 4 shared floor';
+  floor.add(storageFloor, bathroomFloor);
+  shell.add(floor);
   const template = createSceneTemplate({
     id: 'storage-bathroom', title: 'Storage & Bathroom', renderScene: scene, ground: () => 0,
     ...roomCamera, position: [2.8, 10.4, 12.9], target: [0, .35, -.15],
@@ -117,28 +151,56 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
       maxHalfWidth: halfWidth - .1, perspectiveOriginZ: 12.9, taper: 1,
     },
   });
-  const furniture = createStorageFurniture(THREE, {
-    scene, floor: storageFloor, template, reducedMotion,
-    placement: createObjectPlacement(THREE, template.constrainPosition),
-    horizontalBounds: { left: -halfWidth + .1, right: dividerX - wallThickness / 2 - .05 },
-  });
-  const bathroom = createBathroomFurniture(THREE, {
-    scene, floor: bathroomFloor, template, reducedMotion, playCue,
-    placement: createObjectPlacement(THREE, template.constrainPosition),
-    horizontalBounds: { left: dividerX + wallThickness / 2 + .05, right: halfWidth - .1 },
-  });
-  const mirrorMount = createWallMount(THREE, { scene, sceneId: template.config.id, planeZ: -halfDepth + .01 });
-  mirrorMount.mount({
-    id: 'bathroom-mirror', name: 'Bathroom Mirror', horizontal: 3.55, height: 1.94, span: 1.65, vertical: .38,
+  const placement = createObjectPlacement(THREE, template.constrainPosition);
+  placement.register(divider, { halfX: (wallThickness + .045) / 2, halfZ: halfDepth });
+  const furniture = createStorageFurniture(THREE, { scene, floor, template, reducedMotion, placement });
+  const bathroom = createBathroomFurniture(THREE, { scene, floor, template, reducedMotion, placement, playCue });
+  const wallMount = createWallMount(THREE, { scene, sceneId: template.config.id, planeZ: -halfDepth + .01 });
+  wallMount.mount({
+    id: 'bathroom-mirror', name: 'Bathroom Mirror', horizontal: 0, height: 1.80, span: 5.42, vertical: .32,
     build(root) {
-      mirrorMount.block(root, 'Mirror frame', 0x8ca7a5, [0, 0, .037], [.80, .92, .075]);
-      mirrorMount.block(root, 'Mirror glass', 0xc1dce0, [0, 0, .08], [.68, .80, .018]);
-      const glint = mirrorMount.block(root, 'Glass highlight', 0xe4f0ee, [-.13, .16, .091], [.055, .38, .005]);
+      wallMount.block(root, 'Mirror frame', 0x8ca7a5, [0, 0, .037], [.80, .92, .075]);
+      wallMount.block(root, 'Mirror glass', 0xc1dce0, [0, 0, .08], [.68, .80, .018]);
+      const glint = wallMount.block(root, 'Glass highlight', 0xe4f0ee, [-.13, .16, .091], [.055, .38, .005]);
       glint.rotation.z = -.53;
       return () => {};
     },
   });
-  const mirror = mirrorMount.complete();
+  wallMount.mount({
+    id: 'bathroom-exhaust', name: 'Exhaust Fan', horizontal: exhaust.x, height: exhaust.y,
+    span: exhaust.size / 2, vertical: exhaust.size / 2, fixed: true,
+    build(root) {
+      wallMount.block(root, 'Exhaust fan housing', 0xd3dedb, [0, 0, -.045], [.71, .71, .18]);
+      wallMount.block(root, 'Grille recess', 0x424b4d, [0, 0, .049], [.55, .55, .018]);
+      for (let i = -3; i <= 3; i++) {
+        const slat = wallMount.block(root, 'Exhaust grille slat', 0x91a4a0, [0, i * .075, .076], [.53, .036, .05]);
+        slat.rotation.x = -.30;
+      }
+      return () => {};
+    },
+  });
+  wallMount.mount({
+    id: 'bathroom-towel-tissue', name: 'Wall Towel and Toilet Paper', horizontal: 0, height: 1.15,
+    span: 5.36, vertical: .28,
+    build(root) {
+      for (const x of [-.54, .10, .33]) {
+        wallMount.block(root, 'Wall mount bracket', 0x819795, [x, 0, .065], [.082, .112, .13]);
+      }
+      wallMount.block(root, 'Towel rail', 0xa7bfbb, [-.22, 0, .16], [.68, .056, .054]);
+      wallMount.block(root, 'Hanging towel', 0xb3cfc2, [-.22, -.18, .17], [.46, .42, .055]);
+      wallMount.block(root, 'Towel hem', 0x769f93, [-.22, -.354, .2], [.46, .046, .021]);
+      wallMount.block(root, 'Toilet paper holder', 0x819795, [.43, .0, .14], [.22, .054, .064]);
+      const roll = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .24, 14),
+        new THREE.MeshStandardMaterial({ color: 0xf7f0de, flatShading: true }));
+      roll.name = 'Toilet paper roll';
+      roll.position.set(.48, 0, .155);
+      roll.rotation.z = Math.PI / 2;
+      root.add(roll);
+      wallMount.block(root, 'Hanging toilet paper', 0xf3e9d6, [.48, -.15, .249], [.22, .19, .015]);
+      return () => {};
+    },
+  });
+  const wall = wallMount.complete();
   const cctv = createRoomCameras(THREE, {
     scene, sceneId: template.config.id, startSceneRide, cameras: [{
       id: 'storage-cctv', label: 'CCTV 01 — Storage',
@@ -148,28 +210,28 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   const result = template.complete({
     inventory: { order: [...furniture.inventory.order, ...bathroom.inventory.order] },
     tapTargets: [...furniture.tapTargets, ...bathroom.tapTargets, ...cctv],
-    dragTargets: [...furniture.dragTargets, ...bathroom.dragTargets, ...mirror.dragTargets],
-    dropZones: [...furniture.dropZones, ...bathroom.dropZones, ...mirror.dropZones],
+    dragTargets: [...furniture.dragTargets, ...bathroom.dragTargets, ...wall.dragTargets],
+    dropZones: [...furniture.dropZones, ...bathroom.dropZones, ...wall.dropZones],
     tapGuide: true,
     captureState: () => ({ storage: furniture.captureState(), bathroom: bathroom.captureState() }),
     restoreState(state) {
       furniture.restoreState(state?.storage);
       bathroom.restoreState(state?.bathroom);
-      syncRack();
+      racks.restore();
     },
     update(dt) {
-      syncRack();
+      racks.sync();
       furniture.update(dt);
       bathroom.update(dt);
       enclosure.visible = isSceneRide();
-      mirror.showMount(enclosure.visible ? null : result.objectQueue[getQueueIndex(result.objectQueue)]?.id);
+      wireframe.visible = !enclosure.visible;
+      wall.showMount(enclosure.visible ? null : result.objectQueue[getQueueIndex(result.objectQueue)]?.id);
     },
   });
-  const syncRack = addStorageRackPlacement(THREE, scene, storageFloor, furniture, result);
-  for (const item of result.objectQueue) {
-    item.requireSurfaceHit = true;
-    if (item.surface === bathroomFloor) item.guideSurface = true;
-  }
-  result.objectQueue.splice(furniture.inventory.order.length + 2, 0, ...mirror.queue);
+  const racks = addStorageRackPlacement(THREE, scene, floor, furniture, result);
+  for (const item of result.objectQueue) item.requireSurfaceHit = true;
+  const [mirror, exhaustFan, towelAndTissue] = wall.queue;
+  result.objectQueue.splice(furniture.inventory.order.length + 2, 0, mirror);
+  result.objectQueue.push(exhaustFan, towelAndTissue);
   return result;
 }

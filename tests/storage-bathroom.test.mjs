@@ -5,45 +5,71 @@ import { createObjectQueue } from '../core/object-queue.js';
 import { captureSceneState, restoreSceneState } from '../core/scene-state.js';
 import { createStorageBathroomScene } from '../areas/home-decor/storage-bathroom-scene.js';
 
-test('storage box placement stays inside the storage room and a carton follows its rack', () => {
-  const storage = createStorageBathroomScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
+function setup(services = {}) {
+  const scene = new THREE.Scene();
+  const storage = createStorageBathroomScene({ THREE, scene, reducedMotion: () => true, ...services });
   const queue = createObjectQueue(storage.objectQueue);
-  const point = (x, y, z) => new THREE.Vector3(x, y, z);
-  const place = (x, y, z) => assert.equal(queue.place(queue.current, { point: point(x, y, z) }), true);
-  const [rack, carton] = storage.objectQueue;
-  assert.deepEqual(storage.objectQueue.slice(0, 5).map(item => item.id), ['storage-rack', 'cardboard-box', 'storage-chest', 'broom', 'bucket']);
-  place(5, 0, -2);
-  assert.ok(rack.object.position.x + .77 < 1.2);
-  storage.update(0);
-  const top = point(rack.object.position.x, 1.5, rack.object.position.z);
-  const ray = new THREE.Raycaster(top.clone().add(point(0, 2, 0)), point(0, -1, 0));
-  carton.surface.updateWorldMatrix(true, true);
-  const hit = ray.intersectObject(carton.surface, true)[0];
-  assert.ok(hit.point.distanceTo(top) < 1e-8);
-  assert.equal(queue.place(carton, hit), true);
+  function place(point = queue.current.object.position.clone()) {
+    assert.ok(queue.place(queue.current, { point }));
+    storage.update(0);
+  }
+  function advanceTo(id) {
+    while (queue.current && queue.current.id !== id) place();
+    assert.equal(queue.current?.id, id);
+  }
+  return { scene, storage, queue, place, advanceTo };
+}
+
+test('four cartons can use all three shelf levels and follow independent racks', () => {
+  const { storage, queue, place, advanceTo } = setup();
+  const ids = storage.objectQueue.map(item => item.id);
+  assert.equal(ids.filter(id => id.startsWith('storage-rack')).length, 4);
+  assert.equal(ids.filter(id => id.startsWith('cardboard-box')).length, 4);
+  const [rack, secondRack] = storage.objectQueue;
+  advanceTo('cardboard-box');
+  const carton = queue.current.object;
+  function hitShelf(support, height) {
+    const x = support.object.position.x, z = support.object.position.z;
+    const origin = new THREE.Vector3(x, height + .15, z + .75);
+    const ray = new THREE.Raycaster(origin, new THREE.Vector3(0, 0, -1), 0, .8);
+    const hits = ray.intersectObject(queue.current.surface, true);
+    assert.ok(hits.length);
+    assert.deepEqual(hits[0].point.toArray(), [x, height, z]);
+    return hits[0];
+  }
+  place(hitShelf(rack, .2).point);
+  assert.equal(queue.place(queue.current, hitShelf(rack, .2)), false);
+  place(hitShelf(rack, .85).point);
+  place(hitShelf(rack, 1.5).point);
+  place(hitShelf(secondRack, .85).point);
 
   const floorZone = storage.dropZones.find(zone => zone.id === 'storage-floor');
-  const shelfZone = storage.dropZones.find(zone => zone.id === 'storage-rack-surfaces');
-  const [rackTarget, cartonTarget] = storage.dragTargets;
-  assert.ok(floorZone.onDrop(rackTarget, { point: point(-4, 0, 1) }));
+  const rackTarget = storage.dragTargets[0];
+  assert.ok(floorZone.onDrop(rackTarget, { point: new THREE.Vector3(3.8, 0, 1) }));
   storage.update(0);
-  assert.deepEqual(carton.object.position.toArray(), [-4, 1.5, 1]);
-  assert.ok(shelfZone.onDrop(cartonTarget, { point: point(-3, 0, -1) }));
-  storage.update(0);
-  assert.deepEqual(carton.object.position.toArray(), [-3, 0, -1]);
+  assert.deepEqual(carton.position.toArray(), [3.8, .2, 1]);
+  const state = captureSceneState(storage);
+  const second = setup();
+  restoreSceneState(second.storage, state);
+  const loadedCarton = second.storage.objectQueue.find(item => item.id === 'cardboard-box').object;
+  assert.deepEqual(loadedCarton.position.toArray(), [3.8, .2, 1]);
+  const shelfZone = second.storage.dropZones.find(zone => zone.id === 'storage-rack-surfaces');
+  const cartonTarget = second.storage.dragTargets.find(target => target.id === 'cardboard-box');
+  assert.ok(shelfZone.onDrop(cartonTarget, { point: new THREE.Vector3(-3, 0, 2) }));
+  assert.deepEqual(loadedCarton.position.toArray(), [-3, 0, 2]);
 });
 
-test('the storage chest saves its lid state and the single CCTV opens the standard room feed', () => {
-  const scene = new THREE.Scene();
+test('three chests and two tied bags are available, and the CCTV shows a solid door', () => {
   let ride;
-  const storage = createStorageBathroomScene({
-    THREE, scene, reducedMotion: () => true, startSceneRide: options => { ride = options; return true; },
-    isSceneRide: () => Boolean(ride),
+  const { scene, storage, place, advanceTo } = setup({
+    startSceneRide: options => { ride = options; return true; }, isSceneRide: () => Boolean(ride),
   });
-  const queue = createObjectQueue(storage.objectQueue);
-  for (const x of [-4.8, -3.25, -1.7]) {
-    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(x, 0, -1.5) }));
-  }
+  const ids = storage.objectQueue.map(item => item.id);
+  assert.ok(ids.includes('storage-large-chest'));
+  assert.equal(ids.filter(id => id.startsWith('storage-chest')).length, 2);
+  assert.equal(ids.filter(id => id.startsWith('wrapped-bag')).length, 2);
+  advanceTo('storage-chest');
+  place();
   const chest = storage.tapTargets.find(target => target.id === 'storage-chest');
   const lid = chest.object.getObjectByName('Storage chest lid hinge');
   chest.onTap();
@@ -58,64 +84,64 @@ test('the storage chest saves its lid state and the single CCTV opens the standa
   assert.equal(cameras.length, 1);
   assert.equal(cameras[0].onTap(), true);
   assert.equal(ride.hold, true);
-  const eye = new THREE.Vector3(), look = new THREE.Vector3();
-  ride.sample(eye, look);
-  assert.ok(eye.x < 1.2 && look.x < 1.2);
   const enclosure = scene.getObjectByName('Storage CCTV enclosure');
+  const door = enclosure.getObjectByName('Storage CCTV solid door');
+  const wireframe = scene.getObjectByName('Storage front wireframe doorway');
   storage.update(0);
-  assert.equal(enclosure.visible, true);
+  assert.ok(door.isMesh && enclosure.visible);
+  const view = new THREE.PerspectiveCamera(38, 16 / 9, .07, 115);
+  const look = new THREE.Vector3();
+  ride.sample(view.position, look);
+  view.lookAt(look);
+  view.updateMatrixWorld();
+  const projected = door.getWorldPosition(new THREE.Vector3()).project(view);
+  assert.ok(Math.abs(projected.x) < .85 && Math.abs(projected.y) < .85);
+  assert.equal(wireframe.visible, false);
   ride = null;
   storage.update(0);
   assert.equal(enclosure.visible, false);
+  assert.equal(wireframe.visible, true);
 });
 
-test('bathroom queue uses its own floor and puts the mirror on the rear wall', () => {
-  const scene = new THREE.Scene();
-  const storage = createStorageBathroomScene({ THREE, scene, reducedMotion: () => true });
-  const queue = createObjectQueue(storage.objectQueue);
-  function place(point = queue.current.object.position.clone()) {
-    assert.ok(queue.place(queue.current, { point }));
-    storage.update(0);
-  }
-  for (let i = 0; i < 5; i++) place();
-  assert.deepEqual(storage.objectQueue.slice(5).map(item => item.id), [
-    'bathroom-toilet', 'bathroom-sink', 'bathroom-mirror', 'bathroom-rack', 'bathroom-mat',
-  ]);
-  assert.equal(queue.current.surface.name, 'Bathroom floor');
-  const toilet = queue.current.object;
-  place(new THREE.Vector3(-4, 0, -2));
-  assert.ok(toilet.position.x - .49 > 1.2);
+test('floor placement works in either room, with wall mounting and a dedicated exhaust opening', () => {
+  const { scene, storage, queue, place, advanceTo } = setup();
+  advanceTo('bathroom-toilet');
+  assert.equal(queue.current.surface.name, 'Scene 4 shared floor');
+  place(new THREE.Vector3(4.8, 0, -2));
+  const toilet = storage.objectQueue.find(item => item.id === 'bathroom-toilet').object;
   const sink = queue.current.object;
-  place();
-
+  place(new THREE.Vector3(-.75, 0, -2.2));
+  assert.ok(sink.position.x < 1.2);
   const mirror = queue.current;
-  const outline = scene.getObjectByName('Bathroom Mirror placement outline');
-  assert.equal(outline.visible, true);
+  assert.equal(scene.getObjectByName('Bathroom Mirror placement outline').visible, true);
   assert.equal(queue.place(mirror, { point: new THREE.Vector3(3.55, 0, 0) }), false);
-  place(new THREE.Vector3(3.95, 1.85, -3.39));
-  assert.deepEqual(mirror.object.position.toArray(), [3.95, 1.85, -3.39]);
-  assert.equal(outline.visible, false);
+  place(new THREE.Vector3(-2.25, 1.85, -3.39));
+  assert.deepEqual(mirror.object.position.toArray(), [-2.25, 1.85, -3.39]);
+  advanceTo('bathroom-shower');
+  place(new THREE.Vector3(-.1, 0, 1));
+  assert.equal(queue.current.id, 'bathroom-exhaust');
+  scene.updateMatrixWorld(true);
+  const rearPanels = scene.getObjectByName('Storage & Bathroom shell').children.filter(child =>
+    child.name.startsWith('Bathroom rear wall '));
+  const ray = new THREE.Raycaster(new THREE.Vector3(5.14, 2.57, -2), new THREE.Vector3(0, 0, -1));
+  assert.equal(ray.intersectObjects(rearPanels, false).length, 0);
+  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(2.5, 2.57, -3.39) }), false);
   place();
-  place();
+  assert.equal(queue.current.id, 'bathroom-towel-tissue');
+  place(new THREE.Vector3(4.1, 1.15, -3.39));
   assert.equal(queue.remaining, 0);
 
-  const flush = storage.tapTargets.find(target => target.id === 'bathroom-toilet');
   const ripple = toilet.getObjectByName('Flush ripple');
-  flush.onTap();
+  storage.tapTargets.find(target => target.id === 'bathroom-toilet').onTap();
   assert.equal(ripple.visible, true);
   storage.update(1.2);
   assert.equal(ripple.visible, false);
-  flush.onTap();
-  assert.equal(ripple.visible, true);
-
   const faucet = storage.tapTargets.find(target => target.id === 'bathroom-sink');
   const stream = sink.getObjectByName('Faucet water stream');
   faucet.onTap();
-  assert.equal(stream.visible, true);
   const state = captureSceneState(storage);
   faucet.onTap();
   assert.equal(stream.visible, false);
   restoreSceneState(storage, state);
   assert.equal(stream.visible, true);
-  assert.equal(ripple.visible, false);
 });

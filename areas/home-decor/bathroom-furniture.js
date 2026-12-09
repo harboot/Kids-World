@@ -87,7 +87,20 @@ export function createBathroomFurniture(THREE, { playCue, ...options }) {
     for (const z of [-.29, -.23, .23, .29]) {
       part(root, 'Woven stripe', 0x8db6a8, [0, .064, z], [1.19, .008, .022]);
     }
-  }, { solid: false, shadow: false });
+  }, { shadow: false });
+
+  item('bathroom-shower', 'Shower and Faucet', [2.0, -1.4], [.38, .43], root => {
+    part(root, 'Shower base', 0xb9ccc8, [0, .05, -.16], [.40, .10, .33]);
+    part(root, 'Shower riser', metal, [0, 1.09, -.16], [.075, 2.10, .075], cylinder);
+    part(root, 'Shower arm', metal, [0, 2.12, .02], [.077, .077, .39]);
+    part(root, 'Shower head', trim, [0, 2.075, .22], [.31, .10, .31], cylinder);
+    part(root, 'Shower spray face', porcelain, [0, 2.015, .22], [.262, .026, .262], cylinder);
+    part(root, 'Mixer bar', metal, [0, .93, .02], [.40, .10, .13]);
+    for (const x of [-.145, .145]) {
+      part(root, 'Faucet knob', trim, [x, .984, .035], [.095, .057, .095], cylinder);
+    }
+    part(root, 'Faucet spout', metal, [0, .91, .115], [.087, .069, .16]);
+  });
 
   const furniture = complete();
   function clearFlush() {

@@ -79,7 +79,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,gu
         const source=box.getBoundingClientRect(),b=canvas.getBoundingClientRect();
         if(box.hidden||!source.width||!source.height||!b.width||!b.height)return null;
         const from = rectCenter(source);
-        if (!item.wallMount && !item.guideSurface) return { from, to: { x: b.left + b.width * .48, y: b.top + b.height * .68 } };
+        if (!item.wallMount) return { from, to: { x: b.left + b.width * .48, y: b.top + b.height * .68 } };
         camera.updateWorldMatrix(true, false);
         item.surface.getWorldPosition(guidePoint).project(camera);
         if (Math.abs(guidePoint.x) > 1 || Math.abs(guidePoint.y) > 1 || Math.abs(guidePoint.z) > 1) return null;
