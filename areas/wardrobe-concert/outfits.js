@@ -1,0 +1,44 @@
+const catalog = {
+  aria: [
+    ['top', 't_shirt', 'Gold T-shirt', '#f3bf67', '#8253ab'],
+    ['bottom', 'skirt', 'Lavender skirt', '#a778d3', '#ffdd86'],
+    ['dress', 'dress', 'Violet dress', '#9559c8', '#ffd184'],
+    ['head', 'bow', 'Star bow', '#f6c65e', '#c88ae5'],
+    ['hand', 'wand', 'Magic wand', '#a06cd4', '#ffdf76'],
+    ['footwear', 'shoes', 'Lilac shoes', '#a373d0', '#f7d392'],
+  ],
+  nova: [
+    ['top', 'jacket', 'Cherry jacket', '#ab304d', '#ffd0b1'],
+    ['bottom', 'shorts', 'Dance shorts', '#62405c', '#f18291'],
+    ['dress', 'dress', 'Coral dress', '#d95c72', '#ffe7c7'],
+    ['head', 'cap', 'Coral cap', '#b62e51', '#ffe4c4'],
+    ['hand', 'bag', 'Cherry handbag', '#ce6275', '#ffd3ae'],
+    ['footwear', 'boots', 'Burgundy boots', '#763455', '#f4a6a1'],
+  ],
+  luma: [
+    ['top', 't_shirt', 'Sunshine T-shirt', '#ffc964', '#67bcd8'],
+    ['bottom', 'skirt', 'Sky-blue skirt', '#5fadd2', '#ffdf77'],
+    ['dress', 'dress', 'Sky-blue dress', '#68b9d2', '#ffe07c'],
+    ['head', 'bow', 'Sky-blue ribbon', '#6ab4db', '#ffdc65'],
+    ['hand', 'umbrella', 'Sunshine umbrella', '#ffca58', '#62aecb'],
+    ['footwear', 'shoes', 'Blue sneakers', '#5e9cc2', '#fff0b0'],
+  ],
+};
+
+export function wardrobeItems(performer) {
+  return catalog[performer.id].map(([slot, style, name, color, trimColor]) => ({
+    id: `${performer.id}-${style}`, slot, style, name, color, trimColor,
+  }));
+}
+
+export function withWardrobeItem(current, item) {
+  const next = { ...current, [item.slot]: isWorn(current, item) ? null : item };
+  // Keep the previous separates available when the dress is taken off.
+  if (item.slot === 'top' || item.slot === 'bottom') next.dress = null;
+  return next;
+}
+
+export function isWorn(outfit, item) {
+  if (outfit.dress && (item.slot === 'top' || item.slot === 'bottom')) return false;
+  return outfit[item.slot]?.id === item.id;
+}
