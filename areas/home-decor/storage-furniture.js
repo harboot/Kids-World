@@ -71,7 +71,18 @@ export function createStorageFurniture(THREE, options) {
     const body = new THREE.Group();
     body.scale.set(1.45, 1.28, 1.36);
     root.add(body);
-    return buildChest(body);
+    const setOpen = buildChest(body);
+    const packed = new THREE.Group();
+    packed.name = 'Packed Christmas tree pieces';
+    body.add(packed);
+    const leaves = new THREE.ConeGeometry(.5, 1, 7);
+    for (const [x, z, color] of [[-.22, .1, 0x42634e], [.08, -.12, 0x587955], [.24, .11, 0x76915e]]) {
+      const branch = part(packed, 'Packed evergreen branch', color, [x, .31, z], [.24, .47, .25], leaves);
+      branch.rotation.z = Math.PI / 2;
+    }
+    part(packed, 'Box of Christmas lights', 0xcba46f, [.22, .29, -.17], [.26, .18, .19]);
+    packed.visible = false;
+    return open => { setOpen(open); packed.visible = open; };
   });
   const bagBody = new THREE.IcosahedronGeometry(.5, 1);
   const knot = new THREE.IcosahedronGeometry(.5, 0);

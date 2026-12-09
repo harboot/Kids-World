@@ -38,7 +38,8 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
       candidates.sort((a, b) => a.point.distanceToSquared(actor.root.position) - b.point.distanceToSquared(actor.root.position));
     }
     for (const { x, point: candidate } of candidates) {
-      if (!navigator.clear(actor, candidate.x, candidate.z, true)) continue;
+      if (action.acceptApproach?.(candidate) === false ||
+          !navigator.clear(actor, candidate.x, candidate.z, true)) continue;
       const distance = Math.hypot(candidate.x - actor.root.position.x, candidate.z - actor.root.position.z);
       const route = distance < 0.09 ? [] : navigator.route(actor, candidate, { exact: true, dynamic: true });
       if (distance >= 0.09 && !route.length) continue;
@@ -65,6 +66,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     };
     actor.root.userData.activity = 'approach:' + action.kind;
     reservations.set(station, actor);
+    action.onApproach?.(goal);
     return true;
   }
   function request(station, onlyActor) {

@@ -1,3 +1,5 @@
+import { chestApproaches } from './storage-chest-approaches.js';
+
 export function createStorageChestActivities(THREE, {
   scene, sceneId, furniture, residents, placement, constrainPosition, reducedMotion = () => false,
 }) {
@@ -29,7 +31,7 @@ export function createStorageChestActivities(THREE, {
   scene.add(dust);
 
   const approach = {
-    approaches: [[0, .78], [-.38, .76], [.38, .76], [-.9, 0], [.9, 0], [0, -.78], [-.38, -.76], [.38, -.76]],
+    approaches: chestApproaches(.56, .40),
     faceStation: true, approachTimeout: 25,
   };
   const pending = new Map();
