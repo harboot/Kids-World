@@ -1,5 +1,5 @@
 {
-  "version": "c078d90f8bb6d637ccff6d1002948335b11bdb1af049c21ce3fc1f23d99ab8ec",
+  "version": "403ad5499cb62696e2632405c4f89c64b52dcf72f5acebd8a7476ee476a00115",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "8ebe6597e87c709aedba606ed63a5c1ef552b96958a285b461cc4707646839bf"
+      "revision": "90b804e288e0c87d2ed92f494428447c6f78a6b869883e6d0f11636800b32bb4"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -391,7 +391,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/performer-details.js",
-      "revision": "fc6dcedea37d0dc042faa5f2f72be08687b9d7f2d161c59ee6d0518c1241a3f2"
+      "revision": "5cc0a1aa252022f76874f4822e8548e5ec53877bdcd7e8c63d6b86526f5bdcd5"
     },
     {
       "path": "./areas/wardrobe-concert/performers.js",
@@ -403,7 +403,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe-models.js",
-      "revision": "7be3637acc44788581935d8b6f8a487a4a59762ba2c92a76e40724234aee2d3b"
+      "revision": "e8d5d7ce5c6daecd20007213c833973f129ccd0c6f0ef486bf39edda1292387b"
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe.js",

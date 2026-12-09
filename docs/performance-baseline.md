@@ -817,3 +817,7 @@ Surface-bound inventory items copy their existing box thumbnail once per
 drag for pointer feedback outside valid placement surfaces. Valid surfaces
 still use the scene's 3D proxy. The floating preview does not render an
 additional 3D view or change placement checks.
+
+The layered wardrobe top uses the tee as its upper torso surface and shares
+the rig's existing sleeve parts. The new trim, face and prop details build on
+scene load or equip, with no work added to per-frame updates.
