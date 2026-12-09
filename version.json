@@ -1,5 +1,5 @@
 {
-  "version": "c9686a0c8242e1a2e3d27cf35e5293e06f2f126fb82c561d1e1c620f28d71fde",
+  "version": "24125d5f8993a1866b87f26b92cd554088604646c0fa92bf6cbc1d588844b075",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5019f948524952453d4e1ab89e3d6b445c5630c7cdfc6382af509341021bb905"
+      "revision": "5c3a355094703f4d3569b332b9e57ee4abac12609ce34ebbe6dab53e24ea2916"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -311,7 +311,7 @@
     },
     {
       "path": "./areas/home-decor/storage-bathroom-scene.js",
-      "revision": "9c17188d5c7180cff60a3a312236e96f79d9305cf99adefc6f85b77b8d70a7b9"
+      "revision": "520429a918867fd76ebe444618775dc99182d2998f5e94756049ad1d05cd24b1"
     },
     {
       "path": "./areas/home-decor/storage-chest-activities.js",
