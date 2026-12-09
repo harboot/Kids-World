@@ -1,4 +1,3 @@
-import { buildTorso } from '../../core/humanoid/body.js';
 import { facets, sweep } from '../../core/humanoid/geometry.js';
 
 function sculptHair({ shaped, rounded, mesh, config, palette }, material, headwear) {
@@ -61,26 +60,43 @@ function sculptHair({ shaped, rounded, mesh, config, palette }, material, headwe
   mesh('head', strands.finish(), material, { name: 'layered brushed hair' });
 }
 
-function buildOpenJacket(THREE, context, color) {
-  const { shaped, detail, mesh, config } = context;
-  buildTorso({ ...context, config: { ...config, clothing: {
-    ...config.clothing, top: { ...config.clothing.top, style: 'bare' },
-  } } });
-  const white = new THREE.MeshStandardMaterial({ color: 0xfffaf2, roughness: .86, flatShading: true });
-  const tee = shaped('chest', 'White crop tee', [
-    [-.058,.181,.130,.012],[.014,.196,.142,.028],[.096,.219,.145,.036],
-    [.151,.221,.133,.021],[.208,.142,.089],[.230,.080,.075],
-  ], white, undefined, 28);
-  const positions = [], indices = [];
-  const rows = [
-    [-.079,.192,.141,.016],[-.015,.207,.152,.026],[.093,.238,.158,.037],
-    [.153,.239,.147,.020],[.208,.161,.100,.005],[.232,.090,.090,0],
+function buildOpenJacket(THREE, { shaped, mesh, config }, top) {
+  const white = new THREE.MeshStandardMaterial({ color: 0xfffaf2, roughness: .83 });
+  const binding = new THREE.MeshStandardMaterial({ color: top.trimColor, roughness: .7 });
+  const seam = new THREE.MeshStandardMaterial({ color: 0xeac995, roughness: .49, metalness: .25 });
+  // The tee replaces the upper torso surface. The only exposed skin mesh is
+  // below it, with a narrow overlap tucked inside the hem at the spine pivot.
+  shaped('spine', 'Fitted midriff', [
+    [-.066,.190,.098],[-.045,.187,.102],[.005,.174,.109],
+    [.052,.171,.111],[.091,.182,.115],[.142,.179,.110],
+  ], 'skin', undefined, 32);
+  if (config.clothing.bottom.style !== 'underwear') {
+    shaped('hips', 'Tailored waistband', [
+      [.084,.169,.107],[.104,.169,.110],[.132,.162,.109],[.145,.154,.104],
+    ], 'seam', undefined, 28);
+  }
+  const teeRows = [
+    [-.065,.179,.116,.017],[-.051,.183,.120,.018],[.012,.192,.130,.028],
+    [.074,.210,.139,.033],[.121,.212,.136,.029],[.160,.198,.114,.017],
+    [.202,.148,.089,.004],[.228,.087,.072,0],
   ];
-  const steps = 28;
-  for (const [y, width, depth, center] of rows) {
+  const tee = shaped('chest', 'White crop tee', teeRows, white, undefined, 40);
+  shaped('chest', 'Tee ribbed neckline', [
+    [.218,.098,.079],[.228,.091,.076],[.237,.080,.070],
+  ], white, undefined, 32);
+  const scale = tee.scale.toArray();
+  const rows = [
+    [-.083,.193,.137,.017],[-.067,.195,.140,.018],[.009,.212,.153,.030],
+    [.073,.232,.161,.035],[.124,.244,.158,.031],[.161,.235,.138,.020],
+    [.207,.163,.112,.006],[.234,.099,.093,0],
+  ];
+  function surfacePoint([y, width, depth, z], angle) {
+    return new THREE.Vector3(Math.sin(angle)*width, y, z + Math.cos(angle)*depth);
+  }
+  const positions = [], indices = [], steps = 40;
+  for (const row of rows) {
     for (let segment = 0; segment <= steps; segment++) {
-      const angle = .63 + segment / steps * (Math.PI * 2 - 1.26);
-      positions.push(Math.sin(angle) * width, y, center + Math.cos(angle) * depth);
+      positions.push(...surfacePoint(row, .61 + segment / steps * (Math.PI * 2 - 1.22)).toArray());
     }
   }
   const stride = steps + 1;
@@ -94,13 +110,27 @@ function buildOpenJacket(THREE, context, color) {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  const shell = new THREE.MeshStandardMaterial({ color, roughness: .68, flatShading: true, side: THREE.DoubleSide });
-  mesh('chest', geometry, shell, { name: 'Open jacket shell', scale: tee.scale.toArray() });
-  for (const side of [-1,1]) {
-    detail('chest','brow',[side*.120,.011,.153],[.012,.142,.016],[.23,0,side*.11]);
-    detail('chest','brow',[side*.133,.132,.159],[.011,.105,.017],[-.23,0,side*-.09]);
-    detail('chest','gold',[side*.160,.074,.152],[.039,.020,.013],[0,side*.42,side*.13]);
+  const shell = new THREE.MeshStandardMaterial({ color: top.color, roughness: .68, side: THREE.DoubleSide });
+  mesh('chest', geometry, shell, { name: 'Open jacket shell', scale });
+  function piping(points, radius, material, name) {
+    const path = new THREE.CatmullRomCurve3(points);
+    mesh('chest', new THREE.TubeGeometry(path, 28, radius, 7), material, { name, scale });
   }
+  for (const side of [-1,1]) {
+    piping(rows.map(row => surfacePoint(row, side * .616)), .008, binding, 'Jacket opening binding');
+    piping(rows.slice(1,6).map(row => surfacePoint(row, side * .66).add(new THREE.Vector3(0,0,.004))),
+      .0033, seam, 'Zipper teeth');
+  }
+  const hem = Array.from({ length: 21 }, (_, index) =>
+    surfacePoint(rows[0], .61 + index / 20 * (Math.PI * 2 - 1.22)));
+  piping(hem, .010, binding, 'Ribbed jacket hem');
+
+  const chain = [[-.064,.198,.088],[-.043,.181,.116],[0,.163,.134],[.043,.181,.116],[.064,.198,.088]]
+    .map(point => new THREE.Vector3(...point));
+  piping(chain, .0034, seam, 'Fine stage necklace');
+  mesh('chest', new THREE.OctahedronGeometry(.014), seam, {
+    name: 'Necklace pendant', position: scale.map((value,index) => value * [0,.152,.140][index]), scale,
+  });
 }
 
 export function performerHooks(THREE, top, headwear, openJacket) {
@@ -124,17 +154,32 @@ export function performerHooks(THREE, top, headwear, openJacket) {
         });
         sculptHair(context, material, headwear);
       },
-      head({ rounded, config }, buildDefault) {
-        buildDefault();
+      head(context, buildDefault) {
+        const { rounded, shaped, config } = context;
+        // Preserve the shared facial proportions while softening the profile.
+        context.shaped = (joint, name, rows, material, position, segments) =>
+          shaped(joint, name, rows, material, position, name === 'face' ? 28 : segments);
+        try { buildDefault(); } finally { context.shaped = shaped; }
         const { earSize, eyeSpacing, eyeSize } = config.face;
         for (const side of [-1, 1]) {
           rounded('head', 'gold', [side * .139,.058,.014], [.012*earSize,.013*earSize,.009],
             undefined, 'earring stud');
           rounded('head', 'cream', [side * .142,.045,.013], [.008,.011,.008],
             [0,0,side*.14], 'earring drop');
+          rounded('head', 'gold', [side * .142,.036,.012], [.005,.006,.006],
+            undefined, 'earring bead');
           rounded('head', 'brow', [side * .050 * eyeSpacing,.126,.104], [.024*eyeSize,.0045,.007],
             [0,side*.22,side*.08], 'upper lash line');
         }
+      },
+      arm({ shaped, detail }, buildDefault, side) {
+        buildDefault();
+        if (!openJacket) return;
+        const elbow = side + 'Elbow';
+        shaped(elbow, 'Finished jacket cuff', [
+          [-.213,.051,.050],[-.208,.055,.053],[-.183,.059,.055],[-.173,.056,.053],
+        ], 'darkRust', undefined, 24);
+        detail(elbow, 'gold', [0,-.193,.055], [.018,.020,.010]);
       },
       rightHand({ shaped, rounded, config }, buildDefault) {
         if (config.body.handPose !== 'grip') {
@@ -152,7 +197,7 @@ export function performerHooks(THREE, top, headwear, openJacket) {
         rounded('rightWrist', 'warm', [.029,-.047,.032], [.014,.030,.018], [.46,0,.34], 'grip thumb');
       },
       torso(context, buildDefault) {
-        if (openJacket) return buildOpenJacket(THREE, context, top.color);
+        if (openJacket) return buildOpenJacket(THREE, context, top);
         const { detail, config, rounded } = context;
         buildDefault();
         if (config.clothing.top.style === 'jacket') {
@@ -165,6 +210,21 @@ export function performerHooks(THREE, top, headwear, openJacket) {
           rounded('chest', 'darkRust', [.075,.100,.180], [.032,.034,.007], [0,.32,-.12], 'embroidered patch');
           rounded('chest', 'cream', [.075,.100,.185], [.019,.022,.006], [0,.32,-.12], 'embroidered badge');
         }
+      },
+      hips({ detail, config }, buildDefault) {
+        buildDefault();
+        if (config.clothing.bottom.style === 'underwear') return;
+        for (const side of [-1,1]) {
+          detail('hips','seam',[side*.119,.054,.083],[.061,.009,.008],[0,side*.39,-side*.42]);
+        }
+        if (openJacket) detail('hips','gold',[0,.114,.111],[.020,.014,.007]);
+      },
+      leg({ shaped, config }, buildDefault, side) {
+        buildDefault();
+        if (config.clothing.bottom.style !== 'shorts') return;
+        shaped(side + 'Hip', 'Shorts hem stitching', [
+          [-.253,.089,.090],[-.249,.090,.091],[-.244,.090,.091],
+        ], 'seam', undefined, 24);
       },
       foot({ detail, config }, buildDefault, side) {
         buildDefault();

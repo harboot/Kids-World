@@ -964,6 +964,18 @@ test('the layered stage top fits all three performers and recolors only the jack
     const color = part => actor.getObjectByName(part).material.color.getHex();
     const jacket = color('Open jacket shell');
     const white = color('White crop tee');
+    const tee = actor.getObjectByName('White crop tee');
+    const bounds = new THREE.Box3().setFromObject(tee);
+    for (const angle of [-.2, 0, .2]) {
+      const direction = new THREE.Vector3(-angle, 0, -1).normalize();
+      for (const x of [-.045, 0, .045]) {
+        for (const height of [.25, .5, .68]) {
+          const y = THREE.MathUtils.lerp(bounds.min.y, bounds.max.y, height);
+          const ray = new THREE.Raycaster(new THREE.Vector3(x + 2 * angle, y, 2), direction);
+          assert.equal(ray.intersectObject(actor, true)[0]?.object, tee, name);
+        }
+      }
+    }
     room.tapTargets.find(target => target.id === 'color-top').onTap();
     assert.notEqual(color('Open jacket shell'), jacket);
     assert.equal(color('White crop tee'), white);
