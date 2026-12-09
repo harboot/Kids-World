@@ -1,3 +1,4 @@
+import { createStorageResidents } from './storage-residents.js';
 import { createBathroomFurniture } from './bathroom-furniture.js';
 import { createWallMount } from '../../core/room/wall-mount.js';
 import { getQueueIndex } from '../../core/scene-state.js';
@@ -138,6 +139,13 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
         [storageCenter + direction * (doorWidth - .06) / 2, doorHeight / 2, halfDepth - .02]),
     );
   }
+  const doorHinge = new THREE.Group();
+  doorHinge.name = 'Storage CCTV door hinge';
+  doorHinge.position.set(storageCenter - (doorWidth - .10) / 2, 0, halfDepth + .035);
+  enclosure.add(doorHinge);
+  for (const name of ['Storage CCTV solid door', 'Storage CCTV door inset', 'Storage CCTV door handle']) {
+    doorHinge.attach(enclosure.getObjectByName(name));
+  }
   const wireframe = shell.getObjectByName('Storage front wireframe doorway');
   const floor = new THREE.Group();
   floor.name = 'Scene 4 shared floor';
@@ -153,8 +161,17 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   });
   const placement = createObjectPlacement(THREE, template.constrainPosition);
   placement.register(divider, { halfX: (wallThickness + .045) / 2, halfZ: halfDepth });
-  const furniture = createStorageFurniture(THREE, { scene, floor, template, reducedMotion, placement });
-  const bathroom = createBathroomFurniture(THREE, { scene, floor, template, reducedMotion, placement, playCue });
+  const onChange = station => residents.cancel(station);
+  const furniture = createStorageFurniture(THREE, { scene, floor, template, reducedMotion, placement, onChange });
+  const bathroom = createBathroomFurniture(THREE, {
+    scene, floor, template, reducedMotion, placement, playCue, onChange,
+    onShower: () => residents.shower(),
+  });
+  const residents = createStorageResidents(THREE, {
+    scene, template, placement, storageStations: furniture.stations, bathroom,
+    halfDepth, doorWidth, doorCenters: [storageCenter, (dividerX + halfWidth) / 2],
+    dividerX, playCue, reducedMotion,
+  });
   const wallMount = createWallMount(THREE, { scene, sceneId: template.config.id, planeZ: -halfDepth + .01 });
   wallMount.mount({
     id: 'bathroom-mirror', name: 'Bathroom Mirror', horizontal: 0, height: 1.80, span: 5.42, vertical: .32,
@@ -213,16 +230,23 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
     dragTargets: [...furniture.dragTargets, ...bathroom.dragTargets, ...wall.dragTargets],
     dropZones: [...furniture.dropZones, ...bathroom.dropZones, ...wall.dropZones],
     tapGuide: true,
-    captureState: () => ({ storage: furniture.captureState(), bathroom: bathroom.captureState() }),
+    captureState: () => ({
+      storage: furniture.captureState(), bathroom: bathroom.captureState(), residents: residents.captureState(),
+    }),
     restoreState(state) {
       furniture.restoreState(state?.storage);
       bathroom.restoreState(state?.bathroom);
       racks.restore();
+      residents.restoreState(state?.residents);
     },
-    update(dt) {
+    update(dt, viewer) {
       racks.sync();
       furniture.update(dt);
       bathroom.update(dt);
+      residents.update(dt, viewer);
+      const doorAngle = residents.atStorageDoor() ? -1.6 : 0;
+      doorHinge.rotation.y = reducedMotion?.() ? doorAngle
+        : THREE.MathUtils.lerp(doorHinge.rotation.y, doorAngle, 1 - Math.exp(-dt * 10));
       enclosure.visible = isSceneRide();
       wireframe.visible = !enclosure.visible;
       wall.showMount(enclosure.visible ? null : result.objectQueue[getQueueIndex(result.objectQueue)]?.id);

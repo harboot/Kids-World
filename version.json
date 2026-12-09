@@ -1,5 +1,5 @@
 {
-  "version": "4c9cbb861a3bc9744f92a7a4029b2dbe208aded89eac1702fd4776e0a69228ce",
+  "version": "8459102d9bd86be2f62768d7bde85f8fd60a320af74a1d82fa7912ce35d550b1",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d222d5ce4e16950ce8fb2d33ceb4e2fce666a0d59e63c8befc4807b73c492d39"
+      "revision": "ea19a1e6ef2d1b331107b0ef3412c3f38868023a2567fc77a4cef7c1a46265e7"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -199,7 +199,7 @@
     },
     {
       "path": "./areas/home-decor/bathroom-furniture.js",
-      "revision": "f3d063f8d5dbc502858703de3827bf16021a4ddf6cf74d6ddc9e09f4edcef8d4"
+      "revision": "2bae8e45fe60c15ae90d2920143b6e197db7490086a6b0c1fb5f1e65dc6162bb"
     },
     {
       "path": "./areas/home-decor/bedroom-audio.js",
@@ -271,7 +271,7 @@
     },
     {
       "path": "./areas/home-decor/kitchen-residents.js",
-      "revision": "0113f87ae02cb74cea096d0b816c959e5e323e11498fa742b23415bab7f1eaa2"
+      "revision": "02c4ded42b4f4ae71138c23119dbf945d61c18eb67cb007744cb9ed912353a0c"
     },
     {
       "path": "./areas/home-decor/kitchen-spill.js",
@@ -311,11 +311,15 @@
     },
     {
       "path": "./areas/home-decor/storage-bathroom-scene.js",
-      "revision": "75f2859334bf1bf5fd2fd421dc5499999f27c9b98e03b59827f59e389fbcb282"
+      "revision": "e62cdea6734f5543c748ceae9726e5c871551315d5b7f85de0c85b8796015743"
     },
     {
       "path": "./areas/home-decor/storage-furniture.js",
       "revision": "7e793c8d965c7ff4057023a66e0eaa9bdf3d18bd475655d501027ad872799110"
+    },
+    {
+      "path": "./areas/home-decor/storage-residents.js",
+      "revision": "4a9a58f0f15b34b8b3994030feff95a0cb208c2cf1ca8918b7142ea198ed9459"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -539,7 +543,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "c0a3298b4ee564eab7aa0563b07180c3124332933c8e44f7da5c6ae91f876f58"
+      "revision": "de3066544594d55f94b2d4a60e0cfc9e16197a7125f2774dc60c3c993a292f9e"
     },
     {
       "path": "./core/room/activity-library.js",
@@ -571,7 +575,7 @@
     },
     {
       "path": "./core/room/resident-engine.js",
-      "revision": "4abfc88812a0e8b0baa9b80a415a99b8e276849ce7e4e5893a7d54c7ff6bf3e4"
+      "revision": "49b20666802349924b865471949d73096e9a766ea9b76e29afe440914cbd3dae"
     },
     {
       "path": "./core/room/room-engine.js",

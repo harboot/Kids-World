@@ -24,6 +24,14 @@ const dadProfile = {
   },
 };
 
+export function createHomeDecorDad(THREE) {
+  const dad = createResidentPerson(THREE, dadProfile);
+  dad.visual.traverse(part => {
+    if (part.name === 'mustache') part.scale.multiply(new THREE.Vector3(1.15, 1.55, 1.15));
+  });
+  return dad;
+}
+
 function handProp(THREE, actor, name, size, color, geometry = new THREE.BoxGeometry(...size)) {
   const mesh = new THREE.Mesh(geometry,
     new THREE.MeshStandardMaterial({ color, flatShading: true }));
@@ -43,12 +51,9 @@ function extendPose(actor, animate) {
 }
 
 export function createKitchenResidents(THREE, options) {
-  const dad = createResidentPerson(THREE, dadProfile);
+  const dad = createHomeDecorDad(THREE);
   const child = createHomeDecorChild(THREE);
   const mom = createHomeDecorMom(THREE);
-  dad.visual.traverse(part => {
-    if (part.name === 'mustache') part.scale.multiply(new THREE.Vector3(1.15, 1.55, 1.15));
-  });
   const paper = new THREE.Group();
   paper.name = 'Held newspaper';
   paper.visible = false;
