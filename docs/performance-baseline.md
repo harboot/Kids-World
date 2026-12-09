@@ -772,3 +772,8 @@ All three wardrobe rooms now share the reference-room implementation, including
 batched flooring and wallpaper, non-shadow-casting cabinet lights, and shared
 control geometry. Only the active wardrobe room allocates its catalog models
 and runs idle motion, accessory hit tracking and cabinet transitions.
+
+Concert Stage has three independent joint-only idle poses and staggered
+waves. Reduced Motion holds their standing poses. The four placeable speaker
+models share housing, grille geometry and most materials. The active queue
+keeps unplaced models hidden and persists placement with CORE scene state.

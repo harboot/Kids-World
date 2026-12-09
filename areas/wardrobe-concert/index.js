@@ -1,3 +1,5 @@
+import { createConcertIdle } from './concert-idle.js';
+import { createConcertSpeakers } from './concert-speakers.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { metadata } from './metadata.js';
 import { addPerformer, performers } from './performers.js';
@@ -15,8 +17,8 @@ const roomCamera = {
   framing: { verticalFov: 37, minVerticalFov: 35, fitNarrow: true, photoMagnification: 1.16 },
 };
 const stageCamera = {
-  position: [0, 2.45, 7.5],
-  target: [0, 1.15, -.25],
+  position: [0, 2.55, 8.55],
+  target: [0, .75, -.25],
   framing: { verticalFov: 36, minVerticalFov: 34, fitNarrow: true },
 };
 
@@ -74,8 +76,15 @@ function concertStage(context, descriptor, outfits) {
 
   const actors = performers.map((performer, index) =>
     addPerformer(THREE, scene, performer, (index - 1) * 1.65, outfits.get(performer.id)));
-  return createSceneTemplate({ ...descriptor, ...stageCamera, renderScene: scene, ground: () => 0 })
-    .complete({ unload: () => actors.forEach(actor => actor.dispose()) });
+  const template = createSceneTemplate({
+    ...descriptor, ...stageCamera, renderScene: scene, ground: () => -.39,
+    arena: { minZ: 1.76, maxZ: 2.53, maxHalfWidth: 3.03, perspectiveOriginZ: 8.55 },
+  });
+  return template.complete({
+    ...createConcertSpeakers(context, descriptor.id, template.constrainPosition),
+    update: createConcertIdle(actors, context.reducedMotion),
+    unload: () => actors.forEach(actor => actor.dispose()),
+  });
 }
 
 export default {
