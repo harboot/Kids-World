@@ -145,7 +145,7 @@ export function createStorageResidents(THREE, {
   }
 
   const inspect = {
-    kind: 'inspect-storage', names, front: .63, side: .92, lateral: [-.54, .54],
+    kind: 'inspect-storage', names, access: 'around',
     faceStation: true, seconds: 2.8, approachTimeout: 25,
   };
   const inspectionStations = [...storageStations, ...bathroom.stations.filter(station => station !== toilet)]
@@ -158,18 +158,18 @@ export function createStorageResidents(THREE, {
   const localGoal = new THREE.Vector3(), inverse = new THREE.Quaternion();
   const fixtureActions = {
     'bathroom-toilet': {
-      kind: 'use-storage-toilet', seconds: 3.1,
+      kind: 'use-storage-toilet', access: 'front', seconds: 3.1,
       approaches: [[0, 1.02], [-.36, .98], [.36, .98], [-.82, .25], [.82, .25]],
       onComplete() { bathroom.flush(toilet.object); },
     },
     'bathroom-sink': {
-      kind: 'wash-storage-hands', seconds: 2.8,
+      kind: 'wash-storage-hands', access: 'front', seconds: 2.8,
       approaches: [[0, .83], [-.43, .77], [.43, .77], [-.96, .2], [.96, .2]],
       onUpdate() { bathroom.setFaucet(true); },
       onEnd() { bathroom.setFaucet(false); },
     },
     'bathroom-shower': {
-      kind: 'storage-shower', seconds: 4.5,
+      kind: 'storage-shower', access: 'around', seconds: 4.5,
       approaches: [[0, .78], [-.45, .76], [.45, .76], [-.74, .16], [.74, .16], [0, -.78]],
       preferApproach: true,
       onUpdate({ goal, time }) {

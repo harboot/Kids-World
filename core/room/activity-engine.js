@@ -1,3 +1,12 @@
+// Local offsets turn with the furniture; the navigator filters walls, props and residents.
+function furnitureApproaches({ halfX, halfZ }, clearance, access) {
+  const x = halfX + clearance, z = halfZ + clearance;
+  const across = halfX * .72, along = halfZ * .72;
+  const front = [[0, z], [-across, z], [across, z], [-x, along], [x, along]];
+  if (access === 'front') return front;
+  return [...front, [0, -z], [-across, -z], [across, -z], [-x, 0], [x, 0], [-x, -along], [x, -along]];
+}
+
 export function createActivityEngine(THREE, { actors, activities, navigator, motion, stop, reducedMotion = () => false }) {
   const up = new THREE.Vector3(0, 1, 0);
   const visualOffset = new THREE.Vector3();
@@ -25,16 +34,20 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     const isRug = action.kind === 'play';
     const clearance = actor.radius + 0.13;
     const front = action.front + (isRug ? 0 : clearance);
-    const approaches = [0, ...(action.lateral ?? [])].map(x => [x, front]);
+    const approaches = Number.isFinite(front) ? [0, ...(action.lateral ?? [])].map(x => [x, front]) : [];
     if (action.side !== undefined) {
       const side = action.side + clearance;
       approaches.push([-side, 0.4], [side, 0.4]);
     }
-    const candidates = (action.approaches ?? approaches).map(([x, z]) => ({
+    const offsets = action.approaches ?? approaches;
+    const extra = action.access && station.footprint
+      ? furnitureApproaches(station.footprint, clearance, action.access)
+      : [];
+    const candidates = [...offsets, ...extra].map(([x, z]) => ({
       x, point: new THREE.Vector3(x, 0, z)
         .applyQuaternion(station.object.quaternion).add(station.object.position),
     }));
-    if (action.approaches && !action.preferApproach) {
+    if ((action.approaches || action.access === 'around') && !action.preferApproach) {
       candidates.sort((a, b) => a.point.distanceToSquared(actor.root.position) - b.point.distanceToSquared(actor.root.position));
     }
     for (const { x, point: candidate } of candidates) {
@@ -58,10 +71,13 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     const seatZ = action.seatZ ?? (action.kind === 'nap' ? 0.08 : 0.12);
     const seatPoint = new THREE.Vector3(seatX, 0, seatZ)
       .applyQuaternion(station.object.quaternion).add(station.object.position);
+    const focus = action.faceOffset
+      ? new THREE.Vector3(...action.faceOffset).applyQuaternion(station.object.quaternion).add(station.object.position)
+      : station.object.position;
     actor.activity = {
       ...action, station, goal, seatPoint, time: 0, approachTime: 0, blend: 0, arrived: false,
       yaw: action.kind === 'watch' || action.kind === 'read' || action.faceStation
-        ? Math.atan2(station.object.position.x - goal.x, station.object.position.z - goal.z)
+        ? Math.atan2(focus.x - goal.x, focus.z - goal.z)
         : yaw + (action.seat && action.kind !== 'hide' ? 0 : Math.PI),
     };
     actor.root.userData.activity = 'approach:' + action.kind;

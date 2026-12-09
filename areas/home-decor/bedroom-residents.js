@@ -3,16 +3,16 @@ import { createBedroomBubbles } from './bedroom-bubbles.js';
 import { createResidentEngine } from '../../core/room/resident-engine.js';
 import { createHomeDecorCat, createHomeDecorChild } from './living-room-residents.js';
 
-const bedAccess = { names: ['Child'], front: 1.45, side: 0.91, lateral: [-0.68, 0.68], manual: true };
+const bedAccess = { access: 'around', preferApproach: true, names: ['Child'], front: 1.45, side: 0.91, lateral: [-0.68, 0.68], manual: true };
 const outfits = [
   [{ color: '#E4AE57', trimColor: '#F2CC84' }, { color: '#748E78' }],
   [{ color: '#81B7DD', trimColor: '#C6E5F2' }, { color: '#455974' }],
   [{ color: '#D58CB0', trimColor: '#EEC4DB' }, { color: '#82689F' }],
 ];
 const activities = {
-  'cat-basket': { kind: 'nap', names: ['Cat'], front: 0.43, side: 0.55, lateral: [-0.4, 0.4], seat: 0.165, seatZ: 0.01, seconds: 14, curl: true },
-  bookshelf: { kind: 'read', names: ['Child'], front: 0.36, lateral: [-0.48, 0.48], seconds: 12 },
-  'star-rug': { kind: 'play', names: ['Child'], front: 0.44, lateral: [-0.64, 0.64], seconds: 12 },
+  'cat-basket': { kind: 'nap', access: 'around', names: ['Cat'], front: 0.43, side: 0.55, lateral: [-0.4, 0.4], seat: 0.165, seatZ: 0.01, seconds: 14, curl: true },
+  bookshelf: { kind: 'read', access: 'front', names: ['Child'], front: 0.36, lateral: [-0.48, 0.48], seconds: 12 },
+  'star-rug': { kind: 'play', access: 'around', preferApproach: true, names: ['Child'], front: 0.44, lateral: [-0.64, 0.64], seconds: 12 },
 };
 
 export function createBedroomResidents(THREE, options) {
@@ -48,7 +48,7 @@ export function createBedroomResidents(THREE, options) {
       ? { ...bedAccess, kind: 'tidy', faceStation: true, seconds: 2.5, onComplete: () => setMessy(false) }
       : { ...bedAccess, kind: 'recline', seat: 0.763, seatZ: 0.66, seconds: 8, onComplete: () => setMessy(true) },
     nightstand: {
-      kind: 'bubbles', names: ['Child'], front: 0.35, side: 0.4, seconds: 7.6, manual: true, faceStation: true,
+      kind: 'bubbles', access: 'front', names: ['Child'], front: 0.35, side: 0.4, seconds: 7.6, manual: true, faceStation: true,
       onUpdate(activity) {
         const { time, yaw } = activity;
         hasBubbleToy = time >= 0.55 && time < 7.08;
@@ -63,7 +63,7 @@ export function createBedroomResidents(THREE, options) {
       },
     },
     wardrobe: {
-      kind: 'dress', names: ['Child'], front: 0.36, side: 0.66, manual: true,
+      kind: 'dress', access: 'front', names: ['Child'], front: 0.36, side: 0.66, manual: true,
       faceStation: true, seconds: 2.4, onComplete: () => setOutfit((outfit + 1) % outfits.length),
     },
   };

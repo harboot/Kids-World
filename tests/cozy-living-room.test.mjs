@@ -548,3 +548,21 @@ test('Cozy Bedroom unpacks its wall and floor inventory and restores the rotated
   assert.equal(restored.object.visible, true);
   assert.deepEqual(restored.object.quaternion.toArray(), pose);
 });
+
+test('Mom waters the houseplant from the rear when the front is blocked', () => {
+  const scene = new THREE.Scene();
+  const room = createCozyLivingRoomScene({ THREE, scene, reducedMotion: () => true });
+  createObjectQueue(room.objectQueue);
+  const plant = room.tapTargets.find(target => target.id === 'houseplant');
+  const sofa = room.objectQueue.find(item => item.id === 'sofa').object;
+  const mom = scene.getObjectByName('Mom');
+  mom.position.set(0, 0, -1.55);
+  plant.object.position.set(0, 0, 0);
+  plant.object.visible = true;
+  sofa.position.set(0, 0, .99);
+  sofa.visible = true;
+  plant.onTap();
+  for (let frame = 0; frame < 150 && mom.userData.activity !== 'water'; frame++) room.update(1 / 60);
+  assert.equal(mom.userData.activity, 'water');
+  assert.ok(mom.position.z < -.65);
+});
