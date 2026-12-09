@@ -269,7 +269,7 @@ export function createKitchenResidents(THREE, options) {
   }
   function drink(name, serving, next) {
     return residents.requestAction(blender, {
-      kind: 'drink-juice', names: [name], front: .82, side: .62, lateral: [-.54, .54],
+      kind: 'drink-juice', names: [name], access: 'around', front: .82, side: .62, lateral: [-.54, .54],
       faceStation: true, seconds: 3.2,
       onUpdate({ time }) { if (time >= .55) serving.visible = false; },
       onEnd({ time }) {
@@ -327,7 +327,7 @@ export function createKitchenResidents(THREE, options) {
     'dining-chair-1': song,
     'dining-chair-2': song,
     fridge: {
-      kind: 'snack', names: ['Child'], front: .91, side: .68, lateral: [.37, -.37],
+      kind: 'snack', access: 'front', names: ['Child'], front: .91, side: .68, lateral: [.37, -.37],
       faceStation: true, seconds: 5.65, manual: true,
       onUpdate(activity) {
         const { time, yaw } = activity;
@@ -345,7 +345,7 @@ export function createKitchenResidents(THREE, options) {
       },
     },
     'sink-cabinet': {
-      kind: 'wash-dishes', names: ['Mom'], front: .51, side: .94, lateral: [-.38, .38],
+      kind: 'wash-dishes', access: 'front', names: ['Mom'], front: .51, side: .94, lateral: [-.38, .38],
       faceStation: true, seconds: 6, manual: true,
       onUpdate({ time }) {
         water.visible = splash.visible = true;
@@ -359,7 +359,7 @@ export function createKitchenResidents(THREE, options) {
       },
     },
     'blender-cabinet': {
-      kind: 'make-juice', names: ['Mom'], front: .52, side: .62, lateral: [-.38, .38],
+      kind: 'make-juice', access: 'front', names: ['Mom'], front: .52, side: .62, lateral: [-.38, .38],
       faceStation: true, seconds: 4.4, manual: true,
       onUpdate({ time }) {
         juice.visible = time >= .52;
@@ -374,20 +374,20 @@ export function createKitchenResidents(THREE, options) {
       onFinish: serveJuice,
     },
     'oven-cabinet': {
-      kind: 'use-oven', names: ['Mom'], front: .53, side: .62, lateral: [-.4, .4],
+      kind: 'use-oven', access: 'front', names: ['Mom'], front: .53, side: .62, lateral: [-.4, .4],
       faceStation: true, seconds: 14, manual: true,
       onUpdate({ time }) { ovenLight.visible = time >= .65; },
       onEnd() { ovenLight.visible = false; },
       onFinish() { fire.ignite(); },
     },
     'corner-cabinet': {
-      kind: 'eat-fruit', names: ['Dad'], front: .77, side: .86, lateral: [-.44, .45],
+      kind: 'eat-fruit', names: ['Dad'], access: 'around', faceOffset: [-.38, 0, .17],
       faceStation: true, seconds: 4.8, manual: true,
       onUpdate({ time }) { basketApple.visible = time < .65; },
       onEnd() { basketApple.visible = true; apple.visible = false; },
     },
     'stove-cabinet': {
-      kind: 'cook', names: ['Mom'], front: .49, side: .61, lateral: [.24, -.3],
+      kind: 'cook', access: 'front', names: ['Mom'], front: .49, side: .61, lateral: [.24, -.3],
       faceStation: true, seconds: Infinity, manual: true,
       onUpdate({ time }) {
         flame.visible = true;
@@ -408,7 +408,7 @@ export function createKitchenResidents(THREE, options) {
   const idle = createKitchenIdle(THREE, {
     residents, dad, mom, child, stations, song,
     peek: {
-      kind: 'peek-fridge', names: ['Child'], front: .83, side: .68, lateral: [.39, -.39],
+      kind: 'peek-fridge', access: 'front', names: ['Child'], front: .83, side: .68, lateral: [.39, -.39],
       faceStation: true, seconds: 3.2,
       onUpdate({ time }) { doorOpen = time < 2.6; },
       onEnd() { doorOpen = false; },

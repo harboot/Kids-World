@@ -141,8 +141,7 @@ export function createStorageChestActivities(THREE, {
       onFinish() {
         residents.cancel(rack);
         const started = residents.requestStorageTask('Dad', rack, {
-          faceStation: true, approachTimeout: 25, kind: 'dust-storage-rack', seconds: 3.2,
-          approaches: [[0, .76], [-.43, .76], [.43, .76], [-1.13, 0], [1.13, 0], [0, -.76]],
+          faceStation: true, approachTimeout: 25, kind: 'dust-storage-rack', access: 'around', seconds: 3.2,
           onUpdate({ time, seconds }) { dust.count = Math.ceil(11 * (1 - time / seconds)); },
           onComplete() { dustCleared = true; },
           onEnd() {

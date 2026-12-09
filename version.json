@@ -1,5 +1,5 @@
 {
-  "version": "24125d5f8993a1866b87f26b92cd554088604646c0fa92bf6cbc1d588844b075",
+  "version": "38c9ea7461cc10c4d085ea2843dde70b4b66a2062c78188ec73ba16628aae74b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5c3a355094703f4d3569b332b9e57ee4abac12609ce34ebbe6dab53e24ea2916"
+      "revision": "aab57bfae60486b37ef2b4e670b1f3fd955d6e185ed71ea85476c0a1c814c87c"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -227,7 +227,7 @@
     },
     {
       "path": "./areas/home-decor/bedroom-residents.js",
-      "revision": "8071603b46f9580120f3966d3b8f794050379dce91f98eb4a5e7a0dc43de223f"
+      "revision": "b32ba6e2eca97db15ea70814de4f6e51eedea46995483ad008d35e280942bd5e"
     },
     {
       "path": "./areas/home-decor/broom.js",
@@ -267,11 +267,11 @@
     },
     {
       "path": "./areas/home-decor/kitchen-idle.js",
-      "revision": "84961182e9381736088d735a9ca728b7831d016f80f275bcc70d9f72a675f578"
+      "revision": "315e75fc52d19f3c01bebe64d75803ce8d7976c08640be8bfa588a21af91a003"
     },
     {
       "path": "./areas/home-decor/kitchen-residents.js",
-      "revision": "02c4ded42b4f4ae71138c23119dbf945d61c18eb67cb007744cb9ed912353a0c"
+      "revision": "eb805784973cc937adcb20fa4d5b8fe7549da0d47bb570859a896a31124bdd65"
     },
     {
       "path": "./areas/home-decor/kitchen-spill.js",
@@ -279,7 +279,7 @@
     },
     {
       "path": "./areas/home-decor/living-room-activities.js",
-      "revision": "d66cdede142ec2a8debf8df06508f6c19cba5405b3429716f82e3c05ccb91248"
+      "revision": "59fee8cd6f74cd0240134d543394d810481299c2318cb293eab94f71918ffeef"
     },
     {
       "path": "./areas/home-decor/living-room-cameras.js",
@@ -315,7 +315,7 @@
     },
     {
       "path": "./areas/home-decor/storage-chest-activities.js",
-      "revision": "7ca4b969789f064fca7c61cc51c1c3886bc2dae57a2bd0ac2c5da7a34ee65dbb"
+      "revision": "95b7d4808cb5eea08518f3b301e5bfc29cd7584a3183dc52c3194cfdef31c612"
     },
     {
       "path": "./areas/home-decor/storage-chest-approaches.js",
@@ -335,7 +335,7 @@
     },
     {
       "path": "./areas/home-decor/storage-residents.js",
-      "revision": "302bd1f938a567772a88f38006ff3328e834ce12058f8157652c3b46a0f82c08"
+      "revision": "9187cea21e664f079bd65037f6e83446dd9077322a3693c7c5280e1dd370a780"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -559,7 +559,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "7c383ac010de8ef83944d2a3955a4d26a59a25d31f1022f8622ced16d015daae"
+      "revision": "8787b25307aabf635d372e14b3e4fa11e10bb69f0132c5061c8892199af2720f"
     },
     {
       "path": "./core/room/activity-library.js",
@@ -583,7 +583,7 @@
     },
     {
       "path": "./core/room/furniture-placement.js",
-      "revision": "2edab9254f315214c415b745061d3c8d9ee08257b7bd0529638d60a7f757fbd3"
+      "revision": "0da000ff28130667929d84a9728f1de89660f93759a4e073f9694c8cacacf7cc"
     },
     {
       "path": "./core/room/resident-animations.js",

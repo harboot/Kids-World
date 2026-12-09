@@ -36,9 +36,8 @@ export function createKitchenIdle(THREE, { residents, dad, mom, child, stations,
     return started;
   }
   const motherStops = [
-    () => doAt(fruit, 'Mom', 'check-fruit', .78, 3.2, { side: .87 }),
-    () => doAt(table, 'Mom', 'wipe', -1.41, 4.3, { side: .87 }) ||
-      doAt(table, 'Mom', 'wipe', .67, 4.3, { side: .87 }),
+    () => doAt(fruit, 'Mom', 'check-fruit', undefined, 3.2, { access: 'around', faceOffset: [-.38, 0, .17] }),
+    () => doAt(table, 'Mom', 'wipe', .67, 4.3, { access: 'around' }),
   ];
   const childStops = [
     () => doAt(walkingStations[walkIndex++ % walkingStations.length], 'Child', 'look-around', 0, 1.3),

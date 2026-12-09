@@ -393,3 +393,40 @@ test('Cozy Kitchen waits for Play and unlocks the box after the five-second intr
   assert.equal(intro.active, false);
   assert.equal(ready, 1);
 });
+
+test('Dad reaches the rotated fruit basket from all four sides and avoids a blocked face', async t => {
+  const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera(),
+    services: { reducedMotion: () => true } });
+  t.after(() => world.unload());
+  const { sceneSession } = await world.load('home-decor', { sceneIndex: 2 });
+  const kitchen = sceneSession.current;
+  createObjectQueue(kitchen.objectQueue);
+  const scene = kitchen.config.renderScene;
+  const dad = scene.getObjectByName('Dad');
+  scene.getObjectByName('Mom').position.set(3.8, 0, -2.8);
+  scene.getObjectByName('Child').position.set(-3.8, 0, -2.8);
+  const fruit = kitchen.tapTargets.find(target => target.id === 'corner-cabinet');
+  const basketApple = fruit.object.getObjectByName('Basket apple');
+  fruit.object.visible = true;
+  fruit.object.position.set(0, 0, 0);
+  fruit.onRotate();
+  const local = new THREE.Quaternion().copy(fruit.object.quaternion).invert();
+  function eatFrom(x, z) {
+    dad.position.set(x, 0, z).applyQuaternion(fruit.object.quaternion);
+    fruit.onTap();
+    for (let frame = 0; frame < 420 && basketApple.visible; frame++) world.update(1 / 60);
+    assert.equal(dad.userData.activity, 'eat-fruit');
+    assert.equal(basketApple.visible, false);
+    return dad.position.clone().applyQuaternion(local);
+  }
+  for (const [x, z] of [[0, 1.42], [0, -1.42], [1.42, 0], [-1.42, 0]]) {
+    const reached = eatFrom(x, z);
+    assert.ok(x ? reached.x * Math.sign(x) > 1 : reached.z * Math.sign(z) > 1);
+    for (let frame = 0; frame < 300; frame++) world.update(1 / 60);
+  }
+  const blocker = kitchen.objectQueue.find(item => item.id === 'empty-corner-cabinet').object;
+  blocker.position.set(0, 0, 1.75).applyQuaternion(fruit.object.quaternion);
+  blocker.visible = true;
+  const reached = eatFrom(0, 2.9);
+  assert.ok(Math.abs(reached.x) > .9 || reached.z < 0);
+});
