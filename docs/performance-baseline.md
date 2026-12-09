@@ -740,7 +740,8 @@ wider camera. Both opt into narrow-landscape fitting. Each factory builds only
 the active room or stage. Static scenery reuses a box geometry and a local
 material palette and uses Three.js frustum culling. Wardrobe items build once
 when a room opens. Equipment rebuilds only on an accepted change, releasing the
-previous rig and equipment after the replacement is ready. The short makeover
-nod runs only after an accepted change and stays within the fixed close-up
-camera. It needs no ongoing cosmetic distance gate. Hardware measurements
-remain pending.
+previous rig and equipment after the replacement is ready. Aria's reference
+room shares cabinet and hanger materials and geometry across its displays.
+Aria's presentation pose and the other performers' nods run only after an
+accepted change within the fixed close-up camera, so they need no ongoing
+cosmetic distance gate. Hardware measurements remain pending.

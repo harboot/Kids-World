@@ -2,6 +2,7 @@ import { createSceneTemplate } from '../../core/scene-template.js';
 import { metadata } from './metadata.js';
 import { addPerformer, performers } from './performers.js';
 import { createWardrobe } from './wardrobe.js';
+import { buildAriaRoom } from './aria-room.js';
 
 // The game retains its camera across area visits. This keeps plain outfit data
 // for that game only, and gives exporters and fresh games independent looks.
@@ -45,23 +46,26 @@ function wardrobeRoom(context, descriptor, performer, outfits) {
   const panel = sceneShell(context, wall, 0xeae0d5);
   panel(wall, [18, 4, .12], [0, 2, -1.7]);
   panel(0xfff0e2, [18, .11, .09], [0, .055, -1.6]);
-  panel(accent, [1.13, .018, .89], [0, -.008, .01]);
+  const design = performer.id === 'aria' ? buildAriaRoom(context, panel) : null;
+  if (!design) {
+    panel(accent, [1.13, .018, .89], [0, -.008, .01]);
 
-  // Open cabinet bays flank the performer and keep the center clear for drops.
-  for (const x of [-1.33, 1.33]) {
-    panel(accent, [.84, 1.99, .08], [x, 1.02, -.91]);
-    for (const side of [-1, 1]) {
-      panel(0xfff0e2, [.07, 2, .51], [x + side * .42, 1.02, -.67]);
+    // Open cabinet bays flank the performer and keep the center clear for drops.
+    for (const x of [-1.33, 1.33]) {
+      panel(accent, [.84, 1.99, .08], [x, 1.02, -.91]);
+      for (const side of [-1, 1]) {
+        panel(0xfff0e2, [.07, 2, .51], [x + side * .42, 1.02, -.67]);
+      }
+      for (const y of [.07, .42, 1.99]) {
+        panel(0xfff0e2, [.84, .07, .51], [x, y, -.67]);
+      }
     }
-    for (const y of [.07, .42, 1.99]) {
-      panel(0xfff0e2, [.84, .07, .51], [x, y, -.67]);
-    }
+    panel(0xfad48b, [.79, .035, .035], [-1.33, 1.77, -.58]);
+    panel(0xfff0e2, [.84, .07, .51], [1.33, 1.18, -.67]);
   }
-  panel(0xfad48b, [.79, .035, .035], [-1.33, 1.77, -.58]);
-  panel(0xfff0e2, [.84, .07, .51], [1.33, 1.18, -.67]);
 
   const actor = addPerformer(THREE, scene, performer, 0, outfits.get(performer.id));
-  const wardrobe = createWardrobe(context, descriptor.id, performer, actor, outfits);
+  const wardrobe = createWardrobe(context, descriptor.id, performer, actor, outfits, design);
   return createSceneTemplate({ ...descriptor, ...roomCamera, renderScene: scene, ground: () => 0 })
     .complete({ ...wardrobe, unload: actor.dispose });
 }

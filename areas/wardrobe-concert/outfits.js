@@ -6,6 +6,10 @@ const catalog = {
     ['head', 'bow', 'Star bow', '#f6c65e', '#c88ae5'],
     ['hand', 'wand', 'Magic wand', '#a06cd4', '#ffdf76'],
     ['footwear', 'shoes', 'Lilac shoes', '#a373d0', '#f7d392'],
+    ['top', 'jacket', 'Plum jacket', '#733e98', '#efbe73'],
+    ['bottom', 'trousers', 'Midnight trousers', '#4a3869', '#bc91db'],
+    ['hand', 'bag', 'Starlight handbag', '#d79bcf', '#ffdb88'],
+    ['footwear', 'boots', 'Plum boots', '#683a87', '#ebbd78'],
   ],
   nova: [
     ['top', 'jacket', 'Cherry jacket', '#ab304d', '#ffd0b1'],

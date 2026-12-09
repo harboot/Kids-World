@@ -15,7 +15,7 @@ const regions = {
   footwear: [.62, .23, .14, 0],
 };
 
-export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, performer, actor, outfits) {
+export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, performer, actor, outfits, design) {
   const items = wardrobeItems(performer);
   let outfit = outfits.get(performer.id) ?? {};
   const targetMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -31,8 +31,8 @@ export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, perform
   highlight.renderOrder = 1;
   scene.add(highlight);
 
-  const hangerMaterial = new THREE.MeshStandardMaterial({ color: 0xfad48b, flatShading: true });
-  const hangerGeometry = new THREE.CylinderGeometry(.011, .011, .20, 6);
+  const hangerMaterial = design ? null : new THREE.MeshStandardMaterial({ color: 0xfad48b, flatShading: true });
+  const hangerGeometry = design ? null : new THREE.CylinderGeometry(.011, .011, .20, 6);
   const hitGeometry = new THREE.BoxGeometry(.28, 1, .30);
   const chipGeometry = new THREE.SphereGeometry(.08, 10, 6);
   const checkGeometry = new THREE.BoxGeometry(.078, .016, .014);
@@ -40,12 +40,16 @@ export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, perform
   const checkMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const dragTargets = items.map((item, index) => {
     const object = itemModel(THREE, item);
-    object.position.fromArray(displayPositions[index]);
-    if (index < 3) {
-      const hanger = new THREE.Mesh(hangerGeometry, hangerMaterial);
-      hanger.position.set(object.position.x, 1.65, -.57);
-      scene.add(hanger);
-      object.scale.setScalar(.8);
+    if (design) {
+      design.arrange(item, object);
+    } else {
+      object.position.fromArray(displayPositions[index]);
+      if (index < 3) {
+        const hanger = new THREE.Mesh(hangerGeometry, hangerMaterial);
+        hanger.position.set(object.position.x, 1.65, -.57);
+        scene.add(hanger);
+        object.scale.setScalar(.8);
+      }
     }
     const hit = new THREE.Mesh(hitGeometry, targetMaterial);
     const bounds = new THREE.Box3().setFromObject(object);
@@ -82,14 +86,22 @@ export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, perform
   }
   refreshShelf();
 
-  let reaction = 0;
+  const reactionDuration = design?.reactionDuration ?? .48;
+  let reactionTime = 0;
+  let pose;
+  function nod(character) {
+    const head = character.joints.get('head');
+    const rest = head.rotation.x;
+    return progress => { head.rotation.x = rest + .20 * Math.sin(Math.PI * progress); };
+  }
   function changeItem(item) {
     const next = withWardrobeItem(outfit, item);
     actor.replace(next);
     outfit = next;
     outfits.set(performer.id, next);
     refreshShelf();
-    reaction = reducedMotion?.() ? 0 : .48;
+    reactionTime = 0;
+    pose = reducedMotion?.() ? null : (design?.makeReaction ?? nod)(actor.character);
     return true;
   }
   const dropZone = {
@@ -107,11 +119,10 @@ export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, perform
     })),
     tapGuide: true,
     update(dt) {
-      if (!reaction) return;
-      reaction = Math.max(0, reaction - dt);
-      const head = actor.character.joints.get('head');
-      // A short nod from the rest pose, ending at the exact starting angle.
-      head.rotation.x = .20 * Math.sin(Math.PI * reaction / .48);
+      if (!pose) return;
+      reactionTime = reducedMotion?.() ? reactionDuration : Math.min(reactionDuration, reactionTime + dt);
+      pose(reactionTime / reactionDuration);
+      if (reactionTime === reactionDuration) pose = null;
     },
   };
 }

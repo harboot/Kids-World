@@ -34,10 +34,22 @@ export function itemModel(THREE, { style, name, color, trimColor }) {
       ring(.055, .011, -.053);
       box(.052, .03, .012, 0, -.125, .039, trim);
       break;
-    case 'wand':
+    case 'wand': {
       mesh(new THREE.CylinderGeometry(.012, .012, .23, 7), 0, .06, 0, cloth);
-      mesh(new THREE.IcosahedronGeometry(.056), 0, .193, 0, trim);
+      const star = new THREE.Shape();
+      for (let point = 0; point < 10; point++) {
+        const angle = Math.PI / 2 + point * Math.PI / 5;
+        const radius = point % 2 === 0 ? .071 : .032;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+        if (point === 0) star.moveTo(x, y);
+        else star.lineTo(x, y);
+      }
+      star.closePath();
+      mesh(new THREE.ExtrudeGeometry(star, { depth: .025, bevelEnabled: false }), 0, .198, -.0125, trim);
+      mesh(new THREE.OctahedronGeometry(.023), 0, .198, .02, cloth);
       break;
+    }
     case 'umbrella':
       mesh(new THREE.CylinderGeometry(.01, .01, .30, 7), 0, .13, 0, trim);
       // The folded canopy leaves space beside the performer.
