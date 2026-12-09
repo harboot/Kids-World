@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createDragDrop } from '../core/drag-drop.js';
+import { createTapPicker } from '../core/tap-interactions.js';
 import { sceneVerticalFov } from '../core/scene-framing.js';
 import area from '../areas/wardrobe-concert/index.js';
 
@@ -107,8 +108,13 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
 
   const revisited = enter(area.load({ camera }).sceneFactories[0]);
   assert.equal(revisited.dragTargets[4].object.visible, false);
-  assert.equal(revisited.tapTargets[4].object.visible, true);
-  revisited.tapTargets[4].onTap();
+  assert.equal(revisited.dragTargets[4].pickObject.visible, false);
+  const wornWand = revisited.scene.getObjectByName('Magic wand');
+  const wandPoint = new THREE.Box3().setFromObject(wornWand).getCenter(new THREE.Vector3()).project(camera);
+  const picked = createTapPicker(THREE, camera)(revisited.tapTargets, canvas.getBoundingClientRect(),
+    (wandPoint.x + 1) * 480, (1 - wandPoint.y) * 270);
+  assert.equal(picked?.target.id, 'return-hand');
+  picked.target.onTap();
   assert.equal(revisited.dragTargets[4].object.visible, true);
   assert.equal(revisited.scene.getObjectByName('Aria').getObjectByName('Magic wand'), undefined);
   revisited.unload();
@@ -171,7 +177,7 @@ test('Aria reference room keeps all ten rack targets reachable and poses after c
   assert.equal(jacket.object.visible, false);
   outfitZone.onDrop(dress);
   assert.equal(jacket.object.visible, true);
-  room.tapTargets.find(target => target.id === `return-${dress.id}`).onTap();
+  room.tapTargets.find(target => target.id === 'return-dress').onTap();
   assert.equal(jacket.object.visible, false, 'removing a dress restores the newer jacket');
 
   outfitZone.onDrop(shoes);

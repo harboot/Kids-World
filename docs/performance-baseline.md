@@ -745,3 +745,8 @@ room shares cabinet and hanger materials and geometry across its displays.
 Aria's presentation pose and the other performers' nods run only after an
 accepted change within the fixed close-up camera, so they need no ongoing
 cosmetic distance gate. Hardware measurements remain pending.
+
+The wardrobe model polish adds layered hair and more detailed outfit geometry.
+The default Aria room has 20,048 visible model triangles and the default stage
+has 22,912, before camera culling and excluding invisible pointer geometry.
+These are scene-graph counts. Hardware frame times are still pending.
