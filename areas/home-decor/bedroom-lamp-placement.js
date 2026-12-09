@@ -45,7 +45,7 @@ export function addBedroomLampPlacement(THREE, scene, bedroom) {
       : constrainFloor(point);
     target.dragSurface = surface;
     target.constrainPosition = constrain;
-    delete target.stableSurfaceDrag;
+    target.floorDragSurface = bedroom.floor;
     queued.surface = surface;
     queued.constrainPreview = constrain;
     queued.place = point => place(target, point);
