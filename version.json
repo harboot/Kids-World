@@ -1,5 +1,5 @@
 {
-  "version": "d9f4c36f3656ec08ff1873c21a024cb924e25200c945f729eb09a7a0d6f57e1e",
+  "version": "4da84b29b192c2dc6a77fbeea9fc0580edb9f22020704d66b0bd462db3352c01",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "3f727d980f1878336a74ac81387b91c013b3ac127c351ab6a0ec7b7c20f6c2a8"
+      "revision": "1133f1d59f5ecfb636b164024a8b67c5ad68b488e18a1f9314baa73aeb4685f7"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -338,8 +338,12 @@
       "revision": "9187cea21e664f079bd65037f6e83446dd9077322a3693c7c5280e1dd370a780"
     },
     {
+      "path": "./areas/wardrobe-concert/aria-audio.js",
+      "revision": "c7dfd533a337e2137f8c6bad3d90de080c1e214afa8546faa66d193ae51d645c"
+    },
+    {
       "path": "./areas/wardrobe-concert/aria-performance.js",
-      "revision": "11cdfbb5678eed903d906f54c1e619a968e7a42054125bfc3c70afd8b5f866a9"
+      "revision": "6987bdbc05b6c4996ca87744328990acba715c3876b1cfd305a92b9b4fab11fe"
     },
     {
       "path": "./areas/wardrobe-concert/aria-room.js",
@@ -359,11 +363,11 @@
     },
     {
       "path": "./areas/wardrobe-concert/performer-details.js",
-      "revision": "c4289442c4f1cb9c4c5888ba8e4445a61d5224163891494b6421b8a2982d7e4e"
+      "revision": "db748b685f9708fc0182b8e3a8935d7060cdf9b5f42bdd504e5814a07e821d0c"
     },
     {
       "path": "./areas/wardrobe-concert/performers.js",
-      "revision": "57503a0a60230eba537bd37a306a795f3218d5c8ba9617f3a9e652ddb1c0419b"
+      "revision": "29570d87b403ee0ceddf0fd52d59931dae3b216425caa23370f9442416bef4eb"
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe-concert.jpg",
@@ -371,11 +375,11 @@
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe-models.js",
-      "revision": "a29eb99cde2982e9e4edf27c8fb7c699ac05c6609101b7e6e3efa635b5a60128"
+      "revision": "09c901c61bf67558aae5ad818866d20e4538ce75971ed3298661637105052d78"
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe.js",
-      "revision": "3f25f3a45ec310b4677d9a59b3fc61135140f0dc956e949a6d85bbc496978237"
+      "revision": "faa7973f8f7511f54029cfa03c180629dccf3e733d3d74127075deb3ca7f94c1"
     },
     {
       "path": "./assets/icons/icon-192.png",

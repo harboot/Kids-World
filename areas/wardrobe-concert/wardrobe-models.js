@@ -105,9 +105,14 @@ export function itemModel(THREE, { id, style, name, color, trimColor }) {
       crown.lineTo(-.044,.013);
       crown.lineTo(-.108,.034);
       crown.closePath();
-      plate(crown,.015,.005,0,0,0);
+      const bandMesh = plate(crown,.015,.005,0,0,0);
+      const vertices = bandMesh.geometry.attributes.position;
+      for (let i = 0; i < vertices.count; i++) {
+        vertices.setZ(i, vertices.getZ(i) - 2.5 * vertices.getX(i) ** 2);
+      }
+      bandMesh.geometry.computeVertexNormals();
       for (const x of [-.074,0,.074]) {
-        const gem = mesh(new THREE.OctahedronGeometry(x ? .015 : .023), x, x ? -.006 : .028, .016, trim);
+        const gem = mesh(new THREE.OctahedronGeometry(x ? .015 : .023), x, x ? -.006 : .028, .016 - 2.5 * x * x, trim);
         gem.scale.z = .56;
       }
       break;
@@ -120,7 +125,7 @@ export function itemModel(THREE, { id, style, name, color, trimColor }) {
       brim.quadraticCurveTo(0,-.041,.103,.005);
       brim.quadraticCurveTo(.094,.105,0,.108);
       brim.quadraticCurveTo(-.094,.105,-.103,.005);
-      plate(brim, .014, .006, 0, -.005, .035).rotation.x = Math.PI / 2 * -1;
+      plate(brim, .014, .006, 0, -.005, .035).rotation.x = Math.PI / 2 * (detailed ? 1 : -1);
       for (const x of [-.073,.073]) {
         pipe([[x,.034,.072],[x*.66,.081,.057],[x*.18,.11,.010]], .0026);
       }

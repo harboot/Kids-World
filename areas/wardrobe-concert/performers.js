@@ -74,7 +74,7 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
           : bottom ? garment(bottom) : clothing.bottom,
         footwear: footwear ? garment(footwear) : clothing.footwear,
       },
-    }, { profile, hooks: performerHooks(THREE, fittedTop, isAria) });
+    }, { profile, hooks: performerHooks(THREE, fittedTop, isAria, head?.style) });
     const accessories = [];
     let costume;
     function mount(item, parent) {
@@ -108,11 +108,11 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
           model.position.set(.125, -.016, .103);
           model.rotation.y = .48;
         } else if (head.style === 'tiara') {
-          model.position.set(0, .005, .129);
+          model.position.set(0, .008, .180);
           model.scale.setScalar(.88);
         } else if (isAria && head.style === 'cap') {
-          model.position.set(0, .028, .024);
-          model.scale.setScalar(1.16);
+          model.position.set(0, -.035, .015);
+          model.scale.set(1.24, .82, 1.20);
         } else if (head.style === 'bow') model.position.set(.073, -.012, .045);
         else model.position.y = -.026;
       }
@@ -123,6 +123,11 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
         if (isAria && ['wand', 'racket', 'umbrella'].includes(hand.style)) {
           model.rotation.set(-.68, 0, .13);
           model.position.z = .038;
+        }
+        if (isAria) {
+          const wrist = character.joints.get('rightWrist');
+          const grip = wrist.localToWorld(new THREE.Vector3(.012, -.064, .038));
+          model.position.copy(model.parent.worldToLocal(grip));
         }
       }
     } catch (error) {

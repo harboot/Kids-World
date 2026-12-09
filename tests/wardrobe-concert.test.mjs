@@ -400,3 +400,35 @@ test('Aria’s relaxed palms face inward and the held wand keeps its forward ang
   assert.ok(direction.z > .35);
   room.unload();
 });
+
+test('Aria’s fitted headwear, grip and wardrobe audio stay connected to interactions', () => {
+  const scene = new THREE.Scene();
+  const played = [];
+  const room = area.load().sceneFactories[0].build({
+    THREE, scene, playCue: notes => played.push(notes),
+  });
+  const aria = scene.getObjectByName('Aria');
+  const max = name => new THREE.Box3().setFromObject(aria.getObjectByName(name)).max;
+  const equip = id => room.dropZones[0].onDrop(room.dragTargets.find(target => target.id === `aria-${id}`));
+  const tap = id => room.tapTargets.find(target => target.id === id).onTap();
+
+  assert.ok(room.music.bars.length > 0);
+  const hairHeight = max('sculpted hair crown').y;
+  equip('cap');
+  assert.ok(max('sculpted hair crown').y < hairHeight);
+  assert.ok(max('Lilac cap').z > max('sculpted hair crown').z);
+  equip('tiara');
+  assert.ok(max('Gold tiara').z > max('layered brushed hair').z);
+  equip('wand');
+  const wrist = aria.getObjectByName('rightWrist');
+  const wand = aria.getObjectByName('Magic wand');
+  const grip = wrist.worldToLocal(wand.getWorldPosition(new THREE.Vector3()));
+  assert.ok(grip.distanceTo(new THREE.Vector3(.012, -.064, .038)) < .001);
+  assert.ok(aria.getObjectByName('curled finger'));
+  tap('color-hand');
+  tap('aria-action-dance');
+  tap('return-aria-wand');
+  assert.equal(played.length, 6);
+  assert.equal(new Set(played).size, 4);
+  room.unload();
+});

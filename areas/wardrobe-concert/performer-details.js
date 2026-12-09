@@ -1,11 +1,16 @@
 import { facets, sweep } from '../../core/humanoid/geometry.js';
 
-function sculptHair({ shaped, rounded, mesh, config, palette }, material, detailed) {
+function sculptHair({ shaped, rounded, mesh, config, palette }, material, detailed, headwear) {
   const { style } = config.hair;
-  shaped('head', 'sculpted hair crown', [
+  const capped = headwear === 'cap';
+  const crownRows = [
     [.111,.113,.078,-.039], [.151,.128,.108,-.012], [.188,.130,.113,-.009],
     [.226,.112,.101,-.006], [.253,.079,.081,-.007], [.269,.042,.054,-.009],
-  ], 'hair', undefined, detailed ? 36 : 22);
+  ];
+  if (capped) {
+    for (const row of crownRows) if (row[0] > .218) row[0] = .218 + (row[0] - .218) * .24;
+  }
+  shaped('head', 'sculpted hair crown', crownRows, 'hair', undefined, detailed ? 36 : 22);
   const strands = facets();
   const headScale = config.body.headSize;
   const lock = (path, color = palette.hair) =>
@@ -14,12 +19,14 @@ function sculptHair({ shaped, rounded, mesh, config, palette }, material, detail
   const light = palette.hairLight;
 
   // Layer brushed locks over the crown, with tapered tips clear of the eyes.
-  lock([[.048,.254,.047,.030,.023],[.015,.243,.086,.041,.024],[-.045,.216,.103,.033,.022],
-    [-.095,.182,.091,.022,.017],[-.120,.155,.063,.005,.006]], light);
-  lock([[.057,.246,.053,.026,.021],[.084,.218,.087,.036,.025],[.107,.178,.077,.029,.024],
-    [.119,.126,.050,.020,.018],[.115,.101,.037,.004,.005]]);
-  lock([[.026,.259,.029,.021,.020],[-.044,.247,.055,.037,.025],[-.085,.228,.073,.033,.028],
-    [-.117,.199,.049,.019,.015],[-.129,.163,.023,.005,.004]]);
+  if (!capped) {
+    lock([[.048,.254,.047,.030,.023],[.015,.243,.086,.041,.024],[-.045,.216,.103,.033,.022],
+      [-.095,.182,.091,.022,.017],[-.120,.155,.063,.005,.006]], light);
+    lock([[.057,.246,.053,.026,.021],[.084,.218,.087,.036,.025],[.107,.178,.077,.029,.024],
+      [.119,.126,.050,.020,.018],[.115,.101,.037,.004,.005]]);
+    lock([[.026,.259,.029,.021,.020],[-.044,.247,.055,.037,.025],[-.085,.228,.073,.033,.028],
+      [-.117,.199,.049,.019,.015],[-.129,.163,.023,.005,.004]]);
+  }
 
   if (style === 'long') {
     for (const side of [-1, 1]) {
@@ -48,7 +55,7 @@ function sculptHair({ shaped, rounded, mesh, config, palette }, material, detail
   mesh('head', strands.finish(), material, { name: 'layered brushed hair' });
 }
 
-export function performerHooks(THREE, top, detailed) {
+export function performerHooks(THREE, top, detailed, headwear) {
   return {
     material(role, color) {
       if (role === 'darkRust') {
@@ -67,7 +74,7 @@ export function performerHooks(THREE, top, detailed) {
         const material = new THREE.MeshStandardMaterial({
           vertexColors: true, flatShading: true, roughness: .69,
         });
-        sculptHair(context, material, detailed);
+        sculptHair(context, material, detailed, detailed ? headwear : null);
       },
       head({ rounded, config }, buildDefault) {
         buildDefault();
@@ -80,6 +87,21 @@ export function performerHooks(THREE, top, detailed) {
           rounded('head', 'brow', [side * .050 * eyeSpacing,.126,.104], [.024*eyeSize,.0045,.007],
             [0,side*.22,side*.08], 'upper lash line');
         }
+      },
+      rightHand({ shaped, rounded, config }, buildDefault) {
+        if (!detailed || config.body.handPose !== 'grip') {
+          buildDefault();
+          return;
+        }
+        shaped('rightWrist', 'curved grip palm', [
+          [-.102,.026,.026,-.004],[-.088,.043,.031,-.009],[-.045,.044,.030,-.008],[-.010,.032,.023,0],
+        ], 'skin', undefined, 16);
+        for (let finger = 0; finger < 4; finger++) {
+          const y = -.092 + finger * .016;
+          rounded('rightWrist', 'skin', [-.023,y,.023], [.024,.009,.019], [.09,.1,.08], 'curled finger');
+          rounded('rightWrist', 'warm', [-.004,y,.043], [.017,.008,.012], [0,0,.08], 'finger pad');
+        }
+        rounded('rightWrist', 'warm', [.029,-.047,.032], [.014,.030,.018], [.46,0,.34], 'grip thumb');
       },
       torso({ detail, config, rounded }, buildDefault) {
         buildDefault();

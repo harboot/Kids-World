@@ -1,3 +1,4 @@
+import { ariaMusic, ariaSounds } from './aria-audio.js';
 import { createAriaPerformance } from './aria-performance.js';
 import { isWorn, wardrobeItems, withWardrobeItem } from './outfits.js';
 import { itemModel } from './wardrobe-models.js';
@@ -16,11 +17,12 @@ const regions = {
   footwear: [.62, .23, .14, 0],
 };
 
-export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePhoto }, sceneId, performer, actor, outfits, design) {
+export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePhoto, playCue }, sceneId, performer, actor, outfits, design) {
   const items = wardrobeItems(performer);
   const colorEnabled = Boolean(design);
+  const cue = name => { if (design) playCue?.(ariaSounds[name]); };
   const performance = design ? createAriaPerformance(
-    { THREE, scene, camera, reducedMotion, isScenePhoto }, actor, sceneId,
+    { THREE, scene, camera, reducedMotion, isScenePhoto, cue }, actor, sceneId,
   ) : null;
   const defaults = Object.fromEntries(Object.entries(performer.clothing).map(([slot, clothing]) =>
     [slot, { ...clothing, id: `default-${slot}`, slot }]));
@@ -117,7 +119,7 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     object.position.set(x, y, .19);
     scene.add(object);
     return {
-      id: `${colorEnabled ? 'color' : 'return'}-${slot}`, sceneId, object, slot, guide: false,
+      id: `${colorEnabled ? 'color' : 'return'}-${slot}`, sceneId, object, slot, guide: false, silent: colorEnabled,
       onTap: () => colorEnabled ? cycleColor(slot) : changeItem(outfit[slot]),
     };
   });
@@ -125,7 +127,7 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
   const returnTargets = colorEnabled ? dragTargets.map(({ item, pickObject }) => {
     const object = pickObject.clone();
     pickObject.parent.add(object);
-    return { id: `return-${item.id}`, sceneId, object, guide: false, onTap: () => changeItem(item) };
+    return { id: `return-${item.id}`, sceneId, object, guide: false, silent: true, onTap: () => changeItem(item) };
   }) : [];
 
   function currentItem(slot) {
@@ -174,7 +176,11 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     return true;
   }
   function changeItem(item) {
-    return item ? applyOutfit(withWardrobeItem(outfit, item), true) : false;
+    if (!item) return false;
+    const sound = isWorn(outfit, item) ? 'remove' : 'equip';
+    const changed = applyOutfit(withWardrobeItem(outfit, item), true);
+    cue(sound);
+    return changed;
   }
   function cycleColor(slot) {
     const current = currentItem(slot);
@@ -189,7 +195,9 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
         .getHexString(THREE.SRGBColorSpace)}`;
     }
     const item = { ...base, colorStep: step, color: tint(base.color), trimColor: tint(base.trimColor) };
-    return applyOutfit({ ...outfit, [slot]: item }, false);
+    const changed = applyOutfit({ ...outfit, [slot]: item }, false);
+    cue('color');
+    return changed;
   }
   const dropZone = {
     id: `${sceneId}-performer`, sceneId, object: target,
@@ -198,6 +206,7 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
   };
 
   return {
+    music: design ? ariaMusic : undefined,
     dragTargets,
     dropZones: [dropZone],
     tapTargets: [...wornTargets, ...returnTargets, ...(performance?.tapTargets ?? [])],
