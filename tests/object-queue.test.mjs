@@ -204,3 +204,70 @@ test('wall outlines are visible only during box drags or drags of mounted object
   assert.ok(queue[0].object.position.x > .1);
   panel.dispose();
 });
+
+test('surface-only room items follow the pointer over the box and transition to their placement preview', () => {
+  const { scene, items } = fixture();
+  const [item] = items;
+  item.requireSurfaceHit = true;
+  let copied = 0;
+  class Element extends EventTarget {
+    hidden = true;
+    width = 1;
+    height = 1;
+    style = {};
+    setAttribute() {}
+    getContext() { return { drawImage() { copied++; } }; }
+  }
+  const elements = new Map();
+  const game = new Element();
+  game.querySelector = id => {
+    if (!elements.has(id)) elements.set(id, new Element());
+    return elements.get(id);
+  };
+  const box = game.querySelector('#object-queue');
+  const floating = game.querySelector('#object-queue-drag-preview');
+  const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 450 }) };
+  game.ownerDocument = { elementFromPoint: x => x < 100 ? box : canvas };
+  const camera = new THREE.PerspectiveCamera(62, 800 / 450, .1, 100);
+  camera.position.set(0, 4, 9);
+  camera.lookAt(0, 0, 0);
+  const view = {
+    requestObjectPreview(_, preview) { preview.width = preview.height = 192; },
+    cancelObjectPreview() {},
+    invalidate() {},
+  };
+  const panel = createObjectQueuePanel(THREE, { game, canvas, camera, view, enabled: () => true });
+  panel.mount(items);
+  function pointer(type, x, y) {
+    box.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), {
+      pointerId: 1, button: 0, isPrimary: true, clientX: x, clientY: y,
+    }));
+  }
+
+  pointer('pointerdown', 40, 418);
+  assert.equal(floating.hidden, false);
+  assert.equal(floating.style.left, '40px');
+  assert.equal(copied, 1);
+  pointer('pointermove', 220, 8);
+  assert.equal(floating.style.top, '8px');
+  assert.equal(floating.hidden, false);
+  assert.equal(copied, 1);
+  pointer('pointermove', 400, 225);
+  const proxy = scene.getObjectByName('Queue placement preview');
+  assert.ok(proxy.visible);
+  assert.equal(floating.hidden, true);
+  pointer('pointermove', 60, 402);
+  assert.equal(proxy.visible, false);
+  assert.equal(floating.hidden, false);
+  pointer('pointerup', 60, 402);
+  assert.equal(floating.hidden, true);
+  assert.equal(item.object.visible, false);
+  assert.equal(scene.getObjectByName('Queue placement preview'), undefined);
+
+  pointer('pointerdown', 44, 404);
+  pointer('pointermove', 400, 225);
+  pointer('pointerup', 400, 225);
+  assert.ok(item.object.visible);
+  assert.equal(floating.hidden, true);
+  panel.dispose();
+});

@@ -4,7 +4,7 @@ import { createTutorialEngine, rectCenter } from './tutorial.js';
 /** A single real 3D drag proxy in the active scene; the queued root stays hidden until accepted. */
 export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,guideEnabled=()=>true,onAccepted=()=>{}}){
   const box=game.querySelector('#object-queue'),preview=game.querySelector('#object-queue-preview'),
-    hand=game.querySelector('#object-queue-hand');
+    hand=game.querySelector('#object-queue-hand'),floating=game.querySelector('#object-queue-drag-preview');
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),guidePoint=new THREE.Vector3(),listeners=new AbortController();
   const opts={signal:listeners.signal},queues=new WeakMap();
   const tutorial=createTutorialEngine({hand});
@@ -19,6 +19,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,gu
     const previous=press;press=null;
     if(previous?.moving)previous.item.onDragState?.(false);
     const id=previous?.id;tutorial.cancel();removeProxy();
+    if(floating)floating.hidden=true;
     if(id!==undefined&&box.hasPointerCapture?.(id)){try{box.releasePointerCapture(id);}catch{}}
   }
   function show(item){
@@ -54,21 +55,39 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,gu
     // Use the same ray fallback as the 3D preview for constrained queue entries.
     return hit??(requireCanvas&&!item.requireSurfaceHit&&item.constrainPreview?{point:ray.ray.at(8,new THREE.Vector3())}:null);
   }
+  function showFloating(x,y){
+    if (!floating) return;
+    if (!press.previewCopied) {
+      const output = floating.getContext?.('2d');
+      if (!output || preview.width <= 1 || preview.height <= 1) return;
+      floating.width = preview.width;
+      floating.height = preview.height;
+      output.drawImage(preview,0,0);
+      press.previewCopied = true;
+    }
+    floating.style.left = `${x}px`;
+    floating.style.top = `${y}px`;
+    floating.hidden = false;
+  }
   function moveProxy(item,x,y){
+    const hit=rayHit(item,x,y,item.requireSurfaceHit);
+    // Surface-bound items still give immediate pickup feedback over the box,
+    // HUD and other invalid regions. Only valid surfaces receive a scene proxy.
+    function rejectPreview(){
+      if (proxy?.visible) {proxy.visible=false;view.invalidate();}
+      if (item.requireSurfaceHit) showFloating(x,y);
+    }
+    const b=canvas.getBoundingClientRect();
+    if(!b.width||!b.height||(item.requireSurfaceHit&&!hit)){rejectPreview();return;}
+    ndc.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);
+    ray.setFromCamera(ndc,camera);
+    const point=hit?.point??ray.ray.at(8,new THREE.Vector3());
+    if(item.constrainPreview?.(point)===null){rejectPreview();return;}
+    if (floating) floating.hidden = true;
     if(!proxy){
       proxy=item.object.clone(true);proxy.name='Queue placement preview';
       item.object.parent.add(proxy);
     }
-    const hit=rayHit(item,x,y);
-    // Use the same ground constraint as the placed object's drag preview.
-    // A ray fallback still provides a position when the pointer misses terrain;
-    // constrained items never preview outside the playable footprint.
-    const b=canvas.getBoundingClientRect();
-    if(!b.width||!b.height||(item.requireSurfaceHit&&!hit)){proxy.visible=false;view.invalidate();return;}
-    ndc.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);
-    ray.setFromCamera(ndc,camera);
-    const point=hit?.point??ray.ray.at(8,new THREE.Vector3());
-    if(item.constrainPreview?.(point)===null){proxy.visible=false;view.invalidate();return;}
     proxy.position.copy(proxy.parent.worldToLocal(point.clone()));
     proxy.visible=true;proxy.updateMatrixWorld(true);view.invalidate();
   }

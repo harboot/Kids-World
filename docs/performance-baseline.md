@@ -812,3 +812,8 @@ directly at the next orientation.
 The bubble machine reuses a pool of twelve bubbles. Only visible bubbles
 update or receive taps. The Encore lettering uses one instanced mesh and
 the selected sign remains static between taps.
+
+Surface-bound inventory items copy their existing box thumbnail once per
+drag for pointer feedback outside valid placement surfaces. Valid surfaces
+still use the scene's 3D proxy. The floating preview does not render an
+additional 3D view or change placement checks.
