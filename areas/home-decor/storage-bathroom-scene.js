@@ -177,6 +177,15 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   });
   const placement = createObjectPlacement(THREE, template.constrainPosition);
   placement.register(divider, { halfX: (wallThickness + .045) / 2, halfZ: halfDepth });
+  const doorCenters = [storageCenter, (dividerX + halfWidth) / 2];
+  for (const center of doorCenters) {
+    const clearance = new THREE.Object3D();
+    clearance.position.set(center, 0, halfDepth - .63);
+    // Reserve an approach for solid furniture placement, while leaving the
+    // same opening walkable for residents and usable for the bath mat.
+    placement.register(clearance, { halfX: doorWidth / 2, halfZ: .63 },
+      object => placement.residents?.includes(object) ? [] : [clearance.position]);
+  }
   const onChange = station => {
     chestActivities.cancel(station);
     residents.cancel(station);
@@ -188,7 +197,7 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   });
   const residents = createStorageResidents(THREE, {
     scene, template, placement, storageStations: furniture.stations, bathroom,
-    halfDepth, doorWidth, doorCenters: [storageCenter, (dividerX + halfWidth) / 2],
+    halfDepth, doorWidth, doorCenters,
     dividerX, playCue, reducedMotion,
   });
   const chestActivities = createStorageChestActivities(THREE, {

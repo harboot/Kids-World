@@ -17,7 +17,7 @@ export function createObjectPlacement(THREE, constrain) {
     const own=shape(footprint);
     for(const [other,e] of entries){
       if(other===object||ignore.includes(other)||!other.visible)continue;
-      for(const q of e.positions())if(overlap(own,e.shape,p.x-q.x,p.z-q.z))return false;
+      for(const q of e.positions(object))if(overlap(own,e.shape,p.x-q.x,p.z-q.z))return false;
     }
     return true;
   }
@@ -25,7 +25,7 @@ export function createObjectPlacement(THREE, constrain) {
     const own=shape(footprint), result=[];
     for(const [other,e] of entries){
       if(other===object||ignore.includes(other)||!other.visible)continue;
-      if(e.positions().some(q=>overlap(own,e.shape,p.x-q.x,p.z-q.z)))result.push(other);
+      if(e.positions(object).some(q=>overlap(own,e.shape,p.x-q.x,p.z-q.z)))result.push(other);
     }
     return result;
   }

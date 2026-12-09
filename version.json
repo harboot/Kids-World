@@ -1,5 +1,5 @@
 {
-  "version": "3f6ff60706cb0a3263a8dd94d441eec57ab2861576909838b9660a2be276842a",
+  "version": "7a1b79ffc1154fcb7d21c3a446e7c6c27b9c8bfddf6ebcc8cf838b45ddf42f5d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "0b7cf46ceb22a1dd559aca25e9fd40845e1b8280fb08612488d088a338245fb2"
+      "revision": "c2177a6b4d5bd87a5c57e80ac827e453a32e2242069850b9ae6459326f3e5a83"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -199,7 +199,7 @@
     },
     {
       "path": "./areas/home-decor/bathroom-furniture.js",
-      "revision": "02708e49b111cb662cc29e548afe483c8ec578a8c0a6dc33fcd18a8a67947702"
+      "revision": "a1cc7321103fc4cee066ebcceb36b7b5811f6b472c58435f45c78659ec44d84c"
     },
     {
       "path": "./areas/home-decor/bedroom-audio.js",
@@ -311,7 +311,7 @@
     },
     {
       "path": "./areas/home-decor/storage-bathroom-scene.js",
-      "revision": "d37a9ed732cf56d9c61e830ad035927cd822759c0e79f34501726e6ee529ca0d"
+      "revision": "74511d7287b0d7fd31830d0337450147a5108568e9c093f1c1d4b6878543e4b2"
     },
     {
       "path": "./areas/home-decor/storage-chest-activities.js",
@@ -327,7 +327,7 @@
     },
     {
       "path": "./areas/home-decor/storage-residents.js",
-      "revision": "92d3db0580d44d733da21a281f0d8078619e9408318bf38ceb4a2e24eb7b3202"
+      "revision": "1083d512ca5ca3bf5adce6f14ed2b35c2d2d608ab664c18ff9157daae37de951"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -467,7 +467,7 @@
     },
     {
       "path": "./core/object-placement.js",
-      "revision": "22154419e85a7064f0635f14bfd51d75f4682e6dc20ac1cc0cb4d722c7149113"
+      "revision": "be1d884ba400a42ad999c93669b07d20120ebfefcfb9787dfaaf75728c1e6c11"
     },
     {
       "path": "./core/object-queue-panel.js",
