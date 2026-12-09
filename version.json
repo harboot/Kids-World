@@ -1,5 +1,5 @@
 {
-  "version": "13c61aab2049699c19a725255d9abede740dc79eaf26379506850f401dd70373",
+  "version": "df573c4a0d2012202ad2b53bfd36441be1e723ee6eb34d87007968e03ec1c0f8",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "f1b6e1f928b9566132c8c9e0578995851258eb8139f39586e514898ae231ee47"
+      "revision": "35fb0ce470a7c02f88974403af6d3f7e67a245dfdeaaa2e13cb4c6f988fcc252"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -198,6 +198,10 @@
       "revision": "8068317f7d37940dfd38a65e44c26e9352fdf022bf0ea2e33b7a32f045232bbc"
     },
     {
+      "path": "./areas/home-decor/bathroom-furniture.js",
+      "revision": "eb2c3ed2c9346da082cdb2b723ca7aadf952c2ca39340f230747cd066c56515e"
+    },
+    {
       "path": "./areas/home-decor/bedroom-audio.js",
       "revision": "1980d578a8d5b5f85366fc9a6f667826a0e16c1c834574305f3864cc12e3a583"
     },
@@ -307,7 +311,7 @@
     },
     {
       "path": "./areas/home-decor/storage-bathroom-scene.js",
-      "revision": "98c276973cc61a311d536f7e468f15ba19b02ada1f9a887a7def3c6a54e70d88"
+      "revision": "6b34b6ced969211278d732b8298dccfe9416322a28a42ca121a89b5ed4090bd1"
     },
     {
       "path": "./areas/home-decor/storage-furniture.js",
@@ -455,7 +459,7 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "490da83c031698a63cfe171e09f2d57db1f38993decebd9521613f0e45c44555"
+      "revision": "a4312cb776d68461c81b5119bb7c59399f92c599389242148c9d99d1327fb1f8"
     },
     {
       "path": "./core/object-queue.js",
