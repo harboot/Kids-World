@@ -1,11 +1,12 @@
 import { createGroundPlacement, createObjectPlacement, createPlacedDragTarget } from '../../core/object-placement.js';
 
 const slots = [-3.18, -1.06, 1.06, 3.18];
-const lampColors = [0xffd8ad, 0xe7bbff, 0xafc7ff, 0xffb6d4];
+const lampColors = [0xffb37f, 0xe4a0ff, 0x8db8ff, 0xff89b3];
+const sweepColors = [0xffa66d, 0xff79b4, 0xbc93ff, 0x73b7ff, 0x64e5d1, 0xf4dd88];
 const railY = 2.98;
 const railZ = -1.09;
 
-export function createConcertEquipment({ THREE, scene }, sceneId) {
+export function createConcertEquipment({ THREE, scene, reducedMotion }, sceneId) {
   const invisible = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   function surface(name, size, position, floor = false) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(...size), invisible);
@@ -30,6 +31,11 @@ export function createConcertEquipment({ THREE, scene }, sceneId) {
   const microphoneBoom = new THREE.CylinderGeometry(.016, .016, .24, 12);
   const capsule = new THREE.CapsuleGeometry(.046, .078, 4, 12);
   const mountPoint = new THREE.Vector3();
+  const direction = new THREE.Vector3();
+  const down = new THREE.Vector3(0, -1, 0);
+  const tint = new THREE.Color(), nextTint = new THREE.Color();
+  const beamGeometry = new THREE.ConeGeometry(1, 1, 20, 1, true);
+  let clock = 0;
   const beamRig = new THREE.Group();
   beamRig.name = 'Stage spotlight beams';
   scene.add(beamRig);
@@ -60,16 +66,21 @@ export function createConcertEquipment({ THREE, scene }, sceneId) {
     head.rotation.x = -.44;
     object.add(head);
     part(head, housingGeometry, dark, 0, -.035, 0);
-    const glass = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .42, roughness: .34 });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x494653, emissive: color, emissiveIntensity: 0, roughness: .34 });
     part(head, lensGeometry, glass, 0, -.170, 0);
     scene.add(object);
     // Lights stay outside the queued model so the box preview contains only its fixture.
     const light = new THREE.SpotLight(color, 29, 5.4, .34, .55, 2);
     light.visible = false;
-    beamRig.add(light, light.target);
+    const beam = new THREE.Mesh(beamGeometry, new THREE.MeshBasicMaterial({
+      color, transparent: true, opacity: .105, depthWrite: false, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    }));
+    beam.visible = false;
+    beamRig.add(light, light.target, beam);
     return {
       id: `concert-spotlight-${index + 1}`, sceneId, object, dragSurface: rail,
-      constrainPosition: constrainLamp, light, head,
+      constrainPosition: constrainLamp, light, head, glass, beam, color, index, powered: false,
     };
   });
 
@@ -118,19 +129,60 @@ export function createConcertEquipment({ THREE, scene }, sceneId) {
     },
   };
   const dragTargets = [...lamps, ...microphones];
+  function update(dt) {
+    const reduced = reducedMotion?.();
+    if (!reduced) clock += dt;
+    for (const lamp of lamps) {
+      const { object, head, glass, light, beam, color, index, powered } = lamp;
+      const lit = object.visible && powered;
+      light.visible = beam.visible = lit;
+      glass.emissiveIntensity = lit ? .95 : 0;
+      if (!lit) {
+        head.rotation.set(-.44, 0, 0);
+        glass.color.setHex(0x494653);
+        continue;
+      }
+      head.getWorldPosition(mountPoint);
+      const sweep = reduced ? 0 : Math.sin(clock * (.7 + index * .07) + index * 1.61);
+      const depth = reduced ? 0 : Math.cos(clock * .64 + index * 1.54);
+      light.target.position.set(object.position.x * .56 + sweep * .83, .035, .18 + depth * .72);
+      direction.subVectors(light.target.position, mountPoint).normalize();
+      head.quaternion.setFromUnitVectors(down, direction);
+      light.position.copy(mountPoint).addScaledVector(direction, .187);
+      const distance = light.position.distanceTo(light.target.position);
+      beam.position.copy(light.position).lerp(light.target.position, .5);
+      beam.quaternion.copy(head.quaternion);
+      beam.scale.set(distance * .30, distance, distance * .30);
+      const cycle = clock * .49 + index * 1.35;
+      const base = Math.floor(cycle) % sweepColors.length;
+      if (reduced) tint.setHex(color);
+      else tint.setHex(sweepColors[base]).lerp(nextTint.setHex(sweepColors[(base + 1) % sweepColors.length]),
+        cycle % 1);
+      light.color.copy(tint);
+      beam.material.color.copy(tint);
+      glass.color.copy(tint);
+      glass.emissive.copy(tint);
+    }
+  }
+
   return {
     dragTargets,
+    tapTargets: lamps.map(lamp => ({
+      id: `power-${lamp.id}`, sceneId, object: lamp.object,
+      onTap() {
+        lamp.powered = !lamp.powered;
+        update(0);
+        return true;
+      },
+    })),
     dropZones: [lampZone, microphoneZone,
       { ...microphoneZone, id: 'concert-microphone-drag', object: stageFloor }],
     order: dragTargets.map(target => target.id),
-    update() {
-      for (const { object, head, light } of lamps) {
-        light.visible = object.visible;
-        if (!object.visible) continue;
-        head.getWorldPosition(mountPoint);
-        light.position.set(mountPoint.x, mountPoint.y - .16, mountPoint.z + .06);
-        light.target.position.set(object.position.x * .58, .16, .45);
-      }
+    capturePower: () => lamps.filter(lamp => lamp.powered).map(lamp => lamp.id),
+    restorePower(ids) {
+      for (const lamp of lamps) lamp.powered = Array.isArray(ids) && ids.includes(lamp.id);
+      update(0);
     },
+    update,
   };
 }

@@ -90,7 +90,13 @@ export function createConcertScenery({ THREE, scene }, sceneId, panel) {
     const { material, repeat } = surfaces[id];
     if (material.map && choices[id] === next) return;
     const previous = material.map;
-    material.map = patternTexture(THREE, motifs[next], palettes[id][next], repeat);
+    let colors = palettes[id][next];
+    if (id !== 'floor') {
+      const [base, accent] = colors;
+      const softened = new THREE.Color(base).lerp(new THREE.Color(accent), id === 'curtain' ? .33 : .23);
+      colors = [base, softened.getHex()];
+    }
+    material.map = patternTexture(THREE, motifs[next], colors, repeat);
     material.needsUpdate = true;
     choices[id] = next;
     previous?.dispose();
