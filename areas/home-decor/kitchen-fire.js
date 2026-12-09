@@ -68,12 +68,27 @@ export function createKitchenFire(THREE, { scene, oven, extinguisher, dad, reduc
     cancelActor('Mom');
     cancelActor('Child');
   }
-  const wallAccess = { names: ['Dad'], front: .3, lateral: [-.4, .4], faceStation: true, seconds: .75 };
+  const wallAccess = {
+    names: ['Dad'], faceStation: true, seconds: .75, preferApproach: true,
+    approaches: [
+      [0, .71], [.4, .71], [-.4, .71], [.85, .71], [-.85, .71],
+      [1.15, .88], [-1.15, .88], [0, 1.15], [.55, 1.25], [-.55, 1.25],
+      [0, 1.55], [.9, 1.55], [-.9, 1.55],
+      [1.12, .85], [1.12, 1.25], [1.12, 1.7], [0, 2.28], [.6, 2.28], [-.45, 2.28],
+    ],
+  };
   function take() {
-    if (phase !== 'burning') return false;
+    if (phase !== 'burning' || !extinguisher.available()) return false;
+    phase = 'toward-extinguisher';
+    cancelActor('Dad');
+    retry = 0;
+    collectIfReachable();
+    return true;
+  }
+  function collectIfReachable() {
     const started = requestAction(extinguisher, {
       ...wallAccess, kind: 'take-extinguisher',
-      onEnd({ time }) { if (time < wallAccess.seconds) phase = 'burning'; },
+      onEnd({ time }) { if (time < wallAccess.seconds) phase = 'toward-extinguisher'; },
       onFinish() {
         carried.visible = true;
         mounted.visible = false;
@@ -82,11 +97,15 @@ export function createKitchenFire(THREE, { scene, oven, extinguisher, dad, reduc
       },
     });
     if (started) phase = 'collecting';
-    return started;
   }
   function fight() {
     return requestAction(oven, {
-      kind: 'spray-oven', names: ['Dad'], front: 1.03, side: .68, lateral: [.7, -.7, .45, -.45],
+      kind: 'spray-oven', names: ['Dad'], preferApproach: true,
+      approaches: [
+        [0, 1.44], [.7, 1.44], [-.7, 1.44], [.45, 1.44], [-.45, 1.44],
+        [0, 1.8], [1.1, .55], [-1.1, .55], [1.1, 0], [-1.1, 0],
+        [1.12, -.55], [-1.12, -.55], [0, -1.3], [.55, -1.3], [-.55, -1.3],
+      ],
       faceStation: true, seconds: 2.55,
       onUpdate({ time }) { spraying = time >= .34; },
       onEnd() {
@@ -117,9 +136,10 @@ export function createKitchenFire(THREE, { scene, oven, extinguisher, dad, reduc
     cooling = Math.max(0, cooling - dt);
     if (phase === 'cooling' && cooling === 0) phase = 'ready';
     retry -= dt;
-    if (retry <= 0 && (phase === 'toward-fire' || phase === 'toward-wall')) {
+    if (retry <= 0) {
       retry = .65;
-      if (phase === 'toward-fire' && fight()) phase = 'fighting';
+      if (phase === 'toward-extinguisher') collectIfReachable();
+      else if (phase === 'toward-fire' && fight()) phase = 'fighting';
       else if (phase === 'toward-wall' && returnToWall()) phase = 'returning';
     }
     if (fire.visible && !reducedMotion()) {

@@ -1,5 +1,5 @@
 {
-  "version": "d974a7a3764091329529b4fdd98130bd63338877c748727a38b6ea44b4ea4ad2",
+  "version": "61e34149cd8d106fd8d4e9742cbe53cf17e5e6ba17a4bb6523155a3bd5293ed5",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d63c046e6582278f45aaaefc0bfd067de3d99cf692acb2737fe3b6be7e14b67a"
+      "revision": "cb60faf2a0513fdab039be872265033a9a7c3f82630a85e72e34ab5f41a84120"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -259,7 +259,7 @@
     },
     {
       "path": "./areas/home-decor/kitchen-fire.js",
-      "revision": "c3bb3b8eabe3328b57b012795afe4c530f36339fe23f3f6f3bd2b30e62cb7a5d"
+      "revision": "fadb9993eb0b91b04084bdb5b2ab0dd6badbcf4e39027f9eb6cd25e29ab192cb"
     },
     {
       "path": "./areas/home-decor/kitchen-furniture.js",
