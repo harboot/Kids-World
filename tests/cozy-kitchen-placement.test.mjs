@@ -5,7 +5,7 @@ import { areas } from '../game.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { createWorldManager } from '../core/world-manager.js';
 
-test('Kitchen unpacks sixteen independently placed items and restores their layout', async t => {
+test('Kitchen unpacks fifteen independently placed items and restores their layout', async t => {
   const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera(),
     services: { reducedMotion: () => true } });
   t.after(() => world.unload());
@@ -14,7 +14,7 @@ test('Kitchen unpacks sixteen independently placed items and restores their layo
   const entries = kitchen.objectQueue;
   assert.deepEqual(entries.map(item => item.id), [
     'dining-table', 'dining-chair-1', 'dining-chair-2', 'spice-shelf', 'extinguisher', 'fridge',
-    'sink-cabinet', 'blender-cabinet', 'oven-cabinet', 'stove-cabinet', 'corner-cabinet', 'empty-corner-cabinet', 'trash-bin', 'doormat', 'broom', 'tray',
+    'sink-cabinet', 'blender-cabinet', 'oven-cabinet', 'stove-cabinet', 'corner-cabinet', 'empty-corner-cabinet', 'trash-bin', 'doormat', 'broom',
   ]);
   const queue = createObjectQueue(entries);
   assert.ok(entries.every(item => !item.object.visible && item.requireSurfaceHit));

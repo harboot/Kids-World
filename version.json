@@ -1,5 +1,5 @@
 {
-  "version": "7a1b79ffc1154fcb7d21c3a446e7c6c27b9c8bfddf6ebcc8cf838b45ddf42f5d",
+  "version": "d974a7a3764091329529b4fdd98130bd63338877c748727a38b6ea44b4ea4ad2",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "c2177a6b4d5bd87a5c57e80ac827e453a32e2242069850b9ae6459326f3e5a83"
+      "revision": "d63c046e6582278f45aaaefc0bfd067de3d99cf692acb2737fe3b6be7e14b67a"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -263,7 +263,7 @@
     },
     {
       "path": "./areas/home-decor/kitchen-furniture.js",
-      "revision": "52484c6beabae4f9bc9358fa3751945d998d2adb5038b3cf7afd801fe62164aa"
+      "revision": "cdd7dab8639ea70989a9dadb2f8a2f1dbdfbc8c8f2464394b98bf84bad0dc6e9"
     },
     {
       "path": "./areas/home-decor/kitchen-idle.js",

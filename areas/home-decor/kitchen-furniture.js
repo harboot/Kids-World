@@ -201,14 +201,6 @@ export function createKitchenFurniture(THREE, options) {
   item('broom', 'Broom', [-4.03, -1.13], [.33, .22], root => {
     buildBroom(root, part, cylinder);
   });
-  item('tray', 'Serving Tray', [3.2, .18], [.38, .29], root => {
-    part(root, 'Tray bottom', 0xbb8b69, [0, .043, 0], [.73, .065, .54]);
-    for (const z of [-.245, .245]) part(root, 'Tray rim', 0xd6ae86, [0, .089, z], [.7, .06, .038]);
-    for (const x of [-.344, .344]) {
-      part(root, 'Tray short rim', 0xd6ae86, [x, .087, 0], [.042, .06, .49]);
-      part(root, 'Tray handle', 0xa87d61, [x, .13, 0], [.058, .04, .16]);
-    }
-  }, { shadow: false });
   const furniture = complete();
   const widths = new Map([
     ['sink-cabinet', .92], ['blender-cabinet', .60], ['oven-cabinet', .60], ['stove-cabinet', .60],
