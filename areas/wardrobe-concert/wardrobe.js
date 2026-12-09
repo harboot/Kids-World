@@ -1,3 +1,4 @@
+import { createAriaPerformance } from './aria-performance.js';
 import { isWorn, wardrobeItems, withWardrobeItem } from './outfits.js';
 import { itemModel } from './wardrobe-models.js';
 
@@ -15,9 +16,12 @@ const regions = {
   footwear: [.62, .23, .14, 0],
 };
 
-export function createWardrobe({ THREE, scene, camera, reducedMotion }, sceneId, performer, actor, outfits, design) {
+export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePhoto }, sceneId, performer, actor, outfits, design) {
   const items = wardrobeItems(performer);
   const colorEnabled = Boolean(design);
+  const performance = design ? createAriaPerformance(
+    { THREE, scene, camera, reducedMotion, isScenePhoto }, actor, sceneId,
+  ) : null;
   const defaults = Object.fromEntries(Object.entries(performer.clothing).map(([slot, clothing]) =>
     [slot, { ...clothing, id: `default-${slot}`, slot }]));
   const itemById = new Map([...items, ...Object.values(defaults)].map(item => [item.id, item]));
@@ -135,16 +139,18 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion }, sceneId,
     for (const { object, slot } of wornTargets) {
       const item = currentItem(slot);
       object.visible = Boolean(item);
-      if (object.visible && (slot === 'hand' || slot === 'head')) {
-        const accessory = actor.character.root.getObjectByName(item.name);
-        accessoryBounds.setFromObject(accessory).getCenter(object.position);
-        // Keep the accessory pick ahead of the broader torso and dress targets.
-        object.position.z = .25;
-        object.scale.set(Math.max(.18, accessoryBounds.max.x - accessoryBounds.min.x + .045),
-          Math.max(.18, accessoryBounds.max.y - accessoryBounds.min.y + .045), 1);
-      }
+      if (object.visible && (slot === 'hand' || slot === 'head')) locateAccessory(object, item);
     }
   }
+  function locateAccessory(object, item) {
+    const accessory = actor.character.root.getObjectByName(item.name);
+    accessoryBounds.setFromObject(accessory).getCenter(object.position);
+    // Keep the accessory pick ahead of the broader torso and dress targets.
+    object.position.z = Math.max(.25, accessoryBounds.max.z + .025);
+    object.scale.set(Math.max(.18, accessoryBounds.max.x - accessoryBounds.min.x + .045),
+      Math.max(.18, accessoryBounds.max.y - accessoryBounds.min.y + .045), 1);
+  }
+  const accessoryTargets = wornTargets.filter(({ slot }) => slot === 'head' || slot === 'hand');
   refreshShelf();
 
   const reactionDuration = design?.reactionDuration ?? .48;
@@ -191,13 +197,20 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion }, sceneId,
   return {
     dragTargets,
     dropZones: [dropZone],
-    tapTargets: [...wornTargets, ...returnTargets],
+    tapTargets: [...wornTargets, ...returnTargets, ...(performance?.tapTargets ?? [])],
     tapGuide: true,
     update(dt) {
-      if (!pose) return;
-      reactionTime = reducedMotion?.() ? reactionDuration : Math.min(reactionDuration, reactionTime + dt);
-      pose(reactionTime / reactionDuration);
-      if (reactionTime === reactionDuration) pose = null;
+      performance?.update(dt, Boolean(pose));
+      if (pose) {
+        reactionTime = reducedMotion?.() ? reactionDuration : Math.min(reactionDuration, reactionTime + dt);
+        pose(reactionTime / reactionDuration);
+        if (reactionTime === reactionDuration) pose = null;
+      }
+      if (performance) {
+        for (const { object, slot } of accessoryTargets) {
+          if (object.visible) locateAccessory(object, outfit[slot]);
+        }
+      }
     },
   };
 }
