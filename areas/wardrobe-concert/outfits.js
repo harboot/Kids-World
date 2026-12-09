@@ -16,6 +16,13 @@ const catalog = {
     ['bottom', 'shorts', 'Rose shorts', '#d27c9b', '#f6c6d5'],
     ['bottom', 'skirt', 'Mint pleated skirt', '#6bb6a3', '#dbecbb', 'mint-skirt'],
     ['bottom', 'trousers', 'Cream trousers', '#ded1a8', '#b89e6c', 'cream-trousers'],
+    ['head', 'hair-tie', 'Flower hair tie', '#e68da6', '#ffde83'],
+    ['head', 'cap', 'Lilac cap', '#a38ccb', '#f6d49b'],
+    ['head', 'tiara', 'Gold tiara', '#f0bc61', '#d7a0dd'],
+    ['hand', 'racket', 'Mint tennis racket', '#65ad9a', '#fff0be'],
+    ['hand', 'umbrella', 'Lavender umbrella', '#b68ad9', '#f3c776'],
+    ['footwear', 'sandals', 'Peach sandals', '#ed9e85', '#ffe3ac'],
+    ['footwear', 'shoes', 'Mint sneakers', '#77b9a5', '#fff2d9', 'mint-sneakers'],
   ],
   nova: [
     ['top', 'jacket', 'Cherry jacket', '#ab304d', '#ffd0b1'],
