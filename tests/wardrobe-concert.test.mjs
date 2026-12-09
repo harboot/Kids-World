@@ -6,7 +6,7 @@ import { createTapPicker } from '../core/tap-interactions.js';
 import { sceneVerticalFov } from '../core/scene-framing.js';
 import area from '../areas/wardrobe-concert/index.js';
 
-test('wardrobe cameras match and all performers fit within landscape scene margins', () => {
+test('wardrobe cameras and all performers fit within landscape scene margins', () => {
   const rooms = [['Aria'], ['Nova'], ['Luma']];
   const expectedCast = [...rooms, rooms.flat()];
   let wardrobeView;
@@ -14,9 +14,16 @@ test('wardrobe cameras match and all performers fit within landscape scene margi
     const scene = new THREE.Scene();
     const { config, unload } = factory.build({ THREE, scene });
     const view = [config.position, config.target, config.framing];
-    if (index === 0) wardrobeView = view;
-    if (index < rooms.length) assert.deepEqual(view, wardrobeView);
-    else assert.ok(config.position[2] > wardrobeView[0][2]);
+    if (index === 0) {
+      assert.equal(config.framing.photoMagnification, 1.16);
+      assert.ok(config.position[2] > 3.6);
+    } else if (index === 1) {
+      wardrobeView = view;
+    } else if (index === 2) {
+      assert.deepEqual(view, wardrobeView);
+    } else {
+      assert.ok(config.position[2] > wardrobeView[0][2]);
+    }
 
     for (const name of expectedCast.at(index)) {
       const performer = scene.getObjectByName(name);
@@ -113,8 +120,10 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
   const wandPoint = new THREE.Box3().setFromObject(wornWand).getCenter(new THREE.Vector3()).project(camera);
   const picked = createTapPicker(THREE, camera)(revisited.tapTargets, canvas.getBoundingClientRect(),
     (wandPoint.x + 1) * 480, (1 - wandPoint.y) * 270);
-  assert.equal(picked?.target.id, 'return-hand');
+  assert.equal(picked?.target.id, 'color-hand');
   picked.target.onTap();
+  assert.equal(revisited.dragTargets[4].object.visible, false);
+  revisited.tapTargets.find(target => target.id === 'return-aria-wand').onTap();
   assert.equal(revisited.dragTargets[4].object.visible, true);
   assert.equal(revisited.scene.getObjectByName('Aria').getObjectByName('Magic wand'), undefined);
   revisited.unload();
@@ -185,7 +194,7 @@ test('Aria reference room keeps all sixteen rack targets reachable and poses aft
   assert.equal(jacket.object.visible, false);
   outfitZone.onDrop(dress);
   assert.equal(jacket.object.visible, true);
-  room.tapTargets.find(target => target.id === 'return-dress').onTap();
+  room.tapTargets.find(target => target.id === 'return-aria-dress').onTap();
   assert.equal(jacket.object.visible, false, 'removing a dress restores the newer jacket');
 
   outfitZone.onDrop(shoes);
@@ -220,5 +229,39 @@ test('Aria’s skirt covers its lining and the worn bow and wand face the camera
   const wand = aria.getObjectByName('Magic wand');
   const direction = new THREE.Vector3(0, 1, 0).transformDirection(wand.matrixWorld);
   assert.ok(direction.z > .35 && direction.y > .8);
+  room.unload();
+});
+
+test('Aria cycles seven colors per item and the stage uses the selected color', () => {
+  const viewport = new THREE.PerspectiveCamera();
+  const { sceneFactories } = area.load({ camera: viewport });
+  const room = sceneFactories[0].build({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
+  const aria = room.scene.getObjectByName('Aria');
+  const colorTarget = slot => room.tapTargets.find(target => target.id === `color-${slot}`);
+  const wand = room.dragTargets.find(target => target.id === 'aria-wand');
+  const wandColor = root => root.getObjectByName('Magic wand').children[0].material.color.getHex();
+  assert.ok(colorTarget('top').object.visible, 'default tops can be recolored');
+  assert.ok(colorTarget('top').onTap());
+  room.dropZones[0].onDrop(wand);
+  const first = wandColor(aria);
+  const colors = new Set([first]);
+  for (let i = 0; i < 6; i++) {
+    assert.ok(colorTarget('hand').onTap());
+    colors.add(wandColor(aria));
+  }
+  assert.equal(colors.size, 7);
+  colorTarget('hand').onTap();
+  assert.equal(wandColor(aria), first);
+
+  for (const slot of ['top', 'bottom', 'head', 'footwear', 'dress']) {
+    room.dropZones[0].onDrop(room.dragTargets.find(target => target.item.slot === slot));
+    assert.ok(colorTarget(slot).object.visible);
+    assert.ok(colorTarget(slot).onTap());
+  }
+  colorTarget('hand').onTap();
+  assert.notEqual(wandColor(aria), first);
+  const stage = sceneFactories[3].build({ THREE, scene: new THREE.Scene() });
+  assert.equal(wandColor(stage.scene.getObjectByName('Aria')), wandColor(aria));
+  stage.unload();
   room.unload();
 });

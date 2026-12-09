@@ -754,3 +754,6 @@ These are scene-graph counts. Hardware frame times are still pending.
 Aria's reference-room refinement raises the default room to 30,444 visible
 triangles and the default stage to 23,764 by increasing the detail of Aria's
 hair and wardrobe meshes. The same counting method applies.
+
+Aria's floor uses two instanced batches for planks and grain. Outfit recolors
+use the same replacement path as equipment changes and run only on taps.
