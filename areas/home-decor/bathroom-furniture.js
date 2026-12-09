@@ -1,6 +1,6 @@
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
 
-export function createBathroomFurniture(THREE, { playCue, ...options }) {
+export function createBathroomFurniture(THREE, { playCue, onShower, ...options }) {
   const porcelain = 0xf2ede4;
   const trim = 0x90aaa7;
   const metal = 0xb7cecb;
@@ -30,18 +30,19 @@ export function createBathroomFurniture(THREE, { playCue, ...options }) {
 
   let flushTime = 0;
   let flushWater, flushRing;
+  function flush(object) {
+    flushTime = 1.1;
+    flushRing.scale.set(.27, .013, .35);
+    flushRing.visible = true;
+    flushWater.material.color.setHex(0x79c8d3);
+    waterSound(object, .65, .12);
+  }
   const { item, complete } = createFurniturePlacement(THREE, {
     ...options, floorId: 'bathroom-floor',
     onUse(station) {
-      if (station.id === 'bathroom-toilet') {
-        flushTime = 1.1;
-        flushRing.scale.set(.27, .013, .35);
-        flushRing.visible = true;
-        flushWater.material.color.setHex(0x79c8d3);
-        waterSound(station.object, .65, .12);
-      } else if (station.id === 'bathroom-sink') {
-        waterSound(station.object, .34, .085);
-      }
+      if (station.id === 'bathroom-toilet') flush(station.object);
+      else if (station.id === 'bathroom-sink') waterSound(station.object, .34, .085);
+      else if (station.id === 'bathroom-shower') onShower?.(station);
     },
   });
   const stillWater = 0xb7dfe1;
@@ -109,7 +110,7 @@ export function createBathroomFurniture(THREE, { playCue, ...options }) {
     flushWater.material.color.setHex(stillWater);
   }
   return {
-    ...furniture,
+    ...furniture, flush,
     update(dt) {
       furniture.update(dt);
       if (flushTime <= 0) return;

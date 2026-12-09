@@ -181,3 +181,73 @@ test('dragging the shower by its riser or base reaches the rear wall', () => {
     assert.ok(Math.abs(shower.position.z - (-3.3 + .43)) < .035, String(grabHeight));
   }
 });
+
+test('the nearest resident reaches the shower through both doorways and uses a privacy mosaic', () => {
+  const { scene, storage } = setup();
+  const dad = scene.getObjectByName('Dad');
+  const child = scene.getObjectByName('Child');
+  dad.position.set(-2.4, 0, 1.2);
+  child.position.set(-5, 0, -2);
+  const shower = storage.tapTargets.find(target => target.id === 'bathroom-shower');
+  shower.object.position.set(3.6, 0, -.9);
+  shower.object.visible = true;
+  const water = scene.getObjectByName('Running shower');
+  const mosaic = dad.getObjectByName('Shower privacy mosaic');
+  shower.onTap();
+  assert.equal(dad.userData.activity, 'approach:storage-shower');
+  assert.notEqual(child.userData.activity, 'approach:storage-shower');
+  assert.equal(water.visible, false);
+
+  let previousZ = dad.position.z;
+  const crossings = [];
+  for (let i = 0; i < 540 && !water.visible; i++) {
+    storage.update(1 / 30);
+    if ((previousZ < 3.4) !== (dad.position.z < 3.4)) crossings.push(dad.position.x);
+    previousZ = dad.position.z;
+  }
+  assert.equal(crossings.length, 2);
+  assert.ok(Math.abs(crossings[0] + 2.4) < .46);
+  assert.ok(Math.abs(crossings[1] - 3.6) < .46);
+  assert.equal(dad.userData.activity, 'storage-shower');
+  assert.equal(water.visible, true);
+  assert.equal(mosaic.visible, true);
+  assert.equal(child.getObjectByName('Shower privacy mosaic').visible, false);
+
+  const target = storage.dragTargets.find(item => item.id === shower.id);
+  target.onDragState(true);
+  assert.equal(water.visible, false);
+  assert.equal(mosaic.visible, false);
+  target.onDragState(false);
+});
+
+test('residents inspect placed storage furniture, use the toilet and return to the storage room', () => {
+  const scene = new THREE.Scene();
+  const storage = createStorageBathroomScene({ THREE, scene, reducedMotion: () => false });
+  createObjectQueue(storage.objectQueue);
+  const rack = storage.objectQueue.find(item => item.id === 'storage-rack').object;
+  rack.position.set(-4.3, 0, -.95);
+  rack.visible = true;
+  const toilet = storage.objectQueue.find(item => item.id === 'bathroom-toilet').object;
+  toilet.position.set(3.6, 0, -1.05);
+  toilet.visible = true;
+  const actors = ['Dad', 'Child'].map(name => scene.getObjectByName(name));
+  let inspected = false, usedToilet = false, returned = false, flushed = false;
+  const returning = new Set();
+  for (let i = 0; i < 2400 && !returned; i++) {
+    storage.update(1 / 30);
+    for (const actor of actors) {
+      const { activity } = actor.userData;
+      if (activity === 'inspect-storage') inspected = true;
+      if (activity === 'use-storage-toilet') {
+        usedToilet = true;
+        returning.add(actor);
+      }
+      if (toilet.getObjectByName('Flush ripple').visible) flushed = true;
+      if (returning.has(actor) && actor.position.x < 1.2 && actor.position.z < 3.35) returned = true;
+    }
+  }
+  assert.ok(inspected);
+  assert.ok(usedToilet);
+  assert.ok(flushed);
+  assert.ok(returned);
+});

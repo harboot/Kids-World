@@ -76,7 +76,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
   function requestAction(station, action, onlyActor) {
     if (!station.available() || reservations.has(station) ||
         (action.kind === 'watch' && !station.on)) return false;
-    return actors.some(actor => (!onlyActor || actor === onlyActor) &&
+    return actors.some(actor => (!onlyActor || actor === onlyActor || actor.name === onlyActor) &&
       action.names.includes(actor.name) && start(actor, station, action));
   }
   function updateActivity(actor, dt) {
@@ -88,7 +88,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     if (!activity.arrived) {
       activity.approachTime += dt;
       if (!motion.followRoute(actor, dt)) {
-        if (activity.approachTime > (activity.kind === 'hide' ? 25 : 14)) {
+        if (activity.approachTime > (activity.approachTimeout ?? (activity.kind === 'hide' ? 25 : 14))) {
           endActivity(actor);
         } else if (actor.blocked > 0.55) {
           const path = navigator.route(actor, activity.goal, { exact: true, dynamic: true });
@@ -105,7 +105,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
     if (activity.time >= activity.seconds) {
       activity.onComplete?.();
       endActivity(actor);
-      activity.onFinish?.();
+      activity.onFinish?.(actor);
       return;
     }
     activity.blend = Math.min(1, activity.time / 0.38, (activity.seconds - activity.time) / 0.34);

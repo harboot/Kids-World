@@ -5,7 +5,7 @@ import { createAnimationDistanceGate } from '../animation-distance.js';
 import { createSoftShadows } from '../soft-shadows.js';
 import { createCollisionRecovery } from './collision-recovery.js';
 
-export function createResidentEngine(THREE, { scene, template, placement, actors: definitions, waypoints, activities = {}, stations = [], reducedMotion = () => false, name = 'Room Residents' }) {
+export function createResidentEngine(THREE, { scene, template, placement, actors: definitions, waypoints, activities = {}, stations = [], navigationArena = template.arena, navigationContains, reducedMotion = () => false, name = 'Room Residents' }) {
   const residents = new THREE.Group();
   residents.name = name;
   scene.add(residents);
@@ -24,11 +24,11 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
     };
   });
   placement.residents = actors.map(actor => actor.root);
-  const { minZ, maxZ, maxHalfWidth: halfX } = template.arena;
+  const { minZ, maxZ, maxHalfWidth: halfX } = navigationArena;
   const heightAt = () => 0;
   const navigator = createAnimalNavigator(THREE, {
     boundary: [[-halfX, minZ], [halfX, minZ], [halfX, maxZ], [-halfX, maxZ]],
-    contains: (x, z, radius) => Math.abs(x) + radius <= halfX && z - radius >= minZ && z + radius <= maxZ,
+    contains: navigationContains ?? ((x, z, radius) => Math.abs(x) + radius <= halfX && z - radius >= minZ && z + radius <= maxZ),
     heightAt, collision: placement, actors,
   });
   const motion = createAnimalMotion({ nav: navigator, heightAt, offsets: [0, 0.46, -0.46, 0.85, -0.85], turnRate: 7 });
@@ -58,7 +58,7 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
     actor.blocked = 0;
     return true;
   }
-  const recover = createCollisionRecovery(THREE, { placement, navigator, motion, arena: template.arena, endActivity, stop });
+  const recover = createCollisionRecovery(THREE, { placement, navigator, motion, arena: navigationArena, endActivity, stop });
   function walk(actor, dt) {
     if (actor.goal) {
       if (motion.followRoute(actor, dt)) {
