@@ -62,7 +62,7 @@ export function createObjectQueueFromDragTargets({order,dragTargets,dropZones,su
   const entries=order.map(id=>{
     const target=targets.get(id);
     if(!target)throw new TypeError('Unknown queued drag target: '+id);
-    const ground=surface??target.dragSurface;
+    const ground=surface??target.inventorySurface??target.dragSurface;
     return {id,object:target.object,surface:ground,
       constrainPreview:point=>{if(target.constrainPosition){if(target.constrainPosition(point)===null)return null;}else constrainPosition(point,0);return point;},
       place(point,hit){

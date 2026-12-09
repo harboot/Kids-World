@@ -1,3 +1,4 @@
+import { createConcertEquipment } from './concert-equipment.js';
 import { createConcertScenery } from './concert-scenery.js';
 import { createConcertIdle } from './concert-idle.js';
 import { createConcertSpeakers } from './concert-speakers.js';
@@ -20,7 +21,7 @@ const roomCamera = {
 const stageCamera = {
   position: [0, 2.55, 8.55],
   target: [0, .75, -.25],
-  framing: { verticalFov: 36, minVerticalFov: 34, fitNarrow: true },
+  framing: { verticalFov: 36, minVerticalFov: 34, fitNarrow: true, photoMagnification: 1.16 },
 };
 
 function sceneShell({ THREE, scene }, background, groundColor, floorY = 0) {
@@ -72,13 +73,20 @@ function concertStage(context, descriptor, outfits) {
   const actors = performers.map((performer, index) =>
     addPerformer(THREE, scene, performer, (index - 1) * 1.65, outfits.get(performer.id)));
   const template = createSceneTemplate({
-    ...descriptor, ...stageCamera, renderScene: scene, ground: () => -.39,
-    arena: { minZ: 1.76, maxZ: 2.53, maxHalfWidth: 3.03, perspectiveOriginZ: 8.55 },
+    ...descriptor, ...stageCamera, renderScene: scene, ground: () => 0,
   });
+  const speakers = createConcertSpeakers(context, descriptor.id);
+  const equipment = createConcertEquipment(context, descriptor.id);
+  const idle = createConcertIdle(actors, context.reducedMotion);
   return template.complete({
-    ...createConcertSpeakers(context, descriptor.id, template.constrainPosition),
     ...scenery,
-    update: createConcertIdle(actors, context.reducedMotion),
+    dragTargets: [...speakers.dragTargets, ...equipment.dragTargets],
+    dropZones: [...speakers.dropZones, ...equipment.dropZones],
+    inventory: { order: [...speakers.order, ...equipment.order] },
+    update(dt) {
+      idle(dt);
+      equipment.update();
+    },
     unload: () => actors.forEach(actor => actor.dispose()),
   });
 }
