@@ -11,7 +11,12 @@ export function createConcertSpeakers({ THREE, scene }, sceneId, constrain) {
   surface.name = 'Front speaker placement area';
   surface.rotation.x = -Math.PI / 2;
   surface.position.set(0, floor, 2.25);
-  scene.add(surface);
+  // Installed boxes use a broad support plane and retain the picked point.
+  // Final positions still clamp to the same lane used by the inventory.
+  const dragSurface = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), surface.material);
+  dragSurface.rotation.copy(surface.rotation);
+  dragSurface.position.y = floor;
+  scene.add(surface, dragSurface);
 
   const placement = createObjectPlacement(THREE, constrain);
   const cabinet = new THREE.BoxGeometry(.56, .57, .40);
@@ -49,10 +54,11 @@ export function createConcertSpeakers({ THREE, scene }, sceneId, constrain) {
     face(cone, .107, .405, .240, .037, .010);
     face(trim, .177, .103, .222, .013, .010);
     scene.add(object);
-    return createPlacedDragTarget({
-      id: `concert-speaker-${index + 1}`, sceneId, object, surface, placement, constrain,
+    const target = createPlacedDragTarget({
+      id: `concert-speaker-${index + 1}`, sceneId, object, surface: dragSurface, placement, constrain,
       footprint, margin: .23,
     });
+    return { ...target, stableSurfaceDrag: true };
   }
 
   const dragTargets = accents.map((_, index) => buildSpeaker(index));
@@ -69,7 +75,7 @@ export function createConcertSpeakers({ THREE, scene }, sceneId, constrain) {
   };
   return {
     dragTargets,
-    dropZones: [dropZone],
+    dropZones: [dropZone, { ...dropZone, id: 'concert-speaker-drag', object: dragSurface }],
     inventory: { order: dragTargets.map(target => target.id), surface },
   };
 }

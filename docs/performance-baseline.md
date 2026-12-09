@@ -777,3 +777,9 @@ Concert Stage has three independent joint-only idle poses and staggered
 waves. Reduced Motion holds their standing poses. The four placeable speaker
 models share housing, grille geometry and most materials. The active queue
 keeps unplaced models hidden and persists placement with CORE scene state.
+
+Concert Stage keeps one 64 × 64 pattern texture per surface. Textures are
+generated only when a motif changes, and the replaced texture is disposed.
+Curtain geometry and material are shared between the wings. A broad invisible
+drag support keeps placed speakers responsive while final positions remain
+clamped to the front lane.

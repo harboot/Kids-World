@@ -1,3 +1,4 @@
+import { createConcertScenery } from './concert-scenery.js';
 import { createConcertIdle } from './concert-idle.js';
 import { createConcertSpeakers } from './concert-speakers.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
@@ -62,16 +63,10 @@ function concertStage(context, descriptor, outfits) {
   const panel = sceneShell(context, 0x36254f, 0x302641, -.39);
   panel(0x695186, [10, .39, 4.6], [0, -.195, -.55]);
   panel(0xfaac82, [10, .065, .04], [0, -.075, 1.77]);
-  panel(0x45315f, [14, 5.2, .18], [0, 2.55, -2.9]);
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 4; i++) {
-      panel(i % 2 ? 0x783c78 : 0x90517f, [.46, 5.1, .27], [side * (4.18 + i * .46), 2.55, -2.74]);
-    }
-  }
+  const scenery = createConcertScenery(context, descriptor.id, panel);
   performers.forEach(({ accent }, index) => {
     const x = (index - 1) * 1.65;
     panel(accent, [1.08, .035, 1.2], [x, -.0165, 0]);
-    panel(accent, [.095, 3.4, .045], [x, 1.9, -2.78]).rotation.z = (index - 1) * -.27;
   });
 
   const actors = performers.map((performer, index) =>
@@ -82,6 +77,7 @@ function concertStage(context, descriptor, outfits) {
   });
   return template.complete({
     ...createConcertSpeakers(context, descriptor.id, template.constrainPosition),
+    ...scenery,
     update: createConcertIdle(actors, context.reducedMotion),
     unload: () => actors.forEach(actor => actor.dispose()),
   });
