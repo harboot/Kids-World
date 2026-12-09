@@ -87,6 +87,31 @@ export function itemModel(THREE, { id, style, name, color, trimColor }) {
       bead(0, 0, .034, .010, .010, .007, cloth);
       break;
     }
+    case 'hair-tie':
+      mesh(new THREE.TorusGeometry(.032, .008, 8, 24), 0, 0, 0);
+      for (let petal = 0; petal < 5; petal++) {
+        const angle = petal * Math.PI * 2 / 5;
+        bead(Math.cos(angle)*.027, Math.sin(angle)*.027, .016, .024, .020, .012, cloth);
+      }
+      bead(0,0,.031,.016,.016,.009);
+      break;
+    case 'tiara': {
+      const crown = new THREE.Shape();
+      crown.moveTo(-.123,-.024);
+      crown.quadraticCurveTo(0,-.058,.123,-.024);
+      crown.lineTo(.108,.034);
+      crown.lineTo(.044,.013);
+      crown.lineTo(0,.074);
+      crown.lineTo(-.044,.013);
+      crown.lineTo(-.108,.034);
+      crown.closePath();
+      plate(crown,.015,.005,0,0,0);
+      for (const x of [-.074,0,.074]) {
+        const gem = mesh(new THREE.OctahedronGeometry(x ? .015 : .023), x, x ? -.006 : .028, .016, trim);
+        gem.scale.z = .56;
+      }
+      break;
+    }
     case 'cap': {
       mesh(new THREE.SphereGeometry(.113, 20, 8, 0, Math.PI*2, 0, Math.PI/2), 0, 0, -.01);
       band([[-.009,.112,.105],[.006,.114,.108]], 0, 0, -.01, trim);
@@ -127,12 +152,35 @@ export function itemModel(THREE, { id, style, name, color, trimColor }) {
       mesh(new THREE.IcosahedronGeometry(.023, 1),0,.198,.019);
       break;
     }
+    case 'racket': {
+      band([[-.055,.013,.013],[.036,.011,.011],[.082,.009,.008]]);
+      band([[-.059,.014,.014],[-.049,.014,.014]],0,0,0,trim);
+      mesh(new THREE.TorusGeometry(.073,.008,8,28),0,.157,0).scale.y = 1.24;
+      for (const x of [-.04,-.02,0,.02,.04]) {
+        const half = .087 * Math.sqrt(1 - (x/.073)**2);
+        mesh(new THREE.BoxGeometry(.0025,2*half,.0025),x,.157,0,trim);
+      }
+      for (const y of [-.060,-.036,-.012,.012,.036,.060]) {
+        const half = .071 * Math.sqrt(1 - (y/.090)**2);
+        mesh(new THREE.BoxGeometry(2*half,.0025,.0025),0,.157+y,.0015,trim);
+      }
+      break;
+    }
     case 'umbrella':
       band([[-.032,.008,.008],[.329,.008,.008]],0,0,0,trim);
       mesh(pleatedFabric(THREE,.010,.052,.245),0,.323,0).scale.z = 1.7;
       band([[-.009,.030,.023],[.009,.030,.023]],0,.151,0,trim);
       pipe([[0,.033,0],[0,-.033,0],[.027,-.047,0],[.047,-.027,0]],.010,cloth);
       bead(0,.332,0,.010,.012,.010);
+      break;
+    case 'sandals':
+      for (const x of [-.067,.067]) {
+        band([[-.064,.043,.080,.023],[-.059,.052,.090,.025],[-.039,.051,.089,.025]],x,0,0,trim);
+        for (const z of [.016,.075]) {
+          pipe([[x-.042,-.041,z],[x-.027,-.014,z],[x+.025,-.014,z],[x+.043,-.041,z]],.010,cloth);
+        }
+        bead(x+.035,-.020,.020,.012,.008,.010);
+      }
       break;
     case 'shoes':
     case 'boots':

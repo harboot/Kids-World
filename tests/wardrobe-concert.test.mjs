@@ -138,14 +138,15 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
   fresh.unload();
 });
 
-test('Aria reference room keeps all sixteen rack targets reachable and poses after changes', () => {
+test('Aria reference room keeps all twenty-three rack targets reachable and poses after changes', () => {
   const [{ build }] = area.load().sceneFactories;
   let reduced = false;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera();
   const room = build({ THREE, scene, camera, reducedMotion: () => reduced });
   const { config, dragTargets, dropZones: [outfitZone] } = room;
-  assert.equal(dragTargets.length, 16);
+  assert.equal(dragTargets.length, 23);
+  for (const slot of ['head', 'hand', 'footwear']) assert.equal(dragTargets.filter(entry => entry.item.slot === slot).length, 4);
   for (const slot of ['top', 'bottom']) assert.equal(dragTargets.filter(entry => entry.item.slot === slot).length, 5);
   const [shirt,, dress,,, shoes, jacket,,, boots] = dragTargets;
   const ariasRoot = scene.getObjectByName('Aria');
@@ -356,5 +357,28 @@ test('Aria’s Photo mode slides both cabinet assemblies one rug width and resto
   photo = true;
   room.update(0);
   assert.deepEqual([left.position.x, right.position.x], [-1.46, 1.46]);
+  room.unload();
+});
+
+test('Aria’s new accessories equip, recolor and sync to the stage', () => {
+  const { sceneFactories } = area.load();
+  const room = sceneFactories[0].build({ THREE, scene: new THREE.Scene() });
+  const aria = room.scene.getObjectByName('Aria');
+  const added = ['hair-tie', 'cap', 'tiara', 'umbrella', 'racket', 'mint-sneakers', 'sandals'];
+  for (const id of added) {
+    const entry = room.dragTargets.find(target => target.id === `aria-${id}`);
+    assert.ok(room.dropZones[0].accepts(entry));
+    room.dropZones[0].onDrop(entry);
+    assert.equal(entry.object.visible, false);
+    const slot = entry.item.slot;
+    if (slot !== 'footwear') assert.ok(aria.getObjectByName(entry.item.name), entry.id);
+    assert.ok(room.tapTargets.find(target => target.id === `color-${slot}`).onTap());
+  }
+  const stage = sceneFactories[3].build({ THREE, scene: new THREE.Scene() });
+  const performer = stage.scene.getObjectByName('Aria');
+  assert.ok(performer.getObjectByName('Gold tiara'));
+  assert.ok(performer.getObjectByName('Mint tennis racket'));
+  assert.ok(performer.getObjectByName('sandal sole'));
+  stage.unload();
   room.unload();
 });

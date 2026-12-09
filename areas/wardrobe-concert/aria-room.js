@@ -21,12 +21,20 @@ const garmentPlaces = {
   'aria-mint-skirt': [-1.50, .79],
   'aria-cream-trousers': [-1.07, .79],
 };
+const shelfColumns = [.95, 1.29, 1.63, 1.97];
 const shelfPlaces = {
-  bow: [1.40, 1.50],
-  wand: [1.17, .96],
-  bag: [1.63, .96],
-  shoes: [1.16, .45],
-  boots: [1.64, .45],
+  'aria-bow': [0, 1.50],
+  'aria-hair-tie': [1, 1.50],
+  'aria-cap': [2, 1.50],
+  'aria-tiara': [3, 1.50],
+  'aria-wand': [0, .96],
+  'aria-bag': [1, .96],
+  'aria-racket': [2, .96],
+  'aria-umbrella': [3, .96],
+  'aria-shoes': [0, .45],
+  'aria-boots': [1, .45],
+  'aria-sandals': [2, .45],
+  'aria-mint-sneakers': [3, .45],
 };
 
 export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, panel) {
@@ -115,7 +123,7 @@ export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, pan
   }
   const foot = new THREE.CylinderGeometry(.066, .048, .103, 8);
   const footFinish = new THREE.MeshStandardMaterial({ color: plum, flatShading: true, roughness: .72 });
-  for (const [parent, x, width] of [[leftCabinet, -1.50, 1.40], [rightCabinet, 1.40, 1.10]]) {
+  for (const [parent, x, width] of [[leftCabinet, -1.50, 1.40], [rightCabinet, 1.46, 1.40]]) {
     const part = (...args) => cabinetPanel(parent, ...args);
     part(lining, [width, 1.86, .07], [x, 1.23, back]);
     for (const side of [-1, 1]) {
@@ -144,9 +152,9 @@ export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, pan
     cabinetPanel(leftCabinet, gold, [1.39, .029, .029], [-1.50, y, displayDepth]);
   }
   for (const top of [.45, .96, 1.50]) {
-    cabinetPanel(rightCabinet, cream, [1.04, .065, .50], [1.40, top - .0325, -.70]);
-    cabinetPanel(rightCabinet, gold, [1.04, .017, .020], [1.40, top - .02, -.444]);
-    if (top > .45) lamp(rightCabinet, [.90, .014, .024], [1.40, top - .066, -.57]);
+    cabinetPanel(rightCabinet, cream, [1.34, .065, .50], [1.46, top - .0325, -.70]);
+    cabinetPanel(rightCabinet, gold, [1.34, .017, .020], [1.46, top - .02, -.444]);
+    if (top > .45) lamp(rightCabinet, [1.22, .014, .024], [1.46, top - .066, -.57]);
   }
 
   const hangerMaterial = new THREE.MeshStandardMaterial({ color: 0xe2a651, flatShading: true });
@@ -162,8 +170,9 @@ export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, pan
 
   function arrange(item, object) {
     const rail = garmentPlaces[item.id];
-    const [x, anchor] = rail ?? shelfPlaces[item.style];
-    object.scale.setScalar(rail ? .84 : 1.06);
+    const [column, anchor] = rail ?? shelfPlaces[item.id];
+    const x = rail ? column : shelfColumns[column];
+    object.scale.setScalar(rail ? .84 : .96);
     const bounds = new THREE.Box3().setFromObject(object);
     if (!rail) {
       object.position.set(x, anchor - bounds.min.y + .004, displayDepth);

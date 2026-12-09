@@ -97,6 +97,15 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
           model.position.set(.078, .015, .132);
           model.rotation.set(-.09, .15, -.24);
           model.scale.setScalar(.69);
+        } else if (head.style === 'hair-tie') {
+          model.position.set(.125, -.016, .103);
+          model.rotation.y = .48;
+        } else if (head.style === 'tiara') {
+          model.position.set(0, .005, .129);
+          model.scale.setScalar(.88);
+        } else if (isAria && head.style === 'cap') {
+          model.position.set(0, .028, .024);
+          model.scale.setScalar(1.16);
         } else if (head.style === 'bow') model.position.set(.073, -.012, .045);
         else model.position.y = -.026;
       }
@@ -104,7 +113,7 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
         const model = mount(hand, character.sockets.get('rightHand'));
         model.rotation.x = -1.16;
         model.position.z = .018;
-        if (isAria && hand.style === 'wand') {
+        if (isAria && ['wand', 'racket', 'umbrella'].includes(hand.style)) {
           model.rotation.set(-.68, 0, .13);
           model.position.z = .038;
         }
