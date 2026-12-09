@@ -91,7 +91,7 @@ export function createBathroomFurniture(THREE, { playCue, onFixture, ...options 
     for (const z of [-.29, -.23, .23, .29]) {
       part(root, 'Woven stripe', 0x8db6a8, [0, .064, z], [1.19, .008, .022]);
     }
-  }, { shadow: false });
+  }, { solid: false, shadow: false });
 
   item('bathroom-shower', 'Shower and Faucet', [2.0, -1.4], [.38, .43], root => {
     part(root, 'Shower base', 0xb9ccc8, [0, .05, -.16], [.40, .10, .33]);

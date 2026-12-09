@@ -57,8 +57,8 @@ test('four cartons can use all three shelf levels and follow independent racks',
   assert.deepEqual(loadedCarton.position.toArray(), [3.8, .2, 1]);
   const shelfZone = second.storage.dropZones.find(zone => zone.id === 'storage-rack-surfaces');
   const cartonTarget = second.storage.dragTargets.find(target => target.id === 'cardboard-box');
-  assert.ok(shelfZone.onDrop(cartonTarget, { point: new THREE.Vector3(-3, 0, 2) }));
-  assert.deepEqual(loadedCarton.position.toArray(), [-3, 0, 2]);
+  assert.ok(shelfZone.onDrop(cartonTarget, { point: new THREE.Vector3(-3, 0, 1.65) }));
+  assert.deepEqual(loadedCarton.position.toArray(), [-3, 0, 1.65]);
 });
 
 test('three chests and two tied bags are available, and the CCTV shows a solid door', () => {
@@ -375,4 +375,45 @@ test('Scene 4 walls cycle independently and retain their paint after restoration
   assert.equal(scene.getObjectByName('Storage CCTV front wall').material.color.getHex(), expected[0]);
   assert.equal(scene.getObjectByName('Storage CCTV upper divider').material.color.getHex(), expected[3]);
   for (const panel of targets[2].object.children) assert.equal(panel.material.color.getHex(), expected[2]);
+});
+
+test('a bath mat in the doorway lets Dad exit and the waiting Child take a turn', () => {
+  const { scene, storage } = setup();
+  const dad = scene.getObjectByName('Dad');
+  const child = scene.getObjectByName('Child');
+  dad.position.set(3.6, 0, 1.85);
+  child.position.set(4.85, 0, 4.25);
+  const toilet = storage.tapTargets.find(target => target.id === 'bathroom-toilet');
+  const sink = storage.tapTargets.find(target => target.id === 'bathroom-sink');
+  toilet.object.position.set(4.6, 0, -1.5);
+  sink.object.position.set(2.5, 0, -1.75);
+  toilet.object.visible = sink.object.visible = true;
+
+  const mat = storage.dragTargets.find(target => target.id === 'bathroom-mat');
+  const shelf = storage.dragTargets.find(target => target.id === 'bathroom-rack');
+  const bathroomFloor = storage.dropZones.find(zone => zone.id === 'bathroom-floor');
+  const doorway = new THREE.Vector3(3.6, 0, 2.84);
+  assert.ok(bathroomFloor.onDrop(mat, { point: doorway.clone() }));
+  mat.object.visible = true;
+  assert.deepEqual(mat.object.position.toArray(), doorway.toArray());
+  assert.ok(bathroomFloor.onDrop(shelf, { point: doorway.clone() }));
+  assert.ok(shelf.object.position.distanceTo(doorway) > .7);
+
+  // A layout from before the fix may still have a blocked storage door.
+  const oldRack = storage.objectQueue.find(item => item.id === 'storage-rack').object;
+  oldRack.position.set(-2.4, 0, 2.9);
+  oldRack.visible = true;
+  toilet.onTap();
+  sink.onTap();
+  assert.equal(dad.userData.activity, 'approach:use-storage-toilet');
+  assert.equal(child.userData.activity, 'approach:wait-for-bathroom');
+
+  let dadCleared = false;
+  for (let i = 0; i < 900 && child.userData.activity !== 'wash-storage-hands'; i++) {
+    storage.update(1 / 30);
+    if (dad.position.z >= 3.8) dadCleared = true;
+    if (child.position.z < 3.35) assert.ok(dadCleared);
+  }
+  assert.ok(dadCleared);
+  assert.equal(child.userData.activity, 'wash-storage-hands');
 });

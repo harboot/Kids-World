@@ -124,6 +124,16 @@ export function createStorageResidents(THREE, {
     }, actor.name);
   }
 
+  const exitStation = { object: new THREE.Object3D(), available: () => true };
+  exitStation.object.position.set(doorCenters[1] - 1.12, 0, halfDepth + .79);
+  function leaveBathroom(actor) {
+    return residents.requestAction(exitStation, {
+      kind: 'leave-bathroom', names: [actor.name], faceStation: true,
+      approaches: [[0, 0], [-.32, .12], [.26, .12]], preferApproach: true,
+      seconds: .25, approachTimeout: 12, onFinish: returnToStorage,
+    }, actor.name);
+  }
+
   const inspect = {
     kind: 'inspect-storage', names, front: .63, side: .92, lateral: [-.54, .54],
     faceStation: true, seconds: 2.8, approachTimeout: 25,
@@ -177,7 +187,7 @@ export function createStorageResidents(THREE, {
         uses.delete(actor.name);
         if (occupant?.actor === actor.name) occupant.finished = true;
       },
-      onFinish: returnToStorage,
+      onFinish: inside ? undefined : returnToStorage,
     }, actor.name);
     if (!started) return false;
     uses.set(actor.name, station);
@@ -199,7 +209,7 @@ export function createStorageResidents(THREE, {
       kind: 'wait-for-bathroom', names, faceStation: true, approaches: [[0, 0], [.34, 0]],
       seconds: Infinity, approachTimeout: 27,
     }, waiting.name);
-    if (started) pending = { actor: waiting, station };
+    if (started) pending = { actor: waiting, station, remaining: 40, retry: 0 };
     return started;
   }
 
@@ -226,15 +236,24 @@ export function createStorageResidents(THREE, {
         const { x, z } = actor.root.position;
         if (x <= dividerX || z >= halfDepth + actor.radius + .12) occupant = null;
         else if (!actor.root.userData.activity && (retryExit -= dt) <= 0) {
-          returnToStorage(actor);
+          leaveBathroom(actor);
           retryExit = .65;
         }
       }
-      if (pending && !occupant) {
-        const { actor, station } = pending;
+      if (!pending) return;
+      pending.remaining -= dt;
+      if (pending.remaining <= 0 || !pending.station.available()) {
+        const { actor } = pending;
         pending = null;
         residents.cancelActor(actor.name);
-        startFixture(station, actor);
+        returnToStorage(actor);
+      } else if (!occupant && (pending.retry -= dt) <= 0) {
+        const waiting = pending;
+        pending = null;
+        if (!startFixture(waiting.station, waiting.actor)) {
+          waiting.retry = .65;
+          pending = waiting;
+        }
       }
     },
     restoreState(state) {
