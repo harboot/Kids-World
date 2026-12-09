@@ -45,7 +45,7 @@ const symbols = [
 
 const ease = value => value * value * (3 - 2 * value);
 
-export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isScenePhoto, cue }, actor, sceneId) {
+export function createDressingPerformance({ THREE, scene, camera, reducedMotion, isScenePhoto, cue }, actor, sceneId, performer) {
   const radius = .146;
   const disc = new THREE.CircleGeometry(radius, 36);
   const rim = new THREE.CircleGeometry(radius + .011, 36);
@@ -56,7 +56,7 @@ export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isS
   const join = new THREE.CircleGeometry(.006, 8);
   const facing = new THREE.Quaternion();
   const buttons = new THREE.Group();
-  buttons.name = 'Aria pose and animation controls';
+  buttons.name = `${performer.name} pose and animation controls`;
   scene.add(buttons);
   let selected = null, action = null, elapsed = 0, idle = 0;
   let rig, pose, blend = 0;
@@ -94,7 +94,7 @@ export function createAriaPerformance({ THREE, scene, camera, reducedMotion, isS
     for (const point of symbol.dots ?? []) addInk(dot, ...point).scale.x = 1.35;
     buttons.add(object);
     return {
-      id: `aria-action-${entry.id}`, sceneId, object, guide: false, silent: true, entry, face,
+      id: `${performer.id}-action-${entry.id}`, sceneId, object, guide: false, silent: true, entry, face,
       onTap() {
         if (entry.pose) {
           selected = selected === entry ? null : entry;

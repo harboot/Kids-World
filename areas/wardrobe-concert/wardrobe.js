@@ -1,12 +1,7 @@
-import { ariaMusic, ariaSounds } from './aria-audio.js';
-import { createAriaPerformance } from './aria-performance.js';
-import { isWorn, wardrobeItems, withWardrobeItem } from './outfits.js';
+import { dressingMusic, dressingSounds } from './dressing-audio.js';
+import { createDressingPerformance } from './dressing-performance.js';
+import { isWorn, withWardrobeItem } from './outfits.js';
 import { itemModel } from './wardrobe-models.js';
-
-const displayPositions = [
-  [-1.63, 1.43, -.43], [-1.33, 1.43, -.43], [-1.03, 1.4, -.43],
-  [1.33, 1.49, -.51], [1.33, .82, -.48], [1.33, .52, -.51],
-];
 
 const regions = {
   top: [.70, .40, 1.24, 0],
@@ -17,13 +12,11 @@ const regions = {
   footwear: [.62, .23, .14, 0],
 };
 
-export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePhoto, playCue }, sceneId, performer, actor, outfits, design) {
-  const items = wardrobeItems(performer);
-  const colorEnabled = Boolean(design);
-  const cue = name => { if (design) playCue?.(ariaSounds[name]); };
-  const performance = design ? createAriaPerformance(
-    { THREE, scene, camera, reducedMotion, isScenePhoto, cue }, actor, sceneId,
-  ) : null;
+export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePhoto, playCue }, sceneId, performer, actor, outfits, design, items) {
+  const cue = name => playCue?.(dressingSounds[name]);
+  const performance = createDressingPerformance(
+    { THREE, scene, camera, reducedMotion, isScenePhoto, cue }, actor, sceneId, performer,
+  );
   const defaults = Object.fromEntries(Object.entries(performer.clothing).map(([slot, clothing]) =>
     [slot, { ...clothing, id: `default-${slot}`, slot }]));
   const itemById = new Map([...items, ...Object.values(defaults)].map(item => [item.id, item]));
@@ -77,27 +70,15 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     object.updateMatrixWorld(true);
   }
 
-  const hangerMaterial = design ? null : new THREE.MeshStandardMaterial({ color: 0xfad48b, flatShading: true });
-  const hangerGeometry = design ? null : new THREE.CylinderGeometry(.011, .011, .20, 6);
   const hitGeometry = new THREE.BoxGeometry(.28, 1, .30);
-  const dragTargets = items.map((item, index) => {
+  const dragTargets = items.map(item => {
     const object = itemModel(THREE, item);
-    if (design) {
-      design.arrange(item, object);
-    } else {
-      object.position.fromArray(displayPositions[index]);
-      if (index < 3) {
-        const hanger = new THREE.Mesh(hangerGeometry, hangerMaterial);
-        hanger.position.set(object.position.x, 1.65, -.57);
-        scene.add(hanger);
-        object.scale.setScalar(.8);
-      }
-    }
+    design.arrange(item, object);
     const hit = new THREE.Mesh(hitGeometry, targetMaterial);
     const bounds = new THREE.Box3().setFromObject(object);
     bounds.getCenter(hit.position);
     hit.scale.y = Math.max(.18, bounds.max.y - bounds.min.y + .025);
-    const displayParent = design?.displayParent(item) ?? scene;
+    const displayParent = design.displayParent(item);
     displayParent.add(object, hit);
     return {
       id: item.id, sceneId, object, pickObject: hit, item,
@@ -110,7 +91,7 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     };
   });
 
-  // Aria recolors worn items. Their empty home slots return them to the cabinet.
+  // Tap worn items to recolor them. Their empty home slots return them to the cabinet.
   const wornHit = new THREE.BoxGeometry(1, 1, .025);
   const accessoryBounds = new THREE.Box3();
   const wornTargets = Object.entries(regions).map(([slot, [width, height, y, x]]) => {
@@ -119,27 +100,27 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     object.position.set(x, y, .19);
     scene.add(object);
     return {
-      id: `${colorEnabled ? 'color' : 'return'}-${slot}`, sceneId, object, slot, guide: false, silent: colorEnabled,
-      onTap: () => colorEnabled ? cycleColor(slot) : changeItem(outfit[slot]),
+      id: `color-${slot}`, sceneId, object, slot, guide: false, silent: true,
+      onTap: () => cycleColor(slot),
     };
   });
 
-  const returnTargets = colorEnabled ? dragTargets.map(({ item, pickObject }) => {
+  const returnTargets = dragTargets.map(({ item, pickObject }) => {
     const object = pickObject.clone();
     pickObject.parent.add(object);
     return { id: `return-${item.id}`, sceneId, object, guide: false, silent: true, onTap: () => changeItem(item) };
-  }) : [];
+  });
 
   function currentItem(slot) {
     if (outfit.dress && (slot === 'top' || slot === 'bottom')) return null;
-    return outfit[slot] ?? (colorEnabled ? defaults[slot] : null);
+    return outfit[slot] ?? defaults[slot];
   }
 
   function refreshShelf() {
     for (const [index, { object, pickObject, item }] of dragTargets.entries()) {
       const worn = isWorn(outfit, item);
       object.visible = pickObject.visible = !worn;
-      if (colorEnabled) returnTargets[index].object.visible = worn;
+      returnTargets[index].object.visible = worn;
     }
     for (const { object, slot } of wornTargets) {
       const item = currentItem(slot);
@@ -158,21 +139,16 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
   const accessoryTargets = wornTargets.filter(({ slot }) => slot === 'head' || slot === 'hand');
   refreshShelf();
 
-  const reactionDuration = design?.reactionDuration ?? .48;
+  const { reactionDuration, makeReaction } = design;
   let reactionTime = 0;
   let pose;
-  function nod(character) {
-    const head = character.joints.get('head');
-    const rest = head.rotation.x;
-    return progress => { head.rotation.x = rest + .20 * Math.sin(Math.PI * progress); };
-  }
   function applyOutfit(next, react) {
     actor.replace(next);
     outfit = next;
     outfits.set(performer.id, next);
     refreshShelf();
     reactionTime = 0;
-    pose = react && !reducedMotion?.() ? (design?.makeReaction ?? nod)(actor.character) : null;
+    pose = react && !reducedMotion?.() ? makeReaction(actor.character) : null;
     return true;
   }
   function changeItem(item) {
@@ -206,23 +182,21 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
   };
 
   return {
-    music: design ? ariaMusic : undefined,
+    music: dressingMusic,
     dragTargets,
     dropZones: [dropZone],
-    tapTargets: [...wornTargets, ...returnTargets, ...(performance?.tapTargets ?? [])],
+    tapTargets: [...wornTargets, ...returnTargets, ...performance.tapTargets],
     tapGuide: true,
     update(dt) {
-      design?.update(dt);
-      performance?.update(dt, Boolean(pose));
+      design.update(dt);
+      performance.update(dt, Boolean(pose));
       if (pose) {
         reactionTime = reducedMotion?.() ? reactionDuration : Math.min(reactionDuration, reactionTime + dt);
         pose(reactionTime / reactionDuration);
         if (reactionTime === reactionDuration) pose = null;
       }
-      if (performance) {
-        for (const { object, slot } of accessoryTargets) {
-          if (object.visible) locateAccessory(object, outfit[slot]);
-        }
+      for (const { object, slot } of accessoryTargets) {
+        if (object.visible) locateAccessory(object, outfit[slot]);
       }
     },
   };

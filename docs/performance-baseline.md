@@ -767,3 +767,8 @@ Scene 1 batches its wallpaper motif in one instanced mesh. Cabinet LEDs share
 a diffuser geometry and material and use two non-shadow-casting cabinet
 lights. Photo mode moves the two cabinet groups, including displayed items
 and their pointer volumes, only while they are changing position.
+
+All three wardrobe rooms now share the reference-room implementation, including
+batched flooring and wallpaper, non-shadow-casting cabinet lights, and shared
+control geometry. Only the active wardrobe room allocates its catalog models
+and runs idle motion, accessory hit tracking and cabinet transitions.

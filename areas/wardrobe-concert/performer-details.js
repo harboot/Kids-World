@@ -1,6 +1,6 @@
 import { facets, sweep } from '../../core/humanoid/geometry.js';
 
-function sculptHair({ shaped, rounded, mesh, config, palette }, material, detailed, headwear) {
+function sculptHair({ shaped, rounded, mesh, config, palette }, material, headwear) {
   const { style } = config.hair;
   const capped = headwear === 'cap';
   const crownRows = [
@@ -10,12 +10,12 @@ function sculptHair({ shaped, rounded, mesh, config, palette }, material, detail
   if (capped) {
     for (const row of crownRows) if (row[0] > .218) row[0] = .218 + (row[0] - .218) * .24;
   }
-  shaped('head', 'sculpted hair crown', crownRows, 'hair', undefined, detailed ? 36 : 22);
+  shaped('head', 'sculpted hair crown', crownRows, 'hair', undefined, 36);
   const strands = facets();
   const headScale = config.body.headSize;
   const lock = (path, color = palette.hair) =>
     sweep(strands, path.map(([x, y, z, w, d]) =>
-      [[x * headScale, y * headScale, z * headScale], w * headScale, d * headScale]), color, detailed ? 18 : 10);
+      [[x * headScale, y * headScale, z * headScale], w * headScale, d * headScale]), color, 18);
   const light = palette.hairLight;
 
   // Layer brushed locks over the crown, with tapered tips clear of the eyes.
@@ -45,6 +45,11 @@ function sculptHair({ shaped, rounded, mesh, config, palette }, material, detail
       [.051,-.019,-.225,.040,.037],[.040,-.111,-.213,.010,.009]]);
     lock([[.017,.156,-.158,.023,.021],[.040,.115,-.199,.030,.043],[.060,.054,-.226,.030,.038],
       [.076,-.009,-.220,.023,.024],[.060,-.061,-.208,.003,.006]], light);
+  } else if (capped) {
+    for (const side of [-1, 1]) {
+      lock([[side*.105,.194,-.023,.021,.031],[side*.120,.144,-.016,.023,.025],
+        [side*.119,.103,-.003,.007,.009]], light);
+    }
   } else {
     for (const side of [-1, 1]) {
       rounded('head', 'hair', [side*.046,.239,-.100], [.064,.068,.072], [.28,0,side*.27], 'rolled bun');
@@ -55,7 +60,7 @@ function sculptHair({ shaped, rounded, mesh, config, palette }, material, detail
   mesh('head', strands.finish(), material, { name: 'layered brushed hair' });
 }
 
-export function performerHooks(THREE, top, detailed, headwear) {
+export function performerHooks(THREE, top, headwear) {
   return {
     material(role, color) {
       if (role === 'darkRust') {
@@ -74,7 +79,7 @@ export function performerHooks(THREE, top, detailed, headwear) {
         const material = new THREE.MeshStandardMaterial({
           vertexColors: true, flatShading: true, roughness: .69,
         });
-        sculptHair(context, material, detailed, detailed ? headwear : null);
+        sculptHair(context, material, headwear);
       },
       head({ rounded, config }, buildDefault) {
         buildDefault();
@@ -89,7 +94,7 @@ export function performerHooks(THREE, top, detailed, headwear) {
         }
       },
       rightHand({ shaped, rounded, config }, buildDefault) {
-        if (!detailed || config.body.handPose !== 'grip') {
+        if (config.body.handPose !== 'grip') {
           buildDefault();
           return;
         }

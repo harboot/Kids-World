@@ -17,9 +17,8 @@ test('wardrobe cameras and all performers fit within landscape scene margins', (
     if (index === 0) {
       assert.equal(config.framing.photoMagnification, 1.16);
       assert.ok(config.position[2] > 3.6);
-    } else if (index === 1) {
       wardrobeView = view;
-    } else if (index === 2) {
+    } else if (index < rooms.length) {
       assert.deepEqual(view, wardrobeView);
     } else {
       assert.ok(config.position[2] > wardrobeView[0][2]);
@@ -97,7 +96,7 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
 
   for (const index of [1, 2]) {
     const room = enter(sceneFactories[index]);
-    for (const entry of room.dragTargets) {
+    for (const entry of room.dragTargets.slice(0, 6)) {
       gesture(entry);
       assert.equal(entry.object.visible, false, entry.id);
     }
@@ -431,4 +430,69 @@ test('Aria’s fitted headwear, grip and wardrobe audio stay connected to intera
   assert.equal(played.length, 6);
   assert.equal(new Set(played).size, 4);
   room.unload();
+});
+
+test('Nova and Luma have the full wardrobe controls, color, audio and Photo behavior', () => {
+  const { sceneFactories } = area.load();
+  for (const [index, id, name, itemId] of [[1, 'nova', 'Nova', 'nova-racket'], [2, 'luma', 'Luma', 'luma-umbrella']]) {
+    const camera = new THREE.PerspectiveCamera();
+    const scene = new THREE.Scene();
+    const played = [];
+    let photo = false;
+    const room = sceneFactories[index].build({
+      THREE, scene, camera, playCue: notes => played.push(notes), isScenePhoto: () => photo,
+    });
+    const actor = scene.getObjectByName(name);
+    const controls = room.tapTargets.filter(entry => entry.id.startsWith(`${id}-action-`));
+    assert.equal(controls.length, 6);
+    assert.equal(room.dragTargets.length, 23);
+    assert.equal(new Set(room.dragTargets.map(entry => entry.id)).size, 23);
+    assert.ok(room.music.bars.length);
+    for (const [slot, count] of [['top', 5], ['bottom', 5], ['dress', 1], ['head', 4], ['hand', 4], ['footwear', 4]]) {
+      assert.equal(room.dragTargets.filter(entry => entry.item.slot === slot).length, count);
+    }
+
+    camera.position.fromArray(room.config.position);
+    camera.lookAt(...room.config.target);
+    camera.updateMatrixWorld();
+    const bounds = { width: 960, height: 540, left: 0, top: 0 };
+    const drag = createDragDrop(THREE, { camera, canvas: { getBoundingClientRect: () => bounds } });
+    drag.setScene(room.config.id, room.dragTargets, room.dropZones);
+    for (const aspect of [4 / 3, 16 / 9, 20 / 9]) {
+      camera.aspect = aspect;
+      camera.fov = sceneVerticalFov(aspect, room.config.framing);
+      camera.updateProjectionMatrix();
+      bounds.height = bounds.width / aspect;
+      room.update(.1);
+      for (const entry of room.dragTargets) {
+        const home = entry.object.position.clone();
+        const point = entry.pickObject.getWorldPosition(new THREE.Vector3()).project(camera);
+        drag.prepare({ clientX: (point.x + 1) * bounds.width / 2, clientY: (1 - point.y) * bounds.height / 2 });
+        assert.ok(drag.move({ clientX: bounds.width / 2, clientY: bounds.height / 2 }), entry.id);
+        assert.ok(entry.object.position.z > .5);
+        drag.cancel();
+        assert.deepEqual(entry.object.position, home);
+      }
+    }
+
+    const prop = room.dragTargets.find(entry => entry.id === itemId);
+    room.dropZones[0].onDrop(prop);
+    assert.equal(prop.object.visible, false);
+    const color = root => root.getObjectByName(prop.item.name).children[0].material.color.getHex();
+    const original = color(actor);
+    room.tapTargets.find(entry => entry.id === 'color-hand').onTap();
+    assert.notEqual(color(actor), original);
+    const stage = sceneFactories[3].build({ THREE, scene: new THREE.Scene() });
+    assert.equal(color(stage.scene.getObjectByName(name)), color(actor));
+    stage.unload();
+
+    controls.find(entry => entry.id.endsWith('-dance')).onTap();
+    assert.equal(played.length, 3);
+    photo = true;
+    room.update(.52);
+    assert.equal(scene.getObjectByName(`${name} clothing cabinet`).position.x, -1.46);
+    assert.equal(scene.getObjectByName(`${name} accessory cabinet`).position.x, 1.46);
+    assert.equal(scene.getObjectByName(`${name} pose and animation controls`).visible, false);
+    room.unload();
+  }
 });

@@ -1,7 +1,7 @@
 const note = (pitch, duration, level, offset = 0, wave = 'sine') =>
   [pitch, { duration, level, wave, attack: .018 }, offset];
 
-export const ariaSounds = {
+export const dressingSounds = {
   equip: [note(64,.14,.08), note(72,.18,.075,.08), note(79,.24,.055,.16)],
   color: [note(76,.11,.07), note(81,.18,.05,.075)],
   remove: [note(71,.12,.06), note(64,.16,.055,.08)],
@@ -11,7 +11,7 @@ export const ariaSounds = {
   bow: [note(76,.18,.065), note(72,.21,.057,.13), note(67,.23,.048,.26)],
 };
 
-export const ariaMusic = {
+export const dressingMusic = {
   beat: .48,
   bars: [
     { chord: [48,55,64], melody: [[0,72],[1,76],[2.5,79],[3,76]] },
