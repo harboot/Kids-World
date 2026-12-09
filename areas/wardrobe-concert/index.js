@@ -1,3 +1,4 @@
+import { concertCues, showMusic, standbyMusic } from './concert-audio.js';
 import { createConcertEquipment } from './concert-equipment.js';
 import { createConcertScenery } from './concert-scenery.js';
 import { createConcertIdle } from './concert-idle.js';
@@ -64,7 +65,8 @@ function concertStage(context, descriptor, outfits) {
   const panel = sceneShell(context, 0x36254f, 0x302641, -.39);
   panel(0x695186, [10, .39, 4.6], [0, -.195, -.55]);
   panel(0xfaac82, [10, .065, .04], [0, -.075, 1.77]);
-  const scenery = createConcertScenery(context, descriptor.id, panel);
+  const cue = id => context.playCue?.(concertCues[id]);
+  const scenery = createConcertScenery(context, descriptor.id, panel, cue);
   performers.forEach(({ accent }, index) => {
     const x = (index - 1) * 1.65;
     panel(accent, [1.08, .035, 1.2], [x, -.0165, 0]);
@@ -75,21 +77,34 @@ function concertStage(context, descriptor, outfits) {
   const template = createSceneTemplate({
     ...descriptor, ...stageCamera, renderScene: scene, ground: () => 0,
   });
-  const speakers = createConcertSpeakers(context, descriptor.id);
-  const equipment = createConcertEquipment(context, descriptor.id);
+  const speakers = createConcertSpeakers(context, descriptor.id, cue);
+  const equipment = createConcertEquipment(context, descriptor.id, cue);
   const idle = createConcertIdle(actors, context.reducedMotion);
-  return template.complete({
+  let powered = false;
+  function applyPower(active) {
+    powered = active;
+    speakers.setPower(active);
+    equipment.setPower(active);
+    stage.music = active ? showMusic : standbyMusic;
+  }
+  function togglePower() {
+    applyPower(!powered);
+    context.setSceneMusic?.(stage.music);
+    cue(powered ? 'powerOn' : 'powerOff');
+    return true;
+  }
+  const powerTargets = [...speakers.dragTargets, ...equipment.fixtures].map(({ id, object }) => ({
+    id: `power-${id}`, sceneId: descriptor.id, object, silent: true, onTap: togglePower,
+  }));
+  const stage = template.complete({
     ...scenery,
-    tapTargets: [...scenery.tapTargets, ...speakers.tapTargets, ...equipment.tapTargets],
-    captureState: () => ({
-      ...scenery.captureState(),
-      poweredSpeakers: speakers.capturePower(),
-      poweredLights: equipment.capturePower(),
-    }),
+    music: standbyMusic,
+    tapTargets: [...scenery.tapTargets, ...powerTargets],
+    captureState: () => ({ ...scenery.captureState(), powered }),
     restoreState(state) {
       scenery.restoreState(state);
-      speakers.restorePower(state?.poweredSpeakers);
-      equipment.restorePower(state?.poweredLights);
+      const wasPowered = state?.powered ?? Boolean(state?.poweredSpeakers?.length || state?.poweredLights?.length);
+      applyPower(wasPowered === true);
     },
     dragTargets: [...speakers.dragTargets, ...equipment.dragTargets],
     dropZones: [...speakers.dropZones, ...equipment.dropZones],
@@ -101,6 +116,7 @@ function concertStage(context, descriptor, outfits) {
     },
     unload: () => actors.forEach(actor => actor.dispose()),
   });
+  return stage;
 }
 
 export default {

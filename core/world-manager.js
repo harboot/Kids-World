@@ -29,7 +29,7 @@ export function areaURL(url, id, sceneId) {
   return target;
 }
 
-const visitServices = ['isPlaying', 'isSceneRide', 'playCue', 'setMusicDuck', 'startSceneRide'];
+const visitServices = ['isPlaying', 'isSceneRide', 'playCue', 'setMusicDuck', 'setSceneMusic', 'startSceneRide'];
 
 export class AreaInitializationError extends Error {
   constructor(id, cause) {

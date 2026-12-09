@@ -794,3 +794,7 @@ beams animate independently while their fixture roots stay fixed, and inactive
 lights and translucent beam meshes are hidden. Speaker motion affects only the
 model inside its placement root. Reduced Motion holds lights and speakers in
 static on states. Hardware timings remain pending.
+
+A single stage power state now controls the existing lights and speakers and
+selects one of two cached procedural music loops. Score changes and sound cues
+are triggered by interactions rather than evaluated per frame.

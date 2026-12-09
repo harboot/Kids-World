@@ -39,7 +39,7 @@ function patternTexture(THREE, pattern, [base, accent], repeat) {
   return texture;
 }
 
-export function createConcertScenery({ THREE, scene }, sceneId, panel) {
+export function createConcertScenery({ THREE, scene }, sceneId, panel, onChange) {
   const backstage = new THREE.Mesh(new THREE.PlaneGeometry(10.7, 4.2),
     new THREE.MeshStandardMaterial({ roughness: .92 }));
   backstage.name = 'Stage backdrop';
@@ -105,8 +105,12 @@ export function createConcertScenery({ THREE, scene }, sceneId, panel) {
   const tapTargets = Object.entries(surfaces).map(([id, { object }]) => {
     apply(id, 0);
     return {
-      id: `concert-motif-${id}`, sceneId, object,
-      onTap() { apply(id, (choices[id] + 1) % motifs.length); return true; },
+      id: `concert-motif-${id}`, sceneId, object, silent: true,
+      onTap() {
+        apply(id, (choices[id] + 1) % motifs.length);
+        onChange?.(id);
+        return true;
+      },
     };
   });
 

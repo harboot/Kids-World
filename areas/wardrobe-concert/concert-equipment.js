@@ -6,7 +6,7 @@ const sweepColors = [0xffa66d, 0xff79b4, 0xbc93ff, 0x73b7ff, 0x64e5d1, 0xf4dd88]
 const railY = 2.98;
 const railZ = -1.09;
 
-export function createConcertEquipment({ THREE, scene, reducedMotion }, sceneId) {
+export function createConcertEquipment({ THREE, scene, reducedMotion }, sceneId, onPlace) {
   const invisible = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   function surface(name, size, position, floor = false) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(...size), invisible);
@@ -35,7 +35,7 @@ export function createConcertEquipment({ THREE, scene, reducedMotion }, sceneId)
   const down = new THREE.Vector3(0, -1, 0);
   const tint = new THREE.Color(), nextTint = new THREE.Color();
   const beamGeometry = new THREE.ConeGeometry(1, 1, 20, 1, true);
-  let clock = 0;
+  let clock = 0, powered = false;
   const beamRig = new THREE.Group();
   beamRig.name = 'Stage spotlight beams';
   scene.add(beamRig);
@@ -79,8 +79,8 @@ export function createConcertEquipment({ THREE, scene, reducedMotion }, sceneId)
     beam.visible = false;
     beamRig.add(light, light.target, beam);
     return {
-      id: `concert-spotlight-${index + 1}`, sceneId, object, dragSurface: rail,
-      constrainPosition: constrainLamp, light, head, glass, beam, color, index, powered: false,
+      id: `concert-spotlight-${index + 1}`, sceneId, object, dragSurface: rail, silent: true,
+      constrainPosition: constrainLamp, light, head, glass, beam, color, index,
     };
   });
 
@@ -102,7 +102,7 @@ export function createConcertEquipment({ THREE, scene, reducedMotion }, sceneId)
       id: `concert-microphone-${index + 1}`, sceneId, object, surface: stageFloor,
       placement, constrain: constrainMic, footprint: .20, margin: .19,
     });
-    return { ...target, inventorySurface: microphoneFloor, stableSurfaceDrag: true };
+    return { ...target, inventorySurface: microphoneFloor, stableSurfaceDrag: true, silent: true };
   });
 
   const lampZone = {
@@ -115,6 +115,7 @@ export function createConcertEquipment({ THREE, scene, reducedMotion }, sceneId)
         nearest === undefined || Math.abs(point.x - x) < Math.abs(point.x - nearest) ? x : nearest, undefined);
       if (closest === undefined) return false;
       target.object.position.set(closest, railY, railZ);
+      onPlace?.('spotlight');
       return true;
     },
   };
@@ -125,6 +126,7 @@ export function createConcertEquipment({ THREE, scene, reducedMotion }, sceneId)
       const position = placement.resolve(target.object, point, { margin: .19 });
       if (!position) return false;
       target.object.position.copy(position);
+      onPlace?.('microphone');
       return true;
     },
   };
@@ -133,7 +135,7 @@ export function createConcertEquipment({ THREE, scene, reducedMotion }, sceneId)
     const reduced = reducedMotion?.();
     if (!reduced) clock += dt;
     for (const lamp of lamps) {
-      const { object, head, glass, light, beam, color, index, powered } = lamp;
+      const { object, head, glass, light, beam, color, index } = lamp;
       const lit = object.visible && powered;
       light.visible = beam.visible = lit;
       glass.emissiveIntensity = lit ? .95 : 0;
@@ -167,20 +169,12 @@ export function createConcertEquipment({ THREE, scene, reducedMotion }, sceneId)
 
   return {
     dragTargets,
-    tapTargets: lamps.map(lamp => ({
-      id: `power-${lamp.id}`, sceneId, object: lamp.object,
-      onTap() {
-        lamp.powered = !lamp.powered;
-        update(0);
-        return true;
-      },
-    })),
+    fixtures: lamps,
     dropZones: [lampZone, microphoneZone,
       { ...microphoneZone, id: 'concert-microphone-drag', object: stageFloor }],
     order: dragTargets.map(target => target.id),
-    capturePower: () => lamps.filter(lamp => lamp.powered).map(lamp => lamp.id),
-    restorePower(ids) {
-      for (const lamp of lamps) lamp.powered = Array.isArray(ids) && ids.includes(lamp.id);
+    setPower(active) {
+      powered = active;
       update(0);
     },
     update,

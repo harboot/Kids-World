@@ -275,6 +275,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       isScenePhoto: () => Boolean(game.dataset.cameraMode),
       playCue: (notes, source) => { if (!playing()) return false; if (source) syncAudioListener(); return audio.playCue(notes, source); },
       setMusicDuck: active => audio.setMusicDuck(playing() && active),
+      setSceneMusic: score => audio.setScore(score),
       reducedMotion: () => motionPreference.matches,
       startSceneRide: config=>unlockedInput()&&!queuePanel.dragging&&sceneRide.start(config),
     },
@@ -284,7 +285,8 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     onAccepted(target) {
       selectMovedObject(target.object);
       if (target.guideGesture === 'drag') tapGuide.mark(target);
-      audio.effect('interact'); view.invalidate();
+      if (!target.silent) audio.effect('interact');
+      view.invalidate();
     },
   });
   const tapInteractions = createTapInteractions(THREE, {
@@ -317,7 +319,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   let cctvExitLearned = false;
   const queuePanel=createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled:()=>unlockedInput()&&!dragDrop.active,
     guideEnabled:()=>guideIdle()&&!tapInteractions.pressing,
-    onAccepted(item){selectMovedObject(item.object);audio.effect('interact');}});
+    onAccepted(item){selectMovedObject(item.object);if(!item.silent)audio.effect('interact');}});
   const tapGuide=createTapGuide({hand:game.querySelector('#tap-guide-hand'),project:createTapGuideProjector(THREE,{camera,canvas}),
     enabled:()=>guideIdle()&&unlockedInput()&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active&&!tapInteractions.pressing});
   function cancelInputs(){guideActivity();cctvGuide.cancel();tapInteractions.cancel();queuePanel.cancel();tapGuide.cancel();selectRotatable(null);}
