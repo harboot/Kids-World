@@ -750,3 +750,7 @@ The wardrobe model polish adds layered hair and more detailed outfit geometry.
 The default Aria room has 20,048 visible model triangles and the default stage
 has 22,912, before camera culling and excluding invisible pointer geometry.
 These are scene-graph counts. Hardware frame times are still pending.
+
+Aria's reference-room refinement raises the default room to 30,444 visible
+triangles and the default stage to 23,764 by increasing the detail of Aria's
+hair and wardrobe meshes. The same counting method applies.
