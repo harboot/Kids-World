@@ -85,7 +85,7 @@ export function createConcertEquipment({ THREE, scene, reducedMotion }, sceneId,
   });
 
   const constrainMic = createGroundPlacement({
-    ground: () => .004, minZ: .51, maxZ: 1.65, horizontalLimit: () => 3.6,
+    ground: () => .004, minZ: .51, maxZ: 1.65, horizontalLimit: () => 2.9,
   });
   const placement = createObjectPlacement(THREE, constrainMic);
   const microphones = Array.from({ length: 3 }, (_, index) => {

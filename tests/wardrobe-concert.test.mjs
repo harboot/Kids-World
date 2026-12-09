@@ -504,7 +504,7 @@ test('concert queues four speakers, snaps them apart below the stage and restore
   const build = () => factory.build({ THREE, scene: new THREE.Scene() });
   const stage = build();
   const queue = createObjectQueue(stage.objectQueue);
-  assert.equal(queue.remaining, 16);
+  assert.equal(queue.remaining, 18);
   assert.ok(stage.objectQueue.every(item => !item.object.visible));
   for (const aspect of [4 / 3, 16 / 9, 20 / 9]) {
     const view = stage.config;
@@ -544,7 +544,7 @@ test('concert queues four speakers, snaps them apart below the stage and restore
   const revisit = build();
   state.restore('wardrobe-concert', factory.id, revisit);
   const restored = createObjectQueue(revisit.objectQueue);
-  assert.equal(restored.remaining, 12);
+  assert.equal(restored.remaining, 14);
   assert.ok(revisit.objectQueue.slice(0, 4).every(item => item.object.visible));
   assert.deepEqual(revisit.objectQueue.slice(0, 4).map(item => item.object.position), positions);
   restored.close();
@@ -645,7 +645,7 @@ test('curtains, backdrop and floor cycle through five independent motifs and res
   stage.tapTargets[2].onTap();
   stage.tapTargets[2].onTap();
   assert.deepEqual(stage.captureState(), {
-    curtain: 1, backdrop: 0, floor: 2, powered: false, decor: { logo: 0, panels: [0, 0], stars: [0, 0] },
+    curtain: 1, backdrop: 0, floor: 2, powered: false, decor: { logo: 0, panels: [0, 0], stars: [0, 0] }, extras: { message: 0 },
   });
   const queue = createObjectQueue(stage.objectQueue);
   const states = createSceneStateManager();
@@ -698,7 +698,7 @@ test('concert mounts four working spotlights and places three non-rotating micro
     assert.equal(queue.current.id, `concert-microphone-${i + 1}`);
     assert.ok(queue.place(queue.current, { point: new THREE.Vector3(0, .004, .86) }));
   }
-  assert.equal(queue.remaining, 5);
+  assert.equal(queue.remaining, 7);
   const stands = stage.dragTargets.filter(entry => entry.id.startsWith('concert-microphone'));
   assert.ok(stands.every(entry => entry.object.visible && entry.object.rotation.y === 0 && !entry.onRotate));
   assert.equal(new Set(stands.map(entry => entry.object.position.toArray().join(','))).size, 3);
@@ -845,7 +845,7 @@ test('the concert box adds five positionable props with independent, persistent 
     const position = index < 3 ? [-2.7, 1.7, -2.33] : [-2.0, 3.1, -1.05];
     assert.ok(queue.place(queue.current, { point: new THREE.Vector3(...position) }));
   }
-  assert.equal(queue.remaining, 0);
+  assert.equal(queue.remaining, 2);
   assert.equal(targets[0].object.position.x, 0);
   assert.ok(targets[1].object.position.x < 0 && targets[2].object.position.x > 0);
   assert.ok(targets[3].object.position.x < 0 && targets[4].object.position.x > 0);
@@ -884,6 +884,71 @@ test('the concert box adds five positionable props with independent, persistent 
   const revisit = factory.build({ THREE, scene: new THREE.Scene() });
   states.restore('wardrobe-concert', factory.id, revisit);
   assert.deepEqual(revisit.captureState().decor, stage.captureState().decor);
+  revisit.unload();
+  queue.close();
+  stage.unload();
+});
+
+test('the last two concert props pop bubbles and cycle a persistent Encore display', () => {
+  const factory = area.load().sceneFactories[3];
+  const scene = new THREE.Scene();
+  const cues = [];
+  const stage = factory.build({ THREE, scene, playCue: cue => cues.push(cue) });
+  const queue = createObjectQueue(stage.objectQueue);
+  for (let i = 0; i < 16; i++) {
+    const zone = queue.current.surface;
+    scene.updateMatrixWorld(true);
+    const point = zone.getWorldPosition(new THREE.Vector3());
+    assert.ok(queue.place(queue.current, { point }));
+  }
+  assert.equal(queue.current.id, 'concert-bubble-machine');
+  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-3.1, .004, .8) }));
+  assert.equal(queue.current.id, 'concert-encore-board');
+  // Dropping on the same side sends the second piece to the free mount.
+  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-3.1, .004, .8) }));
+  assert.equal(queue.remaining, 0);
+
+  const machine = stage.tapTargets.find(target => target.id === 'interact-concert-bubble-machine');
+  const sign = stage.tapTargets.find(target => target.id === 'interact-concert-encore-board');
+  assert.ok(machine.object.position.x < 0 && sign.object.position.x > 0);
+  const camera = new THREE.PerspectiveCamera(stage.config.framing.verticalFov, 16 / 9, .1, 40);
+  camera.position.fromArray(stage.config.position);
+  camera.lookAt(...stage.config.target);
+  camera.updateMatrixWorld();
+  const pick = createTapPicker(THREE, camera);
+  const bounds = { left: 0, top: 0, width: 960, height: 540 };
+  function pointedAt(position) {
+    const point = position.clone().project(camera);
+    return pick(stage.tapTargets, bounds, (point.x + 1) * 480, (1 - point.y) * 270)?.target;
+  }
+
+  assert.equal(pointedAt(new THREE.Vector3(-3.46, .25, 1.18)), machine);
+  machine.onTap();
+  const first = stage.tapTargets.find(target => target.id === 'pop-concert-bubble-1');
+  const y = first.object.position.y;
+  stage.update(.32);
+  assert.ok(first.object.position.y > y);
+  const bubble = pointedAt(first.object.position);
+  assert.ok(bubble?.id.startsWith('pop-concert-bubble-'));
+  bubble.onTap();
+  assert.equal(bubble.object.visible, false);
+  assert.equal(bubble.onTap(), false);
+  assert.ok(cues.length >= 20);
+
+  assert.equal(pointedAt(new THREE.Vector3(3.46, .74, 1.02)), sign);
+  assert.ok(sign.object.getObjectByName('Encore Heart').visible);
+  sign.onTap();
+  assert.ok(sign.object.getObjectByName('Encore Star').visible);
+  sign.onTap();
+  assert.ok(sign.object.getObjectByName('Encore lettering').visible);
+  const state = createSceneStateManager();
+  state.save('wardrobe-concert', factory.id, stage);
+  const revisit = factory.build({ THREE, scene: new THREE.Scene() });
+  state.restore('wardrobe-concert', factory.id, revisit);
+  assert.ok(revisit.scene.getObjectByName('Encore lettering').visible);
+  assert.equal(revisit.captureState().extras.message, 2);
+  assert.ok(revisit.tapTargets.filter(target => target.id.startsWith('pop-concert-bubble-'))
+    .every(target => !target.object.visible));
   revisit.unload();
   queue.close();
   stage.unload();
