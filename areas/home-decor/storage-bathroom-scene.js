@@ -190,7 +190,10 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
     chestActivities.cancel(station);
     residents.cancel(station);
   };
-  const furniture = createStorageFurniture(THREE, { scene, floor, template, reducedMotion, placement, onChange });
+  const furniture = createStorageFurniture(THREE, {
+    scene, floor, template, reducedMotion, placement, onChange,
+    onUse: station => chestActivities.open(station),
+  });
   const bathroom = createBathroomFurniture(THREE, {
     scene, floor, template, reducedMotion, placement, playCue, onChange,
     onFixture: station => residents.useFixture(station),
@@ -283,7 +286,7 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
       furniture.update(dt);
       bathroom.update(dt);
       residents.update(dt, viewer);
-      chestActivities.update();
+      chestActivities.update(dt);
       const doorAngle = residents.atStorageDoor() ? -1.6 : 0;
       doorHinge.rotation.y = reducedMotion?.() ? doorAngle
         : THREE.MathUtils.lerp(doorHinge.rotation.y, doorAngle, 1 - Math.exp(-dt * 10));

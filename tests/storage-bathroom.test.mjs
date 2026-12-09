@@ -290,7 +290,7 @@ test('a wall-facing shower has a reachable fallback, and a sink user waits besid
   assert.equal(water.visible, false);
 });
 
-test('the small chests expose pickable props, the child rolls the car, and dad clears rack dust', () => {
+test('opening the small chests calls Child to roll the car and Dad to clear rack dust', () => {
   const scene = new THREE.Scene();
   const storage = createStorageBathroomScene({ THREE, scene });
   createObjectQueue(storage.objectQueue);
@@ -317,7 +317,7 @@ test('the small chests expose pickable props, the child rolls the car, and dad c
   assert.notEqual(pickProp(car, 'Car cabin'), car);
   toyChest.onTap();
   assert.equal(pickProp(car, 'Car cabin'), car);
-  car.onTap();
+  assert.equal(scene.getObjectByName('Child').userData.activity, 'approach:play-storage-car');
   let firstFloorPoint, moved = false;
   for (let i = 0; i < 360; i++) {
     storage.update(1 / 30);
@@ -335,8 +335,8 @@ test('the small chests expose pickable props, the child rolls the car, and dad c
   storage.update(0);
   assert.equal(pickProp(duster, 'Duster feathers'), duster);
   assert.equal(dust.visible, true);
-  duster.onTap();
   const dad = scene.getObjectByName('Dad');
+  assert.equal(dad.userData.activity, 'approach:collect-storage-duster');
   let cleaned = false;
   for (let i = 0; i < 420 && dust.visible; i++) {
     storage.update(1 / 30);
@@ -416,4 +416,25 @@ test('a bath mat in the doorway lets Dad exit and the waiting Child take a turn'
   }
   assert.ok(dadCleared);
   assert.equal(child.userData.activity, 'wash-storage-hands');
+});
+
+test('opening the cleaning chest waits for a rack and cancels the request if closed', () => {
+  const { scene, storage } = setup();
+  const chest = storage.tapTargets.find(target => target.id === 'storage-chest-2');
+  const dad = scene.getObjectByName('Dad');
+  const rack = storage.objectQueue[0].object;
+  chest.object.visible = true;
+  chest.onTap();
+  storage.update(.8);
+  assert.notEqual(dad.userData.activity, 'approach:collect-storage-duster');
+  chest.onTap();
+  rack.visible = true;
+  storage.update(.8);
+  assert.notEqual(dad.userData.activity, 'approach:collect-storage-duster');
+  rack.visible = false;
+  chest.onTap();
+  storage.update(.8);
+  rack.visible = true;
+  storage.update(.8);
+  assert.equal(dad.userData.activity, 'approach:collect-storage-duster');
 });
