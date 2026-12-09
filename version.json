@@ -1,5 +1,5 @@
 {
-  "version": "03820ed25c83995fa0b0cdc2cf792ed81bdccfa2cdf707e1f4edd67cfa6f55a5",
+  "version": "53f83b2ad0ee594447baa534af47cedfdfc8695661ff1aad8917dc4164df6dc0",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "7f7fa7b0c5353e7aa9ebf108a48e9b2ee5aae1ee7c1220bc3e2b525a3208b20b"
+      "revision": "a4208a7d96b0bd7efe7a434b5b7670eebbbe967e113b44d3dcd2ac82e30443de"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -575,7 +575,7 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "2729cd235d01f710c2d73f35802cfbdf35b3048b35cf4f0334cadb5000431f73"
+      "revision": "145969251f2d353868df2c883da36511beed3c08ef26c9064c9d32a376cec605"
     },
     {
       "path": "./core/object-queue.js",
@@ -775,7 +775,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "b4c0a9caa23d06a1099fc2b5fbc0142d1060ade5446af2ad4c9360613e6d88bf"
+      "revision": "9f364a6509c570de3c80908e9ef06d3c81f6632b89f185b0866692fe2143b289"
     },
     {
       "path": "./manifest.webmanifest",
@@ -811,7 +811,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "8a80495ac7ab55b03ec9a8f74b450cbb3f29269cd32946b858b15704d8cbaf9f"
+      "revision": "925e8a90340dcad2835a840b132658fed02ce05713c036e3c83c761f84608c6b"
     },
     {
       "path": "./vendor/three.LICENSE",
