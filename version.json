@@ -1,5 +1,5 @@
 {
-  "version": "883a45c631eb26d010e276be7e27ebee224db7e2902add195d1f5244e1c179f8",
+  "version": "587eaa263f82ff2a8d01cefe0f368551db5dfd58f6811e1514984b3882a8bffa",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "78233c9aed167f6905e2e9a42f6749365571b9e74fe51555e98939bdb8771e20"
+      "revision": "0a3723abbd8aa22ab55c378e9c0c72bb19ddc40f4ba64aa7cc22b2601d8567b3"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -239,7 +239,7 @@
     },
     {
       "path": "./areas/home-decor/cozy-kitchen-scene.js",
-      "revision": "945c751b413ba830f867afc7b14b6ad14d81fecfe10ebe1e060d3e438b2d0704"
+      "revision": "647f492d78e3f45cf68cdf6fe8307f2f2040be4d4f4b0391dd56954a40fdb670"
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",

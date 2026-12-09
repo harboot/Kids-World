@@ -1,3 +1,4 @@
+import { createSceneIntro } from '../core/cinematic.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
@@ -367,4 +368,28 @@ test('Kitchen door and curtains toggle, and a tappable spill is mopped off the f
   for (let i = 0; i < 50; i++) world.update(1 / 30);
   assert.equal(restoredSpill.visible, false);
   assert.equal(restoredMop.visible, false);
+});
+
+
+test('Cozy Kitchen waits for Play and unlocks the box after the five-second intro', async t => {
+  const world = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera() });
+  t.after(() => world.unload());
+  const { sceneSession } = await world.load('home-decor', { sceneIndex: 2 });
+  const kitchen = sceneSession.current;
+  let ready = 0;
+  let pose;
+  const intro = createSceneIntro({ setOpacity() {}, setPose: value => { pose = value; } });
+  intro.mount(kitchen, () => { ready++; });
+  assert.equal(intro.waiting, true);
+  intro.update(5);
+  assert.equal(ready, 0);
+  assert.equal(intro.start(), true);
+  intro.update(0);
+  assert.notDeepEqual(pose.position, kitchen.config.position);
+  intro.update(4.5);
+  assert.deepEqual(pose.position, kitchen.config.position);
+  assert.equal(intro.active, true);
+  intro.update(.5);
+  assert.equal(intro.active, false);
+  assert.equal(ready, 1);
 });

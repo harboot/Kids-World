@@ -76,6 +76,7 @@ export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue, s
   ] });
 
   const kitchen = template.complete({
+    intro: { duration: 5, cameraOffset: [1.05, 0.66, 1.2] },
     ...furniture,
     tapTargets: [...furniture.tapTargets, ...wall.tapTargets, ...fixtures, ...cameras, spill.tapTarget],
     dragTargets: [...furniture.dragTargets, ...wall.dragTargets],
