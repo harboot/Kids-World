@@ -1,7 +1,7 @@
 import { concertCues, showMusic, standbyMusic } from './concert-audio.js';
 import { createConcertEquipment } from './concert-equipment.js';
 import { createConcertScenery } from './concert-scenery.js';
-import { createConcertIdle } from './concert-idle.js';
+import { createConcertPerformance } from './concert-performance.js';
 import { createConcertSpeakers } from './concert-speakers.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { metadata } from './metadata.js';
@@ -79,7 +79,7 @@ function concertStage(context, descriptor, outfits) {
   });
   const speakers = createConcertSpeakers(context, descriptor.id, cue);
   const equipment = createConcertEquipment(context, descriptor.id, cue);
-  const idle = createConcertIdle(actors, context.reducedMotion);
+  const performance = createConcertPerformance(actors, performers, descriptor.id, context.reducedMotion, cue);
   let powered = false;
   function applyPower(active) {
     powered = active;
@@ -99,7 +99,7 @@ function concertStage(context, descriptor, outfits) {
   const stage = template.complete({
     ...scenery,
     music: standbyMusic,
-    tapTargets: [...scenery.tapTargets, ...powerTargets],
+    tapTargets: [...scenery.tapTargets, ...powerTargets, ...performance.tapTargets],
     captureState: () => ({ ...scenery.captureState(), powered }),
     restoreState(state) {
       scenery.restoreState(state);
@@ -110,7 +110,7 @@ function concertStage(context, descriptor, outfits) {
     dropZones: [...speakers.dropZones, ...equipment.dropZones],
     inventory: { order: [...speakers.order, ...equipment.order] },
     update(dt) {
-      idle(dt);
+      performance.update(dt, powered);
       speakers.update(dt);
       equipment.update(dt);
     },

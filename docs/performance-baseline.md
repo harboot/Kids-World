@@ -798,3 +798,8 @@ static on states. Hardware timings remain pending.
 A single stage power state now controls the existing lights and speakers and
 selects one of two cached procedural music loops. Score changes and sound cues
 are triggered by interactions rather than evaluated per frame.
+
+With stage power on, the three visible performer rigs blend from idle into
+alternating steps and upper-body movement at the show score tempo. Character
+taps briefly override the pose of the selected rig. Only performers wearing
+a fitted dress update costume geometry, using its existing shared updater.

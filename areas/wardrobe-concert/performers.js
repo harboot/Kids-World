@@ -132,7 +132,7 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
     }
 
     current?.release();
-    current = { character, release };
+    current = { character, release, costume };
     placement.add(character.root);
     placement.updateMatrixWorld(true);
     costume?.update();
@@ -147,6 +147,7 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
   return {
     replace,
     get character() { return current.character; },
+    updateCostume() { current.costume?.update(); },
     dispose() { current.release(); },
   };
 }
