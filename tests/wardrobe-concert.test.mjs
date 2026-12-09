@@ -504,7 +504,7 @@ test('concert queues four speakers, snaps them apart below the stage and restore
   const build = () => factory.build({ THREE, scene: new THREE.Scene() });
   const stage = build();
   const queue = createObjectQueue(stage.objectQueue);
-  assert.equal(queue.remaining, 11);
+  assert.equal(queue.remaining, 16);
   assert.ok(stage.objectQueue.every(item => !item.object.visible));
   for (const aspect of [4 / 3, 16 / 9, 20 / 9]) {
     const view = stage.config;
@@ -544,7 +544,7 @@ test('concert queues four speakers, snaps them apart below the stage and restore
   const revisit = build();
   state.restore('wardrobe-concert', factory.id, revisit);
   const restored = createObjectQueue(revisit.objectQueue);
-  assert.equal(restored.remaining, 7);
+  assert.equal(restored.remaining, 12);
   assert.ok(revisit.objectQueue.slice(0, 4).every(item => item.object.visible));
   assert.deepEqual(revisit.objectQueue.slice(0, 4).map(item => item.object.position), positions);
   restored.close();
@@ -644,7 +644,9 @@ test('curtains, backdrop and floor cycle through five independent motifs and res
   stage.tapTargets[0].onTap();
   stage.tapTargets[2].onTap();
   stage.tapTargets[2].onTap();
-  assert.deepEqual(stage.captureState(), { curtain: 1, backdrop: 0, floor: 2, powered: false });
+  assert.deepEqual(stage.captureState(), {
+    curtain: 1, backdrop: 0, floor: 2, powered: false, decor: { logo: 0, panels: [0, 0], stars: [0, 0] },
+  });
   const queue = createObjectQueue(stage.objectQueue);
   const states = createSceneStateManager();
   states.save('wardrobe-concert', factory.id, stage);
@@ -696,7 +698,7 @@ test('concert mounts four working spotlights and places three non-rotating micro
     assert.equal(queue.current.id, `concert-microphone-${i + 1}`);
     assert.ok(queue.place(queue.current, { point: new THREE.Vector3(0, .004, .86) }));
   }
-  assert.equal(queue.remaining, 0);
+  assert.equal(queue.remaining, 5);
   const stands = stage.dragTargets.filter(entry => entry.id.startsWith('concert-microphone'));
   assert.ok(stands.every(entry => entry.object.visible && entry.object.rotation.y === 0 && !entry.onRotate));
   assert.equal(new Set(stands.map(entry => entry.object.position.toArray().join(','))).size, 3);
@@ -821,6 +823,68 @@ test('performers dance with stage power and respond individually to actual chara
   reduced = true;
   stage.update(.45);
   assert.deepEqual(sampledKnees(), [[0,0],[0,0],[0,0]]);
+  queue.close();
+  stage.unload();
+});
+
+test('the concert box adds five positionable props with independent, persistent interactions', () => {
+  const factory = area.load().sceneFactories[3];
+  const scene = new THREE.Scene();
+  let reduced = false;
+  const cues = [];
+  const stage = factory.build({ THREE, scene, reducedMotion: () => reduced, playCue: notes => cues.push(notes) });
+  const queue = createObjectQueue(stage.objectQueue);
+  for (let i = 0; i < 11; i++) {
+    const position = i < 4 ? [0, -.39, 2.14] : i < 8 ? [0, 2.98, -1.05] : [0, .004, .86];
+    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(...position) }));
+  }
+  const ids = ['logo-1', 'panel-1', 'panel-2', 'star-1', 'star-2'];
+  const targets = ids.map(id => stage.tapTargets.find(target => target.id === `interact-concert-decor-${id}`));
+  for (const [index, id] of ids.entries()) {
+    assert.equal(queue.current.id, `concert-decor-${id}`);
+    const position = index < 3 ? [-2.7, 1.7, -2.33] : [-2.0, 3.1, -1.05];
+    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(...position) }));
+  }
+  assert.equal(queue.remaining, 0);
+  assert.equal(targets[0].object.position.x, 0);
+  assert.ok(targets[1].object.position.x < 0 && targets[2].object.position.x > 0);
+  assert.ok(targets[3].object.position.x < 0 && targets[4].object.position.x > 0);
+
+  const { config } = stage;
+  const camera = new THREE.PerspectiveCamera(config.framing.verticalFov, 16 / 9, .1, 30);
+  camera.position.fromArray(config.position);
+  camera.lookAt(...config.target);
+  camera.updateMatrixWorld();
+  const bounds = { left: 0, top: 0, width: 960, height: 540 };
+  const pick = createTapPicker(THREE, camera);
+  const focus = [
+    [.20,2.62,-2.49], [-2.95,1.62,-2.40], [2.95,1.62,-2.40], [-2.12,2.57,-1.05], [2.12,2.57,-1.05],
+  ];
+  for (const [index, position] of focus.entries()) {
+    const point = new THREE.Vector3(...position).project(camera);
+    const target = pick(stage.tapTargets, bounds, (point.x + 1) * 480, (1 - point.y) * 270)?.target;
+    assert.equal(target?.id, targets[index].id);
+    target.onTap();
+  }
+  targets[2].onTap();
+  const swivel = targets[3].object.getObjectByName('Star swivel');
+  stage.update(.3);
+  assert.ok(swivel.rotation.y > .6);
+  stage.update(1);
+  assert.equal(swivel.rotation.y, Math.PI / 3);
+  assert.deepEqual(stage.captureState().decor, { logo: 1, panels: [1, 2], stars: [1, 1] });
+  assert.ok(cues.length >= 5);
+
+  reduced = true;
+  targets[3].onTap();
+  stage.update(0);
+  assert.equal(swivel.rotation.y, 2 * Math.PI / 3);
+  const states = createSceneStateManager();
+  states.save('wardrobe-concert', factory.id, stage);
+  const revisit = factory.build({ THREE, scene: new THREE.Scene() });
+  states.restore('wardrobe-concert', factory.id, revisit);
+  assert.deepEqual(revisit.captureState().decor, stage.captureState().decor);
+  revisit.unload();
   queue.close();
   stage.unload();
 });

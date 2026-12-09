@@ -2,6 +2,10 @@ const tone = (pitch, duration, level, offset = 0, options = {}) =>
   [pitch, { duration, level, attack: .012, ...options }, offset];
 
 export const concertCues = {
+  decorPlace: [tone(67,.12,.059), tone(76,.15,.042,.075)],
+  logoMode: [tone(72,.12,.060), tone(84,.22,.049,.085)],
+  ledMode: [tone(74,.10,.053), tone(81,.13,.045,.067)],
+  starSpin: [tone(76,.13,.056), tone(81,.16,.049,.09), tone(88,.20,.045,.19)],
   aria: [tone(72,.16,.065), tone(76,.20,.052,.10)],
   nova: [tone(60,.11,.069,0,{ wave: 'triangle' }), tone(72,.15,.062,.09), tone(77,.18,.053,.17)],
   luma: [tone(74,.11,.058), tone(81,.12,.058,.085), tone(86,.20,.047,.16)],
