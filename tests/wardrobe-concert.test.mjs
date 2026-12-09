@@ -765,3 +765,62 @@ test('any device switches the entire stage, changes music and restores power on 
   queue.close();
   stage.unload();
 });
+
+test('performers dance with stage power and respond individually to actual character taps', () => {
+  const scene = new THREE.Scene();
+  const played = [];
+  let reduced = false;
+  const stage = area.load().sceneFactories[3].build({
+    THREE, scene, playCue: notes => played.push(notes), reducedMotion: () => reduced,
+  });
+  const trio = ['Aria', 'Nova', 'Luma'].map(name => scene.getObjectByName(name));
+  const queue = createObjectQueue(stage.objectQueue);
+  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-2.65, -.39, 2.1) }));
+  const switchPower = stage.tapTargets.find(target => target.id === 'power-concert-speaker-1').onTap;
+  const legAngles = actor => ['leftKnee', 'rightKnee'].map(name => actor.getObjectByName(name).rotation.x);
+  const sampledKnees = () => trio.map(legAngles);
+  stage.update(.4);
+  assert.deepEqual(sampledKnees(), [[0,0],[0,0],[0,0]]);
+  switchPower();
+  stage.update(.53);
+  const dance = sampledKnees();
+  assert.ok(dance.every(pair => pair.some(angle => angle > 0)));
+  assert.ok(dance.every(pair => pair.some(angle => angle === 0)));
+  assert.equal(new Set(dance.map(String)).size, 3);
+  switchPower();
+  stage.update(.4);
+  assert.deepEqual(sampledKnees(), [[0,0],[0,0],[0,0]]);
+
+  const { config } = stage;
+  const camera = new THREE.PerspectiveCamera(config.framing.verticalFov, 16 / 9, .1, 30);
+  camera.position.fromArray(config.position);
+  camera.lookAt(...config.target);
+  camera.updateMatrixWorld();
+  const pick = createTapPicker(THREE, camera);
+  const bounds = { left: 0, top: 0, width: 960, height: 540 };
+  const tests = [
+    ['aria', 'chest', 'x', value => value > .22],
+    ['nova', 'leftShoulder', 'x', value => value < -.55],
+    ['luma', 'leftWrist', 'y', value => value > -.95],
+  ];
+  const cues = new Set();
+  for (const [index, [id, joint, axis, check]] of tests.entries()) {
+    const performer = trio[index];
+    const point = new THREE.Vector3(performer.position.x, 1.25, .03).project(camera);
+    const target = pick(stage.tapTargets, bounds, (point.x + 1) * 480, (1 - point.y) * 270)?.target;
+    assert.equal(target?.id, `concert-performer-${id}`);
+    target.onTap();
+    cues.add(played.at(-1));
+    stage.update(.78);
+    assert.ok(check(performer.getObjectByName(joint).rotation[axis]), id);
+    stage.update(2);
+  }
+  assert.equal(cues.size, 3);
+
+  switchPower();
+  reduced = true;
+  stage.update(.45);
+  assert.deepEqual(sampledKnees(), [[0,0],[0,0],[0,0]]);
+  queue.close();
+  stage.unload();
+});

@@ -2,6 +2,9 @@ const tone = (pitch, duration, level, offset = 0, options = {}) =>
   [pitch, { duration, level, attack: .012, ...options }, offset];
 
 export const concertCues = {
+  aria: [tone(72,.16,.065), tone(76,.20,.052,.10)],
+  nova: [tone(60,.11,.069,0,{ wave: 'triangle' }), tone(72,.15,.062,.09), tone(77,.18,.053,.17)],
+  luma: [tone(74,.11,.058), tone(81,.12,.058,.085), tone(86,.20,.047,.16)],
   powerOn: [
     tone(52,.19,.085,0,{ endPitch: 67, wave: 'triangle' }),
     tone(72,.19,.085,.09), tone(79,.23,.075,.17),
