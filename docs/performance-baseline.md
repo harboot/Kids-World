@@ -788,3 +788,9 @@ The concert inventory uses separate support surfaces for speakers, spotlight
 mounts and fixed-orientation microphone stands. The four stage spotlights
 cast no shadows and contribute light only after their fixtures are placed.
 Equipment housing geometry and materials are shared across the queue.
+
+Stage spotlights and speaker motion are opt-in per item. Spotlight lenses and
+beams animate independently while their fixture roots stay fixed, and inactive
+lights and translucent beam meshes are hidden. Speaker motion affects only the
+model inside its placement root. Reduced Motion holds lights and speakers in
+static on states. Hardware timings remain pending.

@@ -4,7 +4,7 @@ const floor = -.39;
 const footprint = { halfX: .30, halfZ: .23 };
 const accents = [0xb899e2, 0xc482a4, 0x7d9ed3, 0x83b8cd];
 
-export function createConcertSpeakers({ THREE, scene }, sceneId) {
+export function createConcertSpeakers({ THREE, scene, reducedMotion }, sceneId) {
   const constrain = createGroundPlacement({
     ground: () => floor, minZ: 1.76, maxZ: 2.53, horizontalLimit: () => 3.03,
   });
@@ -35,14 +35,21 @@ export function createConcertSpeakers({ THREE, scene }, sceneId) {
     object.name = `Stage Speaker ${index + 1}`;
     object.position.set(0, floor, 2.2);
     const trim = new THREE.MeshStandardMaterial({ color: accents[index], roughness: .58 });
-    function piece(geometry, material, x, y, z) {
+    const signal = new THREE.MeshStandardMaterial({ color: 0x41384e, emissive: accents[index], emissiveIntensity: 0 });
+    const housing = new THREE.Group();
+    const woofer = new THREE.Group();
+    woofer.position.set(-.052, .236, .232);
+    woofer.name = 'Speaker moving woofer';
+    housing.add(woofer);
+    object.add(housing);
+    function piece(geometry, material, x, y, z, parent = housing) {
       const part = new THREE.Mesh(geometry, material);
       part.position.set(x, y, z);
-      object.add(part);
+      parent.add(part);
       return part;
     }
-    function face(material, x, y, z, radius, depth) {
-      const part = piece(grille, material, x, y, z);
+    function face(material, x, y, z, radius, depth, parent) {
+      const part = piece(grille, material, x, y, z, parent);
       part.scale.set(radius, depth, radius);
       part.rotation.x = Math.PI / 2;
     }
@@ -51,17 +58,17 @@ export function createConcertSpeakers({ THREE, scene }, sceneId) {
     piece(rail, trim, 0, .521, .217);
     piece(rail, finish, 0, .05, .216);
     face(driver, -.052, .236, .224, .143, .026);
-    face(cone, -.052, .236, .241, .107, .014);
-    face(driver, -.052, .236, .251, .051, .009);
+    face(cone, 0, 0, .009, .107, .014, woofer);
+    face(driver, 0, 0, .019, .051, .009, woofer);
     face(driver, .107, .405, .224, .058, .023);
     face(cone, .107, .405, .240, .037, .010);
-    face(trim, .177, .103, .222, .013, .010);
+    face(signal, .177, .103, .222, .016, .012);
     scene.add(object);
     const target = createPlacedDragTarget({
       id: `concert-speaker-${index + 1}`, sceneId, object, surface: dragSurface, placement, constrain,
       footprint, margin: .23,
     });
-    return { ...target, inventorySurface: surface, stableSurfaceDrag: true };
+    return { ...target, inventorySurface: surface, stableSurfaceDrag: true, housing, woofer, signal, index, powered: false };
   }
 
   const dragTargets = accents.map((_, index) => buildSpeaker(index));
@@ -76,8 +83,37 @@ export function createConcertSpeakers({ THREE, scene }, sceneId) {
       return true;
     },
   };
+  let clock = 0;
+  function update(dt) {
+    const reduced = reducedMotion?.();
+    if (!reduced) clock += dt;
+    for (const { powered, housing, woofer, signal, index } of dragTargets) {
+      const rumble = powered && !reduced ? Math.sin(clock * 36 + index * 1.2) : 0;
+      const beat = powered && !reduced ? .65 + .35 * Math.sin(clock * 9 + index) : 1;
+      housing.position.x = rumble * .011;
+      housing.rotation.z = rumble * .015;
+      woofer.position.z = .232 + rumble * beat * .008;
+      woofer.scale.setScalar(1 + rumble * beat * .035);
+      signal.emissiveIntensity = powered ? .65 + beat * .65 : 0;
+    }
+  }
+
   return {
     dragTargets,
+    tapTargets: dragTargets.map(target => ({
+      id: `power-${target.id}`, sceneId, object: target.object,
+      onTap() {
+        target.powered = !target.powered;
+        update(0);
+        return true;
+      },
+    })),
+    capturePower: () => dragTargets.filter(target => target.powered).map(target => target.id),
+    restorePower(ids) {
+      for (const target of dragTargets) target.powered = Array.isArray(ids) && ids.includes(target.id);
+      update(0);
+    },
+    update,
     dropZones: [dropZone, { ...dropZone, id: 'concert-speaker-drag', object: dragSurface }],
     order: dragTargets.map(target => target.id),
   };

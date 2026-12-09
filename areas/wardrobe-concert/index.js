@@ -80,12 +80,24 @@ function concertStage(context, descriptor, outfits) {
   const idle = createConcertIdle(actors, context.reducedMotion);
   return template.complete({
     ...scenery,
+    tapTargets: [...scenery.tapTargets, ...speakers.tapTargets, ...equipment.tapTargets],
+    captureState: () => ({
+      ...scenery.captureState(),
+      poweredSpeakers: speakers.capturePower(),
+      poweredLights: equipment.capturePower(),
+    }),
+    restoreState(state) {
+      scenery.restoreState(state);
+      speakers.restorePower(state?.poweredSpeakers);
+      equipment.restorePower(state?.poweredLights);
+    },
     dragTargets: [...speakers.dragTargets, ...equipment.dragTargets],
     dropZones: [...speakers.dropZones, ...equipment.dropZones],
     inventory: { order: [...speakers.order, ...equipment.order] },
     update(dt) {
       idle(dt);
-      equipment.update();
+      speakers.update(dt);
+      equipment.update(dt);
     },
     unload: () => actors.forEach(actor => actor.dispose()),
   });

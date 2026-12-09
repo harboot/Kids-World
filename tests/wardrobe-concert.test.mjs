@@ -644,7 +644,7 @@ test('curtains, backdrop and floor cycle through five independent motifs and res
   stage.tapTargets[0].onTap();
   stage.tapTargets[2].onTap();
   stage.tapTargets[2].onTap();
-  assert.deepEqual(stage.captureState(), { curtain: 1, backdrop: 0, floor: 2 });
+  assert.deepEqual(stage.captureState(), { curtain: 1, backdrop: 0, floor: 2, poweredSpeakers: [], poweredLights: [] });
   const queue = createObjectQueue(stage.objectQueue);
   const states = createSceneStateManager();
   states.save('wardrobe-concert', factory.id, stage);
@@ -687,6 +687,11 @@ test('concert mounts four working spotlights and places three non-rotating micro
     assert.ok(queue.place(queue.current, { point: new THREE.Vector3(.9, 2.98, -1.05) }));
   }
   stage.update(.016);
+  assert.ok(beams.every(light => !light.visible));
+  for (const target of stage.tapTargets.filter(target => target.id.startsWith('power-concert-spotlight'))) {
+    target.onTap();
+  }
+  stage.update(.016);
   assert.ok(beams.every(light => light.visible && light.position.y > light.target.position.y));
   assert.equal(new Set(beams.map(light => light.position.x)).size, 4);
   for (let i = 0; i < 3; i++) {
@@ -697,6 +702,53 @@ test('concert mounts four working spotlights and places three non-rotating micro
   const stands = stage.dragTargets.filter(entry => entry.id.startsWith('concert-microphone'));
   assert.ok(stands.every(entry => entry.object.visible && entry.object.rotation.y === 0 && !entry.onRotate));
   assert.equal(new Set(stands.map(entry => entry.object.position.toArray().join(','))).size, 3);
+  queue.close();
+  stage.unload();
+});
+
+test('stage light and speaker switches animate in place, turn off and restore independently', () => {
+  const factory = area.load().sceneFactories[3];
+  const scene = new THREE.Scene();
+  const stage = factory.build({ THREE, scene });
+  const queue = createObjectQueue(stage.objectQueue);
+  for (let i = 0; i < 8; i++) {
+    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(0, .02, i < 4 ? 2.14 : -1.04) }));
+  }
+  const fixtures = stage.tapTargets.filter(target => target.id.startsWith('power-concert-spotlight'));
+  const speaker = stage.tapTargets.find(target => target.id === 'power-concert-speaker-1');
+  for (const fixture of fixtures) fixture.onTap();
+  speaker.onTap();
+  const beams = scene.getObjectByName('Stage spotlight beams').children.filter(object => object.isSpotLight);
+  const mounts = fixtures.map(target => target.object.position.clone());
+  const speakerPosition = speaker.object.position.clone();
+  const woofer = speaker.object.getObjectByName('Speaker moving woofer');
+  const firstColor = beams[0].color.getHex();
+  const firstPoint = beams[0].target.position.clone();
+
+  stage.update(.35);
+  assert.ok(beams.every(light => light.visible));
+  assert.equal(new Set(beams.map(light => light.target.position.toArray().join(','))).size, 4);
+  assert.notEqual(beams[0].color.getHex(), firstColor);
+  assert.ok(firstPoint.distanceTo(beams[0].target.position) > .05);
+  assert.deepEqual(fixtures.map(target => target.object.position), mounts);
+  assert.deepEqual(speaker.object.position, speakerPosition);
+  assert.notEqual(woofer.scale.x, 1);
+
+  fixtures[1].onTap();
+  speaker.onTap();
+  assert.equal(beams[1].visible, false);
+  assert.equal(woofer.scale.x, 1);
+  assert.ok(beams[0].visible);
+
+  const states = createSceneStateManager();
+  states.save('wardrobe-concert', factory.id, stage);
+  const rebuilt = factory.build({ THREE, scene: new THREE.Scene() });
+  states.restore('wardrobe-concert', factory.id, rebuilt);
+  rebuilt.update(.1);
+  assert.deepEqual(rebuilt.captureState().poweredLights,
+    ['concert-spotlight-1', 'concert-spotlight-3', 'concert-spotlight-4']);
+  assert.deepEqual(rebuilt.captureState().poweredSpeakers, []);
+  rebuilt.unload();
   queue.close();
   stage.unload();
 });
