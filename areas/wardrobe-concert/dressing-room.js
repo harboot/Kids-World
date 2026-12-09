@@ -2,48 +2,36 @@ import { createProceduralPose } from '../../core/humanoid/pose.js';
 
 const cream = 0xffeee1;
 const gold = 0xf5c77e;
-const plum = 0x805daf;
-const lining = 0xb28ecc;
 const back = -.98;
 const displayDepth = -.49;
 const rugWidth = 1.46;
 
-const garmentPlaces = {
-  'aria-t_shirt': [-2.01, 1.99],
-  'aria-jacket': [-1.67, 1.99],
-  'aria-long_sleeve_shirt': [-1.33, 1.99],
-  'aria-sleeveless_vest': [-.99, 1.99],
-  'aria-ivory-jacket': [-2.01, 1.40],
-  'aria-dress': [-1.67, 1.40],
-  'aria-skirt': [-1.33, 1.40],
-  'aria-trousers': [-.99, 1.40],
-  'aria-shorts': [-1.93, .79],
-  'aria-mint-skirt': [-1.50, .79],
-  'aria-cream-trousers': [-1.07, .79],
-};
+const garmentPlaces = [
+  [-2.01, 1.99], [-1.67, 1.99], [-1.33, 1.99], [-.99, 1.99],
+  [-2.01, 1.40], [-1.67, 1.40], [-1.33, 1.40], [-.99, 1.40],
+  [-1.93, .79], [-1.50, .79], [-1.07, .79],
+];
 const shelfColumns = [.95, 1.29, 1.63, 1.97];
-const shelfPlaces = {
-  'aria-bow': [0, 1.50],
-  'aria-hair-tie': [1, 1.50],
-  'aria-cap': [2, 1.50],
-  'aria-tiara': [3, 1.50],
-  'aria-wand': [0, .96],
-  'aria-bag': [1, .96],
-  'aria-racket': [2, .96],
-  'aria-umbrella': [3, .96],
-  'aria-shoes': [0, .45],
-  'aria-boots': [1, .45],
-  'aria-sandals': [2, .45],
-  'aria-mint-sneakers': [3, .45],
+const shelfHeights = { head: 1.50, hand: .96, footwear: .45 };
+const roomThemes = {
+  aria: { plum: 0x805daf, lining: 0xb28ecc, motif: 0xcbb3dc, rug: 0xb291d1 },
+  nova: { plum: 0x884560, lining: 0xc18a97, motif: 0xd9a9b0, rug: 0xca8798 },
+  luma: { plum: 0x4882a0, lining: 0x86bace, motif: 0xa6ccdc, rug: 0x83b7d0 },
 };
 
-export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, panel) {
+export function buildDressingRoom({ THREE, scene, isScenePhoto, reducedMotion }, panel, performer, items) {
+  const { plum, lining, motif, rug } = roomThemes[performer.id];
+  const garmentLayout = new Map(['top', 'dress', 'bottom']
+    .flatMap(slot => items.filter(item => item.slot === slot))
+    .map((item, index) => [item.id, garmentPlaces[index]]));
+  const shelfLayout = new Map(Object.entries(shelfHeights).flatMap(([slot, height]) =>
+    items.filter(item => item.slot === slot).map((item, index) => [item.id, [shelfColumns[index], height]])));
   const leftCabinet = new THREE.Group();
   const rightCabinet = new THREE.Group();
-  leftCabinet.name = 'Aria clothing cabinet';
-  rightCabinet.name = 'Aria accessory cabinet';
+  leftCabinet.name = `${performer.name} clothing cabinet`;
+  rightCabinet.name = `${performer.name} accessory cabinet`;
   scene.add(leftCabinet, rightCabinet);
-  const displayParent = item => item.id in garmentPlaces ? leftCabinet : rightCabinet;
+  const displayParent = item => garmentLayout.has(item.id) ? leftCabinet : rightCabinet;
   let slide = 0;
   function update(dt) {
     const end = isScenePhoto?.() ? 1 : 0;
@@ -57,7 +45,7 @@ export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, pan
 
   // Staggered diamonds sit on the main wall behind the alcove and cabinets.
   const wallMotif = new THREE.InstancedMesh(new THREE.PlaneGeometry(.115, .115),
-    new THREE.MeshStandardMaterial({ color: 0xcbb3dc, roughness: .93 }), 133);
+    new THREE.MeshStandardMaterial({ color: motif, roughness: .93 }), 133);
   const ornament = new THREE.Matrix4().makeRotationZ(Math.PI / 4);
   let diamond = 0;
   for (let row = 0; row < 7; row++) {
@@ -86,8 +74,8 @@ export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, pan
 
   // The alcove sits behind the standing space and its warm border frames Aria.
   panel(cream, [1.55, 1.97, .08], [0, 1.16, -1.57]);
-  panel(0xdac1ed, [1.41, 1.83, .045], [0, 1.16, -1.51]);
-  panel(0xeddbf6, [1.27, 1.67, .035], [0, 1.16, -1.47]);
+  panel(lining, [1.41, 1.83, .045], [0, 1.16, -1.51]);
+  panel(performer.wall, [1.27, 1.67, .035], [0, 1.16, -1.47]);
   panel(gold, [1.43, .043, .035], [0, 2.11, -1.47]);
   for (const x of [-.64, .64]) {
     panel(0xf8d89d, [.026, 1.63, .025], [x, 1.16, -1.43]);
@@ -114,9 +102,9 @@ export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, pan
   }
   scene.add(planks, grain);
 
-  panel(0xc9a8de, [rugWidth, .019, 1.04], [0, -.0085, .04]);
+  panel(lining, [rugWidth, .019, 1.04], [0, -.0085, .04]);
   panel(0xf4dfad, [1.34, .018, .92], [0, -.007, .04]);
-  panel(0xb291d1, [1.23, .017, .82], [0, -.0055, .04]);
+  panel(rug, [1.23, .017, .82], [0, -.0055, .04]);
 
   function cabinetPanel(parent, ...args) {
     parent.add(panel(...args));
@@ -140,7 +128,7 @@ export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, pan
     part(plum, [width + .07, .053, .57], [x, 2.08, -.70]);
     part(plum, [width + .07, .09, .57], [x, .27, -.70]);
     part(cream, [width - .015, .145, .538], [x, .156, -.72]);
-    part(0xd4b9e7, [width - .132, .082, .031], [x, .155, -.444]);
+    part(performer.wall, [width - .132, .082, .031], [x, .155, -.444]);
     part(gold, [.16, .024, .032], [x, .157, -.422]);
     part(gold, [width - .17, .031, .045], [x, 2.049, -.595]);
     lamp(parent, [width - .22, .020, .029], [x, 2.034, -.59]);
@@ -169,9 +157,8 @@ export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, pan
   }
 
   function arrange(item, object) {
-    const rail = garmentPlaces[item.id];
-    const [column, anchor] = rail ?? shelfPlaces[item.id];
-    const x = rail ? column : shelfColumns[column];
+    const rail = garmentLayout.get(item.id);
+    const [x, anchor] = rail ?? shelfLayout.get(item.id);
     object.scale.setScalar(rail ? .84 : .96);
     const bounds = new THREE.Box3().setFromObject(object);
     if (!rail) {
@@ -193,10 +180,10 @@ export function buildAriaRoom({ THREE, scene, isScenePhoto, reducedMotion }, pan
     leftCabinet.add(hanger);
   }
 
-  return { arrange, displayParent, update, reactionDuration: 1.05, makeReaction: makeAriaPose };
+  return { arrange, displayParent, update, reactionDuration: 1.05, makeReaction: makeMakeoverPose };
 }
 
-function makeAriaPose(character) {
+function makeMakeoverPose(character) {
   const pose = createProceduralPose(character);
   return progress => {
     // Ease into a presentation pose, hold briefly, then relax with feet planted.

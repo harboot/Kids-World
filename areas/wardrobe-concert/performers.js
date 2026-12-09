@@ -49,20 +49,19 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
   // The shared rig faces +Z. Keep the world transform separate from the joints.
   scene.add(placement);
   let current;
-  const isAria = config.id === 'aria';
 
   function replace(outfit) {
     const { top, bottom, dress, head, hand, footwear } = outfit;
     const skirt = !dress && bottom?.style === 'skirt' ? bottom : null;
     const garment = item => ({ style: item.style, color: item.color, trimColor: item.trimColor });
     const fittedTop = top ? garment(top) : clothing.top;
-    const profile = isAria ? {
+    const profile = {
       joints: {
         leftWrist: { rotation: [0, -1.45, 0] },
         // Keep equipped props aligned with the right-hand grip.
         rightWrist: { rotation: [0, hand ? 0 : 1.45, 0] },
       },
-    } : undefined;
+    };
     const character = createHumanoidCharacter({
       version: 1,
       ...config,
@@ -70,11 +69,11 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
       clothing: {
         top: fittedTop,
         bottom: dress || skirt
-          ? { style: isAria ? 'underwear' : 'shorts', color: (dress ?? skirt).color }
+          ? { style: 'underwear', color: (dress ?? skirt).color }
           : bottom ? garment(bottom) : clothing.bottom,
         footwear: footwear ? garment(footwear) : clothing.footwear,
       },
-    }, { profile, hooks: performerHooks(THREE, fittedTop, isAria, head?.style) });
+    }, { profile, hooks: performerHooks(THREE, fittedTop, head?.style) });
     const accessories = [];
     let costume;
     function mount(item, parent) {
@@ -95,12 +94,12 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
       });
       if (skirt) {
         const model = mount(skirt, character.joints.get('hips'));
-        model.position.y = isAria ? -.135 : -.12;
-        model.scale.set(1.55, isAria ? 1.48 : 1.36, isAria ? 2.45 : 2.3);
+        model.position.y = -.135;
+        model.scale.set(1.55, 1.48, 2.45);
       }
       if (head) {
         const model = mount(head, character.sockets.get('head'));
-        if (head.style === 'bow' && isAria) {
+        if (head.style === 'bow') {
           model.position.set(.078, .015, .132);
           model.rotation.set(-.09, .15, -.24);
           model.scale.setScalar(.69);
@@ -110,25 +109,22 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
         } else if (head.style === 'tiara') {
           model.position.set(0, .008, .180);
           model.scale.setScalar(.88);
-        } else if (isAria && head.style === 'cap') {
+        } else if (head.style === 'cap') {
           model.position.set(0, -.035, .015);
           model.scale.set(1.24, .82, 1.20);
-        } else if (head.style === 'bow') model.position.set(.073, -.012, .045);
-        else model.position.y = -.026;
+        }
       }
       if (hand) {
         const model = mount(hand, character.sockets.get('rightHand'));
         model.rotation.x = -1.16;
         model.position.z = .018;
-        if (isAria && ['wand', 'racket', 'umbrella'].includes(hand.style)) {
+        if (['wand', 'racket', 'umbrella'].includes(hand.style)) {
           model.rotation.set(-.68, 0, .13);
           model.position.z = .038;
         }
-        if (isAria) {
-          const wrist = character.joints.get('rightWrist');
-          const grip = wrist.localToWorld(new THREE.Vector3(.012, -.064, .038));
-          model.position.copy(model.parent.worldToLocal(grip));
-        }
+        const wrist = character.joints.get('rightWrist');
+        const grip = wrist.localToWorld(new THREE.Vector3(.012, -.064, .038));
+        model.position.copy(model.parent.worldToLocal(grip));
       }
     } catch (error) {
       release();

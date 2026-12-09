@@ -1,5 +1,5 @@
 {
-  "version": "4da84b29b192c2dc6a77fbeea9fc0580edb9f22020704d66b0bd462db3352c01",
+  "version": "c4118baa67c5c45c9dd402d39cb2514b0deca69a3a182c783d1d64babf17ebc0",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "1133f1d59f5ecfb636b164024a8b67c5ad68b488e18a1f9314baa73aeb4685f7"
+      "revision": "3c006a990c5c2fe4d5115ae017a36bc6d162b64c731beb09ac42395a9933b9d5"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -338,20 +338,20 @@
       "revision": "9187cea21e664f079bd65037f6e83446dd9077322a3693c7c5280e1dd370a780"
     },
     {
-      "path": "./areas/wardrobe-concert/aria-audio.js",
-      "revision": "c7dfd533a337e2137f8c6bad3d90de080c1e214afa8546faa66d193ae51d645c"
+      "path": "./areas/wardrobe-concert/dressing-audio.js",
+      "revision": "e42759175b0d589525981a8aa2ee16af5e9819066ef78f93cad33f855e57d87f"
     },
     {
-      "path": "./areas/wardrobe-concert/aria-performance.js",
-      "revision": "6987bdbc05b6c4996ca87744328990acba715c3876b1cfd305a92b9b4fab11fe"
+      "path": "./areas/wardrobe-concert/dressing-performance.js",
+      "revision": "29712767cd2292c98bb089d6f098681aa8b9ceebfec6fc29bd87fe20296295d8"
     },
     {
-      "path": "./areas/wardrobe-concert/aria-room.js",
-      "revision": "c8190dec0a21c4d505ccbfdbdae72c464b9f977f04762912a0f35c6942ae7db4"
+      "path": "./areas/wardrobe-concert/dressing-room.js",
+      "revision": "2c41da09440bf3e25a8e5cf5052a428cdc3a35cce195111a3c1e8b3f32e59b04"
     },
     {
       "path": "./areas/wardrobe-concert/index.js",
-      "revision": "c19aae7306828af13f89f9dae74be5ac65ce980ba0a7d54daf204a4d0ed22eb8"
+      "revision": "d83f8aa5c24cf0bdd95289c5aa57843042e90182c321c15bf37f6dc2ce17146a"
     },
     {
       "path": "./areas/wardrobe-concert/metadata.js",
@@ -359,15 +359,15 @@
     },
     {
       "path": "./areas/wardrobe-concert/outfits.js",
-      "revision": "bdfb04c0488ca71e649cd7649a8e34f8a1ca15c9725ac2fe982de7dd7e05552b"
+      "revision": "3c54f37057abad74ae8529c718993467edc66247e4acde6944478d4ace8699b4"
     },
     {
       "path": "./areas/wardrobe-concert/performer-details.js",
-      "revision": "db748b685f9708fc0182b8e3a8935d7060cdf9b5f42bdd504e5814a07e821d0c"
+      "revision": "1faeaa4b361590d8d0957b0b094d9b813beb75bf2b7959d9c10018696a389679"
     },
     {
       "path": "./areas/wardrobe-concert/performers.js",
-      "revision": "29570d87b403ee0ceddf0fd52d59931dae3b216425caa23370f9442416bef4eb"
+      "revision": "4347f58e18e580b44874874d3181a702e9ecb99dffbfb0a21acce0e33904e621"
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe-concert.jpg",
@@ -375,11 +375,11 @@
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe-models.js",
-      "revision": "09c901c61bf67558aae5ad818866d20e4538ce75971ed3298661637105052d78"
+      "revision": "7952bec593eed5d705fca43f9f126d5d69e99d44f3be193a02d28673603ae004"
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe.js",
-      "revision": "faa7973f8f7511f54029cfa03c180629dccf3e733d3d74127075deb3ca7f94c1"
+      "revision": "36e5d202a0a550dd7b805fac776b70fb4eb6d77acea7abb57658e3534a081800"
     },
     {
       "path": "./assets/icons/icon-192.png",
