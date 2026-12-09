@@ -1,5 +1,5 @@
 {
-  "version": "684b9d06768341abac26941d815a936dc334ba23ce9572665fc910480f32a115",
+  "version": "6f5e72963f4502b0f5f56380092186dc7938a5b8e99567d7bf4b1b4db89eb2ee",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "2368c6ca9d766299b34c8e46eae677203bf5497a61a47b30ca47283952d6d4d9"
+      "revision": "3b33a6dab07b238ef4691003265da105c28f433c2b3698fcc19137f518046b42"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -338,8 +338,12 @@
       "revision": "9187cea21e664f079bd65037f6e83446dd9077322a3693c7c5280e1dd370a780"
     },
     {
+      "path": "./areas/wardrobe-concert/aria-room.js",
+      "revision": "eec5cf17ac0a99afa1199c23239e12c30061dd26e1bcae5eea329f0aa6ea1720"
+    },
+    {
       "path": "./areas/wardrobe-concert/index.js",
-      "revision": "fc70c1f9e27ec5988f40f85a6730fd1ce9ee4ed6f807a19609c97d4bd4dbf5f7"
+      "revision": "505472af41948452113dbc9d6c931f15c0b71276873ee056362313c90ea00526"
     },
     {
       "path": "./areas/wardrobe-concert/metadata.js",
@@ -347,7 +351,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/outfits.js",
-      "revision": "bc47a4bfee671fc8a66e37dc6cfd24fb6c20948232e5d56a1e30e562aef4b8b3"
+      "revision": "97211802a28e538e5b2d42e3a4a86e6b373e009372f49c48e7d429f16e1aff83"
     },
     {
       "path": "./areas/wardrobe-concert/performers.js",
@@ -359,11 +363,11 @@
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe-models.js",
-      "revision": "40bdc4347a6c7c08f275e4cf15cf583cf039827114313ad27bd4b05b611a5c8d"
+      "revision": "f9b5d4308d6a33b8a525c8da032792dc71a88be5194cfae3b97d2dd4b0e1c855"
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe.js",
-      "revision": "0524ce8e0553787523c06f8800732d26508829b86b43fc8ad1ef5934e39b6642"
+      "revision": "e94765c4be7cb0be229c5e847c690c62ed8360853a704ae19e01bd0218d0e5a1"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -480,6 +484,10 @@
     {
       "path": "./core/humanoid/materials.js",
       "revision": "61e2857b6fd078af84bd6ec0b4fbf9ff561a9b743bfc7aa8ebc986ea9f5f2732"
+    },
+    {
+      "path": "./core/humanoid/pose.js",
+      "revision": "7023bacfcc2fe17eac7a84f6e231b527f6b1754fe02a18f3ba344bd9cd802eb0"
     },
     {
       "path": "./core/humanoid/profile.js",

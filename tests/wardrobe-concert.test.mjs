@@ -122,3 +122,66 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
   assert.equal(fresh.scene.getObjectByName('Nova').getObjectByName('Cherry handbag'), undefined);
   fresh.unload();
 });
+
+test('Aria reference room keeps all ten rack targets reachable and poses after changes', () => {
+  const [{ build }] = area.load().sceneFactories;
+  let reduced = false;
+  const scene = new THREE.Scene();
+  const room = build({ THREE, scene, reducedMotion: () => reduced });
+  const { config, dragTargets, dropZones: [outfitZone] } = room;
+  assert.equal(dragTargets.length, 10);
+  const [shirt,, dress,,, shoes, jacket,,, boots] = dragTargets;
+  const ariasRoot = scene.getObjectByName('Aria');
+  const camera = new THREE.PerspectiveCamera();
+  const width = 960;
+  let height = 540;
+  const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width, height }) };
+  const drag = createDragDrop(THREE, { camera, canvas });
+  camera.position.fromArray(config.position);
+  camera.lookAt(...config.target);
+  camera.updateMatrixWorld();
+  drag.setScene(config.id, dragTargets, [outfitZone]);
+
+  for (const aspect of [4 / 3, 16 / 9, 20 / 9]) {
+    height = width / aspect;
+    camera.aspect = aspect;
+    camera.fov = sceneVerticalFov(aspect, config.framing);
+    camera.updateProjectionMatrix();
+    for (const item of dragTargets) {
+      const screen = item.pickObject.position.clone().project(camera);
+      assert.ok(Math.abs(screen.x) < .88 && Math.abs(screen.y) < .88, item.id);
+      const home = item.object.position.clone();
+      drag.prepare({ clientX: (screen.x + 1) * width / 2, clientY: (1 - screen.y) * height / 2 });
+      assert.ok(drag.move({ clientX: width / 2, clientY: height / 2 }), item.id);
+      assert.ok(item.object.position.distanceTo(home) > .1, item.id);
+      drag.cancel();
+    }
+  }
+
+  outfitZone.onDrop(shirt);
+  const shoulder = ariasRoot.getObjectByName('leftShoulder');
+  const rest = shoulder.rotation.z;
+  room.update(.5);
+  assert.ok(shoulder.rotation.z > rest + .2);
+  room.update(.6);
+  assert.equal(shoulder.rotation.z, rest);
+
+  outfitZone.onDrop(jacket);
+  assert.equal(shirt.object.visible, true);
+  assert.equal(jacket.object.visible, false);
+  outfitZone.onDrop(dress);
+  assert.equal(jacket.object.visible, true);
+  room.tapTargets.find(target => target.id === `return-${dress.id}`).onTap();
+  assert.equal(jacket.object.visible, false, 'removing a dress restores the newer jacket');
+
+  outfitZone.onDrop(shoes);
+  outfitZone.onDrop(boots);
+  assert.equal(shoes.object.visible, true);
+  assert.equal(boots.object.visible, false);
+  reduced = true;
+  outfitZone.onDrop(shirt);
+  const reducedShoulder = ariasRoot.getObjectByName('leftShoulder');
+  room.update(.5);
+  assert.equal(reducedShoulder.rotation.z, rest);
+  room.unload();
+});
