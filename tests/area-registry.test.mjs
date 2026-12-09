@@ -9,6 +9,7 @@ test('the central registry explicitly declares visibility and identifies all pub
   assert.deepEqual(Object.keys(areas).filter(id => isPublicArea(areas, id)), [
     'flower-garden',
     'home-decor',
+    'wardrobe-concert',
   ]);
   assert.equal(hasArea(areas, 'missing'), false);
   assert.equal(hasArea(areas, 'constructor'), false);

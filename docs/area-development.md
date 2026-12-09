@@ -14,3 +14,10 @@ Run `node --test`, `node scripts/generate-area-stats.mjs`, `node scripts/generat
 Rabbit Hill example: the scene composes terrain, local props and actors. `garden-rabbits.js` owns feeding and drag state, `rabbit-hill-rabbit-pose.js` owns scene-specific poses, and `rabbit-hill-carrots.js` builds local produce. The reusable articulated rabbit model remains in `core/objects/rabbits.js`; do not move scene-specific assets into CORE by default.
 
 Statistics aggregate registered scene counts (total, public and hidden) without constructing scene geometry. The stats page exports one selected scene at a time, in factory order, as a standalone Three.js ObjectLoader JSON. `exportArea(id, sceneIndex)` uses zero-based indices, builds only that scene, and disposes its resources after export. The default single-scene API retains the previous filename; explicit selection includes the scene ID.
+
+Wardrobe & Concert shares performer definitions and the Universal Humanoid Rig
+between the dressing rooms and the stage. For the wardrobe phase, fit tops and
+bottoms to the torso/hip and limb joints, mount headwear on `head`, use
+`leftHand` or `rightHand` for carried props, and use the paired ankles or
+`leftFoot`/`rightFoot` sockets for footwear, according to the equipment type.
+Keep outfit assets and fit offsets in the area, without changing the shared rig.

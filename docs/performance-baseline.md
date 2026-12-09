@@ -732,3 +732,12 @@ instead of performing a second tolerant pick. The rotate icon projects
 its corner only on selection, repositioning or viewport resize. Its pin
 stays fixed throughout the quarter-turn sequence, reducing geometry
 projection and DOM updates during rotations.
+
+### Wardrobe & Concert — area foundation
+
+Three dressing rooms use a shared close, full-body camera and the stage uses a
+wider camera. Both opt into narrow-landscape fitting. Each factory builds only
+the active room or stage. Static scenery reuses a box geometry and a local
+material palette and uses Three.js frustum culling. Phase 3A has no per-frame
+cosmetic updates to distance-gate. Measure hardware frame time when wardrobe
+interactions and choreography are added.
