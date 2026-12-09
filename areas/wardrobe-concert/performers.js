@@ -1,3 +1,5 @@
+import { createNpcCostume } from '../../core/humanoid/costume.js';
+import { disposeItem, itemModel } from './wardrobe-models.js';
 import { createHumanoidCharacter } from '../../core/humanoid/character-builder.js';
 
 export const performers = [
@@ -39,13 +41,84 @@ export const performers = [
   },
 ];
 
-export function addPerformer(THREE, scene, { name, wall, accent, ...config }, x = 0) {
-  const character = createHumanoidCharacter({ version: 1, ...config });
+export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...config }, x = 0, initial = {}) {
   const placement = new THREE.Group();
   placement.name = name;
   placement.position.x = x;
   // The shared rig faces +Z. Keep the world transform separate from the joints.
-  placement.add(character.root);
   scene.add(placement);
-  return character;
+  let current;
+
+  function replace(outfit) {
+    const { top, bottom, dress, head, hand, footwear } = outfit;
+    const skirt = !dress && bottom?.style === 'skirt' ? bottom : null;
+    const garment = item => ({ style: item.style, color: item.color, trimColor: item.trimColor });
+    const character = createHumanoidCharacter({
+      version: 1,
+      ...config,
+      body: { ...config.body, handPose: hand ? 'grip' : 'relaxed' },
+      clothing: {
+        top: top ? garment(top) : clothing.top,
+        bottom: dress || skirt
+          ? { style: 'shorts', color: (dress ?? skirt).color }
+          : bottom ? garment(bottom) : clothing.bottom,
+        footwear: footwear ? garment(footwear) : clothing.footwear,
+      },
+    });
+    const accessories = [];
+    let costume;
+    function mount(item, parent) {
+      const model = itemModel(THREE, item);
+      parent.add(model);
+      accessories.push(model);
+      return model;
+    }
+    function release() {
+      costume?.dispose();
+      accessories.forEach(disposeItem);
+      character.dispose();
+    }
+
+    try {
+      if (dress) costume = createNpcCostume(character, {
+        dress: { color: dress.color, trimColor: dress.trimColor, sleeves: false, length: .63 },
+      });
+      if (skirt) {
+        const model = mount(skirt, character.joints.get('hips'));
+        model.position.y = -.12;
+        model.scale.set(1.55, 1.36, 2.3);
+      }
+      if (head) {
+        const model = mount(head, character.sockets.get('head'));
+        if (head.style === 'bow') model.position.set(.073, -.012, .045);
+        else model.position.y = -.026;
+      }
+      if (hand) {
+        const model = mount(hand, character.sockets.get('rightHand'));
+        model.rotation.x = -1.16;
+        model.position.z = .018;
+      }
+    } catch (error) {
+      release();
+      throw error;
+    }
+
+    current?.release();
+    current = { character, release };
+    placement.add(character.root);
+    placement.updateMatrixWorld(true);
+    costume?.update();
+  }
+
+  try {
+    replace(initial);
+  } catch (error) {
+    placement.removeFromParent();
+    throw error;
+  }
+  return {
+    replace,
+    get character() { return current.character; },
+    dispose() { current.release(); },
+  };
 }

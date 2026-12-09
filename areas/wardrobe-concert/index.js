@@ -1,6 +1,11 @@
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { metadata } from './metadata.js';
 import { addPerformer, performers } from './performers.js';
+import { createWardrobe } from './wardrobe.js';
+
+// The game retains its camera across area visits. This keeps plain outfit data
+// for that game only, and gives exporters and fresh games independent looks.
+const outfitsByCamera = new WeakMap();
 
 const roomCamera = {
   position: [0, 1.49, 3.6],
@@ -34,7 +39,7 @@ function sceneShell({ THREE, scene }, background, groundColor, floorY = 0) {
   return panel;
 }
 
-function wardrobeRoom(context, descriptor, performer) {
+function wardrobeRoom(context, descriptor, performer, outfits) {
   const { THREE, scene } = context;
   const { wall, accent } = performer;
   const panel = sceneShell(context, wall, 0xeae0d5);
@@ -42,7 +47,7 @@ function wardrobeRoom(context, descriptor, performer) {
   panel(0xfff0e2, [18, .11, .09], [0, .055, -1.6]);
   panel(accent, [1.13, .018, .89], [0, -.008, .01]);
 
-  // Open cabinet bays flank the performer and leave room for future drag targets.
+  // Open cabinet bays flank the performer and keep the center clear for drops.
   for (const x of [-1.33, 1.33]) {
     panel(accent, [.84, 1.99, .08], [x, 1.02, -.91]);
     for (const side of [-1, 1]) {
@@ -55,12 +60,13 @@ function wardrobeRoom(context, descriptor, performer) {
   panel(0xfad48b, [.79, .035, .035], [-1.33, 1.77, -.58]);
   panel(0xfff0e2, [.84, .07, .51], [1.33, 1.18, -.67]);
 
-  const actor = addPerformer(THREE, scene, performer);
+  const actor = addPerformer(THREE, scene, performer, 0, outfits.get(performer.id));
+  const wardrobe = createWardrobe(context, descriptor.id, performer, actor, outfits);
   return createSceneTemplate({ ...descriptor, ...roomCamera, renderScene: scene, ground: () => 0 })
-    .complete({ unload: actor.dispose });
+    .complete({ ...wardrobe, unload: actor.dispose });
 }
 
-function concertStage(context, descriptor) {
+function concertStage(context, descriptor, outfits) {
   const { THREE, scene } = context;
   const panel = sceneShell(context, 0x36254f, 0x302641, -.39);
   panel(0x695186, [10, .39, 4.6], [0, -.195, -.55]);
@@ -77,20 +83,26 @@ function concertStage(context, descriptor) {
     panel(accent, [.095, 3.4, .045], [x, 1.9, -2.78]).rotation.z = (index - 1) * -.27;
   });
 
-  const actors = performers.map((performer, index) => addPerformer(THREE, scene, performer, (index - 1) * 1.65));
+  const actors = performers.map((performer, index) =>
+    addPerformer(THREE, scene, performer, (index - 1) * 1.65, outfits.get(performer.id)));
   return createSceneTemplate({ ...descriptor, ...stageCamera, renderScene: scene, ground: () => 0 })
     .complete({ unload: () => actors.forEach(actor => actor.dispose()) });
 }
 
 export default {
   ...metadata,
-  load() {
+  load({ camera } = {}) {
+    let outfits = camera && outfitsByCamera.get(camera);
+    if (!outfits) {
+      outfits = new Map();
+      if (camera) outfitsByCamera.set(camera, outfits);
+    }
     return {
       sceneFactories: metadata.scenes.map((descriptor, index) => ({
         id: descriptor.id,
         build: context => index < performers.length
-          ? wardrobeRoom(context, descriptor, performers[index])
-          : concertStage(context, descriptor),
+          ? wardrobeRoom(context, descriptor, performers[index], outfits)
+          : concertStage(context, descriptor, outfits),
       })),
     };
   },

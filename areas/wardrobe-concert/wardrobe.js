@@ -1,0 +1,117 @@
+import { isWorn, wardrobeItems, withWardrobeItem } from './outfits.js';
+import { itemModel } from './wardrobe-models.js';
+
+const displayPositions = [
+  [-1.63, 1.43, -.43], [-1.33, 1.43, -.43], [-1.03, 1.4, -.43],
+  [1.33, 1.49, -.51], [1.33, .82, -.48], [1.33, .52, -.51],
+];
+
+const regions = {
+  top: [.70, .40, 1.24, 0],
+  bottom: [.62, .60, .66, 0],
+  dress: [.71, .91, 1.03, 0],
+  head: [.46, .39, 1.62, 0],
+  hand: [.26, .33, .86, -.25],
+  footwear: [.62, .23, .14, 0],
+};
+
+export function createWardrobe({ THREE, scene, reducedMotion }, sceneId, performer, actor, outfits) {
+  const items = wardrobeItems(performer);
+  let outfit = outfits.get(performer.id) ?? {};
+  const targetMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  const target = new THREE.Mesh(new THREE.BoxGeometry(.83, 1.89, .41), targetMaterial);
+  target.position.y = .95;
+  scene.add(target);
+
+  const outlineBox = new THREE.BoxGeometry(1, 1, 1);
+  const highlight = new THREE.LineSegments(new THREE.EdgesGeometry(outlineBox),
+    new THREE.LineBasicMaterial({ color: 0xffdb74, depthTest: false }));
+  outlineBox.dispose();
+  highlight.visible = false;
+  highlight.renderOrder = 1;
+  scene.add(highlight);
+
+  const hangerMaterial = new THREE.MeshStandardMaterial({ color: 0xfad48b, flatShading: true });
+  const hangerGeometry = new THREE.CylinderGeometry(.011, .011, .20, 6);
+  const hitGeometry = new THREE.BoxGeometry(.28, 1, .30);
+  const chipGeometry = new THREE.SphereGeometry(.08, 10, 6);
+  const checkGeometry = new THREE.BoxGeometry(.078, .016, .014);
+  const chipMaterial = new THREE.MeshStandardMaterial({ color: performer.accent, flatShading: true });
+  const checkMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const dragTargets = items.map((item, index) => {
+    const object = itemModel(THREE, item);
+    object.position.fromArray(displayPositions[index]);
+    if (index < 3) {
+      const hanger = new THREE.Mesh(hangerGeometry, hangerMaterial);
+      hanger.position.set(object.position.x, 1.65, -.57);
+      scene.add(hanger);
+      object.scale.setScalar(.8);
+    }
+    const hit = new THREE.Mesh(hitGeometry, targetMaterial);
+    const bounds = new THREE.Box3().setFromObject(object);
+    bounds.getCenter(hit.position);
+    hit.scale.y = Math.max(.18, bounds.max.y - bounds.min.y + .025);
+    const chip = new THREE.Mesh(chipGeometry, chipMaterial);
+    chip.position.copy(hit.position);
+    chip.position.z = -.43;
+    for (const [x, y, angle, scale] of [[-.023, -.008, -.76, .6], [.022, .006, .84, 1]]) {
+      const line = new THREE.Mesh(checkGeometry, checkMaterial);
+      line.position.set(x, y, .076);
+      line.rotation.z = angle;
+      line.scale.x = scale;
+      chip.add(line);
+    }
+    scene.add(object, hit, chip);
+    return {
+      id: item.id, sceneId, object, pickObject: hit, item, chip,
+      guideGesture: 'drag', guideDestination: target,
+      onDragState(active) {
+        const [width, height, y, x] = regions[item.slot];
+        highlight.scale.set(width, height, .27);
+        highlight.position.set(x, y, .13);
+        highlight.visible = active;
+      },
+    };
+  });
+
+  function refreshShelf() {
+    for (const entry of dragTargets) {
+      entry.chip.visible = isWorn(outfit, entry.item);
+      entry.object.visible = entry.pickObject.visible = !entry.chip.visible;
+    }
+  }
+  refreshShelf();
+
+  let reaction = 0;
+  function changeItem(item) {
+    const next = withWardrobeItem(outfit, item);
+    actor.replace(next);
+    outfit = next;
+    outfits.set(performer.id, next);
+    refreshShelf();
+    reaction = reducedMotion?.() ? 0 : .48;
+    return true;
+  }
+  const dropZone = {
+    id: `${sceneId}-performer`, sceneId, object: target,
+    accepts: entry => dragTargets.includes(entry) && entry.object.visible,
+    onDrop: entry => changeItem(entry.item),
+  };
+
+  return {
+    dragTargets,
+    dropZones: [dropZone],
+    tapTargets: dragTargets.map(({ item, chip }) => ({
+      id: `return-${item.id}`, sceneId, object: chip, guide: false,
+      onTap: () => changeItem(item),
+    })),
+    tapGuide: true,
+    update(dt) {
+      if (!reaction) return;
+      reaction = Math.max(0, reaction - dt);
+      const head = actor.character.joints.get('head');
+      // A short nod from the rest pose, ending at the exact starting angle.
+      head.rotation.x = .20 * Math.sin(Math.PI * reaction / .48);
+    },
+  };
+}

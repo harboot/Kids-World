@@ -1,5 +1,5 @@
 {
-  "version": "c97e201870747472e845323dcfc178e13f89ab92033d413230fad4baa1ad823a",
+  "version": "684b9d06768341abac26941d815a936dc334ba23ce9572665fc910480f32a115",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b214105f0abd0d54dc5aa2858c8f2850186c7019a777f9a9ddaa8036f10a46b6"
+      "revision": "2368c6ca9d766299b34c8e46eae677203bf5497a61a47b30ca47283952d6d4d9"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -339,19 +339,31 @@
     },
     {
       "path": "./areas/wardrobe-concert/index.js",
-      "revision": "87c399bf5f58cd45fe4cb135b384ae3a63e088740b88fce41ef00913e46fdf64"
+      "revision": "fc70c1f9e27ec5988f40f85a6730fd1ce9ee4ed6f807a19609c97d4bd4dbf5f7"
     },
     {
       "path": "./areas/wardrobe-concert/metadata.js",
       "revision": "4bbb7f72560f7555b34f5c2fb734586b001618468e7c2542553c8a483f14d5e5"
     },
     {
+      "path": "./areas/wardrobe-concert/outfits.js",
+      "revision": "bc47a4bfee671fc8a66e37dc6cfd24fb6c20948232e5d56a1e30e562aef4b8b3"
+    },
+    {
       "path": "./areas/wardrobe-concert/performers.js",
-      "revision": "f4ef371c9353bf6253001fe48e36b27fdfc9863a95fb27e65e5381b60b64b9ce"
+      "revision": "a276793422f3485f7f8e9709199d48503dce15eaf4f5ede8c251431cfdd7cfc0"
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe-concert.jpg",
       "revision": "5d28145b5b79c0fec0968bf5a8caf209ded882d559cf86ec6984081e60f14324"
+    },
+    {
+      "path": "./areas/wardrobe-concert/wardrobe-models.js",
+      "revision": "40bdc4347a6c7c08f275e4cf15cf583cf039827114313ad27bd4b05b611a5c8d"
+    },
+    {
+      "path": "./areas/wardrobe-concert/wardrobe.js",
+      "revision": "0524ce8e0553787523c06f8800732d26508829b86b43fc8ad1ef5934e39b6642"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -434,12 +446,32 @@
       "revision": "db6ab5a364eb025f44ed0644ce4459548d4c5a7e74c2fb476267d2d9e81392c4"
     },
     {
+      "path": "./core/humanoid/costume.js",
+      "revision": "106fe04d53d5a963914987708ce74a355c14913d8339beaa33f0e3b9548954f1"
+    },
+    {
+      "path": "./core/humanoid/equipment-visibility.js",
+      "revision": "bb2c122e1ba2198991459b034b4dcc92dcd0137672a0f55a4e546adc2d8ceacd"
+    },
+    {
+      "path": "./core/humanoid/equipment.js",
+      "revision": "0acce1520aac2f0009d7941294a9556a73705d4e15a82de02dffbc5041dc828d"
+    },
+    {
+      "path": "./core/humanoid/garment.js",
+      "revision": "4fa70c2d656118404fc89c9526ba13630ce3515235bab71447ff819b653d389e"
+    },
+    {
       "path": "./core/humanoid/geometry.js",
       "revision": "1f3a41927bb3df2d449d6cd263d12d270216acf12b769fc29607f915d44fff8d"
     },
     {
       "path": "./core/humanoid/head.js",
       "revision": "e7711addd49dd73dc762b81bdedc6308e0b9ae98c78b99d83b8fc7372ff3db44"
+    },
+    {
+      "path": "./core/humanoid/headwear.js",
+      "revision": "34825b72d5a77cb731b8d9e6e9ad240d90ef1f7edd389c185ee2071e301236de"
     },
     {
       "path": "./core/humanoid/ik.js",
@@ -906,22 +938,6 @@
     {
       "path": "./core/humanoid/animation.js",
       "revision": "211c4a65119da70343842bf2ff1590cb03f20220b87a92136a7ab973d347d78d"
-    },
-    {
-      "path": "./core/humanoid/equipment-visibility.js",
-      "revision": "bb2c122e1ba2198991459b034b4dcc92dcd0137672a0f55a4e546adc2d8ceacd"
-    },
-    {
-      "path": "./core/humanoid/equipment.js",
-      "revision": "0acce1520aac2f0009d7941294a9556a73705d4e15a82de02dffbc5041dc828d"
-    },
-    {
-      "path": "./core/humanoid/garment.js",
-      "revision": "4fa70c2d656118404fc89c9526ba13630ce3515235bab71447ff819b653d389e"
-    },
-    {
-      "path": "./core/humanoid/headwear.js",
-      "revision": "34825b72d5a77cb731b8d9e6e9ad240d90ef1f7edd389c185ee2071e301236de"
     },
     {
       "path": "./move.html",
