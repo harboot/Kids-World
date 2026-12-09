@@ -1,8 +1,8 @@
+import { createWallPaint, roomWallPalette } from '../../core/room/wall-paint.js';
 import { createStorageChestActivities } from './storage-chest-activities.js';
 import { createStorageResidents } from './storage-residents.js';
 import { createBathroomFurniture } from './bathroom-furniture.js';
 import { createWallMount } from '../../core/room/wall-mount.js';
-import { getQueueIndex } from '../../core/scene-state.js';
 import { createObjectPlacement } from '../../core/object-placement.js';
 import { createRoomCameras } from '../../core/room/cctv.js';
 import { addStorageRackPlacement, createStorageFurniture } from './storage-furniture.js';
@@ -34,10 +34,10 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   const geometry = new THREE.BoxGeometry();
   const finishes = new Map();
   function box(name, color, size, position) {
-    if (!finishes.has(color)) {
+    if (typeof color === 'number' && !finishes.has(color)) {
       finishes.set(color, new THREE.MeshStandardMaterial({ color, flatShading: true }));
     }
-    const mesh = new THREE.Mesh(geometry, finishes.get(color));
+    const mesh = new THREE.Mesh(geometry, typeof color === 'number' ? finishes.get(color) : color);
     mesh.name = name;
     mesh.scale.set(...size);
     mesh.position.set(...position);
@@ -45,6 +45,20 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
     return mesh;
   }
   box('Raised foundation', 0xa46f56, [width + .44, .36, depth + .44], [0, -.25, 0]);
+
+  const paintedWalls = new Map();
+  function addWall(id, initialColor) {
+    const group = new THREE.Group();
+    group.name = id;
+    shell.add(group);
+    const finish = createWallPaint(THREE, [initialColor, ...roomWallPalette.slice(1)]);
+    paintedWalls.set(id, { group, finish });
+    return { group, paint: finish.paint };
+  }
+  const storageRear = addWall('storage-rear-wall-color', 0xe6cfb3);
+  const storageSide = addWall('storage-side-wall-color', 0xe6cfb3);
+  const bathroomRear = addWall('bathroom-rear-wall-color', 0xcfe3df);
+  const dividerWall = addWall('divider-wall-color', 0xe0dacf);
 
   function buildRoom({ name, left, right, wall, floor, tile, frame, vent }) {
     const span = right - left;
@@ -66,8 +80,8 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
       }
       shell.add(tiles);
     }
-    const rearPanel = (label, x0, x1, y0, y1) => box(label, wall,
-      [x1 - x0, y1 - y0, wallThickness], [(x0 + x1) / 2, (y0 + y1) / 2, -halfDepth - wallThickness / 2]);
+    const rearPanel = (label, x0, x1, y0, y1) => wall.group.add(box(label, wall.paint,
+      [x1 - x0, y1 - y0, wallThickness], [(x0 + x1) / 2, (y0 + y1) / 2, -halfDepth - wallThickness / 2]));
     if (vent) {
       const x0 = vent.x - vent.size / 2, x1 = vent.x + vent.size / 2;
       const y0 = vent.y - vent.size / 2, y1 = vent.y + vent.size / 2;
@@ -95,17 +109,18 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   }
 
   const storageFloor = buildRoom({
-    name: 'Storage', left: -halfWidth, right: dividerX, wall: 0xe6cfb3, floor: 0xdbb895, frame: 0x99775d,
+    name: 'Storage', left: -halfWidth, right: dividerX, wall: storageRear, floor: 0xdbb895, frame: 0x99775d,
   });
   const bathroomFloor = buildRoom({
-    name: 'Bathroom', left: dividerX, right: halfWidth, wall: 0xcfe3df, floor: 0xa9c4bf,
+    name: 'Bathroom', left: dividerX, right: halfWidth, wall: bathroomRear, floor: 0xa9c4bf,
     tile: 0xddebe7, frame: 0x668b86, vent: exhaust,
   });
-  box('Storage side wall', 0xe6cfb3, [wallThickness, wallHeight, depth + wallThickness],
-    [-halfWidth - wallThickness / 2, wallHeight / 2, -wallThickness / 2]);
+  storageSide.group.add(box('Storage side wall', storageSide.paint, [wallThickness, wallHeight, depth + wallThickness],
+    [-halfWidth - wallThickness / 2, wallHeight / 2, -wallThickness / 2]));
   // A cutaway divider keeps the back and floor of both rooms visible from above.
   const dividerHeight = 1.46;
-  const divider = box('Room divider', 0xe0dacf, [wallThickness, dividerHeight, depth], [dividerX, dividerHeight / 2, 0]);
+  const divider = box('Room divider', dividerWall.paint, [wallThickness, dividerHeight, depth], [dividerX, dividerHeight / 2, 0]);
+  dividerWall.group.add(divider);
   box('Divider cap', 0xfff1dd, [wallThickness + .045, .065, depth], [dividerX, dividerHeight + .0325, 0]);
 
   const enclosure = new THREE.Group();
@@ -117,7 +132,7 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   const frontZ = halfDepth + wallThickness / 2;
   const wingWidth = (storageWidth - doorWidth) / 2;
   enclosure.add(
-    box('Storage CCTV wall above door', 0xe6cfb3, [doorWidth, wallHeight - doorHeight, wallThickness],
+    box('Storage CCTV wall above door', storageRear.paint, [doorWidth, wallHeight - doorHeight, wallThickness],
       [storageCenter, (wallHeight + doorHeight) / 2, frontZ]),
     box('Storage CCTV solid door', 0xb88662, [doorWidth - .10, doorHeight, .10],
       [storageCenter, doorHeight / 2, halfDepth + .035]),
@@ -127,14 +142,14 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
       [storageCenter + .43, 1.02, halfDepth - .051]),
     box('Storage CCTV door header', 0xf4e1c7, [doorWidth + .10, .075, .10],
       [storageCenter, doorHeight, halfDepth - .02]),
-    box('Storage CCTV upper divider', 0xe0dacf, [wallThickness, wallHeight - dividerHeight, depth],
+    box('Storage CCTV upper divider', dividerWall.paint, [wallThickness, wallHeight - dividerHeight, depth],
       [dividerX, (dividerHeight + wallHeight) / 2, 0]),
     box('Storage CCTV ceiling', 0xf6e9d7, [storageWidth, .12, depth],
       [storageCenter, wallHeight + .06, 0]),
   );
   for (const direction of [-1, 1]) {
     enclosure.add(
-      box('Storage CCTV front wall', 0xe6cfb3, [wingWidth, wallHeight, wallThickness],
+      box('Storage CCTV front wall', storageRear.paint, [wingWidth, wallHeight, wallThickness],
         [storageCenter + direction * (doorWidth + wingWidth) / 2, wallHeight / 2, frontZ]),
       box('Storage CCTV door jamb', 0xf4e1c7, [.068, doorHeight, .10],
         [storageCenter + direction * (doorWidth - .06) / 2, doorHeight / 2, halfDepth - .02]),
@@ -232,15 +247,19 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
       mount: [-5.38, 2.92, -halfDepth], eye: [-5.35, 2.84, -2.98], target: [-2.4, .68, .65],
     }],
   });
+  const wallTaps = [...paintedWalls].map(([id, { group, finish }]) => ({
+    id, object: group, sceneId: template.config.id, onTap: finish.cycle,
+  }));
   const result = template.complete({
     inventory: { order: [...furniture.inventory.order, ...bathroom.inventory.order] },
-    tapTargets: [...furniture.tapTargets, ...chestActivities.tapTargets, ...bathroom.tapTargets, ...cctv],
+    tapTargets: [...furniture.tapTargets, ...chestActivities.tapTargets, ...bathroom.tapTargets, ...wallTaps, ...cctv],
     dragTargets: [...furniture.dragTargets, ...bathroom.dragTargets, ...wall.dragTargets],
     dropZones: [...furniture.dropZones, ...bathroom.dropZones, ...wall.dropZones],
     tapGuide: true,
     captureState: () => ({
       storage: furniture.captureState(), bathroom: bathroom.captureState(), residents: residents.captureState(),
       chestDust: chestActivities.captureState(),
+      wallPaint: Object.fromEntries([...paintedWalls].map(([id, { finish }]) => [id, finish.index])),
     }),
     restoreState(state) {
       furniture.restoreState(state?.storage);
@@ -248,6 +267,7 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
       racks.restore();
       residents.restoreState(state?.residents);
       chestActivities.restoreState(state?.chestDust);
+      for (const [id, { finish }] of paintedWalls) finish.setColor(state?.wallPaint?.[id]);
     },
     update(dt, viewer) {
       racks.sync();
@@ -260,7 +280,6 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
         : THREE.MathUtils.lerp(doorHinge.rotation.y, doorAngle, 1 - Math.exp(-dt * 10));
       enclosure.visible = isSceneRide();
       wireframe.visible = !enclosure.visible;
-      wall.showMount(enclosure.visible ? null : result.objectQueue[getQueueIndex(result.objectQueue)]?.id);
     },
   });
   const racks = addStorageRackPlacement(THREE, scene, floor, furniture, result);

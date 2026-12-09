@@ -1,3 +1,5 @@
+import { createWallMount } from '../core/room/wall-mount.js';
+import { createDragDrop } from '../core/drag-drop.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
@@ -134,4 +136,71 @@ test('ordered drag targets use existing scene drop zones and reject invalid conf
   assert.equal(q.current.id,'a');
   assert.throws(()=>createObjectQueueFromDragTargets({...options,order:['missing']}),TypeError);
   assert.throws(()=>createObjectQueueFromDragTargets({...options,order:['a','a']}),TypeError);
+});
+
+test('wall outlines are visible only during box drags or drags of mounted objects', () => {
+  const scene = new THREE.Scene();
+  const walls = createWallMount(THREE, { scene, sceneId: 'room', planeZ: 0 });
+  walls.mount({
+    id: 'mirror', name: 'Mirror', horizontal: 0, height: 0, span: 1, vertical: 1,
+    build(root) {
+      walls.block(root, 'Glass', 0xb9cedd, [0, 0, .02], [.4, .4, .03]);
+      return () => {};
+    },
+  });
+  const { queue, dragTargets, dropZones } = walls.complete();
+  const outline = scene.getObjectByName('Mirror placement outline');
+  const nodes = new Map();
+  class Element extends EventTarget {
+    width = 1;
+    height = 1;
+    style = {};
+    setAttribute() {}
+  }
+  const game = { querySelector(id) {
+    if (!nodes.has(id)) nodes.set(id, new Element());
+    return nodes.get(id);
+  } };
+  const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 450 }) };
+  const camera = new THREE.PerspectiveCamera(45, 800 / 450, .1, 20);
+  camera.position.set(0, 0, 5);
+  camera.lookAt(0, 0, 0);
+  const view = {
+    requestObjectPreview(_, preview) { preview.width = 192; },
+    cancelObjectPreview() {},
+    invalidate() {},
+  };
+  const panel = createObjectQueuePanel(THREE, { game, canvas, camera, view, enabled: () => true });
+  panel.mount(queue);
+  const box = game.querySelector('#object-queue');
+  function pointer(type, x, y) {
+    box.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), {
+      pointerId: 1, button: 0, isPrimary: true, clientX: x, clientY: y,
+    }));
+  }
+  assert.equal(outline.visible, false);
+  pointer('pointerdown', 50, 410);
+  assert.equal(outline.visible, false);
+  pointer('pointermove', 400, 225);
+  assert.equal(outline.visible, true);
+  pointer('pointercancel', 400, 225);
+  assert.equal(outline.visible, false);
+  pointer('pointerdown', 50, 410);
+  pointer('pointermove', 400, 225);
+  pointer('pointerup', 400, 225);
+  assert.equal(outline.visible, false);
+  assert.equal(queue[0].object.visible, true);
+
+  const drag = createDragDrop(THREE, { canvas, camera });
+  drag.setScene('room', dragTargets, dropZones);
+  const origin = { clientX: 400, clientY: 225, pointerType: 'mouse' };
+  const moved = { ...origin, clientX: 450 };
+  drag.prepare(origin);
+  assert.equal(outline.visible, false);
+  drag.move(moved);
+  assert.equal(outline.visible, true);
+  drag.finish(moved);
+  assert.equal(outline.visible, false);
+  assert.ok(queue[0].object.position.x > .1);
+  panel.dispose();
 });

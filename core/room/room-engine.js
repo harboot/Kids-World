@@ -1,8 +1,10 @@
+import { createWallPaint, roomWallPalette } from './wall-paint.js';
+
 // Shared rectangular dollhouse shell. Scene-specific lighting and gameplay stay with the caller.
 export function createRoomEngine(THREE, {
   scene, name = 'Room shell', width = 9, depth = 6, wallHeight = 3.25,
   wallThickness = 0.18, floorInset = 0.1,
-  wallPalette = [0xf1e1c9, 0xaabfa7, 0xe5bdc6, 0xb9cedd, 0xcdc4e0],
+  wallPalette = roomWallPalette,
   floorPalette = [0xd3a781, 0xc99a73, 0xd7ad89, 0xcda17a, 0xd0a482],
   initialPaint = [0, 1], trim = 0xf7e9d3,
   windowX = 1.40, windowWidth = 2.55, sill = 1.18, header = 2.66,
@@ -71,19 +73,8 @@ export function createRoomEngine(THREE, {
     const group = new THREE.Group();
     group.name = name;
     room.add(group);
-    const paint = new THREE.MeshStandardMaterial({ flatShading: true, color: wallPalette[initialColor] });
-    let index = initialColor;
-    function setColor(next) {
-      index = Number.isInteger(next) && next >= 0 && next < wallPalette.length ? next : initialColor;
-      paint.color.setHex(wallPalette[index]);
-    }
-    return {
-      group, paint,
-      get index() { return index; },
-      setColor,
-      cycle() { setColor((index + 1) % wallPalette.length); },
-      add(panel) { group.add(panel); },
-    };
+    const finish = createWallPaint(THREE, wallPalette, initialColor);
+    return Object.assign(finish, { group, add(panel) { group.add(panel); } });
   }
   const rearZ = -halfDepth - wallThickness / 2;
   const leftX = -halfWidth - wallThickness / 2;

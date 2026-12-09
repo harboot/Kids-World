@@ -5,7 +5,6 @@ import { createRoomCameras } from '../../core/room/cctv.js';
 import { createKitchenResidents } from './kitchen-residents.js';
 import { createObjectPlacement } from '../../core/object-placement.js';
 import { createWallMount } from '../../core/room/wall-mount.js';
-import { getQueueIndex } from '../../core/scene-state.js';
 import { buildSpiceShelf, createKitchenFurniture } from './kitchen-furniture.js';
 import { createRoomEngine } from '../../core/room/room-engine.js';
 import { createRoomSurroundings } from '../../core/room/room-surroundings.js';
@@ -98,7 +97,6 @@ export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue, s
       residents.update(dt, viewer);
       spill.update(dt);
       room.setEnclosed(isSceneRide());
-      wall.showMount(room.enclosure.visible ? null : objectQueue[getQueueIndex(objectQueue)]?.id);
     },
   });
   const objectQueue = [

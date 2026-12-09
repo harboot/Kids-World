@@ -62,6 +62,7 @@ export function createDragDrop(THREE, { canvas, camera, invalidate = () => {}, o
         offset.copy(origin).sub(grab);
       }
       target.onDragState?.(true);
+      invalidate();
     }
     if (!drag) return false;
     const b = bounds();

@@ -359,12 +359,12 @@ test('wall pieces stay in the box until mounted, and the window glass and curtai
   assert.equal(window.id, 'curtains');
   assert.equal(window.object.visible, false);
   assert.equal(window.requireSurfaceHit, true);
-  assert.equal(scene.getObjectByName('Window and curtains placement outline').visible, true);
+  assert.equal(scene.getObjectByName('Window and curtains placement outline').visible, false);
   assert.equal(queue.place(window, { point: new THREE.Vector3(0, 0, 0) }), false);
   assert.ok(queue.place(window, { point: homes[1] }));
   room.update(1 / 60);
   assert.equal(scene.getObjectByName('Window and curtains placement outline').visible, false);
-  assert.equal(scene.getObjectByName('Landscape Painting placement outline').visible, true);
+  assert.equal(scene.getObjectByName('Landscape Painting placement outline').visible, false);
   const glass = window.object.getObjectByName('Window glass');
   assert.ok(glass.material.transparent);
   assert.ok(glass.material.opacity < 0.2);

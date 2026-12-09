@@ -1,6 +1,5 @@
 import { createObjectPlacement } from '../object-placement.js';
 import { createSceneTemplate } from '../scene-template.js';
-import { getQueueIndex } from '../scene-state.js';
 import { createRoomSurroundings } from './room-surroundings.js';
 import { createRoomEngine } from './room-engine.js';
 
@@ -38,7 +37,6 @@ export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, i
     tapGuide: true,
     update(dt, viewer) {
       room.setEnclosed(isSceneRide());
-      walls.showMount(enclosure.visible ? null : objectQueue[getQueueIndex(objectQueue)]?.id);
       furniture.update(dt);
       residents?.update(dt, viewer);
     },
