@@ -1,5 +1,5 @@
 {
-  "version": "755a8d235085ea4f84158011064e3d9027271ef90605a3a3164ceb1fbc73bc9a",
+  "version": "13c61aab2049699c19a725255d9abede740dc79eaf26379506850f401dd70373",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "2682c3b322065714d0ac39dc4a8417b84f001f62f478c5ed5568faac5e72bfae"
+      "revision": "f1b6e1f928b9566132c8c9e0578995851258eb8139f39586e514898ae231ee47"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -226,6 +226,10 @@
       "revision": "8071603b46f9580120f3966d3b8f794050379dce91f98eb4a5e7a0dc43de223f"
     },
     {
+      "path": "./areas/home-decor/broom.js",
+      "revision": "f8438ca259f7ce445538c97da3a09153b1472b5e06924224a8f687f07dabf5f7"
+    },
+    {
       "path": "./areas/home-decor/cozy-bedroom-scene.js",
       "revision": "a7a0412935ca59beff159b2bbb077f3ca601aa152b692aeeac6558ffca7ba8c6"
     },
@@ -255,7 +259,7 @@
     },
     {
       "path": "./areas/home-decor/kitchen-furniture.js",
-      "revision": "9824511a7c2f5e525537efc42d2464136f3100c2bc95d81ee318cc6778235231"
+      "revision": "52484c6beabae4f9bc9358fa3751945d998d2adb5038b3cf7afd801fe62164aa"
     },
     {
       "path": "./areas/home-decor/kitchen-idle.js",
@@ -303,7 +307,11 @@
     },
     {
       "path": "./areas/home-decor/storage-bathroom-scene.js",
-      "revision": "757eaf91167147473c30d06ce26aababfc11fc35b424b08f8dc51bb2b0ab004e"
+      "revision": "98c276973cc61a311d536f7e468f15ba19b02ada1f9a887a7def3c6a54e70d88"
+    },
+    {
+      "path": "./areas/home-decor/storage-furniture.js",
+      "revision": "6a9de224a8447a302d3cb56862f4c87eeb27f783cfd3573d877e6c0b0b4b7a92"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -551,7 +559,7 @@
     },
     {
       "path": "./core/room/furniture-placement.js",
-      "revision": "2edab9254f315214c415b745061d3c8d9ee08257b7bd0529638d60a7f757fbd3"
+      "revision": "4aedbea09168986919912b06274c6eba2062ad54944bae830f8ad3f601cbca3e"
     },
     {
       "path": "./core/room/resident-animations.js",

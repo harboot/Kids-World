@@ -45,7 +45,7 @@ test('Storage & Bathroom shows both rooms and their open front doorways in lands
   const bathroomFloor = shell.getObjectByName('Bathroom floor');
   assert.equal(storageFloor.scale.x / (storageFloor.scale.x + bathroomFloor.scale.x), .6);
   assert.ok(shell.getObjectByName('Room divider'));
-  assert.deepEqual([...tapTargets, ...dragTargets], []);
+  assert.ok([...tapTargets, ...dragTargets].every(({ object }) => !object.name.includes('wireframe')));
 
   const doorPoints = ['Storage', 'Bathroom'].flatMap(name => {
     const door = shell.getObjectByName(name + ' front wireframe doorway');
