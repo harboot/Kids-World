@@ -139,16 +139,16 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
   fresh.unload();
 });
 
-test('Aria reference room keeps all twenty-three rack targets reachable and poses after changes', () => {
+test('Aria reference room keeps all twenty-four rack targets reachable and poses after changes', () => {
   const [{ build }] = area.load().sceneFactories;
   let reduced = false;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera();
   const room = build({ THREE, scene, camera, reducedMotion: () => reduced });
   const { config, dragTargets, dropZones: [outfitZone] } = room;
-  assert.equal(dragTargets.length, 23);
+  assert.equal(dragTargets.length, 24);
   for (const slot of ['head', 'hand', 'footwear']) assert.equal(dragTargets.filter(entry => entry.item.slot === slot).length, 4);
-  for (const slot of ['top', 'bottom']) assert.equal(dragTargets.filter(entry => entry.item.slot === slot).length, 5);
+  for (const [slot, count] of [['top', 6], ['bottom', 5]]) assert.equal(dragTargets.filter(entry => entry.item.slot === slot).length, count);
   const [shirt,, dress,,, shoes, jacket,,, boots] = dragTargets;
   const ariasRoot = scene.getObjectByName('Aria');
   const guide = scene.getObjectByName('Wardrobe placement guide');
@@ -447,10 +447,10 @@ test('Nova and Luma have the full wardrobe controls, color, audio and Photo beha
     const actor = scene.getObjectByName(name);
     const controls = room.tapTargets.filter(entry => entry.id.startsWith(`${id}-action-`));
     assert.equal(controls.length, 6);
-    assert.equal(room.dragTargets.length, 23);
-    assert.equal(new Set(room.dragTargets.map(entry => entry.id)).size, 23);
+    assert.equal(room.dragTargets.length, 24);
+    assert.equal(new Set(room.dragTargets.map(entry => entry.id)).size, 24);
     assert.ok(room.music.bars.length);
-    for (const [slot, count] of [['top', 5], ['bottom', 5], ['dress', 1], ['head', 4], ['hand', 4], ['footwear', 4]]) {
+    for (const [slot, count] of [['top', 6], ['bottom', 5], ['dress', 1], ['head', 4], ['hand', 4], ['footwear', 4]]) {
       assert.equal(room.dragTargets.filter(entry => entry.item.slot === slot).length, count);
     }
 
@@ -951,5 +951,27 @@ test('the last two concert props pop bubbles and cycle a persistent Encore displ
     .every(target => !target.object.visible));
   revisit.unload();
   queue.close();
+  stage.unload();
+});
+
+test('the layered stage top fits all three performers and recolors only the jacket', () => {
+  const { sceneFactories } = area.load();
+  for (const [index, id, name] of [[0, 'aria', 'Aria'], [1, 'nova', 'Nova'], [2, 'luma', 'Luma']]) {
+    const room = sceneFactories[index].build({ THREE, scene: new THREE.Scene() });
+    const item = room.dragTargets.find(target => target.id === `${id}-stage-jacket`);
+    assert.ok(room.dropZones[0].onDrop(item));
+    const actor = room.scene.getObjectByName(name);
+    const color = part => actor.getObjectByName(part).material.color.getHex();
+    const jacket = color('Open jacket shell');
+    const white = color('White crop tee');
+    room.tapTargets.find(target => target.id === 'color-top').onTap();
+    assert.notEqual(color('Open jacket shell'), jacket);
+    assert.equal(color('White crop tee'), white);
+    room.unload();
+  }
+  const stage = sceneFactories[3].build({ THREE, scene: new THREE.Scene() });
+  for (const name of ['Aria', 'Nova', 'Luma']) {
+    assert.ok(stage.scene.getObjectByName(name).getObjectByName('Open jacket shell'));
+  }
   stage.unload();
 });

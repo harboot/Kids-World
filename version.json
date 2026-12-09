@@ -1,5 +1,5 @@
 {
-  "version": "53f83b2ad0ee594447baa534af47cedfdfc8695661ff1aad8917dc4164df6dc0",
+  "version": "c078d90f8bb6d637ccff6d1002948335b11bdb1af049c21ce3fc1f23d99ab8ec",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "a4208a7d96b0bd7efe7a434b5b7670eebbbe967e113b44d3dcd2ac82e30443de"
+      "revision": "8ebe6597e87c709aedba606ed63a5c1ef552b96958a285b461cc4707646839bf"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -375,7 +375,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/dressing-room.js",
-      "revision": "2c41da09440bf3e25a8e5cf5052a428cdc3a35cce195111a3c1e8b3f32e59b04"
+      "revision": "478f299286dbf870aad31fe2a3079505a07c2acdb5747eb0c2f181f33cc32265"
     },
     {
       "path": "./areas/wardrobe-concert/index.js",
@@ -387,15 +387,15 @@
     },
     {
       "path": "./areas/wardrobe-concert/outfits.js",
-      "revision": "3c54f37057abad74ae8529c718993467edc66247e4acde6944478d4ace8699b4"
+      "revision": "5df74a41d7cdab6a10b2203b0287205f3ceb9be60c72ba67eef2a7739d9f3675"
     },
     {
       "path": "./areas/wardrobe-concert/performer-details.js",
-      "revision": "1faeaa4b361590d8d0957b0b094d9b813beb75bf2b7959d9c10018696a389679"
+      "revision": "fc6dcedea37d0dc042faa5f2f72be08687b9d7f2d161c59ee6d0518c1241a3f2"
     },
     {
       "path": "./areas/wardrobe-concert/performers.js",
-      "revision": "c29902f2b0402385e1fff71539736bccf15e4782e8b189122c605c0d6d87f3f5"
+      "revision": "0a0c5db501df9543f2eeaa04ffc749c51fd41dc2c4b6ea9c2c57a29b3352a437"
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe-concert.jpg",
@@ -403,7 +403,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe-models.js",
-      "revision": "7952bec593eed5d705fca43f9f126d5d69e99d44f3be193a02d28673603ae004"
+      "revision": "7be3637acc44788581935d8b6f8a487a4a59762ba2c92a76e40724234aee2d3b"
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe.js",
