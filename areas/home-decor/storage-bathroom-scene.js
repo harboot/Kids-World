@@ -1,3 +1,6 @@
+import { createBathroomFurniture } from './bathroom-furniture.js';
+import { createWallMount } from '../../core/room/wall-mount.js';
+import { getQueueIndex } from '../../core/scene-state.js';
 import { createObjectPlacement } from '../../core/object-placement.js';
 import { createRoomCameras } from '../../core/room/cctv.js';
 import { addStorageRackPlacement, createStorageFurniture } from './storage-furniture.js';
@@ -5,7 +8,7 @@ import { createRoomSurroundings } from '../../core/room/room-surroundings.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { roomCamera, roomLayout } from './room-layout.js';
 
-export function createStorageBathroomScene({ THREE, scene, reducedMotion, startSceneRide, isSceneRide = () => false }) {
+export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCue, startSceneRide, isSceneRide = () => false }) {
   const width = 12;
   const { depth } = roomLayout;
   const halfWidth = width / 2;
@@ -81,7 +84,7 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, startS
   const storageFloor = buildRoom({
     name: 'Storage', left: -halfWidth, right: dividerX, wall: 0xe6cfb3, floor: 0xdbb895, frame: 0x99775d,
   });
-  buildRoom({
+  const bathroomFloor = buildRoom({
     name: 'Bathroom', left: dividerX, right: halfWidth, wall: 0xcfe3df, floor: 0xa9c4bf,
     tile: 0xddebe7, frame: 0x668b86,
   });
@@ -119,6 +122,23 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, startS
     placement: createObjectPlacement(THREE, template.constrainPosition),
     horizontalBounds: { left: -halfWidth + .1, right: dividerX - wallThickness / 2 - .05 },
   });
+  const bathroom = createBathroomFurniture(THREE, {
+    scene, floor: bathroomFloor, template, reducedMotion, playCue,
+    placement: createObjectPlacement(THREE, template.constrainPosition),
+    horizontalBounds: { left: dividerX + wallThickness / 2 + .05, right: halfWidth - .1 },
+  });
+  const mirrorMount = createWallMount(THREE, { scene, sceneId: template.config.id, planeZ: -halfDepth + .01 });
+  mirrorMount.mount({
+    id: 'bathroom-mirror', name: 'Bathroom Mirror', horizontal: 3.55, height: 1.94, span: 1.65, vertical: .38,
+    build(root) {
+      mirrorMount.block(root, 'Mirror frame', 0x8ca7a5, [0, 0, .037], [.80, .92, .075]);
+      mirrorMount.block(root, 'Mirror glass', 0xc1dce0, [0, 0, .08], [.68, .80, .018]);
+      const glint = mirrorMount.block(root, 'Glass highlight', 0xe4f0ee, [-.13, .16, .091], [.055, .38, .005]);
+      glint.rotation.z = -.53;
+      return () => {};
+    },
+  });
+  const mirror = mirrorMount.complete();
   const cctv = createRoomCameras(THREE, {
     scene, sceneId: template.config.id, startSceneRide, cameras: [{
       id: 'storage-cctv', label: 'CCTV 01 — Storage',
@@ -126,20 +146,30 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, startS
     }],
   });
   const result = template.complete({
-    ...furniture,
-    tapTargets: [...furniture.tapTargets, ...cctv],
+    inventory: { order: [...furniture.inventory.order, ...bathroom.inventory.order] },
+    tapTargets: [...furniture.tapTargets, ...bathroom.tapTargets, ...cctv],
+    dragTargets: [...furniture.dragTargets, ...bathroom.dragTargets, ...mirror.dragTargets],
+    dropZones: [...furniture.dropZones, ...bathroom.dropZones, ...mirror.dropZones],
     tapGuide: true,
+    captureState: () => ({ storage: furniture.captureState(), bathroom: bathroom.captureState() }),
     restoreState(state) {
-      furniture.restoreState(state);
+      furniture.restoreState(state?.storage);
+      bathroom.restoreState(state?.bathroom);
       syncRack();
     },
     update(dt) {
       syncRack();
       furniture.update(dt);
+      bathroom.update(dt);
       enclosure.visible = isSceneRide();
+      mirror.showMount(enclosure.visible ? null : result.objectQueue[getQueueIndex(result.objectQueue)]?.id);
     },
   });
   const syncRack = addStorageRackPlacement(THREE, scene, storageFloor, furniture, result);
-  for (const item of result.objectQueue) item.requireSurfaceHit = true;
+  for (const item of result.objectQueue) {
+    item.requireSurfaceHit = true;
+    if (item.surface === bathroomFloor) item.guideSurface = true;
+  }
+  result.objectQueue.splice(furniture.inventory.order.length + 2, 0, ...mirror.queue);
   return result;
 }
