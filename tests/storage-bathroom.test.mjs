@@ -134,17 +134,18 @@ test('floor placement works in either room, with wall mounting and a dedicated e
 
   const ripple = toilet.getObjectByName('Flush ripple');
   storage.tapTargets.find(target => target.id === 'bathroom-toilet').onTap();
+  assert.equal(ripple.visible, false);
+  for (let step = 0; step < 700 && !ripple.visible; step++) storage.update(1 / 30);
   assert.equal(ripple.visible, true);
   storage.update(1.2);
   assert.equal(ripple.visible, false);
   const faucet = storage.tapTargets.find(target => target.id === 'bathroom-sink');
   const stream = sink.getObjectByName('Faucet water stream');
   faucet.onTap();
-  const state = captureSceneState(storage);
-  faucet.onTap();
-  assert.equal(stream.visible, false);
-  restoreSceneState(storage, state);
+  for (let step = 0; step < 700 && !stream.visible; step++) storage.update(1 / 30);
   assert.equal(stream.visible, true);
+  restoreSceneState(storage, captureSceneState(storage));
+  assert.equal(stream.visible, false);
 });
 
 test('dragging the shower by its riser or base reaches the rear wall', () => {
@@ -250,4 +251,41 @@ test('residents inspect placed storage furniture, use the toilet and return to t
   assert.ok(usedToilet);
   assert.ok(flushed);
   assert.ok(returned);
+});
+
+test('a wall-facing shower has a reachable fallback, and a sink user waits beside the bathroom door', () => {
+  const { scene, storage } = setup();
+  const dad = scene.getObjectByName('Dad');
+  const child = scene.getObjectByName('Child');
+  dad.position.set(3.6, 0, -.35);
+  child.position.set(4.86, 0, 4.25);
+  const shower = storage.tapTargets.find(target => target.id === 'bathroom-shower');
+  const sink = storage.tapTargets.find(target => target.id === 'bathroom-sink');
+  shower.object.position.set(3.8, 0, -2.84);
+  shower.object.rotation.y = Math.PI;
+  shower.object.visible = true;
+  sink.object.position.set(4.75, 0, -.95);
+  sink.object.visible = true;
+  const water = scene.getObjectByName('Running shower');
+  const faucet = sink.object.getObjectByName('Faucet water stream');
+  shower.onTap();
+  sink.onTap();
+  assert.equal(dad.userData.activity, 'approach:storage-shower');
+  assert.equal(child.userData.activity, 'approach:wait-for-bathroom');
+
+  let sawWaiting = false, sawShower = false;
+  for (let i = 0; i < 900 && !faucet.visible; i++) {
+    storage.update(1 / 30);
+    if (water.visible) sawShower = true;
+    if (dad.position.x > 1.2 && dad.position.z < 3.4) {
+      assert.ok(child.position.z >= 3.4 || child.userData.activity === 'wash-storage-hands');
+    }
+    if (child.userData.activity === 'wait-for-bathroom') {
+      sawWaiting = true;
+      assert.ok(child.position.x > 4.6 && child.position.z > 3.7);
+    }
+  }
+  assert.ok(sawWaiting && sawShower && faucet.visible);
+  assert.equal(child.userData.activity, 'wash-storage-hands');
+  assert.equal(water.visible, false);
 });

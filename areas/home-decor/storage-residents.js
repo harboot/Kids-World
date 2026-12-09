@@ -38,10 +38,11 @@ function addPrivacyMosaic(THREE, actor, size) {
       head.rotation.x += .22 * use.blend;
       head.rotation.y += Math.sin(use.time * 2.4) * .32 * use.blend;
     }
-    if (!showering) return;
+    const washing = use?.kind === 'wash-storage-hands';
+    if (!showering && !washing) return;
     for (const [side, phase] of [['left', 0], ['right', Math.PI]]) {
       const shoulder = actor.rig.joints.get(side + 'Shoulder');
-      shoulder.rotation.x -= (1.23 + .22 * Math.sin(use.time * 5 + phase)) * use.blend;
+      shoulder.rotation.x -= ((washing ? .87 : 1.23) + .22 * Math.sin(use.time * 5 + phase)) * use.blend;
       actor.rig.joints.get(side + 'Elbow').rotation.x -= .78 * use.blend;
     }
   };
@@ -57,7 +58,7 @@ function createShowerSpray(THREE, scene, shower, playCue) {
   const water = new THREE.LineSegments(strokes, new THREE.LineBasicMaterial({
     color: 0x82cddd, transparent: true, opacity: .8, depthWrite: false,
   }));
-  strokes.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.08, .46), 1.15);
+  strokes.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.08, .18), 1.45);
   spray.add(water);
   spray.visible = false;
   scene.add(spray);
@@ -77,7 +78,7 @@ function createShowerSpray(THREE, scene, shower, playCue) {
         const progress = ((still ? 0 : time * 1.8) + i * .37) % 1;
         for (let j = 0; j < 2; j++) {
           const t = Math.min(1, progress + j * .31);
-          vertices.setXYZ(i * 2 + j, x * (1 + .7 * t), 2.01 - t * 1.88, z + (goal - z) * t);
+          vertices.setXYZ(i * 2 + j, x * (1 + .7 * t) + goal.x * t, 2.01 - t * 1.88, z + (goal.z - z) * t);
         }
       }
       vertices.needsUpdate = true;
@@ -123,18 +124,80 @@ export function createStorageResidents(THREE, {
     }));
   const stations = inspectionStations.flatMap((station, i) => i % 4 === 1 ? [station, toilet] : [station]);
   const activities = Object.fromEntries(inspectionStations.map(station => [station.id, inspect]));
-  activities[toilet.id] = {
-    kind: 'use-storage-toilet', names, faceStation: true, seconds: 3.1, approachTimeout: 27,
-    approaches: [[0, 1.02], [-.29, 1.02], [.29, 1.02]],
-    onComplete() { bathroom.flush(toilet.object); },
-    onFinish: returnToStorage,
+  const localGoal = new THREE.Vector3(), inverse = new THREE.Quaternion();
+  const fixtureActions = {
+    'bathroom-toilet': {
+      kind: 'use-storage-toilet', seconds: 3.1,
+      approaches: [[0, 1.02], [-.36, .98], [.36, .98], [-.82, .25], [.82, .25]],
+      onComplete() { bathroom.flush(toilet.object); },
+    },
+    'bathroom-sink': {
+      kind: 'wash-storage-hands', seconds: 2.8,
+      approaches: [[0, .83], [-.43, .77], [.43, .77], [-.96, .2], [.96, .2]],
+      onUpdate() { bathroom.setFaucet(true); },
+      onEnd() { bathroom.setFaucet(false); },
+    },
+    'bathroom-shower': {
+      kind: 'storage-shower', seconds: 4.5,
+      approaches: [[0, .78], [-.45, .76], [.45, .76], [-.74, .16], [.74, .16], [0, -.78]],
+      preferApproach: true,
+      onUpdate({ goal, time }) {
+        inverse.copy(shower.object.quaternion).invert();
+        localGoal.copy(goal).sub(shower.object.position).applyQuaternion(inverse);
+        spray.update(localGoal, time, reducedMotion());
+      },
+      onEnd() { spray.stop(); },
+    },
   };
+  const waitStation = { object: new THREE.Object3D(), available: () => true };
+  waitStation.object.position.set(doorCenters[1] + doorWidth / 2 + .62, 0, halfDepth + .85);
+  let occupant = null, pending = null, retryExit = 0;
+  const uses = new Map();
+
+  function startFixture(station, actor) {
+    if (!station.available() || uses.has(actor.name) || pending?.actor.name === actor.name ||
+        [...uses.values()].includes(station)) return false;
+    const action = fixtureActions[station.id];
+    const inside = station.object.position.x > dividerX;
+    const started = residents.requestAction(station, {
+      ...action, names, faceStation: true, approachTimeout: 27,
+      onEnd(activity) {
+        action.onEnd?.(activity);
+        uses.delete(actor.name);
+        if (occupant?.actor === actor.name) occupant.finished = true;
+      },
+      onFinish: returnToStorage,
+    }, actor.name);
+    if (!started) return false;
+    uses.set(actor.name, station);
+    if (inside) occupant = { actor: actor.name, finished: false };
+    return true;
+  }
+
+  function useFixture(station, onlyActor) {
+    if (!station.available() || pending?.station === station) return false;
+    const nearest = onlyActor ? [onlyActor] : [...actors].sort((a, b) =>
+      a.root.position.distanceToSquared(station.object.position) - b.root.position.distanceToSquared(station.object.position));
+    if (station.object.position.x <= dividerX || !occupant) {
+      return nearest.some(actor => startFixture(station, actor));
+    }
+    if (pending) return false;
+    const waiting = nearest.find(actor => actor.name !== occupant.actor && !uses.has(actor.name));
+    if (!waiting) return false;
+    const started = residents.requestAction(waitStation, {
+      kind: 'wait-for-bathroom', names, faceStation: true, approaches: [[0, 0], [.34, 0]],
+      seconds: Infinity, approachTimeout: 27,
+    }, waiting.name);
+    if (started) pending = { actor: waiting, station };
+    return started;
+  }
 
   const { minZ, maxHalfWidth } = template.arena;
   const maxZ = halfDepth + 1.53;
   const residents = createResidentEngine(THREE, {
     scene, template, placement, actors, activities, stations, reducedMotion, name: 'Storage Residents',
     waypoints: [[-4.7, .8], [-1.4, 1.6], [-3.8, -1.1]].map(([x, z]) => new THREE.Vector3(x, 0, z)),
+    requestAuto: (station, actor, request) => station === toilet ? useFixture(station, actor) : request(station, actor),
     navigationArena: { minZ, maxZ, maxHalfWidth },
     navigationContains(x, z, radius) {
       if (Math.abs(x) + radius > maxHalfWidth || z - radius < minZ || z + radius > maxZ) return false;
@@ -143,27 +206,43 @@ export function createStorageResidents(THREE, {
     },
   });
 
-  let showerBusy = false;
   return {
     ...residents,
+    update(dt, viewer) {
+      residents.update(dt, viewer);
+      if (occupant?.finished) {
+        const actor = actors.find(candidate => candidate.name === occupant.actor);
+        const { x, z } = actor.root.position;
+        if (x <= dividerX || z >= halfDepth + actor.radius + .12) occupant = null;
+        else if (!actor.root.userData.activity && (retryExit -= dt) <= 0) {
+          returnToStorage(actor);
+          retryExit = .65;
+        }
+      }
+      if (pending && !occupant) {
+        const { actor, station } = pending;
+        pending = null;
+        residents.cancelActor(actor.name);
+        startFixture(station, actor);
+      }
+    },
+    restoreState(state) {
+      residents.restoreState(state);
+      pending = null;
+      uses.clear();
+      const inside = actors.find(({ root }) => root.position.x > dividerX && root.position.z < halfDepth);
+      occupant = inside ? { actor: inside.name, finished: true } : null;
+    },
     cancel(station) {
       residents.cancel(station);
+      if (pending?.station === station) {
+        residents.cancelActor(pending.actor.name);
+        pending = null;
+      }
       const inspection = inspectionStations.find(candidate => candidate.object === station.object);
       if (inspection) residents.cancel(inspection);
     },
-    shower() {
-      if (showerBusy) return false;
-      const nearest = [...actors].sort((a, b) =>
-        a.root.position.distanceToSquared(shower.object.position) - b.root.position.distanceToSquared(shower.object.position));
-      showerBusy = nearest.some(actor => residents.requestAction(shower, {
-        kind: 'storage-shower', names, approaches: [[0, .78]], faceStation: true,
-        seconds: 4.5, approachTimeout: 27,
-        onUpdate({ time }) { spray.update(.78, time, reducedMotion()); },
-        onEnd() { showerBusy = false; spray.stop(); },
-        onFinish: returnToStorage,
-      }, actor.name));
-      return showerBusy;
-    },
+    useFixture,
     atStorageDoor() {
       return actors.some(({ root }) =>
         Math.abs(root.position.z - halfDepth) < .83 &&

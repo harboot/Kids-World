@@ -34,7 +34,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
       x, point: new THREE.Vector3(x, 0, z)
         .applyQuaternion(station.object.quaternion).add(station.object.position),
     }));
-    if (action.approaches) {
+    if (action.approaches && !action.preferApproach) {
       candidates.sort((a, b) => a.point.distanceToSquared(actor.root.position) - b.point.distanceToSquared(actor.root.position));
     }
     for (const { x, point: candidate } of candidates) {

@@ -70,13 +70,13 @@ export function createStorageFurniture(THREE, options) {
   const knot = new THREE.IcosahedronGeometry(.5, 0);
   for (const [i, x, z] of [[1, -3.77, 2.05], [2, -5.04, 2.43]]) {
     item('wrapped-bag-' + i, 'Tied Black Plastic Bag', [x, z], [.48, .44], root => {
-      part(root, 'Wrapped bundle', 0x29292e, [0, .44, 0], [.88, .90, .78], bagBody);
+      part(root, 'Wrapped bundle', 0x50515a, [0, .44, 0], [.88, .90, .78], bagBody);
       for (const [dx, dz, angle] of [[-.15, .06, .18], [.11, .08, -.24], [.03, -.17, -.1]]) {
-        part(root, 'Folded plastic', 0x35343a, [dx, .62, dz], [.23, .49, .2], knot).rotation.z = angle;
+        part(root, 'Folded plastic', 0x62636c, [dx, .62, dz], [.23, .49, .2], knot).rotation.z = angle;
       }
-      part(root, 'Tied neck', 0x222227, [.025, .85, 0], [.20, .24, .18], knot);
-      part(root, 'Knot', 0x49464b, [.055, .938, .015], [.19, .075, .13], knot);
-      part(root, 'Twisted plastic end', 0x25242a, [.002, 1.01, 0], [.20, .21, .135], knot).rotation.z = .38;
+      part(root, 'Tied neck', 0x454651, [.025, .85, 0], [.20, .24, .18], knot);
+      part(root, 'Knot', 0x72727a, [.055, .938, .015], [.19, .075, .13], knot);
+      part(root, 'Twisted plastic end', 0x54555f, [.002, 1.01, 0], [.20, .21, .135], knot).rotation.z = .38;
     });
   }
   item('broom', 'Broom', [-5.15, 1.04], [.33, .22], root => buildBroom(root, part, cylinder));
