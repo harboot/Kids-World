@@ -3,7 +3,7 @@ import { createSoftShadows } from '../soft-shadows.js';
 const quarterTurn = Math.PI / 2;
 const turnDuration = 0.25;
 
-export function createFurniturePlacement(THREE, { scene, floor, template, placement, reducedMotion = () => false, onUse = () => {}, onChange = () => {}, dropSnaps, horizontalBounds, floorId = 'room-floor' }) {
+export function createFurniturePlacement(THREE, { scene, floor, template, placement, reducedMotion = () => false, onUse = () => {}, onChange = () => {}, dropSnaps, floorId = 'room-floor' }) {
   const entries = [];
   let rotating = false;
   function item(id, name, home, footprint, build, { solid = true, shadow = true } = {}) {
@@ -30,9 +30,7 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
     function constrain(point, size) {
       template.constrainPosition(point);
       const { minZ, maxZ, maxHalfWidth } = template.arena;
-      const left = horizontalBounds?.left ?? -maxHalfWidth;
-      const right = horizontalBounds?.right ?? maxHalfWidth;
-      point.x = THREE.MathUtils.clamp(point.x, left + size.halfX, right - size.halfX);
+      point.x = THREE.MathUtils.clamp(point.x, size.halfX - maxHalfWidth, maxHalfWidth - size.halfX);
       point.z = THREE.MathUtils.clamp(point.z, minZ + size.halfZ, maxZ - size.halfZ);
       return point;
     }

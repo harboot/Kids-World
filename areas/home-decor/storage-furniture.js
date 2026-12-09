@@ -1,7 +1,7 @@
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
 import { buildBroom } from './broom.js';
 
-const rackTop = 1.5;
+const shelfLevels = [.2, .85, 1.5];
 const rackWidth = 1.48;
 const rackDepth = .72;
 
@@ -20,25 +20,33 @@ export function createStorageFurniture(THREE, options) {
     return mesh;
   }
 
-  item('storage-rack', 'Storage Rack', [-4.55, -2.55], [.77, .39], root => {
+  function buildRack(root) {
     for (const x of [-.69, .69]) {
       for (const z of [-.31, .31]) {
         part(root, 'Rack upright', 0x809386, [x, .75, z], [.085, 1.5, .075]);
       }
     }
-    for (const top of [.2, .85, rackTop]) {
+    for (const top of shelfLevels) {
       part(root, 'Oak shelf', 0xcda77b, [0, top - .045, 0], [rackWidth, .09, rackDepth]);
       part(root, 'Shelf front trim', 0xa8805f, [0, top - .057, .36], [rackWidth, .046, .023]);
     }
     part(root, 'Rack rear brace', 0x809386, [0, 1.13, -.31], [1.34, .085, .055]);
+  }
+  const rackHomes = [[-4.55, -2.55], [-2.75, -2.55], [-.95, -2.55], [-4.55, -.9]];
+  rackHomes.forEach((home, i) => {
+    item(i ? 'storage-rack-' + (i + 1) : 'storage-rack', 'Storage Rack', home, [.77, .39], buildRack);
   });
-  item('cardboard-box', 'Cardboard Box', [-2.8, -1.65], [.33, .27], root => {
+  function buildCarton(root) {
     part(root, 'Cardboard body', 0xcd9c68, [0, .225, 0], [.62, .45, .49]);
     part(root, 'Packing tape', 0xe8c790, [0, .452, 0], [.108, .009, .49]);
     part(root, 'Paper label', 0xf4ead5, [.13, .24, .249], [.19, .12, .013]);
     part(root, 'Label stripe', 0x9a816a, [.13, .25, .257], [.12, .019, .006]);
-  }, { shadow: false });
-  item('storage-chest', 'Storage Chest', [-1.15, -1.95], [.56, .40], root => {
+  }
+  const cartonHomes = [[-2.8, -1.65], [-1.85, -1.65], [-.9, -1.65], [-4.7, .12]];
+  cartonHomes.forEach((home, i) => {
+    item(i ? 'cardboard-box-' + (i + 1) : 'cardboard-box', 'Cardboard Box', home, [.33, .32], buildCarton, { shadow: false });
+  });
+  function buildChest(root) {
     part(root, 'Chest bottom', 0xb38360, [0, .08, 0], [1.06, .16, .76]);
     for (const x of [-.49, .49]) part(root, 'Chest end', 0xc7976e, [x, .3, 0], [.08, .44, .76]);
     for (const z of [-.34, .34]) part(root, 'Chest side', 0xc7976e, [0, .3, z], [.9, .44, .08]);
@@ -49,7 +57,28 @@ export function createStorageFurniture(THREE, options) {
     part(hinge, 'Chest lid', 0xd9ad82, [0, .048, .37], [1.1, .096, .79]);
     part(hinge, 'Lid pull', 0x78665a, [0, .039, .776], [.19, .057, .036]);
     return open => { hinge.rotation.x = open ? -Math.PI * .54 : 0; };
+  }
+  item('storage-chest', 'Storage Chest', [-1.15, -.85], [.56, .40], buildChest);
+  item('storage-chest-2', 'Storage Chest', [-2.85, .25], [.56, .40], buildChest);
+  item('storage-large-chest', 'Large Storage Chest', [-1.45, 1.3], [.82, .56], root => {
+    const body = new THREE.Group();
+    body.scale.set(1.45, 1.28, 1.36);
+    root.add(body);
+    return buildChest(body);
   });
+  const bagBody = new THREE.IcosahedronGeometry(.5, 1);
+  const knot = new THREE.IcosahedronGeometry(.5, 0);
+  for (const [i, x, z] of [[1, -3.77, 2.05], [2, -5.04, 2.43]]) {
+    item('wrapped-bag-' + i, 'Tied Black Plastic Bag', [x, z], [.48, .44], root => {
+      part(root, 'Wrapped bundle', 0x29292e, [0, .44, 0], [.88, .90, .78], bagBody);
+      for (const [dx, dz, angle] of [[-.15, .06, .18], [.11, .08, -.24], [.03, -.17, -.1]]) {
+        part(root, 'Folded plastic', 0x35343a, [dx, .62, dz], [.23, .49, .2], knot).rotation.z = angle;
+      }
+      part(root, 'Tied neck', 0x222227, [.025, .85, 0], [.20, .24, .18], knot);
+      part(root, 'Knot', 0x49464b, [.055, .938, .015], [.19, .075, .13], knot);
+      part(root, 'Twisted plastic end', 0x25242a, [.002, 1.01, 0], [.20, .21, .135], knot).rotation.z = .38;
+    });
+  }
   item('broom', 'Broom', [-5.15, 1.04], [.33, .22], root => buildBroom(root, part, cylinder));
   item('bucket', 'Bucket', [-3.9, 1.05], [.32, .32], root => {
     const sides = 12;
@@ -70,71 +99,129 @@ export function createStorageFurniture(THREE, options) {
 }
 
 export function addStorageRackPlacement(THREE, scene, floor, furniture, result) {
-  const rack = furniture.stations.find(station => station.id === 'storage-rack').object;
-  const carton = result.dragTargets.find(target => target.id === 'cardboard-box');
-  const cartonTap = result.tapTargets.find(target => target.id === carton.id);
-  const queueItem = result.objectQueue.find(item => item.id === carton.id);
-  const floorZone = result.dropZones.find(zone => zone.object === floor);
+  const racks = furniture.stations.filter(station => station.id.startsWith('storage-rack')).map(station => station.object);
+  const cartons = result.dragTargets.filter(target => target.id.startsWith('cardboard-box'));
+  const links = new Map();
+  const dragging = new Set();
+  const floorZone = result.dropZones.find(zone => zone.id === 'storage-floor');
   const surface = new THREE.Group();
   surface.name = 'Cardboard box placement surfaces';
-  const material = new THREE.MeshBasicMaterial({ visible: false });
-  const ground = floor.clone(false);
-  ground.material = material;
-  const shelf = new THREE.Mesh(new THREE.PlaneGeometry(rackWidth, rackDepth), material);
-  shelf.rotation.x = -Math.PI / 2;
-  const raycast = shelf.raycast.bind(shelf);
-  shelf.raycast = (ray, hits) => {
-    if (rack.visible) raycast(ray, hits);
-  };
-  surface.add(ground, shelf);
+  const material = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
+  for (const roomFloor of floor.children) {
+    const ground = roomFloor.clone(false);
+    ground.material = material;
+    surface.add(ground);
+  }
+  const topShape = new THREE.PlaneGeometry(rackWidth, rackDepth);
+  const wideFace = new THREE.PlaneGeometry(rackWidth, .50);
+  const sideFace = new THREE.PlaneGeometry(rackDepth, .50);
+  const guides = racks.map(rack => {
+    const guide = new THREE.Group();
+    surface.add(guide);
+    for (const height of shelfLevels) {
+      function addFace(geometry, x, y, z, pitch, yaw) {
+        const face = new THREE.Mesh(geometry, material);
+        face.position.set(x, y, z);
+        face.rotation.set(pitch, yaw, 0);
+        const raycast = face.raycast.bind(face);
+        face.raycast = (ray, hits) => {
+          if (!rack.visible) return;
+          const start = hits.length;
+          raycast(ray, hits);
+          // Keep the hit distance for picking but convert the hit point to the shelf anchor.
+          for (let i = start; i < hits.length; i++) hits[i].point.set(rack.position.x, height, rack.position.z);
+        };
+        guide.add(face);
+      }
+      addFace(topShape, 0, height, 0, -Math.PI / 2, 0);
+      for (const sign of [-1, 1]) {
+        addFace(wideFace, 0, height + .25, sign * rackDepth / 2, 0, 0);
+        addFace(sideFace, sign * rackWidth / 2, height + .25, 0, 0, Math.PI / 2);
+      }
+    }
+    return { rack, guide };
+  });
   scene.add(surface);
 
-  const onRack = () => carton.object.position.y === rackTop;
-  const snap = point => point.set(rack.position.x, rackTop, rack.position.z);
-  function sync() {
-    if (shelf.position.x !== rack.position.x || shelf.position.y !== rackTop ||
-        shelf.position.z !== rack.position.z || shelf.rotation.z !== rack.rotation.y) {
-      snap(shelf.position);
-      shelf.rotation.z = rack.rotation.y;
-      shelf.updateMatrixWorld(true);
-    }
-    if (!dragging && carton.object.visible && rack.visible && onRack() &&
-        (carton.object.position.x !== rack.position.x || carton.object.position.z !== rack.position.z)) {
-      snap(carton.object.position);
-      carton.object.updateMatrixWorld(true);
-    }
+  function slotAt(point) {
+    const height = shelfLevels.find(level => Math.abs(point.y - level) < .02);
+    if (height === undefined) return null;
+    const rack = racks.find(candidate => candidate.visible &&
+      Math.hypot(point.x - candidate.position.x, point.z - candidate.position.z) < .025);
+    return rack ? { rack, height } : null;
   }
-  function place(point) {
-    if (point.y < rackTop - .1) return floorZone.onDrop(carton, { point });
-    if (!rack.visible) return false;
-    snap(carton.object.position);
-    carton.object.updateMatrixWorld(true);
+  function available(target, slot) {
+    for (const [other, link] of links) {
+      if (other !== target && other.object.visible && link.rack === slot.rack && link.height === slot.height) return false;
+    }
     return true;
   }
-
-  let dragging = false;
-  const floorConstraint = carton.constrainPosition;
-  const dragState = carton.onDragState;
-  carton.dragSurface = surface;
-  carton.constrainPosition = point => point.y >= rackTop - .1
-    ? rack.visible ? snap(point) : null
-    : floorConstraint(point);
-  delete carton.stableSurfaceDrag;
-  carton.onDragState = active => {
-    dragging = active;
-    dragState(active);
-  };
-  const rotate = cartonTap.onRotate;
-  // The shared floor rotation resolves a ground position, so reserve it for floor placement.
-  cartonTap.onRotate = () => !onRack() && rotate();
+  function snap(point, { rack, height }) {
+    return point.set(rack.position.x, height, rack.position.z);
+  }
+  function sync() {
+    for (const { rack, guide } of guides) {
+      if (!guide.position.equals(rack.position) || !guide.quaternion.equals(rack.quaternion)) {
+        guide.position.copy(rack.position);
+        guide.quaternion.copy(rack.quaternion);
+        guide.updateMatrixWorld(true);
+      }
+    }
+    for (const [target, link] of links) {
+      if (!target.object.visible || dragging.has(target)) continue;
+      snap(target.object.position, link);
+    }
+  }
+  function restore() {
+    links.clear();
+    for (const target of cartons) {
+      const slot = target.object.visible && slotAt(target.object.position);
+      if (slot) links.set(target, slot);
+    }
+    sync();
+  }
+  function place(target, point) {
+    const slot = slotAt(point);
+    if (slot) {
+      if (!available(target, slot)) return false;
+      links.set(target, slot);
+      snap(target.object.position, slot);
+      target.object.updateMatrixWorld(true);
+      return true;
+    }
+    if (point.y > .1 || !floorZone.onDrop(target, { point })) return false;
+    links.delete(target);
+    return true;
+  }
+  for (const target of cartons) {
+    const tap = result.tapTargets.find(candidate => candidate.id === target.id);
+    const queueItem = result.objectQueue.find(candidate => candidate.id === target.id);
+    const floorConstraint = target.constrainPosition;
+    const dragState = target.onDragState;
+    target.dragSurface = surface;
+    target.constrainPosition = point => {
+      const slot = slotAt(point);
+      return slot ? available(target, slot) ? snap(point, slot) : null : floorConstraint(point);
+    };
+    delete target.stableSurfaceDrag;
+    target.onDragState = active => {
+      if (active) dragging.add(target);
+      else dragging.delete(target);
+      dragState(active);
+    };
+    const rotate = tap.onRotate;
+    tap.onRotate = () => !links.has(target) && rotate();
+    Object.assign(queueItem, {
+      surface, constrainPreview: target.constrainPosition, place: point => place(target, point),
+    });
+  }
   const acceptsFloor = floorZone.accepts;
-  floorZone.accepts = target => target !== carton && acceptsFloor(target);
+  floorZone.accepts = target => !cartons.includes(target) && acceptsFloor(target);
   result.dropZones.push({
-    id: 'storage-rack-surfaces', sceneId: carton.sceneId, object: surface,
-    accepts: target => target === carton && carton.enabled(),
-    onDrop: (target, { point }) => place(point),
+    id: 'storage-rack-surfaces', sceneId: cartons[0].sceneId, object: surface,
+    accepts: target => cartons.includes(target) && target.enabled(),
+    onDrop: (target, { point }) => place(target, point),
   });
-  Object.assign(queueItem, { surface, constrainPreview: carton.constrainPosition, place });
   sync();
-  return sync;
+  return { sync, restore };
 }
