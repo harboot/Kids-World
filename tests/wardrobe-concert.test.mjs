@@ -504,7 +504,7 @@ test('concert queues four speakers, snaps them apart below the stage and restore
   const build = () => factory.build({ THREE, scene: new THREE.Scene() });
   const stage = build();
   const queue = createObjectQueue(stage.objectQueue);
-  assert.equal(queue.remaining, 4);
+  assert.equal(queue.remaining, 11);
   assert.ok(stage.objectQueue.every(item => !item.object.visible));
   for (const aspect of [4 / 3, 16 / 9, 20 / 9]) {
     const view = stage.config;
@@ -526,8 +526,8 @@ test('concert queues four speakers, snaps them apart below the stage and restore
     assert.equal(queue.current.id, `concert-speaker-${count + 1}`);
     assert.ok(queue.place(queue.current, drop));
   }
-  assert.equal(queue.current, null);
-  const positions = stage.objectQueue.map(item => item.object.position.clone());
+  assert.equal(queue.current.id, 'concert-spotlight-1');
+  const positions = stage.objectQueue.slice(0, 4).map(item => item.object.position.clone());
   for (const [index, position] of positions.entries()) {
     assert.equal(position.y, -.39);
     assert.ok(position.z > 1.98);
@@ -544,9 +544,9 @@ test('concert queues four speakers, snaps them apart below the stage and restore
   const revisit = build();
   state.restore('wardrobe-concert', factory.id, revisit);
   const restored = createObjectQueue(revisit.objectQueue);
-  assert.equal(restored.remaining, 0);
-  assert.ok(revisit.objectQueue.every(item => item.object.visible));
-  assert.deepEqual(revisit.objectQueue.map(item => item.object.position), positions);
+  assert.equal(restored.remaining, 7);
+  assert.ok(revisit.objectQueue.slice(0, 4).every(item => item.object.visible));
+  assert.deepEqual(revisit.objectQueue.slice(0, 4).map(item => item.object.position), positions);
   restored.close();
   revisit.unload();
 });
@@ -653,5 +653,50 @@ test('curtains, backdrop and floor cycle through five independent motifs and res
   states.restore('wardrobe-concert', factory.id, revisit);
   assert.deepEqual(revisit.captureState(), stage.captureState());
   revisit.unload();
+  stage.unload();
+});
+
+test('concert mounts four working spotlights and places three non-rotating microphone stands', () => {
+  const factory = area.load().sceneFactories[3];
+  const scene = new THREE.Scene();
+  const stage = factory.build({ THREE, scene });
+  const queue = createObjectQueue(stage.objectQueue);
+  assert.equal(stage.config.framing.photoMagnification, 1.16);
+  const beams = scene.getObjectByName('Stage spotlight beams').children.filter(object => object.isSpotLight);
+  assert.equal(beams.length, 4);
+  assert.ok(beams.every(light => !light.visible && !light.castShadow));
+  for (const x of [-2.4, -1, 1, 2.4]) {
+    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(x, -.39, 2.14) }));
+  }
+  scene.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster();
+  for (const aspect of [4 / 3, 16 / 9, 20 / 9]) {
+    const { config } = stage;
+    const camera = new THREE.PerspectiveCamera(sceneVerticalFov(aspect, config.framing), aspect, .1, 40);
+    camera.position.fromArray(config.position);
+    camera.lookAt(...config.target);
+    camera.updateMatrixWorld();
+    const point = new THREE.Vector3(1.06, 2.98, -1.05).project(camera);
+    assert.ok(Math.abs(point.x) < .88 && point.y < .90);
+    ray.setFromCamera(point, camera);
+    assert.ok(ray.intersectObject(queue.current.surface).length);
+  }
+
+  for (let i = 0; i < 4; i++) {
+    assert.equal(queue.current.id, `concert-spotlight-${i + 1}`);
+    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(.9, 2.98, -1.05) }));
+  }
+  stage.update(.016);
+  assert.ok(beams.every(light => light.visible && light.position.y > light.target.position.y));
+  assert.equal(new Set(beams.map(light => light.position.x)).size, 4);
+  for (let i = 0; i < 3; i++) {
+    assert.equal(queue.current.id, `concert-microphone-${i + 1}`);
+    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(0, .004, .86) }));
+  }
+  assert.equal(queue.remaining, 0);
+  const stands = stage.dragTargets.filter(entry => entry.id.startsWith('concert-microphone'));
+  assert.ok(stands.every(entry => entry.object.visible && entry.object.rotation.y === 0 && !entry.onRotate));
+  assert.equal(new Set(stands.map(entry => entry.object.position.toArray().join(','))).size, 3);
+  queue.close();
   stage.unload();
 });

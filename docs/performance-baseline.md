@@ -783,3 +783,8 @@ generated only when a motif changes, and the replaced texture is disposed.
 Curtain geometry and material are shared between the wings. A broad invisible
 drag support keeps placed speakers responsive while final positions remain
 clamped to the front lane.
+
+The concert inventory uses separate support surfaces for speakers, spotlight
+mounts and fixed-orientation microphone stands. The four stage spotlights
+cast no shadows and contribute light only after their fixtures are placed.
+Equipment housing geometry and materials are shared across the queue.

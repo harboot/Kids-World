@@ -1,10 +1,13 @@
-import { createObjectPlacement, createPlacedDragTarget } from '../../core/object-placement.js';
+import { createGroundPlacement, createObjectPlacement, createPlacedDragTarget } from '../../core/object-placement.js';
 
 const floor = -.39;
 const footprint = { halfX: .30, halfZ: .23 };
 const accents = [0xb899e2, 0xc482a4, 0x7d9ed3, 0x83b8cd];
 
-export function createConcertSpeakers({ THREE, scene }, sceneId, constrain) {
+export function createConcertSpeakers({ THREE, scene }, sceneId) {
+  const constrain = createGroundPlacement({
+    ground: () => floor, minZ: 1.76, maxZ: 2.53, horizontalLimit: () => 3.03,
+  });
   // This lane is below the stage apron so the cabinets never obstruct the performers.
   const surface = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.0),
     new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
@@ -58,7 +61,7 @@ export function createConcertSpeakers({ THREE, scene }, sceneId, constrain) {
       id: `concert-speaker-${index + 1}`, sceneId, object, surface: dragSurface, placement, constrain,
       footprint, margin: .23,
     });
-    return { ...target, stableSurfaceDrag: true };
+    return { ...target, inventorySurface: surface, stableSurfaceDrag: true };
   }
 
   const dragTargets = accents.map((_, index) => buildSpeaker(index));
@@ -76,6 +79,6 @@ export function createConcertSpeakers({ THREE, scene }, sceneId, constrain) {
   return {
     dragTargets,
     dropZones: [dropZone, { ...dropZone, id: 'concert-speaker-drag', object: dragSurface }],
-    inventory: { order: dragTargets.map(target => target.id), surface },
+    order: dragTargets.map(target => target.id),
   };
 }
