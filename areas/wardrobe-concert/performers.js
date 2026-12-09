@@ -56,6 +56,13 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
     const skirt = !dress && bottom?.style === 'skirt' ? bottom : null;
     const garment = item => ({ style: item.style, color: item.color, trimColor: item.trimColor });
     const fittedTop = top ? garment(top) : clothing.top;
+    const profile = isAria ? {
+      joints: {
+        leftWrist: { rotation: [0, -1.45, 0] },
+        // Keep equipped props aligned with the right-hand grip.
+        rightWrist: { rotation: [0, hand ? 0 : 1.45, 0] },
+      },
+    } : undefined;
     const character = createHumanoidCharacter({
       version: 1,
       ...config,
@@ -67,7 +74,7 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
           : bottom ? garment(bottom) : clothing.bottom,
         footwear: footwear ? garment(footwear) : clothing.footwear,
       },
-    }, { hooks: performerHooks(THREE, fittedTop, isAria) });
+    }, { profile, hooks: performerHooks(THREE, fittedTop, isAria) });
     const accessories = [];
     let costume;
     function mount(item, parent) {

@@ -382,3 +382,21 @@ test('Aria’s new accessories equip, recolor and sync to the stage', () => {
   stage.unload();
   room.unload();
 });
+
+test('Aria’s relaxed palms face inward and the held wand keeps its forward angle', () => {
+  const scene = new THREE.Scene();
+  const room = area.load().sceneFactories[0].build({ THREE, scene });
+  const aria = scene.getObjectByName('Aria');
+  aria.updateMatrixWorld(true);
+  const palm = side => new THREE.Vector3(0, 0, 1)
+    .transformDirection(aria.getObjectByName(`${side}Wrist`).matrixWorld);
+  assert.ok(palm('left').x < -.9);
+  assert.ok(palm('right').x > .9);
+  const wand = room.dragTargets.find(target => target.id === 'aria-wand');
+  room.dropZones[0].onDrop(wand);
+  assert.ok(palm('left').x < -.9);
+  const direction = new THREE.Vector3(0, 1, 0)
+    .transformDirection(aria.getObjectByName('Magic wand').matrixWorld);
+  assert.ok(direction.z > .35);
+  room.unload();
+});
