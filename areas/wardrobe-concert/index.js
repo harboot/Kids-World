@@ -13,6 +13,11 @@ const roomCamera = {
   target: [0, .92, 0],
   framing: { verticalFov: 37, minVerticalFov: 35, fitNarrow: true },
 };
+const ariaCamera = {
+  ...roomCamera,
+  position: [0, 1.53, 3.86],
+  framing: { ...roomCamera.framing, photoMagnification: 1.16 },
+};
 const stageCamera = {
   position: [0, 2.45, 7.5],
   target: [0, 1.15, -.25],
@@ -66,7 +71,7 @@ function wardrobeRoom(context, descriptor, performer, outfits) {
 
   const actor = addPerformer(THREE, scene, performer, 0, outfits.get(performer.id));
   const wardrobe = createWardrobe(context, descriptor.id, performer, actor, outfits, design);
-  return createSceneTemplate({ ...descriptor, ...roomCamera, renderScene: scene, ground: () => 0 })
+  return createSceneTemplate({ ...descriptor, ...(design ? ariaCamera : roomCamera), renderScene: scene, ground: () => 0 })
     .complete({ ...wardrobe, unload: actor.dispose });
 }
 

@@ -38,6 +38,27 @@ export function buildAriaRoom({ THREE, scene }, panel) {
     panel(0xf8d89d, [.026, 1.63, .025], [x, 1.16, -1.43]);
   }
 
+  const oak = [0xe4c9ac, 0xe9d1b5, 0xe0c1a3, 0xecd5bc];
+  const planks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ roughness: .83 }), 56);
+  const grain = new THREE.InstancedMesh(new THREE.BoxGeometry(.44, .0004, .007),
+    new THREE.MeshStandardMaterial({ color: 0xdcc0a5, roughness: .88 }), 56);
+  const tile = new THREE.Matrix4();
+  const color = new THREE.Color();
+  let plank = 0;
+  for (let row = 0; row < 8; row++) {
+    for (let column = -3; column <= 3; column++) {
+      const x = column * 1.16 + (row % 2) * .58;
+      const z = -1.42 + row * .34;
+      const tone = (row * 3 + column + 4) % oak.length;
+      planks.setMatrixAt(plank, tile.makeScale(1.152, .009, .332).setPosition(x, -.0042, z));
+      planks.setColorAt(plank, color.set(oak[tone]));
+      grain.setMatrixAt(plank, tile.makeTranslation(x + .19, .00065, z + .058));
+      plank++;
+    }
+  }
+  scene.add(planks, grain);
+
   panel(0xc9a8de, [1.46, .019, 1.04], [0, -.0085, .04]);
   panel(0xf4dfad, [1.34, .018, .92], [0, -.007, .04]);
   panel(0xb291d1, [1.23, .017, .82], [0, -.0055, .04]);
@@ -51,6 +72,13 @@ export function buildAriaRoom({ THREE, scene }, panel) {
     panel(cream, [width + .09, .09, .60], [x, 2.15, -.70]);
     panel(plum, [width + .07, .053, .57], [x, 2.08, -.70]);
     panel(plum, [width + .07, .09, .57], [x, .27, -.70]);
+    panel(cream, [width - .075, .128, .055], [x, .128, -.49]);
+    panel(0xd4b9e7, [width - .15, .086, .025], [x, .128, -.459]);
+    panel(gold, [.16, .024, .032], [x, .133, -.435]);
+    for (const side of [-1, 1]) {
+      panel(plum, [.14, .07, .39], [x + side * (width / 2 - .095), .035, -.70]);
+      panel(gold, [.045, .042, .029], [x + side * (width / 2 - .075), 2.071, -.400]);
+    }
   }
   for (const y of [1.99, 1.40, .79]) panel(gold, [1.39, .029, .029], [-1.50, y, displayDepth]);
   for (const top of [.45, .96, 1.50]) {
