@@ -1,5 +1,5 @@
 {
-  "version": "c8054274cb3790d1026abaebb6001e2077e7488787f8f34df0c55bd7cb94ed83",
+  "version": "4c9cbb861a3bc9744f92a7a4029b2dbe208aded89eac1702fd4776e0a69228ce",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "106718ae6c1b3dcdc915fe8dacbc16b19b2d5e67272907026bc44de44a83aa89"
+      "revision": "d222d5ce4e16950ce8fb2d33ceb4e2fce666a0d59e63c8befc4807b73c492d39"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -215,7 +215,7 @@
     },
     {
       "path": "./areas/home-decor/bedroom-lamp-placement.js",
-      "revision": "16a3d94f243521ce9420591231013746c2f4fe76fcd7d9c999e609f11f467188"
+      "revision": "cac8f38f35e083920438267f411ff7308a133ff14bdd7a73f38cfb2bd7afb5e2"
     },
     {
       "path": "./areas/home-decor/bedroom-motion-toys.js",
@@ -315,7 +315,7 @@
     },
     {
       "path": "./areas/home-decor/storage-furniture.js",
-      "revision": "ad93274e62d64c92a49c91a0b73a497ae4d49d8ec9c8a6f0932f23bb4e3caa66"
+      "revision": "7e793c8d965c7ff4057023a66e0eaa9bdf3d18bd475655d501027ad872799110"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -359,7 +359,7 @@
     },
     {
       "path": "./core/drag-drop.js",
-      "revision": "c167efea315146e665273f5bbc18282bf6232e699b9e77e938b31efea5cef483"
+      "revision": "3e6e1b7ddc6f70d27df7ce9e50743ce5e61b25c7a1c93abc3191fdd8d6098622"
     },
     {
       "path": "./core/environment-animation.js",

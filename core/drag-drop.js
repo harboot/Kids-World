@@ -17,6 +17,8 @@ export function createDragDrop(THREE, { canvas, camera, invalidate = () => {}, o
   const pick = createTapPicker(THREE, camera);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const plane = new THREE.Plane(), normal = new THREE.Vector3();
+  const supportRay = new THREE.Raycaster(undefined, undefined, 0, 2);
+  const supportDirection = new THREE.Vector3();
   const point = new THREE.Vector3(), offset = new THREE.Vector3(), origin = new THREE.Vector3();
   let draggables = [], zones = [], pending = null, drag = null;
   const active = target => target.active !== false && target.enabled?.() !== false;
@@ -48,13 +50,11 @@ export function createDragDrop(THREE, { canvas, camera, invalidate = () => {}, o
       if (target.stableSurfaceDrag && target.dragSurface) {
         if (target.stableSurfaceDrag === 'wall') target.dragSurface.getWorldDirection(normal);
         else normal.set(0, 1, 0);
-        plane.setFromNormalAndCoplanarPoint(normal, origin);
+        // Follow the cursor at the depth of the grabbed part, parallel to the support.
+        plane.setFromNormalAndCoplanarPoint(normal, grab);
         setRay(x, y, bounds());
-        // The starting pointer may project outside the finite surface (e.g.
-        // grabbing the top of a tall piece). Use its infinite support plane
-        // just for the offset; all subsequent moves need a real surface hit.
-        if (ray.ray.intersectPlane(plane, point)) offset.copy(origin).sub(point);
-        else offset.set(0, 0, 0);
+        offset.copy(origin).sub(ray.ray.intersectPlane(plane, point) ?? grab);
+        supportDirection.copy(normal).negate();
         drag.stableSurface = true;
       } else {
         camera.getWorldDirection(normal);
@@ -68,25 +68,43 @@ export function createDragDrop(THREE, { canvas, camera, invalidate = () => {}, o
     if (!b.width || !b.height) return true;
     if(drag.stableSurface&&!inside(event.clientX,event.clientY,b))return true;
     setRay(event.clientX, event.clientY, b);
-    const surface = drag.target.dragSurface;
-    const surfaceHit = surface ? ray.intersectObject(surface, true)[0] : null;
-    if (surfaceHit || (!surface && ray.ray.intersectPlane(plane, point))) {
-      if (drag.stableSurface) {
+    const { target } = drag;
+    const surface = target.dragSurface;
+    if (drag.stableSurface) {
+      const floor = target.floorDragSurface;
+      const raisedHit = floor ? ray.intersectObject(surface, true)[0] : null;
+      if (raisedHit?.point.y > .1) {
+        point.copy(raisedHit.point);
+      } else {
         if (!ray.ray.intersectPlane(plane, point)) return true;
         point.add(offset);
-      } else if (surfaceHit) point.copy(surfaceHit.point);
-      else point.add(offset);
-      if(drag.target.constrainPosition?.(point)===null)return true;
-      if (drag.stableSurface) {
-        if (drag.target.acceptDragPosition?.(point) === false) return true;
-        if (!drag.lastValid) drag.lastValid = new THREE.Vector3();
-        drag.lastValid.copy(point);
+        if (floor) point.y = 0;
+        // Test the object's adjusted anchor, since a high grabbed point can
+        // project onto the wall while the furniture still stands on the floor.
+        supportRay.ray.origin.copy(point).add(normal);
+        supportRay.ray.direction.copy(supportDirection);
+        if (!supportRay.intersectObject(floor ?? surface, true).length) return true;
       }
-      drag.target.object.position.copy(drag.parent.worldToLocal(point));
-      drag.target.object.updateMatrixWorld(true);
-      drag.target.onDragMove?.();
-      invalidate();
+      if (target.constrainPosition?.(point) === null || target.acceptDragPosition?.(point) === false) {
+        if (raisedHit?.point.y > .1) drag.lastValid = null;
+        return true;
+      }
+      if (!drag.lastValid) drag.lastValid = new THREE.Vector3();
+      drag.lastValid.copy(point);
+    } else if (surface) {
+      const hit = ray.intersectObject(surface, true)[0];
+      if (!hit) return true;
+      point.copy(hit.point);
+      if (target.constrainPosition?.(point) === null) return true;
+    } else {
+      if (!ray.ray.intersectPlane(plane, point)) return true;
+      point.add(offset);
+      if (target.constrainPosition?.(point) === null) return true;
     }
+    target.object.position.copy(drag.parent.worldToLocal(point));
+    target.object.updateMatrixWorld(true);
+    target.onDragMove?.();
+    invalidate();
     return true;
   }
   function restore() {

@@ -203,7 +203,7 @@ export function addStorageRackPlacement(THREE, scene, floor, furniture, result) 
       const slot = slotAt(point);
       return slot ? available(target, slot) ? snap(point, slot) : null : floorConstraint(point);
     };
-    delete target.stableSurfaceDrag;
+    target.floorDragSurface = floor;
     target.onDragState = active => {
       if (active) dragging.add(target);
       else dragging.delete(target);

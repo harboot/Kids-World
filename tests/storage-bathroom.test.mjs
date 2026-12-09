@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
+import { createDragDrop } from '../core/drag-drop.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { captureSceneState, restoreSceneState } from '../core/scene-state.js';
 import { createStorageBathroomScene } from '../areas/home-decor/storage-bathroom-scene.js';
@@ -144,4 +145,39 @@ test('floor placement works in either room, with wall mounting and a dedicated e
   assert.equal(stream.visible, false);
   restoreSceneState(storage, state);
   assert.equal(stream.visible, true);
+});
+
+test('dragging the shower by its riser or base reaches the rear wall', () => {
+  const { storage } = setup();
+  const shower = storage.dragTargets.find(target => target.id === 'bathroom-shower').object;
+  shower.visible = true;
+  const camera = new THREE.PerspectiveCamera(38, 16 / 9, .07, 115);
+  camera.position.set(...storage.config.position);
+  camera.lookAt(...storage.config.target);
+  camera.updateMatrixWorld();
+  const width = 1280, height = 720;
+  const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width, height }) };
+  const drag = createDragDrop(THREE, { canvas, camera });
+  drag.setScene(storage.config.id, storage.dragTargets, storage.dropZones);
+  const pointer = position => {
+    const point = position.clone().project(camera);
+    return { clientX: (point.x + 1) * width / 2, clientY: (1 - point.y) * height / 2, pointerType: 'mouse' };
+  };
+
+  for (const grabHeight of [1.78, .055]) {
+    shower.position.set(3.8, 0, .2);
+    shower.updateMatrixWorld(true);
+    const grab = new THREE.Vector3(3.8, grabHeight, .06);
+    const release = pointer(grab.clone().add(new THREE.Vector3(0, 0, -3.24)));
+    if (grabHeight > 1) {
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(release.clientX / width * 2 - 1, 1 - release.clientY / height * 2), camera);
+      assert.equal(ray.intersectObject(storage.dropZones.find(zone => zone.id === 'bathroom-floor').object, true).length, 0);
+    }
+    drag.prepare(pointer(grab));
+    assert.equal(drag.move(release), true);
+    assert.ok(Math.abs(shower.position.z - (-3.3 + .43)) < .035, String(grabHeight));
+    assert.equal(drag.finish(release), true);
+    assert.ok(Math.abs(shower.position.z - (-3.3 + .43)) < .035, String(grabHeight));
+  }
 });
