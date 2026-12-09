@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createDragDrop } from '../core/drag-drop.js';
+import { createObjectQueue } from '../core/object-queue.js';
+import { createSceneStateManager } from '../core/scene-state.js';
 import { createTapPicker } from '../core/tap-interactions.js';
 import { sceneVerticalFov } from '../core/scene-framing.js';
 import area from '../areas/wardrobe-concert/index.js';
@@ -495,4 +497,84 @@ test('Nova and Luma have the full wardrobe controls, color, audio and Photo beha
     assert.equal(scene.getObjectByName(`${name} pose and animation controls`).visible, false);
     room.unload();
   }
+});
+
+test('concert queues four speakers, snaps them apart below the stage and restores their layout', () => {
+  const factory = area.load().sceneFactories[3];
+  const build = () => factory.build({ THREE, scene: new THREE.Scene() });
+  const stage = build();
+  const queue = createObjectQueue(stage.objectQueue);
+  assert.equal(queue.remaining, 4);
+  assert.ok(stage.objectQueue.every(item => !item.object.visible));
+  for (const aspect of [4 / 3, 16 / 9, 20 / 9]) {
+    const view = stage.config;
+    const camera = new THREE.PerspectiveCamera(sceneVerticalFov(aspect, view.framing), aspect, .1, 40);
+    camera.position.fromArray(view.position);
+    camera.lookAt(...view.target);
+    camera.updateMatrixWorld();
+    stage.scene.updateMatrixWorld(true);
+    const ray = new THREE.Raycaster();
+    for (const x of [-2.65, -1.05, 1.05, 2.65]) {
+      const point = new THREE.Vector3(x, -.39, 2.14).project(camera);
+      assert.ok(Math.abs(point.x) < .87 && point.y > -.84);
+      ray.setFromCamera(point, camera);
+      assert.ok(ray.intersectObject(queue.current.surface).length);
+    }
+  }
+  const drop = { point: new THREE.Vector3(0, -.39, 2.14) };
+  for (let count = 0; count < 4; count++) {
+    assert.equal(queue.current.id, `concert-speaker-${count + 1}`);
+    assert.ok(queue.place(queue.current, drop));
+  }
+  assert.equal(queue.current, null);
+  const positions = stage.objectQueue.map(item => item.object.position.clone());
+  for (const [index, position] of positions.entries()) {
+    assert.equal(position.y, -.39);
+    assert.ok(position.z > 1.98);
+    for (const other of positions.slice(0, index)) {
+      assert.ok(Math.abs(position.x - other.x) >= .60 - 1e-6 ||
+        Math.abs(position.z - other.z) >= .46 - 1e-6);
+    }
+  }
+
+  const state = createSceneStateManager();
+  state.save('wardrobe-concert', factory.id, stage);
+  queue.close();
+  stage.unload();
+  const revisit = build();
+  state.restore('wardrobe-concert', factory.id, revisit);
+  const restored = createObjectQueue(revisit.objectQueue);
+  assert.equal(restored.remaining, 0);
+  assert.ok(revisit.objectQueue.every(item => item.object.visible));
+  assert.deepEqual(revisit.objectQueue.map(item => item.object.position), positions);
+  restored.close();
+  revisit.unload();
+});
+
+test('the concert trio holds distinct poses and waves one performer at a time', () => {
+  let reduced = false;
+  const scene = new THREE.Scene();
+  const stage = area.load().sceneFactories[3].build({ THREE, scene, reducedMotion: () => reduced });
+  const trio = ['Aria', 'Nova', 'Luma'].map(name => scene.getObjectByName(name));
+  const elbow = () => trio.map(actor => actor.getObjectByName('leftElbow').rotation.x);
+  const wrists = () => trio.map(actor => actor.getObjectByName('leftWrist').rotation.y);
+  const rest = elbow();
+  assert.equal(new Set(rest).size, 3);
+  const inward = wrists();
+  const chest = trio[0].getObjectByName('chest');
+  const scale = chest.scale.z;
+  stage.update(.7);
+  assert.notEqual(chest.scale.z, scale);
+  stage.update(4.1);
+  assert.ok(wrists()[0] > inward[0] + .5);
+  assert.deepEqual(wrists().slice(1), inward.slice(1));
+  stage.update(3.8);
+  assert.ok(wrists()[1] > inward[1] + .5);
+  stage.update(3.8);
+  assert.ok(wrists()[2] > inward[2] + .5);
+  reduced = true;
+  stage.update(.1);
+  assert.deepEqual(elbow(), rest);
+  assert.equal(chest.scale.z, 1);
+  stage.unload();
 });
