@@ -10,6 +10,12 @@ const catalog = {
     ['bottom', 'trousers', 'Midnight trousers', '#4a3869', '#bc91db'],
     ['hand', 'bag', 'Starlight handbag', '#d79bcf', '#ffdb88'],
     ['footwear', 'boots', 'Plum boots', '#683a87', '#ebbd78'],
+    ['top', 'long_sleeve_shirt', 'Rose long-sleeve top', '#db809c', '#f9cfdf'],
+    ['top', 'sleeveless_vest', 'Mint vest', '#61b39e', '#d3f2d0'],
+    ['top', 'jacket', 'Ivory jacket', '#f3e0ba', '#b08360', 'ivory-jacket'],
+    ['bottom', 'shorts', 'Rose shorts', '#d27c9b', '#f6c6d5'],
+    ['bottom', 'skirt', 'Mint pleated skirt', '#6bb6a3', '#dbecbb', 'mint-skirt'],
+    ['bottom', 'trousers', 'Cream trousers', '#ded1a8', '#b89e6c', 'cream-trousers'],
   ],
   nova: [
     ['top', 'jacket', 'Cherry jacket', '#ab304d', '#ffd0b1'],
@@ -30,8 +36,8 @@ const catalog = {
 };
 
 export function wardrobeItems(performer) {
-  return catalog[performer.id].map(([slot, style, name, color, trimColor]) => ({
-    id: `${performer.id}-${style}`, slot, style, name, color, trimColor,
+  return catalog[performer.id].map(([slot, style, name, color, trimColor, variant = style]) => ({
+    id: `${performer.id}-${variant}`, slot, style, name, color, trimColor,
   }));
 }
 

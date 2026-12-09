@@ -173,12 +173,14 @@ export function itemModel(THREE, { id, style, name, color, trimColor }) {
       break;
     default: {
       const dress = style === 'dress', jacket = style === 'jacket';
+      const longSleeves = jacket || style === 'long_sleeve_shirt';
       const shift = dress ? .086 : 0;
       band([[-.11,.102,.041],[-.047,.097,.042],[.017,.108,.047],[.088,.125,.041],
         [.113,.093,.034],[.128,.047,.029]],0,shift);
       band([[.117,.051,.034],[.131,.048,.033]],0,shift,0,trim);
       for (const side of [-1, 1]) {
-        const sleeve = band([[jacket ? -.120 : -.037,.029,.030],
+        if (style === 'sleeveless_vest') continue;
+        const sleeve = band([[longSleeves ? -.120 : -.037,.029,.030],
           [.027,.046,.035],[.066,.049,.038],[.087,.031,.033]],side*.107,.021+shift);
         sleeve.rotation.z = side*.37;
         if (jacket) bead(side*.158,-.086+shift,.026,.011,.010,.006);

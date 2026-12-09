@@ -8,11 +8,17 @@ const back = -.98;
 const displayDepth = -.49;
 
 const garmentPlaces = {
-  t_shirt: [-1.76, 1.88],
-  jacket: [-1.40, 1.88],
-  dress: [-1.04, 1.88],
-  skirt: [-1.63, 1.06],
-  trousers: [-1.18, 1.06],
+  'aria-t_shirt': [-2.01, 1.99],
+  'aria-jacket': [-1.67, 1.99],
+  'aria-long_sleeve_shirt': [-1.33, 1.99],
+  'aria-sleeveless_vest': [-.99, 1.99],
+  'aria-ivory-jacket': [-2.01, 1.40],
+  'aria-dress': [-1.67, 1.40],
+  'aria-skirt': [-1.33, 1.40],
+  'aria-trousers': [-.99, 1.40],
+  'aria-shorts': [-1.93, .79],
+  'aria-mint-skirt': [-1.50, .79],
+  'aria-cream-trousers': [-1.07, .79],
 };
 const shelfPlaces = {
   bow: [1.40, 1.50],
@@ -36,17 +42,17 @@ export function buildAriaRoom({ THREE, scene }, panel) {
   panel(0xf4dfad, [1.34, .018, .92], [0, -.007, .04]);
   panel(0xb291d1, [1.23, .017, .82], [0, -.0055, .04]);
 
-  for (const x of [-1.40, 1.40]) {
-    panel(lining, [1.10, 1.86, .07], [x, 1.23, back]);
+  for (const [x, width] of [[-1.50, 1.40], [1.40, 1.10]]) {
+    panel(lining, [width, 1.86, .07], [x, 1.23, back]);
     for (const side of [-1, 1]) {
-      panel(cream, [.066, 1.93, .54], [x + side * .55, 1.22, -.72]);
-      panel(gold, [.022, 1.80, .022], [x + side * .55, 1.22, -.438]);
+      panel(cream, [.066, 1.93, .54], [x + side * width / 2, 1.22, -.72]);
+      panel(gold, [.022, 1.80, .022], [x + side * width / 2, 1.22, -.438]);
     }
-    panel(cream, [1.19, .09, .60], [x, 2.15, -.70]);
-    panel(plum, [1.17, .053, .57], [x, 2.08, -.70]);
-    panel(plum, [1.17, .09, .57], [x, .27, -.70]);
+    panel(cream, [width + .09, .09, .60], [x, 2.15, -.70]);
+    panel(plum, [width + .07, .053, .57], [x, 2.08, -.70]);
+    panel(plum, [width + .07, .09, .57], [x, .27, -.70]);
   }
-  for (const y of [1.88, 1.06]) panel(gold, [1.09, .029, .029], [-1.40, y, displayDepth]);
+  for (const y of [1.99, 1.40, .79]) panel(gold, [1.39, .029, .029], [-1.50, y, displayDepth]);
   for (const top of [.45, .96, 1.50]) {
     panel(cream, [1.04, .065, .50], [1.40, top - .0325, -.70]);
     panel(gold, [1.04, .017, .020], [1.40, top - .02, -.444]);
@@ -64,7 +70,7 @@ export function buildAriaRoom({ THREE, scene }, panel) {
   }
 
   function arrange(item, object) {
-    const rail = garmentPlaces[item.style];
+    const rail = garmentPlaces[item.id];
     const [x, anchor] = rail ?? shelfPlaces[item.style];
     object.scale.setScalar(rail ? .84 : 1.06);
     const bounds = new THREE.Box3().setFromObject(object);
