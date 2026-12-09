@@ -15,8 +15,8 @@ function roundedShape(THREE, w, h, radius) {
   return shape;
 }
 
-function pleatedFabric(THREE, top, hem, length) {
-  const positions = [], indices = [], segments = 32;
+function pleatedFabric(THREE, top, hem, length, segments = 32) {
+  const positions = [], indices = [];
   for (const [height, radius, fold] of [[-length, hem, .12], [-length*.61, hem*.88, .10], [0, top, .02]]) {
     for (let point = 0; point < segments; point++) {
       const angle = point * 2 * Math.PI / segments;
@@ -39,7 +39,8 @@ function pleatedFabric(THREE, top, hem, length) {
 }
 
 // The same detailed accessories are displayed in the cabinet and mounted on the rig.
-export function itemModel(THREE, { style, name, color, trimColor }) {
+export function itemModel(THREE, { id, style, name, color, trimColor }) {
+  const detailed = id.startsWith('aria-');
   const model = new THREE.Group();
   model.name = name;
   const cloth = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: .75, side: THREE.DoubleSide });
@@ -57,7 +58,7 @@ export function itemModel(THREE, { style, name, color, trimColor }) {
   }
   function plate(shape, depth, bevel, x, y, z, material = cloth) {
     return mesh(new THREE.ExtrudeGeometry(shape, {
-      depth, curveSegments: 5, bevelEnabled: true, bevelSegments: 2, bevelSize: bevel, bevelThickness: bevel,
+      depth, curveSegments: detailed ? 10 : 5, bevelEnabled: true, bevelSegments: detailed ? 3 : 2, bevelSize: bevel, bevelThickness: bevel,
     }), x, y, z - depth / 2, material);
   }
   function roundedPlate(w, h, radius, depth, bevel, x, y, z, material) {
@@ -65,10 +66,10 @@ export function itemModel(THREE, { style, name, color, trimColor }) {
   }
   function pipe(points, radius, material = trim) {
     const path = new THREE.CatmullRomCurve3(points.map(values => new THREE.Vector3(...values)));
-    return mesh(new THREE.TubeGeometry(path, 16, radius, 6), 0, 0, 0, material);
+    return mesh(new THREE.TubeGeometry(path, detailed ? 24 : 16, radius, detailed ? 9 : 6), 0, 0, 0, material);
   }
   function band(rows, x = 0, y = 0, z = 0, material = cloth) {
-    return mesh(loftGeometry(rows, 16), x, y, z, material);
+    return mesh(loftGeometry(rows, detailed ? 28 : 16), x, y, z, material);
   }
 
   switch (style) {
@@ -163,8 +164,12 @@ export function itemModel(THREE, { style, name, color, trimColor }) {
       break;
     }
     case 'skirt':
-      mesh(pleatedFabric(THREE,.101,.147,.231),0,.153,0);
-      band([[.137,.104,.056],[.162,.104,.056]],0,0,0,trim);
+      mesh(pleatedFabric(THREE,.101,.147,detailed ? .247 : .231,detailed ? 48 : 32),0,.153,0);
+      if (detailed) {
+        band([[.141,.106,.058],[.148,.110,.061],[.165,.109,.060],[.170,.105,.057]],0,0,0,trim);
+      } else {
+        band([[.137,.104,.056],[.162,.104,.056]],0,0,0,trim);
+      }
       break;
     default: {
       const dress = style === 'dress', jacket = style === 'jacket';

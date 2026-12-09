@@ -191,3 +191,26 @@ test('Aria reference room keeps all ten rack targets reachable and poses after c
   assert.equal(reducedShoulder.rotation.z, rest);
   room.unload();
 });
+
+test('Aria’s skirt covers its lining and the worn bow and wand face the camera', () => {
+  const scene = new THREE.Scene();
+  const room = area.load().sceneFactories[0].build({ THREE, scene });
+  const aria = scene.getObjectByName('Aria');
+  for (const style of ['skirt', 'bow', 'wand']) {
+    room.dropZones[0].onDrop(room.dragTargets.find(target => target.item.style === style));
+  }
+  const skirt = new THREE.Box3().setFromObject(aria.getObjectByName('Lavender skirt'));
+  assert.equal(aria.getObjectByName('shorts'), undefined);
+  aria.traverse(object => {
+    if (object.name === 'underwear leg') {
+      const lining = new THREE.Box3().setFromObject(object);
+      assert.ok(lining.min.y > skirt.min.y + .08);
+    }
+  });
+  const bow = new THREE.Box3().setFromObject(aria.getObjectByName('Star bow'));
+  assert.ok(bow.getCenter(new THREE.Vector3()).z > .11);
+  const wand = aria.getObjectByName('Magic wand');
+  const direction = new THREE.Vector3(0, 1, 0).transformDirection(wand.matrixWorld);
+  assert.ok(direction.z > .35 && direction.y > .8);
+  room.unload();
+});

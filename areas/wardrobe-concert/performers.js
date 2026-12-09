@@ -49,6 +49,7 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
   // The shared rig faces +Z. Keep the world transform separate from the joints.
   scene.add(placement);
   let current;
+  const isAria = config.id === 'aria';
 
   function replace(outfit) {
     const { top, bottom, dress, head, hand, footwear } = outfit;
@@ -62,11 +63,11 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
       clothing: {
         top: fittedTop,
         bottom: dress || skirt
-          ? { style: 'shorts', color: (dress ?? skirt).color }
+          ? { style: isAria ? 'underwear' : 'shorts', color: (dress ?? skirt).color }
           : bottom ? garment(bottom) : clothing.bottom,
         footwear: footwear ? garment(footwear) : clothing.footwear,
       },
-    }, { hooks: performerHooks(THREE, fittedTop) });
+    }, { hooks: performerHooks(THREE, fittedTop, isAria) });
     const accessories = [];
     let costume;
     function mount(item, parent) {
@@ -87,18 +88,26 @@ export function addPerformer(THREE, scene, { name, wall, accent, clothing, ...co
       });
       if (skirt) {
         const model = mount(skirt, character.joints.get('hips'));
-        model.position.y = -.12;
-        model.scale.set(1.55, 1.36, 2.3);
+        model.position.y = isAria ? -.135 : -.12;
+        model.scale.set(1.55, isAria ? 1.48 : 1.36, isAria ? 2.45 : 2.3);
       }
       if (head) {
         const model = mount(head, character.sockets.get('head'));
-        if (head.style === 'bow') model.position.set(.073, -.012, .045);
+        if (head.style === 'bow' && isAria) {
+          model.position.set(.078, .015, .132);
+          model.rotation.set(-.09, .15, -.24);
+          model.scale.setScalar(.69);
+        } else if (head.style === 'bow') model.position.set(.073, -.012, .045);
         else model.position.y = -.026;
       }
       if (hand) {
         const model = mount(hand, character.sockets.get('rightHand'));
         model.rotation.x = -1.16;
         model.position.z = .018;
+        if (isAria && hand.style === 'wand') {
+          model.rotation.set(-.68, 0, .13);
+          model.position.z = .038;
+        }
       }
     } catch (error) {
       release();
