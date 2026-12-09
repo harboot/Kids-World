@@ -1,3 +1,4 @@
+import { createConcertFloorDecor } from './concert-floor-decor.js';
 import { createConcertDecor } from './concert-decor.js';
 import { concertCues, showMusic, standbyMusic } from './concert-audio.js';
 import { createConcertEquipment } from './concert-equipment.js';
@@ -81,6 +82,7 @@ function concertStage(context, descriptor, outfits) {
   const speakers = createConcertSpeakers(context, descriptor.id, cue);
   const equipment = createConcertEquipment(context, descriptor.id, cue);
   const decor = createConcertDecor(context, descriptor.id, cue);
+  const extras = createConcertFloorDecor(context, descriptor.id, cue);
   const performance = createConcertPerformance(actors, performers, descriptor.id, context.reducedMotion, cue);
   let powered = false;
   function applyPower(active) {
@@ -101,22 +103,24 @@ function concertStage(context, descriptor, outfits) {
   const stage = template.complete({
     ...scenery,
     music: standbyMusic,
-    tapTargets: [...scenery.tapTargets, ...powerTargets, ...performance.tapTargets, ...decor.tapTargets],
-    captureState: () => ({ ...scenery.captureState(), powered, decor: decor.captureState() }),
+    tapTargets: [...scenery.tapTargets, ...powerTargets, ...performance.tapTargets, ...decor.tapTargets, ...extras.tapTargets],
+    captureState: () => ({ ...scenery.captureState(), powered, decor: decor.captureState(), extras: extras.captureState() }),
     restoreState(state) {
       scenery.restoreState(state);
       decor.restoreState(state?.decor);
+      extras.restoreState(state?.extras);
       const wasPowered = state?.powered ?? Boolean(state?.poweredSpeakers?.length || state?.poweredLights?.length);
       applyPower(wasPowered === true);
     },
-    dragTargets: [...speakers.dragTargets, ...equipment.dragTargets, ...decor.dragTargets],
-    dropZones: [...speakers.dropZones, ...equipment.dropZones, ...decor.dropZones],
-    inventory: { order: [...speakers.order, ...equipment.order, ...decor.order] },
+    dragTargets: [...speakers.dragTargets, ...equipment.dragTargets, ...decor.dragTargets, ...extras.dragTargets],
+    dropZones: [...speakers.dropZones, ...equipment.dropZones, ...decor.dropZones, ...extras.dropZones],
+    inventory: { order: [...speakers.order, ...equipment.order, ...decor.order, ...extras.order] },
     update(dt) {
       performance.update(dt, powered);
       speakers.update(dt);
       equipment.update(dt);
       decor.update(dt, powered);
+      extras.update(dt);
     },
     unload: () => actors.forEach(actor => actor.dispose()),
   });

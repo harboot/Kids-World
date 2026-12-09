@@ -808,3 +808,7 @@ The five stage decorations share box and star geometry where appropriate.
 Only placed panels update their active display, and hanging stars rotate only
 after a tap. Reduced Motion keeps LED displays stationary and settles stars
 directly at the next orientation.
+
+The bubble machine reuses a pool of twelve bubbles. Only visible bubbles
+update or receive taps. The Encore lettering uses one instanced mesh and
+the selected sign remains static between taps.

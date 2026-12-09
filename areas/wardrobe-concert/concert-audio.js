@@ -2,6 +2,9 @@ const tone = (pitch, duration, level, offset = 0, options = {}) =>
   [pitch, { duration, level, attack: .012, ...options }, offset];
 
 export const concertCues = {
+  bubblesStart: [tone(68,.18,.054,0,{ endPitch: 78 }), tone(83,.14,.045,.13)],
+  bubblePop: [tone(83,.085,.063,0,{ endPitch: 63, wave: 'triangle', attack: .006 })],
+  encoreBoard: [tone(72,.12,.055), tone(77,.13,.052,.08), tone(84,.20,.045,.15)],
   decorPlace: [tone(67,.12,.059), tone(76,.15,.042,.075)],
   logoMode: [tone(72,.12,.060), tone(84,.22,.049,.085)],
   ledMode: [tone(74,.10,.053), tone(81,.13,.045,.067)],
