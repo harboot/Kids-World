@@ -220,8 +220,14 @@ test('Wall extinguisher puts out the oven fire, returns to its mount and unlocks
   tap('oven-cabinet');
   assert.equal(object('Oven light').visible, false);
 
+  const floor = kitchen.dropZones.find(zone => zone.id === 'kitchen-floor');
+  const sink = kitchen.dragTargets.find(target => target.id === 'sink-cabinet');
+  assert.ok(floor.onDrop(sink, { point: new THREE.Vector3(-3.45, 0, 2.6) }));
+  const dad = object('Dad');
+  const before = dad.position.clone();
   tap('extinguisher');
   tick(() => object('Held fire extinguisher').visible);
+  assert.ok(before.distanceTo(dad.position) > .5);
   const mounted = object('Fire Extinguisher').getObjectByName('Extinguisher cylinder');
   assert.equal(mounted.visible, false);
   tick(() => object('Extinguisher spray').visible);
