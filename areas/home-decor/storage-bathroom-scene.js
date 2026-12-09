@@ -165,7 +165,7 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   const furniture = createStorageFurniture(THREE, { scene, floor, template, reducedMotion, placement, onChange });
   const bathroom = createBathroomFurniture(THREE, {
     scene, floor, template, reducedMotion, placement, playCue, onChange,
-    onShower: () => residents.shower(),
+    onFixture: station => residents.useFixture(station),
   });
   const residents = createStorageResidents(THREE, {
     scene, template, placement, storageStations: furniture.stations, bathroom,

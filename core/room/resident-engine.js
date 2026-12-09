@@ -5,7 +5,7 @@ import { createAnimationDistanceGate } from '../animation-distance.js';
 import { createSoftShadows } from '../soft-shadows.js';
 import { createCollisionRecovery } from './collision-recovery.js';
 
-export function createResidentEngine(THREE, { scene, template, placement, actors: definitions, waypoints, activities = {}, stations = [], navigationArena = template.arena, navigationContains, reducedMotion = () => false, name = 'Room Residents' }) {
+export function createResidentEngine(THREE, { scene, template, placement, actors: definitions, waypoints, activities = {}, stations = [], navigationArena = template.arena, navigationContains, requestAuto, reducedMotion = () => false, name = 'Room Residents' }) {
   const residents = new THREE.Group();
   residents.name = name;
   scene.add(residents);
@@ -87,7 +87,7 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
           actor.autoDelay -= dt;
           if (actor.autoDelay <= 0 && !actor.goal && stations.length) {
             const station = stations[actor.activityCursor++ % stations.length];
-            actor.autoDelay = request(station, actor) ? 8 : 0.85;
+            actor.autoDelay = (requestAuto ?? request)(station, actor, request) ? 8 : 0.85;
           }
           if (!actor.activity) walk(actor, dt);
         }

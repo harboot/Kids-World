@@ -1,6 +1,6 @@
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
 
-export function createBathroomFurniture(THREE, { playCue, onShower, ...options }) {
+export function createBathroomFurniture(THREE, { playCue, onFixture, ...options }) {
   const porcelain = 0xf2ede4;
   const trim = 0x90aaa7;
   const metal = 0xb7cecb;
@@ -37,14 +37,14 @@ export function createBathroomFurniture(THREE, { playCue, onShower, ...options }
     flushWater.material.color.setHex(0x79c8d3);
     waterSound(object, .65, .12);
   }
+  const interactive = new Set(['bathroom-toilet', 'bathroom-sink', 'bathroom-shower']);
   const { item, complete } = createFurniturePlacement(THREE, {
     ...options, floorId: 'bathroom-floor',
     onUse(station) {
-      if (station.id === 'bathroom-toilet') flush(station.object);
-      else if (station.id === 'bathroom-sink') waterSound(station.object, .34, .085);
-      else if (station.id === 'bathroom-shower') onShower?.(station);
+      if (interactive.has(station.id)) onFixture?.(station);
     },
   });
+  let setFaucet;
   const stillWater = 0xb7dfe1;
 
   item('bathroom-toilet', 'Toilet', [4.95, -2.2], [.49, .68], root => {
@@ -70,7 +70,10 @@ export function createBathroomFurniture(THREE, { playCue, onShower, ...options }
     const stream = part(root, 'Faucet water stream', 0x8ccfdf, [0, .973, -.075], [.047, .375, .047], cylinder);
     const splash = part(root, 'Basin water splash', 0xb9e9ea, [0, .802, -.075], [.2, .03, .16], cylinder);
     stream.visible = splash.visible = false;
-    return running => { stream.visible = splash.visible = running; };
+    setFaucet = running => {
+      if (running && !stream.visible) waterSound(root.parent, .85, .085);
+      stream.visible = splash.visible = running;
+    };
   });
   item('bathroom-rack', 'Small Bathroom Rack', [4.92, .13], [.49, .32], root => {
     for (const x of [-.406, .406]) {
@@ -110,7 +113,7 @@ export function createBathroomFurniture(THREE, { playCue, onShower, ...options }
     flushWater.material.color.setHex(stillWater);
   }
   return {
-    ...furniture, flush,
+    ...furniture, flush, setFaucet,
     update(dt) {
       furniture.update(dt);
       if (flushTime <= 0) return;
@@ -124,6 +127,7 @@ export function createBathroomFurniture(THREE, { playCue, onShower, ...options }
     restoreState(state) {
       furniture.restoreState(state);
       clearFlush();
+      setFaucet(false);
     },
   };
 }
