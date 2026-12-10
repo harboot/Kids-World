@@ -16,8 +16,8 @@ export function createPlaceholderShopScene(context, id) {
   const { wall, floor } = palettes[id];
   return createShopRoom(context, {
     id, title, name: title + ' shell', wallPalette: wall, floorPalette: floor,
-    createWalls(THREE, { scene, sceneId, windowAssembly, doorAssembly, toggleCurtains, toggleDoor }) {
-      const { mount, complete } = createWallMount(THREE, { scene, sceneId, ...wallPlanes(shopLayout) });
+    createWalls(THREE, { scene, sceneId, windowAssembly, doorAssembly, toggleCurtains, toggleDoor, thickGuide }) {
+      const { mount, complete } = createWallMount(THREE, { scene, sceneId, thickGuide, ...wallPlanes(shopLayout) });
       const fit = (root, assembly) => { assembly.position.sub(root.position); root.add(assembly); };
       mount({ id: 'door', name: 'Door', side: true, horizontal: shopLayout.doorZ, height: 1.22, span: 0.73,
         vertical: 1.24, fixed: true, build(root) { fit(root, doorAssembly); return toggleDoor; } });

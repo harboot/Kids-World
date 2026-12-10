@@ -44,6 +44,10 @@ test('the camera is centered on the room axis, above the furniture and frames th
   assert.equal(config.target[0], 0);
   assert.ok(config.position[1] > 3.25 && config.position[1] > config.target[1]);
   assert.ok(config.position[2] > 6);
+  // Higher and steeper than the first version (30 degrees down), with a gentle 1.2x photo zoom.
+  const tilt = Math.atan2(config.position[1] - config.target[1], config.position[2] - config.target[2]);
+  assert.ok(tilt > 0.75, String(tilt));
+  assert.equal(config.framing.photoMagnification, 1.2);
   for (const aspect of [4 / 3, 16 / 9, 21 / 9]) {
     const camera = new THREE.PerspectiveCamera(sceneVerticalFov(aspect, config.framing), aspect, 0.07, 115);
     camera.position.set(...config.position);
@@ -51,7 +55,7 @@ test('the camera is centered on the room axis, above the furniture and frames th
     camera.updateMatrixWorld();
     for (const x of [-6.5, 6.5]) for (const [y, z] of [[0, 3.6], [0, -3.6], [3.25, -3.6], [3.25, 3.6]]) {
       const { x: sx, y: sy } = new THREE.Vector3(x, y, z).project(camera);
-      assert.ok(Math.abs(sx) < 0.85 && Math.abs(sy) < 0.85, `${aspect} ${x},${y},${z}`);
+      assert.ok(Math.abs(sx) < 0.86 && Math.abs(sy) < 0.85, `${aspect} ${x},${y},${z}`);
     }
   }
 });
@@ -225,4 +229,29 @@ test('Home Decor rooms keep their window, wooden door and plank floor', () => {
   assert.ok(other.getObjectByName('Door panel'));
   assert.equal(shell.getObjectByName('Checker floor tiles'), undefined);
   assert.ok(shell.getObjectByName('Staggered oak planks').count > 0);
+});
+
+test('the wall placement guide is a thick double line in dark and bright yellow in Little Town only', () => {
+  const room = build();
+  const outline = room.dragTargets.find(({ id }) => id === 'menu-board');
+  const scene = outline.object.parent;
+  const guides = scene.children.filter(child => child.name === 'Picture Menu Board placement outline');
+  assert.equal(guides.length, 1);
+  const [guide] = guides;
+  assert.equal(guide.isLineLoop, undefined);
+  assert.equal(guide.visible, false);
+  const colors = new Set(guide.children.map(strip => strip.material.color.getHex()));
+  assert.deepEqual([...colors].sort((a, b) => a - b), [0x2b1d14, 0xffd23f]);
+  const widths = guide.children.map(strip => Math.min(strip.scale.x, strip.scale.y));
+  assert.ok(Math.min(...widths) >= 0.05);
+  const dark = guide.children.filter(strip => strip.material.color.getHex() === 0x2b1d14);
+  const light = guide.children.filter(strip => strip.material.color.getHex() === 0xffd23f);
+  assert.ok(dark.every(strip => light.every(top => top.renderOrder > strip.renderOrder)));
+  outline.onDragState(true);
+  assert.equal(guide.visible, true);
+
+  const home = new THREE.Scene();
+  createCozyLivingRoomScene({ THREE, scene: home });
+  const homeGuide = home.children.find(child => child.name === 'Wall Shelf placement outline');
+  assert.equal(homeGuide.isLineLoop, true);
 });

@@ -1,11 +1,34 @@
 // Wall placement uses real hit planes and the same queue as floor furniture.
-export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ = -2.99 }) {
+// `thickGuide` draws the placement outline as a double line (dark under bright yellow) of real
+// width, readable on any wall color; the default is the original one-pixel line.
+export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ = -2.99, thickGuide = false }) {
   const queue = [], tapTargets = [], dragTargets = [], dropZones = [];
   const boxGeometry = new THREE.BoxGeometry();
   const materials = new Map();
   const hitMaterial = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
   const decorated = [];
   const markerStyle = new THREE.LineBasicMaterial({ color: 0xe8bc65, depthTest: false, toneMapped: false });
+  const stripGeometry = new THREE.BoxGeometry();
+  const stripMaterials = thickGuide && {
+    dark: new THREE.MeshBasicMaterial({ color: 0x2b1d14, depthTest: false, toneMapped: false }),
+    light: new THREE.MeshBasicMaterial({ color: 0xffd23f, depthTest: false, toneMapped: false }),
+  };
+  function doubleOutline(span, vertical) {
+    const group = new THREE.Group();
+    for (const [material, width, order] of [[stripMaterials.dark, 0.1, 5], [stripMaterials.light, 0.05, 6]]) {
+      for (const [x, y, w, h] of [
+        [0, vertical, span * 2 + width, width], [0, -vertical, span * 2 + width, width],
+        [-span, 0, width, vertical * 2 + width], [span, 0, width, vertical * 2 + width],
+      ]) {
+        const strip = new THREE.Mesh(stripGeometry, material);
+        strip.position.set(x, y, 0);
+        strip.scale.set(w, h, 0.002);
+        strip.renderOrder = order;
+        group.add(strip);
+      }
+    }
+    return group;
+  }
   function block(parent, name, color, position, size) {
     if (!materials.has(color)) materials.set(color, new THREE.MeshStandardMaterial({ color, flatShading: true }));
     const mesh = new THREE.Mesh(boxGeometry, materials.get(color));
@@ -27,7 +50,7 @@ export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ 
     surface.name = name + ' mounting area';
     surface.position.copy(object.position);
     if (side) surface.rotation.y = Math.PI / 2;
-    const outline = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+    const outline = thickGuide ? doubleOutline(span, vertical) : new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(-span, -vertical, 0), new THREE.Vector3(span, -vertical, 0),
       new THREE.Vector3(span, vertical, 0), new THREE.Vector3(-span, vertical, 0),
     ]), markerStyle);
@@ -36,7 +59,7 @@ export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ 
     outline.rotation.copy(surface.rotation);
     if (side) outline.position.x += 0.02;
     else outline.position.z += 0.02;
-    outline.renderOrder = 5;
+    if (!thickGuide) outline.renderOrder = 5;
     outline.visible = false;
     const onDragState = dragging => { outline.visible = dragging; };
     scene.add(surface, object, outline);
