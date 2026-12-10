@@ -29,10 +29,10 @@ test('tapping the grill makes the Grill Cook put burgers on the serving counter,
   tap('grill-prep');
   run(0.5);
   assert.equal(ready('burger').length, 0, 'still being made');
-  run(1.2);
+  run(3);
   assert.equal(ready('burger').length, 1);
   tap('grill-prep'); tap('grill-prep'); tap('grill-prep');
-  run(2);
+  run(3.5);
   assert.equal(ready('burger').length, 3);
   const counter = target('serving-counter').object;
   for (const entry of items('burger')) assert.ok(entry.object.parent.parent === counter, 'child of the counter');
@@ -46,7 +46,7 @@ test('tapping the drink machine puts cups on the red rack, at most three, one pe
   for (let i = 0; i < 5; i++) tap('drink-machine');
   run(0.3);
   assert.equal(ready('drink').length, 0);
-  run(1.5);
+  run(2.5);
   assert.equal(ready('drink').length, 3);
   const rack = target('tray-return').object;
   for (const entry of items('drink')) assert.ok(entry.object.parent.parent === rack);
@@ -56,7 +56,7 @@ test('tapping the drink machine puts cups on the red rack, at most three, one pe
 test('a full line is refused with a small head shake and no penalty', () => {
   const { group, run, tap, ready } = furnished();
   for (let i = 0; i < 3; i++) tap('grill-prep');
-  run(2);
+  run(3.5);
   const cook = group.getObjectByName('Grill Cook');
   const head = cook.getObjectByName('head');
   let shook = false;
@@ -68,7 +68,7 @@ test('a full line is refused with a small head shake and no penalty', () => {
 
 test('items can be dragged, consume() frees the slot and the next tap refills it', () => {
   const { run, tap, items, ready } = furnished();
-  tap('grill-prep'); tap('grill-prep'); tap('grill-prep'); run(2);
+  tap('grill-prep'); tap('grill-prep'); tap('grill-prep'); run(3.5);
   const [first] = ready('burger');
   assert.equal(first.kind, 'burger');
   assert.equal(typeof first.consume, 'function');
@@ -77,14 +77,14 @@ test('items can be dragged, consume() frees the slot and the next tap refills it
   assert.equal(first.enabled(), false);
   assert.equal(first.consume(), false);
   assert.equal(ready('burger').length, 2);
-  tap('grill-prep'); run(2);
+  tap('grill-prep'); run(3.5);
   assert.equal(ready('burger').length, 3);
   assert.ok(items('burger').every(entry => entry.object.visible));
 });
 
 test('a real drag picks the item, not its furniture, and an unaccepted drop returns it to its slot', () => {
   const { room, run, tap, ready, target } = furnished();
-  tap('grill-prep'); run(2);
+  tap('grill-prep'); run(3.5);
   const [burger] = ready('burger');
   const home = burger.object.position.clone();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
@@ -122,7 +122,7 @@ test('with reduced motion items are ready at once', () => {
 
 test('food moves with its furniture and survives save and restore', () => {
   const { room, run, tap, items, ready, target } = furnished();
-  tap('grill-prep'); tap('grill-prep'); tap('drink-machine'); run(2);
+  tap('grill-prep'); tap('grill-prep'); tap('drink-machine'); run(3.5);
   const counter = target('serving-counter');
   const before = items('burger')[0].object.getWorldPosition(new THREE.Vector3());
   counter.object.position.x -= 1;
@@ -130,7 +130,7 @@ test('food moves with its furniture and survives save and restore', () => {
   const after = items('burger')[0].object.getWorldPosition(new THREE.Vector3());
   assert.ok(Math.abs(before.x - after.x - 1) < 1e-6);
   const saved = JSON.parse(JSON.stringify(room.captureState()));
-  tap('grill-prep'); run(2);
+  tap('grill-prep'); run(3.5);
   items('burger')[0].consume();
   room.restoreState(saved);
   assert.equal(ready('burger').length, 2);

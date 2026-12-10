@@ -157,6 +157,10 @@ export function createServiceFloor({
         else if (customer.state === 'eating' && (customer.eatLeft -= dt) <= 0) finishEating(customer);
       }
     },
+    // Customers that may still come in before the room is full.
+    get freeSlots() { return maxInside - customers.size; },
+    // Starts the first-arrival clock again (for example until the first chair is placed).
+    restart() { countdown = between(random, firstGap); },
     reset() { customers.clear(); trash.clear(); countdown = between(random, firstGap); },
   };
   function drawable() { return plans.some(plan => plan.wants.every(available)); }

@@ -4,9 +4,10 @@ import { addBurgerShopDecor } from './burger-shop-decor.js';
 import { burgerCamera, burgerLayout, burgerRoomLook } from './burger-shop-layout.js';
 import { createBurgerShopResidents } from './burger-shop-residents.js';
 import { createShopRoom } from './shop-room.js';
+import { attachBurgerShopGuide } from './burger-shop-guide.js';
 
 export function createBurgerShopScene(context) {
-  return createShopRoom(context, {
+  const room = createShopRoom(context, {
     id: 'burger-shop', title: 'Burger Shop', name: 'Burger Shop shell',
     layout: burgerLayout, camera: burgerCamera, roomExtras: burgerRoomLook,
     // Side walls red, back wall cream; the wall colors can still be cycled by tapping them.
@@ -18,4 +19,5 @@ export function createBurgerShopScene(context) {
     createResidents: createBurgerShopResidents,
     first: ['door'],
   });
+  return attachBurgerShopGuide(room);
 }

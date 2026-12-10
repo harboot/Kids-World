@@ -1,4 +1,5 @@
 import { createProductionLine } from '../../core/shop/production.js';
+import { burgerShopConfig } from './burger-shop-config.js';
 import { createBurgerModel, createCupModel } from './burger-shop-food.js';
 
 // Food and drink production of the Burger Shop. Tapping the grill (kompor) makes the Grill Cook put
@@ -10,9 +11,9 @@ import { createBurgerModel, createCupModel } from './burger-shop-food.js';
 // accepts nothing puts it back in its slot (drag-drop does that); a zone that accepts it calls
 // consume(), which hides the item and frees the slot. Items are a fixed pool, built once.
 const kinds = {
-  burger: { host: 'serving-counter', maker: 'grill-prep', staff: 'Grill Cook', max: 3, seconds: 1.4, model: createBurgerModel,
+  burger: { host: 'serving-counter', maker: 'grill-prep', staff: 'Grill Cook', max: 3, seconds: burgerShopConfig.make.burger, model: createBurgerModel,
     slots: [[-0.8, 1.012, 0.04], [0, 1.012, 0.04], [0.8, 1.012, 0.04]] },
-  drink: { host: 'tray-return', maker: 'drink-machine', staff: 'Drinks Server', max: 3, seconds: 1.1, model: createCupModel,
+  drink: { host: 'tray-return', maker: 'drink-machine', staff: 'Drinks Server', max: 3, seconds: burgerShopConfig.make.drink, model: createCupModel,
     slots: [0.35, 0.7, 1.05].map(y => [0.05, y + 0.05, 0.02]) },
 };
 const popSeconds = 0.28;

@@ -2,8 +2,9 @@ import { createServiceFloor } from '../../core/shop/service-floor.js';
 import { createAccessMap, pickInteractionSide } from '../../core/shop/access.js';
 import { createServiceProps } from './burger-shop-service-props.js';
 import { burgerLayout } from './burger-shop-layout.js';
+import { burgerShopConfig as config } from './burger-shop-config.js';
 
-// The visitor half of the Burger Shop game. Six visitors form a pool; the random arrival clock
+// The visitor half of the Burger Shop game. Ten visitors form a pool; the random arrival clock
 // of core/shop/service-floor.js sends one at a time in through the door, to a free chair at a
 // clean table. The visitor sits, a picture bubble shows what they want (burger or drink), the
 // player drags the matching item onto that table, the visitor eats, trash appears on the table
@@ -16,7 +17,6 @@ import { burgerLayout } from './burger-shop-layout.js';
 // Produced items come from the production side as normal drag targets with
 // {kind: 'burger' | 'drink', consume()}; this module only owns the table drop zones.
 const walkOver = new Set(['floor-mat']);
-const producers = { burger: 'grill-prep', drink: 'drink-machine' };
 const sit = { seat: .43, seatSide: .78, seatZ: 0 };
 const tableTop = .72;
 const slots = { burger: .2, drink: .2 };          // x distance from the table center toward the customer
@@ -34,8 +34,8 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   const outside = new THREE.Vector3(-halfWidth - exitDistance, 0, doorPoint.z);
 
   const floor = createServiceFloor({
-    random, maxInside: Math.min(4, actors.length), gap: [7, 15], firstGap: [1.5, 3],
-    available: kind => !!byId.get(producers[kind])?.object.visible,
+    random, maxInside: Math.min(config.maxInside, actors.length), gap: config.arrivalGap, firstGap: [config.firstVisitor, config.firstVisitor],
+    kinds: { burger: { trash: 'wrapper', eat: [config.eat.burger, config.eat.burger] }, drink: { trash: 'cup', eat: [config.eat.drink, config.eat.drink] } },
   });
 
   // Seats: one virtual station per chair so two visitors can share a table. It follows its table.
@@ -118,7 +118,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     exit.position.copy(doorPoint);
     exit.updateMatrixWorld(true);
     return {
-      actor, bubble, status: 'away', cooldown: 1.5 + index * 2.5, customer: null, seat: null, tries: 0, walk: null, shown: 0,
+      actor, bubble, status: 'away', cooldown: 0, startIn: 0, customer: null, seat: null, tries: 0, walk: null, shown: 0,
       exit: { id: `burger-door-${index}`, object: exit, footprint: { halfX: .1, halfZ: .1 }, available: () => true },
     };
   });
@@ -153,7 +153,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     if (step >= distance - 1e-6) { visitor.walk = null; walk.then(); }
   }
 
-  function arrive(visitor, seat) {
+  function arrive(visitor, seat, delay = 0) {
     const customer = floor.arrive(visitor.actor.name, { table: seat.table.id, side: seat.side });
     if (!customer) return false;
     const { actor } = visitor;
@@ -162,11 +162,17 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     visitor.status = 'entering';
     visitor.tries = 0;
     byCustomer.set(customer.id, visitor);
+    // Nobody waits outside in view: a visitor is shown only when it starts walking in.
+    visitor.startIn = delay;
+    if (delay <= 0) startWalking(visitor);
+    return true;
+  }
+  function startWalking(visitor) {
+    const { actor } = visitor;
     actor.root.position.copy(outside);
     actor.root.rotation.y = Math.PI / 2;
     actor.root.visible = true;
     walkTo(visitor, doorPoint, () => takeSeat(visitor));
-    return true;
   }
   function takeSeat(visitor) {
     const { actor, seat, customer } = visitor;
@@ -221,7 +227,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     if (customer) { floor.gone(customer.id); byCustomer.delete(customer.id); }
     visitor.customer = visitor.seat = null;
     visitor.status = 'away';
-    visitor.cooldown = 5 + random() * 7;
+    visitor.cooldown = config.leaveCooldown[0] + random() * (config.leaveCooldown[1] - config.leaveCooldown[0]);
   }
 
   floor.subscribe(event => {
@@ -243,17 +249,29 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
 
   // Arrivals ---------------------------------------------------------------------------------------
   let retry = 0;
+  const anySeat = () => seats.some(seat => seat.available());
   function tryArrival() {
-    const visitor = visitors.find(v => v.status === 'away' && v.cooldown <= 0);
-    if (!visitor) return;
+    const idle = visitors.filter(v => v.status === 'away' && v.cooldown <= 0);
+    if (!idle.length) return;
     const map = accessMap();
     if (!map.doorOpen) return;
     const free = seats.flatMap(seat => seat.available() && !floor.dirty(seat.table.id) && !floor.occupied(seat.table.id, seat.side)
-      ? [{ ...seatPoint(seat), id: seat.id, seat, priority: Math.floor(random() * 3) }] : []);
-    const { side } = pickInteractionSide(free.map(({ x, z, id, seat, priority }) => ({ x, z, id, seat, priority })), {
-      from: doorPoint, reachable: s => map.reached(s.x, s.z),
-    });
-    if (side) arrive(visitor, side.seat);
+      ? [{ ...seatPoint(seat), id: seat.id, seat, priority: Math.floor(random() * 3) }] : [])
+      .filter(s => map.reached(s.x, s.z));
+    const pick = list => pickInteractionSide(list, { from: doorPoint }).side;
+    // A pair needs two free places and two free chairs, at the same table when possible.
+    if (floor.freeSlots >= 2 && idle.length >= 2 && free.length >= 2 && random() < config.pairChance) {
+      const sameTable = free.filter(s => free.some(o => o !== s && o.seat.table === s.seat.table));
+      const first = pick(sameTable.length ? sameTable : free);
+      const second = pick(free.filter(s => s !== first && (!sameTable.length || s.seat.table === first.seat.table)));
+      if (first && second) {
+        arrive(idle[0], first.seat);
+        arrive(idle[1], second.seat, config.pairDelay);
+        return;
+      }
+    }
+    const side = pick(free);
+    if (side) arrive(idle[Math.floor(random() * idle.length)], side.seat);
   }
 
   const bubbleHeight = actor => .43 + (actor.bodyHeight ?? 1.6) * .6 + .45;
@@ -276,12 +294,15 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
 
   function update(dt) {
     syncSeats();
+    // The first-visitor clock starts when the first table with chairs is placed.
+    if (!floor.inside && !floor.servedCount && !anySeat()) floor.restart();
     floor.update(dt);
     retry -= dt;
     if (floor.arrivalDue && retry <= 0) { retry = .8; tryArrival(); }
     for (const visitor of visitors) {
       const { actor } = visitor;
       if (visitor.status === 'away') visitor.cooldown -= dt;
+      if (visitor.status === 'entering' && visitor.startIn > 0 && (visitor.startIn -= dt) <= 0) startWalking(visitor);
       if (visitor.walk) stepWalk(visitor, dt);
       else if (visitor.status === 'door-wait' && (visitor.retry -= dt) <= 0) takeSeat(visitor);
       else if (visitor.status === 'leaving' && !actor.root.userData.activity && (visitor.retry -= dt) <= 0) leaveRoom(visitor);
@@ -317,11 +338,11 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     floor.reset();
     byCustomer.clear();
     for (const visitor of visitors) {
-      visitor.walk = null; visitor.customer = visitor.seat = null; visitor.status = 'away'; visitor.shown = 0;
+      visitor.walk = null; visitor.startIn = 0; visitor.customer = visitor.seat = null; visitor.status = 'away'; visitor.shown = 0;
       visitor.bubble.visible = false;
       visitor.actor.root.visible = false;
       visitor.actor.root.position.copy(doorPoint);
-      visitor.cooldown = 2;
+      visitor.cooldown = 0;
     }
     for (const pair of served.values()) { pair.burger.visible = false; pair.drink.visible = false; }
     for (const target of trashTargets.values()) target.object.visible = false;
