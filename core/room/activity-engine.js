@@ -7,7 +7,7 @@ function furnitureApproaches({ halfX, halfZ }, clearance, access) {
   return [...front, [0, -z], [-across, -z], [across, -z], [-x, 0], [x, 0], [-x, -along], [x, -along]];
 }
 
-export function createActivityEngine(THREE, { actors, activities, navigator, motion, stop, reducedMotion = () => false }) {
+export function createActivityEngine(THREE, { actors, activities, navigator, motion, stop, reducedMotion = () => false, onStuck }) {
   const up = new THREE.Vector3(0, 1, 0);
   const visualOffset = new THREE.Vector3();
   const reservations = new Map();
@@ -111,6 +111,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
         } else if (actor.blocked > 0.55) {
           const path = navigator.route(actor, activity.goal, { exact: true, dynamic: true });
           if (path.length) actor.path = path;
+          else onStuck?.(actor, activity.goal);
           actor.blocked = 0;
         }
         return;

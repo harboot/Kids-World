@@ -2,6 +2,12 @@ import { createLivingRoomCat } from './living-room-cat.js';
 import { furnitureActivities } from './living-room-activities.js';
 
 import { createResidentPerson } from '../../core/room/resident-animations.js';
+import { createIdleVariations } from '../../core/humanoid/idle-variations.js';
+import { seededRandom } from '../../core/random.js';
+
+// Occasional idle gestures (core/humanoid/idle-variations.js): own random stream per resident, pause 7-14 s.
+let idleCount = 0;
+export const residentIdle = () => createIdleVariations({ random: seededRandom(9100 + idleCount++ * 37), minGap: 7, maxGap: 14 });
 
 const grownup = {
   version: 1, id: 'living-room-mom',
@@ -30,11 +36,11 @@ const youngster = {
 };
 
 export function createHomeDecorMom(THREE) {
-  return createResidentPerson(THREE, grownup);
+  return createResidentPerson(THREE, grownup, { idle: residentIdle() });
 }
 
 export function createHomeDecorChild(THREE) {
-  return createResidentPerson(THREE, youngster, { child: true });
+  return createResidentPerson(THREE, youngster, { child: true, idle: residentIdle() });
 }
 
 export function createHomeDecorCat(THREE) {

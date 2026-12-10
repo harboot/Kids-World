@@ -1,7 +1,7 @@
-import { attachTapGuide } from '../../core/shop/hand-guide.js';
+import { attachTapGuide } from '../../core/hand-guide.js';
 import { beautySalonConfig } from './beauty-salon-config.js';
 
-// Hand guide of the Beauty Salon (core/shop/hand-guide.js). The game is tap-only. After a few idle seconds the hand
+// Hand guide of the Beauty Salon (core/hand-guide.js). The game is tap-only. After a few idle seconds the hand
 // taps the single next target of the longest-waiting customer, the same thing the picture bubble marks:
 //   waiting on a seat   -> the customer (when a swivel chair is free)
 //   in the swivel chair -> their hairdresser (when the wash chair is free)
