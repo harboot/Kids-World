@@ -24,7 +24,8 @@ export function createShopWalker(THREE, { template, placement, solid, doorPoint,
     const route = accessMap(others).route(from, spots) ?? accessMap().route(from, spots);
     if (route) return route;
     // No way through at full width: squeeze through narrow gaps (walkers take no collision space while scripted).
-    for (const radius of [.19, .12]) { const squeezed = accessMap([], radius).route(from, spots); if (squeezed) return squeezed; }
+    // Never narrower than a slim body (.17), so a squeeze brushes furniture but never walks through it.
+    for (const radius of [.21, .17]) { const squeezed = accessMap([], radius).route(from, spots); if (squeezed) return squeezed; }
     return null;
   }
   function walkPath(walker, points, then) {
@@ -52,6 +53,6 @@ export function createShopWalker(THREE, { template, placement, solid, doorPoint,
     if (!walk.points.length) { walker.walk = null; placement.register(actor.root, actor.radius); walk.then(); }
   }
   // Reachability with a slimmer body, for deciding whether a place can be reached at all.
-  const reached = (map, x, z) => map.reached(x, z) || accessMap([], .19).reached(x, z) || accessMap([], .12).reached(x, z);
+  const reached = (map, x, z) => map.reached(x, z) || accessMap([], .21).reached(x, z) || accessMap([], .17).reached(x, z);
   return { accessMap, reached, routeTo, walkPath, walkTo, stepWalk };
 }

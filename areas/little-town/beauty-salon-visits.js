@@ -265,7 +265,8 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     if (route) return walkPath(visitor, route.points, () => walkOut(visitor));
     visitor.retry = .5;
     visitor.pending = true;
-    if (visitor.tries > 8) { actor.root.position.copy(doorPoint); visitor.pending = false; walkOut(visitor); }
+    // Walled in: vanish on the spot (never teleport or walk through furniture).
+    if (visitor.tries > 8) { visitor.pending = false; vanish(visitor); }
   }
   function walkOut(visitor) {
     visitor.status = 'walking-out';
