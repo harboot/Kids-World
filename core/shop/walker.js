@@ -1,6 +1,6 @@
-import { createAccessMap } from '../../core/shop/access.js';
+import { createAccessMap } from './access.js';
 
-// Scripted walking shared by the Little Town shops (same behavior as the Burger Shop visitors): through the
+// Scripted walking shared by the Little Town shops: through the
 // doorway and along routes found on the fine access grid (core/shop/access.js), so an NPC can use any gap
 // the grid says is wide enough. While an NPC walks by script it takes no space in the collision registry, so
 // it can neither bump a seated NPC out of the chair nor be pushed; it takes its space back when the walk ends.

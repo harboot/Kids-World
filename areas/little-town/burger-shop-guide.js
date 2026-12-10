@@ -1,4 +1,4 @@
-import { createHandGuide } from '../../core/shop/hand-guide.js';
+import { attachTapGuide } from '../../core/shop/hand-guide.js';
 import { burgerShopConfig } from './burger-shop-config.js';
 
 // Hand guide of the Burger Shop (core/shop/hand-guide.js). The game is tap-only. After a few idle seconds the
@@ -34,24 +34,9 @@ export function attachBurgerShopGuide(room) {
     return null;
   }
 
-  const guide = createHandGuide({ source, delay: burgerShopConfig.handGuideDelay });
-  const hint = () => guide.hint;
-  const wrap = (target, name) => {
-    const original = target[name];
-    target[name] = (...args) => { guide.notify(); return original?.apply(target, args); };
-  };
   const marked = [...room.tapTargets.filter(t => t.kind), ...Object.values(makers).map(tap).filter(Boolean)];
-  for (const target of marked) {
-    target.guideRepeat = () => hint()?.target === target;
-    wrap(target, 'onTap');
-  }
+  const guide = attachTapGuide(room, { source, delay: burgerShopConfig.handGuideDelay, targets: marked });
   // A new request or new trash is something fresh to look at: wait a few seconds before pointing.
   service.subscribe(event => { if (event.type === 'want' || event.type === 'trash') guide.notify(); });
-
-  const update = room.update;
-  room.update = (dt, viewer) => { update?.(dt, viewer); guide.update(dt); };
-  const reset = room.reset;
-  room.reset = (...args) => { guide.reset(); return reset?.(...args); };
-  room.handGuide = guide;
   return room;
 }

@@ -1,5 +1,5 @@
 {
-  "version": "09d7344748c8b4d2a3ea159284afe4fa364d5ad3fd39acb733c4f84746f69fdf",
+  "version": "f07108c4c56972ee77b9c72e8d67fbc7e2ba8d62e13a5fcf9e7731e3f680e17f",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b8f5075100c91efcff9cf29bf0ab174e747db185118b4ca34d313de34b84cf09"
+      "revision": "2ada956d1de69f22ae7bcd4de83ade5939fa0c1b7fa134bcc33cd9ac21114378"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -331,7 +331,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-config.js",
-      "revision": "00fe4bbd82c5835481d20173a20a1ccb6e050ac9b81d03595312d97e05e0338f"
+      "revision": "01d1386007810557468a54e8fd1c0c81050f8dcd1e2d5cc2f23281562db0b086"
     },
     {
       "path": "./areas/little-town/burger-shop-decor.js",
@@ -347,7 +347,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-guide.js",
-      "revision": "7742ec7f29b1e6bb3bd160f76b91ee3ee1c8be8c48da74239b37e43f58bfa172"
+      "revision": "ef33ed18da48ebcf96272917e8e6ffa3e77bbb1c5789213e2894be4aeb9e66a1"
     },
     {
       "path": "./areas/little-town/burger-shop-layout.js",
@@ -375,11 +375,11 @@
     },
     {
       "path": "./areas/little-town/burger-shop-service-props.js",
-      "revision": "3a0f7083dc27a1ec530ea2812c607c83b1c4a7bb2cdb8624ce8edcda646e6112"
+      "revision": "78a5609feff37c1814aa85419d82c5b3d2eca6237dc75a1ea3e9bcc35caa17fb"
     },
     {
       "path": "./areas/little-town/burger-shop-visitors.js",
-      "revision": "154cc8d922727165cb60768e72177efb504868980672112b3c3de551021b31bf"
+      "revision": "2007bdafd7feb82ae1d1fd2ba8ec0ff38da0cec4cef271a95aadc0cb42e3bbe8"
     },
     {
       "path": "./areas/little-town/burger-shop-walls.js",
@@ -391,7 +391,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-config.js",
-      "revision": "3ea6218bd39c652c30791e88cc2f095a45d892faaa64ea876e39595661550786"
+      "revision": "281cba85302810c7fc5967c648ebadfd6a0c64fe3ca1ef56534b1df20c56c3d9"
     },
     {
       "path": "./areas/little-town/happy-teeth-decor.js",
@@ -407,7 +407,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-guide.js",
-      "revision": "493089127ff1d2f51fce348529927a99adfbb651dfce8aef6239c391ab028ec5"
+      "revision": "3d4727f6a900edd3dab16d3cea066951e8f8b6ce1b1ff7c8fed6abc75ed842c8"
     },
     {
       "path": "./areas/little-town/happy-teeth-items.js",
@@ -439,7 +439,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-visits.js",
-      "revision": "4a2c033b8091871370cb2b9d76698177d4e129ad45560e5f05e820570b8b2a40"
+      "revision": "1fac343de49714e61624ae092a5d51f56ca80703b399c2c28bb5cdf370fdc2ff"
     },
     {
       "path": "./areas/little-town/happy-teeth-walls.js",
@@ -464,10 +464,6 @@
     {
       "path": "./areas/little-town/shop-room.js",
       "revision": "4dbf53c343c4b391a24139b0cf054548be44839a5cb0c79b8f6067530100aa62"
-    },
-    {
-      "path": "./areas/little-town/shop-walker.js",
-      "revision": "c5e2fc01480e0bd01f6bd867b192bc78bec22bf83e1b234f3efe895aabb9d383"
     },
     {
       "path": "./areas/wardrobe-concert/concert-audio.js",
@@ -914,8 +910,20 @@
       "revision": "90ee54e32808d07481b3c303bf3fdba0bdbc18b1230c1717b6796bca6c968fc1"
     },
     {
+      "path": "./core/shop/arrivals.js",
+      "revision": "b8b833c0c7a369cca3e2bd687f6e0aa147881244f3cea2c621db9f515a6e7539"
+    },
+    {
+      "path": "./core/shop/carry.js",
+      "revision": "1f901fd4a824b5cf3fef34b7a7d59f274a7baee03cb241b2175b75cd98506c67"
+    },
+    {
       "path": "./core/shop/hand-guide.js",
-      "revision": "eda2c4acb60cc39f79133add0d0836acded7d7b0143bd1fde898fc6d1a930a8e"
+      "revision": "af30ad05e2d3666a23824529e7e9fd085df8ed727191432a71ac4b3a1106ebde"
+    },
+    {
+      "path": "./core/shop/payment.js",
+      "revision": "3a9486540bbe15c33ed145e67e5345fd8c4c00a884abf846c621ba7481cb847d"
     },
     {
       "path": "./core/shop/production.js",
@@ -924,6 +932,18 @@
     {
       "path": "./core/shop/service-floor.js",
       "revision": "473e9bfbbb3844c341eefffa030c641ab75e3eb2bd380e3cdec05b359a299eb2"
+    },
+    {
+      "path": "./core/shop/shop-config.js",
+      "revision": "4ee020dc1aaa7d3a5a594795e90ea1f09eec6fd82ca18f571236b685a84a62b4"
+    },
+    {
+      "path": "./core/shop/speech-bubbles.js",
+      "revision": "983131e99820cba590708aec909a55b018f443a9c0df8210d7d04b923d73c482"
+    },
+    {
+      "path": "./core/shop/walker.js",
+      "revision": "8f86b17445a6db1afa12e73824cf709574aad46882a01c80e6cec90e60b238e3"
     },
     {
       "path": "./core/soft-shadows.js",

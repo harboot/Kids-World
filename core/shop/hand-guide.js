@@ -20,3 +20,22 @@ export function createHandGuide({ source, delay = 4, enabled = () => true }) {
     restoreState(state) { idle = Number.isFinite(state?.idle) && state.idle >= 0 ? state.idle : 0; shown = null; },
   };
 }
+
+// Hooks a hand guide into a tap-only shop scene. `source()` returns the single next hint `{target}` (the same thing a
+// picture bubble marks) or null; `targets` are the tap targets the guide may point at: each gets `guideRepeat`
+// (the shared tap guide shows the hand only for the hinted target) and any tap on it hides the hint. Returns the
+// guide: call `guide.notify()` when something fresh appears (a new request) to wait a few seconds before pointing.
+export function attachTapGuide(room, { source, delay = 4, targets = [] }) {
+  const guide = createHandGuide({ source, delay });
+  for (const target of targets) {
+    target.guideRepeat = () => guide.hint?.target === target;
+    const original = target.onTap;
+    target.onTap = (...args) => { guide.notify(); return original?.apply(target, args); };
+  }
+  const update = room.update;
+  room.update = (dt, viewer) => { update?.(dt, viewer); guide.update(dt); };
+  const reset = room.reset;
+  room.reset = (...args) => { guide.reset(); return reset?.(...args); };
+  room.handGuide = guide;
+  return guide;
+}
