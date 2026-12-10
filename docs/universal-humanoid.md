@@ -82,6 +82,8 @@ For migration: (1) record original visual and behavior, (2) build a config and o
 
 ## Kung Fu Hustle migration reference
 
+The Kung Fu Hustle, Princess Gallery, Military Base, Arendelle Village, Snow Basin, Frozen Castle and Wooden House examples below describe migrations from the former exploration build. For a current area example, see the [Wardrobe & Concert performers](../areas/wardrobe-concert/).
+
 The area uses the common factory for Coolie, Donut, Sauce, Fong, Tailor, Brother Sum and six gang members, both Harpists, Lipstick Girl, the Beast and the window resident. Each character has its own configuration and local performance logic. Coolie is the reference for JSON configuration and custom profile hooks. Donut and the gang show mostly shared body geometry with local costume and prop details. Tailor, Sauce, Fong, the resident, Harpists, Lipstick Girl and Beast retain specialized costume or face geometry. The harpists' long robes and shoes, resident's static robe, and the Beast's fallen cinematic remain authored geometry. `courtyard-arm.js` is an area-local target adapter for the existing choreography, not a universal controller. It allows authored segment stretch for legacy targets; it is not anatomical IK and visual contact should be checked in game.
 
 ### Head accessory fit
@@ -130,7 +132,7 @@ All nine village humans (five residents, baker, fruit vendor, market shopper and
 
 Snow Basin's Kristoff is a stationary human NPC using the shared builder and canonical 18-joint/9-socket rig through `areas/snow-basin/kristoff.js`. His winter tunic, fur trim, purple sash and mittens remain local fitted geometry. Greeting uses the actual shoulder/elbow/wrist chain; the existing position, proximity trigger, collision and dialogue are unchanged. No walking controller is needed for this stationary guide. Sven, Olaf, Marshmallow and trolls retain their specialized animal/snow creature/monster models and animations; the universal human rig is not appropriate for them.
 
-Frozen Castle currently has no human NPC in its palace activities or decorations. Flower Garden uses animal characters, not humanoid NPCs. Both are audited with no human migration applicable; do not add characters merely to satisfy the humanoid standard. Wooden House has a separate area ID and family NPCs and is outside this three-area migration.
+At the time of that audit, Frozen Castle had no human NPCs and the Flower Garden build under review used animal characters. Current Flower Garden scenes also include human characters, including Duck Pond’s angler and Vegetable Garden’s farmer. Apply the shared humanoid contract when adding or migrating human NPCs.
 
 ## Wooden House migration reference
 

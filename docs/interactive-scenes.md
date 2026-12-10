@@ -1,28 +1,38 @@
-# Interactive Scene Manager (Phase 1)
-Areas opt in with an `interactiveScenes` array of unique IDs and finite world-space camera `position` and `target` vectors. CORE mounts the first scene, navigates with previous/next through the existing cinematic fade, and clears its state on area change/reset. The main renderer camera remains in use, preserving distance culling. Player movement, camera drag, legacy interaction prompts, viewmodel layer, mission HUD and drone entry are disabled in opted-in areas, regardless of saved controls. Unmigrated areas retain existing controls. Flower Garden supplies ten preliminary views of its existing map, not ten separate maps. Its observer-only update preserves ambient animation and prevents proximity mission triggers. No new tap, drag/drop or reward logic is introduced in Phase 1; Phase 2 will attach direct interactions to the current scene ID. Camera compositions require mobile/desktop visual tuning; existing geometry and culling are retained. Player collision remains for legacy areas but is skipped in fixed scenes. No new renderer or effects.
+# Interactive scenes
 
-## Phase 2: Tap interaction
-Area visits expose optional `tapTargets` entries: `{ id, sceneId, object, onTap, silent?, enabled? }`. `object` is an existing Three.js mesh/group; descendants are picked recursively. `onTap({ hit, scene })` may return false to reject the action without default sound. Only the active scene is registered. Pointer release triggers one action, drags over 12 CSS px and canceled or interrupted gestures do not. Touch has an 8 px near-miss tolerance. Fade, pause, reset, unload and blur cancel pending gestures. Picking considers registered objects and their visibility/layers, not general world occluders; compositions should keep targets unobstructed. No per-frame raycast, new renderer or geometry. Flower Garden tests the engine with rabbits, apple tree, cows and chickens; other scenes are not yet interactive. Drag/drop is Phase 3.
+Each area registers an ordered list of independent scene factories. CORE
+builds the selected scene, applies its fixed camera, and fades between scenes.
+The outgoing scene is disposed and its supported page-session state is
+restored if the player returns. See the [area contract](area-development.md),
+[scene template](scene-template.md), and [scene state](scene-state.md).
 
-## Phase 3: Drag and drop
-Area visits may register `dragTargets` (`id`, `sceneId`, `object`, optional `enabled`, `onDragState`) and `dropZones` (`id`, `sceneId`, `object`, `accepts(target)`, `onDrop(target)`). CORE uses the same pointer lifecycle as tap; movement beyond 12 CSS px begins a drag and suppresses tap. The object follows the pointer on a camera-facing world-space plane, including parent transforms. A release raycasts eligible scene-local destinations with touch tolerance. CORE restores the source transform before calling the accepted zone callback, allowing the area to hide, consume or reposition it; invalid and canceled drops restore it without penalty. Pause, fade, scene switch and unload cancel the drag. Apple Orchard is the initial example: shake the tree, move fallen apples to the basket; the regrowth timer pauses while dragging and resets after the collection. Rabbit feeding and final compositions are deferred to Phase 4. Picking is event-driven; no new rendering or geometry. World occluders are not considered.
+## Tap and drag
 
-## Phase 4: Rabbit Hill pilot
-The first scene frames the hill and three enlarged foreground carrots. Tap a rabbit for a short hop/run and sound; drag a carrot to the terrain-following drop surface on the hill. CORE supplies the destination raycast hit to `onDrop(target, hit)` (backward compatible). The area places food at the hit, moves the five rabbits into a circle around it, animates eating, returns them home and replenishes the source carrot. Invalid drops restore the source. No mission completion, score or player movement. During feeding further drops are rejected; the activity is repeatable. Camera framing and touch target sizes need device visual testing. The existing map and batched geometry are retained; the drop surface uses a non-rendered material and is raycast only on release.
+- Register tap targets as `{ id, sceneId, object, onTap, silent?, enabled? }`.
+  Use an existing Three.js mesh or group. Picking includes its descendants.
+  The callback receives `{ hit, scene }` and can return `false` to reject
+  the action and suppress the default sound.
+- Register drag targets and drop zones on the same scene. Start with
+  `{ id, sceneId, object }` for the target and add drag hooks as needed.
+  A zone supplies `accepts(target)` and `onDrop(target, hit)`. CORE restores
+  the starting transform before the drop callback so the area can place,
+  hide, or consume the object. Invalid or canceled drags restore the source.
+- Use `dragSurface` for surface-following props. Share the placement footprint
+  and bounds between an inventory item and its placed drag target. See
+  [object queue](object-queue.md) and [water surfaces](water-surface.md).
 
-## Independent landscape scenes
-The game is landscape-only (manifest orientation and portrait rotate gate; rotating while playing pauses and cancels gestures). Scene configs may provide a `renderScene` Three.js Scene, rendered instead of the old area map. Area-owned child scenes are attached to the visit for disposal, hidden when inactive, and can update separately via `updateInteractiveScene`. Rabbit Hill is rebuilt in local coordinates with a dedicated meadow, foreground carrot tray, five larger rabbits and its own lighting. The nine remaining garden scenes temporarily use the existing map until individually rebuilt. No legacy map animation runs while Rabbit Hill is active. Collision and distance-culling grids are unnecessary for this compact no-player scene; existing geometry batching remains. Visual framing should be tested on 16:9 and wider phones.
+Tap and drag resolution is event-driven. Moving past the drag threshold
+suppresses a tap. Pause, scene transitions and unload cancel pending gestures.
+Keep interactive targets clear of the HUD and easily reachable at 16:9 and
+ultrawide landscape sizes. The portrait gate pauses play until the device
+returns to landscape.
 
-## Rabbit Hill expanded activities
-Scene 1 uses the actual terrain mesh for free carrot placement instead of a small rectangular drop zone. A separate apple tree drops five fruits; the ground-following draggable basket collects nearby apples along its path (and at release), with a short fly-to-basket animation and automatic fruit regrowth after the basket fills. CORE supports optional `dragSurface` and `onDragMove` for ground-following props; existing plane drags are unchanged. Other scenes retain their current behavior. Decorative fence, clouds, grass, bushes, flowers and burrow fill the margins without blocking the main activities.
+## Verification
 
-Rabbit Hill: rabbits are draggable and retain their new home until scene exit. A dropped carrot attracts only rabbits within 3.2 world units; if none are nearby it waits on the ground and can be moved or approached by dragging a rabbit. Apples and basket contents persist until scene exit/reset. Cloud motion, batched wind grass and butterflies are cosmetic, suspended in inactive scenes and honor reduced motion. HUD arrows are compact beside the counter, with direct sound toggle instead of a visible settings menu.
+Exercise accepted and rejected drops, taps on placed objects, photo-mode input
+lock, and scene revisits. Test both touch and mouse where possible. Home Decor
+provides examples of wall and floor placement, and Rabbit Hill provides
+examples of terrain placement and repeatable interactions.
 
-Scene UI: compact horizontal previous/counter/camera/next row; no visible sound control. Camera preview copies the current rendered canvas into a temporary in-memory canvas, blocks interaction/animation until Back, and discards the image. Double taps zoom a bounded crop of the fixed camera view; single taps wait 300ms to distinguish the gesture. Scene change clears zoom/photo. Rabbit Hill has a grouped movable picnic set and five draggable decoration groups, with bounded terrain placement; rabbit and food placement use a visible play-area constraint.
-
-## Full-screen landscape composition
-Rabbit Hill uses a lower, closer camera and a per-scene reference horizontal FOV (16:9, vertical 62 degrees) that narrows the vertical FOV on wider landscape screens, with a 48 degree minimum. Existing areas without framing retain their camera FOV. Layered distant hills, near side trees, foreground wildflowers, a winding trail and spread-out rabbit/decor homes create an immersive full-frame composition. Drag constraints still limit movement to the playable foreground. No extra renderer; flowers remain batched. Visual verification is recommended at 16:9 and ultrawide phone ratios.
-
-Rabbit Hill arrange-and-interact revision: wider side fences and bounded placement; local footprint resolver snaps major movable props to free ground or rejects the drop. Four foreground/midground meadow trees and the apple tree are movable; distant background trees are scenery. Apples drop one per tap, relative to the moved tree, and stay until scene reset. Three planted carrots regrow independently after eight seconds from successful harvest. Nearby rabbits select available feeding positions around the carrot and approach along radial paths rather than passing through the food. CORE placement architecture is deferred. Small ambient plants/grass/path are decorative, not collision footprints.
-
-Rabbit Hill placement refinement: solid footprint edges may touch. Tree collision uses trunk bases only, not canopies; picnic and crate use rectangular footprints. Fine-grained snap searches avoid excessive separation. Three independent ground-conforming soil circles replace the raised carrot bed. Nearby rabbits turn toward food and eat immediately; only traveling rabbits hop, with timing scaled to distance. Existing eight-second regrowth remains.
+The [original migration notes](https://github.com/harboot/Kids-World/blob/581706e582a4f9b48db4fecc310f0cd43550e02c/docs/interactive-scenes.md)
+record the transition from the exploration map.

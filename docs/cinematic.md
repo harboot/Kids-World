@@ -50,11 +50,13 @@ function act(controls) {
 - `onFinish` runs once after normal playback and camera release. `cancel` removes the overlay and releases control without invoking completion; optional `onCancel` can restore area-owned state. Reset should restore gameplay/actor state explicitly. `dispose` is terminal and idempotent; the area lifetime signal invokes it on unload.
 - Keep camera paths clear of walls and use the existing geometry and animations. Timeline-critical transforms should not be skipped by cosmetic distance gates. No new rendering libraries or asset creation in the frame loop.
 
-## First integration
+## Historical integration
+
+The former Career City area used this mission timeline. Current playset openings use the [scene intro contract](scene-intro.md).
 
 Career City HARBOOT: the existing 5-second scene now uses two CORE shots and two parallel-capable tracks, preserving sequential rack activation (0–3 s), hologram growth (3–5 s), existing mission notifications and final online state. Camera fade transitions do not extend the duration.
 Career City emergency responses now use CORE timelines: fire cannon suppression (5.4 s), police detention (3.8 s) and medical lift/loading (4.4 + 2.4 s). The occupied vehicle lends its existing input lease through `guideCinematic` and copies the CORE camera pose via `syncCinematic`; no second player lock or vehicle exit is created. Area-specific shorter police/medical durations remain supported. Reset/unload cancels the timeline before resetting incident actors or the vehicle. Fire pole and elevators remain traversal controllers, not mission cinematics.
 
 ## Tests
 
-`node --test tests/cinematic.test.mjs tests/career-city-load.test.mjs tests/career-city-emergency.test.mjs`
+`node --test tests/cinematic.test.mjs`

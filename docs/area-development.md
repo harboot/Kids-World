@@ -2,14 +2,34 @@
 
 Kids World uses independent fixed-camera playsets. See `areas/flower-garden/index.js` and `rabbit-hill-scene.js` for the current example.
 
-- Create an area folder and static `metadata.js` with matching ID, title, heading, description, canvas label, theme color and sceneCount. Scene count is a positive integer. Map dimensions, player spawn and completion revisions are no longer part of the area contract.
+- Create an area folder and static `metadata.js` with matching ID, title, heading, description, loading message, canvas label, theme color, and a positive `sceneCount`. Define the ordered scene IDs and titles in `scenes` to match the factories. Map dimensions, player spawn and completion revisions are no longer part of the area contract.
 - Register the area in `game.js` using a literal lazy import and a 480 × 270 JPEG thumbnail (25 KB maximum).
 - The area definition exposes synchronous `load()` returning `sceneFactories: [{ id, build(context) }]`, matching metadata `sceneCount`. A factory builds only when selected, using the provided `context.scene`, `signal`, and `onCleanup`. Use `createSceneTemplate(...).complete({ tapTargets, dragTargets, dropZones, inventory, intro, tutorial, update, reset, unload, captureState, restoreState })` (hooks and arrays optional; capture/restore hooks must be paired). See [scene template](scene-template.md). Config must declare the matching ID, fixed camera position/target, `renderScene: context.scene`, and optional framing. Targets must belong to that scene. Leaving a scene aborts its signal and disposes resources; revisiting rebuilds and restores page-session progress. Player progress resets only on page refresh. The internal reset API remains available for assembled benchmark scenes. Scene modules use static imports within the lazy-loaded area; geometry construction is deferred to selection.
 - Use the CORE interaction, placement, animation, attraction and spawning helpers. No player, movement, driving, drone or mission systems.
 - Keep local models with their scenes; share models only when reusable. Use the current geometry guidelines and measure actual rendering performance.
 - Use relative imports and module-relative asset URLs so PWA dependency checks can resolve the complete graph.
 
-Run `node --test`, `node scripts/generate-area-stats.mjs`, `node scripts/generate-pwa-manifest.mjs` and `node scripts/generate-pwa-manifest.mjs --check` before publication.
+## Validation
+
+Run `npm ci` and select tests for the changed scene and its consumers. Use
+`node --test` when changes affect the game shell, release or multiple systems
+with uncertain dependencies.
+
+After changing area files, generate area statistics first. For runtime changes,
+regenerate and check the PWA release files. Markdown edits are outside the
+PWA runtime inventory.
+
+```sh
+node scripts/generate-area-stats.mjs
+node scripts/generate-area-stats.mjs --check
+node scripts/generate-pwa-manifest.mjs
+node scripts/generate-pwa-manifest.mjs --check
+```
+
+See [performance standards](core-performance.md) and the
+[regression checklist](performance-baseline.md#regression-checklist).
+
+## Area examples
 
 Rabbit Hill example: the scene composes terrain, local props and actors. `garden-rabbits.js` owns feeding and drag state, `rabbit-hill-rabbit-pose.js` owns scene-specific poses, and `rabbit-hill-carrots.js` builds local produce. The reusable articulated rabbit model remains in `core/objects/rabbits.js`; do not move scene-specific assets into CORE by default.
 

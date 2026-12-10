@@ -1,5 +1,7 @@
 # Career City emergency services
 
+> Historical reference for the former exploration build. Career City is absent from the current area picker.
+
 Drive an emergency vehicle out of its garage to receive a call. Use the objective marker and Mission HUD to locate the incident. Hospital and Police Station staff can explain how to respond.
 
 - **Firefighter.** Take the engine in Bay 01 and drive into the yellow checkpoint. The automatic cinematic uses the roof cannon to extinguish the fire. After the fire is out, follow the yellow beam back into Bay 01. Parking there finishes the call and unlocks the cab exit. The stairs lead to the second-floor locker room, washroom, dayroom, bunks, and fire pole. The reserve ladder engine and rescue tender are parked display vehicles.
