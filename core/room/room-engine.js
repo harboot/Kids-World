@@ -8,7 +8,7 @@ export function createRoomEngine(THREE, {
   floorPalette = [0xd3a781, 0xc99a73, 0xd7ad89, 0xcda17a, 0xd0a482],
   initialPaint = [0, 1], trim = 0xf7e9d3,
   windowX = 1.40, windowWidth = 2.55, sill = 1.18, header = 2.66,
-  doorZ = -0.72,
+  doorZ = -0.72, rightWall = false,
 }) {
   const halfWidth = width / 2, halfDepth = depth / 2;
   if (!(width > 0 && depth > 0 && wallHeight > 2.42 && wallThickness > 0 &&
@@ -95,6 +95,14 @@ export function createRoomEngine(THREE, {
   sideWall('Side wall in front of doorway', doorEnd, halfDepth, wallHeight / 2, wallHeight);
   sideWall('Side wall above doorway', doorStart, doorEnd, (2.42 + wallHeight) / 2, wallHeight - 2.42);
 
+  // Centered-camera rooms keep the right wall permanently visible. It shares the
+  // side wall finish, and the CCTV enclosure then omits its own right wall.
+  if (rightWall) {
+    sideFinish.add(box('Side wall right', [wallThickness, wallHeight, depth + wallThickness],
+      [halfWidth + wallThickness / 2, wallHeight / 2, -wallThickness / 2], sideFinish.paint));
+    box('Right baseboard', [0.07, 0.13, depth], [halfWidth - 0.035, 0.065, 0], trim);
+  }
+
   // Close the dollhouse only for the internal CCTV viewpoints. The two added
   // walls share the finish of their opposing walls, without changing collision.
   const enclosure = new THREE.Group();
@@ -104,12 +112,12 @@ export function createRoomEngine(THREE, {
   const enclosurePanel = (...args) => enclosure.add(box(...args));
   enclosurePanel('CCTV front wall', [width + 2 * wallThickness, wallHeight, wallThickness],
     [0, wallHeight / 2, halfDepth + wallThickness / 2], rearFinish.paint);
-  enclosurePanel('CCTV right wall', [wallThickness, wallHeight, depth + wallThickness],
+  if (!rightWall) enclosurePanel('CCTV right wall', [wallThickness, wallHeight, depth + wallThickness],
     [halfWidth + wallThickness / 2, wallHeight / 2, -wallThickness / 2], sideFinish.paint);
   enclosurePanel('CCTV ceiling', [width + 2 * wallThickness, 0.14, depth + 2 * wallThickness],
     [0, wallHeight + 0.07, 0], 0xf3e8d6);
   enclosurePanel('CCTV front baseboard', [width, 0.13, 0.07], [0, 0.065, halfDepth - 0.035], trim);
-  enclosurePanel('CCTV right baseboard', [0.07, 0.13, depth], [halfWidth - 0.035, 0.065, 0], trim);
+  if (!rightWall) enclosurePanel('CCTV right baseboard', [0.07, 0.13, depth], [halfWidth - 0.035, 0.065, 0], trim);
 
   const windowAssembly = new THREE.Group();
   const addWindow = (...args) => windowAssembly.add(box(...args));

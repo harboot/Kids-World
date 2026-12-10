@@ -8,7 +8,7 @@ import { areas as activeAreas } from '../game.js';
 
 
 test('Kids World active registry loads Rabbit Hill first and switches to Duck Pond independently', async t => {
-  assert.deepEqual(Object.keys(activeAreas), ['flower-garden', 'home-decor', 'wardrobe-concert']);
+  assert.deepEqual(Object.keys(activeAreas), ['flower-garden', 'home-decor', 'wardrobe-concert', 'little-town']);
   const camera = new THREE.PerspectiveCamera();
   const worlds = createWorldManager(THREE, { areas: activeAreas, camera, services: { reducedMotion: () => false } });
   t.after(() => worlds.unload());

@@ -6,7 +6,7 @@ const turnDuration = 0.25;
 export function createFurniturePlacement(THREE, { scene, floor, template, placement, reducedMotion = () => false, onUse = () => {}, onChange = () => {}, dropSnaps, floorId = 'room-floor' }) {
   const entries = [];
   let rotating = false;
-  function item(id, name, home, footprint, build, { solid = true, shadow = true } = {}) {
+  function item(id, name, home, footprint, build, { solid = true, shadow = true, turn: initialTurn = 0 } = {}) {
     const object = new THREE.Group();
     object.name = name;
     object.position.set(home[0], 0, home[1]);
@@ -15,7 +15,10 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
     const effect = build(model);
     scene.add(object);
     const [halfX, halfZ] = footprint;
-    const currentFootprint = { halfX, halfZ };
+    // `footprint` describes the unrotated model; `turn` starts it at that many quarter turns.
+    const startTurn = THREE.MathUtils.euclideanModulo(Math.round(initialTurn), 4);
+    const currentFootprint = startTurn % 2 ? { halfX: halfZ, halfZ: halfX } : { halfX, halfZ };
+    object.rotation.y = startTurn * quarterTurn;
     const sweep = Math.hypot(halfX, halfZ);
     let elapsed = turnDuration;
     let moving = false, response = 0;

@@ -11,6 +11,7 @@ export const areas = {
   'flower-garden': publicArea(areaMetadata['flower-garden'], 'flower-garden', () => import('./areas/flower-garden/index.js')),
   'home-decor': publicArea(areaMetadata['home-decor'], 'home-decor', () => import('./areas/home-decor/index.js')),
   'wardrobe-concert': publicArea(areaMetadata['wardrobe-concert'], 'wardrobe-concert', () => import('./areas/wardrobe-concert/index.js')),
+  'little-town': publicArea(areaMetadata['little-town'], 'little-town', () => import('./areas/little-town/index.js')),
 
 };
 

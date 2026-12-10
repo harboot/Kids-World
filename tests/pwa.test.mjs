@@ -57,7 +57,7 @@ test('checked-in release matches the active areas and excludes removed areas', (
   execFileSync(process.execPath, ['scripts/generate-pwa-manifest.mjs', '--check'], { cwd: root });
   const paths = [...manifest.files, ...manifest.onDemandFiles].map(file => file.path);
   assert.ok(paths.includes('./areas/flower-garden/index.js'));
-  assert.deepEqual([...new Set(paths.filter(path => path.startsWith('./areas/')).map(path => path.split('/')[2]))], ['flower-garden', 'home-decor', 'wardrobe-concert']);
+  assert.deepEqual([...new Set(paths.filter(path => path.startsWith('./areas/')).map(path => path.split('/')[2]))], ['flower-garden', 'home-decor', 'wardrobe-concert', 'little-town']);
 });
 
 test('the game entry and pinned Three.js resolve from local modules', async () => {

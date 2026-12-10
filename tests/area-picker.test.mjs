@@ -18,8 +18,8 @@ test('the picker groups public scenes, keeps area thumbnails and marks the curre
     currentArea: 'flower-garden', currentScene: 1,
     select: (...destination) => selected.push(destination),
   });
-  assert.equal(list.children.length, 3);
-  const [garden, home, wardrobe] = list.children;
+  assert.equal(list.children.length, 4);
+  const [garden, home, wardrobe, town] = list.children;
   const [gardenHeader, gardenScenes] = garden.children;
   const [homeHeader, homeScenes] = home.children;
   const [wardrobeHeader, wardrobeScenes] = wardrobe.children;
@@ -27,6 +27,12 @@ test('the picker groups public scenes, keeps area thumbnails and marks the curre
   assert.ok(wardrobeHeader.children[0].src.endsWith('/wardrobe-concert/wardrobe-concert.jpg'));
   assert.deepEqual(wardrobeScenes.children.map(card => card.textContent), [
     'Aria’s Wardrobe', 'Nova’s Wardrobe', 'Luma’s Wardrobe', 'Concert Stage',
+  ]);
+  const [townHeader, townScenes] = town.children;
+  assert.equal(townHeader.children[1].textContent, 'Little Town');
+  assert.ok(townHeader.children[0].src.endsWith('/little-town/little-town.jpg'));
+  assert.deepEqual(townScenes.children.map(card => card.textContent), [
+    'Burger Shop', 'Happy Teeth', 'Beauty Salon', 'Family Massage', 'Café & Cake',
   ]);
   assert.equal(gardenHeader.children[1].textContent, 'Flower Garden');
   assert.ok(gardenHeader.children[0].src.endsWith('/flower-garden/flower-garden.jpg'));
@@ -36,7 +42,7 @@ test('the picker groups public scenes, keeps area thumbnails and marks the curre
     'Rabbit Hill', 'Duck Pond', 'Windmill Meadow', 'Little Farm', 'Vegetable Garden',
   ]);
   assert.deepEqual(homeScenes.children.map(card => card.textContent), ['Cozy Living Room', 'Cozy Bedroom', 'Cozy Kitchen', 'Storage & Bathroom']);
-  assert.deepEqual([...gardenScenes.children, ...homeScenes.children, ...wardrobeScenes.children].filter(
+  assert.deepEqual([...gardenScenes.children, ...homeScenes.children, ...wardrobeScenes.children, ...townScenes.children].filter(
     card => card.attributes.get('aria-current') === 'location'
   ).map(card => card.textContent), ['Duck Pond']);
   gardenScenes.children[1].dispatchEvent(new Event('click'));
