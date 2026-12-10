@@ -1,5 +1,6 @@
 import { createWallMount } from '../../core/room/wall-mount.js';
-import { shopLayout, wallPlanes } from './shop-room.js';
+import { wallPlanes } from './shop-room.js';
+import { burgerLayout } from './burger-shop-layout.js';
 
 // Wall models for the Burger Shop. Each returns a toggle that is run on tap.
 function createBurgerWallModels(THREE, block) {
@@ -48,16 +49,14 @@ function createBurgerWallModels(THREE, block) {
   };
 }
 
-export function createBurgerShopWalls(THREE, { scene, sceneId, windowAssembly, doorAssembly, toggleCurtains, toggleDoor }) {
-  const { mount, decorate, block, complete } = createWallMount(THREE, { scene, sceneId, ...wallPlanes(shopLayout) });
+export function createBurgerShopWalls(THREE, { scene, sceneId, doorAssembly, toggleDoor }) {
+  const { mount, decorate, block, complete } = createWallMount(THREE, { scene, sceneId, ...wallPlanes(burgerLayout) });
   const fit = (root, assembly) => { assembly.position.sub(root.position); root.add(assembly); };
-  mount({ id: 'door', name: 'Door', side: true, horizontal: shopLayout.doorZ, height: 1.22, span: 0.73,
+  mount({ id: 'door', name: 'Door', side: true, horizontal: burgerLayout.doorZ, height: 1.22, span: 0.73,
     vertical: 1.24, fixed: true, build(root) { fit(root, doorAssembly); return toggleDoor; } });
-  mount({ id: 'curtains', name: 'Window and curtains', horizontal: shopLayout.windowX, height: 1.92,
-    span: 1.48, vertical: 0.89, fixed: true, build(root) { fit(root, windowAssembly); return toggleCurtains; } });
   const models = createBurgerWallModels(THREE, block);
-  decorate('menu-board', 'Picture Menu Board', { horizontal: 1.45, height: 2.1, span: 0.85, vertical: 0.5 }, models['menu-board']);
-  decorate('burger-lamp', 'Burger Lamp', { horizontal: 3.45, height: 2.4, span: 0.4, vertical: 0.4 }, models['burger-lamp']);
-  decorate('poster', 'Shop Poster', { side: true, horizontal: -1.9, height: 1.9, span: 0.32, vertical: 0.46 }, models['poster']);
+  decorate('menu-board', 'Picture Menu Board', { horizontal: 2.3, height: 2.1, span: 0.85, vertical: 0.5 }, models['menu-board']);
+  decorate('burger-lamp', 'Burger Lamp', { horizontal: 4.5, height: 2.4, span: 0.4, vertical: 0.4 }, models['burger-lamp']);
+  decorate('poster', 'Shop Poster', { side: true, horizontal: -2.2, height: 1.9, span: 0.32, vertical: 0.46 }, models['poster']);
   return complete();
 }

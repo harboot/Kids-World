@@ -1,14 +1,19 @@
 import { createBurgerShopFurniture } from './burger-shop-furniture.js';
 import { createBurgerShopWalls } from './burger-shop-walls.js';
+import { addBurgerShopDecor } from './burger-shop-decor.js';
+import { burgerCamera, burgerLayout, burgerRoomLook } from './burger-shop-layout.js';
 import { createShopRoom } from './shop-room.js';
 
 export function createBurgerShopScene(context) {
   return createShopRoom(context, {
     id: 'burger-shop', title: 'Burger Shop', name: 'Burger Shop shell',
-    wallPalette: [0xf3d9a4, 0xf1c9b6, 0xcfe0c6, 0xc7d8ea, 0xe9cdd6],
-    floorPalette: [0xe6d9bd, 0xd9c9a8, 0xe0d0b0, 0xd4c3a1, 0xdccdac],
+    layout: burgerLayout, camera: burgerCamera, roomExtras: burgerRoomLook,
+    // Side walls red, back wall cream; the wall colors can still be cycled by tapping them.
+    wallPalette: [0xe0553f, 0xf7e8cf, 0xf2c14e, 0x4fa3a5, 0xf0a7b8],
+    floorPalette: [0xf3ead6],
     createWalls: createBurgerShopWalls,
     createFurniture: createBurgerShopFurniture,
-    first: ['door', 'curtains'],
+    decorate: addBurgerShopDecor,
+    first: ['door'],
   });
 }
