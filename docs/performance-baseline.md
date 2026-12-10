@@ -4,7 +4,7 @@ Phase 6E baseline for the toddler-oriented Kids World. The previous exploration-
 
 ## Recorded scene inventory
 
-These counts are historical observations. Run the CPU benchmark below for current counts across all registered scenes.
+These counts are historical observations. See the all-scene CPU baseline below for current counts across all 13 registered scenes.
 
 | Area | Scene | Total meshes | Visible meshes | Total triangles | Visible triangles | Unique mesh geometries | Unique mesh materials |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -14,6 +14,28 @@ These counts are historical observations. Run the CPU benchmark below for curren
 Visible counts exclude hidden ancestors but not camera frustum culling. Instanced triangle counts include instance multiplicity. These are scene graph measures, not renderer draw calls.
 
 Phase 6C comparison: 289 → 248 total meshes (−14.2%), 47,176 → 45,638 total triangles (−3.3%); visible geometry remained at 216 meshes and 44,444 triangles.
+
+## All-scene CPU baseline (December 2026)
+
+Measured with `node scripts/benchmark-scenes.mjs` on Node v22.23.5 (Linux cloud VM, five cycles and 1,500 update samples per scene) after the shared-module refactor (scene kit, lighting, object inventory, lifecycle, terrain and instance batcher). This is a measurement only: no scene was optimized for it. Counts are the assembled scene before the object queue hides unplaced props. Timings vary between machines and Node versions, so compare only runs from the same environment. The older tables above used Node v24.22.3 and an earlier scene composition; Rabbit Hill and Windmill Meadow grew since then.
+
+| Area | Scene | Total meshes | Visible meshes | Total triangles | Visible triangles | Geometries | Materials | Build median | Update median | Update P95 | Unload median |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Flower Garden | Rabbit Hill | 350 | 275 | 73,056 | 66,138 | 27 | 49 | 45.291 ms | 0.031 ms | 0.066 ms | 1.067 ms |
+| Flower Garden | Duck Pond | 287 | 271 | 88,397 | 83,477 | 18 | 62 | 24.646 ms | 0.031 ms | 0.058 ms | 1.095 ms |
+| Flower Garden | Windmill Meadow (3D) | 370 | 337 | 112,879 | 109,563 | 34 | 52 | 25.728 ms | 0.085 ms | 0.112 ms | 0.948 ms |
+| Flower Garden | Little Farm | 354 | 323 | 70,772 | 66,872 | 25 | 49 | 11.636 ms | 0.083 ms | 0.131 ms | 0.764 ms |
+| Flower Garden | Vegetable Garden | 408 | 250 | 119,404 | 59,398 | 48 | 76 | 25.587 ms | 0.066 ms | 0.105 ms | 1.083 ms |
+| Home Decor | Cozy Living Room | 444 | 408 | 27,046 | 26,562 | 57 | 142 | 7.711 ms | 0.022 ms | 0.058 ms | 1.414 ms |
+| Home Decor | Cozy Bedroom | 335 | 274 | 25,540 | 20,448 | 43 | 114 | 7.798 ms | 0.017 ms | 0.030 ms | 1.253 ms |
+| Home Decor | Cozy Kitchen | 540 | 420 | 34,429 | 31,716 | 102 | 215 | 10.649 ms | 0.017 ms | 0.038 ms | 2.008 ms |
+| Home Decor | Storage Bathroom | 475 | 394 | 28,338 | 24,730 | 76 | 177 | 8.989 ms | 0.015 ms | 0.030 ms | 1.681 ms |
+| Wardrobe Concert | Aria Wardrobe | 626 | 595 | 64,290 | 63,958 | 231 | 94 | 36.371 ms | 0.004 ms | 0.010 ms | 1.198 ms |
+| Wardrobe Concert | Nova Wardrobe | 623 | 592 | 65,400 | 65,068 | 242 | 92 | 26.603 ms | 0.002 ms | 0.003 ms | 1.051 ms |
+| Wardrobe Concert | Luma Wardrobe | 608 | 577 | 62,202 | 61,870 | 228 | 92 | 23.380 ms | 0.001 ms | 0.002 ms | 0.976 ms |
+| Wardrobe Concert | Concert Stage | 463 | 282 | 39,836 | 26,830 | 96 | 138 | 14.199 ms | 0.011 ms | 0.015 ms | 1.437 ms |
+
+Observations for later work: Vegetable Garden has the largest hidden share (158 of 408 meshes, about 60,000 hidden triangles) and the most geometries among the flower-garden scenes. Wardrobe scenes carry 580 to 630 meshes and over 225 unique geometries each, though their update cost is negligible. Windmill Meadow has the highest triangle count (109,563 visible) and update median (0.085 ms, tied with Little Farm). No update P95 exceeds 0.14 ms, far below a 16.7 ms frame budget, so CPU updates are not the bottleneck. These numbers are scene-graph CPU measures with no WebGL draw calls or FPS; use the browser protocol below for those.
 
 ## Reproducible CPU benchmark
 

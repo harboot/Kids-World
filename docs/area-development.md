@@ -6,6 +6,7 @@ Kids World uses independent fixed-camera playsets. See `areas/flower-garden/inde
 - Register the area in `game.js` using a literal lazy import and a 480 × 270 JPEG thumbnail (25 KB maximum).
 - The area definition exposes synchronous `load()` returning `sceneFactories: [{ id, build(context) }]`, matching metadata `sceneCount`. A factory builds only when selected, using the provided `context.scene`, `signal`, and `onCleanup`. Use `createSceneTemplate(...).complete({ tapTargets, dragTargets, dropZones, inventory, intro, tutorial, update, reset, unload, captureState, restoreState })` (hooks and arrays optional; capture/restore hooks must be paired). See [scene template](scene-template.md). Config must declare the matching ID, fixed camera position/target, `renderScene: context.scene`, and optional framing. Targets must belong to that scene. Leaving a scene aborts its signal and disposes resources; revisiting rebuilds and restores page-session progress. Player progress resets only on page refresh. The internal reset API remains available for assembled benchmark scenes. Scene modules use static imports within the lazy-loaded area; geometry construction is deferred to selection.
 - Use the CORE interaction, placement, animation, attraction and spawning helpers. No player, movement, driving, drone or mission systems.
+- Shared scene modules (math, audio cues, lighting, kit, inventory, lifecycle, terrain, batcher) are summarised in [shared scene modules](core-scene-modules.md).
 - Build procedural sound cues with `core/audio-cues.js` (`note`, `noise`, `tone`, `bell`, `createCuePlayer`, `playSpatialCue`) and use `core/math.js` (`clamp`, `lerp`, `smooth`) instead of redefining these helpers per scene. Area audio modules keep only their cue and music data plus any scene-specific variants.
 - Start each scene with `setupSceneLighting` (`core/scene-lighting.js`: sky, fog, hemisphere and sun) and `createSceneKit` (`core/scene-kit.js`: cached `matte` materials, `mesh`, and shared `box`/`round`/`facet` primitives; pass `flatShading: true` for faceted scenes). Override the shared defaults only for a documented visual reason.
 - List movable props with `createObjectInventory` (`core/object-inventory.js`): `add(id, object, {x, z, footprint, margin, overlap, snap, shadow})` registers the footprint, builds the drag target and serves one ground drop zone that resolves collisions. Use it for plain placeable props; bespoke drop rules (vegetable garden, farm) can stay local.
@@ -14,7 +15,7 @@ Kids World uses independent fixed-camera playsets. See `areas/flower-garden/inde
 
 ## Validation
 
-Run `npm ci` and select tests for the changed scene and its consumers. Use
+Run `npm ci` first (it installs `acorn`, which the PWA tests need; see [local setup and CI](core-scene-modules.md#local-setup-and-ci)) and select tests for the changed scene and its consumers. Use
 `node --test` when changes affect the game shell, release or multiple systems
 with uncertain dependencies.
 
