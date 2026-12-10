@@ -10,8 +10,11 @@ import { createBurgerShopScene } from '../areas/little-town/burger-shop-scene.js
 import { createCozyLivingRoomScene } from '../areas/home-decor/cozy-living-room-scene.js';
 
 const sceneIds = ['burger-shop', 'happy-teeth', 'beauty-salon', 'family-massage', 'cafe-cake'];
-const floorOrder = ['cashier', 'grill-prep', 'serving-counter', 'table-set-a', 'table-set-b', 'tray-stand', 'plant-pot'];
-const wallOrder = ['menu-board', 'burger-lamp', 'poster'];
+const floorOrder = ['cashier', 'grill-prep', 'serving-counter', 'fries-station', 'drink-machine', 'condiment-stand',
+  'table-set-a', 'table-set-b', 'table-set-c', 'table-set-d', 'tray-stand', 'tray-return', 'napkin-dispenser',
+  'stool-pair', 'trash-bin', 'plant-pot', 'floor-mat'];
+const solidFloor = floorOrder.filter(id => id !== 'floor-mat');
+const wallOrder = ['menu-board', 'burger-lamp', 'poster', 'wall-clock', 'combo-poster'];
 const build = (options = {}) => createBurgerShopScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true, ...options });
 
 function advanceTo(queue, id) {
@@ -92,7 +95,8 @@ test('the box opens with the door, then the floor pieces, then the wall decor', 
 
 test('shop pieces start in a left-to-right layout without overlap and inside the floor', () => {
   const room = build();
-  const bounds = new Map(room.dragTargets.slice(0, floorOrder.length).map(({ id, object }) => [id, new THREE.Box3().setFromObject(object)]));
+  const bounds = new Map(room.dragTargets.slice(0, floorOrder.length).filter(({ id }) => id !== 'floor-mat')
+    .map(({ id, object }) => [id, new THREE.Box3().setFromObject(object)]));
   const list = [...bounds];
   for (const [id, box] of list) {
     assert.ok(box.min.x >= -6.4 - 1e-6 && box.max.x <= 6.4 + 1e-6 && box.min.z >= -3.5 - 1e-6 && box.max.z <= 3.5 + 1e-6, id);
@@ -110,7 +114,8 @@ test('shop pieces start in a left-to-right layout without overlap and inside the
 
 test('the entrance, tables, cashier and kitchen stay reachable from the door', () => {
   const room = build();
-  const blocks = room.dragTargets.slice(0, floorOrder.length).map(({ object }) => new THREE.Box3().setFromObject(object));
+  const blocks = room.dragTargets.slice(0, floorOrder.length).filter(({ id }) => id !== 'floor-mat')
+    .map(({ object }) => new THREE.Box3().setFromObject(object));
   const radius = 0.25, step = 0.1;
   const free = (x, z) => x > -6.4 + radius && x < 6.4 - radius && z > -3.5 + radius && z < 3.5 - radius &&
     blocks.every(b => x < b.min.x - radius || x > b.max.x + radius || z < b.min.z - radius || z > b.max.z + radius);
@@ -126,8 +131,10 @@ test('the entrance, tables, cashier and kitchen stay reachable from the door', (
     }
   }
   for (const [name, point] of [
-    ['cashier front', [-5.2, -0.6]], ['table A left', [-4.2, 1.4]], ['table B right', [3.2, 1.6]],
-    ['serving counter front', [3.9, 0.0]], ['kitchen aisle', [3.9, -2.0]], ['grill side', [6.0, -2.9]],
+    ['cashier front', [-5.2, -0.6]], ['table A left', [-4.2, 1.4]], ['table B front', [0.9, 2.9]], ['table C side', [-2.5, -1.1]],
+    ['table D front', [3.4, 2.9]], ['serving counter front', [3.9, 0.0]], ['kitchen aisle', [3.9, -2.0]], ['grill side', [6.0, -2.9]],
+    ['grill front', [4.4, -2.1]], ['fries front', [1.7, -2.3]], ['drink machine front', [-0.4, -2.1]], ['condiment front', [-3.4, -2.2]],
+    ['tray return front', [5.4, 1.3]], ['stools front', [5.4, 2.4]], ['trash bin side', [-5.0, 3.0]],
   ]) assert.ok(seen.has(key(...point)), name);
 });
 
@@ -136,11 +143,11 @@ test('the cashier starts turned toward the room and rotation, bounds and droppin
   const cashier = room.dragTargets.find(({ id }) => id === 'cashier');
   assert.equal(cashier.object.rotation.y, Math.PI / 2);
   const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} !~ ${expected}`);
-  near(cashier.constrainPosition(new THREE.Vector3(-99, 0, 0)).x, -6.4 + 0.35);
+  near(cashier.constrainPosition(new THREE.Vector3(-99, 0, 0)).x, -6.4 + 0.43);
   near(cashier.constrainPosition(new THREE.Vector3(0, 0, 99)).z, 3.5 - 0.75);
   const queue = createObjectQueue(room.objectQueue);
   advanceTo(queue, 'cashier');
-  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(-6.0, 0, -0.6) }), true);
+  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(-5.95, 0, -0.6) }), true);
   const tap = room.tapTargets.find(({ id }) => id === 'cashier');
   assert.equal(tap.onRotate(), true);
   assert.equal(cashier.object.rotation.y, Math.PI);
@@ -257,4 +264,42 @@ test('the wall placement guide is a thick double line in dark and bright yellow 
   createCozyLivingRoomScene({ THREE, scene: home });
   const homeGuide = home.children.find(child => child.name === 'Wall Shelf placement outline');
   assert.equal(homeGuide.isLineLoop, true);
+});
+
+test('every counter and cabinet has drawer fronts and handles on its front only', () => {
+  const room = build();
+  const front = { cashier: 3, 'grill-prep': 4, 'serving-counter': 4, 'fries-station': 2, 'drink-machine': 1, 'condiment-stand': 2 };
+  for (const [id, count] of Object.entries(front)) {
+    const object = room.dragTargets.find(target => target.id === id).object;
+    const faces = [], handles = [];
+    object.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      if (mesh.scale.z > 0.035 && mesh.scale.z < 0.045 && mesh.scale.y > 0.2 && mesh.position.z > 0.3) faces.push(mesh);
+      else if (mesh.scale.z === 0.05 && mesh.scale.y === 0.035) handles.push(mesh);
+    });
+    assert.equal(faces.length, count, id);
+    assert.ok(handles.length >= count, id);
+    // Nothing drawer-like on the back half of the model.
+    object.traverse(mesh => {
+      if (mesh.isMesh && mesh.scale.z <= 0.045 && mesh.scale.y > 0.2) assert.ok(mesh.position.z > 0, `${id} back drawer`);
+    });
+  }
+});
+
+test('the shop has more dining sets, serving extras and room for service sides', () => {
+  const room = build();
+  const ids = room.dragTargets.map(({ id }) => id);
+  assert.equal(ids.filter(id => id.startsWith('table-set-')).length, 4);
+  for (const id of ['fries-station', 'drink-machine', 'condiment-stand', 'napkin-dispenser', 'stool-pair', 'trash-bin', 'tray-return', 'floor-mat', 'wall-clock', 'combo-poster']) {
+    assert.ok(ids.includes(id), id);
+  }
+  const box = id => new THREE.Box3().setFromObject(room.dragTargets.find(target => target.id === id).object);
+  // Visitor side of the serving counter and the staff aisle behind it stay at least a body wide.
+  const counter = box('serving-counter');
+  assert.ok(counter.min.z - box('grill-prep').max.z >= 0.9, 'kitchen aisle');
+  for (const id of ['table-set-a', 'table-set-b', 'table-set-c', 'table-set-d']) {
+    assert.ok(Math.abs(box(id).max.z - box(id).min.z) <= 1.05, id);
+    assert.ok(box(id).min.z - counter.max.z >= 0.5 || box(id).max.x < counter.min.x || box(id).min.x > counter.max.x, id);
+  }
+  assert.equal(room.dragTargets.find(({ id }) => id === 'tray-return').object.rotation.y, Math.PI * 1.5);
 });

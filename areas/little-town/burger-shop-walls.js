@@ -46,6 +46,28 @@ function createBurgerWallModels(THREE, block) {
       banner.material = banner.material.clone();
       return on => banner.material.color.setHex(on ? 0x76a85a : 0xd9533f);
     },
+    'wall-clock': face => {
+      block(face, 'Clock frame', 0xd1503f, [0, 0, 0.04], [0.62, 0.62, 0.07]);
+      block(face, 'Clock face', 0xf7f3ea, [0, 0, 0.085], [0.5, 0.5, 0.03]);
+      const hands = new THREE.Group();
+      hands.position.set(0, 0, 0.11);
+      face.add(hands);
+      block(hands, 'Clock minute hand', 0x3d3a3f, [0, 0.1, 0], [0.035, 0.22, 0.015]);
+      block(hands, 'Clock hour hand', 0x3d3a3f, [0.07, 0, 0.004], [0.16, 0.035, 0.015]);
+      block(face, 'Clock hub', 0xe8b84a, [0, 0, 0.125], [0.07, 0.07, 0.015]);
+      return on => { hands.rotation.z = on ? -1.1 : 0; };
+    },
+    'combo-poster': face => {
+      block(face, 'Combo frame', 0x6e4a33, [0, 0, 0.03], [0.74, 1.0, 0.06]);
+      block(face, 'Combo paper', 0xf2c14e, [0, 0, 0.068], [0.66, 0.92, 0.02]);
+      block(face, 'Combo fries box', 0xd1503f, [-0.14, -0.1, 0.1], [0.24, 0.26, 0.02]);
+      for (const x of [-0.2, -0.14, -0.08]) block(face, 'Combo fry', 0xf6d65a, [x, 0.08, 0.1], [0.045, 0.2, 0.02]);
+      block(face, 'Combo cup', 0xf7f3ea, [0.16, -0.1, 0.1], [0.2, 0.3, 0.02]);
+      block(face, 'Combo cup stripe', 0xd1503f, [0.16, -0.08, 0.112], [0.2, 0.08, 0.02]);
+      const title = block(face, 'Combo title', 0xd1503f, [0, 0.33, 0.1], [0.5, 0.12, 0.02]);
+      title.material = title.material.clone();
+      return on => title.material.color.setHex(on ? 0x76a85a : 0xd1503f);
+    },
   };
 }
 
@@ -58,5 +80,7 @@ export function createBurgerShopWalls(THREE, { scene, sceneId, doorAssembly, tog
   decorate('menu-board', 'Picture Menu Board', { horizontal: 2.3, height: 2.1, span: 0.85, vertical: 0.5 }, models['menu-board']);
   decorate('burger-lamp', 'Burger Lamp', { horizontal: 4.5, height: 2.4, span: 0.4, vertical: 0.4 }, models['burger-lamp']);
   decorate('poster', 'Shop Poster', { side: true, horizontal: -2.2, height: 1.9, span: 0.32, vertical: 0.46 }, models['poster']);
+  decorate('wall-clock', 'Wall Clock', { horizontal: -0.9, height: 2.3, span: 0.34, vertical: 0.34 }, models['wall-clock']);
+  decorate('combo-poster', 'Combo Poster', { horizontal: -3.3, height: 2.1, span: 0.38, vertical: 0.52 }, models['combo-poster']);
   return complete();
 }
