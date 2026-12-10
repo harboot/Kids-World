@@ -609,7 +609,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   }
 
   const spill = createFloorSpill(THREE, {
-    scene, template, placement, reducedMotion, random, delay: config.stainDelay, id: 'salon-floor-stain', audio,
+    scene, template, placement, reducedMotion, random, delay: config.stainDelay, inset: config.stainInset, id: 'salon-floor-stain', audio,
     blocked: spot => Math.hypot(spot.x - doorPoint.x, spot.z - doorPoint.z) < 1.5,
   });
 

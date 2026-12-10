@@ -30,9 +30,10 @@ export function attachBeautySalonGuide(room) {
       else if (visit.state === 'turn') target = tap(visit.chair);
       if (target && shown(target) && !found.some(hint => hint.target === target)) found.push({ target });
     }
-    // A stain on the floor comes last: tap it to mop it away.
+    // A stain on the floor gets the second hand: tap it to mop it away.
+    // The stain always gets a hand when there is one: the second hand, or the only one when nothing else waits.
     const stain = visits.spill.tapTarget;
-    if (found.length < 2 && stain.enabled() && shown(stain)) found.push({ target: stain });
+    if (stain.enabled() && shown(stain)) return [...found.slice(0, 1), { target: stain }];
     return found;
   }
 

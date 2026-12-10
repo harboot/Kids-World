@@ -13,8 +13,8 @@ export function createTapGuideProjector(THREE,{camera,canvas}){
     const root=target.pickObject??target.object;root.updateWorldMatrix(true,true);camera.updateWorldMatrix(true,false);
     box.setFromObject(root);if(box.isEmpty())return null;
     for(const y of [.5,.7,.3,.9]){
-      for(const x of [.5,.3,.7]){
-        point.set(box.min.x+(box.max.x-box.min.x)*x,box.min.y+(box.max.y-box.min.y)*y,(box.min.z+box.max.z)/2).project(camera);
+      for(const [x,z] of [[.5,.5],[.3,.5],[.7,.5],[.5,.25],[.5,.75],[.25,.25],[.75,.75]]){
+        point.set(box.min.x+(box.max.x-box.min.x)*x,box.min.y+(box.max.y-box.min.y)*y,box.min.z+(box.max.z-box.min.z)*z).project(camera);
         if(Math.abs(point.x)>.94||Math.abs(point.y)>.94||Math.abs(point.z)>1)continue;
         const px=b.left+(point.x+1)*b.width/2,py=b.top+(1-point.y)*b.height/2;
         const under=canvas.ownerDocument?.elementFromPoint?.(px,py);
