@@ -33,9 +33,10 @@ export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, i
   const result = template.complete({
     ...furniture,
     intro,
-    tapTargets: [...furniture.tapTargets, ...walls.tapTargets, ...cameras, ...surfaceTaps],
-    dragTargets: [...furniture.dragTargets, ...walls.dragTargets],
-    dropZones: [...furniture.dropZones, ...walls.dropZones],
+    // Residents may add their own interactions (for example a shop's serving drop zones).
+    tapTargets: [...furniture.tapTargets, ...walls.tapTargets, ...cameras, ...surfaceTaps, ...(residents?.tapTargets ?? [])],
+    dragTargets: [...furniture.dragTargets, ...walls.dragTargets, ...(residents?.dragTargets ?? [])],
+    dropZones: [...furniture.dropZones, ...walls.dropZones, ...(residents?.dropZones ?? [])],
     tapGuide: true,
     update(dt, viewer) {
       room.setEnclosed(isSceneRide());
