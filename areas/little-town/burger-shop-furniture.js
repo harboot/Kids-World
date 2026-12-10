@@ -62,7 +62,7 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, steel, [0.14, 0.7, 0.14], [-0.52, 1.3, -0.3]);
   });
 
-  item('serving-counter', 'Serving Counter', [3.9, -1.1], [1.2, 0.43], root => {
+  item('serving-counter', 'Serving Counter', [3.9, -0.7], [1.2, 0.43], root => {
     box(root, red, [2.4, 0.9, 0.7], [0, 0.45, 0]);
     box(root, cream, [2.4, 0.08, 0.8], [0, 0.94, 0]);
     box(root, mustard, [2.3, 0.07, 0.04], [0, 0.7, 0.355]);
@@ -115,7 +115,7 @@ export function createBurgerShopFurniture(THREE, options) {
   });
 
   // Joinable kitchen cabinets: the same red, drawered body and cream worktop as the serving counter
-  // (they snap to each other and to it), with an empty top. Next to a back corner one becomes an L
+  // (they snap to each other and to it), with an empty top; the long fries cabinet is a separate piece. Next to a back corner one becomes an L
   // piece without drawers. Footprints are 1.2 wide (ports at +-0.6) and 0.8 deep.
   const armEnds = { halfWidth: 0.6, a: [0.75, -0.35], b: [-0.35, 0.75] };
   const straightCabinet = root => {
@@ -147,8 +147,20 @@ export function createBurgerShopFurniture(THREE, options) {
   }
   cabinet('kitchen-cabinet-a', 'Kitchen Cabinet A', [-cornerX, cornerZ], { shape: 'corner' });
   cabinet('kitchen-cabinet-b', 'Kitchen Cabinet B', [-4.3, -3.1]);
-  cabinet('kitchen-cabinet-c', 'Kitchen Cabinet C', [-3.1, -3.1]);
-  cabinet('kitchen-cabinet-d', 'Kitchen Cabinet D', [2.1, -1.1]);
+
+  // One long cabinet for the fries: the serving counter's red body and cream top with four drawers
+  // (it joins the counter) and three round red plates, one per fries serving, like the burger plates.
+  item('fries-cabinet', 'Fries Cabinet', [1.5, -0.7], [1.2, 0.43], root => {
+    box(root, red, [2.4, 0.9, 0.7], [0, 0.45, 0]);
+    box(root, cream, [2.4, 0.08, 0.8], [0, 0.94, 0]);
+    box(root, mustard, [2.3, 0.07, 0.04], [0, 0.7, 0.355]);
+    drawers(root, { y: 0.32, width: 2.26, height: 0.42, z: 0.35, count: 4 });
+    for (const x of [-0.8, 0, 0.8]) {
+      disc(root, cream, [0.62, 0.014, 0.62], [x, 0.99, 0.04]);
+      disc(root, red, [0.5, 0.02, 0.5], [x, 0.994, 0.04]);
+      disc(root, 0xf3f0ea, [0.42, 0.024, 0.42], [x, 0.997, 0.04]);
+    }
+  });
 
   const diningSet = root => {
     disc(root, steel, [0.1, 0.62, 0.1], [0, 0.31, 0]);
@@ -164,7 +176,7 @@ export function createBurgerShopFurniture(THREE, options) {
   };
   item('table-set-a', 'Table and Chairs A', [-2.6, 1.4], [0.99, 0.5], diningSet);
   item('table-set-b', 'Table and Chairs B', [0.9, 1.6], [0.99, 0.5], diningSet);
-  item('table-set-c', 'Table and Chairs C', [-1.0, -1.1], [0.99, 0.5], diningSet);
+  item('table-set-c', 'Table and Chairs C', [-1.5, -1.1], [0.99, 0.5], diningSet);
   item('table-set-d', 'Table and Chairs D', [3.4, 1.8], [0.99, 0.5], diningSet);
 
   // The red drink rack, next to the drink machine: three shelves, one cup each (see the production module).
@@ -209,7 +221,7 @@ export function createBurgerShopFurniture(THREE, options) {
 
   const furniture = complete();
   production = createBurgerShopProduction(THREE, { scene: options.scene, kit, stations: furniture.stations, template: options.template, reducedMotion: options.reducedMotion });
-  const widths = { 'serving-counter': 1.2 };
+  const widths = { 'serving-counter': 1.2, 'fries-cabinet': 1.2 };
   for (const station of furniture.stations) {
     const { id, object } = station;
     if (id.startsWith('kitchen-cabinet-')) {

@@ -12,7 +12,7 @@ import { createCozyLivingRoomScene } from '../areas/home-decor/cozy-living-room-
 
 const sceneIds = ['burger-shop', 'happy-teeth', 'beauty-salon', 'family-massage', 'cafe-cake'];
 const floorOrder = ['cashier', 'grill-prep', 'serving-counter', 'fries-station', 'drink-machine', 'condiment-stand',
-  'kitchen-cabinet-a', 'kitchen-cabinet-b', 'kitchen-cabinet-c', 'kitchen-cabinet-d',
+  'kitchen-cabinet-a', 'kitchen-cabinet-b', 'fries-cabinet',
   'table-set-a', 'table-set-b', 'table-set-c', 'table-set-d', 'tray-return',
   'stool-pair', 'trash-bin', 'floor-mat'];
 const wallOrder = ['menu-board', 'burger-lamp', 'poster', 'wall-clock', 'combo-poster',
@@ -144,9 +144,9 @@ test('the entrance, tables, cashier and kitchen stay reachable from the door', (
     }
   }
   for (const [name, point] of [
-    ['cashier front', [-4.3, 0.6]], ['table A left', [-4.2, 1.4]], ['table B front', [0.9, 2.9]], ['table C side', [-2.5, -1.1]],
+    ['cashier front', [-4.3, 0.6]], ['table A left', [-4.2, 1.4]], ['table B front', [0.9, 2.9]], ['table C side', [-3.0, -1.1]],
     ['table D front', [3.4, 2.9]], ['serving counter front', [3.9, 0.0]], ['kitchen aisle', [3.9, -2.0]], ['grill side', [6.0, -2.9]],
-    ['grill front', [4.4, -2.1]], ['fries front', [1.7, -2.3]], ['drink machine front', [-0.4, -2.1]], ['condiment front', [-1.7, -2.2]], ['cabinet run front', [-4.1, -2.1]], ['cabinet D front', [2.1, -0.3]], ['cabinet D staff side', [2.1, -2.0]],
+    ['grill front', [4.4, -2.1]], ['fries front', [1.7, -2.3]], ['drink machine front', [-0.4, -2.1]], ['condiment front', [-1.7, -2.2]], ['cabinet run front', [-4.1, -2.1]], ['fries cabinet front', [1.5, 0.2]], ['fries cabinet staff side', [1.5, -2.0]],
     ['drink rack front', [0.6, -2.5]], ['stools front', [5.4, 2.4]], ['trash bin side', [-5.0, 3.0]],
   ]) assert.ok(seen.has(key(...point)), name);
 });
@@ -347,28 +347,28 @@ test('the shop has more dining sets, serving extras and room for service sides',
   assert.equal(ids.includes('tray-stand'), false, 'the small stand between rack and drink machine is gone');
 });
 
-test('the four kitchen cabinets look like the serving counter, join it and each other, and turn into corner pieces', () => {
+test('the kitchen cabinets and the long fries cabinet look like the serving counter, join it and each other, and turn into corner pieces', () => {
   const room = build();
   const get = id => room.dragTargets.find(target => target.id === id);
-  const cabinets = ['kitchen-cabinet-a', 'kitchen-cabinet-b', 'kitchen-cabinet-c', 'kitchen-cabinet-d'];
+  const cabinets = ['kitchen-cabinet-a', 'kitchen-cabinet-b', 'fries-cabinet'];
   const shapes = () => room.captureState().furniture.filter(token => token.includes('#'));
   const groups = id => get(id).object.children[0].children.slice(0, 2); // straight and corner bodies (food items follow)
   // Same red body, cream top and drawers as the serving counter; empty worktop.
   const colorsOf = id => { const colors = new Set(); get(id).object.traverse(mesh => { if (mesh.isMesh) colors.add(mesh.material.color.getHex()); }); return colors; };
-  for (const id of ['kitchen-cabinet-b', 'kitchen-cabinet-d']) {
+  for (const id of ['kitchen-cabinet-b', 'fries-cabinet']) {
     for (const color of [0xd1503f, 0xf6e6c8, 0xe36a56]) assert.ok(colorsOf(id).has(color), id);
     assert.ok(colorsOf('serving-counter').has(0xd1503f));
   }
-  // Start layout: a corner piece in the back-left corner, joined by two straight ones, and one more
-  // joined to the left end of the serving counter.
+  // Start layout: a corner piece in the back-left corner joined by one straight cabinet, and one long
+  // fries cabinet joined to the left end of the serving counter.
   assert.deepEqual(shapes(), ['kitchen-cabinet-a#corner']);
   assert.deepEqual(groups('kitchen-cabinet-a').map(group => group.visible), [false, true]);
   assert.deepEqual(groups('kitchen-cabinet-b').map(group => group.visible), [true, false]);
   const homes = Object.fromEntries(cabinets.map(id => [id, get(id).object.position.clone()]));
   const near = (a, b) => assert.ok(a.distanceTo(b) < 1e-6, `${a.toArray()} vs ${b.toArray()}`);
   near(homes['kitchen-cabinet-b'], homes['kitchen-cabinet-a'].clone().add(new THREE.Vector3(0.75 + 0.6, 0, -0.35)));
-  near(homes['kitchen-cabinet-c'], homes['kitchen-cabinet-b'].clone().add(new THREE.Vector3(1.2, 0, 0)));
-  near(homes['kitchen-cabinet-d'], get('serving-counter').object.position.clone().add(new THREE.Vector3(-1.8, 0, 0)));
+  near(homes['fries-cabinet'], get('serving-counter').object.position.clone().add(new THREE.Vector3(-2.4, 0, 0)));
+  assert.equal(room.dragTargets.filter(target => target.id.startsWith('kitchen-cabinet-')).length, 2, 'two cabinets were merged into the fries cabinet');
   const drawerFaces = id => { let count = 0; get(id).object.traverse(mesh => { if (mesh.isMesh && mesh.visible && mesh.parent.visible !== false && Math.abs(mesh.scale.z - 0.04) < 1e-9 && mesh.scale.y > 0.3) count++; }); return count; };
   const visibleDrawers = id => { let count = 0; get(id).object.traverse(mesh => { if (!mesh.isMesh || Math.abs(mesh.scale.z - 0.04) > 1e-9 || mesh.scale.y < 0.3) return; for (let n = mesh; n; n = n.parent) if (n.visible === false) return; count++; }); return count; };
   assert.equal(visibleDrawers('kitchen-cabinet-b'), 2);
@@ -383,29 +383,20 @@ test('the four kitchen cabinets look like the serving counter, join it and each 
   }
   for (const id of cabinets) near(get(id).object.position, homes[id]);
   // A slightly misplaced cabinet snaps back to the join; the corner piece stays a corner.
-  assert.equal(floor.onDrop(get('kitchen-cabinet-c'), { point: homes['kitchen-cabinet-c'].clone().add(new THREE.Vector3(0.15, 0, 0.1)) }), true);
-  near(get('kitchen-cabinet-c').object.position, homes['kitchen-cabinet-c']);
+  assert.equal(floor.onDrop(get('fries-cabinet'), { point: homes['fries-cabinet'].clone().add(new THREE.Vector3(0.15, 0, 0.1)) }), true);
+  near(get('fries-cabinet').object.position, homes['fries-cabinet']);
   // Dropped near a back corner it turns into a corner piece (no drawers), snapped into the corner.
   // The back-left corner is free once the first cabinet leaves it.
   assert.equal(floor.onDrop(get('kitchen-cabinet-a'), { point: new THREE.Vector3(0.3, 0, 0.1) }), true);
   assert.deepEqual(shapes(), []);
   assert.equal(visibleDrawers('kitchen-cabinet-a'), 2);
-  assert.equal(floor.onDrop(get('kitchen-cabinet-d'), { point: new THREE.Vector3(-5.3, 0, -2.4) }), true);
-  const turned = get('kitchen-cabinet-d').object;
-  near(turned.position, new THREE.Vector3(-6.4 + 0.75, 0, -3.5 + 0.75));
-  assert.equal(turned.rotation.y, 0);
-  assert.deepEqual(shapes(), ['kitchen-cabinet-d#corner']);
-  assert.equal(visibleDrawers('kitchen-cabinet-d'), 0);
-  assert.deepEqual(groups('kitchen-cabinet-d').map(group => group.visible), [false, true]);
-  const cornerBox = visibleBox(turned);
-  assert.ok(cornerBox.min.x >= -6.4 - 1e-6 && cornerBox.min.z >= -3.5 - 1e-6);
-  // Moved back beside the serving counter it is a straight cabinet again and joins it.
-  assert.equal(floor.onDrop(get('kitchen-cabinet-d'), { point: homes['kitchen-cabinet-d'].clone().add(new THREE.Vector3(-0.15, 0, 0.12)) }), true);
-  near(get('kitchen-cabinet-d').object.position, homes['kitchen-cabinet-d']);
+  // The long fries cabinet never turns into a corner piece: next to a corner it stays straight.
+  assert.equal(floor.onDrop(get('fries-cabinet'), { point: new THREE.Vector3(-4.8, 0, -2.4) }), true);
   assert.deepEqual(shapes(), []);
-  assert.equal(visibleDrawers('kitchen-cabinet-d'), 2);
-  // Far from any corner or neighbour nothing changes shape.
-  assert.equal(floor.onDrop(get('kitchen-cabinet-d'), { point: new THREE.Vector3(0.3, 0, 0.1) }), true);
+  assert.equal(visibleDrawers('fries-cabinet'), 4);
+  // Moved back beside the serving counter it joins it again.
+  assert.equal(floor.onDrop(get('fries-cabinet'), { point: homes['fries-cabinet'].clone().add(new THREE.Vector3(-0.15, 0, 0.12)) }), true);
+  near(get('fries-cabinet').object.position, homes['fries-cabinet']);
   assert.deepEqual(shapes(), []);
   // The shapes survive leaving and coming back to the scene.
   assert.equal(floor.onDrop(get('kitchen-cabinet-b'), { point: new THREE.Vector3(-5.3, 0, -2.4) }), true);
