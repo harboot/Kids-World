@@ -5,7 +5,7 @@ import { createBurgerShopPerson, staffRoles, visitorProfiles } from './burger-sh
 import { burgerLayout } from './burger-shop-layout.js';
 
 // People of the Burger Shop. Four kitchen staff each keep one station (grill, register, fries,
-// drinks); there is no waiter. Six visitors form a pool; their visits (arrive, order, be served,
+// drinks); there is no waiter. Ten visitors form a pool; their visits (arrive, order, be served,
 // eat, leave) are run by burger-shop-visitors.js.
 
 // Local standing spots around a station, per side. They turn and move with the furniture, so a

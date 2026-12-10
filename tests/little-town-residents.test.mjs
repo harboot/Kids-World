@@ -16,11 +16,11 @@ function furnished(reducedMotion = () => false) {
   return { scene, room, group, find, run };
 }
 
-test('the Burger Shop has four kitchen staff with their own jobs and six visitors, and no waiter', () => {
+test('the Burger Shop has four kitchen staff with their own jobs and ten visitors, and no waiter', () => {
   const { group } = furnished();
   assert.equal(staffRoles.length, 4);
-  assert.equal(visitorProfiles.length, 6);
-  assert.equal(group.children.length, 10);
+  assert.equal(visitorProfiles.length, 10);
+  assert.equal(group.children.length, 14);
   assert.deepEqual(new Set(staffRoles.map(role => role.job)).size, 4);
   assert.ok(!group.children.some(child => /waiter|waitress/i.test(child.name)));
   for (const child of group.children) assert.ok(child.getObjectByName('head') || child.children.length, child.name);

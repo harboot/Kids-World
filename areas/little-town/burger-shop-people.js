@@ -1,6 +1,6 @@
 import { createResidentPerson } from '../../core/room/resident-animations.js';
 
-// Humanoids for the Burger Shop: four kitchen staff (one job each) and six visitors. All use the
+// Humanoids for the Burger Shop: four kitchen staff (one job each) and ten visitors. All use the
 // universal humanoid rig; the job and eating poses below are added on top of the shared walk and
 // seated poses, in the same way the Home Decor residents extend theirs.
 const outfit = (top, bottom, shoes = '#3f3a40') => ({
@@ -39,6 +39,14 @@ export const visitorProfiles = [
     { top: { style: 'long_sleeve_shirt', color: '#76A85A' }, bottom: { style: 'trousers', color: '#586F79' }, footwear: { style: 'shoes', color: '#F3EAD6' } }, { preset: 'oval' }) },
   { name: 'Visitor 6', radius: .22, speed: 1.08, profile: profile('burger-visitor-6', { preset: 'slim', height: 1.32, headSize: 1.22, shoulderWidth: .3, legLength: .88 }, '#8D5A3F', 'ponytail', '#352724',
     { top: { style: 't_shirt', color: '#E36A56' }, bottom: { style: 'shorts', color: '#4C514D' }, footwear: { style: 'shoes', color: '#E8B84A' } }, { preset: 'round' }) },
+  { name: 'Visitor 7', radius: .27, speed: .95, profile: profile('burger-visitor-7', { preset: 'muscular', height: 1.84, headSize: 1.04 }, '#6B4430', 'buzz_cut', '#1f1a1c',
+    { top: { style: 'jacket', color: '#D1503F' }, bottom: { style: 'trousers', color: '#2f3a4a' }, footwear: { style: 'boots', color: '#4a3a30' } }, { preset: 'square', facialHair: 'mustache', facialHairColor: '#1f1a1c' }) },
+  { name: 'Visitor 8', radius: .25, speed: 1.02, profile: profile('burger-visitor-8', { preset: 'slim', height: 1.68, headSize: 1.07 }, '#F0C8A0', 'long', '#C9A15A',
+    { top: { style: 't_shirt', color: '#E8B84A' }, bottom: { style: 'trousers', color: '#7A8FB5' }, footwear: { style: 'sandals', color: '#C07A5A' } }, { preset: 'oval' }) },
+  { name: 'Visitor 9', radius: .22, speed: 1.1, profile: profile('burger-visitor-9', { preset: 'normal', height: 1.22, headSize: 1.26, shoulderWidth: .28, legLength: .86 }, '#D79B73', 'short', '#2b2429',
+    { top: { style: 't_shirt', color: '#F08A3C' }, bottom: { style: 'shorts', color: '#3F5E8C' }, footwear: { style: 'shoes', color: '#D1503F' } }, { preset: 'round' }) },
+  { name: 'Visitor 10', radius: .28, speed: .85, profile: profile('burger-visitor-10', { preset: 'heavy', height: 1.62, headSize: 1.08 }, '#B9825F', 'bun', '#B8B2AE',
+    { top: { style: 'long_sleeve_shirt', color: '#7C5BA6' }, bottom: { style: 'trousers', color: '#4C514D' }, footwear: { style: 'shoes', color: '#3f3a40' } }, { preset: 'round' }) },
 ];
 
 // Adds a pose on top of the shared one (arms and head only).

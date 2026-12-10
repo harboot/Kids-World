@@ -158,10 +158,110 @@ test('a table with trash is not used again until the trash is cleaned', () => {
   assert.ok(until(() => service.customers.some(c => c.id > newest), 90), 'a new visitor comes once the table is clean');
 });
 
-test('arrivals depend on which items can be made', () => {
-  const { service, run, room } = shop();
-  room.dragTargets.find(t => t.id === 'grill-prep').object.visible = false;
-  run(120);
-  assert.ok(service.servedCount === 0);
-  for (const c of service.customers) assert.deepEqual(c.plan.wants, ['drink']);
+
+test('the first visitor comes 3 seconds after the tables are placed, even without grill and drink machine', () => {
+  const { service, room, run } = shop();
+  // Shop tools are not placed yet.
+  for (const id of ['grill-prep', 'drink-machine']) room.dragTargets.find(t => t.id === id).object.visible = false;
+  service.restart();
+  run(2.8);
+  assert.equal(service.customers.length, 0);
+  run(0.5);
+  assert.ok(service.customers.length >= 1);
+});
+
+test('the clock for the first visitor starts when the first table is placed', () => {
+  const scene = new THREE.Scene();
+  const room = createBurgerShopScene({ THREE, scene, reducedMotion: () => false });
+  const service = room.residents.service;
+  const queue = createObjectQueue(room.objectQueue);
+  for (let t = 0; t < 20; t += 0.05) room.update(0.05, undefined);
+  assert.equal(service.customers.length, 0, 'nothing is placed yet');
+  while (queue.current) assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
+  for (let t = 0; t < 2.7; t += 0.05) room.update(0.05, undefined);
+  assert.equal(service.customers.length, 0);
+  for (let t = 0; t < 0.6; t += 0.05) room.update(0.05, undefined);
+  assert.equal(service.customers.length, 1);
+});
+
+test('eating takes 9 seconds for a burger and 6 for a drink', () => {
+  const { service, until, run, drop, produce } = shop({ tables: ['a'] });
+  produce('burger'); produce('drink');
+  assert.ok(until(() => asking(service).length > 0, 60));
+  run(.3);
+  const c = asking(service)[0];
+  assert.ok(drop(produce(c.want), 'burger-serve-' + c.table));
+  assert.equal(c.state, 'eating');
+  const expected = c.eatingKind === 'burger' ? 9 : 6;
+  run(expected - 0.3);
+  assert.equal(c.state === 'eating' || !service.find(c.id), true);
+  assert.equal(c.eatLeft > 0, true);
+  run(0.5);
+  assert.notEqual(c.state, 'eating');
+});
+
+test('ten visitors look different from each other', () => {
+  assert.equal(visitorProfiles.length, 10);
+  const looks = new Set(visitorProfiles.map(({ profile }) => JSON.stringify([profile.skin, profile.hair, profile.clothing.top, profile.body.preset, profile.body.height])));
+  assert.equal(looks.size, 10);
+  assert.equal(new Set(visitorProfiles.map(v => v.name)).size, 10);
+});
+
+// Keeps the shop running: serves whatever is asked and tidies the tables.
+function autoPlay(s, seconds, onFrame) {
+  const { room, service, drop, run } = s;
+  for (let t = 0; t < seconds; t += 0.05) {
+    run(0.05);
+    onFrame?.();
+    for (const c of service.customers.filter(x => x.state === 'waiting')) {
+      const item = s.items(c.want).find(i => i.enabled());
+      if (item) drop(item, 'burger-serve-' + c.table);
+      else s.tap(c.want === 'burger' ? 'grill-prep' : 'drink-machine');
+    }
+    for (const dish of service.trash) drop(room.dragTargets.find(target => target.trashId === dish.id), 'burger-trash-bin-zone');
+  }
+}
+
+test('some visitors arrive as a pair at one table, never more than four are inside, and nobody waits in view outside', () => {
+  const s = shop();
+  const pairs = [];
+  const seen = new Map();
+  const last = new Map();
+  let most = 0;
+  autoPlay(s, 900, () => {
+    const now = s.service.customers.filter(c => !seen.has(c.id));
+    for (const c of now) seen.set(c.id, c);
+    if (now.length >= 2) pairs.push(now);
+    most = Math.max(most, s.service.inside);
+    for (const { name } of visitorProfiles) {
+      const person = s.person(name);
+      const before = last.get(name);
+      const here = person.position.clone();
+      if (person.visible && here.x < -6.7 && before) assert.ok(before.distanceTo(here) > 1e-4, name + ' waits in view outside');
+      last.set(name, here);
+    }
+  });
+  assert.ok(pairs.length >= 1, 'a pair came');
+  assert.ok(pairs.filter(p => p[0].table === p[1].table).length * 2 >= pairs.length, 'pairs mostly sit together');
+  assert.ok(most <= 4 && most >= 2, String(most));
+  assert.ok(seen.size > 10);
+});
+
+test('the hand guide points at trash, then at the ready item for a waiting customer, then at the maker', () => {
+  const { service, until, run, room, tap, items } = shop({ tables: ['a'] });
+  assert.ok(until(() => asking(service).length > 0, 60));
+  run(.3);
+  const c = asking(service)[0];
+  const maker = room.tapTargets.find(t => t.id === (c.want === 'burger' ? 'grill-prep' : 'drink-machine'));
+  assert.equal(maker.guideRepeat(), false, 'no hint right after the request');
+  run(9);
+  assert.equal(maker.guideRepeat(), true, 'tap the maker first');
+  tap(maker.id);
+  assert.equal(maker.guideRepeat(), false, 'any input hides the hint');
+  assert.ok(until(() => items(c.want).some(i => i.enabled()), 10));
+  run(6);
+  const item = items(c.want).find(i => i.enabled());
+  assert.equal(item.guideRepeat(), true);
+  assert.equal(item.guideGesture, 'drag');
+  assert.equal(item.guideDestination, room.dragTargets.find(t => t.id === c.table).object);
 });
