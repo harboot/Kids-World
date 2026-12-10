@@ -44,7 +44,8 @@ const GESTURE_MS=1800,REPETITIONS=3;
 // `guideRepeat(slot)` says they are the slot's hint): slot 1 is a second guide with its own hand element.
 export function createTapGuide({hand,project,enabled,slot=0,now=()=>performance.now(),engine=createTutorialEngine({hand})}){
   let scene=null,targets=[],tapTargets=[],dragTargets=[],clicked=new Set(),selected=null,nextAt=0,point=null,projectAt=0,cursor=0,endAt=0,wasEnabled=false;
-  function cancel(){engine.cancel();selected=null;point=null;nextAt=now()+TAP_GUIDE_PAUSE_MS;}
+  const pause=()=>scene?.tapGuidePauseMs??TAP_GUIDE_PAUSE_MS;
+  function cancel(){engine.cancel();selected=null;point=null;nextAt=now()+pause();}
   function mount(next){
     cancel();scene=next?.tapGuide&&(next.tapGuideHands??1)>slot?next:null;tapTargets=scene?.tapTargets??[];dragTargets=scene?.dragTargets??[];
     targets=[...tapTargets,...dragTargets.filter(t=>t.guideGesture==='drag')];
@@ -53,7 +54,7 @@ export function createTapGuide({hand,project,enabled,slot=0,now=()=>performance.
   function mark(target){if(!scene||!targets.includes(target))return;clicked.add(target.id);cancel();}
   function hint(){
     if(!scene||!enabled()){if(wasEnabled||selected)cancel();wasEnabled=false;return;}
-    if(!wasEnabled){wasEnabled=true;nextAt=Math.max(nextAt,now()+TAP_GUIDE_PAUSE_MS);}
+    if(!wasEnabled){wasEnabled=true;nextAt=Math.max(nextAt,now()+pause());}
     if(selected){
       if(engine.running&&now()<endAt)return;
       cancel();return;
@@ -68,7 +69,7 @@ export function createTapGuide({hand,project,enabled,slot=0,now=()=>performance.
       const p=project(target,pickTargets);if(!p)continue;
       selected=target;point=p;projectAt=now()+200;endAt=now()+GESTURE_MS*REPETITIONS;
       cursor=(index+1)%targets.length;
-      if(engine.start({gesture:drag?'drag':'tap',gestureMs:GESTURE_MS,repetitions:REPETITIONS,restMs:TAP_GUIDE_PAUSE_MS,
+      if(engine.start({gesture:drag?'drag':'tap',gestureMs:GESTURE_MS,repetitions:REPETITIONS,restMs:pause(),
         enabled:()=>enabled()&&selected===target,completed:()=>target.guideRepeat?!target.guideRepeat(slot):clicked.has(target.id),resolvePoints(){
           if(now()>=projectAt){point=project(target,pickTargets);projectAt=now()+200;}
           return point?{from:point,to:point.to}:null;

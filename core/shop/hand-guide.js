@@ -29,9 +29,10 @@ export function createHandGuide({ source, sources = null, max = 1, delay = 4, en
 // picture bubble marks) or null; `targets` are the tap targets the guide may point at: each gets `guideRepeat`
 // (the shared tap guide shows the hand only for the hinted target) and any tap on it hides the hint. Returns the
 // guide: call `guide.notify()` when something fresh appears (a new request) to wait a few seconds before pointing.
-export function attachTapGuide(room, { source, sources, max = 1, delay = 4, targets = [] }) {
+export function attachTapGuide(room, { source, sources, max = 1, delay = 4, pauseMs = 1500, targets = [] }) {
   const guide = createHandGuide({ source, sources, max, delay });
   room.tapGuideHands = max;
+  room.tapGuidePauseMs = pauseMs;
   for (const target of targets) {
     // `slot` is which pointing hand asks (0 is the first, most relevant hint).
     target.guideRepeat = (slot = 0) => guide.hints[slot]?.target === target;

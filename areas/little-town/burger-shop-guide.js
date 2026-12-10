@@ -39,7 +39,5 @@ export function attachBurgerShopGuide(room) {
 
   const marked = [...room.tapTargets.filter(t => t.kind), ...Object.values(makers).map(tap).filter(Boolean)];
   const guide = attachTapGuide(room, { sources, max: 2, delay: burgerShopConfig.handGuideDelay, targets: marked });
-  // A new request or new trash is something fresh to look at: wait a few seconds before pointing.
-  service.subscribe(event => { if (event.type === 'want' || event.type === 'trash') guide.notify(); });
   return room;
 }

@@ -35,6 +35,5 @@ export function attachBeautySalonGuide(room) {
 
   const marked = [...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind === 'accessory' || ['comb-trolley', 'swivel-chair-a', 'swivel-chair-b'].includes(t.id))];
   const guide = attachTapGuide(room, { sources, max: 2, delay: beautySalonConfig.handGuideDelay, targets: marked });
-  flow.subscribe(event => { if (event.type === 'bubble') guide.notify(); });
   return room;
 }
