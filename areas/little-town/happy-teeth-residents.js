@@ -1,11 +1,11 @@
 import { createResidentEngine } from '../../core/room/resident-engine.js';
 import { seededRandom } from '../../core/random.js';
-import { createTeethPerson, staffRoles, patientProfiles } from './happy-teeth-people.js';
+import { createTeethPerson, staffRoles, cashierRole, patientProfiles } from './happy-teeth-people.js';
 import { createHappyTeethVisits } from './happy-teeth-visits.js';
 import { teethLayout } from './happy-teeth-layout.js';
 
 // People of Happy Teeth: two doctors with one assistant each, who stand at their own exam chair (and follow
-// it when it is moved or turned), and a pool of ten patients whose visits are run by happy-teeth-visits.js.
+// it when it is moved or turned), a cashier behind the reception desk, and a pool of ten patients whose visits are run by happy-teeth-visits.js.
 
 // Local standing spots around a chair, per side (they turn and move with the chair).
 function sideSpots({ halfX, halfZ }, flip) {
@@ -48,6 +48,33 @@ export function createHappyTeethResidents(THREE, { scene, template, placement, s
     home.z = THREE.MathUtils.clamp(home.z, minZ + .4, maxZ - .4);
     return Object.assign(person, { home: [home.x, home.z], yaw: chair.object.rotation.y + (role.side[0] === 'back' ? 0 : Math.PI) });
   });
+  // The cashier keeps a virtual post that follows the reception desk (the desk itself is reserved by whoever pays),
+  // standing behind it on the staff side near the register at its left end.
+  const desk = byId.get('reception-desk');
+  const cashier = desk && (() => {
+    const object = new THREE.Group();
+    object.name = 'Happy Teeth post Cashier';
+    scene.add(object);
+    const z = -(desk.footprint.halfZ + .46);
+    const spots = [[-.5, z], [0, z], [.45, z]];
+    const person = createTeethPerson(THREE, cashierRole, { reducedMotion, role: cashierRole });
+    person.bodyHeight = cashierRole.profile.body.height;
+    const home = new THREE.Vector3(spots[0][0], 0, spots[0][1]).applyQuaternion(desk.object.quaternion).add(desk.object.position);
+    const { maxHalfWidth, minZ, maxZ } = template.arena;
+    home.x = THREE.MathUtils.clamp(home.x, -maxHalfWidth + .4, maxHalfWidth - .4);
+    home.z = THREE.MathUtils.clamp(home.z, minZ + .4, maxZ - .4);
+    Object.assign(person, { home: [home.x, home.z], yaw: desk.object.rotation.y });
+    const post = { id: 'cashier-post', object, footprint: desk.footprint, available: () => desk.object.visible };
+    const job = { kind: cashierRole.job, names: [cashierRole.name], approaches: spots, preferApproach: true, faceStation: true, seconds: Infinity, manual: true };
+    return { person, post, job };
+  })();
+  const syncCashier = () => {
+    if (!cashier) return;
+    cashier.post.object.position.copy(desk.object.position);
+    cashier.post.object.quaternion.copy(desk.object.quaternion);
+    cashier.post.object.updateMatrixWorld(true);
+  };
+  syncCashier();
   const patientActors = patientProfiles.map(definition => {
     const person = createTeethPerson(THREE, definition, { reducedMotion });
     person.root.visible = false;
@@ -56,13 +83,14 @@ export function createHappyTeethResidents(THREE, { scene, template, placement, s
     person.pose = (travel, ...rest) => { const extra = person.extraTravel || 0; person.extraTravel = 0; pose(travel + extra, ...rest); };
     return Object.assign(person, { home: [doorPoint.x, doorPoint.z], yaw: -Math.PI / 2, bodyHeight: definition.profile.body.height, child: !!definition.child });
   });
-  const actors = [...staffActors, ...patientActors];
+  const allStaff = cashier ? [...staffActors, cashier.person] : staffActors;
+  const actors = [...allStaff, ...patientActors];
   const engine = createResidentEngine(THREE, {
     scene, template, placement, reducedMotion, actors, waypoints: [], stations: [], activities: {}, name: 'Happy Teeth Residents',
   });
 
   const visits = createHappyTeethVisits(THREE, {
-    scene, sceneId: template.config.id, engine, template, placement, stations, furniture, actors: patientActors, staff: staffActors, doorPoint, random: rand, reducedMotion,
+    scene, sceneId: template.config.id, engine, template, placement, stations, furniture, actors: patientActors, staff: allStaff, doorPoint, random: rand, reducedMotion,
   });
 
   const jobs = staff.map(({ role, chair }) => {
@@ -77,10 +105,13 @@ export function createHappyTeethResidents(THREE, { scene, template, placement, s
   let retry = 0;
   function updateStaff(dt) {
     syncPosts();
+    syncCashier();
     retry -= dt;
+    if (cashier) cashier.person.root.visible = desk.object.visible;
     staff.forEach(({ chair }, i) => { staffActors[i].root.visible = chair.object.visible; });
     if (retry > 0) return;
     retry = .7;
+    if (cashier && !cashier.person.root.userData.activity) engine.requestAction(cashier.post, cashier.job, cashier.person.name);
     staff.forEach(({ post }, i) => {
       if (!staffActors[i].root.userData.activity) engine.requestAction(post, jobs[i], staffActors[i].name);
     });
@@ -88,13 +119,14 @@ export function createHappyTeethResidents(THREE, { scene, template, placement, s
 
   return {
     ...engine,
-    actors: { staff: staffActors, visitors: patientActors },
+    actors: { staff: allStaff, visitors: patientActors },
     tapTargets: visits.tapTargets,
     visits,
     cancel(station) {
       engine.cancel(station);
       visits.cancel(station);
       for (const { chair, post } of staff) if (chair === station) engine.cancel(post);
+      if (cashier && station === desk) engine.cancel(cashier.post);
     },
     update(dt, viewer) {
       updateStaff(dt);
