@@ -33,7 +33,7 @@ export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory
   const {minZ,maxZ,maxHalfWidth}=template.arena;
   const arenaContains=(x,z,r)=>z>=minZ+r&&z<=maxZ-r&&Math.abs(x)<=template.horizontalLimit(z)-r+1e-7;
   const nav=createAnimalNavigator(THREE,{boundary:[[-maxHalfWidth,minZ],[maxHalfWidth,minZ],[maxHalfWidth,maxZ],[-maxHalfWidth,maxZ]],contains:()=>true,heightAt:ground,collision:inventory.placement,actors,arenaContains});
-  const movement=createAnimalMotion({nav,heightAt:ground,canMove:a=>a.root.visible&&!a.dragging});
+  const movement=createAnimalMotion({nav,heightAt:ground,canMove:a=>a.root.visible&&!a.dragging,stuckSeconds:.6});
   const poseSheep=(a,t=0,eating=0)=>poseMeadowSheep(a,t,eating,motionAmount());
 
   // Fixed source at the front-right, outside the sequential inventory.

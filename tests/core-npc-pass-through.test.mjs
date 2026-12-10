@@ -24,3 +24,16 @@ test('an actor walks through, leaves the registry meanwhile and returns at the g
   assert.equal(through.planFailed(actor) || through.planFailed(actor), false);
   assert.equal(through.planFailed(actor), true);
 });
+
+test('animal motion walks through an obstacle only after being stuck long enough', async () => {
+  const { createAnimalMotion } = await import('../core/animal-motion.js');
+  const make = stuckSeconds => {
+    const nav = { line: () => false, inside: () => true };
+    const motion = createAnimalMotion({ nav, heightAt: () => 0, stuckSeconds });
+    const a = { root: { position: { x: 0, y: 0, z: 0, set(x, y, z) { Object.assign(this, { x, y, z }); } }, rotation: { y: 0 } }, speed: 1, blocked: 0 };
+    for (let i = 0; i < 30; i++) motion.move(a, { x: 1, z: 0 }, .1);
+    return a.root.position.x;
+  };
+  assert.equal(make(Infinity), 0);
+  assert.ok(make(.5) > .5);
+});

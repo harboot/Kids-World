@@ -3,6 +3,7 @@ import { createDuckPondScene } from './duck-pond-scene.js';
 import { createWindmillMeadowScene } from './windmill-meadow-scene.js';
 import { createLittleFarmScene } from './little-farm-scene.js';
 import { createVegetableGardenScene } from './vegetable-garden-scene.js';
+import { attachIdleGuide } from '../../core/hand-guide.js';
 import { metadata } from './metadata.js';
 import { music } from './music.js';
 
@@ -19,7 +20,7 @@ export const flowerGarden = {
   music,
   load() {
     return {
-      sceneFactories: metadata.scenes.map(({ id }) => ({ id, build: sceneBuilders[id] })),
+      sceneFactories: metadata.scenes.map(({ id }) => ({ id, build: context => attachIdleGuide(sceneBuilders[id](context)) })),
     };
   },
 };

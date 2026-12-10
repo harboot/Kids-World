@@ -18,6 +18,8 @@ export function createAnimalNavigator(THREE,{boundary,contains,heightAt,collisio
     scratch.set(x,heightAt(x,z),z);
     return collision.free(actor.root,scratch,actor.radius,dynamic?nonBlocking:ignore);
   }
+  // Inside the playable area only (ignores objects): the last-resort pass-through walk stays within it.
+  const inside=(actor,x,z)=>arenaContains(x,z,actor.radius)&&contains(x,z,actor.radius);
   function line(actor,a,b,dynamic=false){
     const length=dist(a,b),n=Math.max(1,Math.ceil(length/(STEP*.48)));
     for(let i=1;i<=n;i++){const t=i/n;if(!clear(actor,a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,dynamic))return false;}
@@ -124,5 +126,5 @@ export function createAnimalNavigator(THREE,{boundary,contains,heightAt,collisio
     }
     return path;
   }
-  return {clear,line,route,cruise};
+  return {clear,inside,line,route,cruise};
 }

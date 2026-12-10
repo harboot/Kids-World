@@ -11,6 +11,7 @@ import { createSceneTemplate } from '../../core/scene-template.js';
 import { metadata } from './metadata.js';
 import { addPerformer, performers } from './performers.js';
 import { createWardrobe } from './wardrobe.js';
+import { attachIdleGuide } from '../../core/hand-guide.js';
 import { buildDressingRoom } from './dressing-room.js';
 import { wardrobeItems } from './outfits.js';
 
@@ -134,9 +135,9 @@ export default {
     return {
       sceneFactories: metadata.scenes.map((descriptor, index) => ({
         id: descriptor.id,
-        build: context => index < performers.length
+        build: context => attachIdleGuide(index < performers.length
           ? wardrobeRoom(context, descriptor, performers[index], outfits)
-          : concertStage(context, descriptor, outfits),
+          : concertStage(context, descriptor, outfits)),
       })),
     };
   },
