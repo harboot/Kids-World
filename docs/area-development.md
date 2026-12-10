@@ -44,3 +44,4 @@ bottoms to the torso/hip and limb joints, mount headwear on `head`, use
 `leftHand` or `rightHand` for carried props, and use the paired ankles or
 `leftFoot`/`rightFoot` sockets for footwear, according to the equipment type.
 Keep outfit assets and fit offsets in the area, without changing the shared rig.
+- Use `createAmbientCue` (`core/scene-lifecycle.js`) for repeating ambient sounds: `{first, interval, cues, play}` with `update(dt)`, `reset()`, `captureState()` and `restoreState()`. Combine modules that all expose reset/captureState/restoreState with `composeLifecycle({name: module})`; state is stored under each module's name.

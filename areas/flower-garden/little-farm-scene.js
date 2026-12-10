@@ -1,3 +1,4 @@
+import {createAmbientCue} from '../../core/scene-lifecycle.js';
 import {addGroup} from '../../core/geometry.js';
 import {seededRandom} from '../../core/random.js';
 import {createSceneTemplate} from '../../core/scene-template.js';
@@ -76,7 +77,8 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   const extras=addFarmExtras(THREE,{scene,ground:farmGround,mesh,matte,round,batchParts,shadows,playCue,startSceneRide,reducedMotion});
   const inventory=addFarmInventory(THREE,{scene,surface,template,ground:farmGround,mesh,matte,round,batchParts,shadows,wildlife,activities,extras});
   const shadowSystem=createSoftShadows(THREE,{scene,ground:farmGround,objects:shadows,name:'Farm soft shadows',color:0x384c2d,opacity:.35});
-  let time=0,ambientWait=8,ambientIndex=0;
+  let time=0;
+  const ambient=createAmbientCue({cues:['birds','breeze'],play:key=>playFarmSound(playCue,key)});
   const clouds=createInteractiveClouds(THREE,{scene,sceneId:'little-farm',mesh,matte,round,batchParts,clock:{get time(){return time;}},
     positions:[[-9,5.7,-17],[1,6.3,-21],[10,5.7,-17]],bounds:[-18,18],idPrefix:'move-farm-cloud-'});
   const blades=[];
@@ -94,9 +96,9 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   const preview=id=>tapTargets.find(t=>t.id==='tap-farm-'+id)?.onTap();
   return template.complete({music:farmMusic,tapGuide:true,tapTargets,
     intro:{duration:5,cameraOffset:[-.65,.28,.35],cues:[{at:.35,run:()=>preview('cow-1')},{at:1,run:()=>preview('hen-1')},{at:1.45,run:()=>preview('rooster')},{at:2.1,run:()=>preview('mud-2')},{at:2.65,run:()=>preview('pump')}]},dragTargets:[...clouds.dragTargets,...wildlife.dragTargets,...activities.dragTargets,...inventory.dragTargets],dropZones:[...wildlife.dropZones,...activities.dropZones,...inventory.dropZones],inventory:{order:inventory.order,surface},
-    update(dt){if(!reducedMotion?.()){time+=dt;pose();}wildlife.update(dt);activities.update(dt);extras.update(dt);ambientWait-=dt;if(ambientWait<=0){playFarmSound(playCue,ambientIndex++%2?'breeze':'birds');ambientWait=9;}shadowSystem.update();},
-    reset(){time=0;ambientWait=8;ambientIndex=0;clouds.reset();activities.reset();wildlife.reset();inventory.reset();extras.reset();pose();shadowSystem.update();},
-    captureState(){return {time,ambientWait,ambientIndex,clouds:clouds.captureState(),wildlife:wildlife.captureState(),activities:activities.captureState(),extras:extras.captureState()};},
-    restoreState(state){ambientWait=state?.ambientWait??8;ambientIndex=state?.ambientIndex??0;time=Number.isFinite(state?.time)?state.time:0;clouds.restoreState(state?.clouds);activities.reset();wildlife.restoreState(state?.wildlife);activities.restoreState(state?.activities);extras.restoreState(state?.extras);pose();shadowSystem.update();}
+    update(dt){if(!reducedMotion?.()){time+=dt;pose();}wildlife.update(dt);activities.update(dt);extras.update(dt);ambient.update(dt);shadowSystem.update();},
+    reset(){time=0;ambient.reset();clouds.reset();activities.reset();wildlife.reset();inventory.reset();extras.reset();pose();shadowSystem.update();},
+    captureState(){return {time,...ambient.captureState(),clouds:clouds.captureState(),wildlife:wildlife.captureState(),activities:activities.captureState(),extras:extras.captureState()};},
+    restoreState(state){ambient.restoreState(state);time=Number.isFinite(state?.time)?state.time:0;clouds.restoreState(state?.clouds);activities.reset();wildlife.restoreState(state?.wildlife);activities.restoreState(state?.activities);extras.restoreState(state?.extras);pose();shadowSystem.update();}
   });
 }
