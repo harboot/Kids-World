@@ -7,7 +7,8 @@ export const burgerShopConfig = {
   maxInside: 4,               // visitors inside at once
   pairChance: .3,             // chance that a new arrival is two visitors together (needs 2 free chairs and 2 free places)
   pairDelay: 1.1,             // the second of a pair starts walking in this long after the first
-  eat: { burger: 9, drink: 6 },
+  consume: [15, 20],          // seconds a customer spends eating and drinking in total (shared between their items)
+  stainDelay: [20, 30],       // a floor stain appears at random after this many seconds; tap it to mop it away
   // Kitchen: food appears by itself, one item at a time per kind, while its table or rack has room.
   // `first` is the wait before the first item, `every` the random gap after each one, `seconds`
   // how long the staff member's reaching animation lasts before the item pops up. Tapping the

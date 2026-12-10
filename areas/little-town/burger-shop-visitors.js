@@ -3,6 +3,8 @@ import { createAccessMap, pickInteractionSide } from '../../core/shop/access.js'
 import { createServiceProps } from './burger-shop-service-props.js';
 import { burgerLayout } from './burger-shop-layout.js';
 import { burgerShopConfig as config } from './burger-shop-config.js';
+import { burgerShopMenu as menu, burgerShopPlans } from './burger-shop-menu.js';
+import { createFloorSpill } from '../../core/room/floor-spill.js';
 
 // The visitor half of the Burger Shop game. Ten visitors form a pool; the random arrival clock
 // of core/shop/service-floor.js sends one at a time in through the door, to a free chair at a
@@ -19,12 +21,12 @@ import { burgerShopConfig as config } from './burger-shop-config.js';
 const walkOver = new Set(['floor-mat']);
 const sit = { seat: .43, seatSide: .78, seatZ: 0 };
 const tableTop = .72;
-const slots = { burger: .2, drink: .2 };          // x distance from the table center toward the customer
-const slotZ = { wrapper: -.1, cup: .17, burger: -.1, drink: .17 };
+const slotX = .2;                                  // distance from the table center toward the customer
+const lidOpenSeconds = 1;                          // the lid stays open this long after the trash is released or moved away
 const lidOpenAngle = 1.9;
 const exitDistance = 1.6;                          // how far past the door wall visitors walk before they vanish
 
-export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, template, stations, actors, doorPoint, random, reducedMotion = () => false, name = 'Burger Shop' }) {
+export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, template, placement, stations, actors, doorPoint, random, reducedMotion = () => false, name = 'Burger Shop' }) {
   const props = createServiceProps(THREE, scene);
   const byId = new Map(stations.map(station => [station.id, station]));
   const tables = stations.filter(station => station.id.startsWith('table-set'));
@@ -35,7 +37,9 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
 
   const floor = createServiceFloor({
     random, maxInside: Math.min(config.maxInside, actors.length), gap: config.arrivalGap, firstGap: [config.firstVisitor, config.firstVisitor],
-    kinds: { burger: { trash: 'wrapper', eat: [config.eat.burger, config.eat.burger] }, drink: { trash: 'cup', eat: [config.eat.drink, config.eat.drink] } },
+    plans: burgerShopPlans,
+    consume: config.consume,
+    kinds: Object.fromEntries(Object.entries(menu).map(([kind, { trash }]) => [kind, { trash, eat: config.consume }])),
   });
 
   // Seats: one virtual station per chair so two visitors can share a table. It follows its table.
@@ -57,31 +61,46 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       object.updateMatrixWorld(true);
     }
   }
+  // The cashier counter is always reserved by the cashier, so customers pay at a virtual spot that follows it.
+  const counter = byId.get('cashier');
+  const cashier = counter && { id: 'cashier-pay-spot', object: new THREE.Group(), footprint: counter.footprint, available: () => counter.object.visible && counter.available() };
+  if (cashier) scene.add(cashier.object);
+  function syncCashier() {
+    if (!cashier) return;
+    cashier.object.position.copy(counter.object.position);
+    cashier.object.quaternion.copy(counter.object.quaternion);
+    cashier.object.visible = counter.object.visible;
+    cashier.object.updateMatrixWorld(true);
+  }
   syncSeats();
+  syncCashier();
 
   // Things on the tables (children of the table, so they move and turn with it).
-  const served = new Map();   // seat id -> {burger, drink}
+  const served = new Map();   // seat id -> {kind: model}
   const trashTargets = new Map(); // `${table}:${side}:${trashKind}` -> drag target
   const dragTargets = [];
+  const trashSlots = Object.fromEntries(Object.values(menu).map(({ trash, slotZ }) => [trash, slotZ]));
   let dragged = null, lidOpen = 0, lidHold = 0;
   for (const seat of seats) {
-    const pair = { burger: props.burger(), drink: props.cup() };
-    for (const [kind, model] of Object.entries(pair)) {
-      model.position.set(seat.sign * slots[kind], tableTop, slotZ[kind]);
+    const foods = {};
+    for (const [kind, { slotZ }] of Object.entries(menu)) {
+      const model = props.served(kind);
+      model.position.set(seat.sign * slotX, tableTop, slotZ);
       model.visible = false;
       seat.table.object.add(model);
+      foods[kind] = model;
     }
-    served.set(seat.id, pair);
-    for (const kind of ['wrapper', 'cup']) {
+    served.set(seat.id, foods);
+    for (const [kind, slotZ] of Object.entries(trashSlots)) {
       const object = props.trash(kind);
-      object.position.set(seat.sign * slots.burger, tableTop, slotZ[kind]);
+      object.position.set(seat.sign * slotX, tableTop, slotZ);
       object.visible = false;
       seat.table.object.add(object);
       const key = `${seat.table.id}:${seat.side}:${kind}`;
       const target = {
         id: `burger-trash-${seat.table.id}-${seat.side}-${kind}`, sceneId, object, kind: 'trash', trashId: key,
         enabled: () => object.visible,
-        onDragState(on) { dragged = on ? target : (dragged === target ? null : dragged); if (!on && lidOpen > 0) lidHold = .45; },
+        onDragState(on) { dragged = on ? target : (dragged === target ? null : dragged); if (!on) lidHold = Math.max(lidHold, lidOpen > 0 ? lidOpenSeconds : 0); },
       };
       trashTargets.set(key, target);
       dragTargets.push(target);
@@ -91,7 +110,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   // Drop zones: every table takes burgers and drinks that a customer there asked for; the bin takes trash.
   const dropZones = tables.map(table => ({
     id: `burger-serve-${table.id}`, sceneId, object: table.object,
-    accepts: target => (target.kind === 'burger' || target.kind === 'drink') && table.available() && floor.canServe(table.id, target.kind),
+    accepts: target => !!menu[target.kind] && table.available() && floor.canServe(table.id, target.kind),
     onDrop(target) {
       const customer = floor.serve(table.id, target.kind);
       if (!customer) return false;
@@ -104,7 +123,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     accepts: target => target.kind === 'trash' && target.object.visible,
     onDrop(target) {
       if (!floor.clearTrash(target.trashId)) return false;
-      lidHold = .5;
+      lidHold = lidOpenSeconds;
       return true;
     },
   });
@@ -187,7 +206,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     visitor.retry = .6;
   }
   // The visitor stops needing the seat: bubble off, leave through the door, vanish outside.
-  function depart(visitor) {
+  function depart(visitor, { pay = false } = {}) {
     if (!visitor.customer || visitor.status === 'leaving' || visitor.status === 'walking-out') return;
     const { actor, customer } = visitor;
     floor.leave(customer.id);
@@ -195,10 +214,41 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     visitor.tries = 0;
     visitor.retry = 0;
     const pair = served.get(visitor.seat.id);
-    pair.burger.visible = false;
-    pair.drink.visible = false;
+    for (const model of Object.values(pair)) model.visible = false;
     engine.cancelActor(actor.name);
-    leaveRoom(visitor);
+    // A customer who finished walks to the cashier and pays first.
+    visitor.pay = pay && !!cashier;
+    if (visitor.pay) payAtCashier(visitor); else leaveRoom(visitor);
+  }
+  const bill = new THREE.Mesh(new THREE.BoxGeometry(.16, .012, .09), new THREE.MeshStandardMaterial({ color: 0x76a85a, flatShading: true }));
+  bill.name = 'Payment bill';
+  bill.visible = false;
+  scene.add(bill);
+  const hand = new THREE.Vector3(), billTo = new THREE.Vector3();
+  // The visitor holds a bill out to the cashier: it travels from the hand to the counter top.
+  function showBill(visitor, activity) {
+    const t = activity.time / activity.seconds;
+    bill.visible = t > .25 && t < .8;
+    if (!bill.visible) return;
+    const { root } = visitor.actor;
+    hand.set(0, 1.05, .32).applyAxisAngle(THREE.Object3D.DEFAULT_UP, root.rotation.y).add(root.position);
+    billTo.copy(cashier.object.position).setY(.99);
+    bill.position.lerpVectors(hand, billTo, Math.min(1, (t - .25) / .35));
+    bill.rotation.y = root.rotation.y;
+  }
+  function payAtCashier(visitor) {
+    const { actor } = visitor;
+    const z = cashier.footprint.halfZ + .55;
+    const started = cashier.object.visible && engine.requestAction(cashier, {
+      kind: 'pay', names: [actor.name], approaches: [[0, z], [-.45, z], [.45, z]], faceStation: true, seconds: 1.8, manual: true,
+      onUpdate: activity => showBill(visitor, activity),
+      onFinish: () => { bill.visible = false; visitor.pay = false; leaveRoom(visitor); },
+    }, actor.name);
+    visitor.tries++;
+    if (started) return;
+    visitor.retry = .5;
+    // Cashier busy or unreachable for a long time: skip paying and just leave.
+    if (visitor.tries > 12 || !cashier.object.visible) { visitor.pay = false; leaveRoom(visitor); }
   }
   function leaveRoom(visitor) {
     const { actor } = visitor;
@@ -243,7 +293,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       const target = trashTargets.get(event.trash.id);
       if (target) target.object.visible = false;
     } else if (event.type === 'done' && visitor) {
-      depart(visitor);
+      depart(visitor, { pay: true });
     }
   });
 
@@ -274,7 +324,8 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     if (side) arrive(idle[Math.floor(random() * idle.length)], side.seat);
   }
 
-  const bubbleHeight = actor => .43 + (actor.bodyHeight ?? 1.6) * .6 + .45;
+  // Tail tip just above the seated head: seat height + head top, then the tail and half the panel.
+  const bubbleHeight = actor => .43 + (actor.bodyHeight ?? 1.6) * .66 + .12 + props.panel.height / 2 + .17;
   const world = new THREE.Vector3();
   function updateBubble(visitor, dt) {
     const { bubble, customer, actor } = visitor;
@@ -292,8 +343,9 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     bubble.scale.setScalar(.001 + visitor.shown);
   }
 
-  function update(dt) {
+  function update(dt, viewer) {
     syncSeats();
+    syncCashier();
     // The first-visitor clock starts when the first table with chairs is placed.
     if (!floor.inside && !floor.servedCount && !anySeat()) floor.restart();
     floor.update(dt);
@@ -305,7 +357,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       if (visitor.status === 'entering' && visitor.startIn > 0 && (visitor.startIn -= dt) <= 0) startWalking(visitor);
       if (visitor.walk) stepWalk(visitor, dt);
       else if (visitor.status === 'door-wait' && (visitor.retry -= dt) <= 0) takeSeat(visitor);
-      else if (visitor.status === 'leaving' && !actor.root.userData.activity && (visitor.retry -= dt) <= 0) leaveRoom(visitor);
+      else if (visitor.status === 'leaving' && !actor.root.userData.activity && (visitor.retry -= dt) <= 0) { if (visitor.pay) payAtCashier(visitor); else leaveRoom(visitor); }
       else if (visitor.status === 'to-seat') {
         const activity = actor.root.userData.activity;
         if (activity === 'sit' && visitor.customer.state === 'entering') floor.seated(visitor.customer.id);
@@ -314,21 +366,39 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       }
       updateBubble(visitor, dt);
     }
-    updateLid(dt);
+    updateLid(dt, viewer);
+    spill.update(dt);
   }
 
-  function updateLid(dt) {
-    if (!lid) return;
-    let near = false;
-    if (dragged && bin.object.visible) {
-      dragged.object.getWorldPosition(world);
-      near = Math.hypot(world.x - bin.object.position.x, world.z - bin.object.position.z) < 1.35;
+  // The lid opens while trash is dragged over the bin (the whole body counts, not only the lid) and
+  // closes one second after the trash is released or the pointer moves away.
+  const binBox = new THREE.Box3(), ray = new THREE.Ray(), hit = new THREE.Vector3();
+  function overBin(viewer) {
+    dragged.object.getWorldPosition(world);
+    binBox.setFromObject(bin.object).expandByScalar(.2);
+    // The dragged object sits on the pointer ray from the camera: test that ray against the bin body.
+    if (viewer && Number.isFinite(viewer.x)) {
+      ray.origin.set(viewer.x, viewer.y, viewer.z);
+      ray.direction.copy(world).sub(ray.origin).normalize();
+      if (ray.intersectBox(binBox, hit)) return true;
     }
-    lidHold = Math.max(0, lidHold - dt);
-    const target = near || lidHold > 0 ? 1 : 0;
+    return Math.hypot(world.x - bin.object.position.x, world.z - bin.object.position.z) < .75;
+  }
+  function updateLid(dt, viewer) {
+    if (!lid) return;
+    if (dragged && bin.object.visible && overBin(viewer)) lidHold = lidOpenSeconds;
+    else lidHold = Math.max(0, lidHold - dt);
+    const target = lidHold > 0 ? 1 : 0;
     lidOpen = reducedMotion() ? target : lidOpen + Math.max(-dt * 6, Math.min(dt * 6, target - lidOpen));
     lid.rotation.x = -lidOpenAngle * lidOpen;
   }
+
+  // Floor stains: now and then one appears; tapping it plays the mop animation (shared with Home Decor).
+  const spill = createFloorSpill(THREE, {
+    scene, template, placement, reducedMotion, random, delay: config.stainDelay, id: 'burger-floor-stain',
+    // Keep the doorway and the entrance clear.
+    blocked: point => Math.hypot(point.x - doorPoint.x, point.z - doorPoint.z) < 1.5,
+  });
 
   // A table that is moved or turned gives up its seats.
   function cancel(station) {
@@ -344,12 +414,13 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       visitor.actor.root.position.copy(doorPoint);
       visitor.cooldown = 0;
     }
-    for (const pair of served.values()) { pair.burger.visible = false; pair.drink.visible = false; }
+    for (const pair of served.values()) for (const model of Object.values(pair)) model.visible = false;
     for (const target of trashTargets.values()) target.object.visible = false;
+    spill.restoreState(null);
     lidOpen = lidHold = 0;
     dragged = null;
     if (lid) lid.rotation.x = 0;
   }
 
-  return { update, cancel, reset, floor, dragTargets, dropZones, seats };
+  return { update, cancel, reset, floor, dragTargets, dropZones, seats, tapTargets: [spill.tapTarget], spill };
 }

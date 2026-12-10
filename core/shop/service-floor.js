@@ -15,7 +15,9 @@
 // Config:
 //   plans       [{id, weight, wants: [kind, ...]}] what a customer asks for, in order. The next
 //               request comes only after the previous one was eaten.
-//   kinds       {kind: {trash: kindOfTrash, eat: [minSeconds, maxSeconds]}}
+//   kinds       {kind: {trash: kindOfTrash, eat: [minSeconds, maxSeconds]}}; `eat` is used when `consume` is not set.
+//   consume     [min, max] seconds one customer spends consuming everything they ordered, drawn once on
+//               arrival and shared equally between their items (so food then drink is not longer than food).
 //   gap         [min, max] seconds between arrivals (random); the clock runs while customers are
 //               inside, so visitors overlap or take turns depending on the draw.
 //   maxInside   most customers inside at once.
@@ -37,7 +39,7 @@ export const defaultPlans = [
 const between = (random, [min, max]) => min + (max - min) * random();
 
 export function createServiceFloor({
-  plans = defaultPlans, kinds = defaultKinds, gap = [6, 14], firstGap = [1.5, 3], maxInside = 6,
+  plans = defaultPlans, kinds = defaultKinds, consume = null, gap = [6, 14], firstGap = [1.5, 3], maxInside = 6,
   available = () => true, random = Math.random, onEvent,
 } = {}) {
   if (!Array.isArray(plans) || !plans.length) throw new TypeError('A service floor needs plans');
@@ -95,7 +97,7 @@ export function createServiceFloor({
       if (api.occupied(table, side) || customers.size >= maxInside) return null;
       const plan = drawPlan();
       if (!plan) return null;
-      const customer = { id: ++serial, visitor, table, side, plan, stage: 0, state: 'entering', want: null, eatingKind: null, eatLeft: 0, waited: 0 };
+      const customer = { id: ++serial, visitor, table, side, plan, consume: consume ? between(random, consume) : null, stage: 0, state: 'entering', want: null, eatingKind: null, eatLeft: 0, waited: 0 };
       customers.set(customer.id, customer);
       countdown = between(random, gap);
       return customer;
@@ -120,7 +122,7 @@ export function createServiceFloor({
       customer.state = 'eating';
       customer.want = null;
       customer.eatingKind = kind;
-      customer.eatLeft = between(random, kinds[kind].eat);
+      customer.eatLeft = customer.consume !== null ? customer.consume / customer.plan.wants.length : between(random, kinds[kind].eat);
       served++;
       emit({ type: 'serve', customer, kind });
       return customer;

@@ -5,7 +5,9 @@ import { createObjectQueue } from '../core/object-queue.js';
 import { createBurgerShopScene } from '../areas/little-town/burger-shop-scene.js';
 import { visitorProfiles } from '../areas/little-town/burger-shop-people.js';
 import { burgerShopConfig } from '../areas/little-town/burger-shop-config.js';
+import { burgerShopMenu as menu } from '../areas/little-town/burger-shop-menu.js';
 
+let sceneRoom;
 function shop({ tables = ['a', 'b', 'c', 'd'] } = {}) {
   const scene = new THREE.Scene();
   const room = createBurgerShopScene({ THREE, scene, reducedMotion: () => false });
@@ -15,6 +17,7 @@ function shop({ tables = ['a', 'b', 'c', 'd'] } = {}) {
     if (!tables.includes(id)) room.dragTargets.find(t => t.id === 'table-set-' + id).object.visible = false;
   }
   const service = room.residents.service;
+  sceneRoom = room;
   const run = (seconds, dt = 0.05) => { for (let t = 0; t < seconds; t += dt) room.update(dt, undefined); };
   const until = (condition, limit = 120) => { for (let t = 0; t < limit; t += 0.05) { if (condition()) return true; room.update(0.05, undefined); } return condition(); };
   const target = id => room.dragTargets.find(t => t.id === id);
@@ -185,20 +188,22 @@ test('the clock for the first visitor starts when the first table is placed', ()
   assert.equal(service.customers.length, 1);
 });
 
-test('eating takes 9 seconds for a burger and 6 for a drink', () => {
+test('a customer spends 15 to 20 seconds consuming in total, shared between food and drink', () => {
   const { service, until, run, drop, produce } = shop({ tables: ['a'] });
   produce('burger'); produce('drink');
   assert.ok(until(() => asking(service).length > 0, 60));
   run(.3);
   const c = asking(service)[0];
-  assert.ok(drop(produce(c.want), 'burger-serve-' + c.table));
-  assert.equal(c.state, 'eating');
-  const expected = c.eatingKind === 'burger' ? 9 : 6;
-  run(expected - 0.3);
-  assert.equal(c.state === 'eating' || !service.find(c.id), true);
-  assert.equal(c.eatLeft > 0, true);
-  run(0.5);
-  assert.notEqual(c.state, 'eating');
+  assert.ok(c.consume >= 15 && c.consume <= 20, String(c.consume));
+  let eaten = 0;
+  for (const kind of c.plan.wants) {
+    assert.ok(until(() => c.state === 'waiting' && c.want === kind, 30));
+    assert.ok(drop(produce(kind), 'burger-serve-' + c.table));
+    assert.ok(Math.abs(c.eatLeft - c.consume / c.plan.wants.length) < 1e-9);
+    eaten += c.eatLeft;
+    until(() => c.state !== 'eating', 30);
+  }
+  assert.ok(eaten >= 15 && eaten <= 20);
 });
 
 test('ten visitors look different from each other', () => {
@@ -268,4 +273,77 @@ test('the hand guide points at trash, then at the ready item for a waiting custo
   assert.equal(item.guideRepeat(), true);
   assert.equal(item.guideGesture, 'drag');
   assert.equal(item.guideDestination, room.dragTargets.find(t => t.id === c.table).object);
+});
+
+test('the bin lid opens over the whole bin body and closes one second after release', () => {
+  const { service, until, run, drop, produce, zone, target } = shop({ tables: ['a'] });
+  produce('burger'); produce('drink');
+  assert.ok(until(() => asking(service).length > 0, 60));
+  run(.2);
+  const c = asking(service)[0];
+  assert.ok(drop(produce(c.want), 'burger-serve-' + c.table));
+  assert.ok(until(() => service.trash.length > 0, 30));
+  const dish = service.trash[0];
+  const t = target(`burger-trash-${dish.table}-${dish.side}-${dish.kind}`);
+  const bin = zone('burger-trash-bin-zone').object;
+  const lid = bin.getObjectByName('Trash lid');
+  const camera = new THREE.Vector3(0, 6.6, 10);
+  const viewer = { x: camera.x, y: camera.y, z: camera.z };
+  // Park the dragged trash on the pointer ray through the middle of the bin body (not the lid).
+  const body = bin.position.clone().setY(.4);
+  const along = body.clone().sub(camera).normalize();
+  t.onDragState(true);
+  t.object.parent.updateMatrixWorld(true);
+  t.object.position.copy(t.object.parent.worldToLocal(camera.clone().addScaledVector(along, camera.distanceTo(body) - 1.5)));
+  for (let i = 0; i < 20; i++) sceneRoom.update(.05, viewer);
+  assert.ok(lid.rotation.x < -1.5, 'open over the body');
+  // Pointer moves far away: still open for about a second, then closed.
+  t.object.position.copy(t.object.parent.worldToLocal(new THREE.Vector3(5, 2, 0)));
+  for (let i = 0; i < 10; i++) sceneRoom.update(.05, viewer);
+  assert.ok(lid.rotation.x < -1.5, 'still open half a second after moving away');
+  for (let i = 0; i < 30; i++) sceneRoom.update(.05, viewer);
+  assert.ok(lid.rotation.x > -0.2, 'closed again');
+  t.onDragState(false);
+});
+
+test('a finished customer pays at the cashier before leaving, and floor stains come and can be mopped', () => {
+  const s = shop({ tables: ['a'] });
+  const { service, room, until, run, drop, produce, person } = s;
+  produce('burger'); produce('drink');
+  assert.ok(until(() => asking(service).length > 0, 60));
+  run(.2);
+  const c = asking(service)[0];
+  const cashier = room.dragTargets.find(t => t.id === 'cashier').object;
+  let paid = false;
+  for (const kind of c.plan.wants) {
+    assert.ok(until(() => c.state === 'waiting' && c.want === kind, 40));
+    assert.ok(drop(produce(kind), 'burger-serve-' + c.table));
+  }
+  assert.ok(until(() => {
+    const p = person(c.visitor);
+    if (p.userData.activity === 'pay') { paid = true; assert.ok(p.position.distanceTo(cashier.position) < 1.8); }
+    return !service.find(c.id);
+  }, 90));
+  assert.ok(paid, 'visited the cashier');
+  // Stains.
+  const stain = room.tapTargets.find(t => t.id === 'burger-floor-stain');
+  assert.ok(until(() => stain.object.visible, 40));
+  assert.ok(stain.object.position.distanceTo(new THREE.Vector3(-5.88, stain.object.position.y, 2)) >= 1.5, 'not at the door');
+  stain.onTap();
+  run(3);
+  assert.equal(stain.object.visible, false, 'mopped away');
+});
+
+test('every menu kind has a bubble picture that fits inside the padded bubble', () => {
+  const { scene, service } = shop();
+  const bubble = scene.getObjectByName('Burger Shop bubble 1');
+  const box = new THREE.Box3();
+  for (const kind of Object.keys(menu)) {
+    const picture = bubble.getObjectByName(`Bubble ${kind}`);
+    assert.ok(picture, kind);
+    box.setFromObject(picture);
+    assert.ok(box.max.x - box.min.x < 0.68 * 0.6, `${kind} is padded`);
+    assert.ok(box.max.y - box.min.y < 0.56 * 0.75, `${kind} is padded`);
+  }
+  assert.ok(service.customers.length >= 0);
 });
