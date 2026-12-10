@@ -35,13 +35,13 @@ export function createHappyTeethFurniture(THREE, options) {
   chair('exam-chair-a', 'Exam Chair A', -2.4);
   chair('exam-chair-b', 'Exam Chair B', 2.4);
 
-  item('reception-desk', 'Reception Desk', [-5.3, 0.2], [1.0, 0.43], models.receptionDesk, { turn: 1 });
+  item('reception-desk', 'Reception Desk', [-5.3, 0.2], [1.2, 0.4], models.receptionDesk, { turn: 1 });
   item('tool-table-a', 'Tool Table A', [-4.1, -1.3], [0.6, 0.4], models.toolCart);
   item('tool-table-b', 'Tool Table B', [4.1, -1.3], [0.6, 0.4], models.toolCart);
   item('exam-lamp-a', 'Exam Lamp A', [-0.7, -0.3], [0.35, 0.35], models.examLamp, { turn: 2 });
   item('exam-lamp-b', 'Exam Lamp B', [0.7, -0.3], [0.35, 0.35], models.examLamp);
   let panel = null;
-  item('sticker-dispenser', 'Sticker Dispenser', [3.9, -3.1], [0.85, 0.4], root => { const spot = models.stickerDispenser(root); panel = { center: spot.panelCenter, tilt: spot.tilt }; });
+  item('sticker-dispenser', 'Sticker Dispenser', [3.7, -3.1], [1.2, 0.4], root => { const spot = models.stickerDispenser(root); panel = { center: spot.panelCenter, tilt: spot.tilt }; });
   item('tooth-model-a', 'Tooth Model A', [5.6, 0.9], [0.45, 0.45], models.toothModel);
   item('tooth-model-b', 'Tooth Model B', [5.6, -0.9], [0.45, 0.45], models.toothModel);
 
@@ -66,7 +66,7 @@ export function createHappyTeethFurniture(THREE, options) {
   cabinet('supply-cabinet-a', 'Supply Cabinet A', [-cornerX, cornerZ], { shape: 'corner' });
   cabinet('supply-cabinet-b', 'Supply Cabinet B', [cornerX, cornerZ], { shape: 'corner', turn: 3 });
   item('towel-shelf', 'Towel and Supplies Shelf', [0, -3.2], [0.7, 0.3], models.towelShelf);
-  item('sink-mirror', 'Sink with Mirror', [-3.7, -3.1], [0.6, 0.4], models.sinkMirror);
+  item('sink-mirror', 'Sink with Mirror', [-4.3, -3.1], [0.6, 0.4], models.sinkMirror);
 
   item('bench-a', 'Waiting Bench A', [-1.9, 2.6], [1.0, 0.35], root => models.bench(root));
   item('bench-b', 'Waiting Bench B', [1.4, 2.6], [1.0, 0.35], root => models.bench(root));
@@ -78,6 +78,8 @@ export function createHappyTeethFurniture(THREE, options) {
   item('floor-mat', 'Entrance Mat', [-5.5, 2.0], [0.55, 0.8], models.doorMat, { solid: false, shadow: false });
 
   const furniture = complete();
+  // Every counter piece has the same height, depth and top; widths are 1.2 modules (half width = port distance).
+  const modules = { 'reception-desk': 1.2, 'sticker-dispenser': 1.2, 'sink-mirror': 0.6 };
   const hosts = new Map(furniture.stations.map(station => [station.id, station]));
   const plaques = new Map(['a', 'b'].map(n => [`tooth-model-${n}`, createToothPlaque(THREE, kit, hosts.get(`tooth-model-${n}`))]));
   const items = createTeethItems(THREE, { kit, hosts, panel, template: options.template });
@@ -86,7 +88,7 @@ export function createHappyTeethFurniture(THREE, options) {
     if (id.startsWith('supply-cabinet-')) {
       snaps.registerMorph(object, armEnds);
       snaps.setShape(object, station.shape);
-    } else if (id === 'reception-desk') snaps.registerStraight(object, 1.0);
+    } else if (modules[id]) snaps.registerStraight(object, modules[id]);
   }
   return {
     ...furniture,

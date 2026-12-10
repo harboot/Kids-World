@@ -1,5 +1,5 @@
 {
-  "version": "48fab8b4033d9f45a3118476b8965b2e1ab75ecb9cabcc273f748184f2fad45f",
+  "version": "7b93ff699453562ba8e948142bd935d1b4f6a241c3504b7cbea521630d18d426",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "954e0e276767a1d2c4204a71cc7459cb87e61b43f6efbd0aea89e3bcea83c6c6"
+      "revision": "6dabb831d5171b66a5848589a6666472ef146daff06aa45469da12f687d3463a"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -403,7 +403,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-furniture.js",
-      "revision": "ed0a469bcfcfdfa91b885b41c29dfecea19f6023786bbdabfada35d32750a20d"
+      "revision": "75f303e30e97c7a66a01cf6832567f8d814f70a9ef5f430fd44cd3caf0dc12e8"
     },
     {
       "path": "./areas/little-town/happy-teeth-guide.js",
@@ -419,7 +419,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-models.js",
-      "revision": "23eb23e1b8e5a2cdc4ca1bc1f8b26720e0992be56fde8f3be986801c174c1561"
+      "revision": "ed4d4028f537f6c904b0414e96dc9292ec8203f3e1adc336696d720b6e608bea"
     },
     {
       "path": "./areas/little-town/happy-teeth-people.js",
