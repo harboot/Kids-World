@@ -19,20 +19,23 @@ export function wallPlanes({ width, depth }) {
   return { planeX: -width / 2 + 0.01, planeZ: -depth / 2 + 0.01 };
 }
 
-export function createShopRoom(context, { id, title, name, wallPalette, floorPalette, createWalls, createFurniture, first }) {
+export function createShopRoom(context, { id, title, name, wallPalette, floorPalette, createWalls, createFurniture, first,
+  layout = shopLayout, camera = shopCamera, roomExtras = {}, decorate }) {
   const { THREE, scene } = context;
   setupSceneLighting(THREE, scene, {
     sky: 0xf6dcc3,
     hemisphere: [0xfff7ec, 0xb8a6a2, 2.05],
     sun: { color: 0xffecd2, intensity: 2.1, position: [3, 8, 6] },
   });
-  return createRoomScene({
+  const room = createRoomScene({
     THREE, scene, reducedMotion: context.reducedMotion, startSceneRide: context.startSceneRide,
     isSceneRide: context.isSceneRide,
-    roomOptions: { name, ...shopLayout, rightWall: true, wallPalette, floorPalette },
+    roomOptions: { name, ...layout, rightWall: true, wallPalette, floorPalette, ...roomExtras },
     surroundings: { backGardenOnly: true },
     intro: shopIntro,
-    sceneOptions: { id, title, ...shopCamera },
+    sceneOptions: { id, title, ...camera },
     createWalls, createFurniture, first, floorId: id + '-floor',
   });
+  decorate?.(THREE, scene, layout);
+  return room;
 }

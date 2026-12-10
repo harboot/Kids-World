@@ -9,12 +9,14 @@ export function createRoomEngine(THREE, {
   initialPaint = [0, 1], trim = 0xf7e9d3,
   windowX = 1.40, windowWidth = 2.55, sill = 1.18, header = 2.66,
   doorZ = -0.72, rightWall = false,
+  // Optional looks: no window, checker floor tiles `[colorA, colorB]`, glass shopfront door.
+  windowless = false, floorTiles = null, doorStyle = 'wood', doorTrimColor = null,
 }) {
   const halfWidth = width / 2, halfDepth = depth / 2;
   if (!(width > 0 && depth > 0 && wallHeight > 2.42 && wallThickness > 0 &&
     floorInset >= 0 && floorInset < Math.min(halfWidth, halfDepth) &&
-    windowWidth > 0 && windowX-windowWidth/2 > -halfWidth && windowX+windowWidth/2 < halfWidth &&
-    sill > 0 && header > sill && header < wallHeight &&
+    (windowless || (windowWidth > 0 && windowX-windowWidth/2 > -halfWidth && windowX+windowWidth/2 < halfWidth &&
+    sill > 0 && header > sill && header < wallHeight)) &&
     doorZ-.69 > -halfDepth && doorZ+.69 < halfDepth &&
     wallPalette.length && floorPalette.length &&
     initialPaint.every(i => Number.isInteger(i) && i >= 0 && i < wallPalette.length)))
@@ -43,11 +45,29 @@ export function createRoomEngine(THREE, {
   box('Raised foundation', [width + 0.44, 0.36, depth + 0.44], [0, -0.25, 0], 0xa46f56);
   const floor = box('Living room subfloor', [width, 0.08, depth], [0, -0.046, 0], 0xb58b69);
   const wood = floorPalette;
+  if (floorTiles) {
+    const nx = Math.max(1, Math.round(width / 0.65)), nz = Math.max(1, Math.round(depth / 0.65));
+    const tw = width / nx, td = depth / nz;
+    const tiles = new THREE.InstancedMesh(unitBox, material(0xffffff), nx * nz);
+    const tileTint = new THREE.Color();
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const index = i * nz + j;
+      const t = new THREE.Object3D();
+      t.position.set(-halfWidth + (i + 0.5) * tw, -0.005, -halfDepth + (j + 0.5) * td);
+      t.scale.set(tw - 0.012, 0.01, td - 0.012);
+      t.updateMatrix();
+      tiles.setMatrixAt(index, t.matrix);
+      tiles.setColorAt(index, tileTint.setHex(floorTiles[(i + j) % 2]));
+    }
+    tiles.name = 'Checker floor tiles';
+    tiles.computeBoundingSphere();
+    room.add(tiles);
+  }
   const transform = new THREE.Object3D();
   const rows = Math.max(1, Math.round(depth / (6 / 18)));
   const plankWidth = depth / rows;
   const plankLength = 1.8;
-  const planks = new THREE.InstancedMesh(unitBox, material(0xffffff), rows * (Math.ceil(width / plankLength) + 1));
+  const planks = new THREE.InstancedMesh(unitBox, material(0xffffff), floorTiles ? 0 : rows * (Math.ceil(width / plankLength) + 1));
   const tint = new THREE.Color();
   let plankCount = 0;
   for (let row = 0; row < rows; row++) {
@@ -65,7 +85,7 @@ export function createRoomEngine(THREE, {
   planks.count = plankCount;
   planks.name = 'Staggered oak planks';
   planks.computeBoundingSphere();
-  room.add(planks);
+  if (!floorTiles) room.add(planks);
 
   const sideFinish = createWallFinish('Side wall', initialPaint[0]);
   const rearFinish = createWallFinish('Rear wall', initialPaint[1]);
@@ -83,10 +103,13 @@ export function createRoomEngine(THREE, {
   function rearWall(name, x1, x2, y1, y2) {
     rearFinish.add(box(name, [x2 - x1, y2 - y1, wallThickness], [(x1 + x2) / 2, (y1 + y2) / 2, rearZ], rearFinish.paint));
   }
-  rearWall('Window wall left', -halfWidth, windowLeft, 0, wallHeight);
-  rearWall('Window wall right', windowRight, halfWidth, 0, wallHeight);
-  rearWall('Window wall below sill', windowLeft, windowRight, 0, sill);
-  rearWall('Window wall above header', windowLeft, windowRight, header, wallHeight);
+  if (windowless) rearWall('Rear wall panel', -halfWidth, halfWidth, 0, wallHeight);
+  else {
+    rearWall('Window wall left', -halfWidth, windowLeft, 0, wallHeight);
+    rearWall('Window wall right', windowRight, halfWidth, 0, wallHeight);
+    rearWall('Window wall below sill', windowLeft, windowRight, 0, sill);
+    rearWall('Window wall above header', windowLeft, windowRight, header, wallHeight);
+  }
   const doorStart = doorZ - 0.59, doorEnd = doorZ + 0.59;
   function sideWall(name, z1, z2, y, height) {
     sideFinish.add(box(name, [wallThickness, height, z2 - z1], [leftX, y, (z1 + z2) / 2], sideFinish.paint));
@@ -121,47 +144,68 @@ export function createRoomEngine(THREE, {
 
   const windowAssembly = new THREE.Group();
   const addWindow = (...args) => windowAssembly.add(box(...args));
-  const glass = new THREE.MeshStandardMaterial({
-    color: 0xd8edf2, transparent: true, opacity: 0.12, depthWrite: false, roughness: 0.25,
-  });
-  addWindow('Window glass', [windowWidth, header - sill, 0.012], [windowX, (header + sill) / 2, rearZ - 0.065], glass);
-  for (const x of [windowLeft, windowX, windowRight]) {
-    addWindow('Window upright', [0.075, header - sill, 0.09], [x, (header + sill) / 2, -halfDepth], trim);
-  }
-  for (const y of [sill, (header + sill) / 2, header]) {
-    addWindow('Window crossbar', [windowWidth + 0.075, 0.075, 0.09], [windowX, y, -halfDepth], trim);
-  }
-  addWindow('Window ledge', [windowWidth + 0.2, 0.09, 0.25], [windowX, sill - 0.04, -halfDepth + 0.07], trim);
-  addWindow('Curtain rail', [windowWidth + 0.62, 0.07, 0.07], [windowX, 2.84, -halfDepth + 0.22], 0xa67557);
-  const curtains = new THREE.Group();
-  curtains.name = 'Window curtains';
-  windowAssembly.add(curtains);
-  const curtainPanels = [windowLeft, windowRight].map(edge => {
-    const panel = new THREE.Group();
-    panel.position.x = edge;
-    curtains.add(panel);
-    for (let fold = -2; fold <= 2; fold++) {
-      const pleat = box('Curtain pleat', [0.079, 1.56, 0.065],
-        [fold * 0.076, 2.02, -halfDepth + 0.25 + 0.018 * (fold % 2)],
-        fold % 2 === 0 ? 0xe8ba9e : 0xdca88d);
-      panel.add(pleat);
+  let curtainPanels = [];
+  if (!windowless) {
+    const glass = new THREE.MeshStandardMaterial({
+      color: 0xd8edf2, transparent: true, opacity: 0.12, depthWrite: false, roughness: 0.25,
+    });
+    addWindow('Window glass', [windowWidth, header - sill, 0.012], [windowX, (header + sill) / 2, rearZ - 0.065], glass);
+    for (const x of [windowLeft, windowX, windowRight]) {
+      addWindow('Window upright', [0.075, header - sill, 0.09], [x, (header + sill) / 2, -halfDepth], trim);
     }
-    return panel;
-  });
+    for (const y of [sill, (header + sill) / 2, header]) {
+      addWindow('Window crossbar', [windowWidth + 0.075, 0.075, 0.09], [windowX, y, -halfDepth], trim);
+    }
+    addWindow('Window ledge', [windowWidth + 0.2, 0.09, 0.25], [windowX, sill - 0.04, -halfDepth + 0.07], trim);
+    addWindow('Curtain rail', [windowWidth + 0.62, 0.07, 0.07], [windowX, 2.84, -halfDepth + 0.22], 0xa67557);
+    const curtains = new THREE.Group();
+    curtains.name = 'Window curtains';
+    windowAssembly.add(curtains);
+    curtainPanels = [windowLeft, windowRight].map(edge => {
+      const panel = new THREE.Group();
+      panel.position.x = edge;
+      curtains.add(panel);
+      for (let fold = -2; fold <= 2; fold++) {
+        const pleat = box('Curtain pleat', [0.079, 1.56, 0.065],
+          [fold * 0.076, 2.02, -halfDepth + 0.25 + 0.018 * (fold % 2)],
+          fold % 2 === 0 ? 0xe8ba9e : 0xdca88d);
+        panel.add(pleat);
+      }
+      return panel;
+    });
+
+  }
 
   const doorway = new THREE.Group();
   doorway.name = 'Doorway';
-  doorway.add(box('Door frame header', [0.115, 0.11, 1.39], [-halfWidth + 0.055, 2.45, doorZ], trim));
+  const doorTrim = doorTrimColor ?? trim;
+  doorway.add(box('Door frame header', [0.115, 0.11, 1.39], [-halfWidth + 0.055, 2.45, doorZ], doorTrim));
   for (const z of [doorZ - 0.64, doorZ + 0.64]) {
-    doorway.add(box('Door frame upright', [0.115, 2.45, 0.1], [-halfWidth + 0.055, 1.225, z], trim));
+    doorway.add(box('Door frame upright', [0.115, 2.45, 0.1], [-halfWidth + 0.055, 1.225, z], doorTrim));
   }
   const door = new THREE.Group();
   door.name = 'Living room door';
   door.position.set(-halfWidth + 0.055, 0, doorStart);
   doorway.add(door);
-  door.add(box('Door panel', [0.065, 2.37, 1.18], [0, 1.185, 0.59], 0xc39271));
-  door.add(box('Recessed door detail', [0.023, 1.65, 0.84], [0.042, 1.35, 0.59], 0xd1a181));
-  door.add(box('Door handle', [0.058, 0.055, 0.14], [0.08, 1.05, 1.02], 0x9b774a));
+  if (doorStyle === 'glass') {
+    // Fast-food shopfront door: bold frame, glass, kick plate and a long push bar.
+    const frame = doorTrimColor ?? 0xd1503f;
+    const doorGlass = new THREE.MeshStandardMaterial({
+      color: 0xcfeaf0, transparent: true, opacity: 0.3, depthWrite: false, roughness: 0.2,
+    });
+    door.add(box('Door glass', [0.03, 2.1, 1.0], [0, 1.2, 0.59], doorGlass));
+    door.add(box('Door top rail', [0.07, 0.14, 1.18], [0, 2.3, 0.59], frame));
+    door.add(box('Door kick plate', [0.07, 0.32, 1.18], [0, 0.16, 0.59], frame));
+    for (const z of [0.04, 1.14]) door.add(box('Door stile', [0.07, 2.37, 0.1], [0, 1.185, z], frame));
+    door.add(box('Door push bar', [0.06, 0.05, 0.7], [0.07, 1.1, 0.59], 0xcfd5d9));
+    for (const z of [0.3, 0.88]) door.add(box('Door bar bracket', [0.06, 0.05, 0.05], [0.04, 1.1, z], 0xcfd5d9));
+    door.add(box('Door OPEN sign', [0.05, 0.16, 0.34], [0.045, 1.72, 0.59], 0xf6e8cf));
+    door.add(box('Door OPEN sign stripe', [0.056, 0.06, 0.26], [0.047, 1.72, 0.59], frame));
+  } else {
+    door.add(box('Door panel', [0.065, 2.37, 1.18], [0, 1.185, 0.59], 0xc39271));
+    door.add(box('Recessed door detail', [0.023, 1.65, 0.84], [0.042, 1.35, 0.59], 0xd1a181));
+    door.add(box('Door handle', [0.058, 0.055, 0.14], [0.08, 1.05, 1.02], 0x9b774a));
+  }
   box('Rear baseboard', [width, 0.13, 0.07], [0, 0.065, -halfDepth + 0.035], trim);
   for (const [start, end] of [[-halfDepth, doorZ - 0.69], [doorZ + 0.69, halfDepth]]) {
     box('Side baseboard', [0.07, 0.13, end - start],

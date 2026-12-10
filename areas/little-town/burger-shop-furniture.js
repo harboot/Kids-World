@@ -26,7 +26,7 @@ export function createBurgerShopFurniture(THREE, options) {
     disc(group, 0xe0a14d, [0.3, 0.1, 0.3], [0, 0.21, 0]);
   }
 
-  item('cashier', 'Cashier Counter', [-4.7, -0.35], [0.75, 0.35], root => {
+  item('cashier', 'Cashier Counter', [-6.0, -0.6], [0.75, 0.35], root => {
     box(root, red, [1.5, 0.82, 0.7], [0, 0.41, 0]);
     box(root, cream, [1.6, 0.08, 0.8], [0, 0.86, 0]);
     box(root, mustard, [1.4, 0.07, 0.04], [0, 0.6, 0.355]);
@@ -37,7 +37,7 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, 0xf3f0ea, [0.22, 0.08, 0.16], [0.5, 0.94, 0.15]);
   }, { turn: 1 });
 
-  item('grill-prep', 'Grill and Prep Table', [3.4, -2.45], [1.1, 0.4], root => {
+  item('grill-prep', 'Grill and Prep Table', [4.4, -2.9], [1.1, 0.4], root => {
     box(root, steel, [2.2, 0.86, 0.8], [0, 0.43, 0]);
     box(root, charcoal, [1.05, 0.12, 0.7], [-0.52, 0.92, 0]);
     for (let i = -3; i <= 3; i++) box(root, 0x1f1d20, [0.04, 0.03, 0.62], [-0.52 + i * 0.14, 0.99, 0]);
@@ -51,7 +51,7 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, steel, [0.14, 0.7, 0.14], [-0.52, 1.3, -0.3]);
   });
 
-  item('serving-counter', 'Serving Counter', [3.0, -0.85], [1.2, 0.35], root => {
+  item('serving-counter', 'Serving Counter', [3.9, -1.1], [1.2, 0.35], root => {
     box(root, red, [2.4, 0.9, 0.7], [0, 0.45, 0]);
     box(root, cream, [2.5, 0.08, 0.8], [0, 0.94, 0]);
     box(root, mustard, [2.3, 0.07, 0.04], [0, 0.62, 0.355]);
@@ -72,17 +72,17 @@ export function createBurgerShopFurniture(THREE, options) {
       box(root, mustard, [0.06, 0.36, 0.44], [x + side * 0.19, 0.6, 0]);
     }
   };
-  item('table-set-a', 'Table and Chairs A', [-1.5, 1.1], [0.99, 0.5], diningSet);
-  item('table-set-b', 'Table and Chairs B', [1.3, 1.1], [0.99, 0.5], diningSet);
+  item('table-set-a', 'Table and Chairs A', [-2.6, 1.4], [0.99, 0.5], diningSet);
+  item('table-set-b', 'Table and Chairs B', [0.9, 1.6], [0.99, 0.5], diningSet);
 
-  item('tray-stand', 'Tray Stand', [1.1, -0.85], [0.25, 0.22], root => {
+  item('tray-stand', 'Tray Stand', [1.9, -1.1], [0.25, 0.22], root => {
     box(root, charcoal, [0.5, 0.05, 0.4], [0, 0.03, 0]);
     for (const x of [-0.2, 0.2]) box(root, steel, [0.04, 0.9, 0.04], [x, 0.45, 0]);
     for (const y of [0.35, 0.6, 0.85]) box(root, red, [0.46, 0.03, 0.34], [0, y, 0]);
     box(root, cream, [0.4, 0.025, 0.28], [0, 0.88, 0]);
   });
 
-  item('plant-pot', 'Plant Pot', [-4.5, -2.45], [0.27, 0.27], houseplant);
+  item('plant-pot', 'Plant Pot', [-5.6, -3.1], [0.27, 0.27], houseplant);
 
   return complete();
 }

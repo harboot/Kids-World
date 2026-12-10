@@ -1,5 +1,5 @@
 {
-  "version": "9a7f6e6504849f228543ae341d7be760a193bdd1777351b0fc148db55d25fdb1",
+  "version": "1248b2ed9491e7ce48bb3f1b62a70ae05302366baae60e270be269874af7e82b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "f6c33c432b897d9e00c5c44f517a64c9daccbc773191e67ad1958d5266d77901"
+      "revision": "bbe68802971b41b036fe7e2e35456f424af1c44c222956ab6b48779c4bcbdf44"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -334,16 +334,24 @@
       "revision": "9187cea21e664f079bd65037f6e83446dd9077322a3693c7c5280e1dd370a780"
     },
     {
+      "path": "./areas/little-town/burger-shop-decor.js",
+      "revision": "0643ede2156ba38b12806cefc61c3fc30ad4573586dfdf91bad7fa59600a91f5"
+    },
+    {
       "path": "./areas/little-town/burger-shop-furniture.js",
-      "revision": "17a6b13207f169ce0b5282f6c73775c857e231ad3006d947537736e1fbfe8868"
+      "revision": "24fe28928da21164e36c0bc11301081240883dd370e08ab7c76cfe546bf4a9ca"
+    },
+    {
+      "path": "./areas/little-town/burger-shop-layout.js",
+      "revision": "981dd25bf82626eec531f98884c840310e8d7b860163c4bb718be04de11062fd"
     },
     {
       "path": "./areas/little-town/burger-shop-scene.js",
-      "revision": "9e35954dbd7e2056109648717dd782483f6beee281fff9440ac25e6d04a09dbf"
+      "revision": "66b7259037a460eaa85df645ce0b5549f08702d976a67dd64142bc2a8b8a4584"
     },
     {
       "path": "./areas/little-town/burger-shop-walls.js",
-      "revision": "75b82713f7e0a14a44442d3ddac50224a88c70193da8c212610ac5436378b4cc"
+      "revision": "244e74ac77c9717dc0e313854648ce705347097e9897095bf547276f7ad0b33f"
     },
     {
       "path": "./areas/little-town/index.js",
@@ -363,7 +371,7 @@
     },
     {
       "path": "./areas/little-town/shop-room.js",
-      "revision": "af071dace7d45200c81d06c4dc37f5e1201cc2bbb42f650ebdc8b01cc93fa34f"
+      "revision": "54dccf24da949aaf5a8ca78a8afcc201c1d780a8020970cc58ec178272b3a2eb"
     },
     {
       "path": "./areas/wardrobe-concert/concert-audio.js",
@@ -739,7 +747,7 @@
     },
     {
       "path": "./core/room/room-engine.js",
-      "revision": "af11f57d714f4a4561da7bc9d748044613f9d1298700ee7d74ee55f0b671ebf2"
+      "revision": "168aa1b97ea846a62627e0c063f409e549e3e52de59abdb0f232a59f4c2c12df"
     },
     {
       "path": "./core/room/room-scene.js",
