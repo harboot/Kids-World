@@ -1,5 +1,5 @@
 {
-  "version": "32be07c3202d1d42abcb567c70f7939f787ec0b24086cf829bdc2f82b4d16ed0",
+  "version": "3cd1962abf200691c19a2b1c4977a8299bc605e5029a1702d4b5dee6b7c1b8d1",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "680112664e696a342b8c53bd3f7ebe706635ca6bdb552ad801ff28116c2962ea"
+      "revision": "68cc78d018255ed340318cc33a7122fcfbea009fe823ee4210435b1440c3bb9c"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -335,11 +335,11 @@
     },
     {
       "path": "./areas/little-town/burger-shop-furniture.js",
-      "revision": "7a08d42a8dcdbeaeeee919c3adb4b52af1074ebdcc69eee47addcb18ffe8d97f"
+      "revision": "d2779a1ad4d040dd7e03c320b2cd746d7f5a240d8fe85d9e80f84693ed04fbe9"
     },
     {
       "path": "./areas/little-town/burger-shop-layout.js",
-      "revision": "6fef4441eff44cd7195cc10b210a046d776e76df084b78bd561e325339221ba7"
+      "revision": "ded0012c388870bbea2e1581eac638ce70390124cbd45e12b617f8f1a8613815"
     },
     {
       "path": "./areas/little-town/burger-shop-people.js",
@@ -355,7 +355,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-walls.js",
-      "revision": "2a2c072a85b74497d7c1de0f3e8dd6c2219adea761541537b0a7d33397c4f076"
+      "revision": "4525565c7856926c919083fa7f30a6172cbf8d88798c439709050b6ede4f8cf2"
     },
     {
       "path": "./areas/little-town/index.js",
@@ -723,7 +723,7 @@
     },
     {
       "path": "./core/room/cabinet-snaps.js",
-      "revision": "52e3088214cbf9782333083b3e6b728fe095534fb49c36a391f4f64f28f8a7f3"
+      "revision": "bf7e4dcaf03bd625bc1c4cc8d2c92b307003f65e6a2d217649b69329d4b2fa51"
     },
     {
       "path": "./core/room/cat-model.js",
@@ -743,7 +743,7 @@
     },
     {
       "path": "./core/room/furniture-placement.js",
-      "revision": "9ed8c87f34161cc2e680852c29dcb64d113af6b1c76bff24b36565e4c38542c9"
+      "revision": "43c400a0836562cfd400289ec87386415d3d410883f2511eb3d7dae191c800f2"
     },
     {
       "path": "./core/room/resident-animations.js",
@@ -771,7 +771,7 @@
     },
     {
       "path": "./core/room/wall-mount.js",
-      "revision": "9d26b57086090e2aba22c5f3f4d96c854c1b1b39578e9e7ab15d4ec7a5ace0f8"
+      "revision": "69c42bc782898ff0bd72523b93098874767125be6fe34d131c8e8663f451ef8c"
     },
     {
       "path": "./core/room/wall-paint.js",

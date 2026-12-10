@@ -98,11 +98,11 @@ export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ 
       Math.abs(other.along - along) < other.span + entry.span + gap &&
       Math.abs(other.y - y) < other.vertical + entry.vertical + gap);
   }
-  function mountShared({ id, name, side = false, horizontal, height, span, vertical, build }) {
+  function mountShared({ id, name, side = false, wall: wallName, horizontal, height, span, vertical, build }) {
     const margin = shared.margin ?? 0.08;
     const object = new THREE.Group();
     object.name = name;
-    const entry = { id, object, span, vertical, wall: side ? walls[1] : walls[0], along: horizontal, y: height };
+    const entry = { id, object, span, vertical, wall: walls.find(wall => wall.name === wallName) ?? (side ? walls[1] : walls[0]), along: horizontal, y: height };
     sharedItems.push(entry);
     const face = (wall, along, y) => {
       object.position.copy(wallPoint(wall, along, y));
@@ -148,8 +148,8 @@ export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ 
     }
   }
 
-  function mount({ id, name, side = false, horizontal, height, span, vertical, fixed = false, build }) {
-    if (shared && !fixed) return mountShared({ id, name, side, horizontal, height, span, vertical, build });
+  function mount({ id, name, side = false, wall, horizontal, height, span, vertical, fixed = false, build }) {
+    if (shared && !fixed) return mountShared({ id, name, side, wall, horizontal, height, span, vertical, build });
     const object = new THREE.Group();
     object.name = name;
     const mountPoint = (along, y) => side

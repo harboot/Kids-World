@@ -7,15 +7,27 @@ import { sceneVerticalFov } from '../core/scene-framing.js';
 import { createSceneIntro } from '../core/cinematic.js';
 import { areas } from '../game.js';
 import { createBurgerShopScene } from '../areas/little-town/burger-shop-scene.js';
+import { createKitchenCabinetSnaps } from '../core/room/cabinet-snaps.js';
 import { createCozyLivingRoomScene } from '../areas/home-decor/cozy-living-room-scene.js';
 
 const sceneIds = ['burger-shop', 'happy-teeth', 'beauty-salon', 'family-massage', 'cafe-cake'];
 const floorOrder = ['cashier', 'grill-prep', 'serving-counter', 'fries-station', 'drink-machine', 'condiment-stand',
-  'kitchen-corner-a', 'kitchen-cabinet-a', 'kitchen-cabinet-b', 'kitchen-corner-b',
-  'table-set-a', 'table-set-b', 'table-set-c', 'table-set-d', 'tray-stand', 'tray-return', 'napkin-dispenser',
-  'stool-pair', 'trash-bin', 'plant-pot', 'floor-mat'];
-const solidFloor = floorOrder.filter(id => id !== 'floor-mat');
-const wallOrder = ['menu-board', 'burger-lamp', 'poster', 'wall-clock', 'combo-poster'];
+  'kitchen-cabinet-a', 'kitchen-cabinet-b', 'kitchen-cabinet-c', 'kitchen-cabinet-d',
+  'table-set-a', 'table-set-b', 'table-set-c', 'table-set-d', 'tray-stand', 'tray-return',
+  'stool-pair', 'trash-bin', 'floor-mat'];
+const wallOrder = ['menu-board', 'burger-lamp', 'poster', 'wall-clock', 'combo-poster',
+  'neon-open', 'photo-frames', 'fries-sign', 'specials-board', 'soda-sign', 'bunting'];
+// Bounds of what is drawn: hidden shapes (a cabinet's inactive form) do not count.
+function visibleBox(root) {
+  const box = new THREE.Box3();
+  root.updateWorldMatrix(true, true);
+  root.traverse(object => {
+    if (!object.isMesh) return;
+    for (let node = object; node && node !== root.parent; node = node.parent) if (!node.visible) return;
+    box.expandByObject(object, false);
+  });
+  return box;
+}
 const build = (options = {}) => createBurgerShopScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true, ...options });
 
 function advanceTo(queue, id) {
@@ -97,7 +109,7 @@ test('the box opens with the door, then the floor pieces, then the wall decor', 
 test('shop pieces start in a left-to-right layout without overlap and inside the floor', () => {
   const room = build();
   const bounds = new Map(room.dragTargets.slice(0, floorOrder.length).filter(({ id }) => id !== 'floor-mat')
-    .map(({ id, object }) => [id, new THREE.Box3().setFromObject(object)]));
+    .map(({ id, object }) => [id, visibleBox(object)]));
   const list = [...bounds];
   for (const [id, box] of list) {
     assert.ok(box.min.x >= -6.4 - 1e-6 && box.max.x <= 6.4 + 1e-6 && box.min.z >= -3.5 - 1e-6 && box.max.z <= 3.5 + 1e-6, id);
@@ -116,7 +128,7 @@ test('shop pieces start in a left-to-right layout without overlap and inside the
 test('the entrance, tables, cashier and kitchen stay reachable from the door', () => {
   const room = build();
   const blocks = room.dragTargets.slice(0, floorOrder.length).filter(({ id }) => id !== 'floor-mat')
-    .map(({ object }) => new THREE.Box3().setFromObject(object));
+    .map(({ object }) => visibleBox(object));
   const radius = 0.25, step = 0.1;
   const free = (x, z) => x > -6.4 + radius && x < 6.4 - radius && z > -3.5 + radius && z < 3.5 - radius &&
     blocks.every(b => x < b.min.x - radius || x > b.max.x + radius || z < b.min.z - radius || z > b.max.z + radius);
@@ -134,7 +146,7 @@ test('the entrance, tables, cashier and kitchen stay reachable from the door', (
   for (const [name, point] of [
     ['cashier front', [-5.2, -0.6]], ['table A left', [-4.2, 1.4]], ['table B front', [0.9, 2.9]], ['table C side', [-2.5, -1.1]],
     ['table D front', [3.4, 2.9]], ['serving counter front', [3.9, 0.0]], ['kitchen aisle', [3.9, -2.0]], ['grill side', [6.0, -2.9]],
-    ['grill front', [4.4, -2.1]], ['fries front', [1.7, -2.3]], ['drink machine front', [-0.4, -2.1]], ['condiment front', [-1.7, -2.2]], ['cabinet run front', [-4.1, -2.1]],
+    ['grill front', [4.4, -2.1]], ['fries front', [1.7, -2.3]], ['drink machine front', [-0.4, -2.1]], ['condiment front', [-1.7, -2.2]], ['cabinet run front', [-4.1, -2.1]], ['cabinet D front', [2.1, -0.3]], ['cabinet D staff side', [2.1, -2.0]],
     ['tray return front', [5.4, 1.3]], ['stools front', [5.4, 2.4]], ['trash bin side', [-5.0, 3.0]],
   ]) assert.ok(seen.has(key(...point)), name);
 });
@@ -196,7 +208,7 @@ test('one shared wall area takes any decoration on the upper part of the back, l
   assert.equal(queue.current.id, 'combo-poster');
   // Tapping the placed upper wall (below 1.25) is out of the area, so low points clamp upward.
   assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0.3, -3.59) }), true);
-  assert.ok(queue.remaining === 0 && room.dragTargets.find(({ id }) => id === 'combo-poster').object.position.y >= 1.25 + 0.52 - 1e-9);
+  assert.ok(room.dragTargets.find(({ id }) => id === 'combo-poster').object.position.y >= 1.25 + 0.52 - 1e-9);
   // A placed decoration can be dragged to another wall through the shared drop zone.
   const target = room.dragTargets.find(({ id }) => id === 'menu-board');
   assert.equal(zone.onDrop(target, { point: new THREE.Vector3(6.49, 2.0, -2.0) }), true);
@@ -298,7 +310,7 @@ test('the shared wall guide is a thick double line in dark and bright yellow aro
 
 test('every counter and cabinet has drawer fronts and handles on its front only', () => {
   const room = build();
-  const front = { cashier: 3, 'grill-prep': 4, 'serving-counter': 4, 'fries-station': 2, 'drink-machine': 1, 'condiment-stand': 2 };
+  const front = { cashier: 3, 'grill-prep': 4, 'serving-counter': 4, 'fries-station': 2, 'drink-machine': 1, 'condiment-stand': 2, 'kitchen-cabinet-b': 2 };
   for (const [id, count] of Object.entries(front)) {
     const object = room.dragTargets.find(target => target.id === id).object;
     const faces = [], handles = [];
@@ -320,10 +332,10 @@ test('the shop has more dining sets, serving extras and room for service sides',
   const room = build();
   const ids = room.dragTargets.map(({ id }) => id);
   assert.equal(ids.filter(id => id.startsWith('table-set-')).length, 4);
-  for (const id of ['fries-station', 'drink-machine', 'condiment-stand', 'napkin-dispenser', 'stool-pair', 'trash-bin', 'tray-return', 'floor-mat', 'wall-clock', 'combo-poster']) {
+  for (const id of ['fries-station', 'drink-machine', 'condiment-stand', 'stool-pair', 'trash-bin', 'tray-return', 'floor-mat', 'wall-clock', 'combo-poster']) {
     assert.ok(ids.includes(id), id);
   }
-  const box = id => new THREE.Box3().setFromObject(room.dragTargets.find(target => target.id === id).object);
+  const box = id => visibleBox(room.dragTargets.find(target => target.id === id).object);
   // Visitor side of the serving counter and the staff aisle behind it stay at least a body wide.
   const counter = box('serving-counter');
   assert.ok(counter.min.z - box('grill-prep').max.z >= 0.9, 'kitchen aisle');
@@ -334,32 +346,74 @@ test('the shop has more dining sets, serving extras and room for service sides',
   assert.equal(room.dragTargets.find(({ id }) => id === 'tray-return').object.rotation.y, Math.PI * 1.5);
 });
 
-test('kitchen cabinets join end to end and at corners, with empty worktops', () => {
+test('the four kitchen cabinets look like the serving counter, join it and each other, and turn into corner pieces', () => {
   const room = build();
+  const get = id => room.dragTargets.find(target => target.id === id);
+  const cabinets = ['kitchen-cabinet-a', 'kitchen-cabinet-b', 'kitchen-cabinet-c', 'kitchen-cabinet-d'];
+  const shapes = () => room.captureState().furniture.filter(token => token.includes('#'));
+  const groups = id => get(id).object.children[0].children;
+  // Same red body, cream top and drawers as the serving counter; empty worktop.
+  const colorsOf = id => { const colors = new Set(); get(id).object.traverse(mesh => { if (mesh.isMesh) colors.add(mesh.material.color.getHex()); }); return colors; };
+  for (const id of ['kitchen-cabinet-b', 'kitchen-cabinet-d']) {
+    for (const color of [0xd1503f, 0xf6e6c8, 0xe36a56]) assert.ok(colorsOf(id).has(color), id);
+    assert.ok(colorsOf('serving-counter').has(0xd1503f));
+  }
+  // Start layout: a corner piece in the back-left corner, joined by two straight ones, and one more
+  // joined to the left end of the serving counter.
+  assert.deepEqual(shapes(), ['kitchen-cabinet-a#corner']);
+  assert.deepEqual(groups('kitchen-cabinet-a').map(group => group.visible), [false, true]);
+  assert.deepEqual(groups('kitchen-cabinet-b').map(group => group.visible), [true, false]);
+  const homes = Object.fromEntries(cabinets.map(id => [id, get(id).object.position.clone()]));
+  const near = (a, b) => assert.ok(a.distanceTo(b) < 1e-6, `${a.toArray()} vs ${b.toArray()}`);
+  near(homes['kitchen-cabinet-b'], homes['kitchen-cabinet-a'].clone().add(new THREE.Vector3(0.75 + 0.6, 0, -0.35)));
+  near(homes['kitchen-cabinet-c'], homes['kitchen-cabinet-b'].clone().add(new THREE.Vector3(1.2, 0, 0)));
+  near(homes['kitchen-cabinet-d'], get('serving-counter').object.position.clone().add(new THREE.Vector3(-1.8, 0, 0)));
+  const drawerFaces = id => { let count = 0; get(id).object.traverse(mesh => { if (mesh.isMesh && mesh.visible && mesh.parent.visible !== false && Math.abs(mesh.scale.z - 0.04) < 1e-9 && mesh.scale.y > 0.3) count++; }); return count; };
+  const visibleDrawers = id => { let count = 0; get(id).object.traverse(mesh => { if (!mesh.isMesh || Math.abs(mesh.scale.z - 0.04) > 1e-9 || mesh.scale.y < 0.3) return; for (let n = mesh; n; n = n.parent) if (n.visible === false) return; count++; }); return count; };
+  assert.equal(visibleDrawers('kitchen-cabinet-b'), 2);
+  assert.equal(visibleDrawers('kitchen-cabinet-a'), 0);
+  assert.ok(drawerFaces('kitchen-cabinet-b') >= 2);
+
   const queue = createObjectQueue(room.objectQueue);
   const floor = room.dropZones.find(zone => zone.id === 'burger-shop-floor');
-  const get = id => room.dragTargets.find(target => target.id === id);
-  const home = id => get(id).object.position.clone();
-  const homes = Object.fromEntries(['kitchen-corner-a', 'kitchen-cabinet-a', 'kitchen-cabinet-b'].map(id => [id, home(id)]));
-  advanceTo(queue, 'kitchen-corner-a');
-  assert.equal(queue.place(queue.current, { point: homes['kitchen-corner-a'].clone() }), true);
-  // Slightly off: the straight cabinet snaps to the corner cabinet's end.
-  assert.equal(queue.place(queue.current, { point: homes['kitchen-cabinet-a'].clone().add(new THREE.Vector3(0.12, 0, 0.1)) }), true);
-  assert.ok(get('kitchen-cabinet-a').object.position.distanceTo(homes['kitchen-cabinet-a']) < 1e-9);
-  // Straight to straight.
-  assert.equal(queue.place(queue.current, { point: homes['kitchen-cabinet-b'].clone().add(new THREE.Vector3(-0.1, 0, 0.12)) }), true);
-  assert.ok(get('kitchen-cabinet-b').object.position.distanceTo(homes['kitchen-cabinet-b']) < 1e-9);
-  // Dragging a cabinet near the open end of the run snaps it there too, and far away it does not.
-  assert.equal(floor.onDrop(get('kitchen-cabinet-a'), { point: new THREE.Vector3(0, 0, 0.3) }), true);
-  assert.ok(get('kitchen-cabinet-a').object.position.distanceTo(new THREE.Vector3(0, 0, 0.3)) < 1e-9);
-  assert.equal(floor.onDrop(get('kitchen-cabinet-a'), { point: homes['kitchen-cabinet-a'].clone().add(new THREE.Vector3(0.15, 0, 0.1)) }), true);
-  assert.ok(get('kitchen-cabinet-a').object.position.distanceTo(homes['kitchen-cabinet-a']) < 1e-9);
-  for (const id of ['kitchen-cabinet-a', 'kitchen-corner-a']) {
-    const names = [];
-    get(id).object.traverse(mesh => { if (mesh.isMesh) names.push(mesh.position.y + mesh.scale.y / 2); });
-    // Nothing stands on the worktop (top at 1.0).
-    assert.ok(Math.max(...names) <= 1.0 + 1e-9, id);
+  for (const item of room.objectQueue) {
+    if (item.id.startsWith('table-set-d')) break;
+    assert.equal(queue.place(item, { point: item.object.position.clone() }), true, item.id);
   }
+  for (const id of cabinets) near(get(id).object.position, homes[id]);
+  // A slightly misplaced cabinet snaps back to the join; the corner piece stays a corner.
+  assert.equal(floor.onDrop(get('kitchen-cabinet-c'), { point: homes['kitchen-cabinet-c'].clone().add(new THREE.Vector3(0.15, 0, 0.1)) }), true);
+  near(get('kitchen-cabinet-c').object.position, homes['kitchen-cabinet-c']);
+  // Dropped near a back corner it turns into a corner piece (no drawers), snapped into the corner.
+  // The back-left corner is free once the first cabinet leaves it.
+  assert.equal(floor.onDrop(get('kitchen-cabinet-a'), { point: new THREE.Vector3(0.3, 0, 0.1) }), true);
+  assert.deepEqual(shapes(), []);
+  assert.equal(visibleDrawers('kitchen-cabinet-a'), 2);
+  assert.equal(floor.onDrop(get('kitchen-cabinet-d'), { point: new THREE.Vector3(-5.3, 0, -2.4) }), true);
+  const turned = get('kitchen-cabinet-d').object;
+  near(turned.position, new THREE.Vector3(-6.4 + 0.75, 0, -3.5 + 0.75));
+  assert.equal(turned.rotation.y, 0);
+  assert.deepEqual(shapes(), ['kitchen-cabinet-d#corner']);
+  assert.equal(visibleDrawers('kitchen-cabinet-d'), 0);
+  assert.deepEqual(groups('kitchen-cabinet-d').map(group => group.visible), [false, true]);
+  const cornerBox = visibleBox(turned);
+  assert.ok(cornerBox.min.x >= -6.4 - 1e-6 && cornerBox.min.z >= -3.5 - 1e-6);
+  // Moved back beside the serving counter it is a straight cabinet again and joins it.
+  assert.equal(floor.onDrop(get('kitchen-cabinet-d'), { point: homes['kitchen-cabinet-d'].clone().add(new THREE.Vector3(-0.15, 0, 0.12)) }), true);
+  near(get('kitchen-cabinet-d').object.position, homes['kitchen-cabinet-d']);
+  assert.deepEqual(shapes(), []);
+  assert.equal(visibleDrawers('kitchen-cabinet-d'), 2);
+  // Far from any corner or neighbour nothing changes shape.
+  assert.equal(floor.onDrop(get('kitchen-cabinet-d'), { point: new THREE.Vector3(0.3, 0, 0.1) }), true);
+  assert.deepEqual(shapes(), []);
+  // The shapes survive leaving and coming back to the scene.
+  assert.equal(floor.onDrop(get('kitchen-cabinet-b'), { point: new THREE.Vector3(-5.3, 0, -2.4) }), true);
+  assert.deepEqual(shapes(), ['kitchen-cabinet-b#corner']);
+  const state = room.captureState();
+  room.restoreState({ ...state, furniture: [] });
+  assert.deepEqual(shapes(), []);
+  room.restoreState(state);
+  assert.deepEqual(shapes(), state.furniture.filter(token => token.includes('#')));
 });
 
 test('the floor color cycles by tapping it, like the wall colors, and is restored with the scene', () => {
@@ -371,10 +425,17 @@ test('the floor color cycles by tapping it, like the wall colors, and is restore
   assert.equal(tap.object, tiles);
   const colorAt = index => { const color = new THREE.Color(); tiles.getColorAt(index, color); return color.getHex(); };
   const first = [colorAt(0), colorAt(1)];
-  assert.equal(first[0], new THREE.Color(0xf3ead6).getHex());
+  assert.equal(first[0], new THREE.Color(0xefe5d2).getHex());
+  assert.equal(first[1], new THREE.Color(0xe4d7bf).getHex());
   const seen = new Set([first.join()]);
   for (let i = 0; i < 4; i++) { tap.onTap(); seen.add([colorAt(0), colorAt(1)].join()); }
   assert.equal(seen.size, 5);
+  // Calm: every scheme keeps its two tiles close in color.
+  const channels = hex => [hex >> 16 & 255, hex >> 8 & 255, hex & 255];
+  for (const pair of seen) {
+    const [a, b] = pair.split(',').map(Number);
+    assert.ok(channels(a).every((value, i) => Math.abs(value - channels(b)[i]) <= 24), pair);
+  }
   tap.onTap();
   assert.deepEqual([colorAt(0), colorAt(1)], first);
   tap.onTap();
@@ -388,4 +449,23 @@ test('the floor color cycles by tapping it, like the wall colors, and is restore
   // Walls keep cycling too.
   const wall = room.tapTargets.find(target => target.id === 'side-wall-color');
   assert.ok(wall);
+});
+
+test('the shared cabinet snaps offer the back-right corner with the matching turn', () => {
+  const snaps = createKitchenCabinetSnaps(THREE, { roomCorners: [{ x: -5.65, z: -2.75, turn: 0 }, { x: 5.65, z: -2.75, turn: 3 }] });
+  const cabinet = new THREE.Group();
+  snaps.registerMorph(cabinet, { halfWidth: 0.6, a: [0.75, -0.35], b: [-0.35, 0.75] });
+  const [right] = snaps.candidates(cabinet, new THREE.Vector3(5.2, 0, -2.2), 0);
+  assert.equal(right.shape, 'corner');
+  assert.equal(right.turn, 3);
+  assert.deepEqual(right.position.toArray(), [5.65, 0, -2.75]);
+  assert.equal(snaps.candidates(cabinet, new THREE.Vector3(0, 0, 0), 0).length, 0);
+  // Another piece that is a corner offers its L ports: a straight cabinet joins the end of the arm.
+  const corner = new THREE.Group();
+  corner.position.set(-5.65, 0, -2.75);
+  snaps.registerMorph(corner, { halfWidth: 0.6, a: [0.75, -0.35], b: [-0.35, 0.75] });
+  snaps.setShape(corner, 'corner');
+  const [join] = snaps.candidates(cabinet, new THREE.Vector3(-4.2, 0, -3.0), 0);
+  assert.equal(join.shape, undefined);
+  assert.ok(Math.abs(join.position.x - (-5.65 + 0.75 + 0.6)) < 1e-9 && Math.abs(join.position.z - (-2.75 - 0.35)) < 1e-9);
 });

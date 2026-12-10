@@ -12,8 +12,8 @@ export const burgerCamera = {
 
 export const burgerRoomLook = {
   windowless: true,
-  // Checker colors the player can cycle by tapping the floor; the first is the default.
-  floorTiles: [[0xf3ead6, 0x7fc4b8], [0xf3ead6, 0xe08a7a], [0xf3ead6, 0x9db7e0], [0xf2c14e, 0xf3ead6], [0x3d3a3f, 0xf3ead6]],
+  // Soft, low-contrast checker pairs the player can cycle by tapping the floor; the first is the default.
+  floorTiles: [[0xefe5d2, 0xe4d7bf], [0xe6e9de, 0xd8ded0], [0xe5e9ec, 0xd6dde2], [0xf0e3dd, 0xe4d2ca], [0xe9e6e1, 0xd9d5ce]],
   doorStyle: 'glass',
   doorTrimColor: 0xd1503f,
 };
