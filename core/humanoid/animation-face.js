@@ -1,6 +1,7 @@
+import { clamp } from '../math.js';
+
 // Optional face layer: only shared head meshes, no new geometry or materials.
 // Custom portraits can retain their local expression/eyelid implementation.
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=(v,d=0)=>Number.isFinite(v)?v:d;
 export function createNpcFace(character,{blinkInterval=4.1,initialPhase=0}={}){
   const head=character.joints.get('head');

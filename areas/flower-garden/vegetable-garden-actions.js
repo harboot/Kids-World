@@ -1,7 +1,8 @@
 import {createInteractionSequence,sequenceProgress} from '../../core/interaction-sequence.js';
+import {clamp,smooth} from '../../core/math.js';
 
-const tau=2*Math.PI, clamp=x=>Math.max(0,Math.min(1,x));
-const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
+const tau=2*Math.PI;
+
 const pulse=(t,start,end)=>Math.sin(Math.PI*sequenceProgress(t,start,end-start));
 const matching=(root,name)=>{const out=[];root.traverse(o=>{if(o.name.startsWith(name))out.push(o);});return out;};
 const rests=nodes=>nodes.map(o=>({o,p:o.position.clone(),r:o.rotation.clone(),s:o.scale.clone(),v:o.visible}));

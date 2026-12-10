@@ -1,6 +1,6 @@
 import { createSagittalIK } from './ik.js';
+import { clamp } from '../math.js';
 
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>t*t*(3-2*t);
 const TAU=2*Math.PI;

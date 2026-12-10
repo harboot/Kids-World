@@ -1,3 +1,5 @@
+import { clamp } from './math.js';
+
 // Scene-scoped playset footprints allow touching; foliage and other overhangs are not solid.
 export function createObjectPlacement(THREE, constrain) {
   const entries=new Map();
@@ -49,7 +51,6 @@ export function createObjectPlacement(THREE, constrain) {
 
 /** Ground constraint with scene-specific horizontal bounds and sampled height. */
 export function createGroundPlacement({ ground, minZ, maxZ, horizontalLimit }) {
-  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
   return (point, margin=0)=>{
     const m=Math.max(0,Math.min(margin,(maxZ-minZ)/2));
     point.z=clamp(point.z,minZ+m,maxZ-m);

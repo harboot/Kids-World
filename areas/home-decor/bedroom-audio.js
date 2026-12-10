@@ -1,5 +1,6 @@
 // Gentle, procedural bedroom music and short positional cues; no audio downloads.
-const note = (pitch, duration, level, offset = 0, extra = {}) => [pitch, { duration, level, ...extra }, offset];
+import { note, playSpatialCue } from '../../core/audio-cues.js';
+
 const bell = (pitches, level = .085) => pitches.map((pitch, i) => note(pitch, .24, level, i * .11));
 const rustle = (pitch, endPitch, duration = .22, level = .09) => note(pitch, duration, level, 0, { wave: 'noise', endPitch, attack: .025 });
 
@@ -23,13 +24,9 @@ export const bedroomSounds = {
   'rear-wall-color': bell([72, 79], .06),
 };
 
-export function playBedroomSound(playCue, id, object) {
-  const notes = bedroomSounds[id];
-  if (!notes || !object) return false;
-  const { x, y, z } = object.position;
-  // Wide enough to remain audible from the elevated dollhouse camera.
-  return playCue?.(notes, { x, z, eyeY: y + .4, range: 30, near: 5, floorTolerance: 14 }) ?? false;
-}
+// Wide enough to remain audible from the elevated dollhouse camera.
+export const playBedroomSound = (playCue, id, object) =>
+  playSpatialCue(playCue, bedroomSounds[id], object, { range: 30, near: 5, floorTolerance: 14, eyeOffset: .4, requireSource: true });
 
 export const bedroomMusic = {
   beat: .62,

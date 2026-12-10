@@ -1,4 +1,5 @@
 // Small scene-local action clocks, advanced only by the scene update loop.
+import {lerp} from './math.js';
 export const smoothStep=t=>t*t*(3-2*t);
 export function createObjectAction(duration){
   if(!Number.isFinite(duration)||duration<=0)throw new RangeError('Invalid action duration');
@@ -19,7 +20,7 @@ export function advanceProgress(progress,dt,duration,direction=1){
 
 // Stateless pose primitives. Callers own model pivots, amplitudes and clocks.
 export const clamp01=t=>Math.max(0,Math.min(1,t));
-export const lerp=(a,b,t)=>a+(b-a)*t;
+export {lerp};
 export const wave=(time,frequency=1,amplitude=1,phase=0)=>Math.sin(time*frequency+phase)*amplitude;
 export const arc=progress=>Math.sin(Math.PI*clamp01(progress));
 export const jumpHeight=(progress,height=1,hops=1)=>Math.abs(Math.sin(clamp01(progress)*Math.PI*hops))*height;

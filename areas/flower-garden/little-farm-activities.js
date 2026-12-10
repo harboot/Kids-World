@@ -1,10 +1,10 @@
 import {playFarmSound} from './little-farm-audio.js';
 import {addGroup} from '../../core/geometry.js';
+import {clamp} from '../../core/math.js';
 import {distanceXZ,nearbyActors,findAttractionPosition} from '../../core/object-attraction.js';
 import {faceTargetYaw,smoothStep} from '../../core/object-animation.js';
 
 const sceneId='little-farm';
-const clamp=x=>Math.max(0,Math.min(1,x));
 export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matte,round,batchParts,playCue,shadows,wildlife}){
   const ai=wildlife.activity,actors=ai.actors,cows=actors.filter(a=>a.kind==='cow');
   const tapTargets=[],dragTargets=[],dropZones=[];

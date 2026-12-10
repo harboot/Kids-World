@@ -1,5 +1,5 @@
 {
-  "version": "403ad5499cb62696e2632405c4f89c64b52dcf72f5acebd8a7476ee476a00115",
+  "version": "f21d7947d7fa25e720c0d727a5258c36e4a7c5909d1247e0b7d0e3dcf4ef75ff",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,15 +7,15 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "90b804e288e0c87d2ed92f494428447c6f78a6b869883e6d0f11636800b32bb4"
+      "revision": "f41e4c6c4bc1380333b2f239e8495a95677559b65e52cf94700f815889ba7f61"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
-      "revision": "6a9823e941feec9111487f6ee3c17843f2fb76babac3f5e1e8e1f44430296606"
+      "revision": "0b88cb3673a3beb9ff2cd8cae6fa64de94a1e3e45bfd5d625d456947ecbbea72"
     },
     {
       "path": "./areas/flower-garden/duck-pond-bench-view.js",
-      "revision": "4af8b40d7e1066d068670035a9a9e5e39527145325a4369d3366639497d87b46"
+      "revision": "327f9a87250779150aa1d78a9a0e68d00560fed712d78cc0bec8c5f916d944c9"
     },
     {
       "path": "./areas/flower-garden/duck-pond-characters.js",
@@ -71,11 +71,11 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-activities.js",
-      "revision": "43a73c8e87410c5b5b751e69bd7a9c24af575a3124dbd657d1f2b1e332173b5c"
+      "revision": "96b5e9bd8d066bd9e123e676c6b2caaf0f67eee854d2d87917d0f7b821d6aa91"
     },
     {
       "path": "./areas/flower-garden/little-farm-audio.js",
-      "revision": "452bb41fd20764f63ffe0ffd8ecba13f9925d697db44213d2a3ff71c9045b020"
+      "revision": "2e518033a9a846460c2cc8864278d7dc80283017b35e2a4037c2b22625616915"
     },
     {
       "path": "./areas/flower-garden/little-farm-extras.js",
@@ -143,11 +143,11 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-actions.js",
-      "revision": "c9a5a8137398e83f84327b58dbdcb3cc83e3da42564671b7d5b358a18aa88f7f"
+      "revision": "8bf8eb61c83b9dcf119f2ec7a522e71dff6874c4637dc0aeb5ce8f1476a5c34b"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-audio.js",
-      "revision": "1e4ffa8b366d52b5a340fbbfbfe64972e724f62bad977d8c7b4ae97c935f8bb2"
+      "revision": "5c9f55140d409692dba18233d93def844dcc241bfeccf1db3eb59668b3059851"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-crops.js",
@@ -155,7 +155,7 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-farmer.js",
-      "revision": "529d04931da472bef9f710d8453d57ad7ce7785e046e87905687a4fa52e1a3c6"
+      "revision": "3cf75909163864612bfa96538a037dfd629ea7a5890652b15e1aea4ad15891b6"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-harvest.js",
@@ -175,7 +175,7 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-audio.js",
-      "revision": "5636cf30cbf52d57642cf44d81a04e2528955f3ce76ae4856851da347ffe7d3d"
+      "revision": "42d03086ac2f6f9ffb954ad1e964fdc48f5e721af4cc15b968fd6c87cd482f51"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-inventory.js",
@@ -203,7 +203,7 @@
     },
     {
       "path": "./areas/home-decor/bedroom-audio.js",
-      "revision": "1980d578a8d5b5f85366fc9a6f667826a0e16c1c834574305f3864cc12e3a583"
+      "revision": "e43708417d847c00b90e4753350c3dd32e3c6f8ab29631aa106926af22234fe7"
     },
     {
       "path": "./areas/home-decor/bedroom-bubbles.js",
@@ -442,6 +442,10 @@
       "revision": "4ad0b3b356edf2ad6ba5bc2eea218314df3ca2d21bce1c25f5a0f3f251b2913f"
     },
     {
+      "path": "./core/audio-cues.js",
+      "revision": "15e0fd93abd4455c1a3a38d05a3d5aeb718730911dc9e112b640a29558307a86"
+    },
+    {
       "path": "./core/audio.js",
       "revision": "8278a85f4a22b99e605e3bd3bc1630bf5f54a1e0d366f1e7de48e3c4889b6180"
     },
@@ -491,7 +495,7 @@
     },
     {
       "path": "./core/humanoid/costume.js",
-      "revision": "106fe04d53d5a963914987708ce74a355c14913d8339beaa33f0e3b9548954f1"
+      "revision": "44fec130c7ee1c3692e2089f46ba2b8cb1346e50ac8d25f10407e6352f6060ca"
     },
     {
       "path": "./core/humanoid/equipment-visibility.js",
@@ -539,7 +543,7 @@
     },
     {
       "path": "./core/humanoid/walk.js",
-      "revision": "abeac7e65f26cc45c3946090c101523a8a4f6082832c644c42d3f3556015eb56"
+      "revision": "604f7627191efce6a79ee1913e1693d2bbf9c6d7a82bdc2ab5915ac60ba4eb92"
     },
     {
       "path": "./core/interaction-sequence.js",
@@ -554,12 +558,16 @@
       "revision": "eb8d3657882a718e0615bc38367172a88606801eabdbbb229056c3a6b334ad68"
     },
     {
+      "path": "./core/math.js",
+      "revision": "bcc9318ea05756cbd5bef3ae7271fbc9c572b041ce5bf6f6a9d7366ec318b8c3"
+    },
+    {
       "path": "./core/mechanical-animation.js",
       "revision": "1f5cbc0282750c985af14650a45f1e69290cbdd1e38e7b26e295b2472ffa8cdf"
     },
     {
       "path": "./core/object-animation.js",
-      "revision": "25d187e28cd41d96164dc34194e9d6107cd00536a80151180653a90f25803ba3"
+      "revision": "de6c0f8af7e768417617cf5ed75115151ae1bd1ca3a430dd40646b42402166c2"
     },
     {
       "path": "./core/object-attraction.js",
@@ -571,7 +579,7 @@
     },
     {
       "path": "./core/object-placement.js",
-      "revision": "be1d884ba400a42ad999c93669b07d20120ebfefcfb9787dfaaf75728c1e6c11"
+      "revision": "75ff79bae93f39fba9666336071384817d8773637dc0bc4baf1003d08dd89985"
     },
     {
       "path": "./core/object-queue-panel.js",
@@ -727,7 +735,7 @@
     },
     {
       "path": "./core/scene-ride.js",
-      "revision": "3a609fff0e01422d494dd24731f0e37895e0571039189571a580a4c69cc7d03c"
+      "revision": "37aa28af9ddf7683169e6fe5dc533c99f778b195ab0f2fc34401da61a9fc7ad3"
     },
     {
       "path": "./core/scene-state.js",
@@ -743,7 +751,7 @@
     },
     {
       "path": "./core/spatial-audio.js",
-      "revision": "2976336697237be3003d9a1342b3c34eb7955a7102066947f622312980a20945"
+      "revision": "0c80b5cc8746f3056170127456ff62287784edfbd6b246abd2a779bfe64c993b"
     },
     {
       "path": "./core/surface-placement.js",
@@ -973,15 +981,15 @@
     },
     {
       "path": "./core/humanoid/animation-controller.js",
-      "revision": "6a0d570bc02a767281273a31a21a35a91855709b56c5ba15e0e8e8347368b788"
+      "revision": "40fa3ab3ac1df97e971c994bd8bcc2c6030b2c851204cc4237c4e9cc090120b5"
     },
     {
       "path": "./core/humanoid/animation-face.js",
-      "revision": "c1b7eecc25f67f809b687004d121dfcf6c575ab5e904b63e7345106652f085d6"
+      "revision": "67ca06aea309152bc72df1435c9d6b37e0a3501a028c5e0bad3ce00fb2e236e1"
     },
     {
       "path": "./core/humanoid/animation-library.js",
-      "revision": "43225e35689a7b260554cfb1c025bd0c3d0f740c7c63419d62a2d6537cad514d"
+      "revision": "3f071a2d43497c074f9bbcfbedaaae9cdbbdfd3e22a681b05d50df067d3cc79f"
     },
     {
       "path": "./core/humanoid/animation.js",

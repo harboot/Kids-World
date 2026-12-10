@@ -1,10 +1,9 @@
 import { createNpcWalk } from './walk.js';
 import { createSagittalIK } from './ik.js';
 import { NPC_ANIMATIONS } from './animation-library.js';
+import { clamp, smooth } from '../math.js';
 import { createNpcFace } from './animation-face.js';
 
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 const mix=(a,b,t)=>a+(b-a)*t;
 const states=new WeakSet();
 function settings(name,input={}){

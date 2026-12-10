@@ -1,13 +1,13 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { createEquipment } from './equipment.js';
 import { createHumanoidProfile } from './profile.js';
+import { clamp } from '../math.js';
 import { loftGeometry } from './geometry.js';
 import { hide, reveal } from './equipment-visibility.js';
 
 const canonical = createHumanoidProfile().dimensions;
 const active = new WeakMap();
 const sides = ['left','right'];
-const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
 const hex = /^#[0-9a-f]{6}$/i;
 const validScale = n => Number.isFinite(n) && n > 0 && n <= 4;
 const materialColor = (value, fallback) => {

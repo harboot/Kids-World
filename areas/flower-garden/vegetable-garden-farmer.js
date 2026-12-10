@@ -1,4 +1,5 @@
 import {addGroup} from '../../core/geometry.js';
+import {smooth} from '../../core/math.js';
 import {createAnimalNavigator} from '../../core/animal-navigation.js';
 import {createNpcWalk} from '../../core/humanoid/walk.js';
 import {distanceXZ} from '../../core/object-attraction.js';
@@ -18,7 +19,6 @@ export function createVegetableFarmer(THREE,{scene,inventory,harvest,planting,te
   models.wateringCan(can);can.scale.setScalar(.40);can.rotation.y=-Math.PI/2;
   const droplets=Array.from({length:24},()=>{const d=mesh(round,matte(0x79d4ee),0,0,0,.022,.055,.022,scene);d.name='Farmer water droplet';d.visible=false;return d;});
   const scratch=new THREE.Vector3(),spout=new THREE.Vector3(),aim=new THREE.Vector3(),direction=new THREE.Vector3(),parentQ=new THREE.Quaternion(),canQ=new THREE.Quaternion(),tiltQ=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),axisZ=new THREE.Vector3(0,0,1);
-  const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
   const pourDuration=4.2;
   const patrolKinds=new Set(['plot','tree','tomato','corn','eggplant','pumpkin','flowers']);
   const patrolStops=[[-4,2],[4,1],[5,-5],[0,-9],[-6,-6]];
