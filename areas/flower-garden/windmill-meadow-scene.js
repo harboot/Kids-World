@@ -1,3 +1,4 @@
+import { createGroundMesh } from '../../core/terrain.js';
 import {meadowMusic,playMeadowSound} from './windmill-meadow-audio.js';
 import { addGroup } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
@@ -11,7 +12,7 @@ import {createWindResponse} from '../../core/mechanical-animation.js';
 import {addMeadowMechanics} from './windmill-meadow-mechanics.js';
 import {addMeadowWildlife} from './windmill-meadow-wildlife.js';
 import {addMeadowInventory} from './windmill-meadow-inventory.js';
-import { createGardenBatcher } from './garden-batches.js';
+import { createInstanceBatcher } from '../../core/objects/instance-batcher.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 import {createSceneKit} from '../../core/scene-kit.js';
 
@@ -26,19 +27,11 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   const {hemisphere:ambient,sun:sunlight}=setupSceneLighting(THREE,scene,{sky:0xf6ad79,fogColor:0xf4b38b,fog:[29,65],hemisphere:[0xffdab0,0x8c9562,2.1],sun:{color:0xffb66b,intensity:2.3,position:[-3,7,-24]}});
   const random=seededRandom(3819);
   const {round,facet,matte,mesh}=createSceneKit(THREE,scene,{flatShading:true});
-  const batchParts=createGardenBatcher(THREE);
+  const batchParts=createInstanceBatcher(THREE);
   // A broad terrain ribbon with enough tessellation to support placement and shadows.
-  const terrain=new THREE.PlaneGeometry(72,62,144,124).rotateX(-Math.PI/2);
-  const positions=terrain.attributes.position,colors=[],color=new THREE.Color(),gold=new THREE.Color(0xc2cd72);
-  for(let i=0;i<positions.count;i++){
-    const x=positions.getX(i),z=positions.getZ(i)-10;
-    positions.setZ(i,z);positions.setY(i,meadowGround(x,z));
-    color.set(0x83ad59).lerp(gold,.38+.22*Math.sin(x*.32+z*.27));
-    colors.push(color.r,color.g,color.b);
-  }
-  terrain.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();
-  const surface=new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
-  surface.name='Windmill Meadow placement terrain';scene.add(surface);
+  const gold=new THREE.Color(0xc2cd72);
+  const surface=createGroundMesh(THREE,{size:[72,62],segments:[144,124],offsetZ:10,height:meadowGround,
+    tint:(x,z,c)=>c.set(0x83ad59).lerp(gold,.38+.22*Math.sin(x*.32+z*.27)),name:'Windmill Meadow placement terrain'});scene.add(surface);
 
   const template=createSceneTemplate({id:'windmill-meadow',title:'Windmill Meadow',renderScene:scene,
     ground:meadowGround,preset:'wide-outdoor',position:[0,4.7,10.8],target:[0,1.8,-1.7],

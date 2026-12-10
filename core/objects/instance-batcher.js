@@ -1,4 +1,7 @@
-export function createGardenBatcher(THREE) {
+// Merges repeated solid-colour Lambert meshes of a parent into InstancedMesh batches (per-instance colour).
+// Post-processes meshes already built; static-batch.js instead collects declarative parts before meshes exist,
+// so the two are kept separate (different inputs, culling and collision hooks).
+export function createInstanceBatcher(THREE) {
   const material = new THREE.MeshLambertMaterial({ color: 0xffffff });
   const doubleSided = new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide,flatShading:true});
 

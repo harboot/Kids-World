@@ -1,3 +1,4 @@
+import { createGroundMesh } from '../../core/terrain.js';
 import {createAmbientCue} from '../../core/scene-lifecycle.js';
 import {addGroup} from '../../core/geometry.js';
 import {seededRandom} from '../../core/random.js';
@@ -7,7 +8,7 @@ import {createInteractiveClouds} from '../../core/interactive-clouds.js';
 import {createInstancedWind} from '../../core/environment-animation.js';
 import {buildMeadowTree,createMeadowTreeGeometries} from '../../core/objects/trees.js';
 import {buildMeadowShrub,createWindBladeGeometry} from '../../core/objects/vegetation.js';
-import {createGardenBatcher} from './garden-batches.js';
+import {createInstanceBatcher} from '../../core/objects/instance-batcher.js';
 import {createFarmModels} from './little-farm-models.js';
 import {addFarmExtras,farmRoadZ} from './little-farm-extras.js';
 import {addFarmInventory} from './little-farm-inventory.js';
@@ -26,16 +27,10 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   setupSceneLighting(THREE,scene,{sky:0xbfe7f4,fog:[24,62],hemisphere:[0xfff4dd,0x91a36d,2.15],sun:{color:0xffe5b5,position:[-5,10,5]}});
   const random=seededRandom(4117);
   const {round,matte,mesh}=createSceneKit(THREE,scene,{flatShading:true});
-  const batchParts=createGardenBatcher(THREE);
-  const terrain=new THREE.PlaneGeometry(64,54,64,54).rotateX(-Math.PI/2);
-  const p=terrain.attributes.position,colors=[],c=new THREE.Color(),light=new THREE.Color(0xa7c66a);
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),z=p.getZ(i)-10;p.setZ(i,z);p.setY(i,farmGround(x,z));
-    c.set(0x80af58).lerp(light,.45+.23*Math.sin(x*.55+z*.41));colors.push(c.r,c.g,c.b);
-  }
-  terrain.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));terrain.computeVertexNormals();
-  const surface=new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
-  surface.name='Little Farm placement terrain';scene.add(surface);
+  const batchParts=createInstanceBatcher(THREE);
+  const light=new THREE.Color(0xa7c66a);
+  const surface=createGroundMesh(THREE,{size:[64,54],segments:[64,54],offsetZ:10,height:farmGround,
+    tint:(x,z,c)=>c.set(0x80af58).lerp(light,.45+.23*Math.sin(x*.55+z*.41)),name:'Little Farm placement terrain'});scene.add(surface);
   const template=createSceneTemplate({id:'little-farm',title:'Little Farm',renderScene:scene,ground:farmGround,preset:'wide-outdoor',position:[0,6.3,13],target:[0,.95,-2.5],framing:{verticalFov:48,minVerticalFov:44,fitNarrow:true,photoMagnification:1.2},arena:{minZ:-12,maxHalfWidth:17.5,perspectiveOriginZ:13,taper:.78}});
   const path=new THREE.BufferGeometry(),vertices=[],indices=[];
   for(let i=0;i<=90;i++){

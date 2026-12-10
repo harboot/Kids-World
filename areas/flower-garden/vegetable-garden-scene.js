@@ -1,3 +1,4 @@
+import { createGroundMesh } from '../../core/terrain.js';
 import {createAmbientCue,composeLifecycle} from '../../core/scene-lifecycle.js';
 import {addGroup} from '../../core/geometry.js';
 import {seededRandom} from '../../core/random.js';
@@ -11,7 +12,7 @@ import {createVegetableHarvest,addVegetablePlanting} from './vegetable-garden-ha
 import {createVegetableFarmer} from './vegetable-garden-farmer.js';
 import {addVegetableGardenActions} from './vegetable-garden-actions.js';
 import {vegetableMusic,playVegetableSound} from './vegetable-garden-audio.js';
-import {createGardenBatcher} from './garden-batches.js';
+import {createInstanceBatcher} from '../../core/objects/instance-batcher.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 import {createSceneKit} from '../../core/scene-kit.js';
 
@@ -26,19 +27,10 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   setupSceneLighting(THREE,scene,{sky:0xbce9ff,fog:[31,70],hemisphere:[0xfff7e4,0x91a56e,2.2],sun:{color:0xffe9b9,intensity:2.25,position:[-7,12,5]}});
   const random=seededRandom(5105);
   const {round,box,matte,mesh}=createSceneKit(THREE,scene,{flatShading:true});
-  const batchParts=createGardenBatcher(THREE);
-  const terrain=new THREE.PlaneGeometry(96,72,96,72).rotateX(-Math.PI/2);
-  const p=terrain.attributes.position,colors=[],c=new THREE.Color(),light=new THREE.Color(0xb1d377);
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),z=p.getZ(i)-12;
-    p.setZ(i,z);p.setY(i,vegetableGround(x,z));
-    c.set(0x78ac53).lerp(light,.47+.18*Math.sin(x*.5+z*.38)+.07*Math.cos(z*.84));
-    colors.push(c.r,c.g,c.b);
-  }
-  terrain.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-  terrain.computeVertexNormals();
-  const surface=new THREE.Mesh(terrain,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));
-  surface.name='Vegetable Garden placement terrain';scene.add(surface);
+  const batchParts=createInstanceBatcher(THREE);
+  const light=new THREE.Color(0xb1d377),c=new THREE.Color();
+  const surface=createGroundMesh(THREE,{size:[96,72],segments:[96,72],offsetZ:12,height:vegetableGround,
+    tint:(x,z,c)=>c.set(0x78ac53).lerp(light,.47+.18*Math.sin(x*.5+z*.38)+.07*Math.cos(z*.84)),name:'Vegetable Garden placement terrain'});scene.add(surface);
   const template=createSceneTemplate({id:sceneId,title:'Vegetable Garden',renderScene:scene,
     ground:vegetableGround,preset:'wide-outdoor',position:vegetableCamera.position,target:vegetableCamera.target,
     framing:{verticalFov:61,minVerticalFov:61,fitNarrow:true,photoMagnification:1.2},
