@@ -13,7 +13,7 @@ import { createCozyLivingRoomScene } from '../areas/home-decor/cozy-living-room-
 const sceneIds = ['burger-shop', 'happy-teeth', 'beauty-salon', 'family-massage', 'cafe-cake'];
 const floorOrder = ['cashier', 'grill-prep', 'serving-counter', 'fries-station', 'drink-machine', 'condiment-stand',
   'kitchen-cabinet-a', 'kitchen-cabinet-b', 'kitchen-cabinet-c', 'kitchen-cabinet-d',
-  'table-set-a', 'table-set-b', 'table-set-c', 'table-set-d', 'tray-stand', 'tray-return',
+  'table-set-a', 'table-set-b', 'table-set-c', 'table-set-d', 'tray-return',
   'stool-pair', 'trash-bin', 'floor-mat'];
 const wallOrder = ['menu-board', 'burger-lamp', 'poster', 'wall-clock', 'combo-poster',
   'neon-open', 'photo-frames', 'fries-sign', 'specials-board', 'soda-sign', 'bunting'];
@@ -96,7 +96,7 @@ test('left, back and right walls are visible and the front stays open', () => {
 test('the box opens with the door, then the floor pieces, then the wall decor', () => {
   const room = build();
   assert.deepEqual(room.objectQueue.map(item => item.id), ['door', ...floorOrder, ...wallOrder]);
-  assert.deepEqual(room.dragTargets.map(target => target.id), [...floorOrder, ...wallOrder]);
+  assert.deepEqual(room.dragTargets.filter(target => !target.kind).map(target => target.id), [...floorOrder, ...wallOrder]);
   const queue = createObjectQueue(room.objectQueue);
   assert.ok(room.objectQueue.every(item => !item.object.visible));
   for (const item of room.objectQueue) {
@@ -147,7 +147,7 @@ test('the entrance, tables, cashier and kitchen stay reachable from the door', (
     ['cashier front', [-4.3, 0.6]], ['table A left', [-4.2, 1.4]], ['table B front', [0.9, 2.9]], ['table C side', [-2.5, -1.1]],
     ['table D front', [3.4, 2.9]], ['serving counter front', [3.9, 0.0]], ['kitchen aisle', [3.9, -2.0]], ['grill side', [6.0, -2.9]],
     ['grill front', [4.4, -2.1]], ['fries front', [1.7, -2.3]], ['drink machine front', [-0.4, -2.1]], ['condiment front', [-1.7, -2.2]], ['cabinet run front', [-4.1, -2.1]], ['cabinet D front', [2.1, -0.3]], ['cabinet D staff side', [2.1, -2.0]],
-    ['tray return front', [5.4, 1.3]], ['stools front', [5.4, 2.4]], ['trash bin side', [-5.0, 3.0]],
+    ['drink rack front', [0.6, -2.5]], ['stools front', [5.4, 2.4]], ['trash bin side', [-5.0, 3.0]],
   ]) assert.ok(seen.has(key(...point)), name);
 });
 
@@ -165,9 +165,9 @@ test('the cashier starts turned toward the room and rotation, bounds and droppin
   assert.equal(tap.onRotate(), true);
   assert.equal(cashier.object.rotation.y, Math.PI);
   near(cashier.constrainPosition(new THREE.Vector3(-99, 0, 0)).x, -6.4 + 0.75);
-  advanceTo(queue, 'tray-stand');
+  advanceTo(queue, 'tray-return');
   const floor = room.dropZones.find(zone => zone.id === 'burger-shop-floor');
-  const tray = room.dragTargets.find(({ id }) => id === 'tray-stand');
+  const tray = room.dragTargets.find(({ id }) => id === 'tray-return');
   assert.equal(queue.place(queue.current, { point: new THREE.Vector3(1.9, 0, -1.1) }), true);
   assert.equal(floor.onDrop(tray, { point: cashier.object.position.clone() }), true);
   assert.ok(tray.object.position.distanceTo(cashier.object.position) > 0.3);
@@ -251,7 +251,7 @@ test('leaving and reopening Little Town restores the box item and the placed lay
   const restored = createObjectQueue(entries);
   assert.equal(restored.current.id, 'table-set-b');
   assert.deepEqual(entries.find(item => item.id === 'table-set-a').object.position.toArray(), placed);
-  assert.ok(entries.find(item => item.id === 'tray-stand').object.visible === false);
+  assert.ok(entries.find(item => item.id === 'tray-return').object.visible === false);
 });
 
 test('Burger Shop reads as a fast-food restaurant: no window, checker floor, glass door and signage', () => {
@@ -343,7 +343,7 @@ test('the shop has more dining sets, serving extras and room for service sides',
     assert.ok(Math.abs(box(id).max.z - box(id).min.z) <= 1.05, id);
     assert.ok(box(id).min.z - counter.max.z >= 0.5 || box(id).max.x < counter.min.x || box(id).min.x > counter.max.x, id);
   }
-  assert.equal(room.dragTargets.find(({ id }) => id === 'tray-return').object.rotation.y, Math.PI * 1.5);
+  assert.equal(ids.includes('tray-stand'), false, 'the small stand between rack and drink machine is gone');
 });
 
 test('the four kitchen cabinets look like the serving counter, join it and each other, and turn into corner pieces', () => {

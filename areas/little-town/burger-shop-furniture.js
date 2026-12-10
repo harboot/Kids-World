@@ -2,6 +2,7 @@ import { createFurniturePlacement } from '../../core/room/furniture-placement.js
 import { createKitchenCabinetSnaps } from '../../core/room/cabinet-snaps.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { burgerLayout } from './burger-shop-layout.js';
+import { createBurgerShopProduction } from './burger-shop-production.js';
 
 const red = 0xd1503f, mustard = 0xe8b84a, cream = 0xf6e6c8, steel = 0xb9c2c8, charcoal = 0x3d3a3f;
 const wood = 0xb88455, tomato = 0xd9402f, leaf = 0x76a85a, drawerRed = 0xe36a56, drawerSteel = 0xd6dde1;
@@ -15,7 +16,10 @@ export function createBurgerShopFurniture(THREE, options) {
   const snaps = createKitchenCabinetSnaps(THREE, { roomCorners: [
     { x: -cornerX, z: cornerZ, turn: 0 }, { x: cornerX, z: cornerZ, turn: 3 },
   ] });
-  const { item, complete } = createFurniturePlacement(THREE, { ...options, dropSnaps: snaps.candidates });
+  let production = null;
+  // Tapping the grill or the drink machine makes food (see burger-shop-production.js); other taps go on.
+  const onUse = station => production?.use(station) || options.onUse?.(station);
+  const { item, complete } = createFurniturePlacement(THREE, { ...options, onUse, dropSnaps: snaps.candidates });
   const kit = createSceneKit(THREE, options.scene, { flatShading: true });
   const cylinder = new THREE.CylinderGeometry(0.5, 0.5, 1, 16);
   const box = (root, color, size, position) => kit.mesh(kit.box, kit.matte(color), ...position, ...size, root);
@@ -29,17 +33,6 @@ export function createBurgerShopFurniture(THREE, options) {
       box(root, face, [slot - 0.05, height, 0.04], [cx, y, z + 0.02]);
       box(root, handle, [Math.min(0.26, slot * 0.5), 0.035, 0.05], [cx, y + height * 0.28, z + 0.06]);
     }
-  }
-
-  function burger(root, [x, y, z], scale = 1) {
-    const group = new THREE.Group();
-    group.position.set(x, y, z);
-    group.scale.setScalar(scale);
-    root.add(group);
-    disc(group, 0xd9a15a, [0.3, 0.07, 0.3], [0, 0.035, 0]);
-    disc(group, 0x6b3f2a, [0.32, 0.06, 0.32], [0, 0.1, 0]);
-    disc(group, leaf, [0.34, 0.03, 0.34], [0, 0.145, 0]);
-    disc(group, 0xe0a14d, [0.3, 0.1, 0.3], [0, 0.21, 0]);
   }
 
   item('cashier', 'Cashier Counter', [-5.2, -0.4], [0.75, 0.43], root => {
@@ -73,9 +66,12 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, cream, [2.4, 0.08, 0.8], [0, 0.94, 0]);
     box(root, mustard, [2.3, 0.07, 0.04], [0, 0.7, 0.355]);
     drawers(root, { y: 0.32, width: 2.26, height: 0.42, z: 0.35, count: 4 });
-    for (const x of [-0.8, 0, 0.8]) box(root, 0xf3f0ea, [0.5, 0.025, 0.5], [x, 1.0, 0.04]);
-    burger(root, [0.8, 1.01, 0.04], 0.9);
-    disc(root, 0xe9e3d3, [0.2, 0.18, 0.2], [-0.8, 1.1, 0.04]);
+    // Three clear serving slots (round plates with a red ring); burgers made by the grill land here.
+    for (const x of [-0.8, 0, 0.8]) {
+      disc(root, cream, [0.62, 0.014, 0.62], [x, 0.99, 0.04]);
+      disc(root, red, [0.5, 0.02, 0.5], [x, 0.994, 0.04]);
+      disc(root, 0xf3f0ea, [0.42, 0.024, 0.42], [x, 0.997, 0.04]);
+    }
   });
 
   item('fries-station', 'Fries Station', [1.7, -3.05], [0.6, 0.43], root => {
@@ -170,15 +166,8 @@ export function createBurgerShopFurniture(THREE, options) {
   item('table-set-c', 'Table and Chairs C', [-1.0, -1.1], [0.99, 0.5], diningSet);
   item('table-set-d', 'Table and Chairs D', [3.4, 1.8], [0.99, 0.5], diningSet);
 
-  item('tray-stand', 'Tray Stand', [1.0, -1.1], [0.25, 0.22], root => {
-    box(root, charcoal, [0.5, 0.05, 0.4], [0, 0.03, 0]);
-    for (const x of [-0.2, 0.2]) box(root, steel, [0.04, 0.9, 0.04], [x, 0.45, 0]);
-    for (const y of [0.35, 0.6, 0.85]) box(root, red, [0.46, 0.03, 0.34], [0, y, 0]);
-    box(root, cream, [0.4, 0.025, 0.28], [0, 0.88, 0]);
-  });
-
-  // Tray return: slotted shelves where visitors leave their trays. Starts facing the room.
-  item('tray-return', 'Tray Return', [6.1, 1.0], [0.45, 0.3], root => {
+  // The red drink rack, next to the drink machine: three shelves, one cup each (see the production module).
+  item('tray-return', 'Drink Rack', [0.62, -3.19], [0.45, 0.3], root => {
     box(root, steel, [0.9, 0.08, 0.6], [0, 0.04, 0]);
     box(root, steel, [0.9, 1.2, 0.06], [0, 0.65, -0.27]);
     for (const x of [-0.42, 0.42]) box(root, steel, [0.05, 1.2, 0.6], [x, 0.65, 0]);
@@ -188,7 +177,7 @@ export function createBurgerShopFurniture(THREE, options) {
     }
     box(root, red, [0.9, 0.14, 0.08], [0, 1.31, 0.25]);
     box(root, cream, [0.4, 0.05, 0.02], [0, 1.31, 0.3]);
-  }, { turn: 3 });
+  });
 
   item('stool-pair', 'Counter Stools', [6.1, 2.2], [0.25, 0.55], root => {
     for (const z of [-0.3, 0.3]) {
@@ -212,6 +201,7 @@ export function createBurgerShopFurniture(THREE, options) {
   }, { solid: false, shadow: false });
 
   const furniture = complete();
+  production = createBurgerShopProduction(THREE, { scene: options.scene, kit, stations: furniture.stations, template: options.template, reducedMotion: options.reducedMotion });
   const widths = { 'serving-counter': 1.2 };
   for (const station of furniture.stations) {
     const { id, object } = station;
@@ -220,5 +210,12 @@ export function createBurgerShopFurniture(THREE, options) {
       snaps.setShape(object, station.shape);
     } else if (widths[id]) snaps.registerStraight(object, widths[id]);
   }
-  return furniture;
+  return {
+    ...furniture,
+    production,
+    dragTargets: [...furniture.dragTargets, ...production.dragTargets],
+    update(dt) { furniture.update(dt); production.update(dt); },
+    captureState: () => [...furniture.captureState(), ...production.captureState()],
+    restoreState(active = []) { furniture.restoreState(active); production.restoreState(active); },
+  };
 }
