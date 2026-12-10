@@ -30,10 +30,13 @@ export function attachBeautySalonGuide(room) {
       else if (visit.state === 'turn') target = tap(visit.chair);
       if (target && shown(target) && !found.some(hint => hint.target === target)) found.push({ target });
     }
+    // A stain on the floor comes last: tap it to mop it away.
+    const stain = visits.spill.tapTarget;
+    if (found.length < 2 && stain.enabled() && shown(stain)) found.push({ target: stain });
     return found;
   }
 
-  const marked = [...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind === 'accessory' || ['comb-trolley', 'swivel-chair-a', 'swivel-chair-b'].includes(t.id))];
+  const marked = [visits.spill.tapTarget, ...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind === 'accessory' || ['comb-trolley', 'swivel-chair-a', 'swivel-chair-b'].includes(t.id))];
   const guide = attachTapGuide(room, { sources, max: 2, delay: beautySalonConfig.handGuideDelay, targets: marked });
   return room;
 }

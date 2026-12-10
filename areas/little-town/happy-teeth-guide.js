@@ -27,16 +27,19 @@ export function attachHappyTeethGuide(room) {
       let target = null;
       if (visit.state === 'waiting' && flow.freeChairs(id => chairs.find(c => c.id === id).seat.available()).length) target = patient;
       else if (visit.state === 'chair-wait') target = staffTargets.find((t, i) => visits.staffRoles[i].chair === visit.chair && visits.staffRoles[i].job === 'doctor');
-      else if (visit.state === 'brush') target = tap(chair.tooth.id);
+      else if (visit.state === 'brush' && !list.some(other => other.state === 'scrubbing')) target = tap(chair.tooth.id);
       else if (visit.state === 'mirror') target = items('mirror').find(t => t.id === `mirror-${chair.id.slice(-1) === 'a' ? 1 : 2}`);
       else if (visit.state === 'sticker') target = tap('sticker-dispenser');
       else if (visit.state === 'choosing') target = items('sticker').find(t => t.data?.picture === 'star') ?? items('sticker')[0];
       if (target && shown(target) && !found.some(hint => hint.target === target)) found.push({ target });
     }
+    // A stain on the floor comes last: tap it to mop it away.
+    const stain = visits.spill.tapTarget;
+    if (found.length < 2 && stain.enabled() && shown(stain)) found.push({ target: stain });
     return found;
   }
 
-  const marked = [...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind || ['tooth-model', 'sticker-dispenser'].includes(t.id))];
+  const marked = [visits.spill.tapTarget, ...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind || ['tooth-model', 'sticker-dispenser'].includes(t.id))];
   const guide = attachTapGuide(room, { sources, max: 2, delay: happyTeethConfig.handGuideDelay, targets: marked });
   return room;
 }
