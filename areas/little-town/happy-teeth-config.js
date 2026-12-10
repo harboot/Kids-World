@@ -1,5 +1,9 @@
-// All tunable timings and limits of the Happy Teeth game in one place (seconds unless noted).
+import { commonShopConfig } from '../../core/shop/shop-config.js';
+
+// All tunable timings and limits of the Happy Teeth game in one place (seconds unless noted). Keys every shop
+// shares come from core/shop/shop-config.js; the lines below override them for this shop.
 export const happyTeethConfig = {
+  ...commonShopConfig,
   // Patients
   firstPatient: 3,            // after the first bench and the first exam chair are placed
   arrivalGap: [8, 16],        // random gap before the next arrival (the clock runs while patients are inside)
@@ -13,10 +17,8 @@ export const happyTeethConfig = {
   examSeconds: 4.5,           // the doctor looks at the teeth after the chair is up
   brushSeconds: 3.5,          // the doctor brushes the big tooth after a tap (the plaque fades while brushing)
   sparkleSeconds: 1.4,        // the sparkle stays this long before the next step
-  mirrorSeconds: 2.6,         // the patient looks in the mirror and smiles
-  finishSeconds: 1.6,         // pause after the sticker before the chair goes down
+  mirrorSeconds: 3.6,         // the mirror travels to the patient (carrySeconds), then they look and smile
+  finishSeconds: 2.4,         // the sticker travels to the shirt (carrySeconds), then a pause before the chair goes down
   paySeconds: 1.8,            // short pay animation at the reception desk
-  stainDelay: [20, 30],       // a floor stain appears at random after this many seconds; tap it to mop it away
-  // Hand guide: idle seconds before the hand shows the next step
-  handGuideDelay: 4,
+  maxBubbles: 4,              // picture bubbles at once: steps of patients already in the clinic first, waiting patients last
 };

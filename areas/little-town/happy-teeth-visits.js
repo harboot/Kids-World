@@ -1,7 +1,11 @@
 import { pickInteractionSide } from '../../core/shop/access.js';
 import { createFloorSpill } from '../../core/room/floor-spill.js';
 import { createServiceProps } from './burger-shop-service-props.js';
-import { createShopWalker } from './shop-walker.js';
+import { createShopWalker } from '../../core/shop/walker.js';
+import { createCarry } from '../../core/shop/carry.js';
+import { createBubblePool, chooseWishes } from '../../core/shop/speech-bubbles.js';
+import { createCounterPayment } from '../../core/shop/payment.js';
+import { chooseArrival } from '../../core/shop/arrivals.js';
 import { createClinicFlow } from './happy-teeth-flow.js';
 import { createStickerModel, createHandMirrorModel, createToothBrushModel } from './happy-teeth-items.js';
 import { teethBubblePictures } from './happy-teeth-bubbles.js';
@@ -158,23 +162,12 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   }
 
   // Leaving ------------------------------------------------------------------------------------------
-  const bill = new THREE.Mesh(new THREE.BoxGeometry(.16, .012, .09), new THREE.MeshStandardMaterial({ color: 0x76a85a, flatShading: true }));
-  bill.name = 'Payment bill';
-  bill.visible = false;
-  scene.add(bill);
-  const hand = new THREE.Vector3(), billTo = new THREE.Vector3();
-  function showBill(visitor, activity) {
-    const t = activity.time / activity.seconds;
-    bill.visible = t > .25 && t < .8;
-    if (!bill.visible) return;
-    const { root } = visitor.actor;
-    hand.set(0, 1.05, .32).applyAxisAngle(THREE.Object3D.DEFAULT_UP, root.rotation.y).add(root.position);
-    billTo.set(-0.65, .99, 0).applyQuaternion(desk.object.quaternion).add(desk.object.position);
-    bill.position.lerpVectors(hand, billTo, Math.min(1, (t - .25) / .35));
-    bill.rotation.y = root.rotation.y;
-  }
-  const payOffsets = () => { const z = desk.footprint.halfZ + .55; return [[-.6, z], [-.15, z], [.35, z], [-.6, z + .5], [.1, z + .5]]; };
-  const paySpots = (list = payOffsets()) => list.map(([x, z]) => new THREE.Vector3(x, 0, z).applyQuaternion(desk.object.quaternion).add(desk.object.position));
+  // Paying at the reception desk (core/shop/payment.js): the bill travels to the register at the desk's left end.
+  const deskOffsets = ({ halfZ }) => { const z = halfZ + .55; return [[-.6, z], [-.15, z], [.35, z], [-.6, z + .5], [.1, z + .5]]; };
+  const payment = createCounterPayment(THREE, scene, {
+    engine, walker, counter: desk, seconds: config.paySeconds, offsets: deskOffsets,
+    bill: out => out.set(-0.65, .99, 0).applyQuaternion(desk.object.quaternion).add(desk.object.position),
+  });
 
   // Ends the whole visit's stay: everyone stands up, the payer pays, then all walk out.
   function depart(visit, { pay = false } = {}) {
@@ -211,24 +204,15 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   }
   function payAtDesk(visitor) {
     const visit = visitor.visit;
-    visitor.tries++;
-    const give = () => { visit.paid = true; leaveRoom(visitor); };
-    const route = desk.object.visible && visitor.tries <= 12 ? routeTo(visitor, paySpots()) : null;
-    if (!route) return give();
-    const offset = payOffsets()[route.index];
-    walkPath(visitor, route.points, () => {
-      const started = engine.requestAction(desk, {
-        kind: 'pay', names: [visitor.actor.name], approaches: [offset], faceStation: true, seconds: config.paySeconds, manual: true,
-        onUpdate: activity => showBill(visitor, activity),
-        onFinish: () => { bill.visible = false; give(); },
-      }, visitor.actor.name);
-      if (!started) { visitor.pending = true; visitor.retry = .6; }
+    payment.pay(visitor, {
+      give: () => { visit.paid = true; leaveRoom(visitor); },
+      retry: seconds => { visitor.pending = true; visitor.retry = seconds; },
     });
   }
   // The other person of a pair stands near the desk until the payment is done.
   function waitAtDesk(visitor) {
     visitor.tries++;
-    const route = desk.object.visible && visitor.tries <= 12 ? routeTo(visitor, paySpots(payOffsets().slice(2))) : null;
+    const route = desk.object.visible && visitor.tries <= 12 ? routeTo(visitor, payment.spots(deskOffsets(desk.footprint).slice(2))) : null;
     if (!route) { visitor.visit.paid = visitor.visit.paid || visitor.visit.payer === visitor; return leaveRoom(visitor); }
     walkPath(visitor, route.points, () => { visitor.status = 'waiting-pay'; });
   }
@@ -259,40 +243,80 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     if (visit && membersOf(visit).every(member => member.status === 'away' || member.visit !== visit)) flow.gone(visit.id);
   }
 
-  // Stickers on the shirt ------------------------------------------------------------------------------
+  // Everything that relocates travels slowly (core/shop/carry.js) and never appears somewhere else suddenly: the
+  // tooth brush goes from its cart to the big tooth, the mirror to the patient's face, a sticker to the shirt.
+  const carry = createCarry(THREE, scene, { reducedMotion, seconds: config.carrySeconds });
+  const itemOf = (kind, chair) => furniture.items.find(item => item.kind === kind && item.host === `tool-table-${chair.id.slice(-1)}`);
+  const tmpQuat = new THREE.Quaternion(), tmpPoint = new THREE.Vector3();
+  const rotX = angle => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), angle);
+  const brushTilt = rotX(-Math.PI / 2), stickerTilt = rotX(Math.PI / 2);
+  const worldQuat = (object, out) => object.getWorldQuaternion(out);
+  const homeQuat = item => out => worldQuat(item.group, out);
+  const homePoint = item => out => item.group.getWorldPosition(out);
+
+  // Stickers on the shirt: about as wide as the chest. The model faces +Y; turned to face forward on the chest socket.
   const stickerModels = {};
   function stickerFor(picture) { return (stickerModels[picture] ??= createStickerModel(THREE, kit, picture)).clone(true); }
-  function addSticker(visitor, picture) {
-    removeSticker(visitor);
-    const sticker = stickerFor(picture);
-    const height = visitor.actor.bodyHeight ?? 1.6;
-    // Big: about as wide as the chest. The model faces +Y; turned to face forward on the chest socket.
-    const scale = .23 * height / .5;
-    sticker.scale.setScalar(scale);
-    sticker.rotation.x = Math.PI / 2;
-    sticker.position.set(0, .01, .04);
-    visitor.actor.rig.sockets.get('chest').add(sticker);
-    visitor.sticker = sticker;
-  }
+  const chestOf = visitor => visitor.actor.rig.sockets.get('chest');
+  const stickerScale = visitor => .23 * (visitor.actor.bodyHeight ?? 1.6) / .5;
   function removeSticker(visitor) { visitor.sticker?.removeFromParent(); visitor.sticker = null; }
+  // The chosen sticker is copied off the dispenser and flies to the chest, then sticks.
+  function sendSticker(visitor, picture) {
+    removeSticker(visitor);
+    const item = furniture.items.find(entry => entry.kind === 'sticker' && entry.data.picture === picture);
+    const sticker = stickerFor(picture), chest = chestOf(visitor), scale = stickerScale(visitor);
+    item.group.getWorldPosition(tmpPoint);
+    worldQuat(item.group, sticker.quaternion);
+    sticker.scale.setScalar(item.scaleNow ?? 1);
+    carry.fly(sticker, tmpPoint, out => chest.localToWorld(out.set(0, .01, .04)),
+      () => {
+        if (!visitor.visit) return;
+        sticker.scale.setScalar(scale);
+        sticker.rotation.set(Math.PI / 2, 0, 0);
+        sticker.position.set(0, .01, .04);
+        chest.add(sticker);
+        visitor.sticker = sticker;
+      },
+      { arc: .5, keep: true, quaternion: out => worldQuat(chest, out).multiply(stickerTilt), scale: () => scale * chest.getWorldScale(tmpPoint).x });
+  }
 
   // The mirror the patient holds up in front of their face.
   const heldMirror = createHandMirrorModel(THREE, kit);
   heldMirror.name = 'Held hand mirror';
   heldMirror.visible = false;
-  scene.add(heldMirror);
   const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0));
   const mirrorTilt = new THREE.Quaternion().setFromRotationMatrix(basis), yawQuat = new THREE.Quaternion();
-  function updateMirror() {
-    const visit = flow.visits.find(entry => entry.state === 'mirroring');
-    heldMirror.visible = !!visit;
-    if (!visit) return;
-    const { actor } = visit.patient;
-    actor.rig.joints.get('head').getWorldPosition(world);
+  let mirrorHolder = null;     // the patient who holds the mirror once it arrived
+  const mirrorScale = actor => Math.max(.6, (actor.bodyHeight ?? 1.6) / 1.8);
+  function mirrorSpot(actor, out) {
+    actor.rig.joints.get('head').getWorldPosition(out);
     const yaw = actor.root.rotation.y;
-    heldMirror.position.set(world.x + Math.sin(yaw) * .42, world.y - .02, world.z + Math.cos(yaw) * .42);
-    heldMirror.quaternion.copy(yawQuat.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, yaw)).multiply(mirrorTilt);
-    heldMirror.scale.setScalar(Math.max(.6, (actor.bodyHeight ?? 1.6) / 1.8));
+    return out.set(out.x + Math.sin(yaw) * .42, out.y - .02, out.z + Math.cos(yaw) * .42);
+  }
+  const mirrorPose = (actor, out) => out.copy(yawQuat.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, actor.root.rotation.y)).multiply(mirrorTilt);
+  function sendMirror(visit, chair) {
+    const item = itemOf('mirror', chair), { actor } = visit.patient;
+    item.group.visible = false;
+    carry.cancel(heldMirror);
+    item.group.getWorldPosition(tmpPoint);
+    worldQuat(item.group, heldMirror.quaternion);
+    heldMirror.scale.setScalar(1);
+    heldMirror.visible = true;
+    carry.fly(heldMirror, tmpPoint, out => mirrorSpot(actor, out), () => { mirrorHolder = visit.patient; },
+      { arc: .5, keep: true, quaternion: out => mirrorPose(actor, out), scale: () => mirrorScale(actor) });
+  }
+  function returnMirror(chair) {
+    const item = itemOf('mirror', chair);
+    mirrorHolder = null;
+    carry.cancel(heldMirror);
+    carry.fly(heldMirror, heldMirror.position.clone(), homePoint(item), () => { heldMirror.visible = false; item.group.visible = true; },
+      { arc: .5, keep: true, quaternion: homeQuat(item), scale: () => 1 });
+  }
+  function holdMirror() {
+    if (!mirrorHolder) return;
+    const { actor } = mirrorHolder;
+    mirrorSpot(actor, heldMirror.position);
+    mirrorPose(actor, heldMirror.quaternion);
   }
 
   // Exam chair (its lamp is part of the chair) and the one big tooth for both chairs ------------------------------------------------------------------
@@ -300,46 +324,57 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   function openExam(chair) { setOn(chair.station, true); }
   function closeExam(chair) { setOn(chair.station, false); }
 
-  // The tooth brush of a chair's tool cart goes to work on the big tooth while the doctor brushes.
-  // Each chair has its own scrubbing brush; both can be in use on the single tooth, but only one chair scrubs at a time.
+  // The tooth brush of a chair's tool cart travels to the big tooth while the doctor brushes, wiggles there and
+  // travels back when the tooth sparkles. Only one chair brushes at a time (the other waits).
   const scrubBrushes = new Map(chairs.map(chair => {
     const brush = createToothBrushModel(THREE, kit);
     brush.name = 'Scrubbing tooth brush ' + chair.id;
-    brush.scale.setScalar(1.3);
     brush.visible = false;
-    return [chair, brush];
+    return [chair, { model: brush, at: false }];
   }));
-  const itemOf = (kind, chair) => furniture.items.find(item => item.kind === kind && item.host === `tool-table-${chair.id.slice(-1)}`);
-  function showScrub(chair, on) {
-    const item = chair && itemOf('toothbrush', chair);
-    if (item) item.group.visible = !on;
-    const scrubBrush = scrubBrushes.get(chair);
-    scrubBrush.visible = on;
-    if (on) chair.tooth.model.add(scrubBrush);
+  function scrubSpot(chair, out) { return chair.tooth.model.localToWorld(out.set(0, .95, .66)); }
+  const scrubPose = (chair, out) => worldQuat(chair.tooth.object, out).multiply(brushTilt);
+  function sendBrush(chair) {
+    const item = itemOf('toothbrush', chair), entry = scrubBrushes.get(chair);
+    item.group.visible = false;
+    carry.cancel(entry.model);
+    item.group.getWorldPosition(tmpPoint);
+    worldQuat(item.group, entry.model.quaternion);
+    entry.model.scale.setScalar(1);
+    entry.model.visible = true;
+    carry.fly(entry.model, tmpPoint, out => scrubSpot(chair, out), () => { entry.at = true; },
+      { arc: .6, keep: true, quaternion: out => scrubPose(chair, out), scale: () => 1.3 });
+  }
+  function returnBrush(chair) {
+    const item = itemOf('toothbrush', chair), entry = scrubBrushes.get(chair);
+    entry.at = false;
+    carry.cancel(entry.model);
+    carry.fly(entry.model, entry.model.position.clone(), homePoint(item), () => { entry.model.visible = false; item.group.visible = true; },
+      { arc: .6, keep: true, quaternion: homeQuat(item), scale: () => 1 });
   }
   function updateScrub() {
     const t = performance.now() / 1000, wiggle = reducedMotion() ? 0 : Math.sin(t * 16);
-    // Two chairs may both have a brush on the tooth while one waits for the other: they sit side by side.
-    const shown = chairs.filter(chair => scrubBrushes.get(chair).visible);
-    for (const chair of shown) {
-      const brush = scrubBrushes.get(chair), shift = shown.length > 1 ? (chairs.indexOf(chair) ? .22 : -.22) : 0;
-      brush.position.set(shift + .12 * wiggle, .95 + .05 * Math.sin(t * 9), .66);
-      brush.rotation.set(-Math.PI / 2, 0, .12 * wiggle);
+    for (const chair of chairs) {
+      const entry = scrubBrushes.get(chair);
+      if (!entry.at) continue;
+      scrubSpot(chair, entry.model.position);
+      entry.model.position.add(tmpPoint.set(.12 * wiggle, .05 * Math.sin(t * 9), 0).applyQuaternion(chair.tooth.object.quaternion));
+      scrubPose(chair, entry.model.quaternion);
+      entry.model.rotateZ(.12 * wiggle);
     }
   }
   const scrubbing = () => flow.visits.some(visit => visit.state === 'scrubbing');
-  function showMirrorItem(chair, on) { const item = itemOf('mirror', chair); if (item) item.group.visible = !on; }
 
   flow.subscribe(event => {
     const { visit } = event;
     const chair = visit.chair && chairOf(visit.chair);
     if (event.type === 'call') startToChair(visit);
     else if (event.type === 'exam') openExam(chair);
-    else if (event.type === 'brush') { if (!scrubbing()) chair.plaque?.dirty(); showScrub(chair, true); }
-    else if (event.type === 'brush-done') { showScrub(chair, false); chair.plaque?.set(1); chair.plaque?.sparkle(config.sparkleSeconds); }
-    else if (event.type === 'mirror') showMirrorItem(chair, true);
-    else if (event.type === 'mirror-end') showMirrorItem(chair, false);
-    else if (event.type === 'stick') addSticker(visit.patient, event.picture);
+    else if (event.type === 'brush') { if (!scrubbing()) chair.plaque?.dirty(); sendBrush(chair); }
+    else if (event.type === 'brush-done') { returnBrush(chair); chair.plaque?.set(1); chair.plaque?.sparkle(config.sparkleSeconds); }
+    else if (event.type === 'mirror') sendMirror(visit, chair);
+    else if (event.type === 'mirror-end') returnMirror(chair);
+    else if (event.type === 'stick') sendSticker(visit.patient, event.picture);
     else if (event.type === 'lower') { if (chair) closeExam(chair); }
   });
   function startToChair(visit) {
@@ -425,19 +460,20 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     const reach = seat => seat.available() && !seat.occupant && seatSpots(seat).some(spot => map.reached(spot.x, spot.z));
     const free = seats.filter(reach);
     const pick = list => pickInteractionSide(list.map(seat => ({ seat, x: seat.object.position.x, z: seat.object.position.z, priority: Math.floor(random() * 3) })), { from: doorPoint }).side?.seat;
-    const childPool = idle.filter(v => v.actor.child), adultPool = idle.filter(v => !v.actor.child);
-    if (flow.freeSlots >= 2 && childPool.length && adultPool.length && random() < config.pairChance) {
-      const pairs = free.flatMap(a => free.filter(b => b.bench === a.bench && b.index === a.index + 1).map(b => [a, b]));
-      if (pairs.length) {
-        const [first, second] = pairs[Math.floor(random() * pairs.length)];
-        const child = childPool[Math.floor(random() * childPool.length)], parent = adultPool[Math.floor(random() * adultPool.length)];
-        arrive(child, parent, first, second);
-        return;
-      }
-    }
-    const visitor = idle[Math.floor(random() * idle.length)];
-    const seat = pick(free.filter(s => s.adult || visitor.actor.child));
-    if (seat) arrive(visitor, null, seat);
+    // A child sometimes comes with a parent: they take two neighbouring seats on one bench; adults avoid the child bench.
+    const arrival = chooseArrival({
+      idle, free, freeSlots: flow.freeSlots, pairChance: config.pairChance, random, pickSeat: pick,
+      canSeat: (visitor, seat) => seat.adult || visitor.actor.child,
+      pairMembers: list => {
+        const kids = list.filter(v => v.actor.child), adults = list.filter(v => !v.actor.child);
+        return kids.length && adults.length ? [kids[Math.floor(random() * kids.length)], adults[Math.floor(random() * adults.length)]] : null;
+      },
+      pairSeats: list => {
+        const pairs = list.flatMap(a => list.filter(b => b.bench === a.bench && b.index === a.index + 1).map(b => [a, b]));
+        return pairs.length ? pairs[Math.floor(random() * pairs.length)] : null;
+      },
+    });
+    if (arrival) arrive(arrival.members[0], arrival.members[1] ?? null, arrival.seats[0], arrival.seats[1]);
   }
   function arrive(patient, escort, seat, escortSeat) {
     const visit = flow.arrive({ patient, escort });
@@ -453,58 +489,50 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   }
 
   // Bubbles -----------------------------------------------------------------------------------------------
-  // A picture bubble floats over whatever must be tapped next: the waiting patient, then their doctor, the big
-  // tooth, the hand mirror, the sticker dispenser and finally each of the three stickers. One marker per
-  // possible place; `want()` says which picture it shows now (null hides it) and `top()` fills the world point
-  // just above the thing to tap.
-  const panelHeight = props.panel.height;
-  const markers = [];
-  const addMarker = (name, kinds, want, top) => {
-    const bubble = props.bubble(`${name} bubble`, kinds);
-    scene.add(bubble);
-    markers.push({ bubble, want, top, shown: 0, phase: markers.length });
-  };
+  // A picture bubble floats over whatever must be tapped next. A pool of `maxBubbles` is shared (core/shop/
+  // speech-bubbles.js); each frame the wishes are ranked: the next step of patients already in the clinic, oldest
+  // visit first (doctor, big tooth, mirror, dispenser, then each of the three stickers), then waiting patients.
+  // Everything without a bubble stays tappable. `top(out)` fills the world point just above the thing to tap.
+  const bubblePool = createBubblePool(THREE, scene, { bubbles: props.bubbles, size: config.maxBubbles + 1, name, only: Object.keys(teethBubblePictures), reducedMotion });
   const headTop = (object, height, out) => { object.getWorldPosition(out); out.y = height; };
-  visitors.forEach(visitor => addMarker(`${name} ${visitor.actor.name}`, ['tooth'],
-    () => (visitor.visit?.patient === visitor && visitor.status === 'sitting' && visitor.visit.state === 'waiting' ? 'tooth' : null),
-    out => headTop(visitor.actor.visual, (visitor.seatTop ?? .5) + (visitor.actor.bodyHeight ?? 1.6) * .66 + .12, out)));
-  staff.forEach((person, i) => addMarker(`${name} ${person.name}`, ['tooth'],
-    () => (person.role.job === 'doctor' && flow.onChair(person.role.chair)?.state === 'chair-wait' ? 'tooth' : null),
-    out => headTop(person.root, (person.bodyHeight ?? 1.75) + .1, out)));
-  chairs.forEach(chair => addMarker(`${name} tooth ${chair.id}`, ['tooth'],
-    () => (flow.onChair(chair.id)?.state === 'brush' && !scrubbing() && chairs.find(entry => flow.onChair(entry.id)?.state === 'brush') === chair ? 'tooth' : null),
-    out => headTop(chair.tooth.object, 1.35, out)));
-  chairs.forEach(chair => addMarker(`${name} mirror ${chair.id}`, ['mirror'],
-    () => (flow.onChair(chair.id)?.state === 'mirror' ? 'mirror' : null),
-    out => { const item = itemOf('mirror', chair); item.group.getWorldPosition(out); out.y += .3; }));
-  addMarker(`${name} dispenser`, ['stickers'], () => (firstIn('sticker') ? 'stickers' : null),
-    out => headTop(byId.get('sticker-dispenser').object, 1.7, out));
-  furniture.items.filter(item => item.kind === 'sticker').forEach(item => addMarker(`${name} ${item.id}`, [`sticker-${item.data.picture}`],
-    () => (firstIn('choosing') ? `sticker-${item.data.picture}` : null),
-    out => { item.group.getWorldPosition(out); out.y += .75; }));
-  const topPoint = new THREE.Vector3();
-  function updateMarkers(dt) {
-    const time = performance.now() / 400;
-    for (const marker of markers) {
-      const kind = marker.want();
-      if (kind) marker.bubble.userData.setKind(kind);
-      const target = kind ? 1 : 0;
-      marker.shown += Math.max(-dt * 6, Math.min(dt * 6, target - marker.shown));
-      if (reducedMotion()) marker.shown = target;
-      marker.bubble.visible = marker.shown > .01;
-      if (!marker.bubble.visible) continue;
-      marker.top(topPoint);
-      const bob = reducedMotion() ? 0 : Math.sin(time + marker.phase) * .03;
-      marker.bubble.position.set(topPoint.x, topPoint.y + panelHeight / 2 + .17 + bob, topPoint.z);
-      marker.bubble.rotation.x = -.5;
-      marker.bubble.scale.setScalar(.001 + marker.shown);
+  function wishes() {
+    const steps = [], waiting = [];
+    const sorted = [...flow.visits].sort((a, b) => a.id - b.id);
+    let toothTaken = false, dispenserTaken = false, offered = false;
+    for (const visit of sorted) {
+      const chair = visit.chair && chairOf(visit.chair);
+      if (visit.state === 'waiting' && visit.patient.status === 'sitting') {
+        const { actor } = visit.patient, visitor = visit.patient;
+        waiting.push({ key: `patient:${visit.id}`, kind: 'tooth', top: out => headTop(actor.visual, (visitor.seatTop ?? .5) + (actor.bodyHeight ?? 1.6) * .66 + .12, out) });
+      } else if (visit.state === 'chair-wait') {
+        const doctor = staff.find(person => person.role.job === 'doctor' && person.role.chair === visit.chair);
+        if (doctor) steps.push({ key: `doctor:${visit.chair}`, kind: 'tooth', top: out => headTop(doctor.root, (doctor.bodyHeight ?? 1.75) + .1, out) });
+      } else if (visit.state === 'brush' && !scrubbing() && !toothTaken) {
+        toothTaken = true;
+        steps.push({ key: 'tooth', kind: 'tooth', top: out => headTop(chair.tooth.object, 1.35, out) });
+      } else if (visit.state === 'mirror') {
+        const item = itemOf('mirror', chair);
+        steps.push({ key: `mirror:${visit.chair}`, kind: 'mirror', top: out => { item.group.getWorldPosition(out); out.y += .3; } });
+      } else if (visit.state === 'sticker' && !dispenserTaken) {
+        dispenserTaken = true;
+        steps.push({ key: 'dispenser', kind: 'stickers', top: out => headTop(byId.get('sticker-dispenser').object, 1.7, out) });
+      } else if (visit.state === 'choosing' && !offered) {
+        offered = true;
+        for (const item of furniture.items.filter(entry => entry.kind === 'sticker'))
+          steps.push({ key: item.id, kind: `sticker-${item.data.picture}`, top: out => { item.group.getWorldPosition(out); out.y += .75; } });
+      }
     }
+    return chooseWishes([{ wishes: steps }, { wishes: waiting }], config.maxBubbles);
   }
-  // While the stickers are offered they grow and bob so a child can tap them easily.
-  function updateStickers() {
+  // While the stickers are offered they grow smoothly (and bob) so a child can tap them easily; afterwards they shrink back.
+  function updateStickers(dt) {
     const offer = !!firstIn('choosing');
     for (const item of furniture.items) {
-      if (item.kind === 'sticker') item.group.scale.setScalar(offer ? 1.6 + (reducedMotion() ? 0 : .08 * Math.sin(performance.now() / 250)) : 1);
+      if (item.kind === 'sticker') {
+        const goal = offer ? 1.6 + (reducedMotion() ? 0 : .08 * Math.sin(performance.now() / 250)) : 1;
+        item.scaleNow = reducedMotion() ? goal : (item.scaleNow ?? 1) + (goal - (item.scaleNow ?? 1)) * Math.min(1, dt * 5);
+        item.group.scale.setScalar(item.scaleNow);
+      }
       item.proxy.visible = item.kind !== 'toothbrush' && relevant[item.kind](item);
     }
   }
@@ -540,9 +568,10 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     updateScrub();
     const scrubVisit = flow.visits.find(visit => visit.state === 'scrubbing');
     if (scrubVisit) chairOf(scrubVisit.chair)?.plaque?.set(scrubVisit.progress);
-    updateStickers();
-    updateMarkers(dt);
-    updateMirror();
+    carry.update(dt);
+    holdMirror();
+    updateStickers(dt);
+    bubblePool.update(dt, wishes());
     spill.update(dt);
   }
 
@@ -566,11 +595,14 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     }
     for (const seat of allSeats) seat.occupant = null;
     for (const chair of chairs) { chair.plaque?.dirty(); closeExam(chair); }
-    heldMirror.visible = false;
-    bill.visible = false;
+    payment.reset();
     spill.restoreState(null);
-    showScrub(null, false);
-    for (const chair of chairs) { showMirrorItem(chair, false); const brush = itemOf('toothbrush', chair); if (brush) brush.group.visible = true; }
+    carry.clear();
+    bubblePool.reset();
+    mirrorHolder = null;
+    heldMirror.visible = false;
+    for (const entry of scrubBrushes.values()) { entry.at = false; entry.model.visible = false; }
+    for (const item of furniture.items) { item.group.visible = true; if (item.kind === 'sticker') item.scaleNow = 1; }
   }
 
   return { update, cancel, reset, flow, seats: allSeats, tapTargets: [...patientTargets, ...staffTargets, spill.tapTarget], patientTargets, staffTargets, spill, chairs, staffRoles: staff.map(person => person.role),

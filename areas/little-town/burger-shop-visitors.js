@@ -1,5 +1,10 @@
 import { createServiceFloor } from '../../core/shop/service-floor.js';
-import { createAccessMap, pickInteractionSide } from '../../core/shop/access.js';
+import { pickInteractionSide } from '../../core/shop/access.js';
+import { createShopWalker } from '../../core/shop/walker.js';
+import { createCarry } from '../../core/shop/carry.js';
+import { createBubblePool, chooseWishes } from '../../core/shop/speech-bubbles.js';
+import { createCounterPayment } from '../../core/shop/payment.js';
+import { chooseArrival } from '../../core/shop/arrivals.js';
 import { createServiceProps } from './burger-shop-service-props.js';
 import { burgerLayout } from './burger-shop-layout.js';
 import { burgerShopConfig as config } from './burger-shop-config.js';
@@ -116,31 +121,9 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     }
   }
 
-  // Slow carrying: an item or trash flies along a smooth arc to where it belongs, never jumping.
-  const flights = [];
-  const flightPoint = new THREE.Vector3(), flightEnd = new THREE.Vector3();
-  function fly(model, from, to, onArrive, { arc = .55, seconds = config.carrySeconds } = {}) {
-    scene.add(model);
-    model.position.copy(from);
-    flights.push({ model, from: from.clone(), to, onArrive, arc, seconds: reducedMotion() ? .0001 : seconds, t: 0 });
-  }
-  function updateFlights(dt) {
-    for (let i = flights.length - 1; i >= 0; i--) {
-      const flight = flights[i];
-      flight.t = Math.min(1, flight.t + dt / flight.seconds);
-      const e = flight.t * flight.t * (3 - 2 * flight.t);
-      flight.to(flightEnd);
-      flight.model.position.lerpVectors(flight.from, flightEnd, e);
-      flight.model.position.y += flight.arc * Math.sin(Math.PI * e);
-      flight.progress = e;
-      if (flight.flyingTrash && e > .3) lidHold = lidOpenSeconds;
-      if (flight.t >= 1) {
-        flights.splice(i, 1);
-        scene.remove(flight.model);
-        flight.onArrive();
-      }
-    }
-  }
+  // Slow carrying (core/shop/carry.js): an item or trash flies along a smooth arc to where it belongs, never jumping.
+  const carry = createCarry(THREE, scene, { reducedMotion, seconds: config.carrySeconds });
+  const fly = (...args) => carry.fly(...args);
   const slotWorld = (seat, kind, out) => out.set(seat.sign * slotX, tableTop, menu[kind].slotZ).applyQuaternion(seat.table.object.quaternion).add(seat.table.object.position);
 
   // Tap on a ready item: it goes to the customer who has waited longest for that kind.
@@ -167,8 +150,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     fly(model, from, out => out.copy(bin.object.position).setY(.95), () => {
       floor.clearTrash(target.trashId);
       lidHold = lidOpenSeconds;
-    }, { arc: .8, seconds: config.carrySeconds });
-    flights.at(-1).flyingTrash = true;
+    }, { arc: .8, seconds: config.carrySeconds, onProgress: e => { if (e > .3) lidHold = lidOpenSeconds; } });
   }
   // Items made by the kitchen are bound once the room has built them.
   function bindItems(targets) {
@@ -189,15 +171,6 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   const allPeople = [...staff, ...actors];
   const byCustomer = new Map();
   const solid = () => stations.filter(s => s.object.visible && !walkOver.has(s.id));
-  function accessMap(people = []) {
-    const { minZ, maxZ, maxHalfWidth } = template.arena;
-    return createAccessMap({
-      bounds: { minX: -maxHalfWidth, maxX: maxHalfWidth, minZ, maxZ }, cell: .1, actorRadius: .26,
-      doors: [{ x: doorPoint.x, z: doorPoint.z }],
-      obstacles: () => [...solid().map(({ id, object, footprint }) =>
-        ({ id, x: object.position.x, z: object.position.z, halfX: footprint.halfX, halfZ: footprint.halfZ, angle: object.rotation.y })), ...people],
-    }).analyze();
-  }
   function seatSpots(seat) {
     return seat.approaches.map(([x, z]) => new THREE.Vector3(x, 0, z).applyQuaternion(seat.table.object.quaternion).add(seat.table.object.position));
   }
@@ -205,42 +178,9 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     return new THREE.Vector3(seat.local, 0, 0).applyQuaternion(seat.table.object.quaternion).add(seat.table.object.position);
   }
 
-  // Scripted walking: through the doorway and along routes found on the fine access grid, so a visitor
-  // can use any gap the grid says is wide enough (the room navigator needs wider lanes). `points` are walked in order.
-  // While a visitor walks by script it takes no space in the collision registry, so it can neither bump a
-  // seated visitor out of the chair nor be pushed around; it takes its space back when the walk ends.
-  function walkPath(visitor, points, then) {
-    placement.unregister(visitor.actor.root);
-    visitor.walk = { points: [...points], then };
-  }
-  function walkTo(visitor, point, then) { walkPath(visitor, [point], then); }
-  function stepWalk(visitor, dt) {
-    const { actor, walk } = visitor;
-    const p = actor.root.position;
-    let budget = actor.speed * 1.15 * dt;
-    while (walk.points.length && budget > 1e-9) {
-      const target = walk.points[0];
-      const dx = target.x - p.x, dz = target.z - p.z, distance = Math.hypot(dx, dz);
-      const step = Math.min(distance, budget);
-      if (distance > 1e-6) {
-        p.x += dx / distance * step;
-        p.z += dz / distance * step;
-        actor.root.rotation.y = Math.atan2(dx, dz);
-        actor.extraTravel = (actor.extraTravel || 0) + step;
-      }
-      budget -= step;
-      if (step >= distance - 1e-6) walk.points.shift();
-    }
-    if (!walk.points.length) { visitor.walk = null; placement.register(actor.root, actor.radius); walk.then(); }
-  }
-  // Shortest route from where the visitor stands to the nearest of `spots` ({x, z} world points).
-  // Other people standing in the room count as obstacles, so nobody walks through (and bumps) a seated visitor.
-  function routeTo(visitor, spots) {
-    const people = allPeople.filter(person => person !== visitor.actor && person.root.visible)
-      .map((person, i) => ({ id: 'person-' + i, x: person.root.position.x, z: person.root.position.z, radius: (person.radius ?? .26) + .2 }));
-    // Prefer a route that keeps clear of people; walkers take no collision space, so passing close is a fallback.
-    return accessMap(people).route(visitor.actor.root.position, spots) ?? accessMap().route(visitor.actor.root.position, spots);
-  }
+  // Scripted walking (core/shop/walker.js): through the doorway and along routes found on the fine access grid.
+  const walker = createShopWalker(THREE, { template, placement, solid, doorPoint, people: () => allPeople });
+  const { accessMap, routeTo, walkPath, walkTo, stepWalk } = walker;
 
   function arrive(visitor, seat, delay = 0) {
     const customer = floor.arrive(visitor.actor.name, { table: seat.table.id, side: seat.side });
@@ -307,42 +247,12 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     visitor.pay = pay && !!cashier;
     if (visitor.pay) payAtCashier(visitor); else leaveRoom(visitor);
   }
-  const bill = new THREE.Mesh(new THREE.BoxGeometry(.16, .012, .09), new THREE.MeshStandardMaterial({ color: 0x76a85a, flatShading: true }));
-  bill.name = 'Payment bill';
-  bill.visible = false;
-  scene.add(bill);
-  const hand = new THREE.Vector3(), billTo = new THREE.Vector3();
-  // The visitor holds a bill out to the cashier: it travels from the hand to the counter top.
-  function showBill(visitor, activity) {
-    const t = activity.time / activity.seconds;
-    bill.visible = t > .25 && t < .8;
-    if (!bill.visible) return;
-    const { root } = visitor.actor;
-    hand.set(0, 1.05, .32).applyAxisAngle(THREE.Object3D.DEFAULT_UP, root.rotation.y).add(root.position);
-    billTo.copy(cashier.object.position).setY(.99);
-    bill.position.lerpVectors(hand, billTo, Math.min(1, (t - .25) / .35));
-    bill.rotation.y = root.rotation.y;
-  }
-  const payOffsets = () => { const z = cashier.footprint.halfZ + .55; return [[0, z], [-.45, z], [.45, z], [0, z + .5]]; };
-  function paySpots() {
-    return payOffsets().map(([x, z]) => new THREE.Vector3(x, 0, z).applyQuaternion(cashier.object.quaternion).add(cashier.object.position));
-  }
-  // Walks to the front of the counter and pays; a busy cashier makes the visitor wait a moment.
-  function payAtCashier(visitor) {
-    visitor.tries++;
-    const give = () => { visitor.pay = false; leaveRoom(visitor); };
-    const route = cashier.object.visible && visitor.tries <= 12 ? routeTo(visitor, paySpots()) : null;
-    if (!route) return give();
-    const offset = payOffsets()[route.index];
-    walkPath(visitor, route.points, () => {
-      const started = engine.requestAction(cashier, {
-        kind: 'pay', names: [visitor.actor.name], approaches: [offset], faceStation: true, seconds: 1.8, manual: true,
-        onUpdate: activity => showBill(visitor, activity),
-        onFinish: () => { bill.visible = false; give(); },
-      }, visitor.actor.name);
-      if (!started) visitor.retry = .6;
-    });
-  }
+  // Paying at the cashier (core/shop/payment.js); a busy cashier makes the visitor wait a moment.
+  const payment = createCounterPayment(THREE, scene, { engine, walker, counter: cashier, seconds: 1.8 });
+  const payAtCashier = visitor => payment.pay(visitor, {
+    give: () => { visitor.pay = false; leaveRoom(visitor); },
+    retry: seconds => { visitor.retry = seconds; },
+  });
   function leaveRoom(visitor) {
     const { actor } = visitor;
     const near = Math.hypot(actor.root.position.x - doorPoint.x, actor.root.position.z - doorPoint.z) < .35;
@@ -403,18 +313,18 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     });
     const pick = list => pickInteractionSide(list, { from: doorPoint }).side;
     // A pair needs two free places and two free chairs, at the same table when possible.
-    if (floor.freeSlots >= 2 && idle.length >= 2 && free.length >= 2 && random() < config.pairChance) {
-      const sameTable = free.filter(s => free.some(o => o !== s && o.seat.table === s.seat.table));
-      const first = pick(sameTable.length ? sameTable : free);
-      const second = pick(free.filter(s => s !== first && (!sameTable.length || s.seat.table === first.seat.table)));
-      if (first && second) {
-        arrive(idle[0], first.seat);
-        arrive(idle[1], second.seat, config.pairDelay);
-        return;
-      }
-    }
-    const side = pick(free);
-    if (side) arrive(idle[Math.floor(random() * idle.length)], side.seat);
+    const arrival = chooseArrival({
+      idle, free, freeSlots: floor.freeSlots, pairChance: config.pairChance, random,
+      pickSeat: list => pick(list)?.seat,
+      pairSeats: list => {
+        const sameTable = list.filter(s => list.some(o => o !== s && o.seat.table === s.seat.table));
+        const first = pick(sameTable.length ? sameTable : list);
+        const second = pick(list.filter(s => s !== first && (!sameTable.length || s.seat.table === first.seat.table)));
+        return first && second ? [first.seat, second.seat] : null;
+      },
+    });
+    if (!arrival) return;
+    arrival.members.forEach((visitor, i) => arrive(visitor, arrival.seats[i], i ? config.pairDelay : 0));
   }
 
   // Picture bubbles ---------------------------------------------------------------------------------
@@ -423,11 +333,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   // trash) and only the best `maxBubbles` are shown, so the shop never gets crowded.
   const itemTargets = [];
   const world = new THREE.Vector3();
-  const pool = Array.from({ length: config.maxBubbles + 2 }, (_, i) => {
-    const bubble = props.bubble(`${name} bubble ${i + 1}`);
-    scene.add(bubble);
-    return { bubble, key: null, kind: null, shown: 0, top: new THREE.Vector3() };
-  });
+  const bubblePool = createBubblePool(THREE, scene, { bubbles: props.bubbles, size: config.maxBubbles + 2, name, reducedMotion });
   const readyItem = kind => itemTargets.find(target => target.kind === kind && target.enabled());
   function wishes() {
     const asking = [], tapping = [];
@@ -449,35 +355,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       if (target?.object.visible) tapping.push({ key: `trash:${dish.id}`, kind: 'trash', rank: 2, order: 0, top: out => { target.object.getWorldPosition(out); out.y += .3; } });
     }
     tapping.sort((a, b) => a.rank - b.rank || a.order - b.order);
-    const chosen = asking.slice(0, config.maxRequestBubbles);
-    for (const wish of tapping) if (chosen.length < config.maxBubbles) chosen.push(wish);
-    return chosen;
-  }
-  function updateBubbles(dt) {
-    const chosen = wishes();
-    for (const entry of pool) if (entry.key && !chosen.some(wish => wish.key === entry.key) && entry.shown <= .01) entry.key = null;
-    for (const wish of chosen) {
-      if (pool.some(entry => entry.key === wish.key)) continue;
-      const free = pool.find(entry => !entry.key);
-      if (free) { free.key = wish.key; free.kind = null; }
-    }
-    const time = performance.now() / 400;
-    pool.forEach((entry, index) => {
-      const wish = chosen.find(candidate => candidate.key === entry.key);
-      if (wish) {
-        if (entry.kind !== wish.kind) { entry.kind = wish.kind; entry.bubble.userData.setKind(wish.kind); }
-        wish.top(entry.top);
-      }
-      const target = wish ? 1 : 0;
-      entry.shown += Math.max(-dt * 6, Math.min(dt * 6, target - entry.shown));
-      if (reducedMotion()) entry.shown = target;
-      entry.bubble.visible = entry.shown > .01;
-      if (!entry.bubble.visible) return;
-      const bob = reducedMotion() ? 0 : Math.sin(time + index) * .03;
-      entry.bubble.position.set(entry.top.x, entry.top.y + props.panel.height / 2 + .17 + bob, entry.top.z);
-      entry.bubble.rotation.x = -.5;
-      entry.bubble.scale.setScalar(.001 + entry.shown);
-    });
+    return chooseWishes([{ wishes: asking, cap: config.maxRequestBubbles }, { wishes: tapping }], config.maxBubbles);
   }
 
   function update(dt, viewer) {
@@ -502,8 +380,8 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
         else if (!activity) depart(visitor);
       }
     }
-    updateFlights(dt);
-    updateBubbles(dt);
+    carry.update(dt);
+    bubblePool.update(dt, wishes());
     updateLid(dt);
     spill.update(dt);
   }
@@ -541,11 +419,12 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     for (const pair of served.values()) for (const model of Object.values(pair)) model.visible = false;
     for (const target of trashTargets.values()) target.object.visible = false;
     spill.restoreState(null);
-    for (const flight of flights.splice(0)) scene.remove(flight.model);
-    for (const entry of pool) { entry.key = null; entry.shown = 0; entry.bubble.visible = false; }
+    carry.clear();
+    bubblePool.reset();
+    payment.reset();
     lidOpen = lidHold = 0;
     if (lid) lid.rotation.x = 0;
   }
 
-  return { update, cancel, reset, floor, seats, bindItems, tapTargets: [...trashTaps, spill.tapTarget], spill, trashTargets, flights };
+  return { update, cancel, reset, floor, seats, bindItems, tapTargets: [...trashTaps, spill.tapTarget], spill, trashTargets, flights: carry.flights };
 }

@@ -1,4 +1,4 @@
-import { createHandGuide } from '../../core/shop/hand-guide.js';
+import { attachTapGuide } from '../../core/shop/hand-guide.js';
 import { happyTeethConfig } from './happy-teeth-config.js';
 
 // Hand guide of Happy Teeth (core/shop/hand-guide.js). The game is tap-only. After a few idle seconds the hand
@@ -34,23 +34,8 @@ export function attachHappyTeethGuide(room) {
     return null;
   }
 
-  const guide = createHandGuide({ source, delay: happyTeethConfig.handGuideDelay });
-  const hint = () => guide.hint;
-  const wrap = (target, name) => {
-    const original = target[name];
-    target[name] = (...args) => { guide.notify(); return original?.apply(target, args); };
-  };
   const marked = [...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind || ['tooth-model', 'sticker-dispenser'].includes(t.id))];
-  for (const target of marked) {
-    target.guideRepeat = () => hint()?.target === target;
-    wrap(target, 'onTap');
-  }
+  const guide = attachTapGuide(room, { source, delay: happyTeethConfig.handGuideDelay, targets: marked });
   flow.subscribe(event => { if (event.type === 'bubble') guide.notify(); });
-
-  const update = room.update;
-  room.update = (dt, viewer) => { update?.(dt, viewer); guide.update(dt); };
-  const reset = room.reset;
-  room.reset = (...args) => { guide.reset(); return reset?.(...args); };
-  room.handGuide = guide;
   return room;
 }
