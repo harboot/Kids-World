@@ -99,3 +99,25 @@ test('invalid access setups throw', () => {
   assert.throws(() => createAccessMap({ bounds: room, cell: 0, doors: [{ x: 0, z: 0 }] }), TypeError);
   assert.throws(() => createAccessMap({ bounds: { minX: 0, maxX: 1000, minZ: 0, maxZ: 1000 }, doors: [{ x: 0, z: 0 }] }), RangeError);
 });
+
+test('route finds a walkable path through a gap, picks the nearest goal and refuses blocked goals', () => {
+  const map = createAccessMap({
+    bounds: { minX: -4, maxX: 4, minZ: -3, maxZ: 3 }, cell: .1, actorRadius: .26, doors: [{ x: -3.5, z: 0 }],
+    // A wall at x = 0 with a gap only 0.6 wide at z in [-0.3, 0.3].
+    obstacles: () => [{ id: 'upper', x: 0, z: 1.8, halfX: .1, halfZ: 1.5 }, { id: 'lower', x: 0, z: -1.8, halfX: .1, halfZ: 1.5 }],
+  }).analyze();
+  const route = map.route({ x: -3.5, z: 0 }, [{ x: 3, z: 2 }, { x: 3, z: -.2 }]);
+  assert.ok(route, 'a path exists through the 0.6 gap');
+  assert.equal(route.index, 1, 'the nearer goal wins');
+  assert.deepEqual(route.points.at(-1), { x: 3, z: -.2 });
+  const line = [{ x: -3.5, z: 0 }, ...route.points];
+  const crossing = line.slice(1).map((b, i) => [line[i], b]).find(([a, b]) => a.x < 0 && b.x >= 0);
+  const z = crossing[0].z + (crossing[1].z - crossing[0].z) * (0 - crossing[0].x) / (crossing[1].x - crossing[0].x);
+  assert.ok(Math.abs(z) < .35, 'passes through the gap, z=' + z);
+  assert.equal(map.route({ x: -3.5, z: 0 }, [{ x: 0, z: 1.8 }]), null, 'inside an obstacle');
+  const closed = createAccessMap({
+    bounds: { minX: -4, maxX: 4, minZ: -3, maxZ: 3 }, cell: .1, actorRadius: .26, doors: [{ x: -3.5, z: 0 }],
+    obstacles: () => [{ id: 'full', x: 0, z: 0, halfX: .1, halfZ: 3 }],
+  }).analyze();
+  assert.equal(closed.route({ x: -3.5, z: 0 }, [{ x: 3, z: 0 }]), null);
+});

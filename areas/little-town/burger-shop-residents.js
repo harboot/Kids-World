@@ -69,7 +69,7 @@ export function createBurgerShopResidents(THREE, { scene, template, placement, s
 
   // Visitors: the whole visit loop (arrivals, seats, bubbles, serving, trash) lives in burger-shop-visitors.js.
   const visits = createBurgerShopVisitors(THREE, {
-    scene, sceneId: template.config.id, engine, template, placement, stations, actors: visitorActors, doorPoint, random: rand, reducedMotion,
+    scene, sceneId: template.config.id, engine, template, placement, stations, actors: visitorActors, staff: staffActors, doorPoint, random: rand, reducedMotion,
   });
 
   return {

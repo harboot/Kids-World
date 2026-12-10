@@ -19,14 +19,21 @@ import { createFloorSpill } from '../../core/room/floor-spill.js';
 // Produced items come from the production side as normal drag targets with
 // {kind: 'burger' | 'drink', consume()}; this module only owns the table drop zones.
 const walkOver = new Set(['floor-mat']);
-const sit = { seat: .43, seatSide: .78, seatZ: 0 };
+const sitAction = { seat: .43, seatSide: .78, seatZ: 0 };
 const tableTop = .72;
 const slotX = .2;                                  // distance from the table center toward the customer
 const lidOpenSeconds = 1;                          // the lid stays open this long after the trash is released or moved away
 const lidOpenAngle = 1.9;
 const exitDistance = 1.6;                          // how far past the door wall visitors walk before they vanish
 
-export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, template, placement, stations, actors, doorPoint, random, reducedMotion = () => false, name = 'Burger Shop' }) {
+// Local approach spots (x, z) for a chair at the table's `sign` side: behind it, around it, and by the table.
+function approachOffsets(sign, { halfX }) {
+  const chair = sign * (halfX - .21), behind = sign * (halfX + .4);
+  return [[behind, 0], [behind, .55], [behind, -.55], [chair, .8], [chair, -.8], [sign * (halfX + .1), 1.05], [sign * (halfX + .1), -1.05],
+    [sign * .45, .95], [sign * .45, -.95], [sign * .45, 0]];
+}
+
+export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, template, placement, stations, actors, staff = [], doorPoint, random, reducedMotion = () => false, name = 'Burger Shop' }) {
   const props = createServiceProps(THREE, scene);
   const byId = new Map(stations.map(station => [station.id, station]));
   const tables = stations.filter(station => station.id.startsWith('table-set'));
@@ -48,6 +55,9 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     object.name = `${name} seat ${table.id}:${side}`;
     scene.add(object);
     const seat = {
+      // Spots to walk to before sitting: behind the chair, beside it, and in front of it by the table,
+      // all on the chair's side of the table so the seat is the same wherever the visitor comes from.
+      approaches: approachOffsets(sign, table.footprint),
       id: `${table.id}:${side}`, table, side, sign, object, footprint: table.footprint,
       local: sign * (table.footprint.halfX + .4), available: () => table.object.visible && table.available(),
     };
@@ -141,35 +151,60 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       exit: { id: `burger-door-${index}`, object: exit, footprint: { halfX: .1, halfZ: .1 }, available: () => true },
     };
   });
+  const allPeople = [...staff, ...actors];
   const byCustomer = new Map();
   const solid = () => stations.filter(s => s.object.visible && !walkOver.has(s.id));
-  function accessMap() {
+  function accessMap(people = []) {
     const { minZ, maxZ, maxHalfWidth } = template.arena;
     return createAccessMap({
       bounds: { minX: -maxHalfWidth, maxX: maxHalfWidth, minZ, maxZ }, cell: .1, actorRadius: .26,
       doors: [{ x: doorPoint.x, z: doorPoint.z }],
-      obstacles: () => solid().map(({ id, object, footprint }) =>
-        ({ id, x: object.position.x, z: object.position.z, halfX: footprint.halfX, halfZ: footprint.halfZ, angle: object.rotation.y })),
+      obstacles: () => [...solid().map(({ id, object, footprint }) =>
+        ({ id, x: object.position.x, z: object.position.z, halfX: footprint.halfX, halfZ: footprint.halfZ, angle: object.rotation.y })), ...people],
     }).analyze();
+  }
+  function seatSpots(seat) {
+    return seat.approaches.map(([x, z]) => new THREE.Vector3(x, 0, z).applyQuaternion(seat.table.object.quaternion).add(seat.table.object.position));
   }
   function seatPoint(seat) {
     return new THREE.Vector3(seat.local, 0, 0).applyQuaternion(seat.table.object.quaternion).add(seat.table.object.position);
   }
 
-  // Scripted walking for the stretch outside the room (the room navigator stays inside the walls).
-  function walkTo(visitor, point, then) { visitor.walk = { point, then }; }
+  // Scripted walking: through the doorway and along routes found on the fine access grid, so a visitor
+  // can use any gap the grid says is wide enough (the room navigator needs wider lanes). `points` are walked in order.
+  // While a visitor walks by script it takes no space in the collision registry, so it can neither bump a
+  // seated visitor out of the chair nor be pushed around; it takes its space back when the walk ends.
+  function walkPath(visitor, points, then) {
+    placement.unregister(visitor.actor.root);
+    visitor.walk = { points: [...points], then };
+  }
+  function walkTo(visitor, point, then) { walkPath(visitor, [point], then); }
   function stepWalk(visitor, dt) {
     const { actor, walk } = visitor;
     const p = actor.root.position;
-    const dx = walk.point.x - p.x, dz = walk.point.z - p.z, distance = Math.hypot(dx, dz);
-    const step = Math.min(distance, actor.speed * 1.15 * dt);
-    if (distance > 1e-6) {
-      p.x += dx / distance * step;
-      p.z += dz / distance * step;
-      actor.root.rotation.y = Math.atan2(dx, dz);
-      actor.extraTravel = (actor.extraTravel || 0) + step;
+    let budget = actor.speed * 1.15 * dt;
+    while (walk.points.length && budget > 1e-9) {
+      const target = walk.points[0];
+      const dx = target.x - p.x, dz = target.z - p.z, distance = Math.hypot(dx, dz);
+      const step = Math.min(distance, budget);
+      if (distance > 1e-6) {
+        p.x += dx / distance * step;
+        p.z += dz / distance * step;
+        actor.root.rotation.y = Math.atan2(dx, dz);
+        actor.extraTravel = (actor.extraTravel || 0) + step;
+      }
+      budget -= step;
+      if (step >= distance - 1e-6) walk.points.shift();
     }
-    if (step >= distance - 1e-6) { visitor.walk = null; walk.then(); }
+    if (!walk.points.length) { visitor.walk = null; placement.register(actor.root, actor.radius); walk.then(); }
+  }
+  // Shortest route from where the visitor stands to the nearest of `spots` ({x, z} world points).
+  // Other people standing in the room count as obstacles, so nobody walks through (and bumps) a seated visitor.
+  function routeTo(visitor, spots) {
+    const people = allPeople.filter(person => person !== visitor.actor && person.root.visible)
+      .map((person, i) => ({ id: 'person-' + i, x: person.root.position.x, z: person.root.position.z, radius: (person.radius ?? .26) + .2 }));
+    // Prefer a route that keeps clear of people; walkers take no collision space, so passing close is a fallback.
+    return accessMap(people).route(visitor.actor.root.position, spots) ?? accessMap().route(visitor.actor.root.position, spots);
   }
 
   function arrive(visitor, seat, delay = 0) {
@@ -193,17 +228,34 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     actor.root.visible = true;
     walkTo(visitor, doorPoint, () => takeSeat(visitor));
   }
+  // Walks to the chair by the shortest route to any spot around it (behind, beside, in front), then sits.
   function takeSeat(visitor) {
+    const { seat } = visitor;
+    visitor.failed ??= new Set();
+    const open = seatSpots(seat).map((point, index) => ({ point, index })).filter(({ index }) => !visitor.failed.has(index));
+    const route = seat.available() && open.length ? routeTo(visitor, open.map(({ point }) => point)) : null;
+    if (!route) {
+      if (++visitor.tries > 6) { visitor.failed.clear(); depart(visitor); return; }
+      visitor.failed.clear();
+      visitor.status = 'door-wait';
+      visitor.retry = .6;
+      return;
+    }
+    visitor.status = 'to-seat';
+    const chosen = open[route.index].index;
+    walkPath(visitor, route.points, () => sit(visitor, chosen));
+  }
+  function sit(visitor, spot) {
     const { actor, seat, customer } = visitor;
     const started = seat.available() && engine.requestAction(seat, {
-      kind: 'sit', names: [actor.name], approaches: [[seat.local, 0]], ...sit, faceStation: true,
+      kind: 'sit', names: [actor.name], approaches: [seat.approaches[spot]], ...sitAction, faceStation: true,
       seconds: Infinity, manual: true,
       onUpdate: activity => { activity.eating = customer.state === 'eating'; },
     }, actor.name);
-    if (started) { visitor.status = 'to-seat'; return; }
-    if (++visitor.tries > 6) { depart(visitor); return; }
+    if (started) return;
+    visitor.failed.add(spot);
     visitor.status = 'door-wait';
-    visitor.retry = .6;
+    visitor.retry = .2;
   }
   // The visitor stops needing the seat: bubble off, leave through the door, vanish outside.
   function depart(visitor, { pay = false } = {}) {
@@ -236,32 +288,36 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     bill.position.lerpVectors(hand, billTo, Math.min(1, (t - .25) / .35));
     bill.rotation.y = root.rotation.y;
   }
+  const payOffsets = () => { const z = cashier.footprint.halfZ + .55; return [[0, z], [-.45, z], [.45, z], [0, z + .5]]; };
+  function paySpots() {
+    return payOffsets().map(([x, z]) => new THREE.Vector3(x, 0, z).applyQuaternion(cashier.object.quaternion).add(cashier.object.position));
+  }
+  // Walks to the front of the counter and pays; a busy cashier makes the visitor wait a moment.
   function payAtCashier(visitor) {
-    const { actor } = visitor;
-    const z = cashier.footprint.halfZ + .55;
-    const started = cashier.object.visible && engine.requestAction(cashier, {
-      kind: 'pay', names: [actor.name], approaches: [[0, z], [-.45, z], [.45, z]], faceStation: true, seconds: 1.8, manual: true,
-      onUpdate: activity => showBill(visitor, activity),
-      onFinish: () => { bill.visible = false; visitor.pay = false; leaveRoom(visitor); },
-    }, actor.name);
     visitor.tries++;
-    if (started) return;
-    visitor.retry = .5;
-    // Cashier busy or unreachable for a long time: skip paying and just leave.
-    if (visitor.tries > 12 || !cashier.object.visible) { visitor.pay = false; leaveRoom(visitor); }
+    const give = () => { visitor.pay = false; leaveRoom(visitor); };
+    const route = cashier.object.visible && visitor.tries <= 12 ? routeTo(visitor, paySpots()) : null;
+    if (!route) return give();
+    const offset = payOffsets()[route.index];
+    walkPath(visitor, route.points, () => {
+      const started = engine.requestAction(cashier, {
+        kind: 'pay', names: [visitor.actor.name], approaches: [offset], faceStation: true, seconds: 1.8, manual: true,
+        onUpdate: activity => showBill(visitor, activity),
+        onFinish: () => { bill.visible = false; give(); },
+      }, visitor.actor.name);
+      if (!started) visitor.retry = .6;
+    });
   }
   function leaveRoom(visitor) {
     const { actor } = visitor;
     const near = Math.hypot(actor.root.position.x - doorPoint.x, actor.root.position.z - doorPoint.z) < .35;
     if (near) return walkOut(visitor);
-    const started = engine.requestAction(visitor.exit, {
-      kind: 'leave', names: [actor.name], approaches: [[0, 0]], seconds: .05, manual: true,
-      onFinish: () => walkOut(visitor),
-    }, actor.name);
+    const route = routeTo(visitor, [doorPoint]);
     visitor.tries++;
-    if (!started) visitor.retry = .5;
-    if (!started && visitor.tries > 5) {
-      // Stuck: go straight to the door.
+    if (route) return walkPath(visitor, route.points, () => walkOut(visitor));
+    visitor.retry = .5;
+    if (visitor.tries > 8) {
+      // Walled in: step out at the door rather than stay forever.
       actor.root.position.copy(doorPoint);
       walkOut(visitor);
     }
@@ -305,9 +361,11 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     if (!idle.length) return;
     const map = accessMap();
     if (!map.doorOpen) return;
-    const free = seats.flatMap(seat => seat.available() && !floor.dirty(seat.table.id) && !floor.occupied(seat.table.id, seat.side)
-      ? [{ ...seatPoint(seat), id: seat.id, seat, priority: Math.floor(random() * 3) }] : [])
-      .filter(s => map.reached(s.x, s.z));
+    const free = seats.flatMap(seat => {
+      if (!seat.available() || floor.dirty(seat.table.id) || floor.occupied(seat.table.id, seat.side)) return [];
+      const spot = seatSpots(seat).find(point => map.reached(point.x, point.z));
+      return spot ? [{ x: spot.x, z: spot.z, id: seat.id, seat, priority: Math.floor(random() * 3) }] : [];
+    });
     const pick = list => pickInteractionSide(list, { from: doorPoint }).side;
     // A pair needs two free places and two free chairs, at the same table when possible.
     if (floor.freeSlots >= 2 && idle.length >= 2 && free.length >= 2 && random() < config.pairChance) {
@@ -408,6 +466,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     floor.reset();
     byCustomer.clear();
     for (const visitor of visitors) {
+      if (visitor.walk) placement.register(visitor.actor.root, visitor.actor.radius);
       visitor.walk = null; visitor.startIn = 0; visitor.customer = visitor.seat = null; visitor.status = 'away'; visitor.shown = 0;
       visitor.bubble.visible = false;
       visitor.actor.root.visible = false;
