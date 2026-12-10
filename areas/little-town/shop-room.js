@@ -4,23 +4,35 @@ import { setupSceneLighting } from '../../core/scene-lighting.js';
 // Shared Little Town shell: a wide room with the left, back and right walls visible and the
 // front open. The camera sits on the room's center axis, above the furniture and looking slightly
 // down, and keeps this pose through decorating and (later) service.
-export const shopLayout = { width: 10.4, depth: 6, windowX: -2.2, doorZ: 1.5 };
+// The shared room is the Burger Shop size: a fast-food restaurant needs the most space, so the
+// other shops use the same room, camera and wall decoration area for a consistent look.
+export const shopLayout = { width: 13, depth: 7.2, windowX: 0, doorZ: 2.0 };
 
 export const shopCamera = {
-  position: [0, 6.6, 10.4],
-  target: [0, 0.75, -0.2],
-  framing: { verticalFov: 47, minVerticalFov: 47, fitNarrow: true, photoMagnification: 1.2 },
+  position: [0, 6.62, 10.04],
+  target: [0, 0.7, -0.2],
+  // About 30 degrees down, dollied in so the back wall and back floor stay in view while the front corners crop.
+  framing: { verticalFov: 40, minVerticalFov: 40, fitNarrow: true, photoMagnification: 1.2 },
 };
 
 // Offset keeps the introduction on the center axis: it dollies in from above the same target.
 export const shopIntro = { duration: 5, cameraOffset: [0, 1.1, 1.9] };
+
+export const shopRoomLook = {
+  windowless: true,
+  // Soft, low-contrast checker pairs the player can cycle by tapping the floor; the first is the default.
+  floorTiles: [[0xefe5d2, 0xe4d7bf], [0xe6e9de, 0xd8ded0], [0xe5e9ec, 0xd6dde2], [0xf0e3dd, 0xe4d2ca], [0xe9e6e1, 0xd9d5ce]],
+};
+
+// One large wall area for all movable decor: the upper part of the left, back and right walls.
+export const shopWallArea = { width: shopLayout.width, depth: shopLayout.depth, minY: 1.25, maxY: 2.8, doorZ: shopLayout.doorZ, doorTop: 2.62 };
 
 export function wallPlanes({ width, depth }) {
   return { planeX: -width / 2 + 0.01, planeZ: -depth / 2 + 0.01 };
 }
 
 export function createShopRoom(context, { id, title, name, wallPalette, floorPalette, createWalls, createFurniture, first, createResidents,
-  layout = shopLayout, camera = shopCamera, roomExtras = {}, decorate }) {
+  layout = shopLayout, camera = shopCamera, roomExtras = shopRoomLook, decorate }) {
   const { THREE, scene } = context;
   setupSceneLighting(THREE, scene, {
     sky: 0xf6dcc3,

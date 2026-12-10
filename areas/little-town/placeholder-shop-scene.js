@@ -1,7 +1,7 @@
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
 import { createWallMount } from '../../core/room/wall-mount.js';
 import { metadata } from './metadata.js';
-import { createShopRoom, shopLayout, wallPlanes } from './shop-room.js';
+import { createShopRoom, shopLayout, shopWallArea, wallPlanes } from './shop-room.js';
 
 const palettes = {
   'happy-teeth': { wall: [0xcfe6ee, 0xe8f2f4], floor: [0xe6dccb, 0xdcd1bd] },
@@ -16,18 +16,16 @@ export function createPlaceholderShopScene(context, id) {
   const { wall, floor } = palettes[id];
   return createShopRoom(context, {
     id, title, name: title + ' shell', wallPalette: wall, floorPalette: floor,
-    createWalls(THREE, { scene, sceneId, windowAssembly, doorAssembly, toggleCurtains, toggleDoor, thickGuide }) {
-      const { mount, complete } = createWallMount(THREE, { scene, sceneId, thickGuide, ...wallPlanes(shopLayout) });
+    createWalls(THREE, { scene, sceneId, doorAssembly, toggleDoor, thickGuide }) {
+      const { mount, complete } = createWallMount(THREE, { scene, sceneId, thickGuide, shared: shopWallArea, ...wallPlanes(shopLayout) });
       const fit = (root, assembly) => { assembly.position.sub(root.position); root.add(assembly); };
       mount({ id: 'door', name: 'Door', side: true, horizontal: shopLayout.doorZ, height: 1.22, span: 0.73,
         vertical: 1.24, fixed: true, build(root) { fit(root, doorAssembly); return toggleDoor; } });
-      mount({ id: 'curtains', name: 'Window and curtains', horizontal: shopLayout.windowX, height: 1.92,
-        span: 1.48, vertical: 0.89, fixed: true, build(root) { fit(root, windowAssembly); return toggleCurtains; } });
       return complete();
     },
     createFurniture(THREE, options) {
       return createFurniturePlacement(THREE, options).complete();
     },
-    first: ['door', 'curtains'],
+    first: ['door'],
   });
 }
