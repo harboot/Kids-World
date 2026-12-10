@@ -17,8 +17,8 @@ export const beautySalonConfig = {
   rinseSeconds: 2.8,          // the water runs and the foam shrinks away
   combSeconds: 3.6,           // the hairdresser combs until the hair is tidy
   styleSeconds: 3.4,          // the accessory flies to the hair (carrySeconds) and the new style shows for a moment
-  mirrorSeconds: 4.4,         // the chair swivels to the mirror, the customer looks and smiles
-  finishSeconds: 2.6,         // the chair swivels back (slowly) before the customer stands up
+  mirrorSeconds: 4.4,         // the customer poses at the styling mirror
+  finishSeconds: 1.2,         // back in the chair, a moment before the customer stands up
   paySeconds: 1.8,            // short pay animation at the reception desk
   messyHair: .16,             // how much the hair puffs up after the wash (0 = not at all); the comb smooths it
   sitSeconds: .9,             // sitting down: the body glides onto the seat and the legs bend this slowly
