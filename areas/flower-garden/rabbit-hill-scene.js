@@ -3,7 +3,7 @@ import { createMeadowTreeGeometries, buildMeadowTree, meadowTreeTrunkRadius } fr
 import { addGroup } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { addRabbits } from './garden-rabbits.js';
-import { createGardenBatcher } from './garden-batches.js';
+import { createInstanceBatcher } from '../../core/objects/instance-batcher.js';
 import { addRabbitHillApples } from './rabbit-hill-apples.js';
 import { addRabbitHillLife } from './rabbit-hill-life.js';
 import { buildRabbitHillTerrain, addRabbitHillTrail } from './rabbit-hill-terrain.js';
@@ -25,7 +25,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const {box,facet,round,matte,mesh}=createSceneKit(THREE,scene);
   const { ground, terrainMesh } = buildRabbitHillTerrain(THREE,{scene,mesh,round,matte});
   const rand=seededRandom(1847);
-  const batchParts=createGardenBatcher(THREE);
+  const batchParts=createInstanceBatcher(THREE);
   const template=createSceneTemplate({id:'rabbit-hill',title:'Rabbit Hill',renderScene:scene,ground,preset:'wide-outdoor',position:[0,5.4,12],target:[0,1.6,-1.7],framing:{verticalFov:48,minVerticalFov:44,fitNarrow:true,photoMagnification:1.2},arena:{minZ:-12,maxHalfWidth:17,perspectiveOriginZ:12,taper:.72}});
   const {constrainPosition}=template;
   const placement=createObjectPlacement(THREE,constrainPosition);
