@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runner Boy — high-poly model test</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; font-family: system-ui, sans-serif; color: #2b2f3a;
+      background: radial-gradient(ellipse at 50% 38%, #fbf6ee 0%, #e6dfd4 55%, #cfc7ba 100%); }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    .panel { position: fixed; left: 12px; top: 12px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.78);
+      backdrop-filter: blur(8px); box-shadow: 0 4px 18px rgba(60,40,20,.15); font-size: 13px; line-height: 1.4; max-width: 260px; }
+    h1 { font-size: 15px; margin: 0 0 6px; }
+    .row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    button { font: inherit; padding: 5px 12px; border-radius: 999px; border: 0; background: #e58a3d; color: #fff; font-weight: 600; cursor: pointer; }
+    label { display: flex; align-items: center; gap: 4px; }
+    input[type=range] { width: 110px; }
+    .stats { position: fixed; right: 12px; bottom: 10px; font-size: 12px; opacity: .75; text-align: right; }
+    #msg { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; }
+  </style>
+</head>
+<body>
+  <canvas id="view" aria-label="Running boy 3D model"></canvas>
+  <div class="panel">
+    <h1>Runner Boy <span style="font-weight:400;opacity:.7">· high-poly test</span></h1>
+    <div class="row"><button id="toggle" type="button">Pause</button>
+      <label>Speed <input id="speed" type="range" min=".2" max="1.6" step=".05" value="1"></label></div>
+    <div class="row"><label><input id="wire" type="checkbox"> Wireframe</label>
+      <label><input id="spin" type="checkbox"> Auto-rotate</label></div>
+    <div class="row" style="opacity:.7">Drag to orbit · scroll / pinch to zoom</div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div id="msg"></div>
+  <script type="module">
+    import * as THREE from './vendor/three.module.min.js';
+    import { createRunnerBoy } from './test-boy.js';
+
+    const params = new URLSearchParams(location.search);
+    // Phones default to a lighter tessellation; pass ?q=1 (or higher) to force full detail.
+    const quality = Math.min(1.5, Math.max(.3, Number(params.get('q')) || (matchMedia('(pointer: coarse)').matches ? .7 : 1)));
+    const canvas = document.getElementById('view');
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: params.has('shot') }); }
+    catch { const m = document.getElementById('msg'); m.style.display = 'grid'; m.textContent = 'WebGL is not available in this browser.'; throw new Error('No WebGL'); }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    renderer.setClearAlpha(0);
+
+    const scene = new THREE.Scene();
+    // Soft studio environment for reflections and fill light.
+    {
+      const env = new THREE.Scene(), sky = new THREE.SphereGeometry(10, 32, 16), col = [], p = sky.attributes.position;
+      for (let i = 0; i < p.count; i++) { const t = (p.getY(i) / 10 + 1) / 2, c = new THREE.Color().lerpColors(new THREE.Color(0xa88f78), new THREE.Color(0xeaf3ff), t); col.push(c.r, c.g, c.b); }
+      sky.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      env.add(new THREE.Mesh(sky, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+      for (const [x, y, z, s] of [[5, 6, 4, 4], [-6, 3, -2, 3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 1, 0); m.material.color.setScalar(6); env.add(m); }
+      const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, .04).texture; scene.environmentIntensity = .6; pm.dispose();
+    }
+    scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x8a7664, .7));
+    const key = new THREE.DirectionalLight(0xfff0dc, 2.6); key.position.set(2.6, 4.2, 3.4); key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 2.2, bottom: -1, near: 1, far: 12 });
+    key.shadow.bias = -.0004; key.shadow.normalBias = .01; scene.add(key);
+    const rim = new THREE.DirectionalLight(0xbcd6ff, 1.5); rim.position.set(-3, 2.6, -3.4); scene.add(rim);
+
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 64), new THREE.ShadowMaterial({ opacity: .26 }));
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.93, .95, 96), new THREE.MeshBasicMaterial({ color: 0xe58a3d, transparent: true, opacity: .5 }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = .002; scene.add(ring);
+
+    const boy = createRunnerBoy({ quality }); scene.add(boy.root);
+    const stats = document.getElementById('stats');
+
+    // Orbit camera (pointer drag, wheel, pinch).
+    const cam = new THREE.PerspectiveCamera(32, 1, .05, 60), target = new THREE.Vector3(0, Number(params.get('ty') ?? .82), 0);
+    let az = Number(params.get('az') ?? .62), pol = Number(params.get('pol') ?? 1.38), dist = Number(params.get('d') ?? 3.9);
+    const pointers = new Map(); let pinch = 0;
+    canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); });
+    canvas.addEventListener('pointerup', e => { pointers.delete(e.pointerId); pinch = 0; });
+    canvas.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); pinch = 0; });
+    canvas.addEventListener('pointermove', e => {
+      const prev = pointers.get(e.pointerId); if (!prev) return;
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pointers.size === 1) { az -= (e.clientX - prev[0]) * .008; pol = Math.min(1.75, Math.max(.35, pol - (e.clientY - prev[1]) * .006)); }
+      else if (pointers.size === 2) { const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) dist = Math.min(8, Math.max(1.4, dist * pinch / d)); pinch = d; }
+    });
+    canvas.addEventListener('wheel', e => { e.preventDefault(); dist = Math.min(8, Math.max(1.4, dist * Math.exp(e.deltaY * .001))); }, { passive: false });
+
+    let playing = !params.has('pause'), speed = 1, time = Number(params.get('t') ?? 0), last = performance.now(), fps = 0, frames = 0, fpsClock = last;
+    const toggle = document.getElementById('toggle'), speedInput = document.getElementById('speed'), wire = document.getElementById('wire'), spin = document.getElementById('spin');
+    toggle.textContent = playing ? 'Pause' : 'Play';
+    toggle.onclick = () => { playing = !playing; toggle.textContent = playing ? 'Pause' : 'Play'; };
+    speedInput.oninput = () => { speed = Number(speedInput.value); };
+    wire.onchange = () => boy.root.traverse(o => { if (o.isMesh) o.material.wireframe = wire.checked; });
+    if (params.has('wire')) { wire.checked = true; wire.onchange(); }
+
+    function resize() {
+      const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h;
+      // Keep the whole figure in frame on narrow portrait screens.
+      cam.fov = w / h < .9 ? 32 / Math.max(.55, w / h) : 32; cam.updateProjectionMatrix();
+    }
+    addEventListener('resize', resize); resize();
+
+    function frame(now) {
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (playing) time += dt * speed;
+      if (spin.checked) az += dt * .5;
+      boy.pose(time);
+      cam.position.set(target.x + dist * Math.sin(pol) * Math.sin(az), target.y + dist * Math.cos(pol), target.z + dist * Math.sin(pol) * Math.cos(az));
+      cam.lookAt(target); renderer.render(scene, cam);
+      frames++; if (now - fpsClock > 700) { fps = frames * 1000 / (now - fpsClock); frames = 0; fpsClock = now; }
+      stats.textContent = `${boy.triangles.toLocaleString()} triangles · ${fps.toFixed(0)} fps · q=${quality}`;
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    window.__ready = true;
+  </script>
+</body>
+</html>
