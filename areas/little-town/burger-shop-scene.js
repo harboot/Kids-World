@@ -19,5 +19,7 @@ export function createBurgerShopScene(context) {
     createResidents: createBurgerShopResidents,
     first: ['door'],
   });
+  // The kitchen's items are tap targets; the visitors module decides where a tapped item goes.
+  room.residents?.visits.bindItems(room.tapTargets.filter(target => target.kind));
   return attachBurgerShopGuide(room);
 }

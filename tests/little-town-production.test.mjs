@@ -2,9 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createObjectQueue } from '../core/object-queue.js';
-import { createDragDrop } from '../core/drag-drop.js';
 import { createBurgerShopScene } from '../areas/little-town/burger-shop-scene.js';
-import { createBurgerModel, createCupModel, createFriesModel, setDragOnTop, drinkShelves } from '../areas/little-town/burger-shop-food.js';
+import { createBurgerModel, createCupModel, createFriesModel, drinkShelves } from '../areas/little-town/burger-shop-food.js';
 import { createSceneKit } from '../core/scene-kit.js';
 import { burgerShopConfig } from '../areas/little-town/burger-shop-config.js';
 
@@ -17,7 +16,7 @@ function furnished(reducedMotion = () => false, { auto = false } = {}) {
   const group = scene.getObjectByName('Burger Shop Residents');
   const run = (seconds, dt = 0.05) => { for (let t = 0; t < seconds; t += dt) room.update(dt, undefined); };
   const tap = id => room.tapTargets.find(target => target.id === id).onTap();
-  const items = kind => room.dragTargets.filter(target => target.kind === kind);
+  const items = kind => room.tapTargets.filter(target => target.kind === kind);
   const ready = kind => items(kind).filter(target => target.object.visible && target.enabled());
   const target = id => room.dragTargets.find(entry => entry.id === id);
   return { scene, room, group, run, tap, items, ready, target };
@@ -68,7 +67,7 @@ test('a full line is refused with a small head shake and no penalty', () => {
   assert.equal(ready('burger').length, 3);
 });
 
-test('items can be dragged, consume() frees the slot and the next tap refills it', () => {
+test('items are tap targets, consume() frees the slot and the next tap refills it', () => {
   const { run, tap, items, ready } = furnished();
   tap('grill-prep'); tap('grill-prep'); tap('grill-prep'); run(3.5);
   const [first] = ready('burger');
@@ -84,34 +83,15 @@ test('items can be dragged, consume() frees the slot and the next tap refills it
   assert.ok(items('burger').every(entry => entry.object.visible));
 });
 
-test('a real drag picks the item, not its furniture, and an unaccepted drop returns it to its slot', () => {
-  const { room, run, tap, ready, target } = furnished();
+test('a tap on an item nobody wants only wiggles it and it stays ready', () => {
+  const { run, tap, ready } = furnished();
   tap('grill-prep'); run(3.5);
   const [burger] = ready('burger');
-  const home = burger.object.position.clone();
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-  camera.position.set(...room.config.position); camera.lookAt(...room.config.target); camera.updateMatrixWorld();
-  const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 800 }) };
-  const accepted = [];
-  const dragDrop = createDragDrop(THREE, { canvas, camera, onAccepted: (entry, zone) => accepted.push([entry.id, zone?.id]) });
-  dragDrop.setScene(room.config.id, room.dragTargets, room.dropZones);
-  const screen = point => {
-    const p = point.clone().project(camera);
-    return { clientX: (p.x + 1) * 400, clientY: (1 - p.y) * 400, pointerType: 'mouse' };
-  };
-  const top = burger.object.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.12, 0));
-  dragDrop.prepare(screen(top));
-  assert.equal(dragDrop.move({ ...screen(top), clientX: screen(top).clientX + 40, clientY: screen(top).clientY - 40 }), true);
-  assert.equal(dragDrop.active, true);
-  assert.equal(burger.object.scale.x > 1, true, 'lifted while held');
-  assert.notDeepEqual(burger.object.position.toArray(), home.toArray());
-  dragDrop.finish({ ...screen(top), clientX: 700, clientY: 100 });
-  assert.deepEqual(burger.object.position.toArray(), home.toArray());
-  assert.equal(burger.object.scale.x, 1);
-  assert.deepEqual(accepted, []);
+  burger.onTap();
+  run(0.1);
   assert.ok(burger.enabled(), 'still ready');
-  // The furniture it stands on is still where it was.
-  assert.ok(target('serving-counter').object.position.x > 0);
+  run(1);
+  assert.equal(burger.object.rotation.z, 0, 'settled');
 });
 
 test('with reduced motion items are ready at once', () => {
@@ -189,20 +169,6 @@ test('fries stand on red round plates on the long fries cabinet, bigger than bef
   const kit = createSceneKit(THREE, new THREE.Scene(), { flatShading: true });
   const size = new THREE.Box3().setFromObject(createFriesModel(THREE, kit)).getSize(new THREE.Vector3());
   assert.ok(size.x >= 0.3 && size.y >= 0.3, size.toArray().join());
-});
-
-test('a dragged item is drawn on top of the room and goes back to normal when released', () => {
-  const { run, tap, ready } = furnished();
-  tap('grill-prep'); run(2);
-  const [burger] = ready('burger');
-  const meshes = [];
-  burger.object.traverse(mesh => { if (mesh.isMesh) meshes.push(mesh); });
-  const originals = meshes.map(mesh => mesh.material);
-  burger.onDragState(true);
-  assert.ok(meshes.every(mesh => mesh.material.depthTest === false && mesh.renderOrder === 999));
-  assert.ok(originals.every(material => material.depthTest === true), 'shared materials stay untouched');
-  burger.onDragState(false);
-  assert.ok(meshes.every((mesh, i) => mesh.material === originals[i] && mesh.renderOrder === 0));
 });
 
 test('the drink rack leaves room above every cup, and the fries model is small', () => {

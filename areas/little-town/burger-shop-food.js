@@ -47,29 +47,3 @@ export function createFriesModel(THREE, kit) {
   box(0xf6e6c8, [0.1, 0.05, 0.005], [0, 0.065, 0.058]);
   return outer;
 }
-
-// While a food item is dragged it is drawn on top of everything (the customer's table and chairs
-// are nearer to the camera than the grabbed item and would hide it). Overlay materials are clones
-// with the depth test off, made once per original material.
-const overlays = new WeakMap();
-export function setDragOnTop(object, on) {
-  object.traverse(mesh => {
-    if (!mesh.isMesh) return;
-    if (on) {
-      if (mesh.userData.restMaterial) return;
-      let overlay = overlays.get(mesh.material);
-      if (!overlay) {
-        overlay = mesh.material.clone();
-        overlay.depthTest = false;
-        overlays.set(mesh.material, overlay);
-      }
-      mesh.userData.restMaterial = mesh.material;
-      mesh.material = overlay;
-      mesh.renderOrder = 999;
-    } else if (mesh.userData.restMaterial) {
-      mesh.material = mesh.userData.restMaterial;
-      mesh.userData.restMaterial = null;
-      mesh.renderOrder = 0;
-    }
-  });
-}

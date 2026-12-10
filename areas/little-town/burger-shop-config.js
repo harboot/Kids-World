@@ -19,6 +19,12 @@ export const burgerShopConfig = {
     every: [7, 15],
     seconds: 1.1,
   },
+  // Tap-only play: carrying an item to a table or trash to the bin takes this long (smooth, never a jump).
+  carrySeconds: 1.1,
+  // Picture bubbles: at most this many at once (customer requests first, up to `maxRequestBubbles`, then the
+  // ready item that answers a request, then trash). Everything else stays tappable without a bubble.
+  maxBubbles: 4,
+  maxRequestBubbles: 2,
   // Hand guide: idle seconds before the hand shows the next step
   handGuideDelay: 4,
 };
