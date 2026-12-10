@@ -1,3 +1,4 @@
+import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { playBedroomSound } from './bedroom-audio.js';
 import { createKitchenSpill } from './kitchen-spill.js';
 import { buildKitchenExtinguisher } from './kitchen-fire.js';
@@ -12,10 +13,7 @@ import { createSceneTemplate } from '../../core/scene-template.js';
 import { roomCamera, roomLayout } from './room-layout.js';
 
 export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue, startSceneRide, isSceneRide = () => false }) {
-  scene.background = new THREE.Color(0xeee8f1);
-  const daylight = new THREE.DirectionalLight(0xffeedb, 2.1);
-  daylight.position.set(3, 8, 5);
-  scene.add(new THREE.HemisphereLight(0xfff8ed, 0xb0a1ba, 2.05), daylight);
+  setupSceneLighting(THREE, scene, { sky: 0xeee8f1, hemisphere: [0xfff8ed, 0xb0a1ba, 2.05], sun: { color: 0xffeedb, position: [3, 8, 5] } });
 
   const room = createRoomEngine(THREE, { scene, ...roomLayout,
     name: 'Cozy Kitchen shell',

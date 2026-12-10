@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T04:09:46.333Z",
+  "updatedAt": "2026-12-10T04:10:47.812Z",
   "summary": {
     "totalAreas": 3,
     "publicAreas": 3,
@@ -8,8 +8,8 @@
     "publicScenes": 13,
     "hiddenScenes": 0,
     "totalFiles": 103,
-    "totalBytes": 624581,
-    "projectBytes": 1937700
+    "totalBytes": 624360,
+    "projectBytes": 1937479
   },
   "areas": [
     {
@@ -34,10 +34,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/home-decor/home-decor.jpg",
       "sceneCount": 4,
-      "folderBytes": 169164,
+      "folderBytes": 168991,
       "totalFiles": 35,
       "jsFiles": 34,
-      "jsBytes": 158701,
+      "jsBytes": 158528,
       "imageFiles": 1,
       "imageBytes": 10463,
       "imageFormats": [
@@ -50,10 +50,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/wardrobe-concert/wardrobe-concert.jpg",
       "sceneCount": 4,
-      "folderBytes": 127025,
+      "folderBytes": 126977,
       "totalFiles": 18,
       "jsFiles": 17,
-      "jsBytes": 114068,
+      "jsBytes": 114020,
       "imageFiles": 1,
       "imageBytes": 12957,
       "imageFormats": [

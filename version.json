@@ -1,5 +1,5 @@
 {
-  "version": "f01bcfd235663f0ed28772f203cbdfe3f7cc02c87c8176a2880643febeae2ec5",
+  "version": "e966349012f3d7d95c18cfdefe923f8b678de0940755de711df36fa2dca87183",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "8a547bebd7cc724dbc8a2c374f09ee530b3ca25673050200d1381c6976b35306"
+      "revision": "2fff0baf80ee3c3968bb6a6041ead4ae5f4590b88fa4f5dc916e19b1b3e42b6d"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -235,15 +235,15 @@
     },
     {
       "path": "./areas/home-decor/cozy-bedroom-scene.js",
-      "revision": "a7a0412935ca59beff159b2bbb077f3ca601aa152b692aeeac6558ffca7ba8c6"
+      "revision": "9ad83e83904bf3206dab2145e1f8a35f9593c569d72918e272c8aedd1c53fd69"
     },
     {
       "path": "./areas/home-decor/cozy-kitchen-scene.js",
-      "revision": "647f492d78e3f45cf68cdf6fe8307f2f2040be4d4f4b0391dd56954a40fdb670"
+      "revision": "3dc10fd8fa0db9fbe79e7b1475e149d80d6dc87bafa4667a2239b555accf0156"
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
-      "revision": "183616c89254545b4b9cb0019710457f674b5740ff03be18aa80459f39fd1fa7"
+      "revision": "892e715132c326c5ead3b0c2f422e227f91940e20931fa5a636b0e160789a002"
     },
     {
       "path": "./areas/home-decor/home-decor.jpg",
@@ -311,7 +311,7 @@
     },
     {
       "path": "./areas/home-decor/storage-bathroom-scene.js",
-      "revision": "520429a918867fd76ebe444618775dc99182d2998f5e94756049ad1d05cd24b1"
+      "revision": "74fc915d243501b5f87950a3dee0b6e473a1165508be442089ee40d7cb7c3954"
     },
     {
       "path": "./areas/home-decor/storage-chest-activities.js",
@@ -379,7 +379,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/index.js",
-      "revision": "4aace08dc3f2d58c1e55dcdc8092efa0d64eb9e6a197be3c7634a608b2f60157"
+      "revision": "8c534bccae7964158cf0936825d87c2cd30d88529a8d6c81a82573fcb964257e"
     },
     {
       "path": "./areas/wardrobe-concert/metadata.js",
