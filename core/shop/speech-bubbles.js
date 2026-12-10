@@ -67,6 +67,7 @@ export function createPictureBubbles(THREE, kit, { pictures }) {
     const holders = Object.fromEntries(only.map(kind => [kind, picture(kind)]));
     for (const holder of Object.values(holders)) body.add(holder);
     root.visible = false;
+    root.userData.shopBubble = true;
     root.userData.setKind = kind => { for (const [key, holder] of Object.entries(holders)) holder.visible = key === kind; };
     return root;
   }
@@ -117,4 +118,9 @@ export function createBubblePool(THREE, scene, { bubbles, size = 6, name = 'Shop
     },
     reset() { for (const entry of pool) { entry.key = null; entry.shown = 0; entry.bubble.visible = false; } },
   };
+}
+
+// Bubbles are play hints, so they stay out of CCTV views and photos. Call after the pool updates each frame.
+export function hideShopBubbles(scene) {
+  for (const child of scene.children) if (child.userData?.shopBubble) child.visible = false;
 }

@@ -1,11 +1,12 @@
 import { createProductionLine } from '../../core/shop/production.js';
 import { seededRandom } from '../../core/random.js';
 import { burgerShopConfig } from './burger-shop-config.js';
-import { createBurgerModel, createCupModel, createFriesModel, drinkShelves } from './burger-shop-food.js';
+import { createBurgerModel, createCupModel, createFriesModel } from './burger-shop-food.js';
 
 // Food production of the Burger Shop. Burgers, cups and fries appear by themselves, one at a time
-// every 7-15 seconds (burgerShopConfig.autoMake), on the serving counter (3 plates), the red drink
-// rack (3 shelves) and the long fries cabinet next to the counter (3 plates), up to 3 each. The staff
+// every 7-15 seconds (burgerShopConfig.autoMake), on the serving counter (3 plates), the top of
+// Kitchen Cabinet B beside the drink machine (3 coasters) and the long fries cabinet next to the counter
+// (3 plates), up to 3 each. The staff
 // member of the kind (Grill Cook, Drinks Server, Fries Cook) reaches out when an item appears.
 // Tapping the grill, drink machine or fries station still makes one right away; a full place
 // only gets a small "no" from the staff member.
@@ -18,8 +19,10 @@ import { createBurgerModel, createCupModel, createFriesModel, drinkShelves } fro
 const kinds = {
   burger: { host: 'serving-counter', maker: 'grill-prep', staff: 'Grill Cook', max: 3, model: createBurgerModel, label: 'Burger',
     slots: () => [[-0.8, 1.012, 0.04], [0, 1.012, 0.04], [0.8, 1.012, 0.04]] },
-  drink: { host: 'tray-return', maker: 'drink-machine', staff: 'Drinks Server', max: 3, model: createCupModel, label: 'Cup',
-    slots: () => drinkShelves.map(y => [0.05, y + 0.05, 0.02]) },
+  drink: { host: 'kitchen-cabinet-b', maker: 'drink-machine', staff: 'Drinks Server', max: 3, model: createCupModel, label: 'Cup',
+    slots: shape => shape === 'corner'
+      ? [[-0.5, 1.0, -0.35], [0, 1.0, -0.35], [0.5, 1.0, -0.35]]
+      : [[-0.4, 1.0, 0.04], [0, 1.0, 0.04], [0.4, 1.0, 0.04]] },
   fries: { host: 'fries-cabinet', maker: 'fries-station', staff: 'Fries Cook', max: 3, model: createFriesModel, label: 'Fries',
     slots: () => [[-0.8, 1.012, 0.04], [0, 1.012, 0.04], [0.8, 1.012, 0.04]] },
 };

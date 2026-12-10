@@ -6,10 +6,10 @@ import { createBurgerShopScene } from '../areas/little-town/burger-shop-scene.js
 import { visitorProfiles } from '../areas/little-town/burger-shop-people.js';
 import { burgerShopConfig as config } from '../areas/little-town/burger-shop-config.js';
 
-function shop({ tables = ['a', 'b', 'c', 'd'], auto = false } = {}) {
+function shop({ tables = ['a', 'b', 'c', 'd'], auto = false, mode = {} } = {}) {
   config.autoMake.enabled = auto;
   const scene = new THREE.Scene();
-  const room = createBurgerShopScene({ THREE, scene, reducedMotion: () => false });
+  const room = createBurgerShopScene({ THREE, scene, reducedMotion: () => false, ...mode });
   const queue = createObjectQueue(room.objectQueue);
   while (queue.current) assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
   for (const id of ['a', 'b', 'c', 'd']) {
@@ -208,4 +208,13 @@ test('customers can ask for fries and a fries item reaches their table', () => {
     for (const dish of service.trash) service.clearTrash(dish.id);
   }
   assert.ok(served, 'a customer asked for fries');
+});
+
+test('no bubbles are shown in photo mode or in a CCTV view', () => {
+  for (const mode of [{ isScenePhoto: () => true }, { isSceneRide: () => true }]) {
+    const { service, until, run, bubbles } = shop({ mode });
+    assert.ok(until(() => asking(service).length > 0, 60));
+    run(1);
+    assert.equal(bubbles().length, 0);
+  }
 });
