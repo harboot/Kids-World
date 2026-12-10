@@ -6,7 +6,10 @@ const turnDuration = 0.25;
 export function createFurniturePlacement(THREE, { scene, floor, template, placement, reducedMotion = () => false, onUse = () => {}, onChange = () => {}, dropSnaps, floorId = 'room-floor' }) {
   const entries = [];
   let rotating = false;
-  function item(id, name, home, footprint, build, { solid = true, shadow = true, turn: initialTurn = 0 } = {}) {
+  // `shapes` ({corner: [halfX, halfZ]}) lets a piece change form: a drop candidate from `dropSnaps` may
+  // name a `shape`, and the piece then adopts that footprint and calls `onShape(name)` so its model
+  // can switch (the base footprint is the default `straight` shape). `shape` sets the starting one.
+  function item(id, name, home, footprint, build, { solid = true, shadow = true, turn: initialTurn = 0, shapes = null, shape: initialShape = 'straight', onShape = () => {} } = {}) {
     const object = new THREE.Group();
     object.name = name;
     object.position.set(home[0], 0, home[1]);
@@ -14,22 +17,32 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
     object.add(model);
     const effect = build(model);
     scene.add(object);
-    const [halfX, halfZ] = footprint;
+    const footprints = { straight: footprint, ...shapes };
+    let shape = footprints[initialShape] ? initialShape : 'straight';
+    let [halfX, halfZ] = footprints[shape];
     // `footprint` describes the unrotated model; `turn` starts it at that many quarter turns.
     const startTurn = THREE.MathUtils.euclideanModulo(Math.round(initialTurn), 4);
     const currentFootprint = startTurn % 2 ? { halfX: halfZ, halfZ: halfX } : { halfX, halfZ };
     object.rotation.y = startTurn * quarterTurn;
-    const sweep = Math.hypot(halfX, halfZ);
     let elapsed = turnDuration;
     let moving = false, response = 0;
-    const station = { id, object, model, footprint: { halfX, halfZ }, available: () => object.visible && !moving && elapsed >= turnDuration };
+    const station = { id, object, model, get shape() { return shape; }, footprint: { halfX, halfZ }, available: () => object.visible && !moving && elapsed >= turnDuration };
     const settled = object.position.clone();
     const collisionPositions = [object.position];
     if (solid) placement.register(object, currentFootprint, () => collisionPositions[0].y > 0 ? [] : collisionPositions);
 
-    function dimensions(turn) {
-      return turn % 2 ? { halfX: halfZ, halfZ: halfX } : { halfX, halfZ };
+    function dimensions(turn, name = shape) {
+      const [hx, hz] = footprints[name] ?? footprints.straight;
+      return turn % 2 ? { halfX: hz, halfZ: hx } : { halfX: hx, halfZ: hz };
     }
+    function setShape(name) {
+      const next = footprints[name] ? name : 'straight';
+      if (next === shape) return;
+      shape = next;
+      [halfX, halfZ] = footprints[shape];
+      onShape(shape);
+    }
+    if (shape !== 'straight') onShape(shape);
     function constrain(point, size) {
       template.constrainPosition(point);
       const { minZ, maxZ, maxHalfWidth } = template.arena;
@@ -50,15 +63,17 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
         : constrainPosition(point.clone());
     }
     function settle(point) {
-      for (const { position, turn } of dropSnaps?.(object, point, turnIndex()) ?? []) {
-        const size = dimensions(turn);
+      for (const { position, turn, shape: candidateShape = 'straight' } of dropSnaps?.(object, point, turnIndex(), footprints) ?? []) {
+        const size = dimensions(turn, candidateShape);
         const bounded = constrain(position.clone(), size);
         if (bounded.distanceToSquared(position) > 1e-10 ||
             !placement.free(object, bounded, size, placement.residents ?? [])) continue;
-        return { position: bounded, turn, size };
+        return { position: bounded, turn, size, shape: candidateShape };
       }
-      const position = resolve(point);
-      return position ? { position } : null;
+      // Without a snap a morphing piece returns to its plain shape before the free-spot search.
+      const plain = shapes && shape !== 'straight' ? 'straight' : shape;
+      const position = resolve(point, dimensions(turnIndex(), plain));
+      return position ? { position, shape: plain } : null;
     }
     function rotate() {
       if (!object.visible || rotating) return false;
@@ -69,6 +84,7 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
 
       // If the turn needs a snap or the swept corners lack room, commit instantly.
       // This keeps the animation from passing through neighboring props or walls.
+      const sweep = Math.hypot(halfX, halfZ);
       const sweepSize = { halfX: sweep, halfZ: sweep };
       const animate = !reducedMotion() && position.equals(object.position) &&
         constrain(position.clone(), sweepSize).equals(position) &&
@@ -118,8 +134,10 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
     };
     entries.push({
       target, tapTarget, station,
-      settle,
-      applyPlacement({ position, turn, size }) {
+      settle, setShape,
+      applyPlacement({ position, turn, size, shape: nextShape }) {
+        if (nextShape) setShape(nextShape);
+        if (turn === undefined && shapes) Object.assign(currentFootprint, dimensions(turnIndex()));
         object.position.copy(position);
         if (turn !== undefined) {
           object.rotation.y = turn * quarterTurn;
@@ -127,7 +145,7 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
         }
         object.updateMatrixWorld(true);
       },
-      shadow: shadow ? { object, rx: halfX, rz: halfZ, getYaw: () => object.rotation.y + model.rotation.y } : null,
+      shadow: shadow ? { object, get rx() { return halfX; }, get rz() { return halfZ; }, getYaw: () => object.rotation.y + model.rotation.y } : null,
       syncRotation() {
         const turn = turnIndex();
         object.rotation.set(0, turn * quarterTurn, 0);
@@ -185,9 +203,15 @@ export function createFurniturePlacement(THREE, { scene, floor, template, placem
         shadows.update();
       },
       stations: entries.map(({ station }) => station),
-      captureState: () => entries.filter(({ station }) => station.on).map(({ station }) => station.id),
+      // Active toggles by id; a piece that changed form adds `id#shape`.
+      captureState: () => [
+        ...entries.filter(({ station }) => station.on).map(({ station }) => station.id),
+        ...entries.filter(({ station }) => station.shape !== 'straight').map(({ station }) => `${station.id}#${station.shape}`),
+      ],
       restoreState(active = []) {
-        for (const { station } of entries) {
+        for (const { station, setShape } of entries) {
+          const saved = active.find(token => token.startsWith(station.id + '#'));
+          if (station.shape !== 'straight' || saved) setShape(saved ? saved.slice(station.id.length + 1) : 'straight');
           if (station.toggle && station.on !== active.includes(station.id)) station.toggle();
         }
         // CORE has already restored the queued roots' quaternions.

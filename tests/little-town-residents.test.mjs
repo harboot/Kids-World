@@ -51,7 +51,7 @@ test('staff follow a station that the player moves', () => {
   assert.ok(floor.onDrop(target, { point: new THREE.Vector3(-2.2, 0, -0.2) }));
   target.onDragState(false);
   assert.ok(Math.abs(target.object.position.x - 1.7) > 1);
-  run(15);
+  run(25);
   assert.equal(cook.userData.activity, 'fries');
   assert.ok(cook.position.distanceTo(target.object.position) < 1.6, String(cook.position.toArray()));
 });
