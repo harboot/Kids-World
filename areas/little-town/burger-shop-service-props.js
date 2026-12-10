@@ -80,6 +80,10 @@ export function createServiceProps(THREE, scene) {
       box(group, red, 0, 0.026, 0, 0.14, 0.012, 0.1).rotation.y = 0.4;
       disc(group, 0xd9c98f, 0.04, 0.07, 0.02, 0.1, 0.1, 0.1);
     }),
+    carton: () => named('Empty fries carton', group => {
+      box(group, red, 0, 0.05, 0, 0.2, 0.1, 0.14).rotation.y = 0.3;
+      box(group, 0xf3c94a, 0.02, 0.1, 0.01, 0.04, 0.03, 0.03).rotation.z = 0.5;
+    }),
     cup: () => named('Empty cup', group => {
       const lying = createCupModel(THREE, kit);
       lying.rotation.z = Math.PI / 2;

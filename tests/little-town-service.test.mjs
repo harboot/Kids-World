@@ -347,3 +347,23 @@ test('every menu kind has a bubble picture that fits inside the padded bubble', 
   }
   assert.ok(service.customers.length >= 0);
 });
+
+test('customers can also ask for fries, and a fries item is accepted at their table', () => {
+  const { service, until, run, drop, produce, bubble } = shop({ tables: ['a'] });
+  service.restart();
+  const seen = new Set();
+  let served = false;
+  for (let i = 0; i < 4000 && !served; i++) {
+    run(.05);
+    for (const c of service.customers) {
+      seen.add(c.want);
+      if (c.state === 'waiting' && c.want === 'fries') {
+        assert.equal(bubble(c.visitor).getObjectByName('Bubble fries').visible, true);
+        assert.ok(drop(produce('fries'), 'burger-serve-' + c.table));
+        served = true;
+      } else if (c.state === 'waiting') assert.ok(drop(produce(c.want), 'burger-serve-' + c.table));
+    }
+    for (const dish of service.trash) service.clearTrash(dish.id);
+  }
+  assert.ok(served, 'a customer asked for fries');
+});
