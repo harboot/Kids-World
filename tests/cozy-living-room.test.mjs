@@ -124,7 +124,8 @@ test('Cozy Bedroom loads independently and frames its floor across landscape rat
   const width = corners => Math.max(...corners.map(point => point.x)) - Math.min(...corners.map(point => point.x));
   for (const aspect of [4 / 3, 16 / 9, 21 / 9]) {
     const corners = floorProjection(config, aspect, 3.4);
-    assert.ok(corners.every(({ x, y }) => Math.abs(x) < 0.85 && Math.abs(y) < 0.85), String(aspect));
+    // 20% closer: only the nearest floor corner may trim the bottom edge; sides and back stay inside.
+    assert.ok(corners.every(({ x, y }) => Math.abs(x) < 0.9 && y > -1.25 && y < 0.9), String(aspect));
     assert.ok(width(corners) >= width(floorProjection(livingCamera, aspect, 3)), String(aspect));
   }
   assert.equal(sceneSession.select(0).id, 'cozy-living-room');
@@ -143,7 +144,7 @@ test('the placement bounds keep all four floor corners in landscape camera view'
         const corner = constrainPosition(new THREE.Vector3(x, 2, z));
         assert.deepEqual(corner.toArray(), [Math.sign(x) * 4.4, 0, Math.sign(z) * 2.9]);
         corner.project(camera);
-        assert.ok(Math.abs(corner.x) < 0.85 && Math.abs(corner.y) < 0.85, String(aspect));
+        assert.ok(Math.abs(corner.x) < 0.9 && corner.y > -1.25 && corner.y < 0.9, String(aspect));
       }
     }
   }
@@ -565,4 +566,22 @@ test('Mom waters the houseplant from the rear when the front is blocked', () => 
   for (let frame = 0; frame < 150 && mom.userData.activity !== 'water'; frame++) room.update(1 / 60);
   assert.equal(mom.userData.activity, 'water');
   assert.ok(mom.position.z < -.65);
+});
+
+test('Home Decor cameras are 20% closer and PHOTO magnifies 1.2x on every scene', async t => {
+  const camera = new THREE.PerspectiveCamera();
+  const worlds = createWorldManager(THREE, { areas, camera });
+  t.after(() => worlds.unload());
+  const { sceneSession } = await worlds.load('home-decor');
+  const before = [
+    ['cozy-living-room', [7.7, 8.8, 10.7]], ['cozy-bedroom', [7.35, 8.75, 10.65]],
+    ['cozy-kitchen', [7.35, 8.75, 10.65]], ['storage-bathroom', [2.8, 10.4, 12.9]],
+  ];
+  for (const [index, [id, old]] of before.entries()) {
+    const config = sceneSession.select(index);
+    assert.equal(config.id, id);
+    const dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+    assert.ok(Math.abs(dist(config.position, config.target) / dist(old, config.target) - 0.8) < 0.02, id);
+    assert.equal(config.framing.photoMagnification, 1.2, id);
+  }
 });

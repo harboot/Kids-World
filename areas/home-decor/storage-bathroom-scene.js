@@ -165,7 +165,7 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   shell.add(floor);
   const template = createSceneTemplate({
     id: 'storage-bathroom', title: 'Storage & Bathroom', renderScene: scene, ground: () => 0,
-    ...roomCamera, position: [2.8, 10.4, 12.9], target: [0, .35, -.15],
+    ...roomCamera, position: [2.24, 8.39, 10.29], target: [0, .35, -.15],
     arena: {
       minZ: -halfDepth + .1, maxZ: halfDepth - .1,
       maxHalfWidth: halfWidth - .1, perspectiveOriginZ: 12.9, taper: 1,

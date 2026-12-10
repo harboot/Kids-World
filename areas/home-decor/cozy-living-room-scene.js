@@ -14,7 +14,7 @@ export function createCozyLivingRoomScene({ THREE, scene, reducedMotion, startSc
     roomOptions: { name: 'Cozy Living Room shell' },
     surroundings: { background: 0xefe2d0 },
     intro: { duration: 5, cameraOffset: [1.15, 0.7, 1.35] },
-    sceneOptions: { id: 'cozy-living-room', title: 'Cozy Living Room', position: [7.7, 8.8, 10.7], target: [0, 0.44, 0], framing: { verticalFov: 37, minVerticalFov: 37, fitNarrow: true } },
+    sceneOptions: { id: 'cozy-living-room', title: 'Cozy Living Room', position: [6.16, 7.128, 8.56], target: [0, 0.44, 0], framing: { verticalFov: 37, minVerticalFov: 37, fitNarrow: true, photoMagnification: 1.2 } },
     createWalls: createLivingRoomWalls, createCameras: createLivingRoomCameras,
     createFurniture: createLivingRoomFurniture, createResidents: createLivingRoomResidents,
     first: ['door', 'curtains', 'wall-painting'], floorId: 'living-room-floor',
