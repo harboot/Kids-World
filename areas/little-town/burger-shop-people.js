@@ -1,4 +1,5 @@
 import { createResidentPerson } from '../../core/room/resident-animations.js';
+import { createIdleVariations, createRigRotator } from '../../core/humanoid/idle-variations.js';
 
 // Humanoids for the Burger Shop: four kitchen staff (one job each) and ten visitors. All use the
 // universal humanoid rig; the job and eating poses below are added on top of the shared walk and
@@ -58,7 +59,7 @@ function extendPose(actor, animate) {
   };
 }
 
-export function createBurgerShopPerson(THREE, definition, { child = false, reducedMotion = () => false, role } = {}) {
+export function createBurgerShopPerson(THREE, definition, { child = false, reducedMotion = () => false, role, idle = null } = {}) {
   const person = createResidentPerson(THREE, definition.profile, { child });
   const joint = name => person.rig.joints.get(name);
   const rot = (name, x = 0, z = 0) => {
@@ -151,10 +152,15 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
     }
     if (t >= 1) reaction = null;
   }
+  // Staff only: now and then a short idle gesture (core/humanoid/idle-variations.js) on top of the job.
+  // It waits while the staff member walks, reacts to a serve, or motion is reduced.
+  const idleRig = idle && createRigRotator(person.rig);
   extendPose(person, (use, dt = 0) => {
     const run = use && jobs[use.kind];
-    if (run && use.blend > 0) run(use);
+    if (idle) idle.update(dt, { busy: !run || !!reaction || reducedMotion() });
+    if (run && use.blend > 0) run(idle ? { ...use, blend: use.blend * idle.jobBlend() } : use);
     reactPose(dt);
+    if (idle && !reducedMotion()) idle.pose(idleRig);
   });
   person.root.userData.react = react;
   return { ...person, name: definition.name, radius: definition.radius ?? .27, speed: definition.speed ?? .9, delay: 0, role };
