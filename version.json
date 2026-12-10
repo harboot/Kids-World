@@ -1,5 +1,5 @@
 {
-  "version": "04fc6ec473c34f02332790d8679e9a8dfbcea47e223e4c4e8c498bd4da4138fb",
+  "version": "cfe21a1ff557849e31bd93e4368696ede254e5b6a3acd782f9352cb5ebd52240",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "17c27b089d3ffcbb3cc9f377dec2e5e14cc77214ccf539817acd1bf3c9e1c134"
+      "revision": "8d786d6ee2fd7b0d20d5adedee2fa2657f6cc0d06e0673257605146ff9dea85f"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -355,7 +355,7 @@
     },
     {
       "path": "./areas/little-town/beauty-salon-guide.js",
-      "revision": "737114d1d43032b20e0b0dde33638ea46cc747375b9dfe996528fd28ec74bf81"
+      "revision": "86437a81cde4c6c4568b22a717a5679632c6b3072b04c2c02f4341f1f7222254"
     },
     {
       "path": "./areas/little-town/beauty-salon-items.js",
@@ -383,7 +383,7 @@
     },
     {
       "path": "./areas/little-town/beauty-salon-visits.js",
-      "revision": "658e6227cb69fa31321bd9d0e97c0eab473594b5c9c57ce8cd73bb81f06530c7"
+      "revision": "42b800a7320baa94be6b4759ae5850a4b753d13d2dae0e150255a29b7a66e8b2"
     },
     {
       "path": "./areas/little-town/beauty-salon-walls.js",
@@ -411,7 +411,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-guide.js",
-      "revision": "ef33ed18da48ebcf96272917e8e6ffa3e77bbb1c5789213e2894be4aeb9e66a1"
+      "revision": "506146532c6789a27e8be98817f9204edef526de0dc408ba57dedc10d9840695"
     },
     {
       "path": "./areas/little-town/burger-shop-layout.js",
@@ -443,7 +443,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-visitors.js",
-      "revision": "ca1570c3d77771284f80cffa5a53b489f33d8a859e02132906dc810bc166d681"
+      "revision": "17ed8a894afa65d149aeafbfa983cd0acddb162856e00324d0f62ffb237cf49f"
     },
     {
       "path": "./areas/little-town/burger-shop-walls.js",
@@ -475,7 +475,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-guide.js",
-      "revision": "3d4727f6a900edd3dab16d3cea066951e8f8b6ce1b1ff7c8fed6abc75ed842c8"
+      "revision": "8f1f4ff6431ed88371fc0a6408df5bd18d25180d2d5ccc65dad8031296591144"
     },
     {
       "path": "./areas/little-town/happy-teeth-items.js",
@@ -507,7 +507,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-visits.js",
-      "revision": "54e59a235becea4a0099bb127fe2f9770e8208667aa225da26c21e8b1e4a2109"
+      "revision": "9746747e60410783b6c1449e92a85356de6cb7de703d30aca14e1e3928f68251"
     },
     {
       "path": "./areas/little-town/happy-teeth-walls.js",
@@ -663,7 +663,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "7ff0551951d4d1738e9e17539de9bb14a551f28fee58ded8b6ac9a363b2b05de"
+      "revision": "b34f3c78e3386eab669029267b50001833902de86fe9ba2f83d9c961b8e65f4e"
     },
     {
       "path": "./core/geometry.js",
@@ -987,7 +987,7 @@
     },
     {
       "path": "./core/shop/hand-guide.js",
-      "revision": "af30ad05e2d3666a23824529e7e9fd085df8ed727191432a71ac4b3a1106ebde"
+      "revision": "1289bb81b761ffc51f91589e2ddb8e4e998653092fd172e692b8cf51989493c0"
     },
     {
       "path": "./core/shop/payment.js",
@@ -1031,7 +1031,7 @@
     },
     {
       "path": "./core/tap-guide.js",
-      "revision": "d3ea89ff51ee1acf6d6b226c88998aedb7f7b710780769d543e4ae821758b315"
+      "revision": "03d36127101b1632861c92683a35cb5c579879c59eef7fa885bb1991231de6a2"
     },
     {
       "path": "./core/tap-interactions.js",
@@ -1063,7 +1063,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "9f364a6509c570de3c80908e9ef06d3c81f6632b89f185b0866692fe2143b289"
+      "revision": "44bb0eeda876405c4020f845871e888afba6eb759690b419ba24f9c6c7f7e424"
     },
     {
       "path": "./manifest.webmanifest",
@@ -1099,7 +1099,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "925e8a90340dcad2835a840b132658fed02ce05713c036e3c83c761f84608c6b"
+      "revision": "d15127db62219135ccbd98da21b059fe74f5eec710ead00fab09564c8da85eb6"
     },
     {
       "path": "./vendor/three.LICENSE",

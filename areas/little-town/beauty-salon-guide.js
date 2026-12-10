@@ -16,7 +16,9 @@ export function attachBeautySalonGuide(room) {
   const tap = id => room.tapTargets.find(target => target.id === id);
   const shown = target => { for (let node = target.pickObject ?? target.object; node; node = node.parent) if (!node.visible) return false; return true; };
 
-  function source() {
+  // Up to two hints, most relevant first (the hand is the only hint: bubbles belong to customers).
+  function sources() {
+    const found = [];
     const list = flow.visits.filter(visit => !visit.leaving).sort((a, b) => a.id - b.id);
     for (const visit of list) {
       const customer = patientTargets[visits.patientIndex(visit.patient)];
@@ -26,13 +28,13 @@ export function attachBeautySalonGuide(room) {
       else if (visit.state === 'comb') target = tap('comb-trolley');
       else if (visit.state === 'choose') target = tap(`accessory-${visit.wish}`);
       else if (visit.state === 'turn') target = tap(visit.chair);
-      if (target && shown(target)) return { target };
+      if (target && shown(target) && !found.some(hint => hint.target === target)) found.push({ target });
     }
-    return null;
+    return found;
   }
 
   const marked = [...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind === 'accessory' || ['comb-trolley', 'swivel-chair-a', 'swivel-chair-b'].includes(t.id))];
-  const guide = attachTapGuide(room, { source, delay: beautySalonConfig.handGuideDelay, targets: marked });
+  const guide = attachTapGuide(room, { sources, max: 2, delay: beautySalonConfig.handGuideDelay, targets: marked });
   flow.subscribe(event => { if (event.type === 'bubble') guide.notify(); });
   return room;
 }

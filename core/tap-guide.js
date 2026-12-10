@@ -40,11 +40,13 @@ export function createTapGuideProjector(THREE,{camera,canvas}){
 // One gesture burst per target, followed by a quiet interval before the next.
 export const TAP_GUIDE_PAUSE_MS=4000;
 const GESTURE_MS=1800,REPETITIONS=3;
-export function createTapGuide({hand,project,enabled,now=()=>performance.now(),engine=createTutorialEngine({hand})}){
+// `slot` 0 is the normal guide. A scene may show more hands at once (`scene.tapGuideHands`, only for targets whose
+// `guideRepeat(slot)` says they are the slot's hint): slot 1 is a second guide with its own hand element.
+export function createTapGuide({hand,project,enabled,slot=0,now=()=>performance.now(),engine=createTutorialEngine({hand})}){
   let scene=null,targets=[],tapTargets=[],dragTargets=[],clicked=new Set(),selected=null,nextAt=0,point=null,projectAt=0,cursor=0,endAt=0,wasEnabled=false;
   function cancel(){engine.cancel();selected=null;point=null;nextAt=now()+TAP_GUIDE_PAUSE_MS;}
   function mount(next){
-    cancel();scene=next?.tapGuide?next:null;tapTargets=scene?.tapTargets??[];dragTargets=scene?.dragTargets??[];
+    cancel();scene=next?.tapGuide&&(next.tapGuideHands??1)>slot?next:null;tapTargets=scene?.tapTargets??[];dragTargets=scene?.dragTargets??[];
     targets=[...tapTargets,...dragTargets.filter(t=>t.guideGesture==='drag')];
     clicked=scene?getSceneTapped(scene):new Set();cursor=0;wasEnabled=false;
   }
@@ -58,16 +60,16 @@ export function createTapGuide({hand,project,enabled,now=()=>performance.now(),e
     }
     if(now()<nextAt)return;
     const order=Array.from({length:targets.length},(_,i)=>(cursor+i)%targets.length);
-    order.sort((a,b)=>(targets[b].guideRepeat?.()?1:0)-(targets[a].guideRepeat?.()?1:0));
+    order.sort((a,b)=>(targets[b].guideRepeat?.(slot)?1:0)-(targets[a].guideRepeat?.(slot)?1:0));
     for(const index of order){
       const target=targets[index];
-      if(target.guide===false||(target.guideRepeat?!target.guideRepeat():clicked.has(target.id)))continue;
+      if(target.guide===false||(slot>0&&!target.guideRepeat)||(target.guideRepeat?!target.guideRepeat(slot):clicked.has(target.id)))continue;
       const drag=target.guideGesture==='drag',pickTargets=drag?dragTargets:tapTargets;
       const p=project(target,pickTargets);if(!p)continue;
       selected=target;point=p;projectAt=now()+200;endAt=now()+GESTURE_MS*REPETITIONS;
       cursor=(index+1)%targets.length;
       if(engine.start({gesture:drag?'drag':'tap',gestureMs:GESTURE_MS,repetitions:REPETITIONS,restMs:TAP_GUIDE_PAUSE_MS,
-        enabled:()=>enabled()&&selected===target,completed:()=>target.guideRepeat?!target.guideRepeat():clicked.has(target.id),resolvePoints(){
+        enabled:()=>enabled()&&selected===target,completed:()=>target.guideRepeat?!target.guideRepeat(slot):clicked.has(target.id),resolvePoints(){
           if(now()>=projectAt){point=project(target,pickTargets);projectAt=now()+200;}
           return point?{from:point,to:point.to}:null;
         }}))return;

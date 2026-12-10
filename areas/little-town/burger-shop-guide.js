@@ -17,25 +17,28 @@ export function attachBurgerShopGuide(room) {
   const items = kind => room.tapTargets.filter(target => target.kind === kind && target.enabled?.());
   const shown = target => { for (let node = target.pickObject ?? target.object; node; node = node.parent) if (!node.visible) return false; return true; };
 
-  function source() {
+  // Up to two hints, most relevant first (the hand is the only hint: bubbles belong to customers).
+  function sources() {
+    const found = [];
+    const add = target => { if (target && !found.some(hint => hint.target === target)) found.push({ target }); };
     for (const dish of service.trash) {
       const target = visits.trashTargets.get(dish.id);
-      if (target && shown(target)) return { target };
+      if (target && shown(target)) add(target);
     }
     const waiting = service.customers.filter(c => c.state === 'waiting' && !c.reserved).sort((a, b) => b.waited - a.waited);
     for (const customer of waiting) {
       const item = items(customer.want)[0];
-      if (item) return { target: item };
+      if (item) add(item);
     }
     for (const customer of waiting) {
       const maker = tap(makers[customer.want]);
-      if (maker && shown(maker) && !items(customer.want).length) return { target: maker };
+      if (maker && shown(maker) && !items(customer.want).length) add(maker);
     }
-    return null;
+    return found;
   }
 
   const marked = [...room.tapTargets.filter(t => t.kind), ...Object.values(makers).map(tap).filter(Boolean)];
-  const guide = attachTapGuide(room, { source, delay: burgerShopConfig.handGuideDelay, targets: marked });
+  const guide = attachTapGuide(room, { sources, max: 2, delay: burgerShopConfig.handGuideDelay, targets: marked });
   // A new request or new trash is something fresh to look at: wait a few seconds before pointing.
   service.subscribe(event => { if (event.type === 'want' || event.type === 'trash') guide.notify(); });
   return room;

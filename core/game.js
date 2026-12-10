@@ -195,7 +195,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       tapInteractions.setScene(scene?.id ?? null, targets?.tapTargets ?? []);
       dragDrop.setScene(scene?.id ?? null, targets?.dragTargets ?? [], targets?.dropZones ?? []);
       audio.setScore(scene ? targets?.music ?? worlds.active?.definition.music : undefined);
-      tapGuide.mount(scene?targets:null);
+      tapGuide.mount(scene?targets:null);tapGuide2.mount(scene?targets:null);
       queuePanel.mount([]);
       sceneIntro.mount(scene&&!testView()?targets:null,()=>queuePanel.mount(scene ? targets?.objectQueue ?? [] : [],targets?.tutorial));
       syncHarvestOrders(scene?targets:null);
@@ -288,7 +288,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     canvas, camera, invalidate: view.invalidate,
     onAccepted(target) {
       selectMovedObject(target.object);
-      if (target.guideGesture === 'drag') tapGuide.mark(target);
+      if (target.guideGesture === 'drag') { tapGuide.mark(target); tapGuide2.mark(target); }
       if (!target.silent) audio.effect('interact');
       view.invalidate();
     },
@@ -303,7 +303,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       try {
         if (target.onTap({ hit, scene: interactiveScenes.current }) === false) return;
         selectRotatable(typeof target.onRotate === 'function' ? target : null);
-        tapGuide.mark(target);
+        tapGuide.mark(target);tapGuide2.mark(target);
         if (!target.silent) audio.effect('interact');
         view.invalidate();
       } catch (error) {
@@ -324,9 +324,12 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const queuePanel=createObjectQueuePanel(THREE,{game,canvas,camera,view,testView,enabled:()=>unlockedInput()&&!dragDrop.active,
     guideEnabled:()=>guideIdle()&&!tapInteractions.pressing,
     onAccepted(item){selectMovedObject(item.object);if(!item.silent)audio.effect('interact');}});
-  const tapGuide=createTapGuide({hand:game.querySelector('#tap-guide-hand'),project:createTapGuideProjector(THREE,{camera,canvas}),
-    enabled:()=>guideIdle()&&unlockedInput()&&!game.dataset.cameraMode&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active&&!tapInteractions.pressing});
-  function cancelInputs(){guideActivity();cctvGuide.cancel();tapInteractions.cancel();queuePanel.cancel();tapGuide.cancel();selectRotatable(null);}
+  const tapGuideOn=()=>guideIdle()&&unlockedInput()&&!game.dataset.cameraMode&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active&&!tapInteractions.pressing;
+  const tapGuide=createTapGuide({hand:game.querySelector('#tap-guide-hand'),project:createTapGuideProjector(THREE,{camera,canvas}),enabled:tapGuideOn});
+  // A second hand for scenes that point at two targets at once (Little Town shops).
+  const hand2=game.querySelector('#tap-guide-hand-2');
+  const tapGuide2=createTapGuide({hand:hand2,slot:1,project:createTapGuideProjector(THREE,{camera,canvas}),enabled:tapGuideOn});
+  function cancelInputs(){guideActivity();cctvGuide.cancel();tapInteractions.cancel();queuePanel.cancel();tapGuide.cancel();tapGuide2.cancel();selectRotatable(null);}
   window.addEventListener('blur', cancelInputs);
   function syncFrameMeter() {
     frameMeter.setActive(Boolean(route?.fps && sceneInput() && !document.hidden));
@@ -460,7 +463,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   }
 
   function disposeView() {
-    guideListeners.abort();cctvGuide.dispose();sceneIntro.cancel();tapInteractions.dispose();queuePanel.dispose();tapGuide.dispose();
+    guideListeners.abort();cctvGuide.dispose();sceneIntro.cancel();tapInteractions.dispose();queuePanel.dispose();tapGuide.dispose();tapGuide2.dispose();
     window.removeEventListener('blur', cancelInputs);
     try {
       view.dispose();
@@ -708,7 +711,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         if (explorationFade.active) explorationFade.update(dt);
         scenePhoto.update(elapsed);
         if(!explorationFade.active)sceneIntro.update(elapsed);
-        queuePanel.hint();tapGuide.hint();
+        queuePanel.hint();tapGuide.hint();tapGuide2.hint();
         if (game.dataset.sceneCctv && guideIdle() && !cctvExitLearned && !cctvGuide.running) {
           const exit = game.querySelector('#scene-ride-exit');
           if (exit && !exit.hidden) cctvGuide.start({gesture:'tap',

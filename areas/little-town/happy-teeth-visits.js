@@ -504,33 +504,14 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   const bubblePool = createBubblePool(THREE, scene, { bubbles: props.bubbles, size: config.maxBubbles + 1, name, only: Object.keys(teethBubblePictures), reducedMotion, audio });
   const headTop = (object, height, out) => { object.getWorldPosition(out); out.y = height; };
   function wishes() {
-    const steps = [], waiting = [];
-    const sorted = [...flow.visits].sort((a, b) => a.id - b.id);
-    let toothTaken = false, dispenserTaken = false, offered = false;
-    for (const visit of sorted) {
-      const chair = visit.chair && chairOf(visit.chair);
-      if (visit.state === 'waiting' && visit.patient.status === 'sitting') {
-        const { actor } = visit.patient, visitor = visit.patient;
-        waiting.push({ key: `patient:${visit.id}`, kind: 'tooth', top: out => headTop(actor.visual, (visitor.seatTop ?? .5) + (actor.bodyHeight ?? 1.6) * .66 + .12, out) });
-      } else if (visit.state === 'chair-wait') {
-        const doctor = staff.find(person => person.role.job === 'doctor' && person.role.chair === visit.chair);
-        if (doctor) steps.push({ key: `doctor:${visit.chair}`, kind: 'tooth', top: out => headTop(doctor.root, (doctor.bodyHeight ?? 1.75) + .1, out) });
-      } else if (visit.state === 'brush' && !scrubbing() && !toothTaken) {
-        toothTaken = true;
-        steps.push({ key: 'tooth', kind: 'tooth', top: out => headTop(chair.tooth.object, 1.35, out) });
-      } else if (visit.state === 'mirror') {
-        const item = itemOf('mirror', chair);
-        steps.push({ key: `mirror:${visit.chair}`, kind: 'mirror', top: out => { item.group.getWorldPosition(out); out.y += .3; } });
-      } else if (visit.state === 'sticker' && !dispenserTaken) {
-        dispenserTaken = true;
-        steps.push({ key: 'dispenser', kind: 'stickers', top: out => headTop(byId.get('sticker-dispenser').object, 1.7, out) });
-      } else if (visit.state === 'choosing' && !offered) {
-        offered = true;
-        for (const item of furniture.items.filter(entry => entry.kind === 'sticker'))
-          steps.push({ key: item.id, kind: `sticker-${item.data.picture}`, top: out => { item.group.getWorldPosition(out); out.y += .75; } });
-      }
+    // Bubbles belong to patients only (a tooth over each patient who waits on a bench); the next thing to tap is shown by the hand guide.
+    const waiting = [];
+    for (const visit of [...flow.visits].sort((a, b) => a.id - b.id)) {
+      if (visit.state !== 'waiting' || visit.patient.status !== 'sitting') continue;
+      const { actor } = visit.patient, visitor = visit.patient;
+      waiting.push({ key: `patient:${visit.id}`, kind: 'tooth', top: out => headTop(actor.visual, (visitor.seatTop ?? .5) + (actor.bodyHeight ?? 1.6) * .66 + .12, out) });
     }
-    return chooseWishes([{ wishes: steps }, { wishes: waiting }], config.maxBubbles);
+    return chooseWishes([{ wishes: waiting }], config.maxBubbles);
   }
   // While the stickers are offered they grow smoothly (and bob) so a child can tap them easily; afterwards they shrink back.
   function updateStickers(dt) {

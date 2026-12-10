@@ -17,7 +17,9 @@ export function attachHappyTeethGuide(room) {
   const shown = target => { for (let node = target.pickObject ?? target.object; node; node = node.parent) if (!node.visible) return false; return true; };
   const items = kind => room.tapTargets.filter(target => target.kind === kind && target.enabled?.());
 
-  function source() {
+  // Up to two hints, most relevant first (the hand is the only hint: bubbles belong to customers).
+  function sources() {
+    const found = [];
     const list = flow.visits.filter(visit => !visit.leaving).sort((a, b) => a.id - b.id);
     for (const visit of list) {
       const patient = patientTargets[visits.patientIndex(visit.patient)];
@@ -29,13 +31,13 @@ export function attachHappyTeethGuide(room) {
       else if (visit.state === 'mirror') target = items('mirror').find(t => t.id === `mirror-${chair.id.slice(-1) === 'a' ? 1 : 2}`);
       else if (visit.state === 'sticker') target = tap('sticker-dispenser');
       else if (visit.state === 'choosing') target = items('sticker').find(t => t.data?.picture === 'star') ?? items('sticker')[0];
-      if (target && shown(target)) return { target };
+      if (target && shown(target) && !found.some(hint => hint.target === target)) found.push({ target });
     }
-    return null;
+    return found;
   }
 
   const marked = [...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind || ['tooth-model', 'sticker-dispenser'].includes(t.id))];
-  const guide = attachTapGuide(room, { source, delay: happyTeethConfig.handGuideDelay, targets: marked });
+  const guide = attachTapGuide(room, { sources, max: 2, delay: happyTeethConfig.handGuideDelay, targets: marked });
   flow.subscribe(event => { if (event.type === 'bubble') guide.notify(); });
   return room;
 }

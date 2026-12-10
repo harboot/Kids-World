@@ -530,28 +530,17 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   const bubblePool = createBubblePool(THREE, scene, { bubbles: props.bubbles, size: config.maxBubbles + 1, name, only: Object.keys(salonBubblePictures), reducedMotion, audio });
   const headTop = (object, height, out) => { object.getWorldPosition(out); out.y = height; };
   function wishes() {
-    const steps = [], waiting = [];
-    const sorted = [...flow.visits].sort((a, b) => a.id - b.id);
-    let combTaken = false, rackTaken = false;
-    for (const visit of sorted) {
-      const chair = visit.chair && chairOf(visit.chair);
-      if (visit.state === 'waiting' && visit.patient.status === 'sitting') {
-        const { actor } = visit.patient, visitor = visit.patient;
-        waiting.push({ key: `customer:${visit.id}`, kind: visit.wish, top: out => headTop(actor.visual, (visitor.seatTop ?? .5) + (actor.bodyHeight ?? 1.6) * .66 + .12, out) });
-      } else if (visit.state === 'chair-wait' && flow.washFree) {
-        const stylist = stylistOf(visit.chair);
-        if (stylist) steps.push({ key: `stylist:${visit.chair}`, kind: 'wash', top: out => headTop(stylist.root, (stylist.bodyHeight ?? 1.75) + .1, out) });
-      } else if (visit.state === 'comb' && !combTaken && !combItem.visit) {
-        combTaken = true;
-        steps.push({ key: 'comb', kind: 'comb', top: out => headTop(trolley.object, 1.5, out) });
-      } else if (visit.state === 'choose' && !rackTaken) {
-        rackTaken = true;
-        steps.push({ key: `style:${visit.id}`, kind: visit.wish, top: out => headTop(rack.object, 2.15, out) });
-      } else if (visit.state === 'turn') {
-        steps.push({ key: `chair:${visit.chair}`, kind: 'mirror', top: out => headTop(chair.station.object, 2.0, out) });
-      }
+    // Bubbles belong to customers only: the hairstyle each one wishes, from the moment they wait until they choose it.
+    // The next thing to tap is shown by the hand guide.
+    const asking = [];
+    for (const visit of [...flow.visits].sort((a, b) => a.id - b.id)) {
+      const visitor = visit.patient;
+      const shownAt = visit.state === 'waiting' ? visitor.status === 'sitting' : visit.state === 'choose';
+      if (!shownAt) continue;
+      const { actor } = visitor;
+      asking.push({ key: `customer:${visit.id}`, kind: visit.wish, top: out => headTop(actor.visual, (visitor.seatTop ?? .5) + (actor.bodyHeight ?? 1.6) * .66 + .12, out) });
     }
-    return chooseWishes([{ wishes: steps }, { wishes: waiting }], config.maxBubbles);
+    return chooseWishes([{ wishes: asking }], config.maxBubbles);
   }
   // While a customer chooses the three accessory rows are tappable (and a bit larger hit box is on).
   function updateItems() {
