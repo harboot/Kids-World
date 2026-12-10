@@ -59,7 +59,7 @@ function extendPose(actor, animate) {
   };
 }
 
-export function createBurgerShopPerson(THREE, definition, { child = false, reducedMotion = () => false, role, idle = null } = {}) {
+export function createBurgerShopPerson(THREE, definition, { child = false, reducedMotion = () => false, role, idle = null, idleBusy = null } = {}) {
   const person = createResidentPerson(THREE, definition.profile, { child });
   const joint = name => person.rig.joints.get(name);
   const rot = (name, x = 0, z = 0) => {
@@ -157,11 +157,12 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
   const idleRig = idle && createRigRotator(person.rig);
   extendPose(person, (use, dt = 0) => {
     const run = use && jobs[use.kind];
-    if (idle) idle.update(dt, { busy: !run || !!reaction || reducedMotion() });
+    if (idle) idle.update(dt, { busy: (idleBusy ? idleBusy(use) : !run) || !!reaction || reducedMotion() });
     if (run && use.blend > 0) run(idle ? { ...use, blend: use.blend * idle.jobBlend() } : use);
     reactPose(dt);
     if (idle && !reducedMotion()) idle.pose(idleRig);
   });
   person.root.userData.react = react;
+  person.reacting = () => !!reaction;
   return { ...person, name: definition.name, radius: definition.radius ?? .27, speed: definition.speed ?? .9, delay: 0, role };
 }

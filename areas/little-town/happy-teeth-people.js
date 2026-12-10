@@ -59,8 +59,12 @@ export const patientProfiles = [
     clothes('#7C5BA6', '#4C514D', '#3f3a40', 'long_sleeve_shirt'), { preset: 'round' }) },
 ];
 
-export function createTeethPerson(THREE, definition, { reducedMotion = () => false, role } = {}) {
-  const person = createBurgerShopPerson(THREE, definition, { child: !!definition.child, reducedMotion, role });
+export function createTeethPerson(THREE, definition, { reducedMotion = () => false, role, idle = null } = {}) {
+  // Staff idle gestures (core/humanoid/idle-variations.js) wait during an exam and while the person walks or reacts.
+  const person = createBurgerShopPerson(THREE, definition, {
+    child: !!definition.child, reducedMotion, role, idle,
+    idleBusy: use => !use || use.mode === 'exam' || !['doctor', 'assistant', 'register'].includes(use.kind),
+  });
   const joint = name => person.rig.joints.get(name);
   const rot = (name, x = 0, z = 0) => { const j = joint(name); j.rotation.x -= x; j.rotation.z += z; };
   const wave = (time, rate) => reducedMotion() ? 0 : Math.sin(time * rate);
@@ -100,7 +104,7 @@ export function createTeethPerson(THREE, definition, { reducedMotion = () => fal
   person.pose = (...args) => {
     pose(...args);
     const use = args[4];
-    if (use && use.blend > 0 && poses[use.kind]) poses[use.kind](use);
+    if (use && use.blend > 0 && poses[use.kind]) poses[use.kind](idle ? { ...use, blend: use.blend * idle.jobBlend() } : use);
   };
   return person;
 }
