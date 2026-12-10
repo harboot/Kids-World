@@ -1,5 +1,5 @@
 {
-  "version": "16a10307dd68cd06aff18d35e8d21c9d94c2005c72f340e6ffcec02f1a0d9440",
+  "version": "bb0da6d7cb142dcadbfb6a14a0d083ece5de422e2c9d01a772eb75bee306ab13",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b2474afcfdd388d3e856c51c27f4f96800ed3d8afee71eaea2f0cab57e881923"
+      "revision": "53a1b46c834424e7dfc334ec3aa2dc8ae487c112c736259543159c650263b394"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -987,7 +987,7 @@
     },
     {
       "path": "./core/shop/hand-guide.js",
-      "revision": "3234f499f4c7b37f6e87228c03f98b5f8c9e6687ec717f27857c5f96f47a23a1"
+      "revision": "9eab7689f0a693ae1aad866fc1f9a3cfa6ea425071d97f509a00ef00b30b4386"
     },
     {
       "path": "./core/shop/payment.js",
