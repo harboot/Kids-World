@@ -189,8 +189,13 @@ export function createBurgerShopFurniture(THREE, options) {
 
   item('trash-bin', 'Trash Bin', [-5.9, 3.1], [0.3, 0.3], root => {
     disc(root, steel, [0.52, 0.8, 0.52], [0, 0.4, 0]);
-    disc(root, charcoal, [0.56, 0.08, 0.56], [0, 0.84, 0]);
-    box(root, charcoal, [0.22, 0.04, 0.08], [0, 0.9, 0.12]);
+    // The lid hinges at the back edge so the service can swing it open (see burger-shop-service.js).
+    const lid = new THREE.Group();
+    lid.name = 'Trash lid';
+    lid.position.set(0, 0.84, -0.28);
+    root.add(lid);
+    disc(lid, charcoal, [0.56, 0.08, 0.56], [0, 0, 0.28]);
+    box(lid, charcoal, [0.22, 0.04, 0.08], [0, 0.06, 0.4]);
     box(root, red, [0.3, 0.2, 0.02], [0, 0.45, 0.265]);
   });
 

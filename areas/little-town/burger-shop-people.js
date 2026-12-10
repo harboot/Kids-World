@@ -99,13 +99,14 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
       rot('leftElbow', .55 * b);
       joint('head').rotation.x += .16 * b;
     },
-    // Visitors at a table: now and then lift a hand to the mouth, otherwise rest the arms forward.
+    // Visitors at a table: arms rest forward while they wait; while eating (use.eating) they lift a
+    // hand to the mouth again and again.
     sit(use) {
       const b = use.blend;
       rot('leftShoulder', .55 * b);
       rot('leftElbow', .6 * b);
-      const cycle = reducedMotion() ? 0 : (use.time % 7) / 7;
-      const lift = cycle > .35 && cycle < .7 ? Math.sin((cycle - .35) / .35 * Math.PI) : 0;
+      const cycle = reducedMotion() || !use.eating ? 0 : (use.time % 2.4) / 2.4;
+      const lift = cycle > .2 && cycle < .8 ? Math.sin((cycle - .2) / .6 * Math.PI) : 0;
       rot('rightShoulder', (.6 + .55 * lift) * b);
       rot('rightElbow', (.55 + .85 * lift) * b);
       joint('head').rotation.x += .05 * b + .08 * lift * b;
