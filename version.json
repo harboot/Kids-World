@@ -1,5 +1,5 @@
 {
-  "version": "0a4c187c5f320b8ddbef5dc6aa3ea5af326bbb15774530f358e2c862669dfa2c",
+  "version": "04fc6ec473c34f02332790d8679e9a8dfbcea47e223e4c4e8c498bd4da4138fb",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "78b5ddf307006d69b4ec167c626bb907003f37ea7fc618d780b62ca1ae439450"
+      "revision": "17c27b089d3ffcbb3cc9f377dec2e5e14cc77214ccf539817acd1bf3c9e1c134"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -363,7 +363,7 @@
     },
     {
       "path": "./areas/little-town/beauty-salon-layout.js",
-      "revision": "334a49ca2deac1e65bc6836d9b1ae508b33ade95411ec8a0a6440738d975ec25"
+      "revision": "98b3b4ac31d466657d12bf8c41db5963767b4e0f02272daadaa1f2829b96d577"
     },
     {
       "path": "./areas/little-town/beauty-salon-models.js",
@@ -383,7 +383,7 @@
     },
     {
       "path": "./areas/little-town/beauty-salon-visits.js",
-      "revision": "21c2a08f2ff09fd58e9c9c22f9bd25bd857faa7df1808b16d3688da2300878d4"
+      "revision": "658e6227cb69fa31321bd9d0e97c0eab473594b5c9c57ce8cd73bb81f06530c7"
     },
     {
       "path": "./areas/little-town/beauty-salon-walls.js",
@@ -483,7 +483,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-layout.js",
-      "revision": "584b2613bde553e3e0b85c1e6b8c622e31808b6f9b213e5b6d31cabb170d5b10"
+      "revision": "434fe9d861255518dc49bc1abdd0307c96d4933ffc0631c3e2e06eec1c723e3b"
     },
     {
       "path": "./areas/little-town/happy-teeth-models.js",
@@ -507,7 +507,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-visits.js",
-      "revision": "b2fad9658cdab9c5352d6f5151da72cd203346bcb92040ecb8873bfbb1ee2bae"
+      "revision": "54e59a235becea4a0099bb127fe2f9770e8208667aa225da26c21e8b1e4a2109"
     },
     {
       "path": "./areas/little-town/happy-teeth-walls.js",
@@ -1015,7 +1015,7 @@
     },
     {
       "path": "./core/shop/walker.js",
-      "revision": "8f86b17445a6db1afa12e73824cf709574aad46882a01c80e6cec90e60b238e3"
+      "revision": "12452868b3659befa1d2b537681452c56338f12e339d04220483eebf1c2f019a"
     },
     {
       "path": "./core/soft-shadows.js",
