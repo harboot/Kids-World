@@ -9,7 +9,7 @@ export const shopLayout = { width: 10.4, depth: 6, windowX: -2.2, doorZ: 1.5 };
 export const shopCamera = {
   position: [0, 6.6, 10.4],
   target: [0, 0.75, -0.2],
-  framing: { verticalFov: 47, minVerticalFov: 47, fitNarrow: true },
+  framing: { verticalFov: 47, minVerticalFov: 47, fitNarrow: true, photoMagnification: 1.2 },
 };
 
 // Offset keeps the introduction on the center axis: it dollies in from above the same target.
@@ -34,7 +34,7 @@ export function createShopRoom(context, { id, title, name, wallPalette, floorPal
     surroundings: { backGardenOnly: true },
     intro: shopIntro,
     sceneOptions: { id, title, ...camera },
-    createWalls, createFurniture, first, floorId: id + '-floor',
+    createWalls: (THREE, options) => createWalls(THREE, { ...options, thickGuide: true }), createFurniture, first, floorId: id + '-floor',
   });
   decorate?.(THREE, scene, layout);
   return room;

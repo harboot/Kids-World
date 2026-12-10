@@ -49,8 +49,8 @@ function createBurgerWallModels(THREE, block) {
   };
 }
 
-export function createBurgerShopWalls(THREE, { scene, sceneId, doorAssembly, toggleDoor }) {
-  const { mount, decorate, block, complete } = createWallMount(THREE, { scene, sceneId, ...wallPlanes(burgerLayout) });
+export function createBurgerShopWalls(THREE, { scene, sceneId, doorAssembly, toggleDoor, thickGuide }) {
+  const { mount, decorate, block, complete } = createWallMount(THREE, { scene, sceneId, thickGuide, ...wallPlanes(burgerLayout) });
   const fit = (root, assembly) => { assembly.position.sub(root.position); root.add(assembly); };
   mount({ id: 'door', name: 'Door', side: true, horizontal: burgerLayout.doorZ, height: 1.22, span: 0.73,
     vertical: 1.24, fixed: true, build(root) { fit(root, doorAssembly); return toggleDoor; } });
