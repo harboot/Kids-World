@@ -1,5 +1,6 @@
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
 import { createFurnitureModels } from '../../core/room/furniture-models.js';
+import { createKitchenCabinetSnaps } from '../../core/room/cabinet-snaps.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 
 const red = 0xd1503f, mustard = 0xe8b84a, cream = 0xf6e6c8, steel = 0xb9c2c8, charcoal = 0x3d3a3f;
@@ -9,7 +10,8 @@ const wood = 0xb88455, tomato = 0xd9402f, leaf = 0x76a85a, drawerRed = 0xe36a56,
 // back is plain), and `turn` starts a piece facing another side. Footprints are half extents of
 // the unrotated model. Counters keep both long sides free for visitors (front) and staff (back).
 export function createBurgerShopFurniture(THREE, options) {
-  const { item, complete } = createFurniturePlacement(THREE, options);
+  const snaps = createKitchenCabinetSnaps(THREE);
+  const { item, complete } = createFurniturePlacement(THREE, { ...options, dropSnaps: snaps.candidates });
   const kit = createSceneKit(THREE, options.scene, { flatShading: true });
   const cylinder = new THREE.CylinderGeometry(0.5, 0.5, 1, 16);
   const box = (root, color, size, position) => kit.mesh(kit.box, kit.matte(color), ...position, ...size, root);
@@ -37,7 +39,7 @@ export function createBurgerShopFurniture(THREE, options) {
     disc(group, 0xe0a14d, [0.3, 0.1, 0.3], [0, 0.21, 0]);
   }
 
-  item('cashier', 'Cashier Counter', [-5.95, -0.6], [0.75, 0.43], root => {
+  item('cashier', 'Cashier Counter', [-5.95, -0.4], [0.75, 0.43], root => {
     box(root, red, [1.5, 0.82, 0.7], [0, 0.41, 0]);
     box(root, cream, [1.6, 0.08, 0.8], [0, 0.86, 0]);
     box(root, mustard, [1.4, 0.07, 0.04], [0, 0.66, 0.355]);
@@ -99,7 +101,7 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, mustard, [0.9, 0.12, 0.8], [0, 1.56, 0]);
   });
 
-  item('condiment-stand', 'Condiment Stand', [-3.4, -3.05], [0.5, 0.43], root => {
+  item('condiment-stand', 'Condiment Stand', [-1.75, -3.05], [0.5, 0.43], root => {
     box(root, wood, [1.0, 0.8, 0.7], [0, 0.4, 0]);
     drawers(root, { y: 0.4, width: 0.94, height: 0.5, z: 0.35, count: 2, face: 0xd49d68, handle: cream });
     box(root, cream, [1.08, 0.07, 0.78], [0, 0.835, 0]);
@@ -111,6 +113,31 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, red, [0.2, 0.03, 0.14], [0.3, 1.14, -0.05]);
     box(root, charcoal, [0.18, 0.05, 0.06], [0.3, 0.88, 0.2]);
   });
+
+  // Kitchen cabinets with an empty worktop. They join end to end and at corners through the
+  // shared cabinet snaps (same geometry rules as the Cozy Kitchen): straight pieces are 1.2 wide
+  // with ports at +-0.6, the L piece has a 1.7 x 1.1 arm and a 1.1 x 0.6 return.
+  const cabinetBody = 0xdfe4e6, cabinetTop = 0xf7f3ea;
+  const stackedDrawers = (root, x, z, width) => {
+    for (const y of [0.17, 0.43, 0.69]) drawers(root, { x, y, width, height: 0.22, z, count: 1 });
+  };
+  const straightCabinet = root => {
+    box(root, cabinetBody, [1.12, 0.9, 0.94], [0, 0.45, 0]);
+    box(root, cabinetTop, [1.2, 0.1, 1.1], [0, 0.95, 0]);
+    stackedDrawers(root, 0, 0.47, 1.0);
+  };
+  const cornerCabinet = root => {
+    box(root, cabinetBody, [1.7, 0.9, 1.1], [0, 0.45, -0.3]);
+    box(root, cabinetBody, [1.1, 0.9, 0.6], [-0.3, 0.45, 0.55]);
+    box(root, cabinetTop, [1.7, 0.1, 1.1], [0, 0.95, -0.3]);
+    box(root, cabinetTop, [1.1, 0.1, 0.6], [-0.3, 0.95, 0.55]);
+    stackedDrawers(root, 0.55, 0.25, 0.5);
+    stackedDrawers(root, -0.3, 0.85, 0.96);
+  };
+  item('kitchen-corner-a', 'Kitchen Corner Cabinet A', [-5.55, -2.65], [0.85, 0.85], cornerCabinet);
+  item('kitchen-cabinet-a', 'Kitchen Cabinet A', [-4.1, -2.95], [0.6, 0.55], straightCabinet);
+  item('kitchen-cabinet-b', 'Kitchen Cabinet B', [-2.9, -2.95], [0.6, 0.55], straightCabinet);
+  item('kitchen-corner-b', 'Kitchen Corner Cabinet B', [-3.7, -0.7], [0.85, 0.85], cornerCabinet);
 
   const diningSet = root => {
     disc(root, steel, [0.1, 0.62, 0.1], [0, 0.31, 0]);
@@ -137,7 +164,7 @@ export function createBurgerShopFurniture(THREE, options) {
   });
 
   // Tray return: slotted shelves where visitors leave their trays. Starts facing the room.
-  item('tray-return', 'Tray Return', [6.1, 1.3], [0.45, 0.3], root => {
+  item('tray-return', 'Tray Return', [6.1, 1.0], [0.45, 0.3], root => {
     box(root, steel, [0.9, 0.08, 0.6], [0, 0.04, 0]);
     box(root, steel, [0.9, 1.2, 0.06], [0, 0.65, -0.27]);
     for (const x of [-0.42, 0.42]) box(root, steel, [0.05, 1.2, 0.6], [x, 0.65, 0]);
@@ -149,7 +176,7 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, cream, [0.4, 0.05, 0.02], [0, 1.31, 0.3]);
   }, { turn: 3 });
 
-  item('napkin-dispenser', 'Napkin Dispenser', [-4.3, -0.3], [0.2, 0.2], root => {
+  item('napkin-dispenser', 'Napkin Dispenser', [1.1, -0.2], [0.2, 0.2], root => {
     disc(root, charcoal, [0.34, 0.05, 0.34], [0, 0.025, 0]);
     disc(root, steel, [0.08, 0.7, 0.08], [0, 0.4, 0]);
     box(root, 0xf3f0ea, [0.3, 0.3, 0.26], [0, 0.88, 0]);
@@ -157,7 +184,7 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, cream, [0.2, 0.04, 0.02], [0, 0.82, 0.14]);
   });
 
-  item('stool-pair', 'Counter Stools', [6.1, 2.4], [0.25, 0.55], root => {
+  item('stool-pair', 'Counter Stools', [6.1, 2.2], [0.25, 0.55], root => {
     for (const z of [-0.3, 0.3]) {
       disc(root, steel, [0.07, 0.6, 0.07], [0, 0.3, z]);
       disc(root, charcoal, [0.38, 0.04, 0.38], [0, 0.03, z]);
@@ -172,7 +199,7 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, red, [0.3, 0.2, 0.02], [0, 0.45, 0.265]);
   });
 
-  item('plant-pot', 'Plant Pot', [-5.6, -3.1], [0.27, 0.27], houseplant);
+  item('plant-pot', 'Plant Pot', [6.0, 3.15], [0.27, 0.27], houseplant);
 
   item('floor-mat', 'Entrance Mat', [-5.5, 2.0], [0.55, 0.8], root => {
     box(root, charcoal, [1.1, 0.025, 1.6], [0, 0.0125, 0]);
@@ -180,5 +207,10 @@ export function createBurgerShopFurniture(THREE, options) {
     for (const z of [-0.45, 0, 0.45]) box(root, cream, [0.7, 0.032, 0.12], [0, 0.017, z]);
   }, { solid: false, shadow: false });
 
-  return complete();
+  const furniture = complete();
+  for (const { id, object } of furniture.stations) {
+    if (id.startsWith('kitchen-cabinet-')) snaps.registerStraight(object, 0.6);
+    else if (id.startsWith('kitchen-corner-')) snaps.registerCorner(object);
+  }
+  return furniture;
 }

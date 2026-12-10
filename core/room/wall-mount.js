@@ -1,7 +1,10 @@
 // Wall placement uses real hit planes and the same queue as floor furniture.
 // `thickGuide` draws the placement outline as a double line (dark under bright yellow) of real
 // width, readable on any wall color; the default is the original one-pixel line.
-export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ = -2.99, thickGuide = false }) {
+// `shared` ({width, depth, minY, maxY, doorZ, doorTop, margin, gap}) replaces the per-decoration
+// mounting rectangles of movable decor with one large area on the upper part of the left, back and
+// right walls: a decoration can be dropped anywhere there and turns to face the room.
+export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ = -2.99, thickGuide = false, shared = null }) {
   const queue = [], tapTargets = [], dragTargets = [], dropZones = [];
   const boxGeometry = new THREE.BoxGeometry();
   const materials = new Map();
@@ -39,7 +42,114 @@ export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ 
     return mesh;
   }
 
+  // Shared wall area: three large hit planes (back, left, right) in one group.
+  const sharedItems = [];
+  const sharedTargets = new Map();
+  let sharedSurface = null, sharedGuide = null, sharedDragging = 0;
+  const walls = shared && [
+    { name: 'rear', yaw: 0, length: shared.width, fixed: planeZ, axis: 'x' },
+    { name: 'left', yaw: Math.PI / 2, length: shared.depth, fixed: planeX, axis: 'z' },
+    { name: 'right', yaw: -Math.PI / 2, length: shared.depth, fixed: -planeX, axis: 'z' },
+  ];
+  if (shared) {
+    const { minY, maxY } = shared;
+    const height = maxY - minY, centerY = (minY + maxY) / 2;
+    sharedSurface = new THREE.Group();
+    sharedSurface.name = 'Shared wall decor area';
+    sharedSurface.position.set(0, centerY, planeZ);
+    sharedGuide = new THREE.Group();
+    sharedGuide.name = 'Shared wall placement outline';
+    sharedGuide.visible = false;
+    for (const wall of walls) {
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(wall.length, height), hitMaterial);
+      plane.name = 'Shared ' + wall.name + ' wall area';
+      const local = wall.axis === 'x' ? [0, 0, 0] : [wall.fixed, 0, -planeZ];
+      plane.position.set(...local);
+      plane.rotation.y = wall.yaw;
+      sharedSurface.add(plane);
+      const guide = thickGuide
+        ? doubleOutline(wall.length / 2, height / 2)
+        : new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(-wall.length / 2, -height / 2, 0), new THREE.Vector3(wall.length / 2, -height / 2, 0),
+          new THREE.Vector3(wall.length / 2, height / 2, 0), new THREE.Vector3(-wall.length / 2, height / 2, 0),
+        ]), markerStyle);
+      guide.position.set(...(wall.axis === 'x' ? [0, centerY, planeZ + 0.02] : [wall.fixed + Math.sign(-wall.fixed) * 0.02, centerY, 0]));
+      guide.rotation.y = wall.yaw;
+      sharedGuide.add(guide);
+    }
+    scene.add(sharedSurface, sharedGuide);
+  }
+  const clampTo = (value, low, high) => Math.min(high, Math.max(low, value));
+  const wallPoint = (wall, along, y) => wall.axis === 'x'
+    ? new THREE.Vector3(along, y, wall.fixed) : new THREE.Vector3(wall.fixed, y, along);
+  function nearestWall(point) {
+    let best = walls[0], distance = Infinity;
+    for (const wall of walls) {
+      const gap = Math.abs((wall.axis === 'x' ? point.z : point.x) - wall.fixed);
+      if (gap < distance) { distance = gap; best = wall; }
+    }
+    return best;
+  }
+  function blocked(entry, wall, along, y) {
+    const { gap = 0.06, doorZ, doorTop } = shared;
+    if (wall.name === 'left' && doorZ !== undefined && Math.abs(along - doorZ) < 0.75 + entry.span &&
+        y - entry.vertical < doorTop) return true;
+    return sharedItems.some(other => other !== entry && other.object.visible && other.wall === wall &&
+      Math.abs(other.along - along) < other.span + entry.span + gap &&
+      Math.abs(other.y - y) < other.vertical + entry.vertical + gap);
+  }
+  function mountShared({ id, name, side = false, horizontal, height, span, vertical, build }) {
+    const margin = shared.margin ?? 0.08;
+    const object = new THREE.Group();
+    object.name = name;
+    const entry = { id, object, span, vertical, wall: side ? walls[1] : walls[0], along: horizontal, y: height };
+    sharedItems.push(entry);
+    const face = (wall, along, y) => {
+      object.position.copy(wallPoint(wall, along, y));
+      object.rotation.y = wall.yaw;
+      Object.assign(entry, { wall, along, y });
+    };
+    face(entry.wall, horizontal, height);
+    scene.add(object);
+    const onTap = build(object, 0);
+    // Returns the snapped point, or null when it is blocked; turns the decoration to the wall under it.
+    function constrain(point) {
+      const wall = nearestWall(point);
+      const along = clampTo(wall.axis === 'x' ? point.x : point.z, -wall.length / 2 + span + margin, wall.length / 2 - span - margin);
+      const y = clampTo(point.y, shared.minY + vertical, shared.maxY - vertical);
+      if (blocked(entry, wall, along, y)) return null;
+      object.rotation.y = wall.yaw;
+      return point.copy(wallPoint(wall, along, y));
+    }
+    function place(point) {
+      const snapped = constrain(point.clone());
+      if (!snapped) return false;
+      const wall = nearestWall(snapped);
+      face(wall, wall.axis === 'x' ? snapped.x : snapped.z, snapped.y);
+      return true;
+    }
+    let saved = null;
+    const onDragState = dragging => {
+      sharedDragging = Math.max(0, sharedDragging + (dragging ? 1 : -1));
+      sharedGuide.visible = sharedDragging > 0;
+      if (dragging) saved = { yaw: object.rotation.y };
+      else if (saved) { object.rotation.y = entry.wall.yaw; saved = null; }
+    };
+    queue.push({ id, object, surface: sharedSurface, constrainPreview: constrain, place, onDragState, requireSurfaceHit: true, wallMount: true });
+    tapTargets.push({ id, sceneId, object, onTap() { if (object.visible) onTap(); } });
+    const target = { id, sceneId, object, dragSurface: sharedSurface, constrainPosition: constrain, onDragState };
+    dragTargets.push(target);
+    sharedTargets.set(target, place);
+    if (!dropZones.some(zone => zone.object === sharedSurface)) {
+      dropZones.push({
+        id: 'shared-wall-decor', sceneId, object: sharedSurface, accepts: candidate => sharedTargets.has(candidate),
+        onDrop: (candidate, hit) => sharedTargets.get(candidate)(hit.point),
+      });
+    }
+  }
+
   function mount({ id, name, side = false, horizontal, height, span, vertical, fixed = false, build }) {
+    if (shared && !fixed) return mountShared({ id, name, side, horizontal, height, span, vertical, build });
     const object = new THREE.Group();
     object.name = name;
     const mountPoint = (along, y) => side

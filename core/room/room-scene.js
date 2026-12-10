@@ -6,7 +6,7 @@ import { createRoomEngine } from './room-engine.js';
 export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, isSceneRide = () => false, roomOptions = {}, surroundings = false, sceneOptions, intro, createWalls, createCameras, createFurniture, createResidents, first = [], floorId }) {
   const room = createRoomEngine(THREE, { ...roomOptions, scene });
   if (surroundings) createRoomSurroundings(THREE, { ...roomOptions, ...surroundings, scene });
-  const { floor, enclosure, windowAssembly, doorway, sideFinish, rearFinish } = room;
+  const { floor, enclosure, windowAssembly, doorway, sideFinish, rearFinish, floorFinish } = room;
   const template = createSceneTemplate({ ...sceneOptions, renderScene: scene, ground: () => 0, arena: room.arena });
   const walls = createWalls(THREE, {
     scene, sceneId: template.config.id, room, windowAssembly, doorAssembly: doorway,
@@ -28,6 +28,8 @@ export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, i
     object: wall.group,
     onTap: wall.cycle,
   }));
+  // Rooms with tiled floors let the player cycle the tile colors by tapping the floor.
+  if (floorFinish) surfaceTaps.push({ id: 'floor-color', sceneId: template.config.id, object: floorFinish.mesh, onTap: floorFinish.cycle });
   const result = template.complete({
     ...furniture,
     intro,
@@ -40,10 +42,11 @@ export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, i
       furniture.update(dt);
       residents?.update(dt, viewer);
     },
-    captureState: () => ({ furniture: furniture.captureState(), residents: residents?.captureState(), walls: walls.captureState(), paint: [sideFinish.index, rearFinish.index], curtainsClosed: room.curtainsClosed, doorOpen: room.doorOpen }),
+    captureState: () => ({ furniture: furniture.captureState(), residents: residents?.captureState(), walls: walls.captureState(), paint: [sideFinish.index, rearFinish.index, floorFinish?.index ?? 0], curtainsClosed: room.curtainsClosed, doorOpen: room.doorOpen }),
     restoreState(state) {
       sideFinish.setColor(state?.paint?.[0]);
       rearFinish.setColor(state?.paint?.[1]);
+      floorFinish?.setColor(state?.paint?.[2]);
       room.setCurtains(!!state?.curtainsClosed);
       room.setDoor(!!state?.doorOpen);
       walls.restoreState(state?.walls);
