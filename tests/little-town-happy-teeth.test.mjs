@@ -15,8 +15,8 @@ test('Happy Teeth has the approved furniture, exactly eight wall decorations and
   assert.deepEqual(ids.filter(id => wallIds.includes(id)), wallIds);
   assert.equal(ids.filter(id => id.startsWith('exam-chair-')).length, 2);
   assert.equal(ids.filter(id => id.startsWith('tool-table-')).length, 2);
-  assert.equal(ids.filter(id => id.startsWith('exam-lamp-')).length, 2);
-  assert.equal(ids.filter(id => id.startsWith('tooth-model-')).length, 2);
+  assert.equal(ids.filter(id => id.startsWith('exam-lamp')).length, 0);
+  assert.equal(ids.filter(id => id.startsWith('tooth-model')).length, 1);
   assert.equal(ids.filter(id => id.startsWith('supply-cabinet-')).length, 2);
   assert.equal(ids.filter(id => id.startsWith('bench-')).length, 2);
   for (const id of ['door', 'reception-desk', 'sticker-dispenser', 'towel-shelf', 'sink-mirror', 'child-bench', 'trash-bin', 'floor-mat', 'plant', 'magazine-rack']) assert.ok(ids.includes(id), id);

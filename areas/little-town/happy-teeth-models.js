@@ -20,7 +20,9 @@ export function createTeethModels(THREE, kit) {
   }
 
   // Exam chair: reclined back with a headrest at the back (-Z, where the doctor stands) and a footrest
-  // toward the camera. Everything above the base is in `lift`, which the scene raises slowly.
+  // toward the camera. Everything above the base is in `lift`, which the scene raises slowly. The exam lamp
+  // is part of the chair: a post rises from the back corner of its base, bends over the headrest and ends in a
+  // lamp head above the patient's chest. `glow(on)` lights the lamp.
   function examChair(root) {
     box(root, charcoal, [0.9, 0.1, 1.1], [0, 0.05, -0.02]);
     box(root, steel, [0.5, 0.1, 0.6], [0, 0.15, -0.02]);
@@ -38,21 +40,20 @@ export function createTeethModels(THREE, kit) {
       box(lift, steel, [0.08, 0.26, 0.08], [side * 0.46, 0.65, 0.08]);
       box(lift, white, [0.12, 0.09, 0.56], [side * 0.46, 0.8, 0.08]);
     }
-    return lift;
-  }
-
-  // Exam lamp on a tall stand; the arm reaches 1.7 toward +X (toward its chair, over the seat). Returns the glow toggle.
-  function examLamp(root) {
-    disc(root, charcoal, [0.7, 0.06, 0.7], [0, 0.03, 0]);
-    disc(root, steel, [0.07, 2.2, 0.07], [0, 1.1, 0]);
-    box(root, steel, [1.7, 0.06, 0.06], [0.85, 2.2, 0]);
-    box(root, steel, [0.06, 0.24, 0.06], [1.7, 2.08, 0]);
-    disc(root, white, [0.56, 0.16, 0.56], [1.7, 1.9, 0]);
-    const bulb = disc(root, yellow, [0.4, 0.04, 0.4], [1.7, 1.81, 0]);
+    // Lamp: fixed to the base (it does not rise with the seat).
+    box(root, tealDark, [0.2, 0.08, 0.2], [0.42, 0.14, -0.7]);
+    disc(root, steel, [0.07, 2.1, 0.07], [0.42, 1.2, -0.7]);
+    ball(root, steel, [0.07, 0.07, 0.07], [0.42, 2.27, -0.7]);
+    box(root, steel, [0.5, 0.06, 0.06], [0.2, 2.3, -0.7]);
+    ball(root, steel, [0.07, 0.07, 0.07], [-0.05, 2.3, -0.7]);
+    box(root, steel, [0.06, 0.06, 1.0], [-0.05, 2.3, -0.2]);
+    box(root, steel, [0.06, 0.24, 0.06], [-0.05, 2.19, 0.3]);
+    disc(root, white, [0.56, 0.16, 0.56], [-0.05, 2.05, 0.3]);
+    const bulb = disc(root, yellow, [0.4, 0.04, 0.4], [-0.05, 1.96, 0.3]);
     bulb.material = bulb.material.clone();
     bulb.material.emissive.setHex(0xffe08a);
     bulb.material.emissiveIntensity = 0;
-    return on => { bulb.material.emissiveIntensity = on ? 0.9 : 0; };
+    return { lift, glow: on => { bulb.material.emissiveIntensity = on ? 0.9 : 0; } };
   }
 
   // A cart with a wide tray; tooth brush and hand mirror lie on the tray (see happy-teeth-items.js).
@@ -72,13 +73,15 @@ export function createTeethModels(THREE, kit) {
   function toothModel(root) {
     disc(root, tealLight, [0.9, 0.08, 0.9], [0, 0.04, 0]);
     for (const x of [-0.2, 0.2]) box(root, cream, [0.26, 0.55, 0.26], [x, 0.4, 0]).rotation.z = -x * 0.5;
-    ball(root, white, [0.5, 0.45, 0.42], [0, 1.0, 0]);
-    box(root, white, [0.8, 0.5, 0.7], [0, 0.95, 0]);
+    const bodies = [ball(root, white, [0.5, 0.45, 0.42], [0, 1.0, 0]), box(root, white, [0.8, 0.5, 0.7], [0, 0.95, 0])];
     for (const x of [-0.17, 0.17]) disc(root, charcoal, [0.09, 0.02, 0.12], [x, 1.08, 0.36]).rotation.x = Math.PI / 2;
     for (const x of [-0.3, 0.3]) disc(root, pink, [0.12, 0.02, 0.08], [x, 0.97, 0.36]).rotation.x = Math.PI / 2;
     box(root, pink, [0.26, 0.04, 0.03], [0, 0.88, 0.36]);
     box(root, pink, [0.05, 0.05, 0.03], [-0.15, 0.91, 0.36]);
     box(root, pink, [0.05, 0.05, 0.03], [0.15, 0.91, 0.36]);
+    // Tapping the tooth lights it up: the body glows warm white.
+    for (const mesh of bodies) { mesh.material = mesh.material.clone(); mesh.material.emissive.setHex(0xfff3c4); mesh.material.emissiveIntensity = 0; }
+    return on => { for (const mesh of bodies) mesh.material.emissiveIntensity = on ? 0.75 : 0; };
   }
 
   function receptionDesk(root) {
@@ -168,11 +171,18 @@ export function createTeethModels(THREE, kit) {
     for (const z of [-0.45, 0, 0.45]) box(root, white, [0.7, 0.032, 0.12], [0, 0.017, z]);
   }
 
+  // A potted plant whose leaves sit in `leaves` (origin at the soil): the scene spins and stretches it on tap.
   function plant(root) {
     disc(root, tealDark, [0.5, 0.4, 0.5], [0, 0.2, 0]);
     disc(root, 0x6b4a33, [0.44, 0.04, 0.44], [0, 0.4, 0]);
-    for (const [x, y, z, h, tilt] of [[0, 0.75, 0, 0.7, 0], [-0.14, 0.7, 0.05, 0.6, 0.45], [0.14, 0.7, -0.03, 0.6, -0.45], [0.03, 0.66, 0.14, 0.5, 0.3]])
-      ball(root, 0x6fae62, [0.14, h / 2, 0.14], [x, y, z]).rotation.z = tilt;
+    const leaves = new THREE.Group();
+    leaves.name = 'Plant leaves';
+    leaves.position.y = 0.4;
+    root.add(leaves);
+    box(leaves, 0x4f8a45, [0.05, 0.3, 0.05], [0, 0.15, 0]);
+    for (const [x, y, z, h, tilt] of [[0, 0.35, 0, 0.7, 0], [-0.14, 0.3, 0.05, 0.6, 0.45], [0.14, 0.3, -0.03, 0.6, -0.45], [0.03, 0.26, 0.14, 0.5, 0.3]])
+      ball(leaves, 0x6fae62, [0.14, h / 2, 0.14], [x, y, z]).rotation.z = tilt;
+    return leaves;
   }
 
   function magazineRack(root) {
@@ -200,6 +210,6 @@ export function createTeethModels(THREE, kit) {
     return { panelCenter: [0, 1.1, -0.02], tilt: 0.5 };
   }
 
-  return { box, disc, ball, examChair, examLamp, toolCart, toothModel, receptionDesk, supplyFront, supplyCorner, towelShelf,
+  return { box, disc, ball, examChair, toolCart, toothModel, receptionDesk, supplyFront, supplyCorner, towelShelf,
     sinkMirror, bench, trashBin, doorMat, plant, magazineRack, stickerDispenser };
 }

@@ -40,7 +40,7 @@ export function attachHappyTeethGuide(room) {
     const original = target[name];
     target[name] = (...args) => { guide.notify(); return original?.apply(target, args); };
   };
-  const marked = [...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind || ['tooth-model-a', 'tooth-model-b', 'sticker-dispenser'].includes(t.id))];
+  const marked = [...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind || ['tooth-model', 'sticker-dispenser'].includes(t.id))];
   for (const target of marked) {
     target.guideRepeat = () => hint()?.target === target;
     wrap(target, 'onTap');
