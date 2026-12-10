@@ -340,7 +340,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   const bubblePool = createBubblePool(THREE, scene, { bubbles: props.bubbles, size: config.maxBubbles + 2, name, reducedMotion, audio });
   const readyItem = kind => itemTargets.find(target => target.kind === kind && target.enabled());
   function wishes() {
-    const asking = [], tapping = [];
+    const asking = [];
     for (const visitor of visitors) {
       const { customer, actor } = visitor;
       if (!customer || customer.state !== 'waiting' || customer.reserved || visitor.status !== 'to-seat') continue;
@@ -350,16 +350,8 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       } });
     }
     asking.sort((a, b) => a.order - b.order);
-    for (const kind of Object.keys(menu)) {
-      const item = readyItem(kind), askers = floor.askersAnywhere(kind);
-      if (item && askers.length) tapping.push({ key: `item:${item.id}`, kind, rank: 1, order: -askers[0].waited, top: out => { item.object.getWorldPosition(out); out.y += .4; } });
-    }
-    for (const dish of floor.trash) {
-      const target = trashTargets.get(dish.id);
-      if (target?.object.visible) tapping.push({ key: `trash:${dish.id}`, kind: 'trash', rank: 2, order: 0, top: out => { target.object.getWorldPosition(out); out.y += .3; } });
-    }
-    tapping.sort((a, b) => a.rank - b.rank || a.order - b.order);
-    return chooseWishes([{ wishes: asking, cap: config.maxRequestBubbles }, { wishes: tapping }], config.maxBubbles);
+    // Bubbles belong to customers only; the ready burger, drink or trash to tap is shown by the hand guide.
+    return chooseWishes([{ wishes: asking, cap: config.maxRequestBubbles }], config.maxBubbles);
   }
 
   function update(dt, viewer) {
