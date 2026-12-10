@@ -34,14 +34,18 @@ export function createCupModel(THREE, kit) {
 
 // A paper carton of fries: red carton with a cream label and a bunch of yellow sticks.
 export function createFriesModel(THREE, kit) {
+  const outer = new THREE.Group();
+  outer.name = 'Fries';
+  // Built at 1.45 times the first size so the serving reads clearly on its plate.
   const group = new THREE.Group();
-  group.name = 'Fries';
+  group.scale.setScalar(1.45);
+  outer.add(group);
   const box = (color, size, position) => kit.mesh(kit.box, kit.matte(color), ...position, ...size, group);
   [[-0.06, 0.2, -0.02, 0.08], [0, 0.23, 0.02, -0.05], [0.06, 0.19, -0.02, 0.1], [-0.03, 0.22, 0.03, 0], [0.04, 0.24, 0.0, -0.1]]
     .forEach(([x, top, z, tilt]) => { box(0xf3c94a, [0.04, top - 0.08, 0.04], [x, 0.08 + (top - 0.08) / 2, z]).rotation.z = tilt; });
   box(0xd1503f, [0.22, 0.12, 0.11], [0, 0.06, 0]);
   box(0xf6e6c8, [0.1, 0.05, 0.005], [0, 0.065, 0.058]);
-  return group;
+  return outer;
 }
 
 // While a food item is dragged it is drawn on top of everything (the customer's table and chairs

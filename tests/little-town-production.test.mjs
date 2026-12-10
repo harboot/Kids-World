@@ -171,22 +171,24 @@ test('food appears by itself, one at a time every 7-15 seconds, up to three of e
   ready('drink')[0].consume();
   run(18);
   assert.equal(ready('drink').length, 3);
-  assert.ok(target('kitchen-cabinet-d').object.children[0].children.some(child => child.name === 'Fries 1'));
+  assert.ok(target('fries-cabinet').object.children[0].children.some(child => child.name === 'Fries 1'));
 });
 
-test('fries stand on the empty kitchen cabinet next to the serving counter and follow its corner shape', () => {
-  const { room, run, tap, ready, items, target } = furnished();
+test('fries stand on red round plates on the long fries cabinet, bigger than before', () => {
+  const { run, tap, ready, items, target } = furnished();
   tap('fries-station'); tap('fries-station'); tap('fries-station'); tap('fries-station'); run(2);
   assert.equal(ready('fries').length, 3);
   assert.deepEqual(items('fries').map(entry => entry.id), ['fries-item-0', 'fries-item-1', 'fries-item-2']);
-  const cabinet = target('kitchen-cabinet-d');
-  assert.deepEqual(items('fries').map(entry => entry.object.position.z), [0, 0, 0]);
-  // Dropped into the back-left corner (free once cabinet A leaves it) it becomes an L piece; the fries move onto its long arm.
-  const floor = room.dropZones.find(zone => zone.id === 'burger-shop-floor');
-  assert.equal(floor.onDrop(target('kitchen-cabinet-a'), { point: new THREE.Vector3(0.3, 0, 0.1) }), true);
-  assert.equal(floor.onDrop(cabinet, { point: new THREE.Vector3(-5.3, 0, -2.4) }), true);
-  run(0.1);
-  assert.deepEqual(items('fries').map(entry => entry.object.position.z), [-0.35, -0.35, -0.35]);
+  const cabinet = target('fries-cabinet');
+  assert.deepEqual(items('fries').map(entry => entry.object.position.x), [-0.8, 0, 0.8]);
+  for (const entry of items('fries')) assert.ok(entry.object.parent.parent === cabinet.object);
+  // Three plates (red ring discs) under the three servings.
+  let rings = 0;
+  cabinet.object.traverse(mesh => { if (mesh.isMesh && mesh.material.color.getHex() === 0xd1503f && Math.abs(mesh.scale.x - 0.5) < 1e-9 && Math.abs(mesh.scale.y - 0.02) < 1e-9) rings++; });
+  assert.equal(rings, 3);
+  const kit = createSceneKit(THREE, new THREE.Scene(), { flatShading: true });
+  const size = new THREE.Box3().setFromObject(createFriesModel(THREE, kit)).getSize(new THREE.Vector3());
+  assert.ok(size.x >= 0.3 && size.y >= 0.3, size.toArray().join());
 });
 
 test('a dragged item is drawn on top of the room and goes back to normal when released', () => {

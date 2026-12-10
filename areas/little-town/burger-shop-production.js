@@ -5,7 +5,7 @@ import { createBurgerModel, createCupModel, createFriesModel, drinkShelves, setD
 
 // Food production of the Burger Shop. Burgers, cups and fries appear by themselves, one at a time
 // every 7-15 seconds (burgerShopConfig.autoMake), on the serving counter (3 plates), the red drink
-// rack (3 shelves) and the kitchen cabinet next to the counter (3 spots), up to 3 each. The staff
+// rack (3 shelves) and the long fries cabinet next to the counter (3 plates), up to 3 each. The staff
 // member of the kind (Grill Cook, Drinks Server, Fries Cook) reaches out when an item appears.
 // Tapping the grill, drink machine or fries station still makes one right away; a full place
 // only gets a small "no" from the staff member.
@@ -15,13 +15,13 @@ import { createBurgerModel, createCupModel, createFriesModel, drinkShelves, setD
 // anywhere that accepts nothing puts it back in its slot (drag-drop does that); a zone that
 // accepts it calls consume(), which hides the item and frees the slot. While it is dragged it is
 // drawn on top of the room. Items are a fixed pool, built once.
-const cabinetSlots = shape => [-0.4, 0, 0.4].map(x => [x, 0.985, shape === 'corner' ? -0.35 : 0.0]);
 const kinds = {
   burger: { host: 'serving-counter', maker: 'grill-prep', staff: 'Grill Cook', max: 3, model: createBurgerModel, label: 'Burger',
     slots: () => [[-0.8, 1.012, 0.04], [0, 1.012, 0.04], [0.8, 1.012, 0.04]] },
   drink: { host: 'tray-return', maker: 'drink-machine', staff: 'Drinks Server', max: 3, model: createCupModel, label: 'Cup',
     slots: () => drinkShelves.map(y => [0.05, y + 0.05, 0.02]) },
-  fries: { host: 'kitchen-cabinet-d', maker: 'fries-station', staff: 'Fries Cook', max: 3, model: createFriesModel, label: 'Fries', slots: cabinetSlots },
+  fries: { host: 'fries-cabinet', maker: 'fries-station', staff: 'Fries Cook', max: 3, model: createFriesModel, label: 'Fries',
+    slots: () => [[-0.8, 1.012, 0.04], [0, 1.012, 0.04], [0.8, 1.012, 0.04]] },
 };
 const popSeconds = 0.28;
 const token = (kind, slot) => `food:${kind}:${slot}`;
