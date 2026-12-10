@@ -27,6 +27,6 @@ node scripts/generate-pwa-manifest.mjs --check
 node --test
 ```
 
-- In CI (`.github/workflows/area-stats.yml`, `performance-benchmark.yml`) `actions/setup-node` runs Node 22 and `npm ci` runs before every script. Keep that order in any new workflow.
+- Both workflows (`.github/workflows/area-stats.yml`, `performance-benchmark.yml`) run only manually via `workflow_dispatch`, never on commits, pushes or pull requests. When run, `actions/setup-node` runs Node 22 and `npm ci` runs before every script. Keep that order in any new workflow.
 - In a container without a lockfile install step, `npm i --no-save acorn@8.15.0` is enough for the PWA tests, then run `node scripts/generate-pwa-manifest.mjs` if `--check` reports stale release files.
 - Playwright browsers are needed only for `scripts/benchmark-browser.mjs`: `npx playwright install chromium`.
