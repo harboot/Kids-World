@@ -1,0 +1,38 @@
+import { attachTapGuide } from '../../core/shop/hand-guide.js';
+import { beautySalonConfig } from './beauty-salon-config.js';
+
+// Hand guide of the Beauty Salon (core/shop/hand-guide.js). The game is tap-only. After a few idle seconds the hand
+// taps the single next target of the longest-waiting customer, the same thing the picture bubble marks:
+//   waiting on a seat   -> the customer (when a swivel chair is free)
+//   in the swivel chair -> their hairdresser (when the wash chair is free)
+//   comb step           -> the comb trolley
+//   choose step         -> the accessory row of the wished style
+//   mirror step         -> the swivel chair
+// It only marks targets (guideRepeat); it never changes gameplay.
+export function attachBeautySalonGuide(room) {
+  const visits = room.residents?.visits;
+  if (!visits) return room;
+  const { flow, patientTargets, staffTargets, chairs } = visits;
+  const tap = id => room.tapTargets.find(target => target.id === id);
+  const shown = target => { for (let node = target.pickObject ?? target.object; node; node = node.parent) if (!node.visible) return false; return true; };
+
+  function source() {
+    const list = flow.visits.filter(visit => !visit.leaving).sort((a, b) => a.id - b.id);
+    for (const visit of list) {
+      const customer = patientTargets[visits.patientIndex(visit.patient)];
+      let target = null;
+      if (visit.state === 'waiting' && flow.freeChairs(id => chairs.find(c => c.id === id).seat.available()).length) target = customer;
+      else if (visit.state === 'chair-wait' && flow.washFree) target = staffTargets.find((t, i) => visits.staffRoles[i].chair === visit.chair && visits.staffRoles[i].job === 'stylist');
+      else if (visit.state === 'comb') target = tap('comb-trolley');
+      else if (visit.state === 'choose') target = tap(`accessory-${visit.wish}`);
+      else if (visit.state === 'turn') target = tap(visit.chair);
+      if (target && shown(target)) return { target };
+    }
+    return null;
+  }
+
+  const marked = [...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind === 'accessory' || ['comb-trolley', 'swivel-chair-a', 'swivel-chair-b'].includes(t.id))];
+  const guide = attachTapGuide(room, { source, delay: beautySalonConfig.handGuideDelay, targets: marked });
+  flow.subscribe(event => { if (event.type === 'bubble') guide.notify(); });
+  return room;
+}
