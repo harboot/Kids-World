@@ -1,5 +1,5 @@
 {
-  "version": "09285d0e6fa1410a472a6f9a2c5010ec8c997034910e343b7f0642338eba2692",
+  "version": "45297d867a77f4b48cfe7053207de320aff929a1f6dabe787966494c23ac18aa",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "6e9fe39c53a7cc3127cd45ed3fbb0fd6a50fc88233663a5644eb60a2a461e46d"
+      "revision": "c2328cdf9218e7842bc04a80147c925eb4e401b297bb440b678ac73f840219e8"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -386,8 +386,36 @@
       "revision": "4525565c7856926c919083fa7f30a6172cbf8d88798c439709050b6ede4f8cf2"
     },
     {
+      "path": "./areas/little-town/happy-teeth-decor.js",
+      "revision": "2e5453026c33f34afc71c6b172b4724c635f990d75f8136e1c911594a041204e"
+    },
+    {
+      "path": "./areas/little-town/happy-teeth-furniture.js",
+      "revision": "167727b3218f496c824352971b68ab623536c6a51c1ddf4fa065b7c8efb7bf18"
+    },
+    {
+      "path": "./areas/little-town/happy-teeth-items.js",
+      "revision": "df4b718e85b53e71410bb5e7f9f3ced9936e239c3faef7897b5dc195cc0842df"
+    },
+    {
+      "path": "./areas/little-town/happy-teeth-layout.js",
+      "revision": "584b2613bde553e3e0b85c1e6b8c622e31808b6f9b213e5b6d31cabb170d5b10"
+    },
+    {
+      "path": "./areas/little-town/happy-teeth-models.js",
+      "revision": "23eb23e1b8e5a2cdc4ca1bc1f8b26720e0992be56fde8f3be986801c174c1561"
+    },
+    {
+      "path": "./areas/little-town/happy-teeth-scene.js",
+      "revision": "8c5da888fcec50c36ba09fe72e32ba1d40389417e9413bce93cb34d89b371a93"
+    },
+    {
+      "path": "./areas/little-town/happy-teeth-walls.js",
+      "revision": "94c617eaf1d8e08ffe930b96d2c2060dc515961a2662491da4dad69b86b77011"
+    },
+    {
       "path": "./areas/little-town/index.js",
-      "revision": "7b0d76e78f2282b63b1527805a49c6de1999d586f1400f4ccf989767437c2095"
+      "revision": "21aeb21028cdad579162b3f9fbcd13ad9584f80cbc6daeb6532a1863ba645b4d"
     },
     {
       "path": "./areas/little-town/little-town.jpg",
