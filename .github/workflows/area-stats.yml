@@ -1,7 +1,6 @@
 name: Generate area statistics and publish release
 
 on:
-  # Manual only: run it from the Actions tab when a release should be published.
   workflow_dispatch:
 
 permissions: {}
@@ -43,7 +42,7 @@ jobs:
           }
           remote=$(remote_main)
           if [[ "$remote" != "$base" ]]; then
-            echo "::notice::main moved during validation. Run the workflow again to publish the release."
+            echo "::notice::main moved during validation. A newer push will publish the release."
             exit 0
           fi
 
@@ -58,7 +57,7 @@ jobs:
                 exit 1
               fi
               if [[ "$remote" != "$(git rev-parse HEAD)" ]]; then
-                echo "::notice::main advanced during the push. Run the workflow again to publish the release."
+                echo "::notice::main advanced during the push. A newer push will publish the release."
                 exit 0
               fi
             fi
@@ -66,7 +65,7 @@ jobs:
 
           remote=$(remote_main)
           if [[ "$remote" != "$(git rev-parse HEAD)" ]]; then
-            echo "::notice::main moved before packaging. Run the workflow again to publish the release."
+            echo "::notice::main moved before packaging. A newer push will publish the release."
             exit 0
           fi
           release_dir="$RUNNER_TEMP/kids-world-pages"
