@@ -1,4 +1,4 @@
-import {addGroup,addMesh} from '../../core/geometry.js';
+import {addGroup} from '../../core/geometry.js';
 import {seededRandom} from '../../core/random.js';
 import {createSceneTemplate} from '../../core/scene-template.js';
 import {createSoftShadows} from '../../core/soft-shadows.js';
@@ -13,6 +13,8 @@ import {addFarmInventory} from './little-farm-inventory.js';
 import {addFarmActivities} from './little-farm-activities.js';
 import {addFarmWildlife} from './little-farm-wildlife.js';
 import {farmMusic,playFarmSound} from './little-farm-audio.js';
+import {setupSceneLighting} from '../../core/scene-lighting.js';
+import {createSceneKit} from '../../core/scene-kit.js';
 
 // Flat central yard allows stable barn floors, animal movement and future placement.
 export const farmGround=(x,z)=>.3+Math.max(0,Math.abs(x)-20)*.025+
@@ -20,13 +22,9 @@ export const farmGround=(x,z)=>.3+Math.max(0,Math.abs(x)-20)*.025+
 export const farmPathX=z=>.7*Math.sin(z*.48);
 export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMotion,playCue,startSceneRide}={}){
   scene.name='Little Farm standalone scene';
-  scene.background=new THREE.Color(0xbfe7f4);
-  scene.fog=new THREE.Fog(0xbfe7f4,24,62);
-  scene.add(new THREE.HemisphereLight(0xfff4dd,0x91a36d,2.15));
-  const sun=new THREE.DirectionalLight(0xffe5b5,2.1);sun.position.set(-5,10,5);scene.add(sun);
-  const random=seededRandom(4117),round=new THREE.IcosahedronGeometry(1,1),materials=new Map();
-  const matte=color=>{if(!materials.has(color))materials.set(color,new THREE.MeshLambertMaterial({color,flatShading:true}));return materials.get(color);};
-  const mesh=(geo,mat,x,y,z,w,h,d,parent=scene)=>addMesh(THREE,parent,geo,mat,x,y,z,w,h,d);
+  setupSceneLighting(THREE,scene,{sky:0xbfe7f4,fog:[24,62],hemisphere:[0xfff4dd,0x91a36d,2.15],sun:{color:0xffe5b5,position:[-5,10,5]}});
+  const random=seededRandom(4117);
+  const {round,matte,mesh}=createSceneKit(THREE,scene,{flatShading:true});
   const batchParts=createGardenBatcher(THREE);
   const terrain=new THREE.PlaneGeometry(64,54,64,54).rotateX(-Math.PI/2);
   const p=terrain.attributes.position,colors=[],c=new THREE.Color(),light=new THREE.Color(0xa7c66a);

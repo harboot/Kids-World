@@ -1,6 +1,6 @@
 import { buildMeadowFlower, buildMeadowShrub } from '../../core/objects/vegetation.js';
 import { createMeadowTreeGeometries, buildMeadowTree, meadowTreeTrunkRadius } from '../../core/objects/trees.js';
-import { addGroup, addMesh } from '../../core/geometry.js';
+import { addGroup } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { addRabbits } from './garden-rabbits.js';
 import { createGardenBatcher } from './garden-batches.js';
@@ -13,26 +13,16 @@ import { addRabbitHillDecor } from './rabbit-hill-decor.js';
 import {addRabbitHillPlayProps} from './rabbit-hill-play-props.js';
 import { createObjectPlacement } from '../../core/object-placement.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
+import {setupSceneLighting} from '../../core/scene-lighting.js';
+import {createSceneKit} from '../../core/scene-kit.js';
 
 // A self-contained landscape composition in its own local coordinates.
 // No geometry, terrain, lighting, or camera positions from the legacy map.
 export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, playCue, scene = new THREE.Scene() }) {
   scene.name = 'Rabbit Hill standalone scene';
-  scene.background = new THREE.Color(0xb9e5f4);
-  scene.fog = new THREE.Fog(0xb9e5f4, 26, 58);
-  scene.add(new THREE.HemisphereLight(0xfff7e3, 0x8da56b, 2.25));
-  const sun = new THREE.DirectionalLight(0xffeac3, 2.1);
-  sun.position.set(-5, 12, 8);
   // Selective terrain-conforming blob shadows avoid real-time shadow maps.
-  scene.add(sun);
-  const box = new THREE.BoxGeometry(), facet = new THREE.IcosahedronGeometry(1,0);
-  const round = new THREE.IcosahedronGeometry(1,1);
-  const materials = new Map();
-  const matte = color => {
-    if (!materials.has(color)) materials.set(color,new THREE.MeshLambertMaterial({color}));
-    return materials.get(color);
-  };
-  const mesh = (geo, mat, x,y,z,sx,sy,sz,parent=scene) => addMesh(THREE,parent,geo,mat,x,y,z,sx,sy,sz);
+  setupSceneLighting(THREE,scene,{sky:0xb9e5f4,fog:[26,58],hemisphere:[0xfff7e3,0x8da56b,2.25],sun:{color:0xffeac3,position:[-5,12,8]}});
+  const {box,facet,round,matte,mesh}=createSceneKit(THREE,scene);
   const { ground, terrainMesh } = buildRabbitHillTerrain(THREE,{scene,mesh,round,matte});
   const rand=seededRandom(1847);
   const batchParts=createGardenBatcher(THREE);
