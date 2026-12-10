@@ -1,5 +1,5 @@
 {
-  "version": "5206390a2be0a7ec9ffbb3b5bdc8a0c56e2017b1e23ad787a94cc8eb31c8686f",
+  "version": "8c5d5815566d15208a409f8b2ead49e621bbca07c8538002751b20b9d8fa3024",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b7d75ee608593ef1fda7097586f404aa3ac051fa5a51dd396d3edeea652bc06e"
+      "revision": "5eb8a0e38aa5ba8db5108bd1c733d72415814d1f747d09ab553f34478a7a8d19"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
