@@ -4,10 +4,12 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { createDragDrop } from '../core/drag-drop.js';
 import { createBurgerShopScene } from '../areas/little-town/burger-shop-scene.js';
-import { createBurgerModel, createCupModel } from '../areas/little-town/burger-shop-food.js';
+import { createBurgerModel, createCupModel, createFriesModel, setDragOnTop, drinkShelves } from '../areas/little-town/burger-shop-food.js';
 import { createSceneKit } from '../core/scene-kit.js';
+import { burgerShopConfig } from '../areas/little-town/burger-shop-config.js';
 
-function furnished(reducedMotion = () => false) {
+function furnished(reducedMotion = () => false, { auto = false } = {}) {
+  burgerShopConfig.autoMake.enabled = auto;
   const scene = new THREE.Scene();
   const room = createBurgerShopScene({ THREE, scene, reducedMotion });
   const queue = createObjectQueue(room.objectQueue);
@@ -50,7 +52,7 @@ test('tapping the drink machine puts cups on the red rack, at most three, one pe
   assert.equal(ready('drink').length, 3);
   const rack = target('tray-return').object;
   for (const entry of items('drink')) assert.ok(entry.object.parent.parent === rack);
-  assert.deepEqual(items('drink').map(entry => entry.object.position.y.toFixed(2)), ['0.40', '0.75', '1.10']);
+  assert.deepEqual(items('drink').map(entry => entry.object.position.y.toFixed(2)), ['0.35', '0.81', '1.27']);
 });
 
 test('a full line is refused with a small head shake and no penalty', () => {
@@ -145,4 +147,68 @@ test('the food models are small groups for the customer tables', () => {
     const box = new THREE.Box3().setFromObject(model);
     assert.ok(box.min.y >= -1e-6 && box.max.y < 0.45 && box.max.x - box.min.x < 0.4);
   }
+});
+
+test('food appears by itself, one at a time every 7-15 seconds, up to three of each kind', t => {
+  t.after(() => { burgerShopConfig.autoMake.enabled = false; });
+  const { run, ready, items, target } = furnished(() => false, { auto: true });
+  run(1.5);
+  for (const kind of ['burger', 'drink', 'fries']) assert.equal(ready(kind).length, 0, kind);
+  const counts = [];
+  for (let second = 0; second < 80; second++) { run(1, 0.05); counts.push(ready('burger').length); }
+  // Starts within 2-4 s (+1.1 s of reaching), then grows by one with 7-15 s between items.
+  assert.ok(counts[8] >= 1 && counts[0] === 0);
+  const steps = counts.flatMap((count, i) => i && count > counts[i - 1] ? [i] : []);
+  assert.deepEqual(counts.at(-1), 3);
+  assert.ok(steps.every(step => counts[step] - counts[step - 1] === 1), 'one at a time');
+  assert.ok(steps[1] - steps[0] >= 6 && steps[1] - steps[0] <= 16 && steps[2] - steps[1] >= 6 && steps[2] - steps[1] <= 16, steps.join());
+  run(30);
+  assert.equal(ready('burger').length, 3, 'stays at the maximum');
+  assert.equal(ready('drink').length, 3);
+  assert.equal(ready('fries').length, 3);
+  assert.equal(items('fries').length, 3);
+  // A freed slot fills again by itself.
+  ready('drink')[0].consume();
+  run(18);
+  assert.equal(ready('drink').length, 3);
+  assert.ok(target('kitchen-cabinet-d').object.children[0].children.some(child => child.name === 'Fries 1'));
+});
+
+test('fries stand on the empty kitchen cabinet next to the serving counter and follow its corner shape', () => {
+  const { room, run, tap, ready, items, target } = furnished();
+  tap('fries-station'); tap('fries-station'); tap('fries-station'); tap('fries-station'); run(2);
+  assert.equal(ready('fries').length, 3);
+  assert.deepEqual(items('fries').map(entry => entry.id), ['fries-item-0', 'fries-item-1', 'fries-item-2']);
+  const cabinet = target('kitchen-cabinet-d');
+  assert.deepEqual(items('fries').map(entry => entry.object.position.z), [0, 0, 0]);
+  // Dropped into the back-left corner (free once cabinet A leaves it) it becomes an L piece; the fries move onto its long arm.
+  const floor = room.dropZones.find(zone => zone.id === 'burger-shop-floor');
+  assert.equal(floor.onDrop(target('kitchen-cabinet-a'), { point: new THREE.Vector3(0.3, 0, 0.1) }), true);
+  assert.equal(floor.onDrop(cabinet, { point: new THREE.Vector3(-5.3, 0, -2.4) }), true);
+  run(0.1);
+  assert.deepEqual(items('fries').map(entry => entry.object.position.z), [-0.35, -0.35, -0.35]);
+});
+
+test('a dragged item is drawn on top of the room and goes back to normal when released', () => {
+  const { run, tap, ready } = furnished();
+  tap('grill-prep'); run(2);
+  const [burger] = ready('burger');
+  const meshes = [];
+  burger.object.traverse(mesh => { if (mesh.isMesh) meshes.push(mesh); });
+  const originals = meshes.map(mesh => mesh.material);
+  burger.onDragState(true);
+  assert.ok(meshes.every(mesh => mesh.material.depthTest === false && mesh.renderOrder === 999));
+  assert.ok(originals.every(material => material.depthTest === true), 'shared materials stay untouched');
+  burger.onDragState(false);
+  assert.ok(meshes.every((mesh, i) => mesh.material === originals[i] && mesh.renderOrder === 0));
+});
+
+test('the drink rack leaves room above every cup, and the fries model is small', () => {
+  assert.ok(drinkShelves.every((y, i) => i === 0 || y - drinkShelves[i - 1] >= 0.45));
+  const kit = createSceneKit(THREE, new THREE.Scene(), { flatShading: true });
+  const cup = new THREE.Box3().setFromObject(createCupModel(THREE, kit));
+  const gap = drinkShelves[1] - drinkShelves[0] - 0.02 - 0.05; // clear height between a shelf's cup base and the next shelf
+  assert.ok(cup.max.y < gap, `${cup.max.y} < ${gap}`);
+  const fries = new THREE.Box3().setFromObject(createFriesModel(THREE, kit));
+  assert.ok(fries.min.y >= -1e-6 && fries.max.y < 0.4 && fries.max.x - fries.min.x < 0.4);
 });

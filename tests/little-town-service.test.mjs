@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { createBurgerShopScene } from '../areas/little-town/burger-shop-scene.js';
 import { visitorProfiles } from '../areas/little-town/burger-shop-people.js';
+import { burgerShopConfig } from '../areas/little-town/burger-shop-config.js';
 
 function shop({ tables = ['a', 'b', 'c', 'd'] } = {}) {
   const scene = new THREE.Scene();
@@ -247,7 +248,10 @@ test('some visitors arrive as a pair at one table, never more than four are insi
   assert.ok(seen.size > 10);
 });
 
-test('the hand guide points at trash, then at the ready item for a waiting customer, then at the maker', () => {
+test('the hand guide points at trash, then at the ready item for a waiting customer, then at the maker', t => {
+  // Food normally appears by itself; here the maker has to be tapped.
+  burgerShopConfig.autoMake.enabled = false;
+  t.after(() => { burgerShopConfig.autoMake.enabled = true; });
   const { service, until, run, room, tap, items } = shop({ tables: ['a'] });
   assert.ok(until(() => asking(service).length > 0, 60));
   run(.3);
