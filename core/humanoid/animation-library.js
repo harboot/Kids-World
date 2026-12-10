@@ -1,9 +1,10 @@
+import { smooth } from '../math.js';
+
 // Procedural NPC motion library. Rotation offsets are radians relative to
 // the canonical rest pose. World movement and interaction targets stay local.
 const TAU=Math.PI*2;
 const sin=Math.sin;
 const wave=t=>sin(TAU*t);
-const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const sides=o=>o.side==='both'?['left','right']:[o.side??'right'];
 const both=(p,part,x,y=0,z=0)=>{p('left'+part,x,y,z);p('right'+part,x,-y,-z);};
 const arm=(p,s,x,e,z=0,w=0)=>{const sign=s==='left'?1:-1;p(s+'Shoulder',x,0,sign*z);p(s+'Elbow',e);p(s+'Wrist',w);};

@@ -1,3 +1,4 @@
+import {playSpatialCue} from '../../core/audio-cues.js';
 // Original gentle 3/4 pond score: soft keys, mellow plucks and open harmony.
 // The existing CORE audio scheduler renders and caches this short loop.
 export const pondMusic={
@@ -48,7 +49,5 @@ export const pondSounds={
 
 // Guided camera floats above the scene; the legacy floor gate is for interiors.
 // Use the existing spatial mixer with a generous outdoor range and no new nodes.
-export function playPondSound(playCue,notes,point){
-  if(!point)return false;
-  return playCue?.(notes,{x:point.x,z:point.z,eyeY:point.y+.35,range:25,near:4,floorTolerance:9})??false;
-}
+export const playPondSound=(playCue,notes,point)=>
+  playSpatialCue(playCue,notes,point,{range:25,eyeOffset:.35,requireSource:true});

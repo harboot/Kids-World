@@ -1,3 +1,4 @@
+import {note,noise as cueNoise,bell,createCuePlayer} from '../../core/audio-cues.js';
 // Original sunset score: quiet, spacious 6/8-like phrases, no downloaded assets.
 export const meadowMusic={
   beat:.51,beatsPerBar:6,
@@ -17,9 +18,8 @@ export const meadowMusic={
   ],
   melody:[{wave:'sine',level:.052,attack:.045},{wave:'triangle',level:.016,attack:.035}],
 };
-const note=(pitch,duration,level,offset=0,extra={})=>[pitch,{duration,level,...extra},offset];
-const noise=(pitch,endPitch,duration,level,offset=0,q=.8)=>note(pitch,duration,level,offset,{wave:'noise',endPitch,q,attack:.05});
-const sparkle=(pitches,level=.065)=>pitches.map((p,i)=>note(p,.24,level,i*.12,{wave:'sine',attack:.025}));
+const noise=(pitch,endPitch,duration,level,offset=0,q=.8)=>cueNoise(pitch,endPitch,duration,level,offset,q,.05);
+const sparkle=(pitches,level=.065)=>bell(pitches,level,{duration:.24});
 export const meadowSounds={
   sheep:[note(52,.28,.13,0,{wave:'triangle',endPitch:47}),noise(63,54,.28,.055,0,2.0),note(55,.2,.09,.35,{wave:'triangle',endPitch:49})],
   lamb:[note(65,.22,.10,0,{wave:'triangle',endPitch:60}),noise(76,66,.23,.04,0,2.2),note(68,.18,.075,.29,{wave:'triangle',endPitch:62})],
@@ -40,8 +40,4 @@ export const meadowSounds={
   crickets:[note(94,.065,.025),note(94,.065,.025,.13),note(96,.075,.022,.42),note(96,.075,.022,.56)],
 };
 // Outdoor source range covers the playset, unlike indoor floor-gated defaults.
-export function playMeadowSound(playCue,key,object){
-  const notes=meadowSounds[key];if(!notes)return false;
-  const p=object?.position;
-  return playCue?.(notes,p?{x:p.x,z:p.z,eyeY:p.y+.5,range:28,near:4,floorTolerance:9}:undefined)??false;
-}
+export const playMeadowSound=createCuePlayer(meadowSounds);

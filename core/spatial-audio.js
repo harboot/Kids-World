@@ -1,6 +1,7 @@
+import { clamp } from './math.js';
+
 // World-space positional cue mixer. The listener's horizontal right vector
 // comes from the camera. All distances use game-world units.
-const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 export function spatialMix(listener, source) {
   if(!listener||!source)return {gain:0,pan:0};
   const {x,z,eyeY,range=8,near=1.5,floorHeight=3.25,floorTolerance=1.1,maxFloors=0}=source;

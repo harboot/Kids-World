@@ -1,7 +1,5 @@
 // Short original procedural cues, using the existing scene audio bus.
-const note=(pitch,duration,level,offset=0,extra={})=>[pitch,{duration,level,...extra},offset];
-const noise=(pitch,endPitch,duration,level,offset=0,q=1)=>note(pitch,duration,level,offset,{wave:'noise',endPitch,q,attack:.025});
-const tone=(pitch,endPitch,duration,level,offset=0)=>note(pitch,duration,level,offset,{wave:'triangle',endPitch,attack:.035});
+import {note,noise,tone,createCuePlayer} from '../../core/audio-cues.js';
 export const farmSounds={
   cow:[tone(43,37,.70,.105),tone(55,48,.62,.045,.035),noise(55,42,.60,.028,0,1.5)],
   calf:[tone(57,51,.43,.085),tone(69,62,.34,.030,.04)],
@@ -24,11 +22,7 @@ export const farmSounds={
   birds:[note(88,.13,.025,0,{endPitch:94}),note(93,.09,.023,.20,{endPitch:86}),note(89,.15,.025,.43,{endPitch:95})],
   breeze:[noise(63,49,1.8,.022,0,.6)],
 };
-export function playFarmSound(playCue,key,root){
-  const notes=farmSounds[key];if(!notes)return false;
-  const p=root?.position;
-  return playCue?.(notes,p?{x:p.x,z:p.z,eyeY:p.y+.5,range:28,near:4,floorTolerance:9}:undefined)??false;
-}
+export const playFarmSound=createCuePlayer(farmSounds);
 export const farmMusic={
   beat:.64,
   bars:[

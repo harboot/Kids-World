@@ -1,10 +1,11 @@
+import { smooth } from './math.js';
+
 // Temporary moving viewpoint, using the normal camera and frame loop.
 // No timers or persistent camera state; cancel restores the exact previous pose.
 export function createSceneRide(THREE,{camera,setActive=()=>{},invalidate=()=>{},onStart=()=>{},reducedMotion=()=>false}){
   const startPosition=new THREE.Vector3(),startRotation=new THREE.Quaternion();
   const eye=new THREE.Vector3(),look=new THREE.Vector3(),desired=new THREE.Quaternion(),helper=new THREE.PerspectiveCamera();
   let run=null;
-  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
   function finish(){
     if(!run)return;
     run=null;camera.position.copy(startPosition);camera.quaternion.copy(startRotation);camera.updateMatrixWorld();

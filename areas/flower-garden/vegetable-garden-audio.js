@@ -1,7 +1,5 @@
 // Original, quiet garden score and short procedural effects on the CORE audio bus.
-const note=(pitch,duration,level,offset=0,extra={})=>[pitch,{duration,level,...extra},offset];
-const noise=(pitch,endPitch,duration,level,offset=0,q=1)=>note(pitch,duration,level,offset,{wave:'noise',endPitch,q,attack:.025});
-const bell=(pitches,level=.05)=>pitches.map((p,i)=>note(p,.23,level,i*.12,{wave:'sine',attack:.025}));
+import {note,noise,bell,createCuePlayer} from '../../core/audio-cues.js';
 export const vegetableSounds={
   tomato:[noise(77,62,.28,.04),note(67,.12,.05,.23,{endPitch:57})],
   eggplant:[noise(70,59,.3,.045),note(60,.17,.055,.24,{endPitch:48})],
@@ -22,11 +20,7 @@ export const vegetableSounds={
   breeze:[noise(64,51,1.8,.025,0,.65)],
   irrigation:[noise(80,71,1.1,.022,0,1.5),noise(74,65,.6,.017,.7,1.3)],
 };
-export function playVegetableSound(playCue,key,root){
-  const notes=vegetableSounds[key];if(!notes)return false;
-  const p=root?.position;
-  return playCue?.(notes,p?{x:p.x,z:p.z,eyeY:p.y+.5,range:28,near:4,floorTolerance:9}:undefined)??false;
-}
+export const playVegetableSound=createCuePlayer(vegetableSounds);
 export const vegetableMusic={
   beat:.58,
   bars:[
