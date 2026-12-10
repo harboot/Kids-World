@@ -5,6 +5,7 @@ import { teethCamera, teethLayout, teethRoomLook, teethWallPalette, teethFloorPa
 import { createShopRoom } from './shop-room.js';
 import { createHappyTeethResidents } from './happy-teeth-residents.js';
 import { attachHappyTeethGuide } from './happy-teeth-guide.js';
+import { happyTeethMusic, happyTeethSounds } from './happy-teeth-audio.js';
 
 // Scene 2 of Little Town: the Happy Teeth dentist, in the shared shop room: furniture, wall decor, two
 // doctors with assistants, ten patients and the check-up game (see happy-teeth-visits.js).
@@ -19,6 +20,7 @@ export function createHappyTeethScene(context) {
     decorate: addHappyTeethDecor,
     createResidents: (THREE, options) => createHappyTeethResidents(THREE, { ...options, furniture }),
     first: ['door'],
+    sound: { sounds: happyTeethSounds, music: happyTeethMusic },
   });
   return attachHappyTeethGuide(Object.assign(room, { stations: furniture.stations }));
 }

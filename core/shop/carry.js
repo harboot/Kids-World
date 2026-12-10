@@ -4,8 +4,8 @@
 //   carry.fly(model, fromPoint, out => out.copy(target), onArrive, { arc, seconds, quaternion, scale, onProgress, keep });
 // `to(out)` is read every frame, so the flight follows a target that moves. `quaternion(out)` and `scale()` are
 // optional end pose and size (the start is the model's own). The model is added to the scene for the flight and
-// removed at the end unless `keep` is set. `onProgress(e)` gets the eased progress 0..1.
-export function createCarry(THREE, scene, { reducedMotion = () => false, seconds = 1.1 } = {}) {
+// removed at the end unless `keep` is set. An optional `audio` (core/shop/shop-audio.js) plays the 'carry' whoosh at the start. `onProgress(e)` gets the eased progress 0..1.
+export function createCarry(THREE, scene, { reducedMotion = () => false, seconds = 1.1, audio = null } = {}) {
   const flights = [];
   const end = new THREE.Vector3(), endQuat = new THREE.Quaternion();
   const api = {
@@ -14,6 +14,7 @@ export function createCarry(THREE, scene, { reducedMotion = () => false, seconds
     fly(model, from, to, onArrive = () => {}, { arc = .55, seconds: duration = seconds, quaternion = null, scale = null, onProgress = null, keep = false } = {}) {
       scene.add(model);
       model.position.copy(from);
+      audio?.play('carry', from);
       const flight = {
         model, from: from.clone(), to, onArrive, arc, keep, quaternion, scale, onProgress, t: 0, progress: 0,
         seconds: reducedMotion() ? .0001 : duration,

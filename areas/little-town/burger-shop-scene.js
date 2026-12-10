@@ -5,6 +5,7 @@ import { burgerCamera, burgerLayout, burgerRoomLook } from './burger-shop-layout
 import { createBurgerShopResidents } from './burger-shop-residents.js';
 import { createShopRoom } from './shop-room.js';
 import { attachBurgerShopGuide } from './burger-shop-guide.js';
+import { burgerShopMusic, burgerShopSounds } from './burger-shop-audio.js';
 
 export function createBurgerShopScene(context) {
   const room = createShopRoom(context, {
@@ -18,6 +19,7 @@ export function createBurgerShopScene(context) {
     decorate: addBurgerShopDecor,
     createResidents: createBurgerShopResidents,
     first: ['door'],
+    sound: { sounds: burgerShopSounds, music: burgerShopMusic },
   });
   // The kitchen's items are tap targets; the visitors module decides where a tapped item goes.
   room.residents?.visits.bindItems(room.tapTargets.filter(target => target.kind));

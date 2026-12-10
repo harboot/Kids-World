@@ -17,20 +17,20 @@ import { createBurgerModel, createCupModel, createFriesModel } from './burger-sh
 // (consume() hides it and frees the slot) or, when nobody wants it, shake() wiggles it. Items are a
 // fixed pool, built once.
 const kinds = {
-  burger: { host: 'serving-counter', maker: 'grill-prep', staff: 'Grill Cook', max: 3, model: createBurgerModel, label: 'Burger',
+  burger: { host: 'serving-counter', maker: 'grill-prep', sound: 'sizzle', staff: 'Grill Cook', max: 3, model: createBurgerModel, label: 'Burger',
     slots: () => [[-0.8, 1.012, 0.04], [0, 1.012, 0.04], [0.8, 1.012, 0.04]] },
-  drink: { host: 'kitchen-cabinet-b', maker: 'drink-machine', staff: 'Drinks Server', max: 3, model: createCupModel, label: 'Cup',
+  drink: { host: 'kitchen-cabinet-b', maker: 'drink-machine', sound: 'pour', staff: 'Drinks Server', max: 3, model: createCupModel, label: 'Cup',
     slots: shape => shape === 'corner'
       ? [[-0.5, 1.0, -0.35], [0, 1.0, -0.35], [0.5, 1.0, -0.35]]
       : [[-0.4, 1.0, 0.04], [0, 1.0, 0.04], [0.4, 1.0, 0.04]] },
-  fries: { host: 'fries-cabinet', maker: 'fries-station', staff: 'Fries Cook', max: 3, model: createFriesModel, label: 'Fries',
+  fries: { host: 'fries-cabinet', maker: 'fries-station', sound: 'fryer', staff: 'Fries Cook', max: 3, model: createFriesModel, label: 'Fries',
     slots: () => [[-0.8, 1.012, 0.04], [0, 1.012, 0.04], [0.8, 1.012, 0.04]] },
 };
 const popSeconds = 0.28;
 const shakeSeconds = 0.45;
 const token = (kind, slot) => `food:${kind}:${slot}`;
 
-export function createBurgerShopProduction(THREE, { scene, kit, stations, template, reducedMotion = () => false }) {
+export function createBurgerShopProduction(THREE, { scene, kit, stations, template, reducedMotion = () => false, audio = null }) {
   const byId = new Map(stations.map(station => [station.id, station]));
   const line = createProductionLine({ kinds: Object.fromEntries(Object.entries(kinds).map(([kind, { max }]) =>
     [kind, { slots: max, seconds: reducedMotion() ? 0 : burgerShopConfig.autoMake.seconds }])) });
@@ -74,6 +74,9 @@ export function createBurgerShopProduction(THREE, { scene, kit, stations, templa
   line.subscribe(({ type, kind, slot }) => {
     const item = itemAt(kind, slot);
     if (!item) return;
+    // Cooking sounds while an item is being made, a soft pop when it is ready.
+    if (type === 'start') audio?.play(kinds[kind].sound, byId.get(kinds[kind].maker)?.object);
+    if (type === 'ready') audio?.play('ready', item.group);
     if (type === 'ready') {
       item.group.position.copy(item.home);
       item.group.visible = true;

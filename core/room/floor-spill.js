@@ -2,7 +2,7 @@
 // `delay` is the [min, max] seconds before the next stain, `blocked(point)` keeps spots clear (for
 // example a doorway), `mat` is an optional floor mat to avoid, `id` is the tap target id.
 export function createFloorSpill(THREE, { scene, template, placement, mat, reducedMotion = () => false, random = Math.random,
-  delay = [26, 47], blocked = () => false, id = 'sauce-spill' }) {
+  delay = [26, 47], blocked = () => false, id = 'sauce-spill', audio = null }) {
   const stain = new THREE.Group();
   stain.name = 'Sauce spill';
   stain.visible = false;
@@ -79,6 +79,7 @@ export function createFloorSpill(THREE, { scene, template, placement, mat, reduc
     if (!stain.visible || mop.visible) return false;
     mop.position.copy(stain.position);
     elapsed = 0;
+    audio?.play('mop', stain.position);
     if (reducedMotion()) {
       stain.visible = false;
       waiting = nextDelay();

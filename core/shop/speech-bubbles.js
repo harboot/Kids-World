@@ -83,7 +83,7 @@ export function chooseWishes(groups, max) {
   return chosen;
 }
 
-export function createBubblePool(THREE, scene, { bubbles, size = 6, name = 'Shop', only, reducedMotion = () => false }) {
+export function createBubblePool(THREE, scene, { bubbles, size = 6, name = 'Shop', only, reducedMotion = () => false, audio = null }) {
   const pool = Array.from({ length: size }, (_, i) => {
     const bubble = bubbles.bubble(`${name} bubble ${i + 1}`, only);
     scene.add(bubble);
@@ -96,7 +96,7 @@ export function createBubblePool(THREE, scene, { bubbles, size = 6, name = 'Shop
       for (const wish of chosen) {
         if (pool.some(entry => entry.key === wish.key)) continue;
         const free = pool.find(entry => !entry.key);
-        if (free) { free.key = wish.key; free.kind = null; }
+        if (free) { free.key = wish.key; free.kind = null; audio?.play('bubble', wish.top(free.top) ?? free.top); }
       }
       const time = performance.now() / 400;
       pool.forEach((entry, index) => {
