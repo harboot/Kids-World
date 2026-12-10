@@ -44,18 +44,21 @@ test('the camera is centered on the room axis, above the furniture and frames th
   assert.equal(config.target[0], 0);
   assert.ok(config.position[1] > 3.25 && config.position[1] > config.target[1]);
   assert.ok(config.position[2] > 6);
-  // Higher and steeper than the first version (30 degrees down), with a gentle 1.2x photo zoom.
+  // About 30 degrees down (as before the steeper try), closer through a narrower field of view,
+  // with a gentle 1.2x photo zoom.
   const tilt = Math.atan2(config.position[1] - config.target[1], config.position[2] - config.target[2]);
-  assert.ok(tilt > 0.75, String(tilt));
+  assert.ok(Math.abs(tilt - Math.PI / 6) < 0.04, String(tilt));
+  assert.ok(config.framing.verticalFov <= 41);
   assert.equal(config.framing.photoMagnification, 1.2);
   for (const aspect of [4 / 3, 16 / 9, 21 / 9]) {
     const camera = new THREE.PerspectiveCamera(sceneVerticalFov(aspect, config.framing), aspect, 0.07, 115);
     camera.position.set(...config.position);
     camera.lookAt(...config.target);
     camera.updateMatrixWorld();
-    for (const x of [-6.5, 6.5]) for (const [y, z] of [[0, 3.6], [0, -3.6], [3.25, -3.6], [3.25, 3.6]]) {
+    // The whole floor and the back wall stay in view; the top front corners of the side walls may crop.
+    for (const x of [-6.5, 6.5]) for (const [y, z] of [[0, 3.6], [0, -3.6], [3.25, -3.6]]) {
       const { x: sx, y: sy } = new THREE.Vector3(x, y, z).project(camera);
-      assert.ok(Math.abs(sx) < 0.86 && Math.abs(sy) < 0.85, `${aspect} ${x},${y},${z}`);
+      assert.ok(Math.abs(sx) < 0.9 && Math.abs(sy) < 0.85, `${aspect} ${x},${y},${z}`);
     }
   }
 });
