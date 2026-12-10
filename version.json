@@ -1,5 +1,5 @@
 {
-  "version": "1a242e6c1acc816c41e8df6211d77f6a173622c92cba9bef9087b7b0f3375c7f",
+  "version": "f59178012a83a5805192b1b97de8d1797d78be7ad16dd727e3ec8e1019ce6aed",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "44dc4f823332e05d418f5db4466c6737fef2e1187876d61cca344f7c98fd6c0a"
+      "revision": "b50bb37379ad07964fd67da65319b832c17173fe70b8c3ee24da54b033b8c6da"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -355,7 +355,7 @@
     },
     {
       "path": "./areas/little-town/beauty-salon-guide.js",
-      "revision": "86d0203e6874e535dca16fd50dc9421af3ea694d99366a7fcb37ab2c8b7fd036"
+      "revision": "9ad6b2bcb0c4e54c9ad5828581fea2c2e6b644c3d10a82c2af69235c82a22f87"
     },
     {
       "path": "./areas/little-town/beauty-salon-items.js",
@@ -411,7 +411,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-guide.js",
-      "revision": "41e4c0f1d62496d7ccb75fa71a2ce765ea36e8f0705140e9568a6d90cdb16a93"
+      "revision": "b7578a8a7509ddf1f2120fea6339def99e05985475e8489cd4e54dd11cba1361"
     },
     {
       "path": "./areas/little-town/burger-shop-layout.js",
@@ -475,7 +475,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-guide.js",
-      "revision": "2ddbf69047f5c1f66e93bbc6fa6abb5db40f47c0edff1a404f4012858a86c009"
+      "revision": "1794e78ab87a89b64761536770142c2ab03db312210937ce969389791fed3fcd"
     },
     {
       "path": "./areas/little-town/happy-teeth-items.js",

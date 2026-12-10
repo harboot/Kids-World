@@ -34,10 +34,13 @@ export function attachBurgerShopGuide(room) {
       const maker = tap(makers[customer.want]);
       if (maker && shown(maker) && !items(customer.want).length) add(maker);
     }
+    // A stain on the floor comes last: tap it to mop it away.
+    const stain = visits.spill?.tapTarget;
+    if (stain && stain.enabled() && shown(stain)) add(stain);
     return found;
   }
 
-  const marked = [...room.tapTargets.filter(t => t.kind), ...Object.values(makers).map(tap).filter(Boolean)];
+  const marked = [...room.tapTargets.filter(t => t.kind), visits.spill.tapTarget, ...Object.values(makers).map(tap).filter(Boolean)];
   const guide = attachTapGuide(room, { sources, max: 2, delay: burgerShopConfig.handGuideDelay, targets: marked });
   return room;
 }
