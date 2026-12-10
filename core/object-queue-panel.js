@@ -89,6 +89,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,gu
       item.object.parent.add(proxy);
     }
     proxy.position.copy(proxy.parent.worldToLocal(point.clone()));
+    proxy.quaternion.copy(item.object.quaternion);
     proxy.visible=true;proxy.updateMatrixWorld(true);view.invalidate();
   }
   const needsGuide=()=>tutorialOptions!==false&&Boolean(entries&&queue?.current);
