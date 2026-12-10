@@ -82,3 +82,50 @@ test('reset restores home positions and extra target fields are merged', () => {
   assert.deepEqual([a.position.x, a.position.z], [1, 1]);
   assert.equal(inventory.recordFor(target).object, a);
 });
+
+test('custom constrain replaces the shared one for start, drag and drop', () => {
+  const inventory = make();
+  const a = prop(), b = prop();
+  const front = (p, m) => { p.z = Math.min(p.z, 2 - m); p.y = 0; return p; };
+  inventory.add('a', a, { x: 0, z: 9, footprint: .5, constrain: front });
+  inventory.add('flower', b, { x: 0, z: 9, overlap: true, margin: .2, constrain: front });
+  assert.equal(a.position.z, 1.5);
+  assert.equal(b.position.z, 1.8);
+  const [target, flower] = inventory.dragTargets;
+  assert.equal(target.constrainPosition(new THREE.Vector3(0, 0, 8)).z, 1.5);
+  assert.equal(flower.constrainPosition(new THREE.Vector3(0, 0, 8)).z, 1.8);
+  drop(inventory, target, 5, 8);
+  assert.deepEqual([a.position.x, a.position.z], [5, 1.5]);
+  drop(inventory, flower, 5, 8);
+  assert.equal(b.position.z, 1.8);
+  // Other props keep the shared constraint.
+  const c = prop();
+  inventory.add('c', c, { x: 0, z: 9, footprint: .5 });
+  assert.equal(c.position.z, 9);
+});
+
+test('enabled refuses drops while target.enabled() is false, only when requested', () => {
+  const inventory = make();
+  const guarded = prop(), free = prop();
+  inventory.add('guarded', guarded, { x: 0, z: 0, footprint: .5, enabled: true });
+  inventory.add('free', free, { x: 5, z: 5, footprint: .5 });
+  const [g, f] = inventory.dragTargets;
+  g.enabled = () => false; f.enabled = () => false;
+  assert.equal(drop(inventory, g, 3, 3), false);
+  assert.deepEqual([guarded.position.x, guarded.position.z], [0, 0]);
+  assert.equal(drop(inventory, f, -3, -3), true);
+  g.enabled = () => true;
+  assert.equal(drop(inventory, g, 3, 3), true);
+  g.enabled = () => false; guarded.visible = false;
+  assert.equal(drop(inventory, g, 4, 4), true);
+});
+
+test('data fields are copied onto the record without overriding built-ins', () => {
+  const inventory = make();
+  const a = prop();
+  const record = inventory.add('a', a, { x: 0, z: 0, footprint: .5, data: { kind: 'plot', shape: 1, object: null } });
+  assert.equal(record.kind, 'plot');
+  assert.equal(record.shape, 1);
+  assert.equal(record.object, a);
+  assert.equal(inventory.records[0], record);
+});

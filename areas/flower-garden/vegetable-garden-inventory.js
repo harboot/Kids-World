@@ -1,5 +1,6 @@
 import {addGroup} from '../../core/geometry.js';
 import {createObjectPlacement} from '../../core/object-placement.js';
+import {createObjectInventory} from '../../core/object-inventory.js';
 import {createVegetableGardenModels} from './vegetable-garden-models.js';
 
 // Ordered independent roots; repeated types are separate queue entries.
@@ -48,7 +49,7 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
   const rig=models.farmer(farmer),farmerHome=farmer.position.clone();
   placement.register(farmer,.48);
   shadows.push({object:farmer,rx:.55,rz:.43});
-  const dragTargets=[],byTarget=new Map();
+  const inventory=createObjectInventory(THREE,{sceneId:'vegetable-garden',surface,constrainPosition:template.constrainPosition,placement,zoneId:'vegetable-inventory-ground'});
   // All movable props share the flower group's front placement boundary.
   for(const [key,name,x,z,kind,baseShape,baseMargin] of definitions){
     const scale=vegetableModelScales[kind]??1;
@@ -59,8 +60,8 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
     object.userData.inventoryKind=kind;
     object.scale.setScalar(scale);
 
-    const home=object.position.clone();
     object.updateWorldMatrix(true,true);
+    const home=object.position.clone();
     const bounds=new THREE.Box3().setFromObject(object),halfX=Math.max(home.x-bounds.min.x,bounds.max.x-home.x),
       front=bounds.max.z-home.z,top=bounds.max.y-home.y;
     // Actual per-model extents, not just footprint: a tall crop shortens its
@@ -79,32 +80,25 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
       p.y=ground(p.x,p.z);return p;
     };
     constrain(object.position);
-    home.copy(object.position);
-    if(shape)placement.register(object,shape);
-    const target={id:'vegetable-'+key,sceneId:'vegetable-garden',object,dragSurface:surface,constrainPosition:constrain,guideGesture:'drag'};
-    dragTargets.push(target);
-    byTarget.set(target,{target,object,home,rotation:object.rotation.y,kind,shape,margin,constrain,result});
-    if(!['flowers','flock','snail'].includes(kind)){
-      const rx=kind==='tree'?1.5*scale:kind==='greenhouse'?1.5*scale:kind==='cart'?.85*scale:typeof shape==='number'?shape*1.25:shape.halfX;
-      const rz=kind==='tree'?1.15*scale:kind==='greenhouse'?1.25*scale:kind==='cart'?1.39*scale:typeof shape==='number'?shape:shape.halfZ;
-      shadows.push({object,rx,rz});
-    }
+    const noShadow=['flowers','flock','snail'].includes(kind);
+    const rx=kind==='tree'?1.5*scale:kind==='greenhouse'?1.5*scale:kind==='cart'?.85*scale:typeof shape==='number'?shape*1.25:shape?.halfX;
+    const rz=kind==='tree'?1.15*scale:kind==='greenhouse'?1.25*scale:kind==='cart'?1.39*scale:typeof shape==='number'?shape:shape?.halfZ;
+    // Shapeless props (flowers, snails) only obey the boundary; the rest are solid.
+    inventory.add('vegetable-'+key,object,{footprint:shape??undefined,margin,overlap:!shape,constrain,enabled:true,
+      target:{guideGesture:'drag'},shadow:noShadow?undefined:{rx,rz},data:{kind,shape,result,rotation:object.rotation.y}});
   }
+  shadows.push(...inventory.shadows);
   // Queue the cart, but snap it to the reserved road rather than let it obstruct crops.
   cart.userData.inventoryKind='cart';
   const cartTarget={id:'vegetable-cart',sceneId:'vegetable-garden',object:cart,dragSurface:surface,
     enabled:()=>false,constrainPosition:p=>p.set(cartRoadX(cartDockZ),ground(cartRoadX(cartDockZ),cartDockZ),cartDockZ)};
-  dragTargets.unshift(cartTarget);
-  const zone={id:'vegetable-inventory-ground',sceneId:'vegetable-garden',object:surface,
-    accepts:t=>t===cartTarget||byTarget.has(t),
+  const dragTargets=[cartTarget,...inventory.dragTargets];
+  const zone={id:inventory.dropZone.id,sceneId:'vegetable-garden',object:surface,
+    accepts:t=>t===cartTarget||inventory.dropZone.accepts(t),
     onDrop(t,hit){
       if(t===cartTarget){cartTarget.constrainPosition(cart.position);cart.rotation.y=cartRoadHeading(cartDockZ);return true;}
-      const rec=byTarget.get(t);
-      if(!rec||!hit?.point||rec.object.visible&&rec.target.enabled?.()===false)return false;
-      const p=rec.shape?placement.resolve(rec.object,hit.point,{margin:rec.margin,constrainPosition:rec.constrain}):rec.constrain(hit.point.clone());
-      if(!p)return false;
-      rec.object.position.copy(p);rec.object.updateMatrixWorld(true);return true;
+      return inventory.dropZone.onDrop(t,hit);
     }};
-  return {dragTargets,dropZones:[zone],order:dragTargets.map(t=>t.id),records:[...byTarget.values()],farmer,rig,cart,placement,models,
-    reset(){farmer.position.copy(farmerHome);farmer.rotation.y=0;for(const rec of byTarget.values()){rec.object.position.copy(rec.home);rec.object.rotation.y=rec.rotation;}}};
+  return {dragTargets,dropZones:[zone],order:dragTargets.map(t=>t.id),records:inventory.records,farmer,rig,cart,placement,models,
+    reset(){farmer.position.copy(farmerHome);farmer.rotation.y=0;inventory.reset();for(const rec of inventory.records)rec.object.rotation.y=rec.rotation;}};
 }
