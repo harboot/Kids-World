@@ -19,7 +19,8 @@ export function createHappyTeethFurniture(THREE, options) {
   const snaps = createKitchenCabinetSnaps(THREE, { roomCorners: [
     { x: -cornerX, z: cornerZ, turn: 0 }, { x: cornerX, z: cornerZ, turn: 3 },
   ] });
-  const { item, complete } = createFurniturePlacement(THREE, { ...options, dropSnaps: snaps.candidates });
+  let useHandler = null;
+  const { item, complete } = createFurniturePlacement(THREE, { ...options, onUse: station => useHandler?.(station) || options.onUse?.(station), dropSnaps: snaps.candidates });
   const kit = createSceneKit(THREE, options.scene, { flatShading: true });
   const models = createTeethModels(THREE, kit);
   const reduced = () => options.reducedMotion?.() ?? false;
@@ -96,7 +97,9 @@ export function createHappyTeethFurniture(THREE, options) {
     plaques,
     // Current height of an exam chair's seat above its rest position (the patient sits on it).
     chairLift: id => liftById.get(id)?.lift.position.y ?? 0,
-    dragTargets: [...furniture.dragTargets, ...items.dragTargets],
+    tapTargets: [...furniture.tapTargets, ...items.tapTargets],
+    // The visit module takes taps on the big teeth and the sticker dispenser (see happy-teeth-visits.js).
+    setUseHandler(fn) { useHandler = fn; },
     update(dt) {
       furniture.update(dt);
       for (const plaque of plaques.values()) plaque.update(dt);

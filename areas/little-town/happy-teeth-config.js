@@ -11,8 +11,7 @@ export const happyTeethConfig = {
   chairLift: .32,             // how high the exam chair rises
   chairSpeed: .2,             // rise speed (units per second): slow on purpose
   examSeconds: 4.5,           // the doctor looks at the teeth after the chair is up
-  scrubDistance: 3.2,         // brush travel over the big tooth (world units) that makes it sparkle
-  scrubIdleRate: .06,         // progress per second while the brush rests on the tooth (no child gets stuck)
+  brushSeconds: 3.5,          // the doctor brushes the big tooth after a tap (the plaque fades while brushing)
   sparkleSeconds: 1.4,        // the sparkle stays this long before the next step
   mirrorSeconds: 2.6,         // the patient looks in the mirror and smiles
   finishSeconds: 1.6,         // pause after the sticker before the chair goes down

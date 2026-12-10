@@ -1,13 +1,12 @@
 import { teeth } from './happy-teeth-layout.js';
-import { setDragOnTop } from './burger-shop-food.js';
 
 const { teal, tealDark, white, yellow, pink, glass, charcoal } = teeth;
 
-// Gameplay items of Happy Teeth, drag targets for the visit that comes later: a tooth brush and a hand mirror on
-// each tool cart, and three sticker pictures on the sticker dispenser. They are deliberately big
-// (a tooth brush is 0.8 long, a sticker 0.5 wide) and each has an invisible, even bigger hit box, so a
-// small child can grab them easily. They are children of their furniture, so they move and turn
-// with it, and a drop that no zone accepts puts them back (drag-drop does that).
+// Gameplay items of Happy Teeth, tap targets for the visit: a tooth brush and a hand mirror on each tool cart,
+// and three sticker pictures on the sticker dispenser. They are deliberately big (a tooth brush is 0.8 long,
+// a sticker 0.5 wide) and each has an invisible, even bigger hit box (`pickObject`), so a small child can tap
+// them easily. The hit box is switched on only while the item is the next thing to tap (see happy-teeth-visits.js).
+// They are children of their furniture, so they move and turn with it.
 export const stickerPictures = ['star', 'heart', 'tooth'];
 
 export function createToothBrushModel(THREE, kit) {
@@ -75,14 +74,10 @@ export function createTeethItems(THREE, { kit, hosts, panel, template }) {
     proxy.position.y = 0.05;
     group.add(proxy);
     hosts.get(host).model.add(group);
-    const item = { id, kind, group, data, target: null };
+    proxy.visible = false;
+    const item = { id, kind, group, data, proxy, host, target: null };
     item.target = {
-      id, sceneId: template.config.id, object: group, kind, data,
-      enabled: () => true,
-      onDragState(dragging) {
-        group.scale.setScalar(dragging ? 1.2 : 1);
-        setDragOnTop(group, dragging);
-      },
+      id, sceneId: template.config.id, object: group, pickObject: proxy, kind, data, enabled: () => false, onTap() {},
     };
     items.push(item);
   };
@@ -101,5 +96,5 @@ export function createTeethItems(THREE, { kit, hosts, panel, template }) {
       position: [px + x, py + Math.cos(panel.tilt) * lift, pz + Math.sin(panel.tilt) * lift], rotation: [panel.tilt, 0, 0],
       model: createStickerModel(THREE, kit, picture), hit: [0.54, 0.2, 0.54] });
   });
-  return { items, dragTargets: items.map(item => item.target) };
+  return { items, tapTargets: items.map(item => item.target) };
 }

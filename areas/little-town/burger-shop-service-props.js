@@ -57,7 +57,7 @@ export function createServiceProps(THREE, scene, { pictures: choices = menu } = 
     holder.visible = false;
     return holder;
   }
-  function bubble(name) {
+  function bubble(name, only = Object.keys(choices)) {
     const root = new THREE.Group();
     root.name = name;
     const body = new THREE.Group();
@@ -68,7 +68,7 @@ export function createServiceProps(THREE, scene, { pictures: choices = menu } = 
     const tailTop = -panel.height / 2 + 0.02;
     part(geometry.tailEdge, 0x3d3a3f, 0, tailTop - 0.005, -0.03);
     part(geometry.tail, 0xffffff, 0, tailTop + 0.0, 0.0);
-    const pictures = Object.fromEntries(Object.keys(choices).map(kind => [kind, picture(kind)]));
+    const pictures = Object.fromEntries(only.map(kind => [kind, picture(kind)]));
     for (const holder of Object.values(pictures)) body.add(holder);
     root.visible = false;
     root.userData.setKind = kind => { for (const [key, holder] of Object.entries(pictures)) holder.visible = key === kind; };

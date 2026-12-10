@@ -9,7 +9,7 @@ import { teethLayout } from '../areas/little-town/happy-teeth-layout.js';
 const build = () => createHappyTeethScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
 const wallIds = ['tooth-chart', 'brushing-poster', 'wall-clock', 'schedule-board', 'smile-sign', 'reward-chart', 'photo-frame', 'xray-panel'];
 
-test('Happy Teeth has the approved furniture, exactly eight wall decorations and big gameplay items', () => {
+test('Happy Teeth has the approved furniture, exactly eight wall decorations and big tap items', () => {
   const room = build();
   const ids = room.objectQueue.map(item => item.id);
   assert.deepEqual(ids.filter(id => wallIds.includes(id)), wallIds);
@@ -20,11 +20,10 @@ test('Happy Teeth has the approved furniture, exactly eight wall decorations and
   assert.equal(ids.filter(id => id.startsWith('supply-cabinet-')).length, 2);
   assert.equal(ids.filter(id => id.startsWith('bench-')).length, 2);
   for (const id of ['door', 'reception-desk', 'sticker-dispenser', 'towel-shelf', 'sink-mirror', 'child-bench', 'trash-bin', 'floor-mat', 'plant', 'magazine-rack']) assert.ok(ids.includes(id), id);
-  const items = room.dragTargets.filter(target => target.kind);
+  const items = room.tapTargets.filter(target => target.kind);
   assert.deepEqual(items.map(item => item.kind).sort(), ['mirror', 'mirror', 'sticker', 'sticker', 'sticker', 'toothbrush', 'toothbrush']);
   for (const item of items) {
-    const hit = item.object.children.find(child => child.name.endsWith('hit area'));
-    assert.ok(hit && Math.max(hit.scale.x, hit.scale.z) >= 0.5, item.id);
+    assert.ok(item.pickObject && Math.max(item.pickObject.scale.x, item.pickObject.scale.z) >= 0.5, item.id);
   }
 });
 
