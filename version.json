@@ -1,5 +1,5 @@
 {
-  "version": "03b380e27af37c0cfe31aff726bc466e7330e6285fa748c3a75e446254d372db",
+  "version": "32ac30f30a5d3b2edfc9c39958ef24676bc8787b3b143ed84c22d094eeaf7ffd",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "ba4ba848972d3f84bf24e7f7a2fcb583c733c5363e0bdb4fc007fd9d04f9be95"
+      "revision": "fb35fcf0184211126d6e8dfbce64cef9f2a463f5336bbe10087d3c05c23bb4b0"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -803,7 +803,7 @@
     },
     {
       "path": "./core/room/wall-mount.js",
-      "revision": "69c42bc782898ff0bd72523b93098874767125be6fe34d131c8e8663f451ef8c"
+      "revision": "1e37dcc20badc5e85318a79a865afa4d2385b59dfa25d9da146b630ff27ade11"
     },
     {
       "path": "./core/room/wall-paint.js",

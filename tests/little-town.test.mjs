@@ -304,7 +304,8 @@ test('the shared wall guide is a thick double line in dark and bright yellow aro
   assert.equal(guide.visible, false);
   const home = new THREE.Scene();
   createCozyLivingRoomScene({ THREE, scene: home });
-  assert.equal(home.children.find(child => child.name === 'Wall Shelf placement outline').isLineLoop, true);
+  const homeGuide = home.children.find(child => child.name === 'Wall Shelf placement outline');
+  assert.ok(!homeGuide.isLineLoop && homeGuide.children.length > 0, 'Home Decor uses the thick double line too');
   assert.equal(home.getObjectByName('Shared wall placement outline'), undefined);
 });
 
