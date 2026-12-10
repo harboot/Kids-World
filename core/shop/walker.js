@@ -24,9 +24,15 @@ export function createShopWalker(THREE, { template, placement, solid, doorPoint,
     const route = accessMap(others).route(from, spots) ?? accessMap().route(from, spots);
     if (route) return route;
     // No way through at full width: squeeze through narrow gaps (walkers take no collision space while scripted).
-    // Never narrower than a slim body (.17), so a squeeze brushes furniture but never walks through it.
+    // Never narrower than a slim body (.17).
     for (const radius of [.21, .17]) { const squeezed = accessMap([], radius).route(from, spots); if (squeezed) return squeezed; }
-    return null;
+    // Last resort so a visit never jams: walk straight to the nearest spot, through furniture if it must.
+    let index = -1, best = Infinity;
+    spots.forEach((spot, i) => {
+      const d = Math.hypot(spot.x - from.x, spot.z - from.z);
+      if (Number.isFinite(d) && d < best) { best = d; index = i; }
+    });
+    return index < 0 ? null : { points: [{ x: spots[index].x, y: spots[index].y ?? 0, z: spots[index].z }], index };
   }
   function walkPath(walker, points, then) {
     placement.unregister(walker.actor.root);

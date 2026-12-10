@@ -14,7 +14,7 @@
 //   -> startComb(chair)  'combing' for `combSeconds` -> 'choose' (bubbles over the three accessory rows)
 //   -> pick(id, style)   'styling' for `styleSeconds` (the accessory flies to the hair, the hair changes)
 //   -> 'turn' (bubble over the chair) -> startMirror(chair) 'mirroring' for `mirrorSeconds`
-//   -> 'finish' for `finishSeconds` (the chair swivels back) -> event 'lower' -> leave(id) 'leaving' -> gone(id).
+//   -> 'to-mirror' (walks to the mirror) 'mirroring' (pose) 'back' (walks back and sits) -> 'finish' for `finishSeconds` -> event 'lower' -> leave(id) 'leaving' -> gone(id).
 // Events (subscribe): {type: 'bubble' | 'call' | 'wash' | 'foam' | 'rinse' | 'washed' | 'comb' | 'comb-end' | 'choose' | 'style' |
 //   'style-end' | 'mirror' | 'mirror-end' | 'lower' | 'gone', visit, ...}
 const between = (random, [min, max]) => min + (max - min) * random();
@@ -127,10 +127,27 @@ export function createSalonFlow({
     startMirror(chair) {
       const visit = onChair(chair);
       if (visit?.state !== 'turn') return false;
+      visit.state = 'to-mirror';
+      emit({ type: 'bubble', visit });
+      emit({ type: 'mirror', visit });
+      return true;
+    },
+    // The customer has walked up to the mirror and strikes a pose.
+    atMirror(id) {
+      const visit = find(id);
+      if (visit?.state !== 'to-mirror') return false;
       visit.state = 'mirroring';
       visit.timer = mirrorSeconds;
       emit({ type: 'bubble', visit });
-      emit({ type: 'mirror', visit });
+      return true;
+    },
+    // The customer is back in the chair after the mirror.
+    backSeated(id) {
+      const visit = find(id);
+      if (visit?.state !== 'back') return false;
+      visit.state = 'finish';
+      visit.timer = finishSeconds;
+      emit({ type: 'bubble', visit });
       return true;
     },
     // The visit stops needing its place (finished, or its seat or chair was moved away).
@@ -168,7 +185,7 @@ export function createSalonFlow({
         else if (visit.state === 'rinse') { visit.state = 'returning'; emit({ type: 'washed', visit }); }
         else if (visit.state === 'combing') { setState(visit, 'choose'); emit({ type: 'comb-end', visit }); }
         else if (visit.state === 'styling') { setState(visit, 'turn'); emit({ type: 'style-end', visit }); }
-        else if (visit.state === 'mirroring') { visit.state = 'finish'; visit.timer = finishSeconds; emit({ type: 'mirror-end', visit }); }
+        else if (visit.state === 'mirroring') { visit.state = 'back'; emit({ type: 'bubble', visit }); emit({ type: 'mirror-end', visit }); }
         else { visit.state = 'lowering'; emit({ type: 'lower', visit }); }
       }
     },

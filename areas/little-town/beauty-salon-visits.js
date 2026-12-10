@@ -178,10 +178,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
       ...seat.action(seat.approaches[spot]), blendSeconds: config.sitSeconds, names: [actor.name], faceStation: false, seconds: Infinity, manual: true,
       onUpdate: activity => {
         if (seat.kind === 'chair') {
-          // The seat turns with the swivel chair; the customer smiles once the mirror is in front of them.
           activity.turnYaw = seat.object.rotation.y + furniture.swivelAngle(seat.chair);
-          const mirrored = furniture.swivelAngle(seat.chair) > Math.PI * .8 && ['mirroring', 'finish'].includes(visitor.visit?.state);
-          activity.mode = mirrored && visitor.visit?.state === 'mirroring' ? 'smile' : '';
         }
         visitor.seatTop = activity.seat;
       },
@@ -219,6 +216,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     visit.paid = !(pay && desk?.object.visible);
     visit.payer = visit.escort ?? visit.patient;
     for (const member of membersOf(visit)) {
+      if (member.preen) endPreen(member);
       member.status = 'leaving'; member.tries = 0; member.retry = 0; member.pending = false;
       if (member.seat) { member.seat.occupant = null; member.seat = null; }
       release(member);
@@ -422,10 +420,43 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     else if (event.type === 'comb') sendComb(visit);
     else if (event.type === 'comb-end') { visit.patient.actor.setPuff(0); returnComb(); }
     else if (event.type === 'style') sendAccessory(visit, event.style);
-    else if (event.type === 'mirror') { furniture.setSwivel(chair.id, true); audio?.play('swivel-out', chair.station.object); glintDone.delete(visit.id); }
-    else if (event.type === 'mirror-end') { furniture.setSwivel(chair.id, false); audio?.play('swivel-back', chair.station.object); }
+    else if (event.type === 'mirror') startToMirror(visit);
+    else if (event.type === 'mirror-end') { endPreen(visit.patient); backToChair(visit); }
   });
-  const glintDone = new Set();
+  // The tapped styling mirror: the customer gets up, walks to it, strikes a pose, then walks back and sits again.
+  function startToMirror(visit) {
+    const { patient } = visit, mirror = byId.get('styling-mirror-' + visit.chair.slice(-1));
+    if (patient.seat) { patient.seat.occupant = null; patient.seat = null; }
+    release(patient);
+    patient.status = 'to-mirror';
+    const { halfZ } = mirror.footprint;
+    const spots = [[0, halfZ + .5], [-.5, halfZ + .5], [.5, halfZ + .5], [0, halfZ + 1]]
+      .map(([x, z]) => new THREE.Vector3(x, 0, z).applyQuaternion(mirror.object.quaternion).add(mirror.object.position));
+    const route = routeTo(patient, spots);
+    const facing = mirror.object.rotation.y + Math.PI;
+    const arrive = () => {
+      patient.status = 'preening';
+      patient.preen = { t: 0, yaw: facing };
+      patient.actor.root.rotation.y = facing;
+      audio?.play('glint', patient.actor.root);
+      flow.atMirror(visit.id);
+    };
+    if (route) walkPath(patient, route.points, arrive); else arrive();
+  }
+  function endPreen(visitor) {
+    visitor.preen = null;
+    visitor.actor.visual.position.y = 0;
+    visitor.actor.visual.rotation.z = 0;
+  }
+  // A little sway and bounce while posing at the mirror.
+  function updatePreen(visitor, dt) {
+    const preen = visitor.preen;
+    preen.t += dt;
+    const { root, visual } = visitor.actor;
+    root.rotation.y = preen.yaw + .25 * Math.sin(preen.t * 2.2);
+    visual.position.y = Math.abs(Math.sin(preen.t * 3.2)) * .035;
+    visual.rotation.z = .06 * Math.sin(preen.t * 2.2);
+  }
   function startToChair(visit) {
     const { patient } = visit, chair = chairOf(visit.chair);
     if (patient.seat) { patient.seat.occupant = null; patient.seat = null; }
@@ -584,6 +615,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
       if (visitor.status === 'away') visitor.cooldown -= dt;
       if (visitor.status === 'entering' && visitor.startIn > 0 && (visitor.startIn -= dt) <= 0) startWalking(visitor);
       if (visitor.walk) stepWalk(visitor, dt);
+      else if (visitor.status === 'preening' && visitor.preen) updatePreen(visitor, dt);
       else if (visitor.status === 'seat-wait' && (visitor.retry -= dt) <= 0) goSit(visitor, visitor.seat);
       else if (visitor.status === 'leaving' && visitor.pending && !actor.root.userData.activity && (visitor.retry -= dt) <= 0) {
         visitor.pending = false;
@@ -596,14 +628,14 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
           else if (visit.patient === visitor && visitor.seat.kind === 'chair') {
             if (visit.state === 'to-chair') flow.inChair(visit.id);
             else if (visit.state === 'returning') flow.backInChair(visit.id);
+            else if (visit.state === 'back') flow.backSeated(visit.id);
           } else if (visit.patient === visitor && visitor.seat.kind === 'wash' && visit.state === 'to-wash') flow.atWash(visit.id);
         } else if (!activity) giveUp(visitor);   // the seat or chair was moved or turned away
       }
     }
     // A customer whose chair has swiveled back to face the room stands up and leaves.
     for (const visit of flow.visits) {
-      if (visit.state === 'lowering' && furniture.swivelAngle(visit.chair) < .08) depart(visit, { pay: true });
-      if (visit.state === 'mirroring' && !glintDone.has(visit.id) && furniture.swivelAngle(visit.chair) > Math.PI * .85) { glintDone.add(visit.id); audio?.play('glint', visit.patient.actor.root); }
+      if (visit.state === 'lowering') depart(visit, { pay: true });
     }
     updateWash();
     updateComb(dt);
@@ -631,7 +663,8 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     for (const visitor of visitors) {
       if (visitor.walk) placement.register(visitor.actor.root, visitor.actor.radius);
       visitor.actor.resetLook?.();
-      Object.assign(visitor, { walk: null, startIn: 0, visit: null, seat: null, status: 'away', shown: 0, cooldown: 0, left: false, pending: false });
+      Object.assign(visitor, { walk: null, startIn: 0, visit: null, seat: null, status: 'away', shown: 0, cooldown: 0, left: false, pending: false, preen: null });
+      visitor.actor.visual.position.y = 0; visitor.actor.visual.rotation.z = 0;
       visitor.actor.root.visible = false;
       visitor.actor.root.position.copy(doorPoint);
     }
@@ -645,7 +678,6 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     standing.clear();
     bubblePool.reset();
     combItem.at = false; combItem.visit = null; combItem.model.visible = false;
-    glintDone.clear();
   }
 
   return { update, cancel, reset, flow, seats: allSeats, tapTargets: [...patientTargets, ...staffTargets, spill.tapTarget], patientTargets, staffTargets, spill, chairs, staffRoles: staff.map(person => person.role),
