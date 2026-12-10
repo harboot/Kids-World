@@ -1,4 +1,4 @@
-import {addGroup,addMesh} from '../../core/geometry.js';
+import {addGroup} from '../../core/geometry.js';
 import {seededRandom} from '../../core/random.js';
 import {createSceneTemplate} from '../../core/scene-template.js';
 import {createInteractiveClouds} from '../../core/interactive-clouds.js';
@@ -11,6 +11,8 @@ import {createVegetableFarmer} from './vegetable-garden-farmer.js';
 import {addVegetableGardenActions} from './vegetable-garden-actions.js';
 import {vegetableMusic,playVegetableSound} from './vegetable-garden-audio.js';
 import {createGardenBatcher} from './garden-batches.js';
+import {setupSceneLighting} from '../../core/scene-lighting.js';
+import {createSceneKit} from '../../core/scene-kit.js';
 
 export const vegetableGround=(x,z)=>.25+Math.max(0,Math.abs(x)-21)*.035+
   Math.max(0,-z-16)*(.06+.025*Math.cos(x*.4));
@@ -20,18 +22,9 @@ export const vegetableCamera=Object.freeze({position:[0,6.8,10.5],target:[0,.8,-
 export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reducedMotion,startSceneRide,playCue}={}){
   const sceneId='vegetable-garden';
   scene.name='Vegetable Garden standalone scene';
-  scene.background=new THREE.Color(0xbce9ff);
-  scene.fog=new THREE.Fog(0xbce9ff,31,70);
-  scene.add(new THREE.HemisphereLight(0xfff7e4,0x91a56e,2.2));
-  const sun=new THREE.DirectionalLight(0xffe9b9,2.25);
-  sun.position.set(-7,12,5);scene.add(sun);
+  setupSceneLighting(THREE,scene,{sky:0xbce9ff,fog:[31,70],hemisphere:[0xfff7e4,0x91a56e,2.2],sun:{color:0xffe9b9,intensity:2.25,position:[-7,12,5]}});
   const random=seededRandom(5105);
-  const materials=new Map(),round=new THREE.IcosahedronGeometry(1,1),box=new THREE.BoxGeometry(1,1,1);
-  const matte=color=>{
-    if(!materials.has(color))materials.set(color,new THREE.MeshLambertMaterial({color,flatShading:true}));
-    return materials.get(color);
-  };
-  const mesh=(geo,mat,x,y,z,w,h,d,parent=scene)=>addMesh(THREE,parent,geo,mat,x,y,z,w,h,d);
+  const {round,box,matte,mesh}=createSceneKit(THREE,scene,{flatShading:true});
   const batchParts=createGardenBatcher(THREE);
   const terrain=new THREE.PlaneGeometry(96,72,96,72).rotateX(-Math.PI/2);
   const p=terrain.attributes.position,colors=[],c=new THREE.Color(),light=new THREE.Color(0xb1d377);

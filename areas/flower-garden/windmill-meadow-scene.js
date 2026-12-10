@@ -1,5 +1,5 @@
 import {meadowMusic,playMeadowSound} from './windmill-meadow-audio.js';
-import { addGroup, addMesh } from '../../core/geometry.js';
+import { addGroup } from '../../core/geometry.js';
 import { seededRandom } from '../../core/random.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { createInstancedWind } from '../../core/environment-animation.js';
@@ -12,6 +12,8 @@ import {addMeadowMechanics} from './windmill-meadow-mechanics.js';
 import {addMeadowWildlife} from './windmill-meadow-wildlife.js';
 import {addMeadowInventory} from './windmill-meadow-inventory.js';
 import { createGardenBatcher } from './garden-batches.js';
+import {setupSceneLighting} from '../../core/scene-lighting.js';
+import {createSceneKit} from '../../core/scene-kit.js';
 
 export const meadowGround = (x,z) =>
   .22 + .19*Math.sin(x*.36+z*.19) + .13*Math.cos(z*.57-x*.16) +
@@ -21,18 +23,9 @@ export const meadowPathX = z => -.9+2.1*Math.sin((z+1)*.32);
 
 export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reducedMotion,startSceneRide,playCue}={}){
   scene.name='Windmill Meadow standalone scene';
-  scene.background=new THREE.Color(0xf6ad79);
-  scene.fog=new THREE.Fog(0xf4b38b,29,65);
-  const ambient=new THREE.HemisphereLight(0xffdab0,0x8c9562,2.1);scene.add(ambient);
-  const sunlight=new THREE.DirectionalLight(0xffb66b,2.3);
-  sunlight.position.set(-3,7,-24);scene.add(sunlight);
-  const random=seededRandom(3819),round=new THREE.IcosahedronGeometry(1,1);
-  const facet=new THREE.IcosahedronGeometry(1,0),materials=new Map();
-  const matte=color=>{
-    if(!materials.has(color))materials.set(color,new THREE.MeshLambertMaterial({color,flatShading:true}));
-    return materials.get(color);
-  };
-  const mesh=(geo,mat,x,y,z,sx,sy,sz,parent=scene)=>addMesh(THREE,parent,geo,mat,x,y,z,sx,sy,sz);
+  const {hemisphere:ambient,sun:sunlight}=setupSceneLighting(THREE,scene,{sky:0xf6ad79,fogColor:0xf4b38b,fog:[29,65],hemisphere:[0xffdab0,0x8c9562,2.1],sun:{color:0xffb66b,intensity:2.3,position:[-3,7,-24]}});
+  const random=seededRandom(3819);
+  const {round,facet,matte,mesh}=createSceneKit(THREE,scene,{flatShading:true});
   const batchParts=createGardenBatcher(THREE);
   // A broad terrain ribbon with enough tessellation to support placement and shadows.
   const terrain=new THREE.PlaneGeometry(72,62,144,124).rotateX(-Math.PI/2);
