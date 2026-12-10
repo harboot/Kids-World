@@ -46,9 +46,11 @@ test('staff follow a station that the player moves', () => {
   run(8);
   const target = room.dragTargets.find(item => item.id === 'fries-station');
   const cook = find('Fries Cook');
+  const floor = room.dropZones.find(zone => zone.id === 'burger-shop-floor');
   target.onDragState(true);
-  target.object.position.set(-2.2, 0, -3.0);
+  assert.ok(floor.onDrop(target, { point: new THREE.Vector3(-2.2, 0, -0.2) }));
   target.onDragState(false);
+  assert.ok(Math.abs(target.object.position.x - 1.7) > 1);
   run(15);
   assert.equal(cook.userData.activity, 'fries');
   assert.ok(cook.position.distanceTo(target.object.position) < 1.6, String(cook.position.toArray()));
