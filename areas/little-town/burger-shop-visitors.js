@@ -34,7 +34,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   const outside = new THREE.Vector3(-halfWidth - exitDistance, 0, doorPoint.z);
 
   const floor = createServiceFloor({
-    random, maxInside: actors.length, gap: [7, 15], firstGap: [1.5, 3],
+    random, maxInside: Math.min(4, actors.length), gap: [7, 15], firstGap: [1.5, 3],
     available: kind => !!byId.get(producers[kind])?.object.visible,
   });
 

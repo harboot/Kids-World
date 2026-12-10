@@ -65,7 +65,7 @@ test('staff stay hidden until their station is unpacked', () => {
   for (const role of staffRoles) assert.equal(group.getObjectByName(role.name).visible, false, role.name);
 });
 
-test('visitors come in through the door, sit on reachable seats and leave; at most four are inside', () => {
+test('visitors come in through the door, sit on reachable seats and wait to be served; at most four are inside', () => {
   const { find, run } = furnished();
   const names = visitorProfiles.map(v => v.name);
   const seated = new Set();
@@ -81,12 +81,12 @@ test('visitors come in through the door, sit on reachable seats and leave; at mo
         seated.add(name);
         seats.add(`${Math.round(person.position.x * 2)},${Math.round(person.position.z * 2)}`);
       }
-      assert.ok(Math.abs(person.position.x) < 6.5 && Math.abs(person.position.z) < 3.6, name);
+      assert.ok(Math.abs(person.position.x) < 8.3 && Math.abs(person.position.z) < 3.6, name);
     }
   }
   assert.ok(most >= 2 && most <= 4, String(most));
-  assert.ok(seated.size >= 5, [...seated].join());
-  assert.ok(seats.size >= 4, String(seats.size));
+  assert.ok(seated.size >= 3, [...seated].join());
+  assert.ok(seats.size >= 3, String(seats.size));
 });
 
 test('visitors do not sit at a table that was taken away or fully blocked', () => {

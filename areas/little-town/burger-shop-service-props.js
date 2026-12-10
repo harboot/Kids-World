@@ -1,33 +1,22 @@
 import { createSceneKit } from '../../core/scene-kit.js';
+import { createBurgerModel, createCupModel } from './burger-shop-food.js';
 
 // Small models for the service loop: picture speech bubbles (burger / drink), the burger and cup
 // that sit on a customer's table while they eat, and the wrapper and empty cup left behind as
 // trash. Built once per scene; groups are cloned per use, geometry and materials are shared.
-const cream = 0xf6e6c8, red = 0xd1503f, bun = 0xe0a14d, patty = 0x6b3f2a, leaf = 0x76a85a, cup = 0xf3f0ea, charcoal = 0x3d3a3f;
+const red = 0xd1503f;
 
 export function createServiceProps(THREE, scene) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const round = new THREE.CylinderGeometry(0.5, 0.5, 1, 14);
-  const taper = new THREE.CylinderGeometry(0.5, 0.36, 1, 12);
   const disc = (parent, color, x, y, z, sx, sy, sz) => kit.mesh(round, kit.matte(color), x, y, z, sx, sy, sz, parent);
   const box = (parent, color, x, y, z, sx, sy, sz) => kit.mesh(kit.box, kit.matte(color), x, y, z, sx, sy, sz, parent);
-  const cone = (parent, color, x, y, z, sx, sy, sz) => kit.mesh(taper, kit.matte(color), x, y, z, sx, sy, sz, parent);
   const named = (name, build) => { const group = new THREE.Group(); group.name = name; build(group); return group; };
 
-  const burgerModel = (name, scale = 1) => named(name, group => {
-    disc(group, 0xd9a15a, 0, 0.03, 0, 0.26, 0.06, 0.26);
-    disc(group, patty, 0, 0.085, 0, 0.28, 0.05, 0.28);
-    disc(group, leaf, 0, 0.125, 0, 0.3, 0.025, 0.3);
-    disc(group, bun, 0, 0.18, 0, 0.26, 0.08, 0.26);
-    group.scale.setScalar(scale);
-  });
-  const cupModel = (name, scale = 1) => named(name, group => {
-    cone(group, cup, 0, 0.1, 0, 0.17, 0.2, 0.17);
-    disc(group, red, 0, 0.11, 0, 0.176, 0.07, 0.176);
-    disc(group, charcoal, 0, 0.215, 0, 0.18, 0.02, 0.18);
-    box(group, 0xe8b84a, 0.03, 0.3, 0, 0.025, 0.2, 0.025).rotation.z = -0.2;
-    group.scale.setScalar(scale);
-  });
+  // The same burger and cup as on the serving counter and the drink rack.
+  const scaled = (group, name, scale) => { group.name = name; group.scale.setScalar(scale); return group; };
+  const burgerModel = (name, scale = 1) => scaled(createBurgerModel(THREE, kit), name, scale);
+  const cupModel = (name, scale = 1) => scaled(createCupModel(THREE, kit), name, scale);
 
   // A white bubble with a tail and one picture per kind; userData.setKind(kind) picks the visible one.
   function bubble(name) {

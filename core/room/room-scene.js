@@ -63,6 +63,7 @@ export function createRoomScene({ THREE, scene, reducedMotion, startSceneRide, i
   return {
     ...result,
     objectQueue,
+    residents,
     floor,
     constrainPosition: template.constrainPosition,
   };
