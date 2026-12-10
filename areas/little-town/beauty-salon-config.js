@@ -21,6 +21,8 @@ export const beautySalonConfig = {
   finishSeconds: 2.6,         // the chair swivels back (slowly) before the customer stands up
   paySeconds: 1.8,            // short pay animation at the reception desk
   messyHair: .16,             // how much the hair puffs up after the wash (0 = not at all); the comb smooths it
+  sitSeconds: .9,             // sitting down: the body glides onto the seat and the legs bend this slowly
+  standSeconds: .6,           // standing up: the body glides off the seat this slowly
   accessorySeconds: 1.5,      // flight time of an accessory from the rack to the hair
   maxBubbles: 4,              // picture bubbles at once: steps of customers already in the salon first, waiting ones last
 };
