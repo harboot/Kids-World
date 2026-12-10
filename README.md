@@ -53,7 +53,7 @@ Use `node --test` for shared changes with broad or uncertain impact.
 
 For changes to areas or runtime assets, follow the
 [generation and validation steps](docs/area-development.md#validation).
-The [main-branch release workflow](.github/workflows/area-stats.yml) generates
+The [release workflow](.github/workflows/area-stats.yml), started manually from the Actions tab (it no longer runs on every push to `main`), generates
 statistics and PWA files, checks the PWA manifest, runs the full regression
 suite, and deploys the validated release to GitHub Pages.
 The [CPU benchmark workflow](.github/workflows/performance-benchmark.yml)
