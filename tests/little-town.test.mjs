@@ -11,6 +11,7 @@ import { createCozyLivingRoomScene } from '../areas/home-decor/cozy-living-room-
 
 const sceneIds = ['burger-shop', 'happy-teeth', 'beauty-salon', 'family-massage', 'cafe-cake'];
 const floorOrder = ['cashier', 'grill-prep', 'serving-counter', 'fries-station', 'drink-machine', 'condiment-stand',
+  'kitchen-corner-a', 'kitchen-cabinet-a', 'kitchen-cabinet-b', 'kitchen-corner-b',
   'table-set-a', 'table-set-b', 'table-set-c', 'table-set-d', 'tray-stand', 'tray-return', 'napkin-dispenser',
   'stool-pair', 'trash-bin', 'plant-pot', 'floor-mat'];
 const solidFloor = floorOrder.filter(id => id !== 'floor-mat');
@@ -41,28 +42,28 @@ test('Little Town is listed in Choose Area with five scenes in order and loads e
   }
 });
 
-test('the camera is centered on the room axis, above the furniture and frames three walls in landscape', () => {
+test('the camera is centered on the room axis, tilted about 30 degrees and 20% closer than before', () => {
   const { config } = build();
   assert.equal(config.position[0], 0);
   assert.equal(config.target[0], 0);
-  assert.ok(config.position[1] > 3.25 && config.position[1] > config.target[1]);
-  assert.ok(config.position[2] > 6);
-  // About 30 degrees down (as before the steeper try), closer through a narrower field of view,
-  // with a gentle 1.2x photo zoom.
-  const tilt = Math.atan2(config.position[1] - config.target[1], config.position[2] - config.target[2]);
+  const offset = new THREE.Vector3(...config.position).sub(new THREE.Vector3(...config.target));
+  const tilt = Math.atan2(offset.y, offset.z);
   assert.ok(Math.abs(tilt - Math.PI / 6) < 0.04, String(tilt));
-  assert.ok(config.framing.verticalFov <= 41);
+  // The previous pose sat 14.8 from its target; this one is 20% nearer.
+  assert.ok(Math.abs(offset.length() / 14.78 - 0.8) < 0.01, String(offset.length()));
   assert.equal(config.framing.photoMagnification, 1.2);
   for (const aspect of [4 / 3, 16 / 9, 21 / 9]) {
     const camera = new THREE.PerspectiveCamera(sceneVerticalFov(aspect, config.framing), aspect, 0.07, 115);
     camera.position.set(...config.position);
     camera.lookAt(...config.target);
     camera.updateMatrixWorld();
-    // The whole floor and the back wall stay in view; the top front corners of the side walls may crop.
-    for (const x of [-6.5, 6.5]) for (const [y, z] of [[0, 3.6], [0, -3.6], [3.25, -3.6]]) {
-      const { x: sx, y: sy } = new THREE.Vector3(x, y, z).project(camera);
-      assert.ok(Math.abs(sx) < 0.9 && Math.abs(sy) < 0.85, `${aspect} ${x},${y},${z}`);
+    const view = (x, y, z) => new THREE.Vector3(x, y, z).project(camera);
+    // The back wall, back floor and room center stay in view; the near corners may crop.
+    for (const x of [-6.5, 6.5]) for (const [y, z] of [[0, -3.6], [3.25, -3.6], [0, 0]]) {
+      const { x: sx, y: sy } = view(x, y, z);
+      assert.ok(Math.abs(sx) < 0.85 && Math.abs(sy) < 0.95, `${aspect} ${x},${y},${z}`);
     }
+    assert.ok(view(0, 0, 3.6).y > -0.95, 'front center of the floor');
   }
 });
 
@@ -133,7 +134,7 @@ test('the entrance, tables, cashier and kitchen stay reachable from the door', (
   for (const [name, point] of [
     ['cashier front', [-5.2, -0.6]], ['table A left', [-4.2, 1.4]], ['table B front', [0.9, 2.9]], ['table C side', [-2.5, -1.1]],
     ['table D front', [3.4, 2.9]], ['serving counter front', [3.9, 0.0]], ['kitchen aisle', [3.9, -2.0]], ['grill side', [6.0, -2.9]],
-    ['grill front', [4.4, -2.1]], ['fries front', [1.7, -2.3]], ['drink machine front', [-0.4, -2.1]], ['condiment front', [-3.4, -2.2]],
+    ['grill front', [4.4, -2.1]], ['fries front', [1.7, -2.3]], ['drink machine front', [-0.4, -2.1]], ['condiment front', [-1.7, -2.2]], ['cabinet run front', [-4.1, -2.1]],
     ['tray return front', [5.4, 1.3]], ['stools front', [5.4, 2.4]], ['trash bin side', [-5.0, 3.0]],
   ]) assert.ok(seen.has(key(...point)), name);
 });
@@ -160,16 +161,47 @@ test('the cashier starts turned toward the room and rotation, bounds and droppin
   assert.ok(tray.object.position.distanceTo(cashier.object.position) > 0.3);
 });
 
-test('wall decor mounts to its wall and refuses points off the mounting area', () => {
+test('one shared wall area takes any decoration on the upper part of the back, left and right walls', () => {
   const room = build();
   const queue = createObjectQueue(room.objectQueue);
+  const zone = room.dropZones.find(entry => entry.id === 'shared-wall-decor');
+  assert.ok(zone);
+  const targets = room.dragTargets.filter(({ id }) => wallOrder.includes(id));
+  assert.ok(targets.every(target => target.dragSurface === targets[0].dragSurface && zone.accepts(target)));
+  assert.ok(room.objectQueue.filter(item => wallOrder.includes(item.id)).every(item => item.surface === targets[0].dragSurface));
   advanceTo(queue, 'menu-board');
   const board = queue.current;
-  assert.equal(queue.place(board, { point: new THREE.Vector3(10, 10, -3.59) }), false);
-  assert.equal(queue.place(board, { point: new THREE.Vector3(2.1, 2.0, -3.59) }), true);
-  assert.ok(Math.abs(board.object.position.z + 3.59) < 1e-9);
+  // Back wall: clamped into the wall height range and kept inside the wall length.
+  assert.equal(queue.place(board, { point: new THREE.Vector3(100, 10, -3.59) }), true);
+  const { x, y, z } = board.object.position;
+  assert.ok(Math.abs(z + 3.59) < 1e-9 && y <= 2.8 - 0.5 + 1e-9 && x <= 6.5 - 0.85 - 0.08 + 1e-9);
+  assert.equal(board.object.rotation.y, 0);
+  // Right wall: turns to face the room.
+  const lamp = room.objectQueue.find(item => item.id === 'burger-lamp');
+  advanceTo(queue, 'burger-lamp');
+  assert.equal(queue.place(lamp, { point: new THREE.Vector3(6.49, 2.0, 0.5) }), true);
+  assert.ok(Math.abs(lamp.object.position.x - 6.49) < 1e-9);
+  assert.ok(Math.abs(lamp.object.rotation.y + Math.PI / 2) < 1e-9);
+  // Left wall: not across the doorway, but fine beside it.
   advanceTo(queue, 'poster');
-  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(-6.49, 1.9, -2.2) }), true);
+  const poster = queue.current;
+  assert.equal(queue.place(poster, { point: new THREE.Vector3(-6.49, 1.8, 2.0) }), false);
+  assert.equal(poster.object.visible, false);
+  assert.equal(queue.place(poster, { point: new THREE.Vector3(-6.49, 1.8, -0.5) }), true);
+  assert.ok(Math.abs(poster.object.rotation.y - Math.PI / 2) < 1e-9);
+  // Decorations never stack: the clock refuses the poster's spot.
+  advanceTo(queue, 'wall-clock');
+  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(-6.49, 1.8, -0.5) }), false);
+  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(-6.49, 2.3, -2.6) }), true);
+  assert.equal(queue.current.id, 'combo-poster');
+  // Tapping the placed upper wall (below 1.25) is out of the area, so low points clamp upward.
+  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(0, 0.3, -3.59) }), true);
+  assert.ok(queue.remaining === 0 && room.dragTargets.find(({ id }) => id === 'combo-poster').object.position.y >= 1.25 + 0.52 - 1e-9);
+  // A placed decoration can be dragged to another wall through the shared drop zone.
+  const target = room.dragTargets.find(({ id }) => id === 'menu-board');
+  assert.equal(zone.onDrop(target, { point: new THREE.Vector3(6.49, 2.0, -2.0) }), true);
+  assert.ok(Math.abs(target.object.rotation.y + Math.PI / 2) < 1e-9);
+  assert.ok(Math.abs(target.object.position.x - 6.49) < 1e-9);
 });
 
 test('Play starts a five-second intro that returns to the centered main camera', async t => {
@@ -241,29 +273,27 @@ test('Home Decor rooms keep their window, wooden door and plank floor', () => {
   assert.ok(shell.getObjectByName('Staggered oak planks').count > 0);
 });
 
-test('the wall placement guide is a thick double line in dark and bright yellow in Little Town only', () => {
+test('the shared wall guide is a thick double line in dark and bright yellow around all three walls', () => {
   const room = build();
-  const outline = room.dragTargets.find(({ id }) => id === 'menu-board');
-  const scene = outline.object.parent;
-  const guides = scene.children.filter(child => child.name === 'Picture Menu Board placement outline');
-  assert.equal(guides.length, 1);
-  const [guide] = guides;
-  assert.equal(guide.isLineLoop, undefined);
+  const scene = room.dragTargets[0].object.parent;
+  const guide = scene.children.find(child => child.name === 'Shared wall placement outline');
+  assert.ok(guide);
   assert.equal(guide.visible, false);
-  const colors = new Set(guide.children.map(strip => strip.material.color.getHex()));
-  assert.deepEqual([...colors].sort((a, b) => a - b), [0x2b1d14, 0xffd23f]);
-  const widths = guide.children.map(strip => Math.min(strip.scale.x, strip.scale.y));
-  assert.ok(Math.min(...widths) >= 0.05);
-  const dark = guide.children.filter(strip => strip.material.color.getHex() === 0x2b1d14);
-  const light = guide.children.filter(strip => strip.material.color.getHex() === 0xffd23f);
-  assert.ok(dark.every(strip => light.every(top => top.renderOrder > strip.renderOrder)));
-  outline.onDragState(true);
+  assert.equal(guide.children.length, 3);
+  for (const outline of guide.children) {
+    const colors = new Set(outline.children.map(strip => strip.material.color.getHex()));
+    assert.deepEqual([...colors].sort((a, b) => a - b), [0x2b1d14, 0xffd23f]);
+    assert.ok(Math.min(...outline.children.map(strip => Math.min(strip.scale.x, strip.scale.y))) >= 0.05);
+  }
+  const target = room.dragTargets.find(({ id }) => id === 'menu-board');
+  target.onDragState(true);
   assert.equal(guide.visible, true);
-
+  target.onDragState(false);
+  assert.equal(guide.visible, false);
   const home = new THREE.Scene();
   createCozyLivingRoomScene({ THREE, scene: home });
-  const homeGuide = home.children.find(child => child.name === 'Wall Shelf placement outline');
-  assert.equal(homeGuide.isLineLoop, true);
+  assert.equal(home.children.find(child => child.name === 'Wall Shelf placement outline').isLineLoop, true);
+  assert.equal(home.getObjectByName('Shared wall placement outline'), undefined);
 });
 
 test('every counter and cabinet has drawer fronts and handles on its front only', () => {
@@ -302,4 +332,60 @@ test('the shop has more dining sets, serving extras and room for service sides',
     assert.ok(box(id).min.z - counter.max.z >= 0.5 || box(id).max.x < counter.min.x || box(id).min.x > counter.max.x, id);
   }
   assert.equal(room.dragTargets.find(({ id }) => id === 'tray-return').object.rotation.y, Math.PI * 1.5);
+});
+
+test('kitchen cabinets join end to end and at corners, with empty worktops', () => {
+  const room = build();
+  const queue = createObjectQueue(room.objectQueue);
+  const floor = room.dropZones.find(zone => zone.id === 'burger-shop-floor');
+  const get = id => room.dragTargets.find(target => target.id === id);
+  const home = id => get(id).object.position.clone();
+  const homes = Object.fromEntries(['kitchen-corner-a', 'kitchen-cabinet-a', 'kitchen-cabinet-b'].map(id => [id, home(id)]));
+  advanceTo(queue, 'kitchen-corner-a');
+  assert.equal(queue.place(queue.current, { point: homes['kitchen-corner-a'].clone() }), true);
+  // Slightly off: the straight cabinet snaps to the corner cabinet's end.
+  assert.equal(queue.place(queue.current, { point: homes['kitchen-cabinet-a'].clone().add(new THREE.Vector3(0.12, 0, 0.1)) }), true);
+  assert.ok(get('kitchen-cabinet-a').object.position.distanceTo(homes['kitchen-cabinet-a']) < 1e-9);
+  // Straight to straight.
+  assert.equal(queue.place(queue.current, { point: homes['kitchen-cabinet-b'].clone().add(new THREE.Vector3(-0.1, 0, 0.12)) }), true);
+  assert.ok(get('kitchen-cabinet-b').object.position.distanceTo(homes['kitchen-cabinet-b']) < 1e-9);
+  // Dragging a cabinet near the open end of the run snaps it there too, and far away it does not.
+  assert.equal(floor.onDrop(get('kitchen-cabinet-a'), { point: new THREE.Vector3(0, 0, 0.3) }), true);
+  assert.ok(get('kitchen-cabinet-a').object.position.distanceTo(new THREE.Vector3(0, 0, 0.3)) < 1e-9);
+  assert.equal(floor.onDrop(get('kitchen-cabinet-a'), { point: homes['kitchen-cabinet-a'].clone().add(new THREE.Vector3(0.15, 0, 0.1)) }), true);
+  assert.ok(get('kitchen-cabinet-a').object.position.distanceTo(homes['kitchen-cabinet-a']) < 1e-9);
+  for (const id of ['kitchen-cabinet-a', 'kitchen-corner-a']) {
+    const names = [];
+    get(id).object.traverse(mesh => { if (mesh.isMesh) names.push(mesh.position.y + mesh.scale.y / 2); });
+    // Nothing stands on the worktop (top at 1.0).
+    assert.ok(Math.max(...names) <= 1.0 + 1e-9, id);
+  }
+});
+
+test('the floor color cycles by tapping it, like the wall colors, and is restored with the scene', () => {
+  const scene = new THREE.Scene();
+  const room = createBurgerShopScene({ THREE, scene, reducedMotion: () => true });
+  const tap = room.tapTargets.find(target => target.id === 'floor-color');
+  assert.ok(tap);
+  const tiles = scene.getObjectByName('Checker floor tiles');
+  assert.equal(tap.object, tiles);
+  const colorAt = index => { const color = new THREE.Color(); tiles.getColorAt(index, color); return color.getHex(); };
+  const first = [colorAt(0), colorAt(1)];
+  assert.equal(first[0], new THREE.Color(0xf3ead6).getHex());
+  const seen = new Set([first.join()]);
+  for (let i = 0; i < 4; i++) { tap.onTap(); seen.add([colorAt(0), colorAt(1)].join()); }
+  assert.equal(seen.size, 5);
+  tap.onTap();
+  assert.deepEqual([colorAt(0), colorAt(1)], first);
+  tap.onTap();
+  const saved = room.captureState();
+  const changed = [colorAt(0), colorAt(1)];
+  tap.onTap();
+  assert.notDeepEqual([colorAt(0), colorAt(1)], changed);
+  room.restoreState(saved);
+  assert.deepEqual([colorAt(0), colorAt(1)], changed);
+  assert.equal(saved.paint[2], 1);
+  // Walls keep cycling too.
+  const wall = room.tapTargets.find(target => target.id === 'side-wall-color');
+  assert.ok(wall);
 });

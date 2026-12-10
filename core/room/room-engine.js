@@ -45,29 +45,39 @@ export function createRoomEngine(THREE, {
   box('Raised foundation', [width + 0.44, 0.36, depth + 0.44], [0, -0.25, 0], 0xa46f56);
   const floor = box('Living room subfloor', [width, 0.08, depth], [0, -0.046, 0], 0xb58b69);
   const wood = floorPalette;
-  if (floorTiles) {
-    const nx = Math.max(1, Math.round(width / 0.65)), nz = Math.max(1, Math.round(depth / 0.65));
+  // `floorTiles` is one checker pair `[a, b]` or a list of pairs the player can cycle through.
+  const floorSchemes = !floorTiles ? null : Array.isArray(floorTiles[0]) ? floorTiles : [floorTiles];
+  let tileMesh = null, floorScheme = 0;
+  const tileCount = { nx: Math.max(1, Math.round(width / 0.65)), nz: Math.max(1, Math.round(depth / 0.65)) };
+  function paintFloor(next) {
+    floorScheme = Number.isInteger(next) && next >= 0 && next < floorSchemes.length ? next : 0;
+    const tint = new THREE.Color();
+    for (let i = 0; i < tileCount.nx; i++) for (let j = 0; j < tileCount.nz; j++) {
+      tileMesh.setColorAt(i * tileCount.nz + j, tint.setHex(floorSchemes[floorScheme][(i + j) % 2]));
+    }
+    tileMesh.instanceColor.needsUpdate = true;
+  }
+  if (floorSchemes) {
+    const { nx, nz } = tileCount;
     const tw = width / nx, td = depth / nz;
-    const tiles = new THREE.InstancedMesh(unitBox, material(0xffffff), nx * nz);
-    const tileTint = new THREE.Color();
+    tileMesh = new THREE.InstancedMesh(unitBox, material(0xffffff), nx * nz);
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-      const index = i * nz + j;
       const t = new THREE.Object3D();
       t.position.set(-halfWidth + (i + 0.5) * tw, -0.005, -halfDepth + (j + 0.5) * td);
       t.scale.set(tw - 0.012, 0.01, td - 0.012);
       t.updateMatrix();
-      tiles.setMatrixAt(index, t.matrix);
-      tiles.setColorAt(index, tileTint.setHex(floorTiles[(i + j) % 2]));
+      tileMesh.setMatrixAt(i * nz + j, t.matrix);
     }
-    tiles.name = 'Checker floor tiles';
-    tiles.computeBoundingSphere();
-    room.add(tiles);
+    tileMesh.name = 'Checker floor tiles';
+    paintFloor(0);
+    tileMesh.computeBoundingSphere();
+    room.add(tileMesh);
   }
   const transform = new THREE.Object3D();
   const rows = Math.max(1, Math.round(depth / (6 / 18)));
   const plankWidth = depth / rows;
   const plankLength = 1.8;
-  const planks = new THREE.InstancedMesh(unitBox, material(0xffffff), floorTiles ? 0 : rows * (Math.ceil(width / plankLength) + 1));
+  const planks = new THREE.InstancedMesh(unitBox, material(0xffffff), floorSchemes ? 0 : rows * (Math.ceil(width / plankLength) + 1));
   const tint = new THREE.Color();
   let plankCount = 0;
   for (let row = 0; row < rows; row++) {
@@ -85,7 +95,7 @@ export function createRoomEngine(THREE, {
   planks.count = plankCount;
   planks.name = 'Staggered oak planks';
   planks.computeBoundingSphere();
-  if (!floorTiles) room.add(planks);
+  if (!floorSchemes) room.add(planks);
 
   const sideFinish = createWallFinish('Side wall', initialPaint[0]);
   const rearFinish = createWallFinish('Rear wall', initialPaint[1]);
@@ -227,6 +237,10 @@ export function createRoomEngine(THREE, {
   }
 
   return {
+    floorFinish: floorSchemes && {
+      mesh: tileMesh, get index() { return floorScheme; }, count: floorSchemes.length,
+      setColor: paintFloor, cycle() { paintFloor((floorScheme + 1) % floorSchemes.length); },
+    },
     room, floor, enclosure, windowAssembly, doorway, sideFinish, rearFinish,
     arena: { minZ: -halfDepth + floorInset, maxZ: halfDepth - floorInset,
       maxHalfWidth: halfWidth - floorInset, taper: 1 },

@@ -1,5 +1,5 @@
 {
-  "version": "af6f43ee8930f4c86444d0fec1de1adea276b3a8bfac1c4088aa0b55718e1d65",
+  "version": "a99b912900ae24622d2835eae8a166faa8e3d67cdc2ce4f7527c3880e5995fdc",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "fd4cd24bea22cb95c08457db01dd1d11a48004f19fbeff874abde8c4a37e5273"
+      "revision": "856a40e4ad09de53d813b0481e2fbd72c8d4918e1551a66bc978730801bb7a55"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -250,16 +250,12 @@
       "revision": "4789eff20982f6d09c04a094d419ae56d83ee8afbc968f05b6fb84c0da44d56c"
     },
     {
-      "path": "./areas/home-decor/kitchen-cabinet-snaps.js",
-      "revision": "52e3088214cbf9782333083b3e6b728fe095534fb49c36a391f4f64f28f8a7f3"
-    },
-    {
       "path": "./areas/home-decor/kitchen-fire.js",
       "revision": "fadb9993eb0b91b04084bdb5b2ab0dd6badbcf4e39027f9eb6cd25e29ab192cb"
     },
     {
       "path": "./areas/home-decor/kitchen-furniture.js",
-      "revision": "cdd7dab8639ea70989a9dadb2f8a2f1dbdfbc8c8f2464394b98bf84bad0dc6e9"
+      "revision": "a82a2c0364081e12274a983b6495b5c50a12674a263cea58d6e82835e319970b"
     },
     {
       "path": "./areas/home-decor/kitchen-idle.js",
@@ -339,11 +335,11 @@
     },
     {
       "path": "./areas/little-town/burger-shop-furniture.js",
-      "revision": "5037eed40e4df9786a5c7f48c076dae9eb74d5633bc4be05a09b623caaba7f61"
+      "revision": "7a08d42a8dcdbeaeeee919c3adb4b52af1074ebdcc69eee47addcb18ffe8d97f"
     },
     {
       "path": "./areas/little-town/burger-shop-layout.js",
-      "revision": "3fd4191ab3fc4a4ee048d3a029cf3ae85e6e63f8b426149e2bcac33c5bcf76e6"
+      "revision": "6fef4441eff44cd7195cc10b210a046d776e76df084b78bd561e325339221ba7"
     },
     {
       "path": "./areas/little-town/burger-shop-people.js",
@@ -359,7 +355,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-walls.js",
-      "revision": "7b90d6333063842574b56ca92182f1ccac078db600828a3060fe598434a8139d"
+      "revision": "2a2c072a85b74497d7c1de0f3e8dd6c2219adea761541537b0a7d33397c4f076"
     },
     {
       "path": "./areas/little-town/index.js",
@@ -631,7 +627,7 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "145969251f2d353868df2c883da36511beed3c08ef26c9064c9d32a376cec605"
+      "revision": "2b236cadeac60413b0a480e41156867ad42d06f5a9d3f77a2bda37a973a82388"
     },
     {
       "path": "./core/object-queue.js",
@@ -726,6 +722,10 @@
       "revision": "ccb369fe4a688ada0077e8fd7b60f0ffa8ab8f7e4c890e034309a1581f7b425b"
     },
     {
+      "path": "./core/room/cabinet-snaps.js",
+      "revision": "52e3088214cbf9782333083b3e6b728fe095534fb49c36a391f4f64f28f8a7f3"
+    },
+    {
       "path": "./core/room/cat-model.js",
       "revision": "121f4a520c723f8202e133b1740b1b24b7f94712b8d59a62bb20a136a224e281"
     },
@@ -755,11 +755,11 @@
     },
     {
       "path": "./core/room/room-engine.js",
-      "revision": "168aa1b97ea846a62627e0c063f409e549e3e52de59abdb0f232a59f4c2c12df"
+      "revision": "190e609add38604d24e33d70bcfbaf789f145b3851647138a815f1584c5afdc0"
     },
     {
       "path": "./core/room/room-scene.js",
-      "revision": "175978b350a74a68a67eb7721953f8c87c020bbc2a23e7039171b4f26b208351"
+      "revision": "cbdb32b9795fe85582b5cfe072af76913c0e58c95a3a3f3af16c491f022f33dc"
     },
     {
       "path": "./core/room/room-surroundings.js",
@@ -771,7 +771,7 @@
     },
     {
       "path": "./core/room/wall-mount.js",
-      "revision": "744b07789d508e5286c319221d8357091dcedc96866b21f0706a1500f64e1057"
+      "revision": "9d26b57086090e2aba22c5f3f4d96c854c1b1b39578e9e7ab15d4ec7a5ace0f8"
     },
     {
       "path": "./core/room/wall-paint.js",

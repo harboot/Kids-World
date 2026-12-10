@@ -1,5 +1,5 @@
 import { buildBroom } from './broom.js';
-import { createKitchenCabinetSnaps } from './kitchen-cabinet-snaps.js';
+import { createKitchenCabinetSnaps } from '../../core/room/cabinet-snaps.js';
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
 
 export function createKitchenFurniture(THREE, options) {
