@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T12:49:03.281Z",
+  "updatedAt": "2026-12-10T13:09:18.978Z",
   "summary": {
     "totalAreas": 4,
     "publicAreas": 4,
@@ -7,9 +7,9 @@
     "totalScenes": 18,
     "publicScenes": 18,
     "hiddenScenes": 0,
-    "totalFiles": 153,
-    "totalBytes": 946251,
-    "projectBytes": 2365247
+    "totalFiles": 152,
+    "totalBytes": 944577,
+    "projectBytes": 2366355
   },
   "areas": [
     {
@@ -18,10 +18,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/flower-garden/flower-garden.jpg",
       "sceneCount": 5,
-      "folderBytes": 323582,
+      "folderBytes": 323727,
       "totalFiles": 49,
       "jsFiles": 48,
-      "jsBytes": 310022,
+      "jsBytes": 310167,
       "imageFiles": 1,
       "imageBytes": 13560,
       "imageFormats": [
@@ -34,10 +34,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/home-decor/home-decor.jpg",
       "sceneCount": 4,
-      "folderBytes": 165327,
-      "totalFiles": 35,
-      "jsFiles": 34,
-      "jsBytes": 154864,
+      "folderBytes": 163431,
+      "totalFiles": 34,
+      "jsFiles": 33,
+      "jsBytes": 152968,
       "imageFiles": 1,
       "imageBytes": 10463,
       "imageFormats": [
@@ -66,10 +66,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/wardrobe-concert/wardrobe-concert.jpg",
       "sceneCount": 4,
-      "folderBytes": 126977,
+      "folderBytes": 127054,
       "totalFiles": 18,
       "jsFiles": 17,
-      "jsBytes": 114020,
+      "jsBytes": 114097,
       "imageFiles": 1,
       "imageBytes": 12957,
       "imageFormats": [

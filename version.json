@@ -1,5 +1,5 @@
 {
-  "version": "175f39f347da4021a4413a381190ec2dc29408632056bcf873ddc7c5913b3f5d",
+  "version": "e3b5b3d44cf18ba9c90be95e18c64459656cbe93cfd448ffb69b3a630e282c98",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -31,7 +31,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-gameplay.js",
-      "revision": "4ac3eebcc030b6e615fd136a6b49f185f3819103bbacd0815bb96c9e1032d403"
+      "revision": "7bf8ce6a8461380ac9a923447a687abd9e9c2b840f99afcfbbb7a75c57488345"
     },
     {
       "path": "./areas/flower-garden/duck-pond-navigation.js",
@@ -63,7 +63,7 @@
     },
     {
       "path": "./areas/flower-garden/index.js",
-      "revision": "8ac7621981db109e277261ae9ffa84b198b2c28f77b5e2c0d99f809f67536c43"
+      "revision": "a68c3e9aec3b148ca1d2b4cc0085663ecc899a3477b3ca988796653b35f14c28"
     },
     {
       "path": "./areas/flower-garden/little-farm-activities.js",
@@ -91,7 +91,7 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-wildlife.js",
-      "revision": "a37c47f2a6758a3a9f4cdbb77cfad057c39a5eeafc38f2c1892d7fbf24c2157c"
+      "revision": "478491a15c83b6a025817c9645335f667f19f59cb3995cc6e502126ce134b967"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -191,7 +191,7 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-wildlife.js",
-      "revision": "8068317f7d37940dfd38a65e44c26e9352fdf022bf0ea2e33b7a32f045232bbc"
+      "revision": "17ae0025fe1936c8a1db4657bb2a5b11f9eac973bcae484961759a2bdce4f98e"
     },
     {
       "path": "./areas/home-decor/bathroom-furniture.js",
@@ -246,12 +246,8 @@
       "revision": "9093a2a2d2685be069b2c89b376e6f657ce10513112b7668a7fe683b43009a43"
     },
     {
-      "path": "./areas/home-decor/home-guide.js",
-      "revision": "a575a8dec2dff74da78552c694537a50406b8d80826adce3d860dd97828bfb7f"
-    },
-    {
       "path": "./areas/home-decor/index.js",
-      "revision": "e3184d64d43561e5658cabb23cbf6eec2e26ebc8bf02dd88d3e838853621bb9d"
+      "revision": "116e221e3bc74675485c0cea3d6b2404b6bce648fa3925d71e7e92299738251f"
     },
     {
       "path": "./areas/home-decor/kitchen-fire.js",
@@ -579,7 +575,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/index.js",
-      "revision": "8c534bccae7964158cf0936825d87c2cd30d88529a8d6c81a82573fcb964257e"
+      "revision": "8c0bb18c897dc4f66b415b57870f7cf1b75a39f65b07480d8bec1822e9b7e289"
     },
     {
       "path": "./areas/wardrobe-concert/metadata.js",
@@ -623,11 +619,11 @@
     },
     {
       "path": "./core/animal-motion.js",
-      "revision": "803ffc53814f0b396177d421d18aa62c5ad9c4039d2613f9785ec6a09f5d8649"
+      "revision": "e9f4eecbbcc3dd555980ef3848415f36ac72786dd2860edeb3063e1c37c8da0f"
     },
     {
       "path": "./core/animal-navigation.js",
-      "revision": "ba7a393bb1d4ec3fced7507ec53488e12a3ec7ec92948e89e53d90a31e72999d"
+      "revision": "be1d663d8767f112519692aa9a72a18a79d27dd496fc4ae35ba43a3cf10effe4"
     },
     {
       "path": "./core/animation-distance.js",
@@ -675,7 +671,7 @@
     },
     {
       "path": "./core/hand-guide.js",
-      "revision": "9eab7689f0a693ae1aad866fc1f9a3cfa6ea425071d97f509a00ef00b30b4386"
+      "revision": "9fba3c8c131894df3d3af0d70dc61cbacf9644cc2079062c9d9d40c9032a8afd"
     },
     {
       "path": "./core/humanoid/accessory.js",
