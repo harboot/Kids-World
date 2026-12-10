@@ -132,7 +132,7 @@ test('the entrance, tables, cashier and kitchen stay reachable from the door', (
     }
   }
   for (const [name, point] of [
-    ['cashier front', [-5.2, -0.6]], ['table A left', [-4.2, 1.4]], ['table B front', [0.9, 2.9]], ['table C side', [-2.5, -1.1]],
+    ['cashier front', [-4.3, 0.6]], ['table A left', [-4.2, 1.4]], ['table B front', [0.9, 2.9]], ['table C side', [-2.5, -1.1]],
     ['table D front', [3.4, 2.9]], ['serving counter front', [3.9, 0.0]], ['kitchen aisle', [3.9, -2.0]], ['grill side', [6.0, -2.9]],
     ['grill front', [4.4, -2.1]], ['fries front', [1.7, -2.3]], ['drink machine front', [-0.4, -2.1]], ['condiment front', [-1.7, -2.2]], ['cabinet run front', [-4.1, -2.1]],
     ['tray return front', [5.4, 1.3]], ['stools front', [5.4, 2.4]], ['trash bin side', [-5.0, 3.0]],

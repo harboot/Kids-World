@@ -105,3 +105,22 @@ test('reduced motion keeps the job poses still', () => {
   assert.equal(cook.position.toArray().join(), before);
   assert.equal(cook.userData.activity, 'grill');
 });
+
+test('the cashier stands behind the counter (the plain side) and the cooks on the drawer side, also after a turn', () => {
+  const { room, find, run } = furnished();
+  run(10);
+  const side = (name, id) => {
+    const object = room.dragTargets.find(target => target.id === id).object;
+    object.updateMatrixWorld(true);
+    return object.worldToLocal(find(name).position.clone()).z;
+  };
+  assert.ok(side('Cashier', 'cashier') < -0.4, String(side('Cashier', 'cashier')));
+  for (const [name, id] of [['Grill Cook', 'grill-prep'], ['Fries Cook', 'fries-station'], ['Drinks Server', 'drink-machine']]) {
+    assert.ok(side(name, id) > 0.4, name);
+  }
+  // Turn the cashier counter by tapping its rotate handler; the cashier ends up behind it again.
+  const tap = room.tapTargets.find(target => target.id === 'cashier');
+  assert.ok(tap.onRotate());
+  run(15);
+  assert.ok(side('Cashier', 'cashier') < -0.4, String(side('Cashier', 'cashier')));
+});
