@@ -46,7 +46,7 @@ function extendPose(actor, animate) {
   const pose = actor.pose;
   actor.pose = (...args) => {
     pose(...args);
-    animate(args[4]);
+    animate(args[4], args[1]);
   };
 }
 
@@ -111,9 +111,34 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
       joint('head').rotation.x += .05 * b + .08 * lift * b;
     },
   };
-  extendPose(person, use => {
+  // One-off reactions on top of the job pose, started with `person.root.userData.react(kind)`:
+  // 'serve' reaches out with the right hand (a burger or cup is being put down) and 'no' shakes the
+  // head and waves a hand (the shelf is full). Both are short and harmless; nothing else changes.
+  const reactions = { serve: 1.1, no: 0.9 };
+  let reaction = null;
+  const react = kind => { if (reactions[kind]) reaction = { kind, time: 0, length: reactions[kind] }; };
+  function reactPose(dt) {
+    if (!reaction) return;
+    reaction.time += dt;
+    const t = Math.min(1, reaction.time / reaction.length), env = Math.sin(Math.PI * t);
+    if (!reducedMotion()) {
+      if (reaction.kind === 'serve') {
+        rot('rightShoulder', .55 * env);
+        rot('rightElbow', -.35 * env);
+        joint('head').rotation.x += .1 * env;
+      } else {
+        joint('head').rotation.y += Math.sin(t * 22) * .38 * env;
+        rot('leftShoulder', .9 * env);
+        rot('leftElbow', .6 * env);
+      }
+    }
+    if (t >= 1) reaction = null;
+  }
+  extendPose(person, (use, dt = 0) => {
     const run = use && jobs[use.kind];
     if (run && use.blend > 0) run(use);
+    reactPose(dt);
   });
+  person.root.userData.react = react;
   return { ...person, name: definition.name, radius: definition.radius ?? .27, speed: definition.speed ?? .9, delay: 0, role };
 }

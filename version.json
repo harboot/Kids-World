@@ -1,5 +1,5 @@
 {
-  "version": "383f6fde680939b8cc41ffc197e8494e7ce8633dbfbb3c719f67dd4830410574",
+  "version": "74fa6aa973922b80113a47a454bc8dd61b920380a8d4f5e477cccba83a22fd4b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "d5ca488cb67e5524d41cbab293d0137153cdc5a1d5d0a1868efd4d67a4c006cc"
+      "revision": "98b858940f76d2797cf116bae0a6a4e74f9c4edbac03f699c1da7ca3f31064a8"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -334,8 +334,12 @@
       "revision": "0643ede2156ba38b12806cefc61c3fc30ad4573586dfdf91bad7fa59600a91f5"
     },
     {
+      "path": "./areas/little-town/burger-shop-food.js",
+      "revision": "c0ebe961e8f20f74e6d1b269c2b753741b27bf956cd5b47abe06275b43d43758"
+    },
+    {
       "path": "./areas/little-town/burger-shop-furniture.js",
-      "revision": "8e478652bab4125e5beb657832050fdeb3c3afa7f23ed96c87c34ba2acbfc26c"
+      "revision": "7bc725f428e7c55beb5a1e2d6f3ba5d90eef64b2cbad89f747ec81efb2b736a0"
     },
     {
       "path": "./areas/little-town/burger-shop-layout.js",
@@ -343,7 +347,11 @@
     },
     {
       "path": "./areas/little-town/burger-shop-people.js",
-      "revision": "deb5dbb61430d08ba9b2f39032c0572b4b579494bfa052238eb7ed852e8e8044"
+      "revision": "30b55c513fd27cb45eba95b38e103c85886e1afa129a917dfe3498d32e382c5e"
+    },
+    {
+      "path": "./areas/little-town/burger-shop-production.js",
+      "revision": "f0f666f44d33c488e6432f7e1af23a6323cfcc10aff585dc177ef98884a31824"
     },
     {
       "path": "./areas/little-town/burger-shop-residents.js",
@@ -816,6 +824,10 @@
     {
       "path": "./core/shop/access.js",
       "revision": "cad76629794de85c84633aaf1a31ad13a37bc82bf837efc73d4eaa4c06f64082"
+    },
+    {
+      "path": "./core/shop/production.js",
+      "revision": "403a710f720756a9f78bcff37d9726959532f80d262461609145cbbdc208eed0"
     },
     {
       "path": "./core/soft-shadows.js",
