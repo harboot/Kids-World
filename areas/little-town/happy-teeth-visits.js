@@ -167,6 +167,8 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   const payment = createCounterPayment(THREE, scene, {
     engine, walker, counter: desk, seconds: config.paySeconds, offsets: deskOffsets,
     bill: out => out.set(-0.65, .99, 0).applyQuaternion(desk.object.quaternion).add(desk.object.position),
+    // The cashier reaches out for the money when the bill arrives.
+    onReceive: () => staff.find(person => person.role.job === 'register')?.root.userData.react?.('serve'),
   });
 
   // Ends the whole visit's stay: everyone stands up, the payer pays, then all walk out.
@@ -415,7 +417,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     hit(person.root, 'Staff hit area', [.8, 1.7, .8], .85);
     return {
       id: `teeth-staff-${i + 1}`, sceneId, object: person.root, enabled: () => true,
-      onTap() { if (person.role?.chair) flow.startExam(person.role.chair); },
+      onTap() { if (person.role?.chair) flow.startExam(person.role.chair); else person.root.userData.react?.('serve'); },
     };
   });
   // Tools on the carts and dispenser are tapped only while they are the next step; their hit box is on only then.

@@ -1,7 +1,7 @@
 import { createBurgerShopPerson } from './burger-shop-people.js';
 
 // People of Happy Teeth, all universal humanoids made with the Burger Shop person builder (walk, 'sit'
-// and 'pay' poses come from there). Four staff: two doctors, each with one assistant. Ten patients:
+// and 'pay' poses come from there). Five staff: two doctors, each with one assistant, and a cashier at the desk. Ten patients:
 // four children and six adults, so a child can arrive with a parent. Extra poses added here:
 //   'doctor' / 'assistant' (use.mode 'exam' leans over the patient or hands tools),
 //   'exam' (patient in the exam chair; use.mode 'mirror' raises a hand to hold the mirror).
@@ -27,6 +27,11 @@ export const staffRoles = [
     profile: profile('teeth-assistant-b', { preset: 'slim', height: 1.72, headSize: 1.07 }, '#F0C8A0', 'side_parted', '#C9A15A',
       outfit('#9bd5dc', '#4fb3c1'), { preset: 'oval' }) },
 ];
+
+// The fifth staff member: the cashier behind the reception desk (the shared 'register' job pose and 'serve' reaction).
+export const cashierRole = { name: 'Cashier', station: 'reception-desk', job: 'register', side: ['back'],
+  profile: profile('teeth-cashier', { preset: 'female', height: 1.66, headSize: 1.08 }, '#C58A64', 'side_parted', '#3b2a22',
+    outfit('#4fb3c1', '#f4f8f8', '#f4f8f8', 'jacket'), { preset: 'oval' }) };
 
 const clothes = (top, bottom, shoes, topStyle = 't_shirt', bottomStyle = 'trousers') => ({
   top: { style: topStyle, color: top }, bottom: { style: bottomStyle, color: bottom }, footwear: { style: 'shoes', color: shoes },
