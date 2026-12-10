@@ -1,13 +1,13 @@
 {
-  "version": "8c5d5815566d15208a409f8b2ead49e621bbca07c8538002751b20b9d8fa3024",
+  "version": "9a7f6e6504849f228543ae341d7be760a193bdd1777351b0fc148db55d25fdb1",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "f745645a439a078830af6f7fbf3326f2733ff3bd6e20f1584b1b288dac47cfc3"
+      "revision": "0d8c68144383b689f5d64f8fed82768615255a9777dcd51fa28202ef4c9d46c3"
     },
     {
       "path": "./area-stats.json",
-      "revision": "5eb8a0e38aa5ba8db5108bd1c733d72415814d1f747d09ab553f34478a7a8d19"
+      "revision": "f6c33c432b897d9e00c5c44f517a64c9daccbc773191e67ad1958d5266d77901"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -332,6 +332,38 @@
     {
       "path": "./areas/home-decor/storage-residents.js",
       "revision": "9187cea21e664f079bd65037f6e83446dd9077322a3693c7c5280e1dd370a780"
+    },
+    {
+      "path": "./areas/little-town/burger-shop-furniture.js",
+      "revision": "17a6b13207f169ce0b5282f6c73775c857e231ad3006d947537736e1fbfe8868"
+    },
+    {
+      "path": "./areas/little-town/burger-shop-scene.js",
+      "revision": "9e35954dbd7e2056109648717dd782483f6beee281fff9440ac25e6d04a09dbf"
+    },
+    {
+      "path": "./areas/little-town/burger-shop-walls.js",
+      "revision": "75b82713f7e0a14a44442d3ddac50224a88c70193da8c212610ac5436378b4cc"
+    },
+    {
+      "path": "./areas/little-town/index.js",
+      "revision": "7b0d76e78f2282b63b1527805a49c6de1999d586f1400f4ccf989767437c2095"
+    },
+    {
+      "path": "./areas/little-town/little-town.jpg",
+      "revision": "fe8a02ef8a9dd51f2a841ffe0e55a205c993c05ad4b43ec82d7296c2bdd25e1c"
+    },
+    {
+      "path": "./areas/little-town/metadata.js",
+      "revision": "2458843f25b477f7d09c32d2e9b3708522e46a34d6fc422e525bcf5bad043bbf"
+    },
+    {
+      "path": "./areas/little-town/placeholder-shop-scene.js",
+      "revision": "552a8088295f346c024d66174c1939d1235c3a47f655f020b365c33a89b4262d"
+    },
+    {
+      "path": "./areas/little-town/shop-room.js",
+      "revision": "af071dace7d45200c81d06c4dc37f5e1201cc2bbb42f650ebdc8b01cc93fa34f"
     },
     {
       "path": "./areas/wardrobe-concert/concert-audio.js",
@@ -695,7 +727,7 @@
     },
     {
       "path": "./core/room/furniture-placement.js",
-      "revision": "0da000ff28130667929d84a9728f1de89660f93759a4e073f9694c8cacacf7cc"
+      "revision": "9ed8c87f34161cc2e680852c29dcb64d113af6b1c76bff24b36565e4c38542c9"
     },
     {
       "path": "./core/room/resident-animations.js",
@@ -707,7 +739,7 @@
     },
     {
       "path": "./core/room/room-engine.js",
-      "revision": "671253d71fd2dba710b386f9d7ace16adc31f6003a11414850af59fbe38e4cb2"
+      "revision": "af11f57d714f4a4561da7bc9d748044613f9d1298700ee7d74ee55f0b671ebf2"
     },
     {
       "path": "./core/room/room-scene.js",
@@ -803,7 +835,7 @@
     },
     {
       "path": "./game.js",
-      "revision": "42fe6f0ef2eaaf6e209afd4f192009399030a0de125f8c3295a3a99e02c966c0"
+      "revision": "5fe50da4e62e074f5e0662dcfbd3d83b3c46edd34d3430870029838ee2d9018a"
     },
     {
       "path": "./index.html",
