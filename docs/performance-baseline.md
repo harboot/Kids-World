@@ -2,7 +2,9 @@
 
 Phase 6E baseline for the toddler-oriented Kids World. The previous exploration-map baseline is historical and does not describe the current runtime: [previous record](https://github.com/harboot/Kids-World/blob/2a330ef8bd4ceb7ed63896315716a7e772f7edd6/docs/performance-baseline.md).
 
-## Current scene inventory
+## Recorded scene inventory
+
+These counts are historical observations. Run the CPU benchmark below for current counts across all registered scenes.
 
 | Area | Scene | Total meshes | Visible meshes | Total triangles | Visible triangles | Unique mesh geometries | Unique mesh materials |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -90,12 +92,16 @@ Hardware GPU and physical Android results are pending. The VM exposed no GPU dev
 ## Regression checklist
 
 - Scene lifecycle: lazy construction, scene switch, failed candidate recovery, disposal and reset.
-- Input: tap, drag, placement, zoom, pan and fixed landscape framing.
+- Gameplay input: tap, drag, placement, photo-mode camera transitions, and fixed landscape framing. Benchmark zoom and pan belong to the dedicated benchmark workload.
 - Rabbit Hill: three rabbits, stationary feeding, carrot regrowth, apple shake, basket, movable decor, squirrel and ambient animation.
 - Area navigation: root picker, history, failed imports, timeout, WebGL context loss, pause and BFCache.
 - Shared models, audio, statistics, standalone scene export, PWA cache and release.
 - Use `node --test` for the comprehensive regression suite and the release workflow for reproducibility. Do not treat removed exploration mechanics as requirements for new scenes.
 
+
+## Historical integration and measurement notes
+
+Metrics are snapshots of the named revisions. Use a fresh benchmark for comparisons with the current build.
 
 ### Phase 7D — Flower Garden inventory
 The assembled scene retains 248 meshes / 45,638 triangles. Local CPU-only benchmark

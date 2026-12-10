@@ -30,7 +30,7 @@ target ID as learned for the current page session (including scene revisits).
 Each target gets three 1.8-second gestures followed by a four-second quiet interval before another target; uncompleted targets rotate back into the sequence. Shared clouds register a horizontal drag hint and only a successful drop marks them learned. Intro preview actions do not count. Hidden inventory entries become eligible
 when placed; the first-placement drag tutorial has priority to prevent two
 hands appearing together. Cinematic, camera mode, pauses and pointer gestures
-suspend hints. Rabbit Hill, Duck Pond and Windmill Meadow all enable the guide.
+suspend hints. All five Flower Garden scenes enable the guide. Other areas opt in per scene.
 
 The shared tutorial engine accepts `resolvePoints()` for live viewport
 coordinates. Inventory hints resolve the current box bounding rectangle and

@@ -1,5 +1,7 @@
 # Hidden Waterfall Valley
 
+> Historical reference for the former exploration build. Waterfall Valley is absent from the current area picker.
+
 Open the public area from the area picker. The ten missions can be completed in any order, and the boat, train, and lift are available throughout the visit.
 
 | Mission | How to complete it |
