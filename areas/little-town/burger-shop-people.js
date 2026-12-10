@@ -107,6 +107,14 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
       rot('leftElbow', .55 * b);
       joint('head').rotation.x += .16 * b;
     },
+    // Holds a bill out to the cashier.
+    pay(use) {
+      const b = use.blend;
+      rot('rightShoulder', (1.25 + .06 * wave(use.time, 5)) * b);
+      rot('rightElbow', .3 * b);
+      rot('leftShoulder', .2 * b);
+      joint('head').rotation.x += .1 * b;
+    },
     // Visitors at a table: arms rest forward while they wait; while eating (use.eating) they lift a
     // hand to the mouth again and again.
     sit(use) {

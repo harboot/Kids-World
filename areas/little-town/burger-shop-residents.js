@@ -69,7 +69,7 @@ export function createBurgerShopResidents(THREE, { scene, template, placement, s
 
   // Visitors: the whole visit loop (arrivals, seats, bubbles, serving, trash) lives in burger-shop-visitors.js.
   const visits = createBurgerShopVisitors(THREE, {
-    scene, sceneId: template.config.id, engine, template, stations, actors: visitorActors, doorPoint, random: rand, reducedMotion,
+    scene, sceneId: template.config.id, engine, template, placement, stations, actors: visitorActors, doorPoint, random: rand, reducedMotion,
   });
 
   return {
@@ -77,12 +77,12 @@ export function createBurgerShopResidents(THREE, { scene, template, placement, s
     actors: { staff: staffActors, visitors: visitorActors },
     dragTargets: visits.dragTargets,
     dropZones: visits.dropZones,
-    tapTargets: [],
+    tapTargets: visits.tapTargets,
     service: visits.floor,
     cancel(station) { engine.cancel(station); visits.cancel(station); },
     update(dt, viewer) {
       updateStaff(dt);
-      visits.update(dt);
+      visits.update(dt, viewer);
       engine.update(dt, viewer);
     },
     captureState() {

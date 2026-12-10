@@ -7,7 +7,7 @@ import { burgerShopConfig } from './burger-shop-config.js';
 //   2. a customer's request  -> drag the ready burger or cup to that customer's table
 //   3. no item of that kind  -> tap the grill or the drink machine
 // It only marks targets (guideRepeat / guideGesture / guideDestination); it never changes gameplay.
-const makers = { burger: 'grill-prep', drink: 'drink-machine' };
+const makers = { burger: 'grill-prep', drink: 'drink-machine', fries: 'fries-station' };
 
 export function attachBurgerShopGuide(room) {
   const service = room.residents?.service;
