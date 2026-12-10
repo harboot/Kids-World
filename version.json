@@ -1,5 +1,5 @@
 {
-  "version": "f4cf89b62341abff1e165c96dfe0efe9be458c3c718669dbd70cd41dfdf839ca",
+  "version": "7196085fbfad4114a74ce9374090877b3a9a8129480311b3c106da4315b7007f",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "a1e5854092f3012952b18a9b1b5875984ea9617b02532f32574530abbe88a638"
+      "revision": "2b51ea034676fd8430d4af1bce7034bace752108607b287b333eb76e5af39c81"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -91,7 +91,7 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-scene.js",
-      "revision": "12e08a1fb7f5e009f3281765831ce0fb3f141d44d3d62e47541d0a76bb701d3c"
+      "revision": "d36fa8a0c5cf38d14d7b1da18cfcf25662437b724bf770c532f2a0807005ea93"
     },
     {
       "path": "./areas/flower-garden/little-farm-wildlife.js",
@@ -171,7 +171,7 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-scene.js",
-      "revision": "9a07f143902de4ee19216025478aedd039d6a170918bf16a66945748760b2812"
+      "revision": "637b2665f2c8102a7af3b14fa273aeb3b7785499ff053f31041068ce30426ab0"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-audio.js",
@@ -740,6 +740,10 @@
     {
       "path": "./core/scene-kit.js",
       "revision": "18aad7755c04031d2c6767fe38204015f1bc78c4b94ba26c62ef3ea5724e6a05"
+    },
+    {
+      "path": "./core/scene-lifecycle.js",
+      "revision": "d2ef2afd8b0d6c6c2e405f12c02be71c8ae9742aa7e73e7d5753b3fb30785400"
     },
     {
       "path": "./core/scene-lighting.js",
