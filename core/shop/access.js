@@ -75,10 +75,69 @@ export function createAccessMap({ bounds, cell = .2, actorRadius = .25, doors, t
         if (pass[n] && !seen[n]) { seen[n] = 1; queue.push(n); }
       }
     }
+    const passable = (x, z) => !!pass[nearest(x, z)] && free(shapes, x, z);
+    // Shortest walkable route from `from` to the nearest of `goals` ([{x, z}]), even through gaps
+    // narrower than a navigation grid would find. Returns {index, points} (points end at the goal,
+    // smoothed by line of sight) or null. The start may stand in a tight spot; goals must be free.
+    function route(from, goals) {
+      if (!finite(from?.x, from?.z) || !goals?.length) return null;
+      const start = nearest(from.x, from.z);
+      const goalCells = new Map();
+      goals.forEach((goal, index) => {
+        const cell = nearest(goal.x, goal.z);
+        if (finite(goal.x, goal.z) && pass[cell] && !goalCells.has(cell)) goalCells.set(cell, index);
+      });
+      if (!goalCells.size) return null;
+      const prev = new Int32Array(pass.length).fill(-1);
+      const queue = [start];
+      prev[start] = start;
+      let end = -1;
+      for (let head = 0; head < queue.length && end < 0; head++) {
+        const i = queue[head], x = i % cols, y = Math.floor(i / cols);
+        if (goalCells.has(i)) { end = i; break; }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+          const n = ny * cols + nx;
+          if (prev[n] >= 0 || !pass[n]) continue;
+          if (dx && dy && (!pass[y * cols + nx] || !pass[ny * cols + x])) continue;
+          prev[n] = i; queue.push(n);
+        }
+      }
+      if (end < 0) return null;
+      const cells = [];
+      for (let i = end; i !== start; i = prev[i]) cells.push(i);
+      cells.reverse();
+      const goal = goals[goalCells.get(end)];
+      const points = cells.map(i => ({ x: cx(i), z: cz(i) }));
+      if (points.length) points[points.length - 1] = { x: goal.x, z: goal.z };
+      else points.push({ x: goal.x, z: goal.z });
+      // Line-of-sight smoothing; samples close to the start are ignored so a tight start still works.
+      const clear = (a, b) => {
+        const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / (cell / 2)));
+        for (let k = 1; k <= steps; k++) {
+          const x = a.x + (b.x - a.x) * k / steps, z = a.z + (b.z - a.z) * k / steps;
+          if (Math.hypot(x - from.x, z - from.z) < .3) continue;
+          if (!passable(x, z)) return false;
+        }
+        return true;
+      };
+      const out = [];
+      let anchor = { x: from.x, z: from.z }, i = 0;
+      while (i < points.length) {
+        let j = points.length - 1;
+        while (j > i && !clear(anchor, points[j])) j--;
+        out.push(points[j]);
+        anchor = points[j];
+        i = j + 1;
+      }
+      return { index: goalCells.get(end), points: out };
+    }
     return {
       doorOpen,
-      passable: (x, z) => !!pass[nearest(x, z)] && free(shapes, x, z),
+      passable,
       reached: (x, z) => inside(x, z) && !!seen[nearest(x, z)] && free(shapes, x, z),
+      route,
     };
   }
 

@@ -80,7 +80,7 @@ test('a full visit: serve the right table, eat, trash to the bin with the lid op
   assert.equal(c.state, 'eating');
   assert.equal(person(c.visitor).userData.activity, 'sit');
   const first = service.trash.length;
-  assert.ok(until(() => service.trash.length > first || c.state !== 'eating', 20));
+  assert.ok(until(() => service.trash.length > first, 25));
   const dish = service.trash.at(-1);
   const trash = target(`burger-trash-${dish.table}-${dish.side}-${dish.kind}`);
   assert.equal(trash.object.visible, true);
@@ -234,6 +234,10 @@ test('some visitors arrive as a pair at one table, never more than four are insi
   const seen = new Map();
   const last = new Map();
   let most = 0;
+  const early = [];
+  s.service.subscribe(event => {
+    if (event.type === 'gone' && event.customer.stage < event.customer.plan.wants.length) early.push(event.customer.visitor);
+  });
   autoPlay(s, 900, () => {
     const now = s.service.customers.filter(c => !seen.has(c.id));
     for (const c of now) seen.set(c.id, c);
@@ -247,6 +251,7 @@ test('some visitors arrive as a pair at one table, never more than four are insi
       last.set(name, here);
     }
   });
+  assert.deepEqual(early, [], 'nobody leaves before being served');
   assert.ok(pairs.length >= 1, 'a pair came');
   assert.ok(pairs.filter(p => p[0].table === p[1].table).length * 2 >= pairs.length, 'pairs mostly sit together');
   assert.ok(most <= 4 && most >= 2, String(most));
@@ -366,4 +371,19 @@ test('customers can also ask for fries, and a fries item is accepted at their ta
     for (const dish of service.trash) service.clearTrash(dish.id);
   }
   assert.ok(served, 'a customer asked for fries');
+});
+
+// Regression: visitors used to walk in and straight out again when their chair was hard to reach
+// (they could only come from behind it) or when another visitor bumped them out of the seat.
+test('visitors sit from the side or in front of the chair when the space behind it is blocked', () => {
+  const { room, service, until, person } = shop({ tables: ['a'] });
+  // Push table A against the left wall so the chair has no room behind it.
+  const table = room.dragTargets.find(t => t.id === 'table-set-a');
+  const floor = room.dropZones.find(z => z.id === 'burger-shop-floor');
+  table.onDragState(true);
+  floor.onDrop(table, { point: new THREE.Vector3(-5.2, 0, -1.6) });
+  table.onDragState(false);
+  assert.ok(until(() => service.customers.filter(c => c.state === 'waiting').length >= 1, 60));
+  const c = service.customers.find(x => x.state === 'waiting');
+  assert.equal(person(c.visitor).userData.activity, 'sit');
 });
