@@ -1,3 +1,5 @@
+import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createSceneKit } from '../../core/scene-kit.js';
 import { createStorageChristmasTree } from './storage-christmas-tree.js';
 import { createWallPaint, roomWallPalette } from '../../core/room/wall-paint.js';
 import { createStorageChestActivities } from './storage-chest-activities.js';
@@ -23,22 +25,15 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
   const doorWidth = 1.32;
   const doorHeight = 2.32;
 
-  scene.background = new THREE.Color(0xefe8e0);
-  const daylight = new THREE.DirectionalLight(0xffeedb, 2.1);
-  daylight.position.set(3, 8, 5);
-  scene.add(new THREE.HemisphereLight(0xfff8ed, 0xb0a1ba, 2.05), daylight);
+  setupSceneLighting(THREE, scene, { sky: 0xefe8e0, hemisphere: [0xfff8ed, 0xb0a1ba, 2.05], sun: { color: 0xffeedb, position: [3, 8, 5] } });
   createRoomSurroundings(THREE, { scene, width, depth, backGardenOnly: true });
 
   const shell = new THREE.Group();
   shell.name = 'Storage & Bathroom shell';
   scene.add(shell);
-  const geometry = new THREE.BoxGeometry();
-  const finishes = new Map();
+  const kit = createSceneKit(THREE, scene, { material: 'standard', flatShading: true });
   function box(name, color, size, position) {
-    if (typeof color === 'number' && !finishes.has(color)) {
-      finishes.set(color, new THREE.MeshStandardMaterial({ color, flatShading: true }));
-    }
-    const mesh = new THREE.Mesh(geometry, typeof color === 'number' ? finishes.get(color) : color);
+    const mesh = new THREE.Mesh(kit.box, typeof color === 'number' ? kit.matte(color) : color);
     mesh.name = name;
     mesh.scale.set(...size);
     mesh.position.set(...position);
@@ -68,7 +63,7 @@ export function createStorageBathroomScene({ THREE, scene, reducedMotion, playCu
     if (tile) {
       const columns = 6;
       const rows = 9;
-      const tiles = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial({ color: tile }), columns * rows);
+      const tiles = new THREE.InstancedMesh(kit.box, new THREE.MeshStandardMaterial({ color: tile }), columns * rows);
       tiles.name = name + ' floor tiles';
       const transform = new THREE.Object3D();
       transform.scale.set(span / columns - .023, .012, depth / rows - .023);

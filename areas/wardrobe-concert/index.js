@@ -1,3 +1,5 @@
+import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createSceneKit } from '../../core/scene-kit.js';
 import { createConcertFloorDecor } from './concert-floor-decor.js';
 import { createConcertDecor } from './concert-decor.js';
 import { concertCues, showMusic, standbyMusic } from './concert-audio.js';
@@ -28,17 +30,11 @@ const stageCamera = {
 };
 
 function sceneShell({ THREE, scene }, background, groundColor, floorY = 0) {
-  scene.background = new THREE.Color(background);
-  const fill = new THREE.HemisphereLight(0xfff7f0, 0xaba7ca, 2.1);
-  const key = new THREE.DirectionalLight(0xffe9d8, 2.25);
-  key.position.set(3, 5, 4);
-  scene.add(fill, key);
+  setupSceneLighting(THREE, scene, { sky: background, hemisphere: [0xfff7f0, 0xaba7ca, 2.1], sun: { color: 0xffe9d8, intensity: 2.25, position: [3, 5, 4] } });
 
-  const cube = new THREE.BoxGeometry(1, 1, 1);
-  const materials = new Map();
+  const kit = createSceneKit(THREE, scene, { material: 'standard' });
   function panel(color, size, position) {
-    if (!materials.has(color)) materials.set(color, new THREE.MeshStandardMaterial({ color }));
-    const mesh = new THREE.Mesh(cube, materials.get(color));
+    const mesh = new THREE.Mesh(kit.box, kit.matte(color));
     mesh.scale.set(...size);
     mesh.position.set(...position);
     scene.add(mesh);

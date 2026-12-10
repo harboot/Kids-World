@@ -1,3 +1,4 @@
+import { setupSceneLighting } from '../../core/scene-lighting.js';
 import { roomCamera, roomLayout } from './room-layout.js';
 import { bedroomMusic, bedroomSounds, playBedroomSound } from './bedroom-audio.js';
 import { createRoomCameras } from '../../core/room/cctv.js';
@@ -43,11 +44,7 @@ function createBedroomCameras(THREE, { scene, sceneId, startSceneRide }) {
 }
 
 export function createCozyBedroomScene({ THREE, scene, reducedMotion, playCue, startSceneRide, isSceneRide }) {
-  scene.background = new THREE.Color(0xeee8f1);
-  const ambient = new THREE.HemisphereLight(0xfff8ed, 0xb0a1ba, 2.05);
-  const daylight = new THREE.DirectionalLight(0xffeedb, 2.1);
-  daylight.position.set(3, 8, 5);
-  scene.add(ambient, daylight);
+  setupSceneLighting(THREE, scene, { sky: 0xeee8f1, hemisphere: [0xfff8ed, 0xb0a1ba, 2.05], sun: { color: 0xffeedb, position: [3, 8, 5] } });
 
   const bedroom = createRoomScene({
     THREE, scene, reducedMotion, startSceneRide, isSceneRide, roomOptions, surroundings: { backGardenOnly: true }, createWalls: createBedroomWalls,
