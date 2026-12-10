@@ -126,7 +126,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
       activity.onFinish?.(actor);
       return;
     }
-    activity.blend = Math.min(1, activity.time / 0.38, (activity.seconds - activity.time) / 0.34);
+    activity.blend = Math.min(1, activity.time / (activity.blendSeconds ?? 0.38), (activity.seconds - activity.time) / 0.34);
     activity.onUpdate?.(activity);
     motion.turn(actor, activity.turnYaw ?? activity.yaw, dt);
     if (activity.seat) {

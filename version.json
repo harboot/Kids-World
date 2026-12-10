@@ -1,5 +1,5 @@
 {
-  "version": "cfe21a1ff557849e31bd93e4368696ede254e5b6a3acd782f9352cb5ebd52240",
+  "version": "d5163173625a021ae6980b40fa7f0f6d5e4e024149926470052a6b65eb535089",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "8d786d6ee2fd7b0d20d5adedee2fa2657f6cc0d06e0673257605146ff9dea85f"
+      "revision": "17e06471941b1e204df4f9af7e055dd61e7586c6f11a39eb386f68534170093b"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -339,7 +339,7 @@
     },
     {
       "path": "./areas/little-town/beauty-salon-config.js",
-      "revision": "f1913c5193cdc480c5d6a45e10bbd3c04596b8c9086c91286abe71ef3eaf986b"
+      "revision": "a5aab5060fb7abcb3f30212fe865f186e7ad203f1f4b91608cc8ad47a739ed48"
     },
     {
       "path": "./areas/little-town/beauty-salon-decor.js",
@@ -383,7 +383,7 @@
     },
     {
       "path": "./areas/little-town/beauty-salon-visits.js",
-      "revision": "42b800a7320baa94be6b4759ae5850a4b753d13d2dae0e150255a29b7a66e8b2"
+      "revision": "efc785b7204a8bcbaddde03f53da1a092b01a7f98f5fc078af66eb4a0d63c358"
     },
     {
       "path": "./areas/little-town/beauty-salon-walls.js",
@@ -871,7 +871,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "c34b37095d862e4204832798644fd057eaf9534e7d1810d6c9968bab46da911a"
+      "revision": "301c67de116094bb1fb9a05c88aed1f581f37a929e25ea3b43a9038be1b25f62"
     },
     {
       "path": "./core/room/activity-library.js",

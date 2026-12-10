@@ -126,6 +126,25 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   const world = new THREE.Vector3();
   const seatSpots = seat => seat.approaches.map(([x, z]) => new THREE.Vector3(x, 0, z).applyQuaternion(seat.object.quaternion).add(seat.object.position));
 
+  // Standing up: when a seated person is released the engine puts them back at their approach spot at once; instead the
+  // visual body eases back from the seat over `standSeconds`, so nobody jumps out of a chair.
+  const standing = new Map();
+  function release(visitor) {
+    const { actor } = visitor, offset = actor.visual.position;
+    const doing = actor.root.userData.activity;
+    if (doing && !doing.startsWith('approach') && offset.lengthSq() > 1e-4) standing.set(visitor, { from: offset.clone(), t: 0 });
+    engine.cancelActor(actor.name);
+  }
+  function updateStanding(dt) {
+    for (const [visitor, stand] of standing) {
+      stand.t = Math.min(1, stand.t + dt / config.standSeconds);
+      const e = stand.t * stand.t * (3 - 2 * stand.t);
+      if (visitor.actor.root.userData.activity) { standing.delete(visitor); continue; }
+      visitor.actor.visual.position.copy(stand.from).multiplyScalar(1 - e);
+      if (stand.t >= 1) standing.delete(visitor);
+    }
+  }
+
   // Entering -----------------------------------------------------------------------------------------
   function startWalking(visitor) {
     const { actor } = visitor;
@@ -156,7 +175,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   function sitDown(visitor, seat, spot) {
     const { actor } = visitor;
     const started = seat.available() && engine.requestAction(seat, {
-      ...seat.action(seat.approaches[spot]), names: [actor.name], faceStation: false, seconds: Infinity, manual: true,
+      ...seat.action(seat.approaches[spot]), blendSeconds: config.sitSeconds, names: [actor.name], faceStation: false, seconds: Infinity, manual: true,
       onUpdate: activity => {
         if (seat.kind === 'chair') {
           // The seat turns with the swivel chair; the customer smiles once the mirror is in front of them.
@@ -202,7 +221,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     for (const member of membersOf(visit)) {
       member.status = 'leaving'; member.tries = 0; member.retry = 0; member.pending = false;
       if (member.seat) { member.seat.occupant = null; member.seat = null; }
-      engine.cancelActor(member.actor.name);
+      release(member);
       proceed(member);
     }
   }
@@ -214,7 +233,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     visitor.status = 'leaving';
     visitor.tries = 0;
     if (visitor.seat) { visitor.seat.occupant = null; visitor.seat = null; }
-    engine.cancelActor(visitor.actor.name);
+    release(visitor);
     leaveRoom(visitor);
   }
   function proceed(member) {
@@ -290,7 +309,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     }
     const { patient } = visit;
     if (patient.seat) { patient.seat.occupant = null; patient.seat = null; }
-    engine.cancelActor(patient.actor.name);
+    release(patient);
     patient.status = 'to-seat';
     patient.failed.clear();
     patient.tries = 0;
@@ -308,7 +327,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   function backToChair(visit) {
     const { patient } = visit;
     if (patient.seat) { patient.seat.occupant = null; patient.seat = null; }
-    engine.cancelActor(patient.actor.name);
+    release(patient);
     patient.status = 'to-seat';
     patient.failed.clear();
     patient.tries = 0;
@@ -409,7 +428,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   function startToChair(visit) {
     const { patient } = visit, chair = chairOf(visit.chair);
     if (patient.seat) { patient.seat.occupant = null; patient.seat = null; }
-    engine.cancelActor(patient.actor.name);
+    release(patient);
     patient.status = 'to-seat';
     patient.failed.clear();
     patient.tries = 0;
@@ -582,6 +601,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     }
     updateWash();
     updateComb(dt);
+    updateStanding(dt);
     carry.update(dt);
     updateItems();
     bubblePool.update(dt, wishes());
@@ -616,6 +636,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     payment.reset();
     spill.restoreState(null);
     carry.clear();
+    standing.clear();
     bubblePool.reset();
     combItem.at = false; combItem.visit = null; combItem.model.visible = false;
     glintDone.clear();
