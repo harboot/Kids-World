@@ -1,5 +1,5 @@
 {
-  "version": "8fb7ee588a6b3a39148aa82d975e4d7481a4017154bbbd1e287085dba29ef474",
+  "version": "9b977cb4417fd225b30e6cc8630c6b2672b2b7bb7f258fb68e0792d711b505a0",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "851dbf8c575ef5983e54c6f5f908a79dd67e0d93d799a37c84fd6885f343ff89"
+      "revision": "56985b237c16bbf7bd8c04bd97bd07b93fb5e2d8610579653ecbdda87e9585f7"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -246,8 +246,12 @@
       "revision": "9093a2a2d2685be069b2c89b376e6f657ce10513112b7668a7fe683b43009a43"
     },
     {
+      "path": "./areas/home-decor/home-guide.js",
+      "revision": "a575a8dec2dff74da78552c694537a50406b8d80826adce3d860dd97828bfb7f"
+    },
+    {
       "path": "./areas/home-decor/index.js",
-      "revision": "4789eff20982f6d09c04a094d419ae56d83ee8afbc968f05b6fb84c0da44d56c"
+      "revision": "e3184d64d43561e5658cabb23cbf6eec2e26ebc8bf02dd88d3e838853621bb9d"
     },
     {
       "path": "./areas/home-decor/kitchen-fire.js",
@@ -263,7 +267,7 @@
     },
     {
       "path": "./areas/home-decor/kitchen-residents.js",
-      "revision": "eb805784973cc937adcb20fa4d5b8fe7549da0d47bb570859a896a31124bdd65"
+      "revision": "30a436f39f2c18894cdd0e0bbad992dec740431fbd9c2258e835424263fa4e92"
     },
     {
       "path": "./areas/home-decor/kitchen-spill.js",
@@ -287,7 +291,7 @@
     },
     {
       "path": "./areas/home-decor/living-room-residents.js",
-      "revision": "f4d8f95a039a2255131ebaade975f2ff186915f567dc2b4029960a02fad789eb"
+      "revision": "40c8688bc85584bd672a40fc6ba7c783cc6c4426bc7738d23af739385ada2f54"
     },
     {
       "path": "./areas/home-decor/living-room-walls.js",
@@ -355,7 +359,7 @@
     },
     {
       "path": "./areas/little-town/beauty-salon-guide.js",
-      "revision": "6db7876d4957c0435f5d94a7d04663b3cee95d087db44f4da4ea26d837a1a680"
+      "revision": "9f0c10b193641ce9eab0245cc8b995d537f66b6edbcde3c6f431d648d06f4f52"
     },
     {
       "path": "./areas/little-town/beauty-salon-items.js",
@@ -411,7 +415,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-guide.js",
-      "revision": "05e3beb09a41ca57249acc00f1b77ab933b022390055b4875381e14527fc8e35"
+      "revision": "2b13854c388821af74a3744b70aedfcf485273381a6414c568a95201dc450649"
     },
     {
       "path": "./areas/little-town/burger-shop-layout.js",
@@ -475,7 +479,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-guide.js",
-      "revision": "c12da4431a3f10aec12a5bdd17a0624b5bc4e07f58bc94b91659073e6b8d1133"
+      "revision": "d1500215620c05fad1f78220bcbc498c7456dd42d3b9ced88ae58ad05ae7794c"
     },
     {
       "path": "./areas/little-town/happy-teeth-items.js",
@@ -670,6 +674,10 @@
       "revision": "98cc457fd52fffedfde4991329bae9ce4ad5eef03050efcd3c5b43366dc1cb78"
     },
     {
+      "path": "./core/hand-guide.js",
+      "revision": "9eab7689f0a693ae1aad866fc1f9a3cfa6ea425071d97f509a00ef00b30b4386"
+    },
+    {
       "path": "./core/humanoid/accessory.js",
       "revision": "466da5c57760ba40885e05984b316d0bdaedd30ef27c6c25155cefbb1d6cd60f"
     },
@@ -764,6 +772,10 @@
     {
       "path": "./core/mechanical-animation.js",
       "revision": "1f5cbc0282750c985af14650a45f1e69290cbdd1e38e7b26e295b2472ffa8cdf"
+    },
+    {
+      "path": "./core/npc/pass-through.js",
+      "revision": "655199f9a09d9aeeef41a9f9bb157b15ff0c87acb4b0743a488bd92c687cd784"
     },
     {
       "path": "./core/object-animation.js",
@@ -875,7 +887,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "301c67de116094bb1fb9a05c88aed1f581f37a929e25ea3b43a9038be1b25f62"
+      "revision": "5a27a2f1f816b9f026194aae5a94f4746c7ffe31a92f183325d0c73807785945"
     },
     {
       "path": "./core/room/activity-library.js",
@@ -911,11 +923,11 @@
     },
     {
       "path": "./core/room/resident-animations.js",
-      "revision": "9fefe750169f5f93236216b745060aca3a97e86c3e0f232c3cc9e959651b8b08"
+      "revision": "e6d90aeff87d00415d8ed48523b6a7532a8a1d9174f746188adad912dfbacf66"
     },
     {
       "path": "./core/room/resident-engine.js",
-      "revision": "982347f172b72394a2b10ddd90848d1d788ae149b2f31603992e25221eea0e70"
+      "revision": "9c341480592ed438461473c4591b6747beb44989868058124ba2ca01f78a1bc9"
     },
     {
       "path": "./core/room/room-engine.js",
@@ -990,10 +1002,6 @@
       "revision": "8e1a24cc23360c34c439fefea50680053334845742f31af83b835333cd63ee52"
     },
     {
-      "path": "./core/shop/hand-guide.js",
-      "revision": "9eab7689f0a693ae1aad866fc1f9a3cfa6ea425071d97f509a00ef00b30b4386"
-    },
-    {
       "path": "./core/shop/payment.js",
       "revision": "9b538f4dd1a78897fcdc7caee33b01ba8d1817e3c62e98a054167631c41fd36d"
     },
@@ -1019,7 +1027,7 @@
     },
     {
       "path": "./core/shop/walker.js",
-      "revision": "6d19545480f4e18da359a7dc90eb3001102db375d8ed032592357e34581b18fa"
+      "revision": "3617d231af562472590554e1a4638e3f236ff8ab2c1d61b75adf3640c91f482c"
     },
     {
       "path": "./core/soft-shadows.js",

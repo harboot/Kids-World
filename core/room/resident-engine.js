@@ -4,6 +4,7 @@ import { createAnimalNavigator } from '../animal-navigation.js';
 import { createAnimationDistanceGate } from '../animation-distance.js';
 import { createSoftShadows } from '../soft-shadows.js';
 import { createCollisionRecovery } from './collision-recovery.js';
+import { createPassThrough } from '../npc/pass-through.js';
 
 export function createResidentEngine(THREE, { scene, template, placement, actors: definitions, waypoints, activities = {}, stations = [], navigationArena = template.arena, navigationContains, requestAuto, reducedMotion = () => false, name = 'Room Residents' }) {
   const residents = new THREE.Group();
@@ -41,7 +42,7 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
     name: 'Resident contact shadows', color: 0x6d4835, opacity: 0.26,
   });
 
-  const { endActivity, cancel, request, requestAction, updateActivity } = createActivityEngine(THREE, { actors, activities, navigator, motion, stop, reducedMotion });
+  const { endActivity, cancel, request, requestAction, updateActivity } = createActivityEngine(THREE, { actors, activities, navigator, motion, stop, reducedMotion, onStuck: (actor, goal) => passThrough(actor, goal) });
 
   function stop(actor, pause) {
     actor.goal = null;
@@ -58,6 +59,15 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
     actor.blocked = 0;
     return true;
   }
+  // Last resort (core/npc/pass-through.js): an actor with no route, or one that stays blocked, walks straight through objects.
+  const through = createPassThrough({ placement });
+  // Only toward a spot that is itself free (never into furniture) and not right where the actor already stands.
+  function passThrough(actor, goal) {
+    if (!navigator.clear(actor, goal.x, goal.z, true) ||
+        Math.hypot(goal.x - actor.root.position.x, goal.z - actor.root.position.z) < 0.48) return false;
+    through.begin(actor, goal);
+    return true;
+  }
   const recover = createCollisionRecovery(THREE, { placement, navigator, motion, arena: navigationArena, endActivity, stop });
   function walk(actor, dt) {
     if (actor.goal) {
@@ -65,7 +75,7 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
         stop(actor, 4 + actors.indexOf(actor) * 1.5);
       } else if (actor.blocked > 0.22) {
         const goal = actor.goal;
-        if (!plan(actor, goal)) stop(actor, 2);
+        if (!plan(actor, goal)) { stop(actor, 2); passThrough(actor, goal); }
       }
       return;
     }
@@ -74,14 +84,23 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
     if (!waypoints.length) return;
     const goal = waypoints[actor.waypoint];
     actor.waypoint = (actor.waypoint + 1) % waypoints.length;
-    if (!plan(actor, goal)) actor.pause = 2;
+    if (plan(actor, goal)) through.planWorked(actor);
+    else {
+      actor.pause = 2;
+      // Boxed in (several plans in a row failed): walk straight to this waypoint instead of standing still.
+      if (through.planFailed(actor)) passThrough(actor, goal);
+    }
   }
   return {
     update(dt, viewer) {
       const still = reducedMotion();
       for (const actor of actors) {
         const p = actor.root.position, { x, z } = p;
-        const escaping = recover(actor, dt);
+        const passing = through.active(actor);
+        if (passing) {
+          if (through.step(actor, dt)) stop(actor, 2);
+        }
+        const escaping = passing || recover(actor, dt);
         if (!escaping && actor.activity) updateActivity(actor, dt);
         else if (!escaping && !still) {
           actor.autoDelay -= dt;
@@ -113,6 +132,7 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
       if (!state) return;
       actors.forEach((actor, i) => {
         endActivity(actor);
+        through.end(actor);
         const { x, z, yaw, waypoint } = state[i];
         actor.root.position.set(x, 0, z);
         actor.root.rotation.y = yaw;

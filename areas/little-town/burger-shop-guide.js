@@ -1,7 +1,7 @@
-import { attachTapGuide } from '../../core/shop/hand-guide.js';
+import { attachTapGuide } from '../../core/hand-guide.js';
 import { burgerShopConfig } from './burger-shop-config.js';
 
-// Hand guide of the Burger Shop (core/shop/hand-guide.js). The game is tap-only. After a few idle seconds the
+// Hand guide of the Burger Shop (core/hand-guide.js). The game is tap-only. After a few idle seconds the
 // hand taps the single next useful target, the same thing a picture bubble marks:
 //   1. trash on a table      -> tap it (it is carried into the bin)
 //   2. a customer's request  -> tap the ready burger, drink or fries that answers it

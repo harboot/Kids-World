@@ -1,7 +1,7 @@
-import { attachTapGuide } from '../../core/shop/hand-guide.js';
+import { attachTapGuide } from '../../core/hand-guide.js';
 import { happyTeethConfig } from './happy-teeth-config.js';
 
-// Hand guide of Happy Teeth (core/shop/hand-guide.js). The game is tap-only. After a few idle seconds the hand
+// Hand guide of Happy Teeth (core/hand-guide.js). The game is tap-only. After a few idle seconds the hand
 // taps the single next target of the longest-waiting patient, the same thing the picture bubble marks:
 //   waiting on the bench -> the patient (when an exam chair is free)
 //   in the exam chair    -> their doctor

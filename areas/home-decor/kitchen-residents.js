@@ -2,7 +2,7 @@ import { createKitchenFire } from './kitchen-fire.js';
 import { createKitchenIdle } from './kitchen-idle.js';
 import { createResidentPerson } from '../../core/room/resident-animations.js';
 import { createResidentEngine } from '../../core/room/resident-engine.js';
-import { createHomeDecorChild, createHomeDecorMom } from './living-room-residents.js';
+import { createHomeDecorChild, createHomeDecorMom, residentIdle } from './living-room-residents.js';
 
 const tableApproaches = [
   [0, 1.06], [-.57, 1.06], [.57, 1.06],
@@ -25,7 +25,7 @@ const dadProfile = {
 };
 
 export function createHomeDecorDad(THREE) {
-  const dad = createResidentPerson(THREE, dadProfile);
+  const dad = createResidentPerson(THREE, dadProfile, { idle: residentIdle() });
   dad.visual.traverse(part => {
     if (part.name === 'mustache') part.scale.multiply(new THREE.Vector3(1.15, 1.55, 1.15));
   });

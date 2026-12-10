@@ -2,10 +2,11 @@ import { characterPalette } from '../humanoid/materials.js';
 import { createHumanoidCharacter } from '../humanoid/character-builder.js';
 import { createNpcWalk } from '../humanoid/walk.js';
 import { createResidentProps } from './activity-library.js';
+import { createRigRotator } from '../humanoid/idle-variations.js';
 
 const handActions = new Set(['read', 'tea', 'water', 'play', 'toys', 'bubbles']);
 
-export function createResidentPerson(THREE, config, { child = false } = {}) {
+export function createResidentPerson(THREE, config, { child = false, idle = null } = {}) {
   const clothingMaterials = new Map();
   const clothingRoles = new Set(['rust', 'rustLight', 'darkRust', 'pants', 'seam']);
   const rig = createHumanoidCharacter(config, { hooks: {
@@ -32,6 +33,9 @@ export function createResidentPerson(THREE, config, { child = false } = {}) {
   }));
   const arm = joint('rightShoulder'), elbow = joint('rightElbow');
   const showProp = createResidentProps(THREE, rig.sockets, child);
+  const idleRig = idle && createRigRotator(rig);
+  // Joints the walk does not rewrite every pose; idle gestures add to them, so they return to rest first.
+  const restored = ['neck', 'spine', 'leftWrist', 'rightWrist'].map(id => joint(id)).filter(Boolean).map(j => [j, j.rotation.clone()]);
   let facing = 0;
   return {
     root, visual, rig,
@@ -50,6 +54,12 @@ export function createResidentPerson(THREE, config, { child = false } = {}) {
       facing = THREE.MathUtils.lerp(facing, scan, 1 - Math.exp(-dt * 7));
       head.rotation.set(headRest.x, headRest.y + facing, headRest.z);
       showProp(use?.showProp === false ? undefined : use?.kind, use?.kind === 'water' ? 0.5 * use.blend : 0);
+      // Occasional idle gesture on top of the standing pose; it waits while walking, working or reacting.
+      if (idle) {
+        for (const [j, rest] of restored) j.rotation.copy(rest);
+        idle.update(dt, { busy: !!use || still || weight > .02 });
+        if (!use && !still) idle.pose(idleRig);
+      }
       if (!use) return;
       const { kind, seat, blend, time: t } = use;
       const low = kind === 'watch' || kind === 'play';

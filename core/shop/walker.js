@@ -1,4 +1,5 @@
 import { createAccessMap } from './access.js';
+import { straightRoute, stepStraight } from '../npc/pass-through.js';
 
 // Scripted walking shared by the Little Town shops: through the
 // doorway and along routes found on the fine access grid (core/shop/access.js), so an NPC can use any gap
@@ -27,12 +28,7 @@ export function createShopWalker(THREE, { template, placement, solid, doorPoint,
     // Never narrower than a slim body (.17).
     for (const radius of [.21, .17]) { const squeezed = accessMap([], radius).route(from, spots); if (squeezed) return squeezed; }
     // Last resort so a visit never jams: walk straight to the nearest spot, through furniture if it must.
-    let index = -1, best = Infinity;
-    spots.forEach((spot, i) => {
-      const d = Math.hypot(spot.x - from.x, spot.z - from.z);
-      if (Number.isFinite(d) && d < best) { best = d; index = i; }
-    });
-    return index < 0 ? null : { points: [{ x: spots[index].x, y: spots[index].y ?? 0, z: spots[index].z }], index };
+    return straightRoute(from, spots);
   }
   function walkPath(walker, points, then) {
     placement.unregister(walker.actor.root);
@@ -45,16 +41,15 @@ export function createShopWalker(THREE, { template, placement, solid, doorPoint,
     let budget = actor.speed * 1.15 * dt;
     while (walk.points.length && budget > 1e-9) {
       const target = walk.points[0];
-      const dx = target.x - p.x, dz = target.z - p.z, distance = Math.hypot(dx, dz);
-      const step = Math.min(distance, budget);
-      if (distance > 1e-6) {
-        p.x += dx / distance * step;
-        p.z += dz / distance * step;
-        actor.root.rotation.y = Math.atan2(dx, dz);
+      const beforeX = p.x, beforeZ = p.z;
+      const yaw = stepStraight(p, target, budget);
+      const step = Math.hypot(p.x - beforeX, p.z - beforeZ);
+      if (yaw !== null) {
+        actor.root.rotation.y = yaw;
         actor.extraTravel = (actor.extraTravel || 0) + step;
       }
       budget -= step;
-      if (step >= distance - 1e-6) walk.points.shift();
+      if (Math.hypot(target.x - p.x, target.z - p.z) < 1e-6) walk.points.shift();
     }
     if (!walk.points.length) { walker.walk = null; placement.register(actor.root, actor.radius); walk.then(); }
   }

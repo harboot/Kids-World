@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createShopVisit, VISIT_PHASES } from '../core/shop/visit.js';
-import { createHandGuide } from '../core/shop/hand-guide.js';
+import { createHandGuide } from '../core/hand-guide.js';
 import { composeLifecycle } from '../core/scene-lifecycle.js';
 
 const burger = () => ({

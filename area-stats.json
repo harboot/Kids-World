@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T12:40:12.756Z",
+  "updatedAt": "2026-12-10T12:49:03.281Z",
   "summary": {
     "totalAreas": 4,
     "publicAreas": 4,
@@ -7,9 +7,9 @@
     "totalScenes": 18,
     "publicScenes": 18,
     "hiddenScenes": 0,
-    "totalFiles": 152,
-    "totalBytes": 943806,
-    "projectBytes": 2358391
+    "totalFiles": 153,
+    "totalBytes": 946251,
+    "projectBytes": 2365247
   },
   "areas": [
     {
@@ -34,10 +34,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/home-decor/home-decor.jpg",
       "sceneCount": 4,
-      "folderBytes": 162852,
-      "totalFiles": 34,
-      "jsFiles": 33,
-      "jsBytes": 152389,
+      "folderBytes": 165327,
+      "totalFiles": 35,
+      "jsFiles": 34,
+      "jsBytes": 154864,
       "imageFiles": 1,
       "imageBytes": 10463,
       "imageFormats": [
@@ -50,10 +50,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/little-town/little-town.jpg",
       "sceneCount": 5,
-      "folderBytes": 330395,
+      "folderBytes": 330365,
       "totalFiles": 51,
       "jsFiles": 50,
-      "jsBytes": 319739,
+      "jsBytes": 319709,
       "imageFiles": 1,
       "imageBytes": 10656,
       "imageFormats": [
