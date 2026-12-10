@@ -6,9 +6,21 @@
 export function createHandGuide({ source, sources = null, max = 1, delay = 4, enabled = () => true }) {
   if ((typeof source !== 'function' && typeof sources !== 'function') || !(delay >= 0)) throw new TypeError('Invalid hand guide');
   let idle = 0, shown = [];
-  const list = () => (sources ? sources() : [source()]).filter(Boolean).slice(0, max);
+  // A hint that is already shown stays on its hand while its target is still a candidate: hands never jump to another
+  // target just because the priority order changed. Free hands take the best remaining candidates.
+  const list = () => {
+    const candidates = (sources ? sources() : [source()]).filter(Boolean);
+    const next = Array.from({ length: max }, (_, i) => candidates.find(c => c.target === shown[i]?.target) ?? null);
+    for (const candidate of candidates) {
+      if (next.some(hint => hint?.target === candidate.target)) continue;
+      const free = next.indexOf(null);
+      if (free < 0) break;
+      next[free] = candidate;
+    }
+    return next;
+  };
   return {
-    get hint() { return shown[0] ?? null; },
+    get hint() { return shown.find(Boolean) ?? null; },
     get hints() { return shown; },
     // Call on every pointer press or drag step.
     notify() { idle = 0; shown = []; },
@@ -17,7 +29,7 @@ export function createHandGuide({ source, sources = null, max = 1, delay = 4, en
       if (!enabled()) { idle = 0; shown = []; return null; }
       idle += dt;
       shown = idle >= delay ? list() : [];
-      return shown[0] ?? null;
+      return shown.find(Boolean) ?? null;
     },
     reset() { idle = 0; shown = []; },
     captureState() { return { idle }; },
