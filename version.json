@@ -1,5 +1,5 @@
 {
-  "version": "8c227e6a7f90a5e5589420f501e94832762efb8f5a45d238c057dd94632918e9",
+  "version": "9a7f6e6504849f228543ae341d7be760a193bdd1777351b0fc148db55d25fdb1",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "7ed102f8dcb7b11777239b63724eb8bafeb1ad84121c7e720b9a4c8b3ab85154"
+      "revision": "f6c33c432b897d9e00c5c44f517a64c9daccbc773191e67ad1958d5266d77901"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -363,7 +363,7 @@
     },
     {
       "path": "./areas/little-town/shop-room.js",
-      "revision": "af494d50557f3f4f0393f0b7551b6df88b38d5968f7c47092749cebb2e632903"
+      "revision": "af071dace7d45200c81d06c4dc37f5e1201cc2bbb42f650ebdc8b01cc93fa34f"
     },
     {
       "path": "./areas/wardrobe-concert/concert-audio.js",
