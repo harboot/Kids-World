@@ -82,18 +82,18 @@ export function createTeethModels(THREE, kit) {
   }
 
   function receptionDesk(root) {
-    box(root, white, [2.0, 0.9, 0.7], [0, 0.45, 0]);
-    box(root, tealLight, [2.1, 0.08, 0.8], [0, 0.94, 0]);
-    box(root, teal, [1.9, 0.07, 0.04], [0, 0.7, 0.355]);
-    drawers(root, { y: 0.32, width: 1.86, height: 0.42, z: 0.35, count: 4 });
+    box(root, white, [2.4, 0.9, 0.7], [0, 0.45, 0]);
+    box(root, tealLight, [2.4, 0.08, 0.8], [0, 0.94, 0]);
+    box(root, teal, [2.3, 0.07, 0.04], [0, 0.7, 0.355]);
+    drawers(root, { y: 0.32, width: 2.26, height: 0.42, z: 0.35, count: 4 });
     // Cash register at the left end, with a bell and a small tooth sign.
-    box(root, charcoal, [0.46, 0.14, 0.36], [-0.65, 1.05, 0]);
-    box(root, steel, [0.4, 0.04, 0.3], [-0.65, 1.14, 0.02]);
-    box(root, glass, [0.36, 0.2, 0.03], [-0.65, 1.3, -0.1]).rotation.x = -0.35;
-    box(root, yellow, [0.14, 0.04, 0.1], [-0.6, 1.17, 0.1]);
+    box(root, charcoal, [0.46, 0.14, 0.36], [-0.95, 1.05, 0]);
+    box(root, steel, [0.4, 0.04, 0.3], [-0.95, 1.14, 0.02]);
+    box(root, glass, [0.36, 0.2, 0.03], [-0.95, 1.3, -0.1]).rotation.x = -0.35;
+    box(root, yellow, [0.14, 0.04, 0.1], [-0.9, 1.17, 0.1]);
     disc(root, yellow, [0.14, 0.07, 0.14], [0.3, 1.0, 0.1]);
-    ball(root, white, [0.1, 0.1, 0.1], [0.75, 1.1, 0]);
-    box(root, teal, [0.24, 0.2, 0.04], [0.75, 1.0, -0.2]);
+    ball(root, white, [0.1, 0.1, 0.1], [1.0, 1.1, 0]);
+    box(root, teal, [0.24, 0.2, 0.04], [1.0, 1.0, -0.2]);
   }
 
   const supplyFront = root => {
@@ -124,18 +124,20 @@ export function createTeethModels(THREE, kit) {
     box(root, white, [0.4, 0.22, 0.3], [0.0, 1.89, 0]);
   }
 
+  // Same body, height and top as the supply cabinets so it joins them.
   function sinkMirror(root) {
-    box(root, white, [1.2, 0.8, 0.7], [0, 0.4, 0]);
-    drawers(root, { y: 0.4, width: 1.14, height: 0.55, z: 0.35, count: 2 });
-    box(root, tealLight, [1.2, 0.07, 0.8], [0, 0.835, 0]);
-    box(root, glass, [0.6, 0.03, 0.4], [-0.1, 0.88, 0.04]);
-    disc(root, steel, [0.05, 0.3, 0.05], [-0.1, 1.02, -0.26]);
-    box(root, steel, [0.05, 0.05, 0.2], [-0.1, 1.17, -0.17]);
-    disc(root, white, [0.14, 0.16, 0.14], [0.4, 0.96, 0.05]);
-    box(root, teal, [0.03, 0.2, 0.03], [0.42, 1.08, 0.05]).rotation.z = 0.3;
-    box(root, wood, [0.96, 0.84, 0.06], [0, 1.64, -0.32]);
-    box(root, glass, [0.86, 0.74, 0.03], [0, 1.64, -0.285]);
-    box(root, white, [0.3, 0.05, 0.02], [-0.18, 1.8, -0.268]).rotation.z = 0.7;
+    box(root, white, [1.2, 0.9, 0.7], [0, 0.45, 0]);
+    box(root, tealLight, [1.2, 0.08, 0.8], [0, 0.94, 0]);
+    box(root, teal, [1.1, 0.07, 0.04], [0, 0.7, 0.355]);
+    drawers(root, { y: 0.32, width: 1.14, height: 0.42, z: 0.35, count: 2 });
+    box(root, glass, [0.6, 0.03, 0.4], [-0.1, 0.985, 0.04]);
+    disc(root, steel, [0.05, 0.3, 0.05], [-0.1, 1.12, -0.26]);
+    box(root, steel, [0.05, 0.05, 0.2], [-0.1, 1.27, -0.17]);
+    disc(root, white, [0.14, 0.16, 0.14], [0.4, 1.06, 0.05]);
+    box(root, teal, [0.03, 0.2, 0.03], [0.42, 1.18, 0.05]).rotation.z = 0.3;
+    box(root, wood, [0.96, 0.84, 0.06], [0, 1.74, -0.32]);
+    box(root, glass, [0.86, 0.74, 0.03], [0, 1.74, -0.285]);
+    box(root, white, [0.3, 0.05, 0.02], [-0.18, 1.9, -0.268]).rotation.z = 0.7;
   }
 
   // A bench with three seats (or two on the low child version).
@@ -184,11 +186,12 @@ export function createTeethModels(THREE, kit) {
     });
   }
 
-  // The sticker dispenser: a counter with a slanted display holding three big stickers (items are separate).
+  // The sticker dispenser: a two-module counter (same body and top as the cabinets, so it joins them) with a slanted display holding three big stickers (items are separate).
   function stickerDispenser(root) {
-    box(root, teal, [1.7, 0.9, 0.7], [0, 0.45, 0]);
-    box(root, white, [1.6, 0.05, 0.6], [0, 0.92, -0.02]);
-    drawers(root, { y: 0.35, width: 1.6, height: 0.5, z: 0.35, count: 2, face: tealDark });
+    box(root, white, [2.4, 0.9, 0.7], [0, 0.45, 0]);
+    box(root, tealLight, [2.4, 0.08, 0.8], [0, 0.94, 0]);
+    box(root, teal, [2.3, 0.07, 0.04], [0, 0.7, 0.355]);
+    drawers(root, { y: 0.32, width: 2.26, height: 0.42, z: 0.35, count: 4 });
     const panel = box(root, white, [1.64, 0.07, 0.66], [0, 1.1, -0.02]);
     panel.rotation.x = 0.5;
     for (const x of [-0.7, 0.7]) box(root, steel, [0.06, 0.34, 0.06], [x, 1.0, -0.3]);
