@@ -58,3 +58,22 @@ test('scene lighting defaults the fog colour to the sky and rejects bad input', 
   assert.throws(() => setupSceneLighting(THREE, new THREE.Scene(), { sky: 1, fog: [1], hemisphere: [1, 2], sun: { position: [0, 0, 0] } }), TypeError);
   assert.throws(() => setupSceneLighting(THREE, new THREE.Scene(), { sky: 1, fog: [1, 2], hemisphere: [1, 2] }), TypeError);
 });
+
+test('scene kit can build MeshStandardMaterial and rejects unknown types', () => {
+  const scene = new THREE.Scene();
+  const std = createSceneKit(THREE, scene, { material: 'standard', flatShading: true });
+  assert.ok(std.matte(0xff0000) instanceof THREE.MeshStandardMaterial);
+  assert.equal(std.matte(0xff0000).flatShading, true);
+  assert.equal(std.matte(0xff0000), std.matte(0xff0000));
+  assert.ok(createSceneKit(THREE, scene).matte(1) instanceof THREE.MeshLambertMaterial);
+  assert.throws(() => createSceneKit(THREE, scene, { material: 'phong' }), TypeError);
+});
+
+test('scene lighting fog is optional but still validated when given', () => {
+  const scene = new THREE.Scene();
+  const rig = setupSceneLighting(THREE, scene, { sky: 0x123456, hemisphere: [1, 2], sun: { color: 3, position: [0, 1, 0] } });
+  assert.equal(scene.fog, null);
+  assert.equal(scene.background.getHex(), 0x123456);
+  assert.deepEqual(scene.children, [rig.hemisphere, rig.sun]);
+  assert.throws(() => setupSceneLighting(THREE, new THREE.Scene(), { sky: 1, fog: [1], hemisphere: [1, 2], sun: { position: [0, 0, 0] } }), TypeError);
+});
