@@ -1,5 +1,6 @@
 import {addGroup} from '../../core/geometry.js';
-import {createPlacedDragTarget,snapShortFence} from '../../core/object-placement.js';
+import {snapShortFence} from '../../core/object-placement.js';
+import {createObjectInventory} from '../../core/object-inventory.js';
 import {createMeadowPlayProps} from '../../core/objects/meadow-play-props.js';
 import {poseMeadowSheep,poseMeadowMushrooms} from '../../core/objects/meadow-play-poses.js';
 import {buildShortWoodenFence} from '../../core/objects/park-props.js';
@@ -10,15 +11,13 @@ import {actionEnvelope,smoothStep} from '../../core/object-animation.js';
 
 export function addRabbitHillPlayProps(THREE,{scene,mesh,matte,round,facet,box,batchParts,ground,terrainMesh,placement,constrainPosition,reducedMotion}){
   const factory=createMeadowPlayProps(THREE,{scene,mesh,matte,round,facet,batchParts});
-  const records=[],actions=[],shadows=[],tapTargets=[],fences=[];
+  const actions=[],tapTargets=[],fences=[];
   const wind=createWindResponse({reducedMotion});
+  const inventory=createObjectInventory(THREE,{sceneId:'rabbit-hill',surface:terrainMesh,constrainPosition,placement,zoneId:'hill-extra-ground'});
+  const {shadows}=inventory;
+  const snapFence=(point,record)=>fences.includes(record.object)?snapShortFence(record.object,point,fences,record.constrain,placement):null;
   function add(id,object,x,z,r,{margin=r,overlap=false,shadow}={}){
-    object.position.copy(constrainPosition(new THREE.Vector3(x,0,z),margin));
-    const target=overlap?{id,sceneId:'rabbit-hill',object,dragSurface:terrainMesh,constrainPosition:p=>constrainPosition(p,margin)}:
-      createPlacedDragTarget({id,sceneId:'rabbit-hill',object,surface:terrainMesh,placement,constrain:constrainPosition,footprint:r,margin});
-    records.push({target,home:object.position.clone(),margin,overlap});
-    if(shadow)shadows.push({object,...shadow});
-    return target;
+    return inventory.add(id,object,{x,z,footprint:r,margin,overlap,shadow,snap:snapFence}).target;
   }
   function action(id,object,duration,pose,onStart){
     const seq=createInteractionSequence({duration,available:()=>object.visible});
@@ -118,19 +117,13 @@ export function addRabbitHillPlayProps(THREE,{scene,mesh,matte,round,facet,box,b
   }
   poseBush(0);
   action('hill-peekaboo-shrub',bush,4.5,poseBush);
-  const dragTargets=records.map(r=>r.target);
-  const zone={id:'hill-extra-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>dragTargets.includes(t),onDrop(t,hit){
-    const r=records.find(r=>r.target===t);if(!r)return false;
-    const constrain=p=>constrainPosition(p,r.margin);
-    const p=r.overlap?constrain(hit.point.clone()): (fences.includes(t.object)?snapShortFence(t.object,hit.point,fences,constrain,placement):null)??placement.resolve(t.object,hit.point,{margin:r.margin});
-    if(!p)return false;t.object.position.copy(p);return true;
-  }};
+  const {dragTargets,dropZones}=inventory;
   function reset(){
-    for(const r of records)r.target.object.position.copy(r.home);
+    inventory.reset();
     for(const a of actions){a.seq.reset();a.pose(0);}
     wind.reset();for(const r of rotors){r.animation.reset();r.pivot.rotation.z=0;}
   }
-  return {dragTargets,tapTargets,dropZones:[zone],shadows,reset,
+  return {dragTargets,tapTargets,dropZones,shadows,reset,
     update(dt){wind.update(dt);for(const a of actions)if(a.seq.active){a.seq.update(dt);a.pose(a.seq.time);}
       if(wheels.visible)for(const r of rotors)r.pivot.rotation.z=r.animation.update(dt,-r.rate*(wind.strength+(boost.active?2.5*actionEnvelope(boost.time,7,.2,1.5):0))*wind.motion);
     },
