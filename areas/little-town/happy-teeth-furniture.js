@@ -33,7 +33,11 @@ export function createHappyTeethFurniture(THREE, options) {
     lifts.push(state);
     liftById.set(id, state);
     // Raising the chair lights its lamp; lowering it puts the lamp out.
-    return on => { state.target = on ? chairLift : 0; glow(on); if (reduced()) state.lift.position.y = state.target; };
+    return on => {
+      state.target = on ? chairLift : 0; glow(on); if (reduced()) state.lift.position.y = state.target;
+      options.audio?.play('lamp', root);
+      options.audio?.play(on ? 'chair-up' : 'chair-down', root);
+    };
   });
   chair('exam-chair-a', 'Exam Chair A', -2.4);
   chair('exam-chair-b', 'Exam Chair B', 2.4);
@@ -82,7 +86,7 @@ export function createHappyTeethFurniture(THREE, options) {
   item('plant', 'Small Plant', [5.85, 2.8], [0.3, 0.3], root => {
     const state = { leaves: models.plant(root), target: 0, grow: 0 };
     plants.push(state);
-    return on => { state.target = on ? 1 : 0; if (reduced()) state.grow = state.target; };
+    return on => { state.target = on ? 1 : 0; if (reduced()) state.grow = state.target; options.audio?.play(on ? 'plant-up' : 'plant-down', root); };
   });
   item('floor-mat', 'Entrance Mat', [-5.5, 2.0], [0.55, 0.8], models.doorMat, { solid: false, shadow: false });
 
@@ -108,7 +112,7 @@ export function createHappyTeethFurniture(THREE, options) {
     tapTargets: [...furniture.tapTargets, ...items.tapTargets],
     // The visit module takes taps on the big teeth and the sticker dispenser (see happy-teeth-visits.js).
     setUseHandler(fn) { useHandler = fn; },
-    toggleToothGlow() { toothLit = !toothLit; toothGlow(toothLit); return toothLit; },
+    toggleToothGlow() { toothLit = !toothLit; toothGlow(toothLit); if (toothLit) options.audio?.play('glow', hosts.get('tooth-model')?.object); return toothLit; },
     update(dt) {
       furniture.update(dt);
       for (const plaque of plaques.values()) plaque.update(dt);

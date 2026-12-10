@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T11:03:21.294Z",
+  "updatedAt": "2026-12-10T11:05:35.042Z",
   "summary": {
     "totalAreas": 4,
     "publicAreas": 4,
@@ -7,9 +7,9 @@
     "totalScenes": 18,
     "publicScenes": 18,
     "hiddenScenes": 0,
-    "totalFiles": 135,
-    "totalBytes": 816302,
-    "projectBytes": 2217381
+    "totalFiles": 137,
+    "totalBytes": 825531,
+    "projectBytes": 2230846
   },
   "areas": [
     {
@@ -50,10 +50,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/little-town/little-town.jpg",
       "sceneCount": 5,
-      "folderBytes": 202891,
-      "totalFiles": 34,
-      "jsFiles": 33,
-      "jsBytes": 192235,
+      "folderBytes": 212120,
+      "totalFiles": 36,
+      "jsFiles": 35,
+      "jsBytes": 201464,
       "imageFiles": 1,
       "imageBytes": 10656,
       "imageFormats": [

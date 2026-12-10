@@ -19,7 +19,7 @@ function sideSpots({ halfX, halfZ }) {
   };
 }
 
-export function createBurgerShopResidents(THREE, { scene, template, placement, stations, reducedMotion = () => false }) {
+export function createBurgerShopResidents(THREE, { scene, template, placement, stations, reducedMotion = () => false, audio = null }) {
   const byId = new Map(stations.map(station => [station.id, station]));
   const rand = seededRandom(20260);
   const doorPoint = new THREE.Vector3(-burgerLayout.width / 2 + .62, 0, burgerLayout.doorZ);
@@ -69,7 +69,7 @@ export function createBurgerShopResidents(THREE, { scene, template, placement, s
 
   // Visitors: the whole visit loop (arrivals, seats, bubbles, serving, trash) lives in burger-shop-visitors.js.
   const visits = createBurgerShopVisitors(THREE, {
-    scene, sceneId: template.config.id, engine, template, placement, stations, actors: visitorActors, staff: staffActors, doorPoint, random: rand, reducedMotion,
+    scene, sceneId: template.config.id, engine, template, placement, stations, actors: visitorActors, staff: staffActors, doorPoint, random: rand, reducedMotion, audio,
   });
 
   return {

@@ -34,7 +34,7 @@ const chairLinks = {
 const exitDistance = 1.6;
 const walkOver = new Set(['floor-mat']);
 
-export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template, placement, stations, furniture, actors, staff = [], doorPoint, random, reducedMotion = () => false, name = 'Happy Teeth' }) {
+export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template, placement, stations, furniture, actors, staff = [], doorPoint, random, reducedMotion = () => false, name = 'Happy Teeth', audio = null }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const props = createServiceProps(THREE, scene, { pictures: teethBubblePictures });
   const byId = new Map(stations.map(station => [station.id, station]));
@@ -117,6 +117,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     actor.root.position.copy(outside);
     actor.root.rotation.y = Math.PI / 2;
     actor.root.visible = true;
+    audio?.play('door', doorPoint);
     walkTo(visitor, doorPoint, () => goSit(visitor, visitor.seat));
   }
   // Walks to a seat by the shortest route to any spot around it, then sits. A seat that cannot be reached
@@ -168,7 +169,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     engine, walker, counter: desk, seconds: config.paySeconds, offsets: deskOffsets,
     bill: out => out.set(-0.65, .99, 0).applyQuaternion(desk.object.quaternion).add(desk.object.position),
     // The cashier reaches out for the money when the bill arrives.
-    onReceive: () => staff.find(person => person.role.job === 'register')?.root.userData.react?.('serve'),
+    onReceive: () => { audio?.play('cash', desk.object); staff.find(person => person.role.job === 'register')?.root.userData.react?.('serve'); },
   });
 
   // Ends the whole visit's stay: everyone stands up, the payer pays, then all walk out.
@@ -247,7 +248,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
 
   // Everything that relocates travels slowly (core/shop/carry.js) and never appears somewhere else suddenly: the
   // tooth brush goes from its cart to the big tooth, the mirror to the patient's face, a sticker to the shirt.
-  const carry = createCarry(THREE, scene, { reducedMotion, seconds: config.carrySeconds });
+  const carry = createCarry(THREE, scene, { reducedMotion, seconds: config.carrySeconds, audio });
   const itemOf = (kind, chair) => furniture.items.find(item => item.kind === kind && item.host === `tool-table-${chair.id.slice(-1)}`);
   const tmpQuat = new THREE.Quaternion(), tmpPoint = new THREE.Vector3();
   const rotX = angle => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), angle);
@@ -273,6 +274,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     carry.fly(sticker, tmpPoint, out => chest.localToWorld(out.set(0, .01, .04)),
       () => {
         if (!visitor.visit) return;
+        audio?.play('sticker', sticker);
         sticker.scale.setScalar(scale);
         sticker.rotation.set(Math.PI / 2, 0, 0);
         sticker.position.set(0, .01, .04);
@@ -304,7 +306,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     worldQuat(item.group, heldMirror.quaternion);
     heldMirror.scale.setScalar(1);
     heldMirror.visible = true;
-    carry.fly(heldMirror, tmpPoint, out => mirrorSpot(actor, out), () => { mirrorHolder = visit.patient; },
+    carry.fly(heldMirror, tmpPoint, out => mirrorSpot(actor, out), () => { mirrorHolder = visit.patient; audio?.play('mirror-shine', heldMirror); },
       { arc: .5, keep: true, quaternion: out => mirrorPose(actor, out), scale: () => mirrorScale(actor) });
   }
   function returnMirror(chair) {
@@ -354,7 +356,11 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     carry.fly(entry.model, entry.model.position.clone(), homePoint(item), () => { entry.model.visible = false; item.group.visible = true; },
       { arc: .6, keep: true, quaternion: homeQuat(item), scale: () => 1 });
   }
-  function updateScrub() {
+  // While the doctor brushes the big tooth, a soft scrub stroke sounds a few times a second.
+  let scrubClock = 0;
+  function updateScrub(dt) {
+    scrubClock -= dt;
+    if (scrubClock <= 0 && scrubbing()) { scrubClock = .3; const chair = chairs.find(entry => scrubBrushes.get(entry).at); if (chair) audio?.play('scrub', chair.tooth.object); }
     const t = performance.now() / 1000, wiggle = reducedMotion() ? 0 : Math.sin(t * 16);
     for (const chair of chairs) {
       const entry = scrubBrushes.get(chair);
@@ -373,7 +379,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     if (event.type === 'call') startToChair(visit);
     else if (event.type === 'exam') openExam(chair);
     else if (event.type === 'brush') { if (!scrubbing()) chair.plaque?.dirty(); sendBrush(chair); }
-    else if (event.type === 'brush-done') { returnBrush(chair); chair.plaque?.set(1); chair.plaque?.sparkle(config.sparkleSeconds); }
+    else if (event.type === 'brush-done') { audio?.play('sparkle', chair.tooth.object); returnBrush(chair); chair.plaque?.set(1); chair.plaque?.sparkle(config.sparkleSeconds); }
     else if (event.type === 'mirror') sendMirror(visit, chair);
     else if (event.type === 'mirror-end') returnMirror(chair);
     else if (event.type === 'stick') sendSticker(visit.patient, event.picture);
@@ -495,7 +501,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   // speech-bubbles.js); each frame the wishes are ranked: the next step of patients already in the clinic, oldest
   // visit first (doctor, big tooth, mirror, dispenser, then each of the three stickers), then waiting patients.
   // Everything without a bubble stays tappable. `top(out)` fills the world point just above the thing to tap.
-  const bubblePool = createBubblePool(THREE, scene, { bubbles: props.bubbles, size: config.maxBubbles + 1, name, only: Object.keys(teethBubblePictures), reducedMotion });
+  const bubblePool = createBubblePool(THREE, scene, { bubbles: props.bubbles, size: config.maxBubbles + 1, name, only: Object.keys(teethBubblePictures), reducedMotion, audio });
   const headTop = (object, height, out) => { object.getWorldPosition(out); out.y = height; };
   function wishes() {
     const steps = [], waiting = [];
@@ -567,7 +573,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     for (const visit of flow.visits) {
       if (visit.state === 'lowering' && furniture.chairLift(visit.chair) < .02) depart(visit, { pay: true });
     }
-    updateScrub();
+    updateScrub(dt);
     const scrubVisit = flow.visits.find(visit => visit.state === 'scrubbing');
     if (scrubVisit) chairOf(scrubVisit.chair)?.plaque?.set(scrubVisit.progress);
     carry.update(dt);
@@ -578,7 +584,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   }
 
   const spill = createFloorSpill(THREE, {
-    scene, template, placement, reducedMotion, random, delay: config.stainDelay, id: 'teeth-floor-stain',
+    scene, template, placement, reducedMotion, random, delay: config.stainDelay, id: 'teeth-floor-stain', audio,
     blocked: spot => Math.hypot(spot.x - doorPoint.x, spot.z - doorPoint.z) < 1.5,
   });
 

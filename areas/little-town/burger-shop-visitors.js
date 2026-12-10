@@ -37,7 +37,7 @@ function approachOffsets(sign, { halfX }) {
     [sign * .45, .95], [sign * .45, -.95], [sign * .45, 0]];
 }
 
-export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, template, placement, stations, actors, staff = [], doorPoint, random, reducedMotion = () => false, name = 'Burger Shop' }) {
+export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, template, placement, stations, actors, staff = [], doorPoint, random, reducedMotion = () => false, name = 'Burger Shop', audio = null }) {
   const props = createServiceProps(THREE, scene);
   const byId = new Map(stations.map(station => [station.id, station]));
   const tables = stations.filter(station => station.id.startsWith('table-set'));
@@ -94,7 +94,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   const trashTargets = new Map(); // `${table}:${side}:${trashKind}` -> tap target
   const trashTaps = [];
   const trashSlots = Object.fromEntries(Object.values(menu).map(({ trash, slotZ }) => [trash, slotZ]));
-  let lidOpen = 0, lidHold = 0;
+  let lidOpen = 0, lidHold = 0, lidSounded = false;
   for (const seat of seats) {
     const foods = {};
     for (const [kind, { slotZ }] of Object.entries(menu)) {
@@ -122,7 +122,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   }
 
   // Slow carrying (core/shop/carry.js): an item or trash flies along a smooth arc to where it belongs, never jumping.
-  const carry = createCarry(THREE, scene, { reducedMotion, seconds: config.carrySeconds });
+  const carry = createCarry(THREE, scene, { reducedMotion, seconds: config.carrySeconds, audio });
   const fly = (...args) => carry.fly(...args);
   const slotWorld = (seat, kind, out) => out.set(seat.sign * slotX, tableTop, menu[kind].slotZ).applyQuaternion(seat.table.object.quaternion).add(seat.table.object.position);
 
@@ -148,6 +148,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     const model = props.trash(kind);
     model.getObjectByName('Trash pick area')?.removeFromParent();
     fly(model, from, out => out.copy(bin.object.position).setY(.95), () => {
+      audio?.play('trash-drop', bin.object);
       floor.clearTrash(target.trashId);
       lidHold = lidOpenSeconds;
     }, { arc: .8, seconds: config.carrySeconds, onProgress: e => { if (e > .3) lidHold = lidOpenSeconds; } });
@@ -201,6 +202,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     actor.root.position.copy(outside);
     actor.root.rotation.y = Math.PI / 2;
     actor.root.visible = true;
+    audio?.play('door', doorPoint);
     walkTo(visitor, doorPoint, () => takeSeat(visitor));
   }
   // Walks to the chair by the shortest route to any spot around it (behind, beside, in front), then sits.
@@ -248,7 +250,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     if (visitor.pay) payAtCashier(visitor); else leaveRoom(visitor);
   }
   // Paying at the cashier (core/shop/payment.js); a busy cashier makes the visitor wait a moment.
-  const payment = createCounterPayment(THREE, scene, { engine, walker, counter: cashier, seconds: 1.8 });
+  const payment = createCounterPayment(THREE, scene, { engine, walker, counter: cashier, seconds: 1.8, onReceive: () => audio?.play('cash', counter.object) });
   const payAtCashier = visitor => payment.pay(visitor, {
     give: () => { visitor.pay = false; leaveRoom(visitor); },
     retry: seconds => { visitor.retry = seconds; },
@@ -269,6 +271,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   }
   function walkOut(visitor) {
     visitor.status = 'walking-out';
+    audio?.play('door-out', doorPoint);
     walkTo(visitor, outside, () => vanish(visitor));
   }
   function vanish(visitor) {
@@ -285,6 +288,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     const visitor = event.customer && byCustomer.get(event.customer.id);
     if (event.type === 'serve' && visitor) {
       served.get(visitor.seat.id)[event.kind].visible = true;
+      audio?.play('success', visitor.actor.root);
     } else if (event.type === 'eating-end' && visitor) {
       served.get(visitor.seat.id)[event.kind].visible = false;
     } else if (event.type === 'trash') {
@@ -333,7 +337,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   // trash) and only the best `maxBubbles` are shown, so the shop never gets crowded.
   const itemTargets = [];
   const world = new THREE.Vector3();
-  const bubblePool = createBubblePool(THREE, scene, { bubbles: props.bubbles, size: config.maxBubbles + 2, name, reducedMotion });
+  const bubblePool = createBubblePool(THREE, scene, { bubbles: props.bubbles, size: config.maxBubbles + 2, name, reducedMotion, audio });
   const readyItem = kind => itemTargets.find(target => target.kind === kind && target.enabled());
   function wishes() {
     const asking = [], tapping = [];
@@ -390,6 +394,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   function updateLid(dt) {
     if (!lid) return;
     lidHold = Math.max(0, lidHold - dt);
+    if ((lidHold > 0) !== lidSounded) { lidSounded = lidHold > 0; audio?.play(lidSounded ? 'lid-open' : 'lid-close', bin.object); }
     const target = lidHold > 0 ? 1 : 0;
     lidOpen = reducedMotion() ? target : lidOpen + Math.max(-dt * 6, Math.min(dt * 6, target - lidOpen));
     lid.rotation.x = -lidOpenAngle * lidOpen;
@@ -397,7 +402,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
 
   // Floor stains: now and then one appears; tapping it plays the mop animation (shared with Home Decor).
   const spill = createFloorSpill(THREE, {
-    scene, template, placement, reducedMotion, random, delay: config.stainDelay, id: 'burger-floor-stain',
+    scene, template, placement, reducedMotion, random, delay: config.stainDelay, id: 'burger-floor-stain', audio,
     // Keep the doorway and the entrance clear.
     blocked: point => Math.hypot(point.x - doorPoint.x, point.z - doorPoint.z) < 1.5,
   });
@@ -423,6 +428,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     bubblePool.reset();
     payment.reset();
     lidOpen = lidHold = 0;
+    lidSounded = false;
     if (lid) lid.rotation.x = 0;
   }
 

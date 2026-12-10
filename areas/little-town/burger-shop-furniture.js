@@ -225,7 +225,7 @@ export function createBurgerShopFurniture(THREE, options) {
   }, { solid: false, shadow: false });
 
   const furniture = complete();
-  production = createBurgerShopProduction(THREE, { scene: options.scene, kit, stations: furniture.stations, template: options.template, reducedMotion: options.reducedMotion });
+  production = createBurgerShopProduction(THREE, { scene: options.scene, kit, stations: furniture.stations, template: options.template, reducedMotion: options.reducedMotion, audio: options.audio });
   const widths = { 'serving-counter': 1.2, 'fries-cabinet': 1.2 };
   for (const station of furniture.stations) {
     const { id, object } = station;

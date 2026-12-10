@@ -2,6 +2,7 @@ import { hideShopBubbles } from '../../core/shop/speech-bubbles.js';
 import { createRoomScene } from '../../core/room/room-scene.js';
 import { createRoomCameras } from '../../core/room/cctv.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
+import { createShopAudio } from '../../core/shop/shop-audio.js';
 
 // Shared Little Town shell: a wide room with the left, back and right walls visible and the
 // front open. The camera sits on the room's center axis, above the furniture and looking slightly
@@ -43,13 +44,16 @@ export function wallPlanes({ width, depth }) {
 }
 
 export function createShopRoom(context, { id, title, name, wallPalette, floorPalette, createWalls, createFurniture, first, createResidents,
-  layout = shopLayout, camera = shopCamera, roomExtras = shopRoomLook, decorate }) {
+  layout = shopLayout, camera = shopCamera, roomExtras = shopRoomLook, decorate, sound = {} }) {
   const { THREE, scene } = context;
   setupSceneLighting(THREE, scene, {
     sky: 0xf6dcc3,
     hemisphere: [0xfff7ec, 0xb8a6a2, 2.05],
     sun: { color: 0xffecd2, intensity: 2.1, position: [3, 8, 6] },
   });
+  // Sound effects (core/shop/shop-audio.js) go to furniture and residents as `options.audio`; `sound.music` is the
+  // looping background score, which the game plays while the scene is open.
+  const audio = createShopAudio({ THREE, playCue: context.playCue, isPhoto: context.isScenePhoto, isRide: context.isSceneRide, sounds: sound.sounds });
   const room = createRoomScene({
     THREE, scene, reducedMotion: context.reducedMotion, startSceneRide: context.startSceneRide,
     isSceneRide: context.isSceneRide,
@@ -57,9 +61,13 @@ export function createShopRoom(context, { id, title, name, wallPalette, floorPal
     surroundings: { backGardenOnly: true },
     intro: shopIntro,
     sceneOptions: { id, title, ...camera },
-    createCameras: createShopCameras, createWalls: (THREE, options) => createWalls(THREE, { ...options, thickGuide: true }), createFurniture, createResidents, first, floorId: id + '-floor',
+    createCameras: createShopCameras, createWalls: (THREE, options) => createWalls(THREE, { ...options, thickGuide: true }), createFurniture: (THREE, options) => createFurniture(THREE, { ...options, audio }),
+    createResidents: createResidents && ((THREE, options) => createResidents(THREE, { ...options, audio })),
+    first, floorId: id + '-floor',
   });
   decorate?.(THREE, scene, layout);
+  room.music = sound.music;
+  room.audio = audio;
   // No picture bubbles in the CCTV views or in photo mode.
   const update = room.update;
   room.update = (...args) => {
