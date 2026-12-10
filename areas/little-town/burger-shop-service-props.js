@@ -7,7 +7,8 @@ import { burgerShopMenu as menu } from './burger-shop-menu.js';
 // trash. Built once per scene; groups are cloned per use, geometry and materials are shared.
 const red = 0xd1503f;
 
-export function createServiceProps(THREE, scene) {
+// `pictures` ({kind: {model(THREE, kit)}}) are the bubble pictures; other shops pass their own.
+export function createServiceProps(THREE, scene, { pictures: choices = menu } = {}) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const round = new THREE.CylinderGeometry(0.5, 0.5, 1, 14);
   const disc = (parent, color, x, y, z, sx, sy, sz) => kit.mesh(round, kit.matte(color), x, y, z, sx, sy, sz, parent);
@@ -44,7 +45,7 @@ export function createServiceProps(THREE, scene) {
   function picture(kind) {
     const holder = new THREE.Group();
     holder.name = `Bubble ${kind}`;
-    const model = menu[kind].model(THREE, kit);
+    const model = choices[kind].model(THREE, kit);
     box3.setFromObject(model);
     box3.getSize(size);
     box3.getCenter(center);
@@ -67,7 +68,7 @@ export function createServiceProps(THREE, scene) {
     const tailTop = -panel.height / 2 + 0.02;
     part(geometry.tailEdge, 0x3d3a3f, 0, tailTop - 0.005, -0.03);
     part(geometry.tail, 0xffffff, 0, tailTop + 0.0, 0.0);
-    const pictures = Object.fromEntries(Object.keys(menu).map(kind => [kind, picture(kind)]));
+    const pictures = Object.fromEntries(Object.keys(choices).map(kind => [kind, picture(kind)]));
     for (const holder of Object.values(pictures)) body.add(holder);
     root.visible = false;
     root.userData.setKind = kind => { for (const [key, holder] of Object.entries(pictures)) holder.visible = key === kind; };

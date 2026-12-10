@@ -1,11 +1,13 @@
+import { happyTeethConfig } from './happy-teeth-config.js';
 import { createFurniturePlacement } from '../../core/room/furniture-placement.js';
 import { createKitchenCabinetSnaps } from '../../core/room/cabinet-snaps.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { teeth, teethLayout } from './happy-teeth-layout.js';
 import { createTeethModels } from './happy-teeth-models.js';
 import { createTeethItems } from './happy-teeth-items.js';
+import { createToothPlaque } from './happy-teeth-plaque.js';
 
-const chairLift = 0.32, liftSpeed = 0.2;
+const chairLift = happyTeethConfig.chairLift, liftSpeed = happyTeethConfig.chairSpeed;
 
 // Happy Teeth furniture. Models face +Z at turn 0 (the FRONT carries drawers), `turn` starts a piece facing
 // another side, and footprints are half extents of the unrotated model. The two exam chairs face the camera
@@ -23,10 +25,11 @@ export function createHappyTeethFurniture(THREE, options) {
   const reduced = () => options.reducedMotion?.() ?? false;
 
   // Exam chairs: a tap raises the seat slowly (and lowers it again).
-  const lifts = [];
+  const lifts = [], liftById = new Map();
   const chair = (id, name, x) => item(id, name, [x, 0.0], [0.55, 0.95], root => {
     const state = { lift: models.examChair(root), target: 0 };
     lifts.push(state);
+    liftById.set(id, state);
     return on => { state.target = on ? chairLift : 0; if (reduced()) state.lift.position.y = state.target; };
   });
   chair('exam-chair-a', 'Exam Chair A', -2.4);
@@ -78,6 +81,7 @@ export function createHappyTeethFurniture(THREE, options) {
   // Every counter piece has the same height, depth and top; widths are 1.2 modules (half width = port distance).
   const modules = { 'reception-desk': 1.2, 'sticker-dispenser': 1.2, 'sink-mirror': 0.6 };
   const hosts = new Map(furniture.stations.map(station => [station.id, station]));
+  const plaques = new Map(['a', 'b'].map(n => [`tooth-model-${n}`, createToothPlaque(THREE, kit, hosts.get(`tooth-model-${n}`))]));
   const items = createTeethItems(THREE, { kit, hosts, panel, template: options.template });
   for (const station of furniture.stations) {
     const { id, object } = station;
@@ -89,9 +93,13 @@ export function createHappyTeethFurniture(THREE, options) {
   return {
     ...furniture,
     items: items.items,
+    plaques,
+    // Current height of an exam chair's seat above its rest position (the patient sits on it).
+    chairLift: id => liftById.get(id)?.lift.position.y ?? 0,
     dragTargets: [...furniture.dragTargets, ...items.dragTargets],
     update(dt) {
       furniture.update(dt);
+      for (const plaque of plaques.values()) plaque.update(dt);
       for (const state of lifts) {
         const y = state.lift.position.y, step = Math.min(Math.abs(state.target - y), liftSpeed * dt);
         state.lift.position.y = y + Math.sign(state.target - y) * step;
