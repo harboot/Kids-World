@@ -1,3 +1,4 @@
+import { hideShopBubbles } from '../../core/shop/speech-bubbles.js';
 import { createRoomScene } from '../../core/room/room-scene.js';
 import { createRoomCameras } from '../../core/room/cctv.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
@@ -59,5 +60,12 @@ export function createShopRoom(context, { id, title, name, wallPalette, floorPal
     createCameras: createShopCameras, createWalls: (THREE, options) => createWalls(THREE, { ...options, thickGuide: true }), createFurniture, createResidents, first, floorId: id + '-floor',
   });
   decorate?.(THREE, scene, layout);
+  // No picture bubbles in the CCTV views or in photo mode.
+  const update = room.update;
+  room.update = (...args) => {
+    const result = update?.(...args);
+    if (context.isSceneRide?.() || context.isScenePhoto?.()) hideShopBubbles(scene);
+    return result;
+  };
   return room;
 }

@@ -3,7 +3,6 @@ import { createKitchenCabinetSnaps } from '../../core/room/cabinet-snaps.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { burgerLayout } from './burger-shop-layout.js';
 import { createBurgerShopProduction } from './burger-shop-production.js';
-import { drinkShelves } from './burger-shop-food.js';
 
 const red = 0xd1503f, mustard = 0xe8b84a, cream = 0xf6e6c8, steel = 0xb9c2c8, charcoal = 0x3d3a3f;
 const wood = 0xb88455, tomato = 0xd9402f, leaf = 0x76a85a, drawerRed = 0xe36a56, drawerSteel = 0xd6dde1;
@@ -88,7 +87,7 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, cream, [0.5, 0.12, 0.02], [0, 1.25, -0.24]);
   });
 
-  item('drink-machine', 'Drink Machine', [-0.4, -3.0], [0.45, 0.49], root => {
+  item('drink-machine', 'Drink Machine', [-3.15, -3.0], [0.45, 0.49], root => {
     box(root, red, [0.9, 1.5, 0.8], [0, 0.75, 0]);
     box(root, cream, [0.8, 0.5, 0.03], [0, 1.2, 0.4]);
     for (const [x, color] of [[-0.25, tomato], [0, mustard], [0.25, leaf]]) {
@@ -118,35 +117,46 @@ export function createBurgerShopFurniture(THREE, options) {
   // (they snap to each other and to it), with an empty top; the long fries cabinet is a separate piece. Next to a back corner one becomes an L
   // piece without drawers. Footprints are 1.2 wide (ports at +-0.6) and 0.8 deep.
   const armEnds = { halfWidth: 0.6, a: [0.75, -0.35], b: [-0.35, 0.75] };
-  const straightCabinet = root => {
+  // Round coasters for the three drinks (cabinet B holds them; see the production module).
+  const coasters = (root, spots) => {
+    for (const [x, z] of spots) {
+      disc(root, cream, [0.34, 0.014, 0.34], [x, 0.987, z]);
+      disc(root, red, [0.28, 0.02, 0.28], [x, 0.991, z]);
+      disc(root, 0xf3f0ea, [0.23, 0.024, 0.23], [x, 0.994, z]);
+    }
+  };
+  const straightCabinet = (root, withCoasters) => {
     box(root, red, [1.2, 0.9, 0.7], [0, 0.45, 0]);
     box(root, cream, [1.2, 0.08, 0.8], [0, 0.94, 0]);
+    if (withCoasters) coasters(root, [[-0.4, 0.04], [0, 0.04], [0.4, 0.04]]);
     box(root, mustard, [1.1, 0.07, 0.04], [0, 0.7, 0.355]);
     drawers(root, { y: 0.32, width: 1.14, height: 0.42, z: 0.35, count: 2 });
   };
-  const cornerCabinet = root => {
+  const cornerCabinet = (root, withCoasters) => {
     box(root, red, [1.5, 0.9, 0.7], [0, 0.45, -0.35]);
     box(root, red, [0.7, 0.9, 0.75], [-0.35, 0.45, 0.375]);
     box(root, cream, [1.5, 0.08, 0.8], [0, 0.94, -0.35]);
     box(root, cream, [0.8, 0.08, 0.7], [-0.35, 0.94, 0.4]);
+    if (withCoasters) coasters(root, [[-0.5, -0.35], [0, -0.35], [0.5, -0.35]]);
   };
   function cabinet(id, name, home, options = {}) {
     let show = () => {};
     item(id, name, home, [0.6, 0.4], root => {
       const straight = new THREE.Group(), corner = new THREE.Group();
       root.add(straight, corner);
-      straightCabinet(straight);
-      cornerCabinet(corner);
+      straightCabinet(straight, options.drinks);
+      cornerCabinet(corner, options.drinks);
       corner.visible = false;
       show = shape => {
         straight.visible = shape !== 'corner';
         corner.visible = shape === 'corner';
         snaps.setShape(root.parent, shape);
       };
-    }, { shapes: { corner: [0.75, 0.75] }, onShape: shape => show(shape), ...options });
+    }, { shapes: { corner: [0.75, 0.75] }, onShape: shape => show(shape), ...options, drinks: undefined });
   }
   cabinet('kitchen-cabinet-a', 'Kitchen Cabinet A', [-cornerX, cornerZ], { shape: 'corner' });
-  cabinet('kitchen-cabinet-b', 'Kitchen Cabinet B', [-4.3, -3.1]);
+  // Cabinet B is the drink counter: its top carries the three drinks, with the drink machine beside it.
+  cabinet('kitchen-cabinet-b', 'Kitchen Cabinet B', [-4.3, -3.1], { drinks: true });
 
   // One long cabinet for the fries: the serving counter's red body and cream top with four drawers
   // (it joins the counter) and three round red plates, one per fries serving, like the burger plates.
@@ -179,20 +189,6 @@ export function createBurgerShopFurniture(THREE, options) {
   item('table-set-c', 'Table and Chairs C', [-1.5, -1.1], [0.99, 0.5], diningSet);
   item('table-set-d', 'Table and Chairs D', [3.4, 1.8], [0.99, 0.5], diningSet);
 
-  // The red drink rack, next to the drink machine: three shelves, one cup each (see the production module).
-  item('tray-return', 'Drink Rack', [0.62, -3.19], [0.45, 0.3], root => {
-    box(root, steel, [0.9, 0.08, 0.6], [0, 0.04, 0]);
-    box(root, steel, [0.9, 1.72, 0.06], [0, 0.86, -0.27]);
-    for (const x of [-0.42, 0.42]) box(root, steel, [0.05, 1.72, 0.6], [x, 0.86, 0]);
-    // Shelves 0.46 apart so a cup with its straw stands clear of the shelf above it.
-    for (const y of drinkShelves) {
-      box(root, charcoal, [0.82, 0.04, 0.54], [0, y, 0]);
-      box(root, red, [0.5, 0.03, 0.4], [0.05, y + 0.035, 0.02]);
-    }
-    box(root, red, [0.9, 0.14, 0.08], [0, 1.64, 0.25]);
-    box(root, cream, [0.4, 0.05, 0.02], [0, 1.64, 0.3]);
-  });
-
   item('stool-pair', 'Counter Stools', [6.1, 2.2], [0.25, 0.55], root => {
     for (const z of [-0.3, 0.3]) {
       disc(root, steel, [0.07, 0.6, 0.07], [0, 0.3, z]);
@@ -201,16 +197,25 @@ export function createBurgerShopFurniture(THREE, options) {
     }
   });
 
-  item('trash-bin', 'Trash Bin', [-5.9, 3.1], [0.3, 0.3], root => {
-    disc(root, steel, [0.52, 0.8, 0.52], [0, 0.4, 0]);
-    // The lid hinges at the back edge so the service can swing it open (see burger-shop-service.js).
+  // A proper can: a body that widens toward the top, red bands, a rim, a foot pedal and a domed lid with a
+  // handle that hinges at the back edge (the visitors module swings it open, see burger-shop-visitors.js).
+  const canBody = new THREE.CylinderGeometry(0.3, 0.24, 0.8, 18);
+  item('trash-bin', 'Trash Bin', [-5.9, 3.1], [0.34, 0.34], root => {
+    kit.mesh(canBody, kit.matte(steel), 0, 0.4, 0, 1, 1, 1, root);
+    disc(root, charcoal, [0.5, 0.04, 0.5], [0, 0.02, 0]);
+    disc(root, red, [0.55, 0.05, 0.55], [0, 0.3, 0]);
+    disc(root, red, [0.59, 0.05, 0.59], [0, 0.6, 0]);
+    disc(root, charcoal, [0.64, 0.06, 0.64], [0, 0.81, 0]);
+    box(root, charcoal, [0.22, 0.04, 0.12], [0, 0.04, 0.3]);
+    box(root, charcoal, [0.12, 0.1, 0.05], [0, 0.78, -0.31]);
     const lid = new THREE.Group();
     lid.name = 'Trash lid';
-    lid.position.set(0, 0.84, -0.28);
+    lid.position.set(0, 0.84, -0.31);
     root.add(lid);
-    disc(lid, charcoal, [0.56, 0.08, 0.56], [0, 0, 0.28]);
-    box(lid, charcoal, [0.22, 0.04, 0.08], [0, 0.06, 0.4]);
-    box(root, red, [0.3, 0.2, 0.02], [0, 0.45, 0.265]);
+    disc(lid, red, [0.68, 0.06, 0.68], [0, 0.0, 0.31]);
+    disc(lid, red, [0.5, 0.06, 0.5], [0, 0.06, 0.31]);
+    disc(lid, charcoal, [0.3, 0.05, 0.3], [0, 0.11, 0.31]);
+    box(lid, charcoal, [0.24, 0.04, 0.07], [0, 0.17, 0.31]);
   });
 
   item('floor-mat', 'Entrance Mat', [-5.5, 2.0], [0.55, 0.8], root => {

@@ -1,5 +1,5 @@
 {
-  "version": "f07108c4c56972ee77b9c72e8d67fbc7e2ba8d62e13a5fcf9e7731e3f680e17f",
+  "version": "5bcc8933a7d45a3afb0cd312ab5e710bb2c3d477327fbedf4fccf66fa51693eb",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "2ada956d1de69f22ae7bcd4de83ade5939fa0c1b7fa134bcc33cd9ac21114378"
+      "revision": "ce41711b3663bcebb24e4d3b5e9d98a8f4c79e8a48ace386e1ff2701997b1cc7"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -339,11 +339,11 @@
     },
     {
       "path": "./areas/little-town/burger-shop-food.js",
-      "revision": "dc2e5dc3169deed679e43ebe5b68be67934ca6c54dd8e2b6d21215c0039fd17e"
+      "revision": "f087b2df90624d7d7c9f828f5161eaf845a3d4fcbb9559510b3cb86307e1c860"
     },
     {
       "path": "./areas/little-town/burger-shop-furniture.js",
-      "revision": "7b90ea2ff32d87463c5a8e963e9a853662f00346597db4e63e1ef07c3239ba5e"
+      "revision": "85954b391c6ee6cce46d50c33cfb92f602b65929170448ab2770603b285c51c6"
     },
     {
       "path": "./areas/little-town/burger-shop-guide.js",
@@ -363,7 +363,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-production.js",
-      "revision": "894916d6fcf68c6d2debe0bf2dd7100a54283ad7e67eec07119dea6c735e4cc2"
+      "revision": "5a8e33d4aa3c66eee9742994666db1f3f455130ab560ed7e4639dc500e3c0aaf"
     },
     {
       "path": "./areas/little-town/burger-shop-residents.js",
@@ -463,7 +463,7 @@
     },
     {
       "path": "./areas/little-town/shop-room.js",
-      "revision": "4dbf53c343c4b391a24139b0cf054548be44839a5cb0c79b8f6067530100aa62"
+      "revision": "e66be607a4712eab22496c95f744d5f0e87a40d813968bcbec3e74a27e1901db"
     },
     {
       "path": "./areas/wardrobe-concert/concert-audio.js",
@@ -595,7 +595,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "9f62a2318a269d7e6353b3981bf42c8f46d03bac93a56696af8bce5f39beeccd"
+      "revision": "7ff0551951d4d1738e9e17539de9bb14a551f28fee58ded8b6ac9a363b2b05de"
     },
     {
       "path": "./core/geometry.js",
@@ -939,7 +939,7 @@
     },
     {
       "path": "./core/shop/speech-bubbles.js",
-      "revision": "983131e99820cba590708aec909a55b018f443a9c0df8210d7d04b923d73c482"
+      "revision": "531d779c9c2e87f5af04f7cc9790af4461e2d412ad4de5699ce4537e0a2b1924"
     },
     {
       "path": "./core/shop/walker.js",

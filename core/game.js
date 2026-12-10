@@ -325,7 +325,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     guideEnabled:()=>guideIdle()&&!tapInteractions.pressing,
     onAccepted(item){selectMovedObject(item.object);if(!item.silent)audio.effect('interact');}});
   const tapGuide=createTapGuide({hand:game.querySelector('#tap-guide-hand'),project:createTapGuideProjector(THREE,{camera,canvas}),
-    enabled:()=>guideIdle()&&unlockedInput()&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active&&!tapInteractions.pressing});
+    enabled:()=>guideIdle()&&unlockedInput()&&!game.dataset.cameraMode&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active&&!tapInteractions.pressing});
   function cancelInputs(){guideActivity();cctvGuide.cancel();tapInteractions.cancel();queuePanel.cancel();tapGuide.cancel();selectRotatable(null);}
   window.addEventListener('blur', cancelInputs);
   function syncFrameMeter() {

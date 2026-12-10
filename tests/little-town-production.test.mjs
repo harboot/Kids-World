@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { createBurgerShopScene } from '../areas/little-town/burger-shop-scene.js';
-import { createBurgerModel, createCupModel, createFriesModel, drinkShelves } from '../areas/little-town/burger-shop-food.js';
+import { createBurgerModel, createCupModel, createFriesModel } from '../areas/little-town/burger-shop-food.js';
 import { createSceneKit } from '../core/scene-kit.js';
 import { burgerShopConfig } from '../areas/little-town/burger-shop-config.js';
 
@@ -42,16 +42,17 @@ test('tapping the grill makes the Grill Cook put burgers on the serving counter,
   assert.deepEqual(xs, [-0.8, 0, 0.8]);
 });
 
-test('tapping the drink machine puts cups on the red rack, at most three, one per shelf', () => {
+test('tapping the drink machine puts cups on the top of Kitchen Cabinet B, at most three, side by side', () => {
   const { run, tap, items, ready, target } = furnished();
   for (let i = 0; i < 5; i++) tap('drink-machine');
   run(0.3);
   assert.equal(ready('drink').length, 0);
   run(2.5);
   assert.equal(ready('drink').length, 3);
-  const rack = target('tray-return').object;
-  for (const entry of items('drink')) assert.ok(entry.object.parent.parent === rack);
-  assert.deepEqual(items('drink').map(entry => entry.object.position.y.toFixed(2)), ['0.35', '0.81', '1.27']);
+  const cabinet = target('kitchen-cabinet-b').object;
+  for (const entry of items('drink')) assert.ok(entry.object.parent.parent === cabinet);
+  assert.deepEqual(items('drink').map(entry => entry.object.position.x.toFixed(2)), ['-0.40', '0.00', '0.40']);
+  assert.ok(items('drink').every(entry => entry.object.position.y === 1));
 });
 
 test('a full line is refused with a small head shake and no penalty', () => {
@@ -171,12 +172,8 @@ test('fries stand on red round plates on the long fries cabinet, bigger than bef
   assert.ok(size.x >= 0.3 && size.y >= 0.3, size.toArray().join());
 });
 
-test('the drink rack leaves room above every cup, and the fries model is small', () => {
-  assert.ok(drinkShelves.every((y, i) => i === 0 || y - drinkShelves[i - 1] >= 0.45));
+test('the fries model is small', () => {
   const kit = createSceneKit(THREE, new THREE.Scene(), { flatShading: true });
-  const cup = new THREE.Box3().setFromObject(createCupModel(THREE, kit));
-  const gap = drinkShelves[1] - drinkShelves[0] - 0.02 - 0.05; // clear height between a shelf's cup base and the next shelf
-  assert.ok(cup.max.y < gap, `${cup.max.y} < ${gap}`);
   const fries = new THREE.Box3().setFromObject(createFriesModel(THREE, kit));
   assert.ok(fries.min.y >= -1e-6 && fries.max.y < 0.4 && fries.max.x - fries.min.x < 0.4);
 });

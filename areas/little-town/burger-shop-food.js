@@ -1,7 +1,5 @@
 // Small low-poly food models for the Burger Shop. They are built at the size used on the serving
-// table and the drink rack and return a Group whose origin is the middle of its base.
-// Shelf heights of the drink rack (0.46 apart: a cup with its straw is 0.37 tall).
-export const drinkShelves = [0.3, 0.76, 1.22];
+// table and the drink counter and return a Group whose origin is the middle of its base.
 const cylinders = new WeakMap();
 function cylinder(THREE, kit, taper = 1) {
   if (!cylinders.has(kit)) cylinders.set(kit, new Map());
