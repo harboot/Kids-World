@@ -105,7 +105,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   const allPeople = [...staff, ...actors];
   const solid = () => stations.filter(s => s.object.visible && !walkOver.has(s.id));
   const walker = createShopWalker(THREE, { template, placement, solid, doorPoint, people: () => allPeople });
-  const { accessMap, routeTo, walkPath, walkTo, stepWalk } = walker;
+  const { accessMap, reached, routeTo, walkPath, walkTo, stepWalk } = walker;
   const membersOf = visit => [visit.patient, visit.escort].filter(Boolean);
   const world = new THREE.Vector3();
 
@@ -465,7 +465,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     if (!idle.length) return;
     const map = accessMap();
     if (!map.doorOpen) return;
-    const reach = seat => seat.available() && !seat.occupant && seatSpots(seat).some(spot => map.reached(spot.x, spot.z));
+    const reach = seat => seat.available() && !seat.occupant && seatSpots(seat).some(spot => reached(map, spot.x, spot.z));
     const free = seats.filter(reach);
     const pick = list => pickInteractionSide(list.map(seat => ({ seat, x: seat.object.position.x, z: seat.object.position.z, priority: Math.floor(random() * 3) })), { from: doorPoint }).side?.seat;
     // A child sometimes comes with a parent: they take two neighbouring seats on one bench; adults avoid the child bench.

@@ -6,10 +6,10 @@ import { createAccessMap } from './access.js';
 // it can neither bump a seated NPC out of the chair nor be pushed; it takes its space back when the walk ends.
 // `people()` returns every NPC (they count as obstacles for routes); `solid()` the furniture stations that block.
 export function createShopWalker(THREE, { template, placement, solid, doorPoint, people }) {
-  function accessMap(extra = []) {
+  function accessMap(extra = [], actorRadius = .26) {
     const { minZ, maxZ, maxHalfWidth } = template.arena;
     return createAccessMap({
-      bounds: { minX: -maxHalfWidth, maxX: maxHalfWidth, minZ, maxZ }, cell: .1, actorRadius: .26,
+      bounds: { minX: -maxHalfWidth, maxX: maxHalfWidth, minZ, maxZ }, cell: .1, actorRadius,
       doors: [{ x: doorPoint.x, z: doorPoint.z }],
       obstacles: () => [...solid().map(({ id, object, footprint }) =>
         ({ id, x: object.position.x, z: object.position.z, halfX: footprint.halfX, halfZ: footprint.halfZ, angle: object.rotation.y })), ...extra],
@@ -20,7 +20,12 @@ export function createShopWalker(THREE, { template, placement, solid, doorPoint,
     const others = people().filter(person => person !== walker.actor && person.root.visible)
       .map((person, i) => ({ id: 'person-' + i, x: person.root.position.x, z: person.root.position.z, radius: (person.radius ?? .26) + .2 }));
     // Prefer a route that keeps clear of people; walkers take no collision space, so passing close is a fallback.
-    return accessMap(others).route(walker.actor.root.position, spots) ?? accessMap().route(walker.actor.root.position, spots);
+    const from = walker.actor.root.position;
+    const route = accessMap(others).route(from, spots) ?? accessMap().route(from, spots);
+    if (route) return route;
+    // No way through at full width: squeeze through narrow gaps (walkers take no collision space while scripted).
+    for (const radius of [.19, .12]) { const squeezed = accessMap([], radius).route(from, spots); if (squeezed) return squeezed; }
+    return null;
   }
   function walkPath(walker, points, then) {
     placement.unregister(walker.actor.root);
@@ -46,5 +51,7 @@ export function createShopWalker(THREE, { template, placement, solid, doorPoint,
     }
     if (!walk.points.length) { walker.walk = null; placement.register(actor.root, actor.radius); walk.then(); }
   }
-  return { accessMap, routeTo, walkPath, walkTo, stepWalk };
+  // Reachability with a slimmer body, for deciding whether a place can be reached at all.
+  const reached = (map, x, z) => map.reached(x, z) || accessMap([], .19).reached(x, z) || accessMap([], .12).reached(x, z);
+  return { accessMap, reached, routeTo, walkPath, walkTo, stepWalk };
 }
