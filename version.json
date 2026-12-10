@@ -1,5 +1,5 @@
 {
-  "version": "f38956c1534b23902cc5d77f2cf9a224dd1c078ad7cddb08c005cab41bb83e39",
+  "version": "5356a8d6c7453af3f84a16e58473c1fa17165c53f35db676dd3e8ae1f9fac6a6",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "a8a6b652fcb64a1e55ec98c824bd2310acddf8f101d02da09870606a9d52c285"
+      "revision": "647520f8cd96a02a683555440d7414b5bf80c7d4e8fc6ceafcfd02bf6425b5aa"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -339,7 +339,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-furniture.js",
-      "revision": "24fe28928da21164e36c0bc11301081240883dd370e08ab7c76cfe546bf4a9ca"
+      "revision": "5037eed40e4df9786a5c7f48c076dae9eb74d5633bc4be05a09b623caaba7f61"
     },
     {
       "path": "./areas/little-town/burger-shop-layout.js",
@@ -351,7 +351,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-walls.js",
-      "revision": "12b64fd6e4e4939295315234728ec56514e9db743fd16fb56d0abd92c6b992b4"
+      "revision": "7b90d6333063842574b56ca92182f1ccac078db600828a3060fe598434a8139d"
     },
     {
       "path": "./areas/little-town/index.js",

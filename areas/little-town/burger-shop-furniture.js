@@ -3,10 +3,11 @@ import { createFurnitureModels } from '../../core/room/furniture-models.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 
 const red = 0xd1503f, mustard = 0xe8b84a, cream = 0xf6e6c8, steel = 0xb9c2c8, charcoal = 0x3d3a3f;
-const wood = 0xb88455, tomato = 0xd9402f, leaf = 0x76a85a;
+const wood = 0xb88455, tomato = 0xd9402f, leaf = 0x76a85a, drawerRed = 0xe36a56, drawerSteel = 0xd6dde1;
 
-// Burger Shop furniture. Models face +Z at turn 0; `turn` starts a piece facing another side.
-// Footprints are half extents of the unrotated model.
+// Burger Shop furniture. Models face +Z at turn 0 (the FRONT carries drawers and handles; the
+// back is plain), and `turn` starts a piece facing another side. Footprints are half extents of
+// the unrotated model. Counters keep both long sides free for visitors (front) and staff (back).
 export function createBurgerShopFurniture(THREE, options) {
   const { item, complete } = createFurniturePlacement(THREE, options);
   const kit = createSceneKit(THREE, options.scene, { flatShading: true });
@@ -14,6 +15,16 @@ export function createBurgerShopFurniture(THREE, options) {
   const box = (root, color, size, position) => kit.mesh(kit.box, kit.matte(color), ...position, ...size, root);
   const disc = (root, color, size, position) => kit.mesh(cylinder, kit.matte(color), ...position, ...size, root);
   const { houseplant } = createFurnitureModels(THREE);
+
+  // A row of drawer fronts with handles on the +Z face of a body whose front plane is at `z`.
+  function drawers(root, { x = 0, y, width, height, z, count, face = drawerRed, handle = cream }) {
+    const slot = width / count;
+    for (let i = 0; i < count; i++) {
+      const cx = x - width / 2 + slot * (i + 0.5);
+      box(root, face, [slot - 0.05, height, 0.04], [cx, y, z + 0.02]);
+      box(root, handle, [Math.min(0.26, slot * 0.5), 0.035, 0.05], [cx, y + height * 0.28, z + 0.06]);
+    }
+  }
 
   function burger(root, [x, y, z], scale = 1) {
     const group = new THREE.Group();
@@ -26,10 +37,11 @@ export function createBurgerShopFurniture(THREE, options) {
     disc(group, 0xe0a14d, [0.3, 0.1, 0.3], [0, 0.21, 0]);
   }
 
-  item('cashier', 'Cashier Counter', [-6.0, -0.6], [0.75, 0.35], root => {
+  item('cashier', 'Cashier Counter', [-5.95, -0.6], [0.75, 0.43], root => {
     box(root, red, [1.5, 0.82, 0.7], [0, 0.41, 0]);
     box(root, cream, [1.6, 0.08, 0.8], [0, 0.86, 0]);
-    box(root, mustard, [1.4, 0.07, 0.04], [0, 0.6, 0.355]);
+    box(root, mustard, [1.4, 0.07, 0.04], [0, 0.66, 0.355]);
+    drawers(root, { y: 0.3, width: 1.36, height: 0.4, z: 0.35, count: 3 });
     box(root, charcoal, [0.42, 0.14, 0.34], [-0.25, 0.97, 0]);
     box(root, 0x7fb6c4, [0.34, 0.16, 0.03], [-0.25, 1.14, -0.04]).rotation.x = -0.35;
     box(root, steel, [0.26, 0.05, 0.22], [0.3, 0.915, 0.05]);
@@ -37,8 +49,9 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, 0xf3f0ea, [0.22, 0.08, 0.16], [0.5, 0.94, 0.15]);
   }, { turn: 1 });
 
-  item('grill-prep', 'Grill and Prep Table', [4.4, -2.9], [1.1, 0.4], root => {
+  item('grill-prep', 'Grill and Prep Table', [4.4, -3.0], [1.1, 0.48], root => {
     box(root, steel, [2.2, 0.86, 0.8], [0, 0.43, 0]);
+    drawers(root, { y: 0.4, width: 2.1, height: 0.5, z: 0.4, count: 4, face: drawerSteel, handle: charcoal });
     box(root, charcoal, [1.05, 0.12, 0.7], [-0.52, 0.92, 0]);
     for (let i = -3; i <= 3; i++) box(root, 0x1f1d20, [0.04, 0.03, 0.62], [-0.52 + i * 0.14, 0.99, 0]);
     box(root, 0x6b3f2a, [0.26, 0.05, 0.26], [-0.75, 1.03, 0.03]);
@@ -46,18 +59,57 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, wood, [0.7, 0.05, 0.5], [0.62, 0.9, 0.04]);
     disc(root, tomato, [0.2, 0.08, 0.2], [0.47, 0.96, 0.08]);
     disc(root, leaf, [0.22, 0.05, 0.22], [0.76, 0.95, 0.05]);
-    box(root, mustard, [0.7, 0.04, 0.04], [0, 0.55, 0.405]);
     box(root, charcoal, [1.2, 0.1, 0.45], [-0.52, 1.7, -0.18]);
     box(root, steel, [0.14, 0.7, 0.14], [-0.52, 1.3, -0.3]);
   });
 
-  item('serving-counter', 'Serving Counter', [3.9, -1.1], [1.2, 0.35], root => {
+  item('serving-counter', 'Serving Counter', [3.9, -1.1], [1.2, 0.43], root => {
     box(root, red, [2.4, 0.9, 0.7], [0, 0.45, 0]);
     box(root, cream, [2.5, 0.08, 0.8], [0, 0.94, 0]);
-    box(root, mustard, [2.3, 0.07, 0.04], [0, 0.62, 0.355]);
+    box(root, mustard, [2.3, 0.07, 0.04], [0, 0.7, 0.355]);
+    drawers(root, { y: 0.32, width: 2.26, height: 0.42, z: 0.35, count: 4 });
     for (const x of [-0.8, 0, 0.8]) box(root, 0xf3f0ea, [0.5, 0.025, 0.5], [x, 1.0, 0.04]);
     burger(root, [0.8, 1.01, 0.04], 0.9);
     disc(root, 0xe9e3d3, [0.2, 0.18, 0.2], [-0.8, 1.1, 0.04]);
+  });
+
+  item('fries-station', 'Fries Station', [1.7, -3.05], [0.6, 0.43], root => {
+    box(root, steel, [1.2, 0.86, 0.7], [0, 0.43, 0]);
+    drawers(root, { y: 0.4, width: 1.12, height: 0.5, z: 0.35, count: 2, face: drawerSteel, handle: charcoal });
+    box(root, charcoal, [1.1, 0.1, 0.6], [0, 0.91, 0]);
+    for (const x of [-0.27, 0.27]) {
+      box(root, 0x1f1d20, [0.4, 0.06, 0.34], [x, 0.99, 0.02]);
+      box(root, 0xf3c94a, [0.3, 0.1, 0.22], [x, 1.05, 0.02]);
+      box(root, charcoal, [0.05, 0.05, 0.3], [x, 1.0, 0.3]);
+    }
+    box(root, red, [1.1, 0.5, 0.1], [0, 1.2, -0.3]);
+    box(root, cream, [0.5, 0.12, 0.02], [0, 1.25, -0.24]);
+  });
+
+  item('drink-machine', 'Drink Machine', [-0.4, -3.0], [0.45, 0.49], root => {
+    box(root, red, [0.9, 1.5, 0.8], [0, 0.75, 0]);
+    box(root, cream, [0.8, 0.5, 0.03], [0, 1.2, 0.4]);
+    for (const [x, color] of [[-0.25, tomato], [0, mustard], [0.25, leaf]]) {
+      box(root, color, [0.18, 0.3, 0.03], [x, 1.2, 0.43]);
+      box(root, charcoal, [0.06, 0.12, 0.08], [x, 0.84, 0.3]);
+    }
+    box(root, charcoal, [0.74, 0.04, 0.4], [0, 0.66, 0.26]);
+    disc(root, 0xe9e3d3, [0.17, 0.2, 0.17], [0, 0.78, 0.26]);
+    drawers(root, { y: 0.3, width: 0.82, height: 0.32, z: 0.4, count: 1, face: drawerRed, handle: cream });
+    box(root, mustard, [0.9, 0.12, 0.8], [0, 1.56, 0]);
+  });
+
+  item('condiment-stand', 'Condiment Stand', [-3.4, -3.05], [0.5, 0.43], root => {
+    box(root, wood, [1.0, 0.8, 0.7], [0, 0.4, 0]);
+    drawers(root, { y: 0.4, width: 0.94, height: 0.5, z: 0.35, count: 2, face: 0xd49d68, handle: cream });
+    box(root, cream, [1.08, 0.07, 0.78], [0, 0.835, 0]);
+    for (const [x, color] of [[-0.3, tomato], [-0.12, mustard]]) {
+      disc(root, color, [0.13, 0.26, 0.13], [x, 1.0, -0.02]);
+      disc(root, cream, [0.06, 0.06, 0.06], [x, 1.16, -0.02]);
+    }
+    box(root, 0xf3f0ea, [0.24, 0.26, 0.18], [0.3, 1.0, -0.05]);
+    box(root, red, [0.2, 0.03, 0.14], [0.3, 1.14, -0.05]);
+    box(root, charcoal, [0.18, 0.05, 0.06], [0.3, 0.88, 0.2]);
   });
 
   const diningSet = root => {
@@ -74,6 +126,8 @@ export function createBurgerShopFurniture(THREE, options) {
   };
   item('table-set-a', 'Table and Chairs A', [-2.6, 1.4], [0.99, 0.5], diningSet);
   item('table-set-b', 'Table and Chairs B', [0.9, 1.6], [0.99, 0.5], diningSet);
+  item('table-set-c', 'Table and Chairs C', [-1.0, -1.1], [0.99, 0.5], diningSet);
+  item('table-set-d', 'Table and Chairs D', [3.4, 1.8], [0.99, 0.5], diningSet);
 
   item('tray-stand', 'Tray Stand', [1.9, -1.1], [0.25, 0.22], root => {
     box(root, charcoal, [0.5, 0.05, 0.4], [0, 0.03, 0]);
@@ -82,7 +136,49 @@ export function createBurgerShopFurniture(THREE, options) {
     box(root, cream, [0.4, 0.025, 0.28], [0, 0.88, 0]);
   });
 
+  // Tray return: slotted shelves where visitors leave their trays. Starts facing the room.
+  item('tray-return', 'Tray Return', [6.1, 1.3], [0.45, 0.3], root => {
+    box(root, steel, [0.9, 0.08, 0.6], [0, 0.04, 0]);
+    box(root, steel, [0.9, 1.2, 0.06], [0, 0.65, -0.27]);
+    for (const x of [-0.42, 0.42]) box(root, steel, [0.05, 1.2, 0.6], [x, 0.65, 0]);
+    for (const y of [0.35, 0.7, 1.05]) {
+      box(root, charcoal, [0.82, 0.04, 0.54], [0, y, 0]);
+      box(root, red, [0.5, 0.03, 0.4], [0.05, y + 0.035, 0.02]);
+    }
+    box(root, red, [0.9, 0.14, 0.08], [0, 1.31, 0.25]);
+    box(root, cream, [0.4, 0.05, 0.02], [0, 1.31, 0.3]);
+  }, { turn: 3 });
+
+  item('napkin-dispenser', 'Napkin Dispenser', [-4.3, -0.3], [0.2, 0.2], root => {
+    disc(root, charcoal, [0.34, 0.05, 0.34], [0, 0.025, 0]);
+    disc(root, steel, [0.08, 0.7, 0.08], [0, 0.4, 0]);
+    box(root, 0xf3f0ea, [0.3, 0.3, 0.26], [0, 0.88, 0]);
+    box(root, red, [0.32, 0.06, 0.28], [0, 1.05, 0]);
+    box(root, cream, [0.2, 0.04, 0.02], [0, 0.82, 0.14]);
+  });
+
+  item('stool-pair', 'Counter Stools', [6.1, 2.4], [0.25, 0.55], root => {
+    for (const z of [-0.3, 0.3]) {
+      disc(root, steel, [0.07, 0.6, 0.07], [0, 0.3, z]);
+      disc(root, charcoal, [0.38, 0.04, 0.38], [0, 0.03, z]);
+      disc(root, red, [0.42, 0.1, 0.42], [0, 0.65, z]);
+    }
+  });
+
+  item('trash-bin', 'Trash Bin', [-5.9, 3.1], [0.3, 0.3], root => {
+    disc(root, steel, [0.52, 0.8, 0.52], [0, 0.4, 0]);
+    disc(root, charcoal, [0.56, 0.08, 0.56], [0, 0.84, 0]);
+    box(root, charcoal, [0.22, 0.04, 0.08], [0, 0.9, 0.12]);
+    box(root, red, [0.3, 0.2, 0.02], [0, 0.45, 0.265]);
+  });
+
   item('plant-pot', 'Plant Pot', [-5.6, -3.1], [0.27, 0.27], houseplant);
+
+  item('floor-mat', 'Entrance Mat', [-5.5, 2.0], [0.55, 0.8], root => {
+    box(root, charcoal, [1.1, 0.025, 1.6], [0, 0.0125, 0]);
+    box(root, red, [0.94, 0.03, 1.44], [0, 0.015, 0]);
+    for (const z of [-0.45, 0, 0.45]) box(root, cream, [0.7, 0.032, 0.12], [0, 0.017, z]);
+  }, { solid: false, shadow: false });
 
   return complete();
 }
