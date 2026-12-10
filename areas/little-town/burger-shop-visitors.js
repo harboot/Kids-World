@@ -264,9 +264,9 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     if (route) return walkPath(visitor, route.points, () => walkOut(visitor));
     visitor.retry = .5;
     if (visitor.tries > 8) {
-      // Walled in: step out at the door rather than stay forever.
-      actor.root.position.copy(doorPoint);
-      walkOut(visitor);
+      // Walled in: vanish on the spot rather than stay forever (never teleport or walk through furniture).
+      visitor.pending = false;
+      vanish(visitor);
     }
   }
   function walkOut(visitor) {
