@@ -1,8 +1,9 @@
 import { teeth } from './happy-teeth-layout.js';
-import { createToothBrushModel, createHandMirrorModel, createStickerModel, stickerPictures } from './happy-teeth-items.js';
+import { createHandMirrorModel, createStickerModel, stickerPictures } from './happy-teeth-items.js';
 
-// Pictures for the speech bubbles over the patients (the bubble itself is the Burger Shop's, see
-// createServiceProps): a tooth (waiting), a tooth brush, a hand mirror and a row of stickers.
+// Pictures for the speech bubbles over whatever must be tapped next (the bubble itself is the Burger Shop's,
+// see createServiceProps): a tooth (patient, doctor, big tooth), a hand mirror, a row of stickers (dispenser)
+// and each single sticker (`sticker-star` ...).
 // They stand upright facing +Z; the bubble fits whatever size they have.
 const { white, teal, charcoal, pink, yellow } = teeth;
 
@@ -18,11 +19,6 @@ export const teethBubblePictures = {
     for (const x of [-0.12, 0.12]) box(charcoal, [0.07, 0.07, 0.05], [x, 0.22, 0.12]);
     box(pink, [0.2, 0.04, 0.05], [0, 0.06, 0.12]);
   }) },
-  toothbrush: { model: (THREE, kit) => upright(THREE, group => {
-    const brush = createToothBrushModel(THREE, kit);
-    brush.rotation.z = 0.5;
-    group.add(brush);
-  }) },
   mirror: { model: (THREE, kit) => upright(THREE, group => { group.add(flat(THREE, createHandMirrorModel(THREE, kit))); }) },
   stickers: { model: (THREE, kit) => upright(THREE, group => {
     stickerPictures.forEach((picture, i) => {
@@ -31,4 +27,7 @@ export const teethBubblePictures = {
       group.add(sticker);
     });
   }) },
+  ...Object.fromEntries(stickerPictures.map(picture => [`sticker-${picture}`, {
+    model: (THREE, kit) => upright(THREE, group => { group.add(flat(THREE, createStickerModel(THREE, kit, picture))); }),
+  }])),
 };

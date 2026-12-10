@@ -40,6 +40,7 @@ export function createHappyTeethResidents(THREE, { scene, template, placement, s
   syncPosts();
   const staffActors = staff.map(({ role, chair }) => {
     const person = createTeethPerson(THREE, role, { reducedMotion, role });
+    person.bodyHeight = role.profile.body.height;
     const spot = sideSpots(chair.footprint, role.flip)[role.side[0]][0];
     const home = new THREE.Vector3(spot[0], 0, spot[1]).applyQuaternion(chair.object.quaternion).add(chair.object.position);
     const { maxHalfWidth, minZ, maxZ } = template.arena;
@@ -70,7 +71,7 @@ export function createHappyTeethResidents(THREE, { scene, template, placement, s
       kind: role.job, names: [role.name], approaches: role.side.flatMap(side => spots[side]), preferApproach: true,
       faceStation: true, seconds: Infinity, manual: true,
       // The staff watch the exam: doctor and assistant work while their patient is being examined.
-      onUpdate: activity => { activity.mode = visits.flow.onChair(role.chair)?.state === 'exam' ? 'exam' : ''; },
+      onUpdate: activity => { activity.mode = visits.flow.onChair(role.chair)?.state === 'exam' || visits.flow.onChair(role.chair)?.state === 'scrubbing' ? 'exam' : ''; },
     };
   });
   let retry = 0;
@@ -88,8 +89,6 @@ export function createHappyTeethResidents(THREE, { scene, template, placement, s
   return {
     ...engine,
     actors: { staff: staffActors, visitors: patientActors },
-    dragTargets: [],
-    dropZones: visits.dropZones,
     tapTargets: visits.tapTargets,
     visits,
     cancel(station) {

@@ -10,15 +10,19 @@ test('a check-up goes bench, chair, exam, brush, mirror, sticker, lower, leave i
   assert.equal(flow.startExam('a'), false);          // not in the chair yet
   assert.ok(flow.inChair(visit.id));
   assert.ok(flow.startExam('a'));
-  assert.equal(flow.scrub('a', 1), false);            // the exam comes first
+  assert.equal(flow.startBrush('a'), false);          // the exam comes first
   flow.update(5);
   assert.equal(visit.state, 'brush');
   assert.equal(flow.canMirror(visit.id), false);
-  flow.scrub('a', 0.6); flow.scrub('a', 0.6);
+  assert.ok(flow.startBrush('a'));
+  flow.update(4);
   assert.equal(visit.state, 'mirror');
   assert.equal(flow.canStick(visit.id), false);
   assert.ok(flow.showMirror(visit.id));
   flow.update(3);
+  assert.equal(visit.state, 'sticker');
+  assert.equal(flow.stick(visit.id, 'star'), false);  // the dispenser is tapped first
+  assert.ok(flow.openStickers(visit.id));
   assert.ok(flow.stick(visit.id, 'star'));
   flow.update(2);
   assert.equal(visit.state, 'lowering');

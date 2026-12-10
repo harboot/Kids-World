@@ -11,18 +11,19 @@
 //   -> call(id, chair)  'to-chair' (the patient walks to the exam chair)
 //   -> inChair(id)      'chair-wait' (bubble: tooth, tap the doctor)
 //   -> startExam(chair) 'exam' for `examSeconds` (chair up, lamp on, doctor looks)
-//   -> 'brush' (bubble: tooth brush, scrub the big tooth) -> scrub(chair, amount) fills `progress`
-//   -> 'mirror' (bubble: hand mirror) -> showMirror(id) 'mirroring' for `mirrorSeconds`
-//   -> 'sticker' (bubble: stickers) -> stick(id, picture) 'done' for `finishSeconds`
+//   -> 'brush' (tap the big tooth) -> startBrush(chair) 'scrubbing' for `brushSeconds`, `progress` fills 0..1
+//   -> 'mirror' (tap the hand mirror) -> showMirror(id) 'mirroring' for `mirrorSeconds`
+//   -> 'sticker' (tap the sticker dispenser) -> openStickers(id) 'choosing' (tap one of 3 stickers)
+//   -> stick(id, picture) 'done' for `finishSeconds`
 //   -> event 'lower' (the chair goes down) -> leave(id) 'leaving' -> gone(id).
 // Events (subscribe): {type: 'bubble' | 'exam' | 'brush-done' | 'mirror' | 'mirror-end' | 'stick' | 'lower' | 'gone', visit, ...}
-export const bubbleOf = { waiting: 'tooth', 'chair-wait': 'tooth', brush: 'toothbrush', mirror: 'mirror', sticker: 'stickers' };
+export const bubbleOf = { waiting: 'tooth', 'chair-wait': 'tooth', brush: 'tooth', mirror: 'mirror', sticker: 'stickers', choosing: 'stickers' };
 
 const between = (random, [min, max]) => min + (max - min) * random();
 
 export function createClinicFlow({
-  chairs, maxInside = 3, gap = [8, 16], firstGap = [3, 3], examSeconds = 4.5, mirrorSeconds = 2.6, finishSeconds = 1.6,
-  scrubFull = 1, random = Math.random,
+  chairs, maxInside = 3, gap = [8, 16], firstGap = [3, 3], examSeconds = 4.5, brushSeconds = 3.5, mirrorSeconds = 2.6, finishSeconds = 1.6,
+  random = Math.random,
 } = {}) {
   if (!Array.isArray(chairs) || !chairs.length) throw new TypeError('A clinic needs exam chairs');
   const visits = new Map();
@@ -87,16 +88,15 @@ export function createClinicFlow({
       emit({ type: 'exam', visit });
       return true;
     },
-    // Tooth brush movement over the big tooth: `amount` is a fraction of the whole scrub.
-    scrub(chair, amount) {
+    // Tap on the big tooth of a chair whose patient is ready: the doctor brushes until it sparkles.
+    startBrush(chair) {
       const visit = onChair(chair);
-      if (visit?.state !== 'brush' || !(amount > 0)) return false;
-      visit.progress = Math.min(scrubFull, visit.progress + amount);
-      emit({ type: 'scrub', visit });
-      if (visit.progress >= scrubFull) {
-        setState(visit, 'mirror');
-        emit({ type: 'brush-done', visit });
-      }
+      if (visit?.state !== 'brush') return false;
+      visit.state = 'scrubbing';
+      visit.timer = brushSeconds;
+      visit.progress = 0;
+      emit({ type: 'bubble', visit, kind: null });
+      emit({ type: 'brush', visit });
       return true;
     },
     canMirror: id => find(id)?.state === 'mirror',
@@ -109,11 +109,20 @@ export function createClinicFlow({
       emit({ type: 'mirror', visit });
       return true;
     },
-    canStick: id => find(id)?.state === 'sticker',
-    stick(id, picture) {
+    canStick: id => find(id)?.state === 'choosing',
+    // Tap on the sticker dispenser: the three stickers are offered.
+    openStickers(id) {
       const visit = find(id);
       if (visit?.state !== 'sticker') return false;
+      setState(visit, 'choosing');
+      emit({ type: 'choose', visit });
+      return true;
+    },
+    stick(id, picture) {
+      const visit = find(id);
+      if (visit?.state !== 'choosing') return false;
       visit.state = 'done';
+      emit({ type: 'choose-end', visit });
       visit.picture = picture;
       visit.timer = finishSeconds;
       emit({ type: 'bubble', visit, kind: null });
@@ -140,10 +149,12 @@ export function createClinicFlow({
     update(dt) {
       countdown -= dt;
       for (const visit of visits.values()) {
-        if (visit.state === 'exam' || visit.state === 'mirroring' || visit.state === 'done') {
+        if (visit.state === 'scrubbing') visit.progress = Math.min(1, 1 - (visit.timer - dt) / brushSeconds);
+        if (visit.state === 'exam' || visit.state === 'scrubbing' || visit.state === 'mirroring' || visit.state === 'done') {
           visit.timer -= dt;
           if (visit.timer > 0) continue;
           if (visit.state === 'exam') { setState(visit, 'brush'); emit({ type: 'exam-end', visit }); }
+          else if (visit.state === 'scrubbing') { visit.progress = 1; setState(visit, 'mirror'); emit({ type: 'brush-done', visit }); }
           else if (visit.state === 'mirroring') { setState(visit, 'sticker'); emit({ type: 'mirror-end', visit }); }
           else { visit.state = 'lowering'; emit({ type: 'lower', visit }); }
         }
