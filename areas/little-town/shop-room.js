@@ -1,4 +1,5 @@
 import { createRoomScene } from '../../core/room/room-scene.js';
+import { createRoomCameras } from '../../core/room/cctv.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 
 // Shared Little Town shell: a wide room with the left, back and right walls visible and the
@@ -27,6 +28,15 @@ export const shopRoomLook = {
 // One large wall area for all movable decor: the upper part of the left, back and right walls.
 export const shopWallArea = { width: shopLayout.width, depth: shopLayout.depth, minY: 1.25, maxY: 2.8, doorZ: shopLayout.doorZ, doorTop: 2.62 };
 
+// Two fixed CCTV cameras like Home Decor's: one on the left wall beside the door, one on the right wall.
+// Tapping a camera opens its live feed; the front wall and ceiling close in then.
+export function createShopCameras(THREE, { scene, sceneId, startSceneRide }) {
+  return createRoomCameras(THREE, { scene, sceneId, startSceneRide, cameras: [
+    { mount: [-6.47, 2.93, 0.3], eye: [-6.07, 2.83, 0.22], target: [2.0, 0.5, 1.6], side: true },
+    { mount: [6.47, 2.93, -0.8], eye: [6.07, 2.83, -0.72], target: [-2.0, 0.5, 0.9], mountYaw: -Math.PI / 2 },
+  ] });
+}
+
 export function wallPlanes({ width, depth }) {
   return { planeX: -width / 2 + 0.01, planeZ: -depth / 2 + 0.01 };
 }
@@ -46,7 +56,7 @@ export function createShopRoom(context, { id, title, name, wallPalette, floorPal
     surroundings: { backGardenOnly: true },
     intro: shopIntro,
     sceneOptions: { id, title, ...camera },
-    createWalls: (THREE, options) => createWalls(THREE, { ...options, thickGuide: true }), createFurniture, createResidents, first, floorId: id + '-floor',
+    createCameras: createShopCameras, createWalls: (THREE, options) => createWalls(THREE, { ...options, thickGuide: true }), createFurniture, createResidents, first, floorId: id + '-floor',
   });
   decorate?.(THREE, scene, layout);
   return room;

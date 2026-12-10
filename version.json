@@ -1,5 +1,5 @@
 {
-  "version": "7b93ff699453562ba8e948142bd935d1b4f6a241c3504b7cbea521630d18d426",
+  "version": "e5e6517c452b12c0c1ccc5f80c2675f517225e1ae2b23ad3ddcc96616b60926d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "6dabb831d5171b66a5848589a6666472ef146daff06aa45469da12f687d3463a"
+      "revision": "928119487882bf68f957f9d7fae9cf3f942e75099572c4fc76ac31d068bd356a"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -463,7 +463,7 @@
     },
     {
       "path": "./areas/little-town/shop-room.js",
-      "revision": "89b9bc649b6e6e32125eaae9f3321a1944d546d996f56b6252e2d903d12f2f3d"
+      "revision": "4dbf53c343c4b391a24139b0cf054548be44839a5cb0c79b8f6067530100aa62"
     },
     {
       "path": "./areas/little-town/shop-walker.js",
