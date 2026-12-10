@@ -7,7 +7,7 @@ import { beautySalonConfig } from './beauty-salon-config.js';
 //   in the swivel chair -> their hairdresser (when the wash chair is free)
 //   comb step           -> the comb trolley
 //   choose step         -> the accessory row of the wished style
-//   mirror step         -> the swivel chair
+//   mirror step         -> the styling mirror behind that chair
 // It only marks targets (guideRepeat); it never changes gameplay.
 export function attachBeautySalonGuide(room) {
   const visits = room.residents?.visits;
@@ -27,7 +27,7 @@ export function attachBeautySalonGuide(room) {
       else if (visit.state === 'chair-wait' && flow.washFree) target = staffTargets.find((t, i) => visits.staffRoles[i].chair === visit.chair && visits.staffRoles[i].job === 'stylist');
       else if (visit.state === 'comb') target = tap('comb-trolley');
       else if (visit.state === 'choose') target = tap(`accessory-${visit.wish}`);
-      else if (visit.state === 'turn') target = tap(visit.chair);
+      else if (visit.state === 'turn') target = tap('styling-mirror-' + visit.chair.slice(-1));
       if (target && shown(target) && !found.some(hint => hint.target === target)) found.push({ target });
     }
     // A stain on the floor gets the second hand: tap it to mop it away.
@@ -37,7 +37,7 @@ export function attachBeautySalonGuide(room) {
     return found;
   }
 
-  const marked = [visits.spill.tapTarget, ...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind === 'accessory' || ['comb-trolley', 'swivel-chair-a', 'swivel-chair-b'].includes(t.id))];
+  const marked = [visits.spill.tapTarget, ...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind === 'accessory' || ['comb-trolley', 'styling-mirror-a', 'styling-mirror-b'].includes(t.id))];
   const guide = attachTapGuide(room, { sources, max: 2, delay: beautySalonConfig.handGuideDelay, targets: marked });
   return room;
 }

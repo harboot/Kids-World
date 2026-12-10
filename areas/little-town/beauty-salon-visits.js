@@ -18,7 +18,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 // floats over what must be tapped next (see Bubbles below): tap the customer and they walk to a free swivel chair; tap
 // their hairdresser (the customer goes to the wash chair, the hair is lathered and rinsed, and they walk back); tap the
 // comb trolley (the hairdresser combs the hair tidy); tap one of the three accessory rows on the rack (the accessory
-// flies to the hair and the hairstyle changes); tap the swivel chair (it turns to the mirror and the customer smiles).
+// flies to the hair and the hairstyle changes); tap the styling mirror (the chair turns to it and the customer smiles).
 // Then the customer, or the parent of a child, pays at the reception desk and leaves through the door. Nothing here
 // scores, penalises or times the player, and there is no dragging.
 const benchSeats = {
@@ -490,8 +490,13 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
         const on = !furniture.swivelOn(station.id);
         furniture.setSwivel(station.id, on);
         audio?.play(on ? 'swivel-out' : 'swivel-back', station.object);
-      } else if (visit.state === 'turn') flow.startMirror(station.id);
+      }
       return true;
+    }
+    // A tap on a styling mirror turns the chair in front of it (mirror a with chair a, b with b) once the hair is done.
+    if (station.id.startsWith('styling-mirror-')) {
+      const chairId = 'swivel-chair-' + station.id.slice(-1);
+      if (flow.onChair(chairId)?.state === 'turn') { flow.startMirror(chairId); return true; }
     }
     return false;
   }
