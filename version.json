@@ -1,5 +1,5 @@
 {
-  "version": "86a50c1cb67f50d42bb8cc51023a1472dfd25e77011ced1ff15e9380ae77f99f",
+  "version": "d1cbf39b728f1c9012373886f995abfb60c8919afa44156dbfd8824740b2e0bf",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "90390bfcf13afba87ecc791ac5d343e2f08a53bc0c1d7b93f299c04737972cf3"
+      "revision": "8b35f3f9d2857510c05515ff200b1cd345f45bf17fed33ee696c324e91fb952f"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -330,6 +330,30 @@
       "revision": "9187cea21e664f079bd65037f6e83446dd9077322a3693c7c5280e1dd370a780"
     },
     {
+      "path": "./areas/little-town/beauty-salon-decor.js",
+      "revision": "9ac2b37be06799e89fd0faeb1b07ca2f7bbb9bf8f9ba0f554fa64a0a1d8aebaa"
+    },
+    {
+      "path": "./areas/little-town/beauty-salon-furniture.js",
+      "revision": "f2699e626b781b207a1ce641d8f31c62d4dbff3c3cc93057e2ee40ead035820c"
+    },
+    {
+      "path": "./areas/little-town/beauty-salon-layout.js",
+      "revision": "334a49ca2deac1e65bc6836d9b1ae508b33ade95411ec8a0a6440738d975ec25"
+    },
+    {
+      "path": "./areas/little-town/beauty-salon-models.js",
+      "revision": "ef61819128fca0a7f81d0572e2b909d7d9d0dd4a13e7dbf86a3d77517d619b34"
+    },
+    {
+      "path": "./areas/little-town/beauty-salon-scene.js",
+      "revision": "73b103a34118e142814dd50cfb8b5053f9248f935e831ce95bce700c774e6354"
+    },
+    {
+      "path": "./areas/little-town/beauty-salon-walls.js",
+      "revision": "d06de7a19c0bb61e8dab7d9616fdd0806eedc5e7063027dee0fe2e0cbd312178"
+    },
+    {
       "path": "./areas/little-town/burger-shop-audio.js",
       "revision": "a589c7fdeb62b84d57cf8230225f49f15414515633946c801ef1d67e65f50641"
     },
@@ -455,7 +479,7 @@
     },
     {
       "path": "./areas/little-town/index.js",
-      "revision": "21aeb21028cdad579162b3f9fbcd13ad9584f80cbc6daeb6532a1863ba645b4d"
+      "revision": "f0698db7e624fa276847e11b188449c9c592e53f802513cabb44fcc1351eea20"
     },
     {
       "path": "./areas/little-town/little-town.jpg",
@@ -467,7 +491,7 @@
     },
     {
       "path": "./areas/little-town/placeholder-shop-scene.js",
-      "revision": "627216f0e484355df5fad1cc7bc8d8b1784e8f0782e28bd6f97d6f977062c01a"
+      "revision": "fccfc693b20cbac4dab9b64cb1f09cecfbf1907d6c255a0a34d6fbc7a1d5e2ab"
     },
     {
       "path": "./areas/little-town/shop-room.js",
