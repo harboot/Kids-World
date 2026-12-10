@@ -40,12 +40,14 @@ export function createServiceProps(THREE, scene, { pictures: choices = menu } = 
     tailEdge: extrude(triangle(0.2 + panel.edge * 2, 0.19 + panel.edge * 1.5), 0.03),
     tail: extrude(triangle(0.2, 0.19), 0.03),
   };
+  // Pictures every shop has besides its menu: a crumpled wrapper for "tap the trash".
+  const builtin = { trash: () => trashModels.wrapper() };
   // Models are fitted into the padded frame whatever their size, so a new menu item needs no tuning.
   const box3 = new THREE.Box3(), size = new THREE.Vector3(), center = new THREE.Vector3();
   function picture(kind) {
     const holder = new THREE.Group();
     holder.name = `Bubble ${kind}`;
-    const model = choices[kind].model(THREE, kit);
+    const model = (choices[kind]?.model ?? builtin[kind])(THREE, kit);
     box3.setFromObject(model);
     box3.getSize(size);
     box3.getCenter(center);
@@ -57,7 +59,7 @@ export function createServiceProps(THREE, scene, { pictures: choices = menu } = 
     holder.visible = false;
     return holder;
   }
-  function bubble(name, only = Object.keys(choices)) {
+  function bubble(name, only = [...Object.keys(choices), 'trash']) {
     const root = new THREE.Group();
     root.name = name;
     const body = new THREE.Group();

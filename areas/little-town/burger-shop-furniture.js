@@ -232,7 +232,7 @@ export function createBurgerShopFurniture(THREE, options) {
   return {
     ...furniture,
     production,
-    dragTargets: [...furniture.dragTargets, ...production.dragTargets],
+    tapTargets: [...furniture.tapTargets, ...production.tapTargets],
     update(dt) { furniture.update(dt); production.update(dt); },
     captureState: () => [...furniture.captureState(), ...production.captureState()],
     restoreState(active = []) { furniture.restoreState(active); production.restoreState(active); },

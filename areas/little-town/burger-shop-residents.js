@@ -75,8 +75,7 @@ export function createBurgerShopResidents(THREE, { scene, template, placement, s
   return {
     ...engine,
     actors: { staff: staffActors, visitors: visitorActors },
-    dragTargets: visits.dragTargets,
-    dropZones: visits.dropZones,
+    visits,
     tapTargets: visits.tapTargets,
     service: visits.floor,
     cancel(station) { engine.cancel(station); visits.cancel(station); },

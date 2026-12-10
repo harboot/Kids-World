@@ -110,15 +110,28 @@ export function createServiceFloor({
     },
     // Customers at this table that currently wait for `kind`, longest wait first.
     askers(table, kind) {
-      return [...customers.values()].filter(c => c.table === table && c.state === 'waiting' && c.want === kind)
+      return [...customers.values()].filter(c => c.table === table && c.state === 'waiting' && c.want === kind && !c.reserved)
         .sort((a, b) => b.waited - a.waited || a.id - b.id);
+    },
+    // Customers anywhere who wait for `kind` and have no item on its way yet, longest waiting first.
+    askersAnywhere(kind) {
+      return [...customers.values()].filter(c => c.state === 'waiting' && c.want === kind && !c.reserved)
+        .sort((a, b) => b.waited - a.waited || a.id - b.id);
+    },
+    // An item is on its way to this customer (carried slowly); nobody else is served in its place.
+    reserve(id, on = true) {
+      const customer = find(id);
+      if (customer) customer.reserved = on;
+      return !!customer;
     },
     canServe: (table, kind) => api.askers(table, kind).length > 0,
     // An item of `kind` reached `table`. It satisfies one customer who asked for it; with two
     // hungry customers at the table either one will do. Returns the customer or null (refused).
-    serve(table, kind) {
-      const customer = api.askers(table, kind)[0];
-      if (!customer) return null;
+    // With `id`, the customer the item was carried to (they must still be waiting for it).
+    serve(table, kind, id) {
+      const customer = id === undefined ? api.askers(table, kind)[0] : find(id);
+      if (!customer || customer.table !== table || customer.state !== 'waiting' || customer.want !== kind) return null;
+      customer.reserved = false;
       customer.state = 'eating';
       customer.want = null;
       customer.eatingKind = kind;
@@ -132,6 +145,7 @@ export function createServiceFloor({
       const customer = find(id);
       if (!customer || customer.state === 'leaving') return false;
       customer.state = 'leaving';
+      customer.reserved = false;
       customer.want = null;
       customer.eatingKind = null;
       return true;
