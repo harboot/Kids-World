@@ -1,5 +1,5 @@
 {
-  "version": "a3ea25858a29bd07e956e2b12c20baa4ef54eac700f99fd21b52283df83a46c1",
+  "version": "5206390a2be0a7ec9ffbb3b5bdc8a0c56e2017b1e23ad787a94cc8eb31c8686f",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "356ce37e1fb8c3361cf90398a64c2be27731a75657d807a2a2036201683a1db8"
+      "revision": "b7d75ee608593ef1fda7097586f404aa3ac051fa5a51dd396d3edeea652bc06e"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -463,7 +463,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "69cf921170c810bb38ec328b6487d5e7a0edbea53724e53ce635b7cf1fad0a72"
+      "revision": "2bd1776e37df675bee472e2cfb472ae482d8c17dca460b389c25026ec26e5e8e"
     },
     {
       "path": "./core/geometry.js",
@@ -664,6 +664,10 @@
     {
       "path": "./core/renderer.js",
       "revision": "2d413f5aed31d784a4ed969e9ee071106553c6cf2b153bbc469bd0a383385b48"
+    },
+    {
+      "path": "./core/ride-exit-guard.js",
+      "revision": "e58951a8b57e6bfd99846265c4591c0cbcf91a53e9d1dd3d23fd760097b38167"
     },
     {
       "path": "./core/room/activity-engine.js",

@@ -1,3 +1,4 @@
+import { guardRideExit } from './ride-exit-guard.js';
 import { createTutorialEngine, rectCenter } from './tutorial.js';
 import { createObjectCornerProjector } from './object-screen-corner.js';
 import { createTapGuide, createTapGuideProjector } from './tap-guide.js';
@@ -411,10 +412,10 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       if (exit) exit.hidden = !active;
     },
   });
-  cctvOverlay?.addEventListener('click', () => {
+  guardRideExit(cctvOverlay, () => {
     if (game.dataset.sceneCctv) { cctvExitLearned=true; cctvGuide.cancel(); sceneRide.cancel(); }
   });
-  game.querySelector('#scene-ride-exit')?.addEventListener('click',()=>{if(game.dataset.sceneCctv)cctvExitLearned=true;cctvGuide.cancel();sceneRide.cancel();});
+  guardRideExit(game.querySelector('#scene-ride-exit'),()=>{if(game.dataset.sceneCctv)cctvExitLearned=true;cctvGuide.cancel();sceneRide.cancel();});
   function closePhoto(){scenePhoto.close();sceneRide.cancel();}
   for (const [id, direction] of [['guided-prev', -1], ['guided-next', 1]]) {
     game.querySelector('#' + id).addEventListener('click', () => {
