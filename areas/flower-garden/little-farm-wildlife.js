@@ -30,7 +30,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
   const {minZ,maxZ,maxHalfWidth}=template.arena;
   const arenaContains=(x,z,r)=>z>=minZ+r&&z<=maxZ-r&&Math.abs(x)<=template.horizontalLimit(z)-r;
   const nav=createAnimalNavigator(THREE,{boundary:[[-maxHalfWidth,minZ],[maxHalfWidth,minZ],[maxHalfWidth,maxZ],[-maxHalfWidth,maxZ]],contains:(x,z,r)=>z>=minZ+r&&z<=3.8-r,heightAt:ground,collision:placement,actors,arenaContains,step:.5});
-  const motion=createAnimalMotion({nav,heightAt:ground,turnRate:6});
+  const motion=createAnimalMotion({nav,heightAt:ground,turnRate:6,stuckSeconds:.5});
   function pose(a){
     if(a.kind==='chick'){
       const t=a.action.time;

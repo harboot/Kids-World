@@ -44,4 +44,6 @@ node --test
 - In a container without a lockfile install step, `npm i --no-save acorn@8.15.0` is enough for the PWA tests, then run `node scripts/generate-pwa-manifest.mjs` if `--check` reports stale release files.
 - Playwright browsers are needed only for `scripts/benchmark-browser.mjs`: `npx playwright install chromium`.
 
-Home Decor uses `areas/home-decor/home-guide.js` (`attachHomeDecorGuide`, wired in `areas/home-decor/index.js`): after 2 idle seconds up to two hands point at floor stains first, then at the least recently tapped usable objects; a hint nobody taps for 10 s is skipped.
+`attachIdleGuide(room, {delay = 2, max = 2, staleSeconds = 10})` in `core/hand-guide.js` is the generic guide for free-play scenes, wired in the `index.js` of Home Decor, Flower Garden and Wardrobe & Concert: after 2 idle seconds up to two hands point at floor stains first, then at the least recently tapped usable objects; a hint nobody taps for 10 s is skipped. Targets that bring their own `guideRepeat` (scene guides, drag steps) or `guide: false` are left alone. Little Town shops keep their own `attachTapGuide` sources.
+
+`createAnimalMotion({..., stuckSeconds})` (`core/animal-motion.js`) adds the pass-through last resort for animals and walkers using the shared navigator: once an actor has been blocked `stuckSeconds` it steps straight toward its goal through objects, staying inside the play area (`navigator.inside`). Off by default (Infinity); on in Duck Pond, Little Farm and Windmill Meadow. The Vegetable Garden farmer already has its own equivalent fallback.

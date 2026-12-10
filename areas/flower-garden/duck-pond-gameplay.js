@@ -34,7 +34,7 @@ export function addDuckPondGameplay(THREE,options){
   function stopActor(a){a.path=[];a.goal=null;a.moving=false;a.feeding=false;a.blocked=0;a.reroute=0;}
   function stopCruise(){cruise=false;settle=0;trail=[];actors.forEach(stopActor);}
   function pauseFood(){if(food.dropped.visible){feedPhase='waiting';wait=.8;feedTime=0;}else feedPhase='idle';}
-  const motion=createAnimalMotion({nav,heightAt:()=>water.height,canMove:a=>!a.i||(!a.greetTurn&&!a.action.active)});
+  const motion=createAnimalMotion({nav,heightAt:()=>water.height,canMove:a=>!a.i||(!a.greetTurn&&!a.action.active),stuckSeconds:.8});
   const {turn,followRoute,chase}=motion;
   function remember(){recordTrail(trail,mother.root.position);}
   function behind(distance){return pointBehind(trail,mother.root.position,mother.root.rotation.y,distance);}

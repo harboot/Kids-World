@@ -1,9 +1,10 @@
 import {distanceXZ} from './object-attraction.js';
 import {faceTargetYaw,smoothTurn} from './object-animation.js';
+import {stepStraight} from './npc/pass-through.js';
 
 // Locomotion policy; rigs retain their own walk/run/swim poses.
 export function createAnimalMotion({nav,heightAt,canMove=()=>true,turnRate=9,arrival=.075,
-  offsets=[0,.42,-.42,.85,-.85,1.27,-1.27]}){
+  offsets=[0,.42,-.42,.85,-.85,1.27,-1.27],stuckSeconds=Infinity}){
   function turn(a,angle,dt){
     if(canMove(a))a.root.rotation.y=smoothTurn(a.root.rotation.y,angle,dt,turnRate);
   }
@@ -20,7 +21,13 @@ export function createAnimalMotion({nav,heightAt,canMove=()=>true,turnRate=9,arr
       a.blocked=d-nextDistance<stride*.45?a.blocked+dt:Math.max(0,a.blocked-dt*2);
       return distanceXZ(p,goal)<arrival;
     }
-    a.moving=false;a.blocked+=dt;turn(a,angle,dt);return false;
+    a.blocked+=dt;
+    // Last resort (core/npc/pass-through.js): stuck too long, so step straight on through objects, inside the play area only.
+    if(a.blocked>=stuckSeconds){
+      const next={x:p.x,z:p.z};const yaw=stepStraight(next,goal,stride);
+      if(yaw!==null&&(nav.inside?.(a,next.x,next.z)??true)){p.set(next.x,heightAt(next.x,next.z),next.z);turn(a,yaw,dt);a.moving=true;return distanceXZ(p,goal)<arrival;}
+    }
+    a.moving=false;turn(a,angle,dt);return false;
   }
   function followRoute(a,dt){
     if(!a.path.length){a.moving=false;return true;}
