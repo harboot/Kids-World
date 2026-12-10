@@ -34,9 +34,9 @@ export function attachBurgerShopGuide(room) {
       const maker = tap(makers[customer.want]);
       if (maker && shown(maker) && !items(customer.want).length) add(maker);
     }
-    // A stain on the floor comes last: tap it to mop it away.
+    // A stain on the floor gets the second hand: tap it to mop it away.
     const stain = visits.spill?.tapTarget;
-    if (stain && stain.enabled() && shown(stain)) add(stain);
+    if (stain && stain.enabled() && shown(stain)) return [...found.slice(0, 1), { target: stain }];
     return found;
   }
 

@@ -565,7 +565,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   }
 
   const spill = createFloorSpill(THREE, {
-    scene, template, placement, reducedMotion, random, delay: config.stainDelay, id: 'teeth-floor-stain', audio,
+    scene, template, placement, reducedMotion, random, delay: config.stainDelay, inset: config.stainInset, id: 'teeth-floor-stain', audio,
     blocked: spot => Math.hypot(spot.x - doorPoint.x, spot.z - doorPoint.z) < 1.5,
   });
 

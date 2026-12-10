@@ -394,7 +394,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
 
   // Floor stains: now and then one appears; tapping it plays the mop animation (shared with Home Decor).
   const spill = createFloorSpill(THREE, {
-    scene, template, placement, reducedMotion, random, delay: config.stainDelay, id: 'burger-floor-stain', audio,
+    scene, template, placement, reducedMotion, random, delay: config.stainDelay, inset: config.stainInset, id: 'burger-floor-stain', audio,
     // Keep the doorway and the entrance clear.
     blocked: point => Math.hypot(point.x - doorPoint.x, point.z - doorPoint.z) < 1.5,
   });

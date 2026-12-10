@@ -2,7 +2,7 @@
 // `delay` is the [min, max] seconds before the next stain, `blocked(point)` keeps spots clear (for
 // example a doorway), `mat` is an optional floor mat to avoid, `id` is the tap target id.
 export function createFloorSpill(THREE, { scene, template, placement, mat, reducedMotion = () => false, random = Math.random,
-  delay = [26, 47], blocked = () => false, id = 'sauce-spill', audio = null }) {
+  delay = [26, 47], blocked = () => false, id = 'sauce-spill', audio = null, inset = { x: 0, front: 0 } }) {
   const stain = new THREE.Group();
   stain.name = 'Sauce spill';
   stain.visible = false;
@@ -64,8 +64,9 @@ export function createFloorSpill(THREE, { scene, template, placement, mat, reduc
   }
   function spawn() {
     for (let attempt = 0; attempt < 28; attempt++) {
-      candidate.set((random() * 2 - 1) * (maxHalfWidth - footprint), .019,
-        minZ + footprint + random() * (maxZ - minZ - 2 * footprint));
+      // `inset` keeps stains away from the side edges and the cropped front of the view, so a hand can always point at them.
+      candidate.set((random() * 2 - 1) * (maxHalfWidth - footprint - inset.x), .019,
+        minZ + footprint + random() * (maxZ - minZ - 2 * footprint - inset.front));
       if (!freeSpot(candidate)) continue;
       stain.position.copy(candidate);
       stain.rotation.y = random() * Math.PI * 2;
