@@ -2,6 +2,7 @@ import { createBurgerShopFurniture } from './burger-shop-furniture.js';
 import { createBurgerShopWalls } from './burger-shop-walls.js';
 import { addBurgerShopDecor } from './burger-shop-decor.js';
 import { burgerCamera, burgerLayout, burgerRoomLook } from './burger-shop-layout.js';
+import { createBurgerShopResidents } from './burger-shop-residents.js';
 import { createShopRoom } from './shop-room.js';
 
 export function createBurgerShopScene(context) {
@@ -14,6 +15,7 @@ export function createBurgerShopScene(context) {
     createWalls: createBurgerShopWalls,
     createFurniture: createBurgerShopFurniture,
     decorate: addBurgerShopDecor,
+    createResidents: createBurgerShopResidents,
     first: ['door'],
   });
 }

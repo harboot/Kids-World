@@ -1,5 +1,5 @@
 {
-  "version": "5356a8d6c7453af3f84a16e58473c1fa17165c53f35db676dd3e8ae1f9fac6a6",
+  "version": "af6f43ee8930f4c86444d0fec1de1adea276b3a8bfac1c4088aa0b55718e1d65",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "647520f8cd96a02a683555440d7414b5bf80c7d4e8fc6ceafcfd02bf6425b5aa"
+      "revision": "fd4cd24bea22cb95c08457db01dd1d11a48004f19fbeff874abde8c4a37e5273"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -346,8 +346,16 @@
       "revision": "3fd4191ab3fc4a4ee048d3a029cf3ae85e6e63f8b426149e2bcac33c5bcf76e6"
     },
     {
+      "path": "./areas/little-town/burger-shop-people.js",
+      "revision": "20f17318306f183fff0c13de421a67de755a4d8fd8c2ae6d558881df1abfe35e"
+    },
+    {
+      "path": "./areas/little-town/burger-shop-residents.js",
+      "revision": "d31fa7d60e896580f560dae535ef2b910d29ff6c7ce643fed552a7dc3f658e3b"
+    },
+    {
       "path": "./areas/little-town/burger-shop-scene.js",
-      "revision": "66b7259037a460eaa85df645ce0b5549f08702d976a67dd64142bc2a8b8a4584"
+      "revision": "fe275f3abd33fec1404a44a90ba7683a148cc24d1c81efd32859ecd1306805af"
     },
     {
       "path": "./areas/little-town/burger-shop-walls.js",
@@ -371,7 +379,7 @@
     },
     {
       "path": "./areas/little-town/shop-room.js",
-      "revision": "c89581e8e532e3c7c97839f0c5f9b4ba2eae9a647d16f357974886185924844e"
+      "revision": "d34ad337d2ad2a8646d655eef0c8119682bc52690b8c4517f1150022da425c21"
     },
     {
       "path": "./areas/wardrobe-concert/concert-audio.js",
@@ -711,7 +719,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "8787b25307aabf635d372e14b3e4fa11e10bb69f0132c5061c8892199af2720f"
+      "revision": "c34b37095d862e4204832798644fd057eaf9534e7d1810d6c9968bab46da911a"
     },
     {
       "path": "./core/room/activity-library.js",
@@ -804,6 +812,10 @@
     {
       "path": "./core/scene-template.js",
       "revision": "a9228a592ea02568deb2288900d8f573c6eb0cac2b688d44749afdb9d6125331"
+    },
+    {
+      "path": "./core/shop/access.js",
+      "revision": "cad76629794de85c84633aaf1a31ad13a37bc82bf837efc73d4eaa4c06f64082"
     },
     {
       "path": "./core/soft-shadows.js",

@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from '../vendor/three.module.min.js';
+import { createObjectQueue } from '../core/object-queue.js';
+import { createBurgerShopScene } from '../areas/little-town/burger-shop-scene.js';
+import { staffRoles, visitorProfiles } from '../areas/little-town/burger-shop-people.js';
+
+function furnished(reducedMotion = () => false) {
+  const scene = new THREE.Scene();
+  const room = createBurgerShopScene({ THREE, scene, reducedMotion });
+  const queue = createObjectQueue(room.objectQueue);
+  while (queue.current) assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
+  const group = scene.getObjectByName('Burger Shop Residents');
+  const find = name => group.getObjectByName(name);
+  const run = (seconds, dt = 0.05) => { for (let t = 0; t < seconds; t += dt) room.update(dt, undefined); };
+  return { scene, room, group, find, run };
+}
+
+test('the Burger Shop has four kitchen staff with their own jobs and six visitors, and no waiter', () => {
+  const { group } = furnished();
+  assert.equal(staffRoles.length, 4);
+  assert.equal(visitorProfiles.length, 6);
+  assert.equal(group.children.length, 10);
+  assert.deepEqual(new Set(staffRoles.map(role => role.job)).size, 4);
+  assert.ok(!group.children.some(child => /waiter|waitress/i.test(child.name)));
+  for (const child of group.children) assert.ok(child.getObjectByName('head') || child.children.length, child.name);
+});
+
+test('each staff member stands at their own station and does their job, no matter what the visitors do', () => {
+  const { room, find, run } = furnished();
+  run(12);
+  const station = id => room.dragTargets.find(target => target.id === id).object;
+  const seen = new Set();
+  for (const role of staffRoles) {
+    const person = find(role.name);
+    assert.ok(person.visible, role.name);
+    assert.equal(person.userData.activity, role.job, role.name);
+    seen.add(person.userData.activity);
+    assert.ok(person.position.distanceTo(station(role.station).position) < 1.6, role.name);
+  }
+  assert.equal(seen.size, 4);
+});
+
+test('staff follow a station that the player moves', () => {
+  const { room, find, run } = furnished();
+  run(8);
+  const target = room.dragTargets.find(item => item.id === 'fries-station');
+  const cook = find('Fries Cook');
+  target.onDragState(true);
+  target.object.position.set(-2.2, 0, -3.0);
+  target.onDragState(false);
+  run(15);
+  assert.equal(cook.userData.activity, 'fries');
+  assert.ok(cook.position.distanceTo(target.object.position) < 1.6, String(cook.position.toArray()));
+});
+
+test('staff stay hidden until their station is unpacked', () => {
+  const scene = new THREE.Scene();
+  const room = createBurgerShopScene({ THREE, scene, reducedMotion: () => false });
+  createObjectQueue(room.objectQueue);
+  for (let t = 0; t < 1; t += 0.05) room.update(0.05, undefined);
+  const group = scene.getObjectByName('Burger Shop Residents');
+  for (const role of staffRoles) assert.equal(group.getObjectByName(role.name).visible, false, role.name);
+});
+
+test('visitors come in through the door, sit on reachable seats and leave; at most four are inside', () => {
+  const { find, run } = furnished();
+  const names = visitorProfiles.map(v => v.name);
+  const seated = new Set();
+  const seats = new Set();
+  let most = 0;
+  for (let t = 0; t < 200; t += 0.1) {
+    run(0.1, 0.05);
+    const inside = names.filter(name => find(name).visible);
+    most = Math.max(most, inside.length);
+    for (const name of inside) {
+      const person = find(name);
+      if (person.userData.activity === 'sit') {
+        seated.add(name);
+        seats.add(`${Math.round(person.position.x * 2)},${Math.round(person.position.z * 2)}`);
+      }
+      assert.ok(Math.abs(person.position.x) < 6.5 && Math.abs(person.position.z) < 3.6, name);
+    }
+  }
+  assert.ok(most >= 2 && most <= 4, String(most));
+  assert.ok(seated.size >= 5, [...seated].join());
+  assert.ok(seats.size >= 4, String(seats.size));
+});
+
+test('visitors do not sit at a table that was taken away or fully blocked', () => {
+  const { room, find, run } = furnished();
+  for (const target of room.dragTargets.filter(item => item.id.startsWith('table-set'))) target.object.visible = false;
+  run(30);
+  for (const { name } of visitorProfiles) assert.equal(find(name).visible, false, name);
+});
+
+test('reduced motion keeps the job poses still', () => {
+  const { find, run } = furnished(() => true);
+  run(10);
+  const cook = find('Grill Cook');
+  const before = cook.position.toArray().join();
+  run(2);
+  assert.equal(cook.position.toArray().join(), before);
+  assert.equal(cook.userData.activity, 'grill');
+});
