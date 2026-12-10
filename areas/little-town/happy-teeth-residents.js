@@ -1,5 +1,6 @@
 import { createResidentEngine } from '../../core/room/resident-engine.js';
 import { seededRandom } from '../../core/random.js';
+import { createIdleVariations } from '../../core/humanoid/idle-variations.js';
 import { createTeethPerson, staffRoles, cashierRole, patientProfiles } from './happy-teeth-people.js';
 import { createHappyTeethVisits } from './happy-teeth-visits.js';
 import { teethLayout } from './happy-teeth-layout.js';
@@ -38,8 +39,11 @@ export function createHappyTeethResidents(THREE, { scene, template, placement, s
     }
   };
   syncPosts();
+  // Occasional idle gestures: own random stream per staff member, pause 7-14 s.
+  let idleCount = 0;
+  const staffIdle = name => createIdleVariations({ random: seededRandom(7200 + name.length * 31 + idleCount++ * 17), minGap: 7, maxGap: 14 });
   const staffActors = staff.map(({ role, chair }) => {
-    const person = createTeethPerson(THREE, role, { reducedMotion, role });
+    const person = createTeethPerson(THREE, role, { reducedMotion, role, idle: staffIdle(role.name) });
     person.bodyHeight = role.profile.body.height;
     const spot = sideSpots(chair.footprint, role.flip)[role.side[0]][0];
     const home = new THREE.Vector3(spot[0], 0, spot[1]).applyQuaternion(chair.object.quaternion).add(chair.object.position);
@@ -57,7 +61,7 @@ export function createHappyTeethResidents(THREE, { scene, template, placement, s
     scene.add(object);
     const z = -(desk.footprint.halfZ + .46);
     const spots = [[-.5, z], [0, z], [.45, z]];
-    const person = createTeethPerson(THREE, cashierRole, { reducedMotion, role: cashierRole });
+    const person = createTeethPerson(THREE, cashierRole, { reducedMotion, role: cashierRole, idle: staffIdle(cashierRole.name) });
     person.bodyHeight = cashierRole.profile.body.height;
     const home = new THREE.Vector3(spots[0][0], 0, spots[0][1]).applyQuaternion(desk.object.quaternion).add(desk.object.position);
     const { maxHalfWidth, minZ, maxZ } = template.arena;

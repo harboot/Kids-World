@@ -1,5 +1,5 @@
 {
-  "version": "43d9ee4e772150f503b000e3a302cebe06c1d8819a540e456a67dae1e63541a3",
+  "version": "2a19db6aa524483dfd151b63bb9312572dce6fcd05198ba2c937ed21075d2487",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "e97984c67b1ea769e7fd3ac3cfad444e97cf45e37a65e4dd0eac95eda26b426d"
+      "revision": "597e667adea63fdf1948e61d7a6f21f0715fdf2b1ebc5697d5cdd9a9f8af331a"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -423,7 +423,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-people.js",
-      "revision": "23f3b5442f16f8121fd7111fdede6bbf28063695bed863fab4980f867f0d24a0"
+      "revision": "0ed3f50c6a01e541735f2de57c7271c2e1e98ead125da3fcadd81d89cd5baa52"
     },
     {
       "path": "./areas/little-town/burger-shop-production.js",
@@ -491,7 +491,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-people.js",
-      "revision": "c0d09005e7d491d9557ffa2700e24f7da4fd9e3ca988c190ca17b11fba8c8d5b"
+      "revision": "c91bf546d2b478c951684520f886c1a955ace23408c3f901ceed6de03c4690dc"
     },
     {
       "path": "./areas/little-town/happy-teeth-plaque.js",
@@ -499,7 +499,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-residents.js",
-      "revision": "8fe0265ee5f784f7de8a93d423bb78ddd5110804658636bb1338249abc4b2c6d"
+      "revision": "01098f889336c21722df8cd8913ead8bd1f32a7aaf095562666176695348aa8b"
     },
     {
       "path": "./areas/little-town/happy-teeth-scene.js",
