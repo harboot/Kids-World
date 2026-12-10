@@ -282,6 +282,6 @@ export function createSalonModels(THREE, kit) {
     });
   }
 
-  return { box, disc, ball, swivelChair, washChair, combTrolley, accessoryRack, receptionDesk, stylingMirror, supplyFront,
-    supplyCorner, towelShelf, dryerStand, bench, trashBin, doorMat, plant, magazineRack };
+  return { box, disc, ball, comb, ribbon, butterflyClip, hairBand, swivelChair, washChair, combTrolley, accessoryRack, receptionDesk, stylingMirror,
+    supplyFront, supplyCorner, towelShelf, dryerStand, bench, trashBin, doorMat, plant, magazineRack };
 }
