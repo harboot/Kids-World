@@ -1,10 +1,10 @@
 // Wall placement uses real hit planes and the same queue as floor furniture.
 // `thickGuide` draws the placement outline as a double line (dark under bright yellow) of real
-// width, readable on any wall color; the default is the original one-pixel line.
+// width, readable on any wall color; the default; `thickGuide: false` gives the original one-pixel line.
 // `shared` ({width, depth, minY, maxY, doorZ, doorTop, margin, gap}) replaces the per-decoration
 // mounting rectangles of movable decor with one large area on the upper part of the left, back and
 // right walls: a decoration can be dropped anywhere there and turns to face the room.
-export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ = -2.99, thickGuide = false, shared = null }) {
+export function createWallMount(THREE, { scene, sceneId, planeX = -4.49, planeZ = -2.99, thickGuide = true, shared = null }) {
   const queue = [], tapTargets = [], dragTargets = [], dropZones = [];
   const boxGeometry = new THREE.BoxGeometry();
   const materials = new Map();
