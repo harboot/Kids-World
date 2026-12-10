@@ -42,7 +42,7 @@ export function createBurgerShopFurniture(THREE, options) {
     disc(group, 0xe0a14d, [0.3, 0.1, 0.3], [0, 0.21, 0]);
   }
 
-  item('cashier', 'Cashier Counter', [-5.95, -0.4], [0.75, 0.43], root => {
+  item('cashier', 'Cashier Counter', [-5.2, -0.4], [0.75, 0.43], root => {
     box(root, red, [1.5, 0.82, 0.7], [0, 0.41, 0]);
     box(root, cream, [1.6, 0.08, 0.8], [0, 0.86, 0]);
     box(root, mustard, [1.4, 0.07, 0.04], [0, 0.66, 0.355]);

@@ -15,7 +15,7 @@ export const staffRoles = [
   { name: 'Grill Cook', station: 'grill-prep', job: 'grill', side: ['front', 'back', 'ends'],
     profile: profile('burger-grill-cook', { preset: 'muscular', height: 1.8, headSize: 1.06 }, '#A87052', 'buzz_cut', '#2b2429',
       outfit('#D1503F', '#4C514D'), { preset: 'square', facialHair: 'mustache', facialHairColor: '#2b2429' }) },
-  { name: 'Cashier', station: 'cashier', job: 'register', side: ['back', 'ends', 'front'],
+  { name: 'Cashier', station: 'cashier', job: 'register', side: ['back', 'ends'],
     profile: profile('burger-cashier', { preset: 'female', height: 1.66, headSize: 1.08 }, '#C58A64', 'ponytail', '#5a3a2a',
       outfit('#E8B84A', '#3D3A3F'), { preset: 'oval' }) },
   { name: 'Fries Cook', station: 'fries-station', job: 'fries', side: ['front', 'back', 'ends'],
