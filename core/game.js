@@ -14,6 +14,7 @@ import { createView } from './renderer.js';
 import {createSceneRide} from './scene-ride.js';
 import { createScenePhoto } from './scene-camera.js';
 import { createObjectQueuePanel } from './object-queue-panel.js';
+import { isTestView } from './test-view.js';
 import { AreaInitializationError, areaURL, createWorldManager } from './world-manager.js';
 
 const areaLoadTimeout = 30_000;
@@ -90,6 +91,8 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     const index = areas[id].scenes?.findIndex(scene => scene.id === sceneId) ?? -1;
     return index < 0 ? { sceneIndex: 0 } : { sceneIndex: index, sceneId };
   }
+
+  const testView = () => isTestView(location.href);
 
   function writeSceneURL(historyMode, id, sceneId) {
     if (historyMode) history[historyMode](null, '', areaURL(new URL(location.href), id, sceneId));
@@ -194,7 +197,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       audio.setScore(scene ? targets?.music ?? worlds.active?.definition.music : undefined);
       tapGuide.mount(scene?targets:null);
       queuePanel.mount([]);
-      sceneIntro.mount(scene?targets:null,()=>queuePanel.mount(scene ? targets?.objectQueue ?? [] : [],targets?.tutorial));
+      sceneIntro.mount(scene&&!testView()?targets:null,()=>queuePanel.mount(scene ? targets?.objectQueue ?? [] : [],targets?.tutorial));
       syncHarvestOrders(scene?targets:null);
       if (scene) {
         game.dataset.scene = scene.id;
@@ -318,7 +321,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   }
   const cctvGuide = createTutorialEngine({hand:game.querySelector('#tap-guide-hand')});
   let cctvExitLearned = false;
-  const queuePanel=createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled:()=>unlockedInput()&&!dragDrop.active,
+  const queuePanel=createObjectQueuePanel(THREE,{game,canvas,camera,view,testView,enabled:()=>unlockedInput()&&!dragDrop.active,
     guideEnabled:()=>guideIdle()&&!tapInteractions.pressing,
     onAccepted(item){selectMovedObject(item.object);if(!item.silent)audio.effect('interact');}});
   const tapGuide=createTapGuide({hand:game.querySelector('#tap-guide-hand'),project:createTapGuideProjector(THREE,{camera,canvas}),

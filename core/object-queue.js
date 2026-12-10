@@ -38,6 +38,20 @@ export function createObjectQueue(entries,{onChange=()=>{}}={}){
     item.object.visible=true;item.object.updateMatrixWorld(true);
     index++;setQueueIndex(entries,index);onChange(current());return true;
   }
+  // Test view: place every remaining item at the position it had when the queue was created (the
+  // scene's assembled layout, as shown by its introduction), through the normal placement checks.
+  // Stops at the first item the scene refuses, which stays current for the player. Returns how many were placed.
+  function placeAll(){
+    let placed=0;
+    for(let item=current();item;item=current()){
+      const home=initial[items.indexOf(item)].position,parent=item.object.parent;
+      parent?.updateWorldMatrix(true,false);
+      const point=parent?parent.localToWorld(home.clone()):home.clone();
+      if(!place(item,{point}))break;
+      placed++;
+    }
+    return placed;
+  }
   function close(){
     if(closed)return;
     closed=true;clearQueueIndex(entries);
@@ -48,7 +62,7 @@ export function createObjectQueue(entries,{onChange=()=>{}}={}){
   const saved=getQueueIndex(entries);
   if(saved===undefined)reset();
   else {index=saved;onChange(current());}
-  return {get current(){return current();},get remaining(){return closed?0:items.length-index;},place,reset,close};
+  return {get current(){return current();},get remaining(){return closed?0:items.length-index;},place,placeAll,reset,close};
 }
 
 /** Scene authors supply only the ordered draggable IDs; existing drop zones own

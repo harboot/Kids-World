@@ -1,8 +1,9 @@
 import { createObjectQueue } from './object-queue.js';
+import { getQueueIndex } from './scene-state.js';
 import { createTutorialEngine, rectCenter } from './tutorial.js';
 
 /** A single real 3D drag proxy in the active scene; the queued root stays hidden until accepted. */
-export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,guideEnabled=()=>true,onAccepted=()=>{}}){
+export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,guideEnabled=()=>true,onAccepted=()=>{},testView=()=>false}){
   const box=game.querySelector('#object-queue'),preview=game.querySelector('#object-queue-preview'),
     hand=game.querySelector('#object-queue-hand'),floating=game.querySelector('#object-queue-drag-preview');
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),guidePoint=new THREE.Vector3(),listeners=new AbortController();
@@ -36,7 +37,12 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,gu
     cancel();entries=next;queue=null;tutorialOptions=options;
     if(next.length){
       queue=queues.get(next);
-      if(!queue){queue=createObjectQueue(next,{onChange:item=>{if(entries===next)show(item);}});queues.set(next,queue);}
+      if(!queue){
+        const fresh=getQueueIndex(next)===undefined;
+        queue=createObjectQueue(next,{onChange:item=>{if(entries===next)show(item);}});queues.set(next,queue);
+        // ?view=test: a scene with nothing arranged yet starts with every box item already placed.
+        if(fresh&&testView()){queue.placeAll();view.invalidate();}
+      }
       else show(queue.current);
     }else show(null);
   }
