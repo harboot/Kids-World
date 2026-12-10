@@ -1,5 +1,7 @@
 // Small low-poly food models for the Burger Shop. They are built at the size used on the serving
 // table and the drink rack and return a Group whose origin is the middle of its base.
+// Shelf heights of the drink rack (0.46 apart: a cup with its straw is 0.37 tall).
+export const drinkShelves = [0.3, 0.76, 1.22];
 const cylinders = new WeakMap();
 function cylinder(THREE, kit, taper = 1) {
   if (!cylinders.has(kit)) cylinders.set(kit, new Map());
@@ -26,6 +28,44 @@ export function createCupModel(THREE, kit) {
   kit.mesh(cylinder(THREE, kit, 0.74), kit.matte(0xf3f0ea), 0, 0.11, 0, 0.19, 0.22, 0.19, group);
   kit.mesh(cylinder(THREE, kit, 0.8), kit.matte(0xd9402f), 0, 0.12, 0, 0.196, 0.07, 0.196, group);
   kit.mesh(cylinder(THREE, kit), kit.matte(0xe8b84a), 0, 0.23, 0, 0.2, 0.03, 0.2, group);
-  kit.mesh(kit.box, kit.matte(0x4fa3a5), 0.03, 0.33, 0, 0.025, 0.2, 0.025, group).rotation.z = -0.18;
+  kit.mesh(kit.box, kit.matte(0x4fa3a5), 0.03, 0.3, 0, 0.025, 0.14, 0.025, group).rotation.z = -0.18;
   return group;
+}
+
+// A paper carton of fries: red carton with a cream label and a bunch of yellow sticks.
+export function createFriesModel(THREE, kit) {
+  const group = new THREE.Group();
+  group.name = 'Fries';
+  const box = (color, size, position) => kit.mesh(kit.box, kit.matte(color), ...position, ...size, group);
+  [[-0.06, 0.2, -0.02, 0.08], [0, 0.23, 0.02, -0.05], [0.06, 0.19, -0.02, 0.1], [-0.03, 0.22, 0.03, 0], [0.04, 0.24, 0.0, -0.1]]
+    .forEach(([x, top, z, tilt]) => { box(0xf3c94a, [0.04, top - 0.08, 0.04], [x, 0.08 + (top - 0.08) / 2, z]).rotation.z = tilt; });
+  box(0xd1503f, [0.22, 0.12, 0.11], [0, 0.06, 0]);
+  box(0xf6e6c8, [0.1, 0.05, 0.005], [0, 0.065, 0.058]);
+  return group;
+}
+
+// While a food item is dragged it is drawn on top of everything (the customer's table and chairs
+// are nearer to the camera than the grabbed item and would hide it). Overlay materials are clones
+// with the depth test off, made once per original material.
+const overlays = new WeakMap();
+export function setDragOnTop(object, on) {
+  object.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    if (on) {
+      if (mesh.userData.restMaterial) return;
+      let overlay = overlays.get(mesh.material);
+      if (!overlay) {
+        overlay = mesh.material.clone();
+        overlay.depthTest = false;
+        overlays.set(mesh.material, overlay);
+      }
+      mesh.userData.restMaterial = mesh.material;
+      mesh.material = overlay;
+      mesh.renderOrder = 999;
+    } else if (mesh.userData.restMaterial) {
+      mesh.material = mesh.userData.restMaterial;
+      mesh.userData.restMaterial = null;
+      mesh.renderOrder = 0;
+    }
+  });
 }

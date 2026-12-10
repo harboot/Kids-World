@@ -3,6 +3,7 @@ import { createKitchenCabinetSnaps } from '../../core/room/cabinet-snaps.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 import { burgerLayout } from './burger-shop-layout.js';
 import { createBurgerShopProduction } from './burger-shop-production.js';
+import { drinkShelves } from './burger-shop-food.js';
 
 const red = 0xd1503f, mustard = 0xe8b84a, cream = 0xf6e6c8, steel = 0xb9c2c8, charcoal = 0x3d3a3f;
 const wood = 0xb88455, tomato = 0xd9402f, leaf = 0x76a85a, drawerRed = 0xe36a56, drawerSteel = 0xd6dde1;
@@ -169,14 +170,15 @@ export function createBurgerShopFurniture(THREE, options) {
   // The red drink rack, next to the drink machine: three shelves, one cup each (see the production module).
   item('tray-return', 'Drink Rack', [0.62, -3.19], [0.45, 0.3], root => {
     box(root, steel, [0.9, 0.08, 0.6], [0, 0.04, 0]);
-    box(root, steel, [0.9, 1.2, 0.06], [0, 0.65, -0.27]);
-    for (const x of [-0.42, 0.42]) box(root, steel, [0.05, 1.2, 0.6], [x, 0.65, 0]);
-    for (const y of [0.35, 0.7, 1.05]) {
+    box(root, steel, [0.9, 1.72, 0.06], [0, 0.86, -0.27]);
+    for (const x of [-0.42, 0.42]) box(root, steel, [0.05, 1.72, 0.6], [x, 0.86, 0]);
+    // Shelves 0.46 apart so a cup with its straw stands clear of the shelf above it.
+    for (const y of drinkShelves) {
       box(root, charcoal, [0.82, 0.04, 0.54], [0, y, 0]);
       box(root, red, [0.5, 0.03, 0.4], [0.05, y + 0.035, 0.02]);
     }
-    box(root, red, [0.9, 0.14, 0.08], [0, 1.31, 0.25]);
-    box(root, cream, [0.4, 0.05, 0.02], [0, 1.31, 0.3]);
+    box(root, red, [0.9, 0.14, 0.08], [0, 1.64, 0.25]);
+    box(root, cream, [0.4, 0.05, 0.02], [0, 1.64, 0.3]);
   });
 
   item('stool-pair', 'Counter Stools', [6.1, 2.2], [0.25, 0.55], root => {

@@ -351,7 +351,7 @@ test('the four kitchen cabinets look like the serving counter, join it and each 
   const get = id => room.dragTargets.find(target => target.id === id);
   const cabinets = ['kitchen-cabinet-a', 'kitchen-cabinet-b', 'kitchen-cabinet-c', 'kitchen-cabinet-d'];
   const shapes = () => room.captureState().furniture.filter(token => token.includes('#'));
-  const groups = id => get(id).object.children[0].children;
+  const groups = id => get(id).object.children[0].children.slice(0, 2); // straight and corner bodies (food items follow)
   // Same red body, cream top and drawers as the serving counter; empty worktop.
   const colorsOf = id => { const colors = new Set(); get(id).object.traverse(mesh => { if (mesh.isMesh) colors.add(mesh.material.color.getHex()); }); return colors; };
   for (const id of ['kitchen-cabinet-b', 'kitchen-cabinet-d']) {
