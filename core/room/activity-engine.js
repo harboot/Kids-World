@@ -58,7 +58,7 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
       if (distance >= 0.09 && !route.length) continue;
       goal = candidate;
       path = route;
-      if (action.kind === 'sit') seatX = x * 0.82;
+      if (action.kind === 'sit') seatX = action.seatSide === undefined ? x * 0.82 : Math.sign(x) * action.seatSide;
       break;
     }
     if (!goal) return false;

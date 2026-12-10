@@ -1,0 +1,119 @@
+import { createResidentPerson } from '../../core/room/resident-animations.js';
+
+// Humanoids for the Burger Shop: four kitchen staff (one job each) and six visitors. All use the
+// universal humanoid rig; the job and eating poses below are added on top of the shared walk and
+// seated poses, in the same way the Home Decor residents extend theirs.
+const outfit = (top, bottom, shoes = '#3f3a40') => ({
+  top: { style: 't_shirt', color: top }, bottom: { style: 'trousers', color: bottom }, footwear: { style: 'shoes', color: shoes },
+});
+const profile = (id, body, skin, hair, hairColor, clothing, face = {}) => ({
+  version: 1, id, body, skin: { color: skin }, hair: { style: hair, color: hairColor },
+  face: { expression: 'smile', ...face }, clothing,
+});
+
+export const staffRoles = [
+  { name: 'Grill Cook', station: 'grill-prep', job: 'grill', side: ['front', 'back', 'ends'],
+    profile: profile('burger-grill-cook', { preset: 'muscular', height: 1.8, headSize: 1.06 }, '#A87052', 'buzz_cut', '#2b2429',
+      outfit('#D1503F', '#4C514D'), { preset: 'square', facialHair: 'mustache', facialHairColor: '#2b2429' }) },
+  { name: 'Cashier', station: 'cashier', job: 'register', side: ['back', 'ends', 'front'],
+    profile: profile('burger-cashier', { preset: 'female', height: 1.66, headSize: 1.08 }, '#C58A64', 'ponytail', '#5a3a2a',
+      outfit('#E8B84A', '#3D3A3F'), { preset: 'oval' }) },
+  { name: 'Fries Cook', station: 'fries-station', job: 'fries', side: ['front', 'back', 'ends'],
+    profile: profile('burger-fries-cook', { preset: 'slim', height: 1.74, headSize: 1.08 }, '#8D5A3F', 'short', '#1f1a1c',
+      outfit('#D1503F', '#5b5f66'), { preset: 'round' }) },
+  { name: 'Drinks Server', station: 'drink-machine', job: 'drinks', side: ['front', 'back', 'ends'],
+    profile: profile('burger-drinks-server', { preset: 'normal', height: 1.7, headSize: 1.1 }, '#E0AC83', 'bun', '#8a5a3a',
+      outfit('#E8B84A', '#3D3A3F'), { preset: 'oval' }) },
+];
+
+export const visitorProfiles = [
+  { name: 'Visitor 1', radius: .26, speed: 1.0, profile: profile('burger-visitor-1', { preset: 'normal', height: 1.78 }, '#A87052', 'side_parted', '#352724',
+    { top: { style: 'long_sleeve_shirt', color: '#597D89' }, bottom: { style: 'trousers', color: '#4C514D' }, footwear: { style: 'shoes', color: '#B2805A' } }, { preset: 'square' }) },
+  { name: 'Visitor 2', radius: .26, speed: .95, profile: profile('burger-visitor-2', { preset: 'female', height: 1.64, headSize: 1.08 }, '#AD7255', 'long', '#352724',
+    { top: { style: 't_shirt', color: '#AB6D71' }, bottom: { style: 'shorts', color: '#586F79' }, footwear: { style: 'sandals', color: '#F1D9BB' } }) },
+  { name: 'Visitor 3', radius: .22, speed: 1.05, profile: profile('burger-visitor-3', { preset: 'slim', height: 1.25, headSize: 1.25, shoulderWidth: .29, legLength: .87 }, '#C58A64', 'side_parted', '#463129',
+    { top: { style: 't_shirt', color: '#4fa3a5' }, bottom: { style: 'shorts', color: '#748E78' }, footwear: { style: 'shoes', color: '#739ABC' } }, { preset: 'round' }) },
+  { name: 'Visitor 4', radius: .26, speed: .9, profile: profile('burger-visitor-4', { preset: 'heavy', height: 1.76 }, '#E0AC83', 'short', '#7a5a3a',
+    { top: { style: 'jacket', color: '#4B6FA5' }, bottom: { style: 'trousers', color: '#3D3A3F' }, footwear: { style: 'boots', color: '#342e34' } }, { preset: 'round', facialHair: 'beard', facialHairColor: '#7a5a3a' }) },
+  { name: 'Visitor 5', radius: .26, speed: 1.0, profile: profile('burger-visitor-5', { preset: 'female', height: 1.7, headSize: 1.06 }, '#7A4B35', 'bun', '#1f1a1c',
+    { top: { style: 'long_sleeve_shirt', color: '#76A85A' }, bottom: { style: 'trousers', color: '#586F79' }, footwear: { style: 'shoes', color: '#F3EAD6' } }, { preset: 'oval' }) },
+  { name: 'Visitor 6', radius: .22, speed: 1.08, profile: profile('burger-visitor-6', { preset: 'slim', height: 1.32, headSize: 1.22, shoulderWidth: .3, legLength: .88 }, '#8D5A3F', 'ponytail', '#352724',
+    { top: { style: 't_shirt', color: '#E36A56' }, bottom: { style: 'shorts', color: '#4C514D' }, footwear: { style: 'shoes', color: '#E8B84A' } }, { preset: 'round' }) },
+];
+
+// Adds a pose on top of the shared one (arms and head only).
+function extendPose(actor, animate) {
+  const pose = actor.pose;
+  actor.pose = (...args) => {
+    pose(...args);
+    animate(args[4]);
+  };
+}
+
+export function createBurgerShopPerson(THREE, definition, { child = false, reducedMotion = () => false, role } = {}) {
+  const person = createResidentPerson(THREE, definition.profile, { child });
+  const joint = name => person.rig.joints.get(name);
+  const rot = (name, x = 0, z = 0) => {
+    const j = joint(name);
+    j.rotation.x -= x;
+    j.rotation.z += z;
+  };
+  // `wave(rate)` is 0 when motion is reduced so job poses hold still.
+  const wave = (time, rate) => reducedMotion() ? 0 : Math.sin(time * rate);
+  const jobs = {
+    // Flips patties: right arm pushes forward and down, left hand steadies.
+    grill(use) {
+      const b = use.blend;
+      rot('rightShoulder', (1.0 + .24 * wave(use.time, 3.2)) * b);
+      rot('rightElbow', (.55 + .2 * wave(use.time, 3.2 + 1.6)) * b);
+      rot('leftShoulder', .45 * b);
+      rot('leftElbow', .5 * b);
+      joint('head').rotation.x += .28 * b;
+      joint('chest').rotation.x += .1 * b;
+    },
+    // Taps the register and glances toward the customer side.
+    register(use) {
+      const b = use.blend;
+      rot('rightShoulder', (.95 + .06 * wave(use.time, 6)) * b);
+      rot('rightElbow', (.95 + .1 * wave(use.time, 6)) * b);
+      rot('leftShoulder', .35 * b);
+      rot('leftElbow', .5 * b);
+      joint('head').rotation.x += .14 * b;
+      joint('head').rotation.y += .3 * wave(use.time, .9) * b;
+    },
+    // Shakes the fry basket with both hands.
+    fries(use) {
+      const b = use.blend;
+      for (const side of ['left', 'right']) {
+        rot(side + 'Shoulder', (1.05 + .13 * wave(use.time, 7)) * b);
+        rot(side + 'Elbow', (.7 + .1 * wave(use.time, 7)) * b);
+      }
+      joint('head').rotation.x += .2 * b;
+    },
+    // Holds a cup under the dispenser and presses the lever.
+    drinks(use) {
+      const b = use.blend;
+      rot('rightShoulder', 1.12 * b);
+      rot('rightElbow', .85 * b);
+      rot('leftShoulder', (.75 + .1 * wave(use.time, 2)) * b);
+      rot('leftElbow', .55 * b);
+      joint('head').rotation.x += .16 * b;
+    },
+    // Visitors at a table: now and then lift a hand to the mouth, otherwise rest the arms forward.
+    sit(use) {
+      const b = use.blend;
+      rot('leftShoulder', .55 * b);
+      rot('leftElbow', .6 * b);
+      const cycle = reducedMotion() ? 0 : (use.time % 7) / 7;
+      const lift = cycle > .35 && cycle < .7 ? Math.sin((cycle - .35) / .35 * Math.PI) : 0;
+      rot('rightShoulder', (.6 + .55 * lift) * b);
+      rot('rightElbow', (.55 + .85 * lift) * b);
+      joint('head').rotation.x += .05 * b + .08 * lift * b;
+    },
+  };
+  extendPose(person, use => {
+    const run = use && jobs[use.kind];
+    if (run && use.blend > 0) run(use);
+  });
+  return { ...person, name: definition.name, radius: definition.radius ?? .27, speed: definition.speed ?? .9, delay: 0, role };
+}

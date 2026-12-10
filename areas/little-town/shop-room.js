@@ -19,7 +19,7 @@ export function wallPlanes({ width, depth }) {
   return { planeX: -width / 2 + 0.01, planeZ: -depth / 2 + 0.01 };
 }
 
-export function createShopRoom(context, { id, title, name, wallPalette, floorPalette, createWalls, createFurniture, first,
+export function createShopRoom(context, { id, title, name, wallPalette, floorPalette, createWalls, createFurniture, first, createResidents,
   layout = shopLayout, camera = shopCamera, roomExtras = {}, decorate }) {
   const { THREE, scene } = context;
   setupSceneLighting(THREE, scene, {
@@ -34,7 +34,7 @@ export function createShopRoom(context, { id, title, name, wallPalette, floorPal
     surroundings: { backGardenOnly: true },
     intro: shopIntro,
     sceneOptions: { id, title, ...camera },
-    createWalls: (THREE, options) => createWalls(THREE, { ...options, thickGuide: true }), createFurniture, first, floorId: id + '-floor',
+    createWalls: (THREE, options) => createWalls(THREE, { ...options, thickGuide: true }), createFurniture, createResidents, first, floorId: id + '-floor',
   });
   decorate?.(THREE, scene, layout);
   return room;
