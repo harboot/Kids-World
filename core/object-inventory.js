@@ -17,17 +17,24 @@ import { createObjectPlacement, createPlacedDragTarget } from './object-placemen
 //              (for example snapping a fence to its neighbour).
 //   shadow     soft-shadow entry merged with {object}.
 //   target     extra fields for the drag target (guideGesture, enabled, ...).
+//   constrain  (point, margin) => point; replaces the shared constrainPosition for
+//              this prop (start position, drag, drop). Used for scene-specific bounds.
+//   enabled    true to refuse drops while a visible prop's target.enabled() is false
+//              (targets whose enabled hook is set later, for example by a planting plot).
+//   data       extra fields copied onto the record (kind, shape, ...); never overrides
+//              the built-in record fields.
 export function createObjectInventory(THREE, { sceneId, surface, constrainPosition, placement = createObjectPlacement(THREE, constrainPosition), zoneId = sceneId + '-inventory-ground' }) {
   const records = [], byTarget = new Map(), shadows = [];
 
-  function add(id, object, { x, z, footprint, margin = footprint ?? .3, dropMargin = margin, overlap = false, snap, shadow, target: extra } = {}) {
-    const constrain = (p, m = margin) => constrainPosition(p, m);
+  function add(id, object, { x, z, footprint, margin = footprint ?? .3, dropMargin = margin, overlap = false, snap, shadow, target: extra, constrain: customConstrain, enabled = false, data } = {}) {
+    const baseConstrain = customConstrain ?? constrainPosition;
+    const constrain = (p, m = margin) => baseConstrain(p, m);
     if (x !== undefined && z !== undefined) object.position.copy(constrain(new THREE.Vector3(x, 0, z)));
     const target = overlap
       ? { id, sceneId, object, dragSurface: surface, constrainPosition: p => constrain(p) }
-      : createPlacedDragTarget({ id, sceneId, object, surface, placement, constrain: constrainPosition, footprint: footprint ?? margin, margin });
+      : createPlacedDragTarget({ id, sceneId, object, surface, placement, constrain: baseConstrain, footprint: footprint ?? margin, margin });
     Object.assign(target, extra);
-    const record = { target, object, home: object.position.clone(), margin, dropMargin, overlap, snap, constrain };
+    const record = { ...data, target, object, home: object.position.clone(), margin, dropMargin, overlap, snap, constrain, guardEnabled: enabled };
     records.push(record);
     byTarget.set(target, record);
     if (shadow) shadows.push({ object, ...shadow });
@@ -47,6 +54,7 @@ export function createObjectInventory(THREE, { sceneId, surface, constrainPositi
     onDrop(target, hit) {
       const record = byTarget.get(target);
       if (!record || !hit?.point) return false;
+      if (record.guardEnabled && record.object.visible && record.target.enabled?.() === false) return false;
       const p = resolve(record, hit.point);
       if (!p) return false;
       record.object.position.copy(p);
