@@ -1,5 +1,5 @@
 {
-  "version": "78cf104ed5cdfafe1c08a74fbb97e31d807d0c909e00987bb6e87fdaad420153",
+  "version": "f01bcfd235663f0ed28772f203cbdfe3f7cc02c87c8176a2880643febeae2ec5",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "9b23a8574eb0ae5f83c7f259d8da83e5d13d74a16c74d5f5924892bc8b6a7d1f"
+      "revision": "8a547bebd7cc724dbc8a2c374f09ee530b3ca25673050200d1381c6976b35306"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -735,11 +735,11 @@
     },
     {
       "path": "./core/scene-kit.js",
-      "revision": "58919f22b449544abaaab61602345c9e8ac9a81bbdbe6500dfd989177445fff6"
+      "revision": "18aad7755c04031d2c6767fe38204015f1bc78c4b94ba26c62ef3ea5724e6a05"
     },
     {
       "path": "./core/scene-lighting.js",
-      "revision": "fbc739838b3d9fd8ceb35c057ab0b922807254b042848b2644aaeceec72ea639"
+      "revision": "f728ebae91a54b4e071b448651d8d8b4646def3f2f522c6e7c3ea953fffe107d"
     },
     {
       "path": "./core/scene-ride.js",
