@@ -8,6 +8,7 @@ Kids World uses independent fixed-camera playsets. See `areas/flower-garden/inde
 - Use the CORE interaction, placement, animation, attraction and spawning helpers. No player, movement, driving, drone or mission systems.
 - Build procedural sound cues with `core/audio-cues.js` (`note`, `noise`, `tone`, `bell`, `createCuePlayer`, `playSpatialCue`) and use `core/math.js` (`clamp`, `lerp`, `smooth`) instead of redefining these helpers per scene. Area audio modules keep only their cue and music data plus any scene-specific variants.
 - Start each scene with `setupSceneLighting` (`core/scene-lighting.js`: sky, fog, hemisphere and sun) and `createSceneKit` (`core/scene-kit.js`: cached `matte` materials, `mesh`, and shared `box`/`round`/`facet` primitives; pass `flatShading: true` for faceted scenes). Override the shared defaults only for a documented visual reason.
+- List movable props with `createObjectInventory` (`core/object-inventory.js`): `add(id, object, {x, z, footprint, margin, overlap, snap, shadow})` registers the footprint, builds the drag target and serves one ground drop zone that resolves collisions. Use it for plain placeable props; bespoke drop rules (vegetable garden, farm) can stay local.
 - Keep local models with their scenes; share models only when reusable. Use the current geometry guidelines and measure actual rendering performance.
 - Use relative imports and module-relative asset URLs so PWA dependency checks can resolve the complete graph.
 

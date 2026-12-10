@@ -1,5 +1,5 @@
 {
-  "version": "e966349012f3d7d95c18cfdefe923f8b678de0940755de711df36fa2dca87183",
+  "version": "f4cf89b62341abff1e165c96dfe0efe9be458c3c718669dbd70cd41dfdf839ca",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "2fff0baf80ee3c3968bb6a6041ead4ae5f4590b88fa4f5dc916e19b1b3e42b6d"
+      "revision": "a1e5854092f3012952b18a9b1b5875984ea9617b02532f32574530abbe88a638"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -115,7 +115,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-decor.js",
-      "revision": "8f538477a70815a59ad5cebc7e782e9c616d32ce07db7dcf7eda2520cd1ade75"
+      "revision": "53a21a41cb4de42960a03e91a9975add9dcf04a97063c93aebee4d4741189eda"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-hive.js",
@@ -127,7 +127,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-play-props.js",
-      "revision": "3147ada1dc295d437dde3cc0dc1c1f2b318d9ef1f4b1801e5b87e357b42143b1"
+      "revision": "9df2ac29960060953abf3612072ca3f3334b424da9224e5c73eb4c5663ff0012"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-rabbit-pose.js",
@@ -179,7 +179,7 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-inventory.js",
-      "revision": "1b7857aed7fabeda200d5f065b73d444f2897062e2ed8a87f77d509998ff997c"
+      "revision": "a26afd11bdc2d7549f4c8793d8beff22af01aef2c2cf75c64031538483f10ff2"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-mechanics.js",
@@ -576,6 +576,10 @@
     {
       "path": "./core/object-distance.js",
       "revision": "6294a0ec6cba3966f38160ff15ba01d69530cf5e16cac451968ec64b44c5ee66"
+    },
+    {
+      "path": "./core/object-inventory.js",
+      "revision": "7bd93d4c270f6c60cfa84b50b8d64012911922a0e23ae005a5cda9ce6bfd4493"
     },
     {
       "path": "./core/object-placement.js",

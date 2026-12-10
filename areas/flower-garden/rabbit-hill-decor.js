@@ -1,10 +1,11 @@
 import {buildFlowerCluster} from '../../core/objects/vegetation.js';
 import { buildMeadowShrub } from '../../core/objects/vegetation.js';
 import { addGroup } from '../../core/geometry.js';
-import { createPlacedDragTarget } from '../../core/object-placement.js';
+import { createObjectInventory } from '../../core/object-inventory.js';
 
 export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,batchParts,constrainPosition,placement,playCue,reducedMotion}){
-  const props=[],watering=[];
+  const watering=[];
+  const inventory=createObjectInventory(THREE,{sceneId:'rabbit-hill',surface:terrainMesh,constrainPosition,placement,zoneId:'decor-ground'});
   const droplet=new THREE.Object3D();
   const waterDuration=1.8;
   const waterCue=[
@@ -15,10 +16,9 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
   function prop(id,x,z,margin,build,overlap=false){
     const root=addGroup(THREE,scene,id,x,ground(x,z),z);
     build(root);if(id!=='decor-rocks')batchParts(root);
-    const home=root.position.clone();
     const footprint=id==='picnic-set'?{halfX:1.28,halfZ:.88}:id.includes('pot')?.39:margin;
-    const target=overlap?{id,sceneId:'rabbit-hill',object:root,dragSurface:terrainMesh,constrainPosition:p=>constrainPosition(p,margin)}:createPlacedDragTarget({id,sceneId:'rabbit-hill',object:root,surface:terrainMesh,placement,constrain:constrainPosition,footprint,margin});
-    props.push({target,home,overlap});return root;
+    inventory.add(id,root,{footprint,margin,overlap,dropMargin:null});
+    return root;
   }
   const cyl=new THREE.CylinderGeometry(1,1,1,12),taper=new THREE.CylinderGeometry(1,.72,1,12);
   const cream=matte(0xffedca),pink=matte(0xe77883),wood=matte(0xb57b48),green=matte(0x529b49);
@@ -119,12 +119,10 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
   tapTargets.push({id:'lift-decor-rocks',sceneId:'rabbit-hill',object:rock,onTap(){
     if(!rock.visible||rockTime<4)return false;rockTime=0;poseRock();return true;
   }});
-  const dragTargets=props.map(p=>p.target);
-  return {tapTargets,dragTargets,dropZones:[{id:'decor-ground',sceneId:'rabbit-hill',object:terrainMesh,
-    accepts:t=>dragTargets.includes(t),
-    onDrop(t,hit){const prop=props.find(p=>p.target===t);const p=prop?.overlap?constrainPosition(hit.point.clone(),.65):placement.resolve(t.object,hit.point);if(!p)return false;t.object.position.copy(p);return true;}}],
+  const {dragTargets,dropZones}=inventory;
+  return {tapTargets,dragTargets,dropZones,
     captureState(){return {rockTime,water:watering.map(e=>e.time)};},
     restoreState(state){rockTime=state?.rockTime??4;poseRock();watering.forEach((e,i)=>{e.time=state?.water?.[i]??waterDuration;poseWater(e);});},
     update(dt){if(rockTime<4){rockTime=Math.min(4,rockTime+dt);poseRock();}else if(cover.position.x!==0)poseRock();for(const e of watering){if(e.time<waterDuration){e.time=Math.min(waterDuration,e.time+dt);poseWater(e);}}},
-    reset(){rockTime=4;poseRock();for(const p of props)p.target.object.position.copy(p.home);for(const e of watering){e.time=waterDuration;e.drops.visible=false;}}};
+    reset(){rockTime=4;poseRock();inventory.reset();for(const e of watering){e.time=waterDuration;e.drops.visible=false;}}};
 }
