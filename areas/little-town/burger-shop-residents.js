@@ -1,6 +1,7 @@
 import { createResidentEngine } from '../../core/room/resident-engine.js';
 import { createBurgerShopVisitors } from './burger-shop-visitors.js';
 import { seededRandom } from '../../core/random.js';
+import { createIdleVariations } from '../../core/humanoid/idle-variations.js';
 import { createBurgerShopPerson, staffRoles, visitorProfiles } from './burger-shop-people.js';
 import { burgerLayout } from './burger-shop-layout.js';
 
@@ -26,7 +27,9 @@ export function createBurgerShopResidents(THREE, { scene, template, placement, s
 
   const staff = staffRoles.map(role => ({ role, station: byId.get(role.station) }));
   const staffActors = staff.map(({ role, station }) => {
-    const person = createBurgerShopPerson(THREE, role, { reducedMotion, role });
+    // Own random stream per staff member and a longer pause than the default, so idling stays occasional.
+    const idle = createIdleVariations({ random: seededRandom(7100 + role.name.length * 31 + staffRoles.indexOf(role)), minGap: 7, maxGap: 14 });
+    const person = createBurgerShopPerson(THREE, role, { reducedMotion, role, idle });
     const first = sideSpots(station.footprint)[role.side[0]][0];
     const home = new THREE.Vector3(first[0], 0, first[1]).applyQuaternion(station.object.quaternion).add(station.object.position);
     const { maxHalfWidth, minZ, maxZ } = template.arena;

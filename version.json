@@ -1,5 +1,5 @@
 {
-  "version": "bb0da6d7cb142dcadbfb6a14a0d083ece5de422e2c9d01a772eb75bee306ab13",
+  "version": "43d9ee4e772150f503b000e3a302cebe06c1d8819a540e456a67dae1e63541a3",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "53a1b46c834424e7dfc334ec3aa2dc8ae487c112c736259543159c650263b394"
+      "revision": "e97984c67b1ea769e7fd3ac3cfad444e97cf45e37a65e4dd0eac95eda26b426d"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -423,7 +423,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-people.js",
-      "revision": "b80ed5de5cb654dc6e50e87b0efb86283d2ef3bcd29627d131e388da0b8f405a"
+      "revision": "23f3b5442f16f8121fd7111fdede6bbf28063695bed863fab4980f867f0d24a0"
     },
     {
       "path": "./areas/little-town/burger-shop-production.js",
@@ -431,7 +431,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-residents.js",
-      "revision": "735055c243d1f3c37a9bcb5656c971e711d5d91a5231acbe2e63e6ffaafddf99"
+      "revision": "874504a257fb38d0b7faad43d3544b683796ba4bf38eaff48201354816cf333c"
     },
     {
       "path": "./areas/little-town/burger-shop-scene.js",
@@ -716,6 +716,10 @@
     {
       "path": "./core/humanoid/headwear.js",
       "revision": "34825b72d5a77cb731b8d9e6e9ad240d90ef1f7edd389c185ee2071e301236de"
+    },
+    {
+      "path": "./core/humanoid/idle-variations.js",
+      "revision": "4d913fd30e607b5fc184d73b355951e78cf60dc54127ba6e4620f9e5da33c84c"
     },
     {
       "path": "./core/humanoid/ik.js",
