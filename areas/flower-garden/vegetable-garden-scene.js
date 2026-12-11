@@ -7,7 +7,7 @@ import {createInteractiveClouds} from '../../core/interactive-clouds.js';
 import {createEnvironmentClock,createInstancedWind} from '../../core/environment-animation.js';
 import {createWindBladeGeometry,buildMeadowShrub} from '../../core/objects/vegetation.js';
 import {createSoftShadows} from '../../core/soft-shadows.js';
-import {addVegetableGardenInventory,cartRoadX} from './vegetable-garden-inventory.js';
+import {addVegetableGardenInventory,cartRoadX,gardenLeftShift} from './vegetable-garden-inventory.js';
 import {createVegetableHarvest,addVegetablePlanting} from './vegetable-garden-harvest.js';
 import {createVegetableFarmer} from './vegetable-garden-farmer.js';
 import {addVegetableGardenActions} from './vegetable-garden-actions.js';
@@ -20,7 +20,7 @@ import {createHopTaps,createPulseTaps,createWaveTaps} from './rabbit-hill-tap-fx
 export const vegetableGround=(x,z)=>.25+Math.max(0,Math.abs(x)-21)*.035+
   Math.max(0,-z-16)*(.06+.025*Math.cos(x*.4));
 export const vegetablePathX=z=>.65*Math.sin(z*.43);
-export const vegetableCamera=Object.freeze({position:[0,6.8,10.5],target:[0,.8,-1]});
+export const vegetableCamera=Object.freeze({position:[-gardenLeftShift,6.8,10.5],target:[-gardenLeftShift,.8,-1]});
 
 export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reducedMotion,startSceneRide,playCue}={}){
   const sceneId='vegetable-garden';
@@ -35,7 +35,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   const template=createSceneTemplate({id:sceneId,title:'Vegetable Garden',renderScene:scene,
     ground:vegetableGround,preset:'wide-outdoor',position:vegetableCamera.position,target:vegetableCamera.target,
     framing:{verticalFov:55.9,minVerticalFov:55.9,fitNarrow:true,photoMagnification:1.2},
-    arena:{minZ:-14,maxZ:5.8,maxHalfWidth:24,perspectiveOriginZ:10.5,taper:1.32}});
+    arena:{minZ:-14,maxZ:5.8,maxHalfWidth:26,perspectiveOriginZ:10.5,taper:1.32}});
 
   // Winding sandy trail, with a lighter center and wider irregular edges.
   const vertices=[],indices=[],trailColors=[];
@@ -89,6 +89,9 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
     if(Math.abs(x-cartRoadX(z))<13)continue;
     mesh(round,matte(i%2?0x8ebc80:0xa1c88d),x,.1,z,7.8,height,6,hills);
   }
+  // Extra scenery for the widened left side, drawn from its own random stream so existing layout is unchanged.
+  const leftRandom=seededRandom(5106);
+  for(let i=0;i<2;i++)mesh(round,matte(i%2?0x8ebc80:0xa1c88d),-38-i*7.6,.1,-26-leftRandom()*6,7.8,3.5+leftRandom()*3,6,hills);
   batchParts(hills);
   const shrubs=addGroup(THREE,scene,'Vegetable Garden outer greenery');
   for(let i=0;i<24;i++){
@@ -96,6 +99,10 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
     const scale=.65+random()*.55;
     if(Math.abs(x-cartRoadX(z))<2.5)continue;
     buildMeadowShrub(shrubs,{mesh,matte,round,ground:vegetableGround,x,z,scale});
+  }
+  for(let i=0;i<5;i++){
+    const x=-28.5-i*2.25,z=-15-leftRandom()*4;
+    buildMeadowShrub(shrubs,{mesh,matte,round,ground:vegetableGround,x,z,scale:.65+leftRandom()*.55});
   }
   batchParts(shrubs);
   const stones=addGroup(THREE,scene,'Vegetable Garden edge stones'),shadows=[];
@@ -116,10 +123,10 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
 
   const clock=createEnvironmentClock(reducedMotion);
   const clouds=createInteractiveClouds(THREE,{scene,sceneId,mesh,matte,round,batchParts,clock,
-    positions:[[-10,4.2,-18],[0,3.8,-22],[10,4.2,-18]],bounds:[-19,19],idPrefix:'move-vegetable-cloud-'});
+    positions:[[-10,4.2,-18],[0,3.8,-22],[10,4.2,-18]],bounds:[-22,19],idPrefix:'move-vegetable-cloud-'});
   const blades=[];
-  for(let i=0;i<425;i++){
-    const x=-25+random()*50,z=-17+random()*23;
+  for(let i=0;i<470;i++){
+    const x=-28+random()*53,z=-17+random()*23;
     if(Math.abs(x-vegetablePathX(z))<1.18||Math.abs(z+15.4)<.75||Math.abs(x-cartRoadX(z))<1.7)continue;
     blades.push({x,z,y:vegetableGround(x,z),h:.11+random()*.16,phase:random()*Math.PI*2,lean:(random()-.5)*.24});
   }
