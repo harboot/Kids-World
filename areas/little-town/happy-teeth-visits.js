@@ -17,7 +17,7 @@ import { createSceneKit } from '../../core/scene-kit.js';
 // sends them in through the door one by one (a child sometimes with a parent), to a free seat on a
 // waiting bench. A picture bubble always floats over what must be tapped next (see Bubbles below): tap the
 // patient and they walk to a free exam chair; tap their doctor (chair rises, lamp on, the doctor looks); tap
-// the big tooth (the doctor brushes until it sparkles); tap the hand mirror (the patient holds it up and
+// the tooth brush on the cart (it flies to the big tooth and brushes until it sparkles; the plaque returns a few seconds later); tap the hand mirror (the patient holds it up and
 // smiles); tap the sticker dispenser and then one of the three big stickers (it sticks on the shirt front);
 // the patient pays at the reception desk and leaves through the door. Nothing here scores, penalises or
 // times the player, and there is no dragging.
@@ -372,6 +372,13 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
       entry.model.rotateZ(.12 * wiggle);
     }
   }
+  // A few seconds after the tooth sparkles the plaque comes back, ready for the next patient.
+  let dirtyIn = 0;
+  function updateDirty(dt) {
+    if (dirtyIn <= 0 || scrubbing()) return;
+    dirtyIn -= dt;
+    if (dirtyIn <= 0) for (const chair of chairs) chair.plaque?.dirty();
+  }
   const scrubbing = () => flow.visits.some(visit => visit.state === 'scrubbing');
 
   flow.subscribe(event => {
@@ -380,7 +387,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     if (event.type === 'call') startToChair(visit);
     else if (event.type === 'exam') openExam(chair);
     else if (event.type === 'brush') { if (!scrubbing()) chair.plaque?.dirty(); sendBrush(chair); }
-    else if (event.type === 'brush-done') { audio?.play('sparkle', chair.tooth.object); returnBrush(chair); chair.plaque?.set(1); chair.plaque?.sparkle(config.sparkleSeconds); }
+    else if (event.type === 'brush-done') { audio?.play('sparkle', chair.tooth.object); returnBrush(chair); chair.plaque?.set(1); chair.plaque?.sparkle(config.sparkleSeconds); dirtyIn = config.plaqueBackSeconds; }
     else if (event.type === 'mirror') sendMirror(visit, chair);
     else if (event.type === 'mirror-end') returnMirror(chair);
     else if (event.type === 'stick') sendSticker(visit.patient, event.picture);
@@ -430,26 +437,26 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   // Tools on the carts and dispenser are tapped only while they are the next step; their hit box is on only then.
   const items = furniture.items;
   const firstIn = state => flow.visits.filter(visit => visit.state === state).sort((a, b) => a.id - b.id)[0];
+  const chairOfItem = item => chairs.find(chair => `tool-table-${chair.id.slice(-1)}` === item.host);
   const relevant = {
     mirror: item => flow.onChair(chairs.find(chair => `tool-table-${chair.id.slice(-1)}` === item.host)?.id)?.state === 'mirror',
     sticker: () => !!firstIn('choosing'),
-    toothbrush: () => false,
+    toothbrush: item => { const chair = chairOfItem(item); return !!chair && !scrubbing() && flow.onChair(chair.id)?.state === 'brush'; },
   };
   for (const item of items) {
     const { target } = item;
     target.enabled = () => relevant[item.kind](item);
     target.onTap = () => {
       if (item.kind === 'mirror') flow.showMirror(flow.onChair(chairs.find(chair => `tool-table-${chair.id.slice(-1)}` === item.host).id).id);
+      else if (item.kind === 'toothbrush') { const chair = chairOfItem(item); if (chair && relevant.toothbrush(item)) { chair.plaque?.dirty(); flow.startBrush(chair.id); } }
       else if (item.kind === 'sticker') flow.stick(firstIn('choosing')?.id, item.data.picture);
     };
   }
   // Taps on the big teeth (the doctor brushes) and on the sticker dispenser (the three stickers appear).
   function use(station) {
     if (station.id === 'tooth-model') {
-      // One tooth for both chairs: the first waiting patient is brushed; if one is being brushed, wait for them.
-      const next = scrubbing() ? null : chairs.find(entry => flow.onChair(entry.id)?.state === 'brush');
-      if (next) { next.plaque?.dirty(); flow.startBrush(next.id); }
-      else if (!scrubbing() && !chairs.some(entry => flow.onChair(entry.id)?.state === 'brush')) furniture.toggleToothGlow();
+      // The big tooth is not a game step (the tooth brush on the cart is); outside a brushing it only lights up.
+      if (!scrubbing() && !chairs.some(entry => flow.onChair(entry.id)?.state === 'brush')) furniture.toggleToothGlow();
       return true;
     }
     if (station.id === 'sticker-dispenser') { const visit = firstIn('sticker'); if (visit) flow.openStickers(visit.id); return true; }
@@ -523,7 +530,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
         item.scaleNow = reducedMotion() ? goal : (item.scaleNow ?? 1) + (goal - (item.scaleNow ?? 1)) * Math.min(1, dt * 5);
         item.group.scale.setScalar(item.scaleNow);
       }
-      item.proxy.visible = item.kind !== 'toothbrush' && relevant[item.kind](item);
+      item.proxy.visible = relevant[item.kind](item);
     }
   }
 
@@ -556,6 +563,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
       if (visit.state === 'lowering' && furniture.chairLift(visit.chair) < .02) depart(visit, { pay: true });
     }
     updateScrub(dt);
+    updateDirty(dt);
     const scrubVisit = flow.visits.find(visit => visit.state === 'scrubbing');
     if (scrubVisit) chairOf(scrubVisit.chair)?.plaque?.set(scrubVisit.progress);
     carry.update(dt);
@@ -576,6 +584,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   }
   function reset() {
     flow.reset();
+    dirtyIn = 0;
     for (const visitor of visitors) {
       if (visitor.walk) placement.register(visitor.actor.root, visitor.actor.radius);
       removeSticker(visitor);

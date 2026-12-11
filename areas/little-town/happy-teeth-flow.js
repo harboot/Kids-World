@@ -11,7 +11,7 @@
 //   -> call(id, chair)  'to-chair' (the patient walks to the exam chair)
 //   -> inChair(id)      'chair-wait' (bubble: tooth, tap the doctor)
 //   -> startExam(chair) 'exam' for `examSeconds` (chair up, lamp on, doctor looks)
-//   -> 'brush' (tap the big tooth) -> startBrush(chair) 'scrubbing' for `brushSeconds`, `progress` fills 0..1
+//   -> 'brush' (tap the tooth brush on the cart) -> startBrush(chair) 'scrubbing' for `brushSeconds`, `progress` fills 0..1
 //   -> 'mirror' (tap the hand mirror) -> showMirror(id) 'mirroring' for `mirrorSeconds`
 //   -> 'sticker' (tap the sticker dispenser) -> openStickers(id) 'choosing' (tap one of 3 stickers)
 //   -> stick(id, picture) 'done' for `finishSeconds`
@@ -88,7 +88,7 @@ export function createClinicFlow({
       emit({ type: 'exam', visit });
       return true;
     },
-    // Tap on the big tooth of a chair whose patient is ready: the doctor brushes until it sparkles.
+    // Tap on the tooth brush of a chair whose patient is ready: the doctor brushes until it sparkles.
     startBrush(chair) {
       const visit = onChair(chair);
       if (visit?.state !== 'brush') return false;

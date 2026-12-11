@@ -1,5 +1,5 @@
 {
-  "version": "9732e6a90da3294701d121c931c01f7b75ecba4f8063c15f3b56ed39fde82818",
+  "version": "785795b87edc1bc7315b093687033324b8ab60b760e0b95adbd1048847e461e9",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "8a874e94f17cf86734935caa51eb66976b859ae10559ff1265a629ff53cea53c"
+      "revision": "b7d2d897a5c1c226ac6e5b6bf7e92db8344f555f61cf2cc1fd55c004f2f51dcd"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -527,7 +527,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-config.js",
-      "revision": "281cba85302810c7fc5967c648ebadfd6a0c64fe3ca1ef56534b1df20c56c3d9"
+      "revision": "00b35fa41357f3951f14d597a49a66b04e8b466c55213d4245784bde032bcaa8"
     },
     {
       "path": "./areas/little-town/happy-teeth-decor.js",
@@ -535,7 +535,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-flow.js",
-      "revision": "87f2b8c74b4e8fd1f6b3b0ac218f819dd1f74b13a110d00b04a89398cf7474db"
+      "revision": "3f6d5117f296594631c8f6bbce4cd6b7f8eef8cfba2818684e82afcaa38474ce"
     },
     {
       "path": "./areas/little-town/happy-teeth-furniture.js",
@@ -543,7 +543,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-guide.js",
-      "revision": "84ae9ee672ab9576175e70e674415b9b42cc7c7fd77008ec8fb9720537e7ba61"
+      "revision": "83261fb1ac669a1b8d34a35e1b2b9516a8eb604199402302bd48dc41a60086a3"
     },
     {
       "path": "./areas/little-town/happy-teeth-items.js",
@@ -575,11 +575,11 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-visits.js",
-      "revision": "e3f946f5d10ae4d97140f1e53dce72a3eb5c1b23400d801557156ae2a354747c"
+      "revision": "f859089bbd74de5a7c7cef926cc6b631198777ea78481599ae24358c2f170c6e"
     },
     {
       "path": "./areas/little-town/happy-teeth-walls.js",
-      "revision": "94c617eaf1d8e08ffe930b96d2c2060dc515961a2662491da4dad69b86b77011"
+      "revision": "f0ca5f56d891fa7ee3a0a5f38b50cc1d8b0d057ec1df29bc5d317bd56747536f"
     },
     {
       "path": "./areas/little-town/index.js",
