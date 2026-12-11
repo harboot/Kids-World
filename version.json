@@ -1,5 +1,5 @@
 {
-  "version": "36aef3823c0fc36f953afb2431118ca3b9e39c06968a05a1fbd59429121013da",
+  "version": "9ace5060d29acf63663b98c019c00cc5069cc5f2d80d8f08e771cfc2ea5500e4",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b9a37218d3e305f55adff6be26fe51e2f44332fa3957404cb40adab8cc1d8ddc"
+      "revision": "4b309ed37b3e5ae8b30fa19cbb65bbf0aa92c7ae31b34e1eb06e15e2a2970f4a"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -623,7 +623,7 @@
     },
     {
       "path": "./areas/little-town/laundry-audio.js",
-      "revision": "5cb140d6b303025f5fa15da14e0fd8470936c9895622ae722f54db8831322e3b"
+      "revision": "b5c654274793095b62a59c0f6f480ba288ebf02b2168b9e157d4baf7e412afdd"
     },
     {
       "path": "./areas/little-town/laundry-bubbles.js",
@@ -632,6 +632,10 @@
     {
       "path": "./areas/little-town/laundry-config.js",
       "revision": "1e84fc4f02f7df54f08a529a4990af9d4e830b595288f608748def51cd90d1cd"
+    },
+    {
+      "path": "./areas/little-town/laundry-decor-taps.js",
+      "revision": "1e1d7d941421f34161b4e5051080d0a5efb438220f21267155c384cfdb4bd0e3"
     },
     {
       "path": "./areas/little-town/laundry-decor.js",
@@ -643,7 +647,7 @@
     },
     {
       "path": "./areas/little-town/laundry-furniture.js",
-      "revision": "de34de726fa38947082ad233765e3ac0299e83acebb0c6f062740ee9a48c2eac"
+      "revision": "eab69858301a34b77f7529d0cae8820ffeface94682c32eefe6824b5bc3ac5fa"
     },
     {
       "path": "./areas/little-town/laundry-guide.js",
@@ -655,7 +659,7 @@
     },
     {
       "path": "./areas/little-town/laundry-models.js",
-      "revision": "46a15ce65efc71ee913fd632faa9cf4c63496706cdbcb3d73a767f12424e0f96"
+      "revision": "8f0092472327d37a64c5f3ee3cf4a90aee793f95c89aa1852a15c12ae73480c7"
     },
     {
       "path": "./areas/little-town/laundry-people.js",
@@ -679,7 +683,7 @@
     },
     {
       "path": "./areas/little-town/laundry-visits.js",
-      "revision": "8b4ed90e1dac5d3ca2a068b143b7f63d599bd99585b350be199cf13b7d032091"
+      "revision": "058e3aa1028a76bb6dd140fa3687cb45de8f5bbb62861562a747f9b133fd0705"
     },
     {
       "path": "./areas/little-town/laundry-walls.js",
