@@ -1,5 +1,5 @@
 {
-  "version": "07d052e581d67d25bdd9f3e3366be06f8b655f8a3a912928ee18618b3a8eab6b",
+  "version": "602abc090280304fe987b59279c8fb9a6f99a1b9ad38d1807bc9522c9b4d4c4d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "f61fdedddad348acf6952f01b1d6bc2898fc4d818721e0b8dd7399891c7d1673"
+      "revision": "0a738cebee8a9bc7362d23373b95cbff59a850bb8e51f117874bd9372b353eb6"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -475,7 +475,7 @@
     },
     {
       "path": "./areas/little-town/family-massage-guide.js",
-      "revision": "3c69ff32b3b5584c42c0a876691b27a0d90fc59f3e56ee294d2016539e783706"
+      "revision": "2d47974c51d29ea5cf3cffbbee262e79319c7aea41800b9b2986d800cd8ff35c"
     },
     {
       "path": "./areas/little-town/family-massage-layout.js",
