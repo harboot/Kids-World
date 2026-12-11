@@ -1,5 +1,5 @@
 {
-  "version": "3a71e9a1ef07c2749a9f29d9d13af2ac8cd6f3d53f3943ad7960522f6c0879a4",
+  "version": "f7f854679bf4d200e5e8ba67b592b450b6682242bc766c64260df1399e5444c5",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "3d5164616e5dc89fd0399e04e7750b2af7c93e7cdc07a6bd3a6e7176b56dbeb3"
+      "revision": "bcedbaa3b55efcbf01f2ddbb5adaaa63517f7ea86a252d72a65e1b7a01c7a3cd"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -163,7 +163,7 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-inventory.js",
-      "revision": "637572885539c826450280efbeeaa56af7ca65f92bf312c6677396ada05e197e"
+      "revision": "d4e58378f42bcb0691108a7404ed4bd26ca18ec6361fe6f15f64a5021e95ee5e"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-models.js",
