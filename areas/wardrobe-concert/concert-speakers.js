@@ -1,6 +1,6 @@
 import { createGroundPlacement, createObjectPlacement, createPlacedDragTarget } from '../../core/object-placement.js';
 
-const floor = -.39;
+const floor = -.9;
 const footprint = { halfX: .30, halfZ: .23 };
 const accents = [0xb899e2, 0xc482a4, 0x7d9ed3, 0x83b8cd];
 
