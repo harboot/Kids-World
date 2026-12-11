@@ -5,7 +5,6 @@ import { createShopRoom, shopLayout, shopWallArea, wallPlanes } from './shop-roo
 
 const palettes = {
   'happy-teeth': { wall: [0xcfe6ee, 0xe8f2f4], floor: [0xe6dccb, 0xdcd1bd] },
-  'family-massage': { wall: [0xdbd3b8, 0xe9e0c8], floor: [0xd2b48c, 0xc9aa82] },
   'cafe-cake': { wall: [0xf3d9c3, 0xe9c7a8], floor: [0xd9b08a, 0xcfa57f] },
 };
 
