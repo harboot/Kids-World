@@ -159,15 +159,12 @@ test('state round-trips and bad state falls back to a closed shop', () => {
 
 test('composes with the scene lifecycle and the hand guide', () => {
   const v = ready();
-  const guide = createHandGuide({ source: () => v.nextAction(), delay: 4 });
+  const guide = createHandGuide({ source: () => v.nextAction() });
   const life = composeLifecycle({ visit: v, guide });
-  assert.equal(guide.update(3.9), null);
-  assert.deepEqual(guide.update(.2), { kind: 'sign', to: 'open' });
-  guide.notify();
-  assert.equal(guide.hint, null);
-  assert.equal(guide.update(1), null);
+  assert.deepEqual(guide.update(0), { kind: 'sign', to: 'open' }, 'no idle delay');
+  assert.deepEqual(guide.update(.1), { kind: 'sign', to: 'open' }, 'stays while valid');
   v.open(); v.complete('walk-in');
-  guide.update(4);
+  guide.update(0);
   assert.equal(guide.hint.target, 'visitor');
   const saved = life.captureState();
   life.reset();
@@ -178,11 +175,15 @@ test('composes with the scene lifecycle and the hand guide', () => {
 
 test('hand guide can be disabled and validates options', () => {
   let on = false;
-  const guide = createHandGuide({ source: () => ({ kind: 'x' }), delay: 1, enabled: () => on });
+  const guide = createHandGuide({ source: () => ({ kind: 'x' }), enabled: () => on });
   assert.equal(guide.update(5), null);
   on = true;
-  assert.equal(guide.update(1).kind, 'x');
+  assert.equal(guide.update(0).kind, 'x');
   guide.restoreState({ idle: 'bad' });
   assert.equal(guide.hint, null);
   assert.throws(() => createHandGuide({ delay: 1 }), TypeError);
+  const t = { id: 'a' }, once = createHandGuide({ sources: () => [{ target: t }] });
+  assert.equal(once.update(0).target, t);
+  once.tapped(t);
+  assert.equal(once.update(5), null, 'hidden once tapped, even while still valid');
 });

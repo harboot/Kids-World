@@ -17,9 +17,9 @@ test('only one unclicked visible target receives a guide; real clicks persist on
   const engine=createTutorialEngine({hand,requestFrame:fn=>{callback=fn;return 1;},cancelFrame:()=>{},reducedMotion:()=>false});
   const targets=[{id:'hidden',visible:false},{id:'first',visible:true},{id:'second',visible:true}];
   const scene={tapGuide:true,tapTargets:targets},guide=createTapGuide({hand,engine,now:()=>time,enabled:()=>allowed,project:t=>t.visible?{x:t.id==='first'?40:80,y:50}:null});
-  guide.mount(scene);guide.hint();time=TAP_GUIDE_PAUSE_MS;guide.hint();callback(time);assert.equal(hand.style.left,'40px');
+  guide.mount(scene);guide.hint();assert.equal(TAP_GUIDE_PAUSE_MS,0);callback(time);assert.equal(hand.style.left,'40px');
   guide.hint();assert.equal(hand.style.left,'40px');
-  guide.mark(targets[1]);assert.equal(hand.hidden,true);time+=TAP_GUIDE_PAUSE_MS-1;guide.hint();assert.equal(hand.hidden,true);time++;guide.hint();callback(time);assert.equal(hand.style.left,'80px');
+  guide.mark(targets[1]);assert.equal(hand.hidden,true);guide.hint();callback(time);assert.equal(hand.style.left,'80px');
   allowed=false;guide.hint();assert.equal(hand.hidden,true);
   allowed=true;guide.mark(targets[2]);markSceneIntroCompleted(scene);
   const state=captureSceneState(scene),revisit={tapGuide:true,tapTargets:targets};restoreSceneState(revisit,state);
