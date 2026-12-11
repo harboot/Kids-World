@@ -36,3 +36,16 @@ test("Bear's Tree Home box holds 19 items, snaps fences and keeps the house clea
   assert.ok(zone.onDrop(hive, { point: new THREE.Vector3(0, 0, -7) }));
   assert.ok(Math.hypot(hive.object.position.x, hive.object.position.z + 8.6) > 1.5 || Math.abs(hive.object.position.x) > 3);
 });
+
+test("Bruno and Mimi roam the yard inside its bounds and react to taps", () => {
+  const result = createBearsTreeHomeScene({ THREE });
+  const bruno = result.scene.getObjectByName('Bruno the Bear'), mimi = result.scene.getObjectByName('Mimi the Bunny');
+  let moved = 0, last = bruno.position.clone();
+  for (let i = 0; i < 60 * 40; i++) {
+    result.update(1 / 60);
+    for (const o of [bruno, mimi]) assert.ok(Number.isFinite(o.position.x) && o.position.z > -6.2 && o.position.z < 4.2);
+    moved += bruno.position.distanceTo(last); last.copy(bruno.position);
+  }
+  assert.ok(moved > 3);
+  assert.ok(result.tapTargets.every(t => t.onTap() === true));
+});
