@@ -116,8 +116,8 @@ test('new grouped objects animate and fisherman faces pond until greeted',()=>{
   const fisherman=get(r,'pond-fisherman'),idle=fisherman.rotation.y;
   assert.equal(idle,Math.PI/2);
   for(const id of ['turtle','boat','lily-1','fisherman'])assert.equal(tap(r,'tap-pond-'+id),true,id);
-  assert.equal(tap(r,'tap-pond-koi'),false);
-  assert.equal(r.tapTargets.find(t=>t.id==='duck-pond-water').onTap({hit:{point:V(3,-1)}}),true);
+  assert.equal(tap(r,'tap-pond-koi'),true);
+  r.tapTargets.find(t=>t.id==='duck-pond-water').onTap({hit:{point:V(3,-1)}});
   tick(r,.65);
   assert.ok(limbs.scale.x<.3);
   assert.ok(fish[0].position.y>.05&&fish[1].position.y>.05&&fish[2].position.y===0);
@@ -148,7 +148,6 @@ test('dragonfly perches before and after timed flight; koi circle slowly; fisher
 test('water click makes koi jump in overlapping succession without moving the group',()=>{
   const r=make(),koi=get(r,'pond-koi'),origin=koi.position.clone(),goal=V(3,-1);
   const waterTap=r.tapTargets.find(t=>t.id==='duck-pond-water');
-  assert.equal(tap(r,'tap-pond-koi'),false);
   assert.equal(waterTap.onTap({hit:{point:goal}}),true);
   tick(r,.65);
   assert.ok(koi.position.equals(origin));
@@ -202,4 +201,16 @@ test('second turtle retracts independently and resets',()=>{
   assert.ok(tap(r,'tap-pond-turtle-2'));r.update(.5);
   assert.ok(second.scale.x<1);assert.equal(first.scale.x,1);
   r.reset();assert.equal(second.scale.x,1);
+});
+
+test('bridge tap shakes the deck, panics nearby animals, then calms down; trees sway; food bowl has a big tap area',()=>{
+  const r=make(),bridge=get(r,'pond-bridge'),fisher=get(r,'pond-fisherman'),home=fisher.position.y;
+  assert.equal(tap(r,'tap-pond-bridge'),true);tick(r,.5);
+  assert.ok(Math.abs(bridge.rotation.z)>0||Math.abs(bridge.position.y)>0);
+  assert.equal(tap(r,'tap-pond-bridge'),false);
+  tick(r,4);assert.equal(bridge.rotation.z,0);assert.equal(bridge.position.y,0);assert.equal(fisher.position.y,home);
+  assert.equal(tap(r,'sway-pond-tree-0'),true);assert.equal(tap(r,'sway-pond-movable-tree-1'),true);
+  tick(r,.4);tick(r,3);
+  const food=r.tapTargets.find(t=>t.id==='tap-pond-food-0');
+  assert.equal(food.object.name,'Duck food supply');assert.ok(food.object.getObjectByName('Duck food tap area'));
 });

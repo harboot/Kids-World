@@ -14,30 +14,30 @@ function collect(effects){
 }
 
 // One-shot effect: tap plays pose(t) for `duration`, then returns to pose(0).
-function oneShot(id,object,duration,pose,{silent=true,onStart}={}){
+function oneShot(id,object,duration,pose,{silent=true,onStart,sceneId='rabbit-hill'}={}){
   const seq=createInteractionSequence({duration,available:()=>object.visible});
   return {
-    target:{id,sceneId:'rabbit-hill',object,silent,onTap(){if(!seq.start())return false;onStart?.();pose(seq.time);return true;}},
+    target:{id,sceneId,object,silent,onTap(){if(!seq.start())return false;onStart?.();pose(seq.time);return true;}},
     update(dt){if(seq.active){seq.update(dt);pose(seq.time);}},
     capture:()=>seq.captureState(),restore(v){seq.restoreState(v);pose(seq.time);},reset(){seq.reset();pose(0);},
   };
 }
 
 // Two-state effect: each tap flips the target; progress eases between 0 and 1 and may be reversed midway.
-function toggle(id,object,duration,pose,{silent=true,onTap}={}){
+function toggle(id,object,duration,pose,{silent=true,onTap,sceneId='rabbit-hill'}={}){
   let p=0,goal=0;
   return {
-    target:{id,sceneId:'rabbit-hill',object,silent,onTap(){if(!object.visible)return false;goal=goal?0:1;onTap?.(goal);return true;}},
+    target:{id,sceneId,object,silent,onTap(){if(!object.visible)return false;goal=goal?0:1;onTap?.(goal);return true;}},
     update(dt){if(p!==goal){p=advanceProgress(p,dt,duration,goal>p?1:-1);if(Math.abs(p-goal)<1e-6)p=goal;pose(smoothStep(p));}},
     capture:()=>({p,goal}),restore(s){p=s?.p??0;goal=s?.goal??0;pose(smoothStep(p));},reset(){p=0;goal=0;pose(0);},
   };
 }
 
 // Grow to `peak` times the size, hold briefly, shrink back.
-export function createGrowTaps(list,peak=2){
+export function createGrowTaps(list,peak=2,sceneId='rabbit-hill'){
   return collect(list.map(({id,object})=>oneShot(id,object,2.6,t=>{
     object.scale.setScalar(1+(peak-1)*smoothStep(actionEnvelope(t,2.6,.9,.9)));
-  })));
+  },{sceneId})));
 }
 
 // Tap lifts the stems (tall); tap again lowers them. `stems` is [{stem,head,h}] per flower.
@@ -49,7 +49,7 @@ export function createStemTaps(list,tall=2.3){
 }
 
 // Rainbow recolour of a batched fence: instance colours are eased between their own base and a rainbow.
-export function createRainbowTaps(THREE,list){
+export function createRainbowTaps(THREE,list,sceneId='rabbit-hill'){
   const rainbow=new THREE.Color(),mix=new THREE.Color(),m=new THREE.Matrix4();
   const records=list.map(({id,object})=>{
     const batches=[];
@@ -72,14 +72,21 @@ export function createRainbowTaps(THREE,list){
       }
       n.instanceColor.needsUpdate=true;
     }
-  })));
+  },{sceneId})));
 }
 
 // Sway: trees and similar upright props shake side to side around their base.
-export function createSwayTaps(list,{reducedMotion,duration=1.6}={}){
+export function createSwayTaps(list,{reducedMotion,duration=1.6,sceneId='rabbit-hill'}={}){
   return collect(list.map(({id,object,amp=.06})=>oneShot(id,object,duration,t=>{
     object.rotation.z=reducedMotion?.()?0:shakeAngle(t,17,amp,Math.min(1,t/.08)*(1-t/duration));
-  },{silent:false})));
+  },{silent:false,sceneId})));
+}
+
+// Pulse: a soft vertical squash-and-stretch bounce around the object's origin (for large batched borders).
+export function createPulseTaps(list,{reducedMotion,duration=1.1,sceneId='rabbit-hill',amp=.12}={}){
+  return collect(list.map(({id,object})=>oneShot(id,object,duration,t=>{
+    object.scale.y=1+(reducedMotion?.()?amp/3:amp)*shakeAngle(t,11,1,Math.min(1,t/.1)*(1-t/duration));
+  },{silent:false,sceneId})));
 }
 
 // Picnic: items rise slowly, hang in the air for `hold` seconds, then drop with gravity and a small bounce.

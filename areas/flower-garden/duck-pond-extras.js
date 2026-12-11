@@ -35,6 +35,14 @@ export function addPondExtras(THREE,{scene,mesh,matte,round,box,facet=round,batc
     times[1]=koiSequence.time;return true;
   }
   const roots=[turtle,koi,boat,turtle2];
+  // Bridge earthquake: nearby turtles hide, koi jump and the boat rocks.
+  function scare(center,radius){
+    roots.forEach((root,i)=>{
+      if(!root.visible||Math.hypot(root.position.x-center.x,root.position.z-center.z)>radius)return;
+      if(i===1){onWaterTap();return;}
+      if(!times[i]){times[i]=.001;if(i===2)emit(root);}
+    });
+  }
   function emit(root){ripples?.emit(root.position.x,root.position.z,{radius:.7,duration:1.1,strength:.55});}
   function pose(){
     const t=times[0],retract=t?actionEnvelope(t,2.4,1/3,.5):0;
@@ -55,8 +63,8 @@ export function addPondExtras(THREE,{scene,mesh,matte,round,box,facet=round,batc
     body.rotation.x=.12*k*Math.cos(times[2]*7);body.position.y=-.19*k;
   }
   pose();
-  return {onWaterTap,tapTargets:roots.map((root,i)=>({id:['tap-pond-turtle','tap-pond-koi','tap-pond-boat','tap-pond-turtle-2'][i],sceneId:'duck-pond',object:root,active:i!==1,onTap(){
-    if(!root.visible||i===1)return false;times[i]=.001;if(i===2)emit(root);return true;
+  return {onWaterTap,scare,tapTargets:roots.map((root,i)=>({id:['tap-pond-turtle','tap-pond-koi','tap-pond-boat','tap-pond-turtle-2'][i],sceneId:'duck-pond',object:root,onTap(){
+    if(!root.visible)return false;if(i===1)return onWaterTap();times[i]=.001;if(i===2)emit(root);return true;
   }})),update(dt){
     if(!reducedMotion())clock+=dt;
     times=times.map((t,i)=>i===1?t:t&&t+dt<[2.4,jumpEnd,1.8,2.4][i]?t+dt:0);

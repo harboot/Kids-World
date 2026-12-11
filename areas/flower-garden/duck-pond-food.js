@@ -23,6 +23,9 @@ export function createDuckFood(THREE,{scene,mesh,box,round,facet,matte,batchPart
     return portion(scene,x+tray.position.x,tray.position.y+.25,tray.position.z,'Duck grain portion '+(i+1));
   });
   batchParts(tray);
+  // Invisible, enlarged tap area covering the whole tray and bowl (the grain alone is too small to hit).
+  const hit=mesh(box,new THREE.MeshBasicMaterial({visible:false}),0,.5,0,1.7,1,1.3,tray);
+  hit.name='Duck food tap area';
   surfacePlacement.collision.register(tray,{halfX:.40,halfZ:.34});
   const spawner=createObjectSpawner(sources,{delay:0});
   const dropped=portion(scene,0,water.height+.026,0,'Floating duck food');
