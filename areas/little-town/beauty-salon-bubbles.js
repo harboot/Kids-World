@@ -4,7 +4,7 @@ import { accessoryColors } from './beauty-salon-items.js';
 
 // Pictures for the speech bubbles over whatever must be tapped next (the bubble itself is the Burger Shop's, see
 // createServiceProps): the three hairstyle accessories (`ribbon`, `clip`, `band`: over a waiting customer they say
-// which style is wished, over the rack they say what to tap), a water drop with foam (tap the hairdresser: wash),
+// which style is wished), a water drop with foam (tap the hairdresser: wash),
 // a comb (comb trolley) and a hand mirror (swivel chair). They stand upright facing +Z; the bubble fits whatever size.
 const cache = new WeakMap();
 const modelsOf = (THREE, kit) => { if (!cache.has(kit)) cache.set(kit, createSalonModels(THREE, kit)); return cache.get(kit); };
