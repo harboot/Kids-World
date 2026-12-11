@@ -4,7 +4,7 @@ import { createTutorialEngine, rectCenter } from './tutorial.js';
 /** A single real 3D drag proxy in the active scene; the queued root stays hidden until accepted. */
 export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,guideEnabled=()=>true,onAccepted=()=>{}}){
   const box=game.querySelector('#object-queue'),preview=game.querySelector('#object-queue-preview'),
-    hand=game.querySelector('#object-queue-hand'),floating=game.querySelector('#object-queue-drag-preview');
+    hand=game.querySelector('#object-queue-hand'),skip=game.querySelector('#object-queue-skip'),floating=game.querySelector('#object-queue-drag-preview');
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),guidePoint=new THREE.Vector3(),listeners=new AbortController();
   const opts={signal:listeners.signal},queues=new WeakMap();
   const tutorial=createTutorialEngine({hand});
@@ -24,7 +24,7 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,gu
   }
   function show(item){
     cancel();view.cancelObjectPreview();
-    box.hidden=!item;preview.width=1;preview.height=1;
+    box.hidden=!item;if(skip)skip.hidden=!item;preview.width=1;preview.height=1;
     if(!item)return;
     const name = item.object.name || 'next object';
     box.setAttribute('aria-label', 'Drag ' + name + (item.wallMount ? ' to its wall mount' : ' to the play area'));
@@ -112,6 +112,12 @@ export function createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled,gu
       enabled:()=>enabled()&&guideEnabled()&&!press,completed:()=>queue?.current!==item,
     });
   }
+  // SKIP: place every remaining box item in the scene's assembled layout (same as the test view / introduction).
+  skip?.addEventListener('click',()=>{
+    if(!queue?.current||!enabled()||press)return;
+    tutorial.cancel();
+    if(queue.placeAll()>0)view.invalidate();
+  },opts);
   box.addEventListener('pointerdown',event=>{
     if(!queue?.current||!enabled()||press||event.button!==0||event.isPrimary===false)return;
     if(preview.width<=1)return;
