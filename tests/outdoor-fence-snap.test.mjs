@@ -49,3 +49,18 @@ test("Bruno and Mimi roam the yard inside its bounds and react to taps", () => {
   assert.ok(moved > 3);
   assert.ok(result.tapTargets.every(t => t.onTap() === true));
 });
+
+test("Bear's Tree Home taps play and the door lets Bruno in and out", () => {
+  const result = createBearsTreeHomeScene({ THREE });
+  const run = seconds => { for (let i = 0; i < seconds * 60; i++) result.update(1 / 60); };
+  const bruno = result.scene.getObjectByName('Bruno the Bear');
+  for (let round = 0; round < 2; round++) { for (const t of result.tapTargets) t.onTap(); run(4); }
+  assert.ok(result.tapTargets.length >= 20);
+  const door = result.tapTargets.find(t => t.id === 'tap-door');
+  run(8);
+  if (!bruno.visible) run(6);
+  door.onTap(); run(20);
+  assert.equal(door.onTap(), true);
+  run(10);
+  assert.equal(bruno.visible, true);
+});

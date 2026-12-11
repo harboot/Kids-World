@@ -10,6 +10,7 @@ import { buildMeadowFlower, buildMeadowShrub } from '../../core/objects/vegetati
 import { buildBearsTreeHomeTerrain, addBearsTreeHomePath } from './bears-tree-home-terrain.js';
 import { addBearsTreeHomeInventory } from './bears-tree-home-inventory.js';
 import { createYardActors } from './bears-tree-home-actors.js';
+import { createYardTaps } from './bears-tree-home-taps.js';
 
 // Scene 1 of Imagination: a bear's wooden house built into a giant tree, with a yard to arrange.
 export function createBearsTreeHomeScene({ THREE, scene = new THREE.Scene(), reducedMotion, playCue }) {
@@ -48,16 +49,17 @@ export function createBearsTreeHomeScene({ THREE, scene = new THREE.Scene(), red
   batchParts(scenery);
 
   const actors = createYardActors(THREE, { scene, kit, ground, template, yard, reducedMotion });
+  const taps = createYardTaps(THREE, { scene, kit, ground, house, yard, actors, playCue, reducedMotion });
   const shadows = createSoftShadows(THREE, { scene, ground, name: "Bear's Tree Home shadows", objects: [
     { object: house, rx: 3.4, rz: 2.3, dx: .5, dz: -.2 }, ...inventory.shadows,
     { object: actors.bruno.root, rx: .6, rz: .5 }, { object: actors.mimi.root, rx: .5, rz: .4 },
   ] });
-  const tapTargets = [...actors.tapTargets];
+  const tapTargets = [...actors.tapTargets, ...taps.tapTargets];
   return template.complete({
     tapTargets, dragTargets: inventory.dragTargets, dropZones: inventory.dropZones,
     inventory: { order: inventory.order, surface: terrainMesh }, tapGuide: true,
-    update(dt) { actors.update(dt); shadows.update(); },
-    reset() { inventory.reset(); actors.reset(); shadows.update(); },
-    captureState() { return {}; }, restoreState() { shadows.update(); },
+    update(dt) { actors.update(dt); taps.update(dt); shadows.update(); },
+    reset() { inventory.reset(); actors.reset(); taps.reset(); shadows.update(); },
+    captureState() { return { taps: taps.captureState() }; }, restoreState(state) { taps.restoreState(state?.taps); shadows.update(); },
   });
 }
