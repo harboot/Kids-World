@@ -55,6 +55,7 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
     if (!navigator.clear(actor, goal.x, goal.z, true)) return false;
     if (Math.hypot(goal.x - actor.root.position.x, goal.z - actor.root.position.z) < 0.48) return false;
     if (!motion.routeTo(actor, goal, { exact: true, dynamic: true })) return false;
+    if (actor.goal !== goal) actor.replans = 0;
     actor.goal = goal;
     actor.blocked = 0;
     return true;
@@ -75,7 +76,9 @@ export function createResidentEngine(THREE, { scene, template, placement, actors
         stop(actor, 4 + actors.indexOf(actor) * 1.5);
       } else if (actor.blocked > 0.22) {
         const goal = actor.goal;
-        if (!plan(actor, goal)) { stop(actor, 2); passThrough(actor, goal); }
+        // A second blocked replan on the same leg means the gap is too narrow: go straight through (latched until arrival).
+        actor.replans = (actor.replans ?? 0) + 1;
+        if (actor.replans > 1 || !plan(actor, goal)) { actor.replans = 0; stop(actor, 2); passThrough(actor, goal); }
       }
       return;
     }
