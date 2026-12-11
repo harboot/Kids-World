@@ -1,5 +1,5 @@
 {
-  "version": "9ace5060d29acf63663b98c019c00cc5069cc5f2d80d8f08e771cfc2ea5500e4",
+  "version": "ecb18f4f71c04c62ab6755df75a3299d243dd5f81c1e505cc167655c4f28a26b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "4b309ed37b3e5ae8b30fa19cbb65bbf0aa92c7ae31b34e1eb06e15e2a2970f4a"
+      "revision": "f61f8004bb1e0f535958d074c32467f12013ee63d2e8786dd8c9318738a43bf6"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -1207,7 +1207,7 @@
     },
     {
       "path": "./core/shop/access.js",
-      "revision": "90ee54e32808d07481b3c303bf3fdba0bdbc18b1230c1717b6796bca6c968fc1"
+      "revision": "a0b1f1c248bdc685b83860d7ddb28c252ed5a6b554c0a822a9a754ea6505af3a"
     },
     {
       "path": "./core/shop/arrivals.js",
@@ -1243,7 +1243,7 @@
     },
     {
       "path": "./core/shop/walker.js",
-      "revision": "3617d231af562472590554e1a4638e3f236ff8ab2c1d61b75adf3640c91f482c"
+      "revision": "30798605278674d913724bdcfbf4964de9da95105c499a5578fbd3484ec21445"
     },
     {
       "path": "./core/soft-shadows.js",

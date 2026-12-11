@@ -59,9 +59,19 @@ export function createAccessMap({ bounds, cell = .2, actorRadius = .25, doors, t
   const free = (shapes, x, z) => inside(x, z) && !shapes.some(s => distanceToShape(s, x, z) < actorRadius - 1e-9);
 
   // Returns {pass(x, z), reached(x, z)} for the given obstacle list.
-  function analyze(shapes = obstacles()) {
+  // `keep` ([{x, z}]) are spots (start, goals) that stay usable even when a roomy `actorRadius` would close them, so
+  // a route can keep a wide berth from furniture along the way and still end right next to it.
+  function analyze(shapes = obstacles(), keep = []) {
     const pass = new Uint8Array(cols * rows);
     for (let i = 0; i < pass.length; i++) pass[i] = free(shapes, cx(i), cz(i)) ? 1 : 0;
+    for (const spot of keep) {
+      if (!finite(spot?.x, spot?.z)) continue;
+      const reach = Math.ceil(.35 / cell);
+      for (let dj = -reach; dj <= reach; dj++) for (let di = -reach; di <= reach; di++) {
+        const n = nearest(spot.x + di * cell, spot.z + dj * cell), x = cx(n), z = cz(n);
+        if (Math.hypot(x - spot.x, z - spot.z) <= .35 && inside(x, z) && !shapes.some(s => distanceToShape(s, x, z) < .17)) pass[n] = 1;
+      }
+    }
     const seen = new Uint8Array(pass.length), queue = [];
     const door = doors[0], start = nearest(door.x, door.z);
     const doorOpen = !!pass[start];

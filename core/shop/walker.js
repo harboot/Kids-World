@@ -7,14 +7,14 @@ import { straightRoute, stepStraight } from '../npc/pass-through.js';
 // it can neither bump a seated NPC out of the chair nor be pushed; it takes its space back when the walk ends.
 // `people()` returns every NPC (they count as obstacles for routes); `solid()` the furniture stations that block.
 export function createShopWalker(THREE, { template, placement, solid, doorPoint, people }) {
-  function accessMap(extra = [], actorRadius = .26) {
+  function accessMap(extra = [], actorRadius = .26, keep = []) {
     const { minZ, maxZ, maxHalfWidth } = template.arena;
     return createAccessMap({
       bounds: { minX: -maxHalfWidth, maxX: maxHalfWidth, minZ, maxZ }, cell: .1, actorRadius,
       doors: [{ x: doorPoint.x, z: doorPoint.z }],
       obstacles: () => [...solid().map(({ id, object, footprint }) =>
         ({ id, x: object.position.x, z: object.position.z, halfX: footprint.halfX, halfZ: footprint.halfZ, angle: object.rotation.y })), ...extra],
-    }).analyze();
+    }).analyze(undefined, keep);
   }
   // Shortest route from where `walker.actor` stands to the nearest of `spots` ({x, z} world points).
   function routeTo(walker, spots) {
@@ -22,6 +22,12 @@ export function createShopWalker(THREE, { template, placement, solid, doorPoint,
       .map((person, i) => ({ id: 'person-' + i, x: person.root.position.x, z: person.root.position.z, radius: (person.radius ?? .26) + .2 }));
     // Prefer a route that keeps clear of people; walkers take no collision space, so passing close is a fallback.
     const from = walker.actor.root.position;
+    // Roomy bodies first (a girl with a laundry basket is wider than a slim body), so nobody brushes along shelves.
+    const keep = [from, ...spots];
+    for (const radius of [.4, .33]) {
+      const roomy = accessMap(others, radius, keep).route(from, spots) ?? accessMap([], radius, keep).route(from, spots);
+      if (roomy) return roomy;
+    }
     const route = accessMap(others).route(from, spots) ?? accessMap().route(from, spots);
     if (route) return route;
     // No way through at full width: squeeze through narrow gaps (walkers take no collision space while scripted).
