@@ -1,5 +1,5 @@
 {
-  "version": "018c70648b28b2bb65afd91f60a0707b01b2b00b6d3386ced68562be18087e58",
+  "version": "ab608fef279bb7f682b3814b5899466d8963aff46f6977832cb2e350c723dc2d",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "afefc56ed65eb1e375b640c654f89d238f5c3df98d00655a08d76cd244f3c32b"
+      "revision": "47a431bb60e3cdc8b65b7da575da6bb4e4dc10a5716c736f3f9b68ccd12c3878"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -451,7 +451,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-walls.js",
-      "revision": "4525565c7856926c919083fa7f30a6172cbf8d88798c439709050b6ede4f8cf2"
+      "revision": "2a2c072a85b74497d7c1de0f3e8dd6c2219adea761541537b0a7d33397c4f076"
     },
     {
       "path": "./areas/little-town/family-massage-audio.js",
@@ -527,7 +527,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-config.js",
-      "revision": "281cba85302810c7fc5967c648ebadfd6a0c64fe3ca1ef56534b1df20c56c3d9"
+      "revision": "00b35fa41357f3951f14d597a49a66b04e8b466c55213d4245784bde032bcaa8"
     },
     {
       "path": "./areas/little-town/happy-teeth-decor.js",
@@ -535,7 +535,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-flow.js",
-      "revision": "87f2b8c74b4e8fd1f6b3b0ac218f819dd1f74b13a110d00b04a89398cf7474db"
+      "revision": "3f6d5117f296594631c8f6bbce4cd6b7f8eef8cfba2818684e82afcaa38474ce"
     },
     {
       "path": "./areas/little-town/happy-teeth-furniture.js",
@@ -543,7 +543,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-guide.js",
-      "revision": "84ae9ee672ab9576175e70e674415b9b42cc7c7fd77008ec8fb9720537e7ba61"
+      "revision": "83261fb1ac669a1b8d34a35e1b2b9516a8eb604199402302bd48dc41a60086a3"
     },
     {
       "path": "./areas/little-town/happy-teeth-items.js",
@@ -575,11 +575,11 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-visits.js",
-      "revision": "e3f946f5d10ae4d97140f1e53dce72a3eb5c1b23400d801557156ae2a354747c"
+      "revision": "f859089bbd74de5a7c7cef926cc6b631198777ea78481599ae24358c2f170c6e"
     },
     {
       "path": "./areas/little-town/happy-teeth-walls.js",
-      "revision": "94c617eaf1d8e08ffe930b96d2c2060dc515961a2662491da4dad69b86b77011"
+      "revision": "f0ca5f56d891fa7ee3a0a5f38b50cc1d8b0d057ec1df29bc5d317bd56747536f"
     },
     {
       "path": "./areas/little-town/index.js",

@@ -5,7 +5,7 @@ import { happyTeethConfig } from './happy-teeth-config.js';
 // taps the single next target of the longest-waiting patient, the same thing the picture bubble marks:
 //   waiting on the bench -> the patient (when an exam chair is free)
 //   in the exam chair    -> their doctor
-//   tooth brush step     -> the big tooth of that chair
+//   tooth brush step     -> the tooth brush on that chair's cart
 //   mirror step          -> the hand mirror of that chair's cart
 //   sticker step         -> the sticker dispenser, then the star sticker
 // It only marks targets (guideRepeat); it never changes gameplay.
@@ -27,7 +27,7 @@ export function attachHappyTeethGuide(room) {
       let target = null;
       if (visit.state === 'waiting' && flow.freeChairs(id => chairs.find(c => c.id === id).seat.available()).length) target = patient;
       else if (visit.state === 'chair-wait') target = staffTargets.find((t, i) => visits.staffRoles[i].chair === visit.chair && visits.staffRoles[i].job === 'doctor');
-      else if (visit.state === 'brush' && !list.some(other => other.state === 'scrubbing')) target = tap(chair.tooth.id);
+      else if (visit.state === 'brush' && !list.some(other => other.state === 'scrubbing')) target = items('toothbrush').find(t => t.id === `toothbrush-${chair.id.slice(-1) === 'a' ? 1 : 2}`);
       else if (visit.state === 'mirror') target = items('mirror').find(t => t.id === `mirror-${chair.id.slice(-1) === 'a' ? 1 : 2}`);
       else if (visit.state === 'sticker') target = tap('sticker-dispenser');
       else if (visit.state === 'choosing') target = items('sticker').find(t => t.data?.picture === 'star') ?? items('sticker')[0];
