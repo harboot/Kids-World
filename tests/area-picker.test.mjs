@@ -32,7 +32,7 @@ test('the picker groups public scenes, keeps area thumbnails and marks the curre
   assert.equal(townHeader.children[1].textContent, 'Little Town');
   assert.ok(townHeader.children[0].src.endsWith('/little-town/little-town.jpg'));
   assert.deepEqual(townScenes.children.map(card => card.textContent), [
-    'Burger Shop', 'Happy Teeth', 'Beauty Salon', 'Family Massage', 'Café & Cake',
+    'Burger Shop', 'Happy Teeth', 'Beauty Salon', 'Family Massage', 'Laundry',
   ]);
   assert.equal(gardenHeader.children[1].textContent, 'Flower Garden');
   assert.ok(gardenHeader.children[0].src.endsWith('/flower-garden/flower-garden.jpg'));

@@ -1,13 +1,13 @@
 {
-  "version": "9078fa55b33f719e78aa5dec46d7db5aca279ace195605a053d65826f8a06535",
+  "version": "f7f854679bf4d200e5e8ba67b592b450b6682242bc766c64260df1399e5444c5",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "0d8c68144383b689f5d64f8fed82768615255a9777dcd51fa28202ef4c9d46c3"
+      "revision": "795b78b27d453233e0be3912dcc619a3bed09fdd6b3733acef8ed8ff67f702d1"
     },
     {
       "path": "./area-stats.json",
-      "revision": "2433dce1ffbf4e0cb2f6e7c9dee4765c583d3546b08802bb9eea6f543d8e1f7e"
+      "revision": "bcedbaa3b55efcbf01f2ddbb5adaaa63517f7ea86a252d72a65e1b7a01c7a3cd"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -583,7 +583,31 @@
     },
     {
       "path": "./areas/little-town/index.js",
-      "revision": "fb9cc3af3dbd3e8d064846fbbb8d2c741fb22faf4e99e42a55c32628d04c57c7"
+      "revision": "f2cc8a886d90a2e1f1ae00721afb46a497c7d600e86022b5a30df1412b62bd2a"
+    },
+    {
+      "path": "./areas/little-town/laundry-decor.js",
+      "revision": "890b02b4f1f00ac2a071dac8d1146958fec5341114692b74e066cac092d25350"
+    },
+    {
+      "path": "./areas/little-town/laundry-furniture.js",
+      "revision": "de34de726fa38947082ad233765e3ac0299e83acebb0c6f062740ee9a48c2eac"
+    },
+    {
+      "path": "./areas/little-town/laundry-layout.js",
+      "revision": "63f924eb48dafa280a51f772aa8ffdb6d8f1ec7b7d4ad8ca99216d711c5fb871"
+    },
+    {
+      "path": "./areas/little-town/laundry-models.js",
+      "revision": "46a15ce65efc71ee913fd632faa9cf4c63496706cdbcb3d73a767f12424e0f96"
+    },
+    {
+      "path": "./areas/little-town/laundry-scene.js",
+      "revision": "316d497aa963a2e5dfa73f8821805edd54621382fd9828c65ae93d185bd58d45"
+    },
+    {
+      "path": "./areas/little-town/laundry-walls.js",
+      "revision": "0f21693dc89fed3fcc96f45514b0acc83f3de40ac7848ff2d9149dbda7871686"
     },
     {
       "path": "./areas/little-town/little-town.jpg",
@@ -591,11 +615,7 @@
     },
     {
       "path": "./areas/little-town/metadata.js",
-      "revision": "2458843f25b477f7d09c32d2e9b3708522e46a34d6fc422e525bcf5bad043bbf"
-    },
-    {
-      "path": "./areas/little-town/placeholder-shop-scene.js",
-      "revision": "8a2721007e3d7ffadddc78ee609b143cdd50c36934ec80325965b3f97ea7290d"
+      "revision": "ac8a8e5611a298c974503108801387a21020f2038961a96d576b9551e64632d7"
     },
     {
       "path": "./areas/little-town/shop-room.js",

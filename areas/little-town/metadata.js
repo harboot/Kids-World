@@ -12,6 +12,6 @@ export const metadata = {
     { id: 'happy-teeth', title: 'Happy Teeth' },
     { id: 'beauty-salon', title: 'Beauty Salon' },
     { id: 'family-massage', title: 'Family Massage' },
-    { id: 'cafe-cake', title: 'Café & Cake' },
+    { id: 'laundry', title: 'Laundry' },
   ],
 };
