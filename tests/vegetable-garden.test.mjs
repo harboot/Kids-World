@@ -8,7 +8,7 @@ import {captureSceneState,restoreSceneState} from '../core/scene-state.js';
 import {createTapGuideProjector} from '../core/tap-guide.js';
 import {createDragDrop} from '../core/drag-drop.js';
 import {createTapPicker} from '../core/tap-interactions.js';
-import {cartRoadX} from '../areas/flower-garden/vegetable-garden-inventory.js';
+import {cartRoadX,gardenLeftShift} from '../areas/flower-garden/vegetable-garden-inventory.js';
 import {cameraAnglePose} from '../core/scene-camera.js';
 import {createSceneRide} from '../core/scene-ride.js';
 
@@ -239,8 +239,8 @@ test('Actual raycast tap on a ripe giant fruit sends it into the cart on landsca
 });
 test('Vegetable Garden closer camera and larger props retain safe placement across landscape ratios',()=>{
   const r=createVegetableGardenScene(THREE);
-  assert.deepEqual(r.config.position,[0,6.8,10.5]);
-  assert.deepEqual(r.config.target,[0,.8,-1]);
+  assert.deepEqual(r.config.position,[-gardenLeftShift,6.8,10.5]);
+  assert.deepEqual(r.config.target,[-gardenLeftShift,.8,-1]);
   const scales={greenhouse:1.25,tree:1.25,flock:1.5,snail:1.5,
     tomato:1.25,corn:1.25,pumpkin:1.25,cabbage:1.3,eggplant:1.25};
   for(const item of r.objectQueue){

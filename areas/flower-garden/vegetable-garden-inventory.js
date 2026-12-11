@@ -34,9 +34,10 @@ export const cartDockZ=-5;
 export const gardenFrontLimit=3.8-.75*vegetableModelScales.flowers*.35;
 export const gardenFrontLimitAt=x=>gardenFrontLimit+.65*Math.max(0,Math.min(1,(-x-1.5)/2.5));
 export const cartRoadHeading=z=>Math.atan2(cartRoadX(z+.2)-cartRoadX(z-.2),.4);
+export const gardenLeftShift=.8;
 export const gardenSideLimit=(template,z,margin)=>Math.max(0,Math.min(24-margin,.91*((10.5-z)*.805+6.55*.4)-margin));
-export const gardenLeftLimit=(template,z,margin)=>gardenSideLimit(template,z,margin)+.6*Math.max(0,Math.min(1,(z+3)/6));
-export const gardenRightLimit=(template,z,margin)=>Math.max(0,Math.min(gardenSideLimit(template,z,margin),cartRoadX(z)-1.65-margin));
+export const gardenLeftLimit=(template,z,margin)=>gardenSideLimit(template,z,margin)+.6*Math.max(0,Math.min(1,(z+3)/6))+gardenLeftShift;
+export const gardenRightLimit=(template,z,margin)=>Math.max(0,Math.min(gardenSideLimit(template,z,margin)-gardenLeftShift,cartRoadX(z)-1.65-margin));
 export function addVegetableGardenInventory(THREE,{scene,surface,template,ground,mesh,matte,round,box,batchParts,shadows,stones}){
   const models=createVegetableGardenModels(THREE,{scene,mesh,matte,round,box,batchParts});
   const placement=createObjectPlacement(THREE,template.constrainPosition);
@@ -73,8 +74,8 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
       // clearance and their own rear footprint margin.
       p.z=Math.max(-14+margin,Math.min(gardenFrontLimitAt(p.x),p.z));
       const x=p.x,z=p.z;p=template.constrainPosition(p,margin);p.x=x;p.z=z;
-      const side=Math.min(gardenSideLimit(template,p.z,margin),screenLimit(p.z));
-      const left=Math.min(gardenLeftLimit(template,p.z,margin),screenLimit(p.z)+.45*Math.max(0,Math.min(1,(p.z+3)/6)));
+      const side=Math.min(gardenSideLimit(template,p.z,margin),screenLimit(p.z)-gardenLeftShift);
+      const left=Math.min(gardenLeftLimit(template,p.z,margin),screenLimit(p.z)+.45*Math.max(0,Math.min(1,(p.z+3)/6))+gardenLeftShift);
       p.x=Math.max(-left,Math.min(side,gardenRightLimit(template,p.z,margin),p.x));
       p.z=Math.min(p.z,gardenFrontLimitAt(p.x));
       p.y=ground(p.x,p.z);return p;
