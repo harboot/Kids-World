@@ -1,5 +1,5 @@
 {
-  "version": "42de1b3980255ab14d5938319c8d2dcc7ca026c53d50d75b5e2b4564fc215292",
+  "version": "07d052e581d67d25bdd9f3e3366be06f8b655f8a3a912928ee18618b3a8eab6b",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "eb20796c830716b97a0ada135e8fd65d18cc76b9e7b4e193a2311d677590defb"
+      "revision": "f61fdedddad348acf6952f01b1d6bc2898fc4d818721e0b8dd7399891c7d1673"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -450,12 +450,32 @@
       "revision": "4525565c7856926c919083fa7f30a6172cbf8d88798c439709050b6ede4f8cf2"
     },
     {
+      "path": "./areas/little-town/family-massage-audio.js",
+      "revision": "0f16e97b0f9c958da57b43c89a3cba691e5b12c11450980176ab25d2164e3196"
+    },
+    {
+      "path": "./areas/little-town/family-massage-bubbles.js",
+      "revision": "57181e077d507b3d521c4bfbbd1622fe9c9bafca1bc611aa8a38092295a356a5"
+    },
+    {
+      "path": "./areas/little-town/family-massage-config.js",
+      "revision": "6ba6d4eab22e0f2d2309556a4a6b0134a2bbafc8ce054709da0fe80674573213"
+    },
+    {
       "path": "./areas/little-town/family-massage-decor.js",
       "revision": "2dcbe76e26a47d4b6b852bb6f5777659a55e1c641b3ade68d4e498baa95b2090"
     },
     {
+      "path": "./areas/little-town/family-massage-flow.js",
+      "revision": "4fb580ade825194eeb0c605dc8cf88f3ee15fb5a96a00f9aa88304fe31937b0f"
+    },
+    {
       "path": "./areas/little-town/family-massage-furniture.js",
-      "revision": "1f023ca7e1801a79675df208df5097a4a1882838e276a11ac742d77640f1a77d"
+      "revision": "08a71f99d8af8b08f798de175a8c197e28ed9962bfac9d8186104f6d39a813d1"
+    },
+    {
+      "path": "./areas/little-town/family-massage-guide.js",
+      "revision": "3c69ff32b3b5584c42c0a876691b27a0d90fc59f3e56ee294d2016539e783706"
     },
     {
       "path": "./areas/little-town/family-massage-layout.js",
@@ -466,8 +486,28 @@
       "revision": "e44fed36a6235d4d6afadae9addec7a145ebcf753818c6fe6a44ef7a6ff334a4"
     },
     {
+      "path": "./areas/little-town/family-massage-people.js",
+      "revision": "a13bad9b05f6abc1a490a8fd68068bbb86f5d245518a00eaad5040a1dbdf4f7a"
+    },
+    {
+      "path": "./areas/little-town/family-massage-posts.js",
+      "revision": "c56a250188a9384c445c674b7b2bd35c032a70dbfc63296aafa900eadd162342"
+    },
+    {
+      "path": "./areas/little-town/family-massage-props.js",
+      "revision": "3f0107ecb3b7520a50ab4dc9fee31a5205eef136ed3deaf8e68e690747031294"
+    },
+    {
+      "path": "./areas/little-town/family-massage-residents.js",
+      "revision": "361a87b0000bb1675d9a2d053e8f9dde72c2a158263fd5b6de0f7974b14acba0"
+    },
+    {
       "path": "./areas/little-town/family-massage-scene.js",
-      "revision": "fd39a7abb2b26f8ae6562865f13651fb972c4204e5309847def192d3416c56a6"
+      "revision": "923475c13f3d38a5bb9d90acdc16694c2f6de0a0200d8acf6f86d29015071878"
+    },
+    {
+      "path": "./areas/little-town/family-massage-visits.js",
+      "revision": "23d6dde231ab29c98fa6c9afb7162e8cae704b43b2f8995b3e3c1ac96a3c51a6"
     },
     {
       "path": "./areas/little-town/family-massage-walls.js",

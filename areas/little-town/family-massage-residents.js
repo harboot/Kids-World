@@ -89,6 +89,7 @@ export function createFamilyMassageResidents(THREE, { scene, template, placement
     actors: { staff: staffActors, visitors, families: familyActors },
     staff,
     visits,
+    tapTargets: visits?.tapTargets ?? [],
     // Sets what a staff member does at its post: therapist 'knead' | 'press', server 'carry' | 'pour', greeter 'bow' | 'wave', or '' for idle.
     setMode(name, mode = '') {
       const item = staff.find(entry => entry.def.name === name);
