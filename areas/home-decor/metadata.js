@@ -8,9 +8,9 @@ export const metadata = {
   themeColor: '#efe2d0',
   sceneCount: 4,
   scenes: [
-    { id: 'cozy-living-room', title: 'Cozy Living Room' },
-    { id: 'cozy-bedroom', title: 'Cozy Bedroom' },
-    { id: 'cozy-kitchen', title: 'Cozy Kitchen' },
-    { id: 'storage-bathroom', title: 'Storage & Bathroom' },
+    { id: 'cozy-living-room', title: 'Cozy Living Room', thumbnail: 'areas/home-decor/thumbnails/cozy-living-room.jpg' },
+    { id: 'cozy-bedroom', title: 'Cozy Bedroom', thumbnail: 'areas/home-decor/thumbnails/cozy-bedroom.jpg' },
+    { id: 'cozy-kitchen', title: 'Cozy Kitchen', thumbnail: 'areas/home-decor/thumbnails/cozy-kitchen.jpg' },
+    { id: 'storage-bathroom', title: 'Storage & Bathroom', thumbnail: 'areas/home-decor/thumbnails/storage-bathroom.jpg' },
   ],
 };

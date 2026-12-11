@@ -23,6 +23,13 @@ test('the picker shows public areas as text and displays scenes for the selected
   const [title, scenes] = gallery.children;
   const [gardenButton, homeButton, wardrobeButton, townButton] = sidebar.children;
   const names = () => scenes.children.map(card => card.children.at(-1).textContent);
+  const checkThumbnails = id => {
+    const images = scenes.children.map(card => card.children[0]);
+    assert.deepEqual(images.map(image => image.src), areas[id].scenes.map(
+      scene => new URL('../' + scene.thumbnail, import.meta.url).href
+    ));
+    assert.ok(images.every(image => image.src?.endsWith('.jpg')));
+  };
   const click = element => element.dispatchEvent(new Event('click'));
 
   assert.deepEqual(sidebar.children.map(button => button.textContent), [
@@ -32,8 +39,7 @@ test('the picker shows public areas as text and displays scenes for the selected
   assert.equal(gardenButton.attributes.get('aria-pressed'), 'true');
   assert.equal(title.textContent, 'Flower Garden');
   assert.deepEqual(names(), ['Rabbit Hill', 'Duck Pond', 'Windmill Meadow', 'Little Farm', 'Vegetable Garden']);
-  assert.deepEqual(scenes.children.map(card => card.children[0].src), garden.scenes.map(scene => new URL('../' + scene.thumbnail, import.meta.url).href));
-  assert.ok(scenes.children.every(card => card.children[0].src?.endsWith('.jpg')));
+  checkThumbnails('flower-garden');
   assert.equal(scenes.children[1].attributes.get('aria-current'), 'location');
   click(scenes.children[1]);
 
@@ -43,13 +49,16 @@ test('the picker shows public areas as text and displays scenes for the selected
   assert.equal(homeButton.attributes.get('aria-pressed'), 'true');
   assert.equal(title.textContent, 'Home Decor');
   assert.deepEqual(names(), ['Cozy Living Room', 'Cozy Bedroom', 'Cozy Kitchen', 'Storage & Bathroom']);
-  assert.ok(scenes.children.every(card => card.children.length === 1 && !card.attributes.has('aria-current')));
+  checkThumbnails('home-decor');
+  assert.ok(scenes.children.every(card => !card.attributes.has('aria-current')));
   click(scenes.children[1]);
 
   click(wardrobeButton);
   assert.deepEqual(names(), ['Aria’s Wardrobe', 'Nova’s Wardrobe', 'Luma’s Wardrobe', 'Concert Stage']);
+  checkThumbnails('wardrobe-concert');
   click(scenes.children[3]);
   click(townButton);
   assert.deepEqual(names(), ['Burger Shop', 'Happy Teeth', 'Beauty Salon', 'Family Massage', 'Laundry']);
+  checkThumbnails('little-town');
   assert.deepEqual(selected, [['flower-garden', 1], ['home-decor', 1], ['wardrobe-concert', 3]]);
 });

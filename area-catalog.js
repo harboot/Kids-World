@@ -55,19 +55,23 @@ export const areaMetadata = {
     "scenes": [
       {
         "id": "cozy-living-room",
-        "title": "Cozy Living Room"
+        "title": "Cozy Living Room",
+        "thumbnail": "areas/home-decor/thumbnails/cozy-living-room.jpg"
       },
       {
         "id": "cozy-bedroom",
-        "title": "Cozy Bedroom"
+        "title": "Cozy Bedroom",
+        "thumbnail": "areas/home-decor/thumbnails/cozy-bedroom.jpg"
       },
       {
         "id": "cozy-kitchen",
-        "title": "Cozy Kitchen"
+        "title": "Cozy Kitchen",
+        "thumbnail": "areas/home-decor/thumbnails/cozy-kitchen.jpg"
       },
       {
         "id": "storage-bathroom",
-        "title": "Storage & Bathroom"
+        "title": "Storage & Bathroom",
+        "thumbnail": "areas/home-decor/thumbnails/storage-bathroom.jpg"
       }
     ]
   },
@@ -86,23 +90,28 @@ export const areaMetadata = {
     "scenes": [
       {
         "id": "burger-shop",
-        "title": "Burger Shop"
+        "title": "Burger Shop",
+        "thumbnail": "areas/little-town/thumbnails/burger-shop.jpg"
       },
       {
         "id": "happy-teeth",
-        "title": "Happy Teeth"
+        "title": "Happy Teeth",
+        "thumbnail": "areas/little-town/thumbnails/happy-teeth.jpg"
       },
       {
         "id": "beauty-salon",
-        "title": "Beauty Salon"
+        "title": "Beauty Salon",
+        "thumbnail": "areas/little-town/thumbnails/beauty-salon.jpg"
       },
       {
         "id": "family-massage",
-        "title": "Family Massage"
+        "title": "Family Massage",
+        "thumbnail": "areas/little-town/thumbnails/family-massage.jpg"
       },
       {
         "id": "laundry",
-        "title": "Laundry"
+        "title": "Laundry",
+        "thumbnail": "areas/little-town/thumbnails/laundry.jpg"
       }
     ]
   },
@@ -121,19 +130,23 @@ export const areaMetadata = {
     "scenes": [
       {
         "id": "aria-wardrobe",
-        "title": "Aria’s Wardrobe"
+        "title": "Aria’s Wardrobe",
+        "thumbnail": "areas/wardrobe-concert/thumbnails/aria-wardrobe.jpg"
       },
       {
         "id": "nova-wardrobe",
-        "title": "Nova’s Wardrobe"
+        "title": "Nova’s Wardrobe",
+        "thumbnail": "areas/wardrobe-concert/thumbnails/nova-wardrobe.jpg"
       },
       {
         "id": "luma-wardrobe",
-        "title": "Luma’s Wardrobe"
+        "title": "Luma’s Wardrobe",
+        "thumbnail": "areas/wardrobe-concert/thumbnails/luma-wardrobe.jpg"
       },
       {
         "id": "concert-stage",
-        "title": "Concert Stage"
+        "title": "Concert Stage",
+        "thumbnail": "areas/wardrobe-concert/thumbnails/concert-stage.jpg"
       }
     ]
   }

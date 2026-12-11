@@ -1,13 +1,13 @@
 {
-  "version": "924c295190ff25ea8d93ce7f4122d7a0070db1c6142405060b67c1fb1c68349e",
+  "version": "36aef3823c0fc36f953afb2431118ca3b9e39c06968a05a1fbd59429121013da",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "bfc5557144547739500476d937107c354e03899b6d8a6c7a95bb988a4b2d1ea7"
+      "revision": "988c9249e0ade789e750a268f56dda2dee4e6c37bc8e4e5e93b622241963e587"
     },
     {
       "path": "./area-stats.json",
-      "revision": "5bdab3d064095ba60b7a23a313252da7a1977321ce115260b7164ab604501df9"
+      "revision": "b9a37218d3e305f55adff6be26fe51e2f44332fa3957404cb40adab8cc1d8ddc"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -319,7 +319,7 @@
     },
     {
       "path": "./areas/home-decor/metadata.js",
-      "revision": "5e0b0da0d8147448381c73ed5687b0b9efe6708b8c6fa0b28ef3df57a996c073"
+      "revision": "b5189c26c533b6e992d7812b1cf9d698b1bd8ac8084de322bdb44ea6541662d4"
     },
     {
       "path": "./areas/home-decor/room-layout.js",
@@ -352,6 +352,22 @@
     {
       "path": "./areas/home-decor/storage-residents.js",
       "revision": "9187cea21e664f079bd65037f6e83446dd9077322a3693c7c5280e1dd370a780"
+    },
+    {
+      "path": "./areas/home-decor/thumbnails/cozy-bedroom.jpg",
+      "revision": "3dd6b531e5406862121d3af6f1bc9e38b64c1858e8c9f8ef04e2f855f23d0c60"
+    },
+    {
+      "path": "./areas/home-decor/thumbnails/cozy-kitchen.jpg",
+      "revision": "c4027f907837182c6d219738c0e852be23b36939dbd6e32e6d1f59aa097ff9da"
+    },
+    {
+      "path": "./areas/home-decor/thumbnails/cozy-living-room.jpg",
+      "revision": "c678e3fda0c1d995de4787a844dc3919c589d8c427ad8976e006a49ffee8fd8a"
+    },
+    {
+      "path": "./areas/home-decor/thumbnails/storage-bathroom.jpg",
+      "revision": "2e10ee1ba2f23ad63f9ebc3147f47f006a4782e4d30c774d24eed1b2a3835dca"
     },
     {
       "path": "./areas/little-town/beauty-salon-audio.js",
@@ -675,11 +691,31 @@
     },
     {
       "path": "./areas/little-town/metadata.js",
-      "revision": "ac8a8e5611a298c974503108801387a21020f2038961a96d576b9551e64632d7"
+      "revision": "4aa79c024fa4a9c4ad8be6ef8e48cf2de2b0f10326d0335e9d0a4b172667b943"
     },
     {
       "path": "./areas/little-town/shop-room.js",
       "revision": "0976222852d73d514b8b966c5a4638c9662610a978070335b6436b0be4a60cae"
+    },
+    {
+      "path": "./areas/little-town/thumbnails/beauty-salon.jpg",
+      "revision": "f278e0433ee37598577214423421c4791c3723f18a98adfdfc25f172a28be579"
+    },
+    {
+      "path": "./areas/little-town/thumbnails/burger-shop.jpg",
+      "revision": "636135a5de4bfb5f498a28d4e3749347e474e30a05dda9060b12c530c8351460"
+    },
+    {
+      "path": "./areas/little-town/thumbnails/family-massage.jpg",
+      "revision": "2277a84231c11ef78fa1b897029550fc562c2d7350d5990afe8856781c6ad5fd"
+    },
+    {
+      "path": "./areas/little-town/thumbnails/happy-teeth.jpg",
+      "revision": "f8c0ca17a946497b1f86310765259b6e8ce031cadea5b3498058d72fc972d0da"
+    },
+    {
+      "path": "./areas/little-town/thumbnails/laundry.jpg",
+      "revision": "9935850b70d744285a4946a33a83131a3d6a4860c4c82137905185a12a26569c"
     },
     {
       "path": "./areas/wardrobe-concert/concert-audience.js",
@@ -739,7 +775,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/metadata.js",
-      "revision": "4bbb7f72560f7555b34f5c2fb734586b001618468e7c2542553c8a483f14d5e5"
+      "revision": "ceb4843126ec53e73edc6ae5f9d35f7f98267101f86183b3fc4577d9249f67da"
     },
     {
       "path": "./areas/wardrobe-concert/outfits.js",
@@ -752,6 +788,22 @@
     {
       "path": "./areas/wardrobe-concert/performers.js",
       "revision": "0a0c5db501df9543f2eeaa04ffc749c51fd41dc2c4b6ea9c2c57a29b3352a437"
+    },
+    {
+      "path": "./areas/wardrobe-concert/thumbnails/aria-wardrobe.jpg",
+      "revision": "ee20dc9008e92b8bafeaba97e84ca5529c4443b0d3928bb528a51e9c2f520ed2"
+    },
+    {
+      "path": "./areas/wardrobe-concert/thumbnails/concert-stage.jpg",
+      "revision": "314814c52956809724fa671e4204a9103e2f7850886cf1f9f2d319150fe1a768"
+    },
+    {
+      "path": "./areas/wardrobe-concert/thumbnails/luma-wardrobe.jpg",
+      "revision": "345d3db252bcdb94e2070db19118a8a01fb026841426dee3d22e03c949f58e82"
+    },
+    {
+      "path": "./areas/wardrobe-concert/thumbnails/nova-wardrobe.jpg",
+      "revision": "73bc5ba79ba7d214fc16014b4be118e4bbf433bdeb6e85c43b20d205a1c7fba5"
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe-concert.jpg",

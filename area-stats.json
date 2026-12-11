@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T14:04:27.505Z",
+  "updatedAt": "2026-12-11T14:15:10.295Z",
   "summary": {
     "totalAreas": 4,
     "publicAreas": 4,
@@ -7,9 +7,9 @@
     "totalScenes": 18,
     "publicScenes": 18,
     "hiddenScenes": 0,
-    "totalFiles": 192,
-    "totalBytes": 1228250,
-    "projectBytes": 2655631
+    "totalFiles": 205,
+    "totalBytes": 1493559,
+    "projectBytes": 2920940
   },
   "areas": [
     {
@@ -34,12 +34,12 @@
       "visibility": "Public",
       "thumbnail": "./areas/home-decor/home-decor.jpg",
       "sceneCount": 4,
-      "folderBytes": 163431,
-      "totalFiles": 34,
+      "folderBytes": 229847,
+      "totalFiles": 38,
       "jsFiles": 33,
-      "jsBytes": 152968,
-      "imageFiles": 1,
-      "imageBytes": 10463,
+      "jsBytes": 153212,
+      "imageFiles": 5,
+      "imageBytes": 76635,
       "imageFormats": [
         "JPG"
       ]
@@ -50,12 +50,12 @@
       "visibility": "Public",
       "thumbnail": "./areas/little-town/little-town.jpg",
       "sceneCount": 5,
-      "folderBytes": 499457,
-      "totalFiles": 82,
+      "folderBytes": 611296,
+      "totalFiles": 87,
       "jsFiles": 81,
-      "jsBytes": 488801,
-      "imageFiles": 1,
-      "imageBytes": 10656,
+      "jsBytes": 489096,
+      "imageFiles": 6,
+      "imageBytes": 122200,
       "imageFormats": [
         "JPG"
       ]
@@ -66,12 +66,12 @@
       "visibility": "Public",
       "thumbnail": "./areas/wardrobe-concert/wardrobe-concert.jpg",
       "sceneCount": 4,
-      "folderBytes": 135012,
-      "totalFiles": 21,
+      "folderBytes": 222066,
+      "totalFiles": 25,
       "jsFiles": 20,
-      "jsBytes": 122055,
-      "imageFiles": 1,
-      "imageBytes": 12957,
+      "jsBytes": 122319,
+      "imageFiles": 5,
+      "imageBytes": 99747,
       "imageFormats": [
         "JPG"
       ]
