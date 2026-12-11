@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-11T14:40:45.378Z",
+  "updatedAt": "2026-12-11T15:00:37.370Z",
   "summary": {
-    "totalAreas": 4,
-    "publicAreas": 4,
+    "totalAreas": 5,
+    "publicAreas": 5,
     "hiddenAreas": 0,
-    "totalScenes": 18,
-    "publicScenes": 18,
+    "totalScenes": 19,
+    "publicScenes": 19,
     "hiddenScenes": 0,
-    "totalFiles": 206,
-    "totalBytes": 1499183,
-    "projectBytes": 2927615
+    "totalFiles": 212,
+    "totalBytes": 1514989,
+    "projectBytes": 2945547
   },
   "areas": [
     {
@@ -40,6 +40,22 @@
       "jsBytes": 153212,
       "imageFiles": 5,
       "imageBytes": 76635,
+      "imageFormats": [
+        "JPG"
+      ]
+    },
+    {
+      "id": "imagination",
+      "name": "Imagination",
+      "visibility": "Public",
+      "thumbnail": "./areas/imagination/imagination.jpg",
+      "sceneCount": 1,
+      "folderBytes": 15806,
+      "totalFiles": 6,
+      "jsFiles": 4,
+      "jsBytes": 4388,
+      "imageFiles": 2,
+      "imageBytes": 11418,
       "imageFormats": [
         "JPG"
       ]

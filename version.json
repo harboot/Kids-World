@@ -1,13 +1,13 @@
 {
-  "version": "4b1740fcddcdf2e3a84b5426d9c141c92352958bc27c839d7f51e4f046ec791e",
+  "version": "4a09191b43ed00f6bb8516906c4c0629c992458ccd30a0a9ba0189432dc951f1",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "988c9249e0ade789e750a268f56dda2dee4e6c37bc8e4e5e93b622241963e587"
+      "revision": "85d229204c43438a1935f8d7a3fe59dad368a98bfa907d26591f0264d5c40632"
     },
     {
       "path": "./area-stats.json",
-      "revision": "6b7f023e4d941faf33585335b6fd2223da623fc5d5eec84260491139ba60f86f"
+      "revision": "354b5ff2a0e514da5735540b6d9965904aa26f554f69eb8ed33ed90b30f95f59"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -368,6 +368,30 @@
     {
       "path": "./areas/home-decor/thumbnails/storage-bathroom.jpg",
       "revision": "2e10ee1ba2f23ad63f9ebc3147f47f006a4782e4d30c774d24eed1b2a3835dca"
+    },
+    {
+      "path": "./areas/imagination/bears-tree-home-scene.js",
+      "revision": "3fc42be08ad13d9c058af1d71258a263ff6ecd24304d481d74a7790d342b8f37"
+    },
+    {
+      "path": "./areas/imagination/bears-tree-home-terrain.js",
+      "revision": "a29d3075e32655a3bda2af3a2bf6692f2d9ce9c06621747f5104d991f5797bbd"
+    },
+    {
+      "path": "./areas/imagination/imagination.jpg",
+      "revision": "dc6671a0ea8fbf8a03d879e27b27d76f2dd648ec03c1f786ae83202cc4482503"
+    },
+    {
+      "path": "./areas/imagination/index.js",
+      "revision": "69aa389f9369daf945d9e31906a0b2f8fa3b0e13184d438a12c6c2976755cb4c"
+    },
+    {
+      "path": "./areas/imagination/metadata.js",
+      "revision": "43f97c1982ac4e593655e3cd89bec80dbdaf7fbf8c810c9a42136ce376e2fbcd"
+    },
+    {
+      "path": "./areas/imagination/thumbnails/bears-tree-home.jpg",
+      "revision": "dc6671a0ea8fbf8a03d879e27b27d76f2dd648ec03c1f786ae83202cc4482503"
     },
     {
       "path": "./areas/little-town/beauty-salon-audio.js",
@@ -1283,7 +1307,7 @@
     },
     {
       "path": "./game.js",
-      "revision": "5fe50da4e62e074f5e0662dcfbd3d83b3c46edd34d3430870029838ee2d9018a"
+      "revision": "b75b43263d0f08ce613c86f49a8d4300cd820e1f11e9264464f4358a9e03cdd0"
     },
     {
       "path": "./index.html",

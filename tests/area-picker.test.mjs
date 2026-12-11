@@ -21,7 +21,7 @@ test('the picker shows public areas as text and displays scenes for the selected
   });
   const [sidebar, gallery] = list.children;
   const [title, scenes] = gallery.children;
-  const [gardenButton, homeButton, wardrobeButton, townButton] = sidebar.children;
+  const [gardenButton, homeButton, wardrobeButton, townButton, imaginationButton] = sidebar.children;
   const names = () => scenes.children.map(card => card.children.at(-1).textContent);
   const checkThumbnails = id => {
     const images = scenes.children.map(card => card.children[0]);
@@ -33,7 +33,7 @@ test('the picker shows public areas as text and displays scenes for the selected
   const click = element => element.dispatchEvent(new Event('click'));
 
   assert.deepEqual(sidebar.children.map(button => button.textContent), [
-    'Flower Garden', 'Home Decor', 'Wardrobe & Concert', 'Little Town',
+    'Flower Garden', 'Home Decor', 'Wardrobe & Concert', 'Little Town', 'Imagination',
   ]);
   assert.ok(sidebar.children.every(button => button.children.length === 0));
   assert.equal(gardenButton.attributes.get('aria-pressed'), 'true');
@@ -60,5 +60,8 @@ test('the picker shows public areas as text and displays scenes for the selected
   click(townButton);
   assert.deepEqual(names(), ['Burger Shop', 'Happy Teeth', 'Beauty Salon', 'Family Massage', 'Laundry']);
   checkThumbnails('little-town');
+  click(imaginationButton);
+  assert.deepEqual(names(), ["Bear's Tree Home"]);
+  checkThumbnails('imagination');
   assert.deepEqual(selected, [['flower-garden', 1], ['home-decor', 1], ['wardrobe-concert', 3]]);
 });

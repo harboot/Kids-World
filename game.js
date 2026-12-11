@@ -12,7 +12,7 @@ export const areas = {
   'home-decor': publicArea(areaMetadata['home-decor'], 'home-decor', () => import('./areas/home-decor/index.js')),
   'wardrobe-concert': publicArea(areaMetadata['wardrobe-concert'], 'wardrobe-concert', () => import('./areas/wardrobe-concert/index.js')),
   'little-town': publicArea(areaMetadata['little-town'], 'little-town', () => import('./areas/little-town/index.js')),
-
+  'imagination': publicArea(areaMetadata['imagination'], 'imagination', () => import('./areas/imagination/index.js')),
 };
 
 export function startGame(game) {

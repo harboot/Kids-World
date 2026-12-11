@@ -11,6 +11,7 @@ test('the central registry explicitly declares visibility and identifies all pub
     'home-decor',
     'wardrobe-concert',
     'little-town',
+    'imagination',
   ]);
   assert.equal(hasArea(areas, 'missing'), false);
   assert.equal(hasArea(areas, 'constructor'), false);
