@@ -24,9 +24,9 @@ test('movable tree, planted carrot regrowth and feeding arc',()=>{
   for(let i=0;i<12;i++)r.update(.1);
   assert.equal(r.scene.children.filter(o=>o.name.startsWith('Fallen apple')&&o.visible).length,1);
   r.reset();assert.ok(tree.object.position.distanceTo(old)<.001);
-  const src=r.dragTargets[1],zone=r.dropZones.find(z=>z.id==='rabbit-hill-ground');
+  const src=r.tapTargets.find(t=>t.id==='tap-rabbit-carrot-1');
   assert.equal(src.object.rotation.x,0);
-  assert.equal(zone.onDrop(src,{point:new THREE.Vector3(3,0,1)}),true);
+  assert.equal(src.onTap(),true);
   assert.equal(src.object.visible,false);assert.equal(src.enabled(),false);
   const carrot=r.scene.getObjectByName('Rabbit Hill dropped carrot');
   const rabbits=r.tapTargets.filter(t=>t.id.startsWith('rabbit-')).map(t=>t.object);

@@ -1,3 +1,4 @@
+import {createCarry} from '../../core/shop/carry.js';
 import {playFarmSound} from './little-farm-audio.js';
 import {addGroup} from '../../core/geometry.js';
 import {clamp} from '../../core/math.js';
@@ -5,7 +6,8 @@ import {distanceXZ,nearbyActors,findAttractionPosition} from '../../core/object-
 import {faceTargetYaw,smoothStep} from '../../core/object-animation.js';
 
 const sceneId='little-farm';
-export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matte,round,batchParts,playCue,shadows,wildlife}){
+export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matte,round,batchParts,playCue,shadows,wildlife,reducedMotion}){
+  const carry=createCarry(THREE,scene,{reducedMotion:()=>reducedMotion?.()??false,seconds:.9});
   const ai=wildlife.activity,actors=ai.actors,cows=actors.filter(a=>a.kind==='cow');
   const tapTargets=[],dragTargets=[],dropZones=[];
   const box=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeometry(.5,.5,1,12);
@@ -41,12 +43,17 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   function receive(){shake=.65;}
   function poseWarehouse(){warehouse.rotation.z=shake>0?Math.sin(shake*35)*.055*(shake/.65):0;}
   register(warehouse,{halfX:3,halfZ:1.25},3.1,1.35);
-  let count=0,milkCount=0,lay=null,layWait=3,eggDragging=false;
-  const eggTargets=eggs.map((e,i)=>{const t=drag('egg-'+i,e,()=>coop.visible&&e.visible,active=>{eggDragging=active;});t.guideDestination=warehouse;t.guideRepeat=()=>coop.visible&&e.visible;return t;});
-  zone('warehouse-egg-drop',warehouse,t=>eggTargets.includes(t),t=>{
-    const i=eggTargets.indexOf(t);if(!coop.visible||!eggs[i]?.visible)return false;
-    eggs[i].visible=false;count++;receive();layWait=Math.min(layWait,1);cue(warehouse,'egg');return true;
-  });
+  let count=0,milkCount=0,lay=null,layWait=3;
+  // Tapping an egg sends it hopping to the warehouse; a copy flies while the nest egg disappears.
+  const warehouseTop=new THREE.Vector3();
+  const flyTo=(model,from,onArrive,opts)=>carry.fly(model,from,out=>out.copy(warehouse.getWorldPosition(warehouseTop)).setY(warehouseTop.y+1.6),onArrive,opts);
+  eggs.forEach((e,i)=>{const t=tap('egg-'+i,e,()=>{
+    if(!coop.visible||!e.visible)return false;
+    const flying=e.clone();flying.position.set(0,0,0);flying.scale.copy(e.getWorldScale(new THREE.Vector3()));
+    flying.rotation.set(0,0,0);e.visible=false;
+    flyTo(flying,e.getWorldPosition(new THREE.Vector3()),()=>{count++;receive();cue(warehouse,'egg');});
+    layWait=Math.min(layWait,1);return true;
+  },()=>coop.visible&&e.visible);t.guideRepeat=()=>coop.visible&&e.visible;});
   const world=(x,y,z)=>coop.localToWorld(new THREE.Vector3(x,y,z));
   const nestPositions=eggs.map(e=>world(e.parent.position.x,.69,.44)),ramp=world(0,.46,.85),from=new THREE.Vector3();
   const entrance=world(0,0,2.52);entrance.y=ground(entrance.x,entrance.z);
@@ -57,7 +64,7 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   }
   function startLay(){
     refreshCoop();
-    if(!coop.visible||eggDragging)return;
+    if(!coop.visible)return;
     const slot=eggs.findIndex(e=>!e.visible);if(slot<0)return;
     const hen=actors.filter(a=>a.kind==='hen').find(a=>ai.available(a)&&ai.reachable(a,entrance));
     if(!hen||!ai.reserve(hen,'lay'))return;
@@ -104,8 +111,16 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
   function poseMilk(){milk.visible=milkLevel>0;milk.position.y=.09+milkLevel*.34;milk.scale.x=milk.scale.z=.53+.16*milkLevel;stream.visible=milking;}
   function detachMilk(){if(milkCow)ai.release(milkCow);milkCow=null;milking=false;milkGoal=null;milkWait=0;poseMilk();}
   const bucketTarget=drag('milk-bucket',bucket,()=>bucket.visible&&!milking,active=>{bucketDragging=active;if(active)detachMilk();});
-  bucketTarget.guideDestination=warehouse;bucketTarget.guideRepeat=()=>bucket.visible&&milkLevel>=1&&!milking;
-  zone('warehouse-milk-drop',warehouse,t=>t===bucketTarget&&milkLevel>=1,()=>{if(milkLevel<1||milking)return false;milkCount++;receive();detachMilk();milkLevel=0;bucket.position.copy(bucketHome);poseMilk();cue(warehouse,'full');return true;});
+  bucketTarget.guide=false;
+  // Tapping a full bucket sends it to the warehouse; an empty one takes its place at once.
+  tap('milk-bucket',bucket,()=>{
+    if(!bucket.visible||milking||milkLevel<1)return false;
+    const flying=bucket.clone();flying.rotation.set(0,0,0);flying.scale.copy(bucket.getWorldScale(new THREE.Vector3()));
+    const from=bucket.getWorldPosition(new THREE.Vector3());
+    detachMilk();milkLevel=0;poseMilk();
+    flyTo(flying,from,()=>{milkCount++;receive();cue(warehouse,'full');});
+    return true;
+  },()=>bucket.visible&&milkLevel>=1&&!milking).guideRepeat=()=>bucket.visible&&milkLevel>=1&&!milking;
   const startMilk=()=>{if(!milkCow||milking||milkLevel>=1)return false;milking=true;cue(bucket,'milk');return true;};
 
   function findMilkCow(){
@@ -184,12 +199,12 @@ export function addFarmActivities(THREE,{scene,surface,template,ground,mesh,matt
 
   function reset(){
     exitLay();detachMilk();stopDrink();
-    count=0;milkCount=0;shake=0;poseWarehouse();eggs.forEach(e=>e.visible=true);eggDragging=false;layWait=3;
+    count=0;milkCount=0;shake=0;poseWarehouse();eggs.forEach(e=>e.visible=true);carry.clear();layWait=3;
     bucket.position.copy(bucketHome);milkLevel=0;milkRetry=0;bucketDragging=false;poseMilk();waterLevel=pumping=0;drinkWait=0;drinkServed=[];poseWater();
   }
-  return {props:{warehouse,bucket,trough,pump},canMoveProp(g){if(g===coop)return !lay&&!eggDragging;return g===trough||g===pump?pumping===0:g!==bucket||!milking;},
+  return {props:{warehouse,bucket,trough,pump},canMoveProp(g){if(g===coop)return !lay;return g===trough||g===pump?pumping===0:g!==bucket||!milking;},
     onPropMoved(g){if(g===coop)refreshCoop();if(g===trough){stopDrink();drinkServed=[];}},tapTargets,dragTargets,dropZones,reset,
-    update(dt){dt=Math.min(dt,.1);shake=Math.max(0,shake-dt);poseWarehouse();updateLay(dt);updateMilk(dt);updateWater(dt);},
+    update(dt){dt=Math.min(dt,.1);carry.update(dt);shake=Math.max(0,shake-dt);poseWarehouse();updateLay(dt);updateMilk(dt);updateWater(dt);},
     captureState(){return {eggs:eggs.map(e=>e.visible),count,milkCount,shake,layWait,lay:lay?{hen:lay.hen.i,slot:lay.slot,stage:lay.stage,time:lay.time,from:lay.from}:null,
       bucket:bucket.position.toArray(),milkLevel,milkCow:milkCow?.i??null,milking,milkGoal,milkYaw,milkWait,milkRetry,waterLevel,pumping,drinkWait,drinkServed:[...drinkServed],drink:drink?{actor:drink.actor.i,goal:drink.goal,time:drink.time,drinking:drink.drinking}:null};},
     restoreState(s){reset();refreshCoop();if(!s)return;

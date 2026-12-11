@@ -76,13 +76,12 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
       state:'branch',time:0,delay:0,growth:0,watered:false,duration:GROWTH_SECONDS+(fruits.length%5)*.65/.3,start:new THREE.Vector3(),end:new THREE.Vector3(),dragging:false};
     const attached=()=>f.state==='branch'&&owner.visible&&source.visible&&(canRegrow?f.watered&&f.growth>=f.duration:ready());
     f.attached=attached;f.onDetach=onDetach;
-    const target={id:'move-vegetable-harvest-'+id,sceneId,get object(){return attached()&&!f.dragging?source:object;},guideGesture:'drag',
-      enabled:()=>f.state==='ground'||attached()||f.dragging,
-      onDragStart(){if(attached()){source.updateWorldMatrix(true,true);source.matrixWorld.decompose(object.position,object.quaternion,object.scale);object.visible=true;source.visible=false;f.dragging=true;}},
-      onDragState(active){f.dragging=active;if(!active&&f.state==='branch'){source.visible=true;object.visible=false;}},
-      guideRepeat:()=> (f.state==='ground'||attached())&&!!availableCart(),
-      get guideDestination(){return f.state==='ground'||attached()?availableCart()?.object:undefined;}};
-    f.target=target;fruits.push(f);dragTargets.push(target);if(canRegrow){source.scale.copy(sourceScale).multiplyScalar(.14);source.visible=false;}
+    // Tapping ripe produce (on its plant, or fallen on the ground) sends it into the cart.
+    const target={id:'tap-vegetable-harvest-'+id,sceneId,get object(){return attached()?source:object;},silent:true,
+      enabled:()=>(f.state==='ground'||attached())&&!!availableCart(),
+      onTap:()=>collect(f,cargo),
+      guideRepeat:()=> (f.state==='ground'||attached())&&!!availableCart()};
+    f.target=target;fruits.push(f);tapTargets.push(target);if(canRegrow){source.scale.copy(sourceScale).multiplyScalar(.14);source.visible=false;}
     return f;
   }
   const ownerMovable=f=>f.state==='branch'&&(!f.watered||f.growth<f.duration);
@@ -144,17 +143,8 @@ export function createVegetableHarvest(THREE,{scene,inventory,ground,template,su
     cue('collect',b.object);
     return true;
   }
-  const zone=(id,object,accepts,onDrop)=>dropZones.push({id,sceneId,object,accepts,onDrop});
   tapTargets.push({id:'tap-vegetable-cart',sceneId,object:cart,
     enabled:()=>cart.visible&&!departing&&!busy(),guideRepeat:()=>cart.visible&&!departing&&!busy()&&cargo.types.length>0,onTap:dispatch});
-  zone('vegetable-harvest-drop-vegetable-cart',cart,
-    t=>!!availableCart()&&fruits.some(f=>f.target===t&&(f.state==='ground'||f.attached()||f.dragging)),
-    (t,hit)=>collect(fruits.find(f=>f.target===t),cargo,hit));
-  zone('vegetable-harvest-ground',surface,t=>fruits.some(f=>f.target===t&&(f.state==='ground'||f.attached()||f.dragging)),(t,hit)=>{
-    const f=fruits.find(f=>f.target===t);
-    const p=resolveLanding(f,hit.point);
-    if(!p)return false;detach(f);f.object.position.copy(p);f.object.rotation.set(0,0,f.landingAngle);f.object.position.y=ground(p.x,p.z)+f.landingHeight;return true;
-  });
   function finishBuild(){
     for(const b of [cargo]){
       for(const [x,y,z] of slots){

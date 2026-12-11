@@ -270,8 +270,16 @@ export function addDuckPondGameplay(THREE,options){
     else {feedPhase='waiting';wait=.15;}
   };
   poseDragonfly();
-  const foodTargets=[...food.sourceTargets,food.floatingTarget];
-  const zone={id:'duck-pond-food-drop',sceneId:'duck-pond',object:placementSurface,accepts:t=>foodTargets.includes(t),onDrop:dropFood};
+  // Tapping the grain bowl scatters food on the water in front of the mother duck; ducks swim over to eat it.
+  const foodSpots=[[0,1.5],[1.5,0],[-1.5,0],[0,-1.5],[1.3,1.3],[-1.3,1.3],[2.4,0],[-2.4,0]];
+  function tapFood(){
+    const source=food.sourceTargets[0];
+    if(!alive()||food.dropped.visible||!food.spawner.ready(0))return false;
+    const base=mother.root.position;
+    for(const [dx,dz] of foodSpots)if(dropFood(source,{point:new THREE.Vector3(base.x+dx,0,base.z+dz)}))return true;
+    return false;
+  }
+  const foodTaps=food.sources.map((object,i)=>({id:'tap-pond-food-'+i,sceneId:'duck-pond',object,silent:true,enabled:()=>!food.dropped.visible&&food.spawner.ready(i),onTap:tapFood}));
   return {
     tapTargets:[
       ...actors.map(a=>({id:a.i===0?'tap-pond-mother-duck':'tap-pond-duckling-'+a.i,sceneId:'duck-pond',object:a.root,silent:true,onTap(){
@@ -281,6 +289,7 @@ export function addDuckPondGameplay(THREE,options){
         a.greetTurn=.36;a.greetYaw=a.root.rotation.y;a.moving=false;return true;
       }})),
       {id:'tap-pond-frog',sceneId:'duck-pond',object:frog.root,silent:true,onTap:tapFrog},
+      ...foodTaps,
       {id:'tap-pond-lily-1',sceneId:'duck-pond',object:objects.lilyGroup,silent:true,onTap(){
         if(!alive()||!objects.lilyGroup.visible)return false;
         if(!lilyAction.start())return false;
@@ -288,7 +297,7 @@ export function addDuckPondGameplay(THREE,options){
         cue(pondSounds.bloom(1),objects.lilyGroup.position);return true;
       }},
     ],
-    dragTargets:foodTargets,dropZones:[zone],
+    dragTargets:[],dropZones:[],
     update(dt){
       if(!alive()||!Number.isFinite(dt)||dt<=0)return;
       // Bound movement substeps so a long frame cannot skip a narrow obstacle.

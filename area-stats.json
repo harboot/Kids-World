@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T13:09:18.978Z",
+  "updatedAt": "2026-12-11T04:38:25.468Z",
   "summary": {
     "totalAreas": 4,
     "publicAreas": 4,
@@ -8,8 +8,8 @@
     "publicScenes": 18,
     "hiddenScenes": 0,
     "totalFiles": 152,
-    "totalBytes": 944577,
-    "projectBytes": 2366355
+    "totalBytes": 942783,
+    "projectBytes": 2364826
   },
   "areas": [
     {
@@ -18,10 +18,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/flower-garden/flower-garden.jpg",
       "sceneCount": 5,
-      "folderBytes": 323727,
+      "folderBytes": 324073,
       "totalFiles": 49,
       "jsFiles": 48,
-      "jsBytes": 310167,
+      "jsBytes": 310513,
       "imageFiles": 1,
       "imageBytes": 13560,
       "imageFormats": [
@@ -66,10 +66,10 @@
       "visibility": "Public",
       "thumbnail": "./areas/wardrobe-concert/wardrobe-concert.jpg",
       "sceneCount": 4,
-      "folderBytes": 127054,
+      "folderBytes": 124914,
       "totalFiles": 18,
       "jsFiles": 17,
-      "jsBytes": 114097,
+      "jsBytes": 111957,
       "imageFiles": 1,
       "imageBytes": 12957,
       "imageFormats": [

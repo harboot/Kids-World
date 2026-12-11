@@ -15,8 +15,7 @@ test('rebuilt Rabbit Hill retains partial queue, rabbit home and collected fruit
   assert.equal(tree.onTap(),true);for(let i=0;i<10;i++)scene.update(.1);
   const apple=scene.scene.getObjectByName('Fallen apple 0');
   assert.equal(apple.visible,true);
-  const basket=scene.dragTargets.find(t=>t.id==='hill-apple-basket'),zone=scene.dropZones.find(z=>z.id==='hill-basket-ground');
-  assert.equal(zone.onDrop(basket,{point:apple.position.clone()}),true);
+  assert.equal(scene.tapTargets.find(t=>t.id==='tap-fallen-apple-0').onTap(),true);
   for(let i=0;i<5;i++)scene.update(.1);
   assert.equal(apple.visible,false);
   const states=createSceneStateManager();states.save('flower-garden','rabbit-hill',scene);

@@ -1,3 +1,4 @@
+import {createTapPicker} from '../core/tap-interactions.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
@@ -61,37 +62,31 @@ test('Dedicated farm audio provides distinct actions and sparse ambience',()=>{
     assert.ok(Number.isFinite(pitch)&&options.duration>0&&options.level>0&&options.level<=.15&&offset>=0);
   }
 });
-test('Projected pointer drag transfers eggs and pail through real CORE picker and drop zones',()=>{
+test('Tapping an egg or a full pail sends it to the warehouse through real CORE picker',()=>{
   const r=createLittleFarmScene(THREE),camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
-  const drag=createDragDrop(THREE,{camera,canvas:{getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})}});
-  drag.setScene(r.config.id,r.dragTargets,r.dropZones);
+  const pick=createTapPicker(THREE,camera),bounds={left:0,top:0,width:960,height:540};
   r.scene.updateMatrixWorld(true);
-  const pointer=o=>{const p=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).project(camera);return {clientX:(p.x+1)*480,clientY:(1-p.y)*270,pointerType:'touch'};};
-  const move=(from,to)=>{drag.prepare(pointer(from));assert.ok(drag.move(pointer(to)));assert.ok(drag.finish(pointer(to)));};
-  move(r.scene.getObjectByName('Egg 1-1'),r.scene.getObjectByName('Farm warehouse'));
+  const tapAt=o=>{const p=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).project(camera);
+    const hit=pick(r.tapTargets,bounds,(p.x+1)*480,(1-p.y)*270,8);assert.ok(hit);return hit.target.onTap();};
+  assert.ok(tapAt(r.scene.getObjectByName('Egg 1-1')));
+  for(let i=0;i<30;i++)r.update(.05);
   assert.equal(r.captureState().activities.count,1);
   for(let i=0;i<700&&r.captureState().activities.milkLevel<1;i++)r.update(.05);
   assert.equal(r.captureState().activities.milkLevel,1);
   for(let i=0;i<80;i++)r.update(.05);
   r.scene.updateMatrixWorld(true);
-  move(r.scene.getObjectByName('Milk bucket'),r.scene.getObjectByName('Farm warehouse'));
+  assert.ok(tapAt(r.scene.getObjectByName('Milk bucket')));
+  for(let i=0;i<30;i++)r.update(.05);
   assert.equal(r.captureState().activities.milkCount,1);
-  assert.equal(r.captureState().activities.milkLevel,0);
 });
 
-test('Whole hay pile is a drag hit area while only its supply moves, trough is a pump tap target',()=>{
-  const r=createLittleFarmScene(THREE),camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
-  camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
-  const drag=createDragDrop(THREE,{camera,canvas:{getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})}});
-  drag.setScene(r.config.id,r.dragTargets,r.dropZones);
-  const hay=r.scene.getObjectByName('Hay feed station'),supply=r.dragTargets.find(t=>t.id==='farm-hay-supply');
-  const original=hay.position.clone(),shelter=r.scene.getObjectByName('Open cow shelter');
+test('Hay pile and corn supply are tap targets; trough is a pump tap target',()=>{
+  const r=createLittleFarmScene(THREE);
+  const hay=r.scene.getObjectByName('Hay feed station'),supply=r.tapTargets.find(t=>t.id==='tap-farm-hay-supply');
   assert.equal(supply.pickObject,hay);
-  const pointer=p=>{p.project(camera);return {clientX:(p.x+1)*480,clientY:(1-p.y)*270,pointerType:'touch'};};
-  const start=pointer(hay.position.clone().add(new THREE.Vector3(-.7,.3,.4)));
-  const end=pointer(shelter.position.clone().add(new THREE.Vector3(0,1,1)));
-  drag.prepare(start);assert.ok(drag.move(end));assert.ok(hay.position.equals(original));assert.ok(drag.finish(end));
+  assert.ok(r.dragTargets.every(t=>!t.id.includes('supply')&&!t.id.includes('dropped')));
+  assert.ok(supply.onTap());
   assert.ok(r.scene.getObjectByName('Dropped hay').visible);
   assert.equal(r.tapTargets.find(t=>t.id==='tap-farm-pump').object,r.scene.getObjectByName('Farm water trough'));
 });

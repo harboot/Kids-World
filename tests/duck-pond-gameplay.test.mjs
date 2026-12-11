@@ -56,18 +56,18 @@ test('duckling flaps, frog splashes and crosses to another bank, lily opens and 
 
 test('food is replenished, attracts nearby ducks and is eaten; hidden ducks remain inactive',()=>{
   const r=make(),mother=get(r,'pond-mother-duck'),p=mother.position.clone();
-  const target=r.dragTargets.find(t=>t.id==='pond-food-0'),zone=r.dropZones.find(z=>z.id==='duck-pond-food-drop');
+  const target=r.tapTargets.find(t=>t.id==='tap-pond-food-0');
   const floating=r.scene.getObjectByName('Floating duck food');
   const ducks=r.objectQueue.filter(e=>e.id.includes('duck')),homes=ducks.map(e=>e.object.position.clone());
-  assert.equal(zone.onDrop(target,{point:V(p.x+1.45,p.z)}),true);
-  assert.ok(floating.visible&&target.enabled()&&target.object.visible);
+  assert.equal(target.onTap(),true);
+  assert.ok(floating.visible&&!target.enabled());
   tick(r,9);
   assert.ok(ducks.some((e,i)=>e.object.position.distanceTo(homes[i])>.1));
   assert.equal(floating.visible,false);
   r.reset();const queue=createObjectQueue(r.objectQueue);
   assert.equal(queue.remaining,21);
   assert.equal(tap(r,'tap-pond-mother-duck'),false);
-  assert.equal(zone.onDrop(target,{point:V(p.x,p.z)}),true);tick(r,3);
+  assert.equal(target.onTap(),true);tick(r,3);
   assert.ok(floating.visible);
   assert.ok(ducks.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(homes[i])<1e-7));
   queue.close();

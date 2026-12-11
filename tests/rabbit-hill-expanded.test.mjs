@@ -16,11 +16,9 @@ test('Rabbit Hill expanded activities: free carrot drop, tree shake and basket s
   validateDragTargets(r.dragTargets,r.dropZones,[r.config]);
   const drag=createDragDrop(THREE,{canvas,camera});
   drag.setScene(r.config.id,r.dragTargets,r.dropZones);
-  const carrot=r.dragTargets[1], start=screen(carrot.object.getWorldPosition(new THREE.Vector3()));
-  const outsideOldZone=screen(new THREE.Vector3(4.3,.1,2.8));
-  drag.prepare(start);drag.move(outsideOldZone);assert.equal(drag.active,true);
-  drag.finish(outsideOldZone);assert.equal(carrot.object.visible,false);
-  tick(110);assert.equal(carrot.object.visible,true);
+  const carrot=r.tapTargets.find(t=>t.id==='tap-rabbit-carrot-1');
+  assert.equal(carrot.onTap(),true);assert.equal(carrot.enabled(),false);
+  tick(110);assert.equal(carrot.object.visible,true);assert.equal(carrot.enabled(),true);
   const tree=r.tapTargets.find(t=>t.id==='hill-apple-tree');
   const crown=tree.object.getWorldPosition(new THREE.Vector3());crown.y+=2.9;
   const hit=screen(crown),pick=createTapPicker(THREE,camera);
@@ -28,16 +26,12 @@ test('Rabbit Hill expanded activities: free carrot drop, tree shake and basket s
   for(let i=0;i<5;i++){assert.equal(tree.onTap(),true);assert.equal(r.scene.children.filter(o=>o.name.startsWith('Fallen apple')&&o.visible).length,i+1);tick(12);}
   assert.equal(tree.onTap(),false);
   const basket=r.dragTargets.find(t=>t.id==='hill-apple-basket');
-  const grab=basket.object.getWorldPosition(new THREE.Vector3());grab.y+=.3;
-  drag.prepare(screen(grab));
-  const fallen=r.scene.children.filter(o=>o.name.startsWith('Fallen apple')).map(o=>o.position.clone());
-  for(const {x,z} of fallen){
-    drag.move(screen(new THREE.Vector3(x,.1,z)));assert.equal(drag.active,true);tick(4);
-  }
-  drag.finish(screen(fallen[fallen.length-1]));tick(5);
+  // Fallen apples are tapped into the basket one by one.
+  for(const apple of r.tapTargets.filter(t=>t.id.startsWith('tap-fallen-apple-'))){assert.equal(apple.onTap(),true);assert.equal(apple.onTap(),false);tick(4);}
+  tick(5);
   const stored=()=>basket.object.children.filter(x=>x.isGroup&&x.visible).length;
   assert.equal(stored(),5);
   tick(40);assert.equal(stored(),5);assert.equal(tree.onTap(),false);
-  r.reset();assert.equal(stored(),0);assert.equal(carrot.object.visible,true);
+  r.reset();assert.equal(stored(),0);assert.equal(carrot.object.visible,true);assert.ok(basket);
 });
 

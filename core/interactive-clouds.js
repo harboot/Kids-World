@@ -19,25 +19,28 @@ export function createInteractiveClouds(THREE,{
     const root=addGroup(THREE,scene,name(i),x,y,z);
     for(const [dx,dy,s] of lobes)mesh(round,matte(color),dx,dy,0,s*scale[0],s*scale[1],s*scale[2],root);
     batchParts?.(root);
-    return {root,origin:x,initialX:x,y,z,dragging:false,speed:speed+i*speedStep};
+    return {root,origin:x,initialX:x,y,z,push:null,speed:speed+i*speedStep};
   });
+  // A tap makes the cloud glide ahead by `pushDistance` (it keeps drifting from there) while it puffs up a little.
+  const pushDistance=4,pushSeconds=1.4;
+  function settle(c){if(c.push&&clock.time-c.push.start>=pushSeconds){c.origin+=pushDistance;c.push=null;c.root.scale.setScalar(1);}}
   function pose(){
-    for(const c of clouds)if(!c.dragging)c.root.position.x=wrappedDrift(c.origin,clock.time,c.speed,min,max);
+    for(const c of clouds){
+      settle(c);
+      const e=c.push?Math.min(1,(clock.time-c.push.start)/pushSeconds):0,eased=e*e*(3-2*e);
+      c.root.position.x=wrappedDrift(c.origin+pushDistance*eased,clock.time,c.speed,min,max);
+      c.root.scale.setScalar(c.push?1+.14*Math.sin(Math.PI*eased):1);
+    }
   }
-  const dragTargets=clouds.map((c,i)=>({
-    id:idPrefix+i,sceneId,object:c.root,guideGesture:'drag',
-    constrainPosition(p){p.x=Math.max(min,Math.min(max,p.x));p.y=c.y;p.z=c.z;return p;},
-    onDragState(active){c.dragging=active;},
-    onDropPosition(p){
-      // Preserve the current position as the new drift origin relative to scene time.
-      const x=Math.max(min,Math.min(max,p.x));
-      c.origin=x-clock.time*c.speed;c.root.position.set(x,c.y,c.z);return true;
-    },
+  const dragTargets=[];
+  const tapTargets=clouds.map((c,i)=>({
+    id:'tap-'+idPrefix+i,sceneId,object:c.root,silent:true,
+    onTap(){if(c.push)return false;c.push={start:clock.time};pose();return true;},
   }));
   function restoreState(offsets){
-    clouds.forEach((c,i)=>{c.origin=Number.isFinite(offsets?.[i])?offsets[i]:c.initialX;c.dragging=false;});
+    clouds.forEach((c,i)=>{c.origin=Number.isFinite(offsets?.[i])?offsets[i]:c.initialX;c.push=null;c.root.scale.setScalar(1);});
     pose();
   }
   pose();
-  return {dragTargets,pose,reset:()=>restoreState(),captureState:()=>clouds.map(c=>c.origin),restoreState};
+  return {dragTargets,tapTargets,pose,reset:()=>restoreState(),captureState:()=>clouds.map(c=>c.origin+(c.push?pushDistance:0)),restoreState};
 }

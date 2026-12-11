@@ -71,8 +71,8 @@ export function addRabbitHillLife(THREE,{scene,mesh,box,round,facet,matte,ground
   const dragTarget={id:'move-squirrel',sceneId:'rabbit-hill',object:squirrel,dragSurface:terrainMesh,
     constrainPosition:p=>constrainPosition(p,.42),
     onDragState(active){dragging=active;if(active){reaction.reset();squirrelPose();}}};
-  return {tapTargets:[{id:'hill-squirrel',sceneId:'rabbit-hill',object:squirrel,onTap(){return squirrel.visible&&!dragging&&reaction.start();}}],
-    dragTargets:[dragTarget,...clouds.dragTargets],dropZones:[{id:'squirrel-ground',sceneId:'rabbit-hill',object:terrainMesh,
+  return {tapTargets:[{id:'hill-squirrel',sceneId:'rabbit-hill',object:squirrel,onTap(){return squirrel.visible&&!dragging&&reaction.start();}},...clouds.tapTargets],
+    dragTargets:[dragTarget],dropZones:[{id:'squirrel-ground',sceneId:'rabbit-hill',object:terrainMesh,
       accepts:t=>t===dragTarget,onDrop(t,hit){const p=placement.resolve(squirrel,hit.point,{margin:.42});if(!p)return false;squirrel.position.copy(p);return true;}}],
     update(dt){reaction.update(dt);if(clock.update(dt))pose();squirrelPose();},
     captureState(){return {time:clock.time,reaction:reaction.remaining,clouds:clouds.captureState()};},

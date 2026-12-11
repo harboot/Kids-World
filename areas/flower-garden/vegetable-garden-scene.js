@@ -127,7 +127,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.12,frequency:1.15});
   function pose(){clouds.pose();poseWind(clock.time,1);}
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  const tapTargets=[...actions.tapTargets,...harvest.tapTargets];
+  const tapTargets=[...actions.tapTargets,...harvest.tapTargets,...clouds.tapTargets];
   const preview=id=>tapTargets.find(t=>t.id==='tap-vegetable-'+id)?.onTap();
   const modules=composeLifecycle({clouds,actions,harvest,planting,farmer});
   const ambient=createAmbientCue({cues:['birds','breeze','irrigation'],play:key=>cue(key,key==='irrigation'?channel:undefined)});
@@ -139,7 +139,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
       {at:1.1,run:()=>preview('sparrows')},
       {at:1.6,run:()=>harvest.previewCollect('vegetable-tree-1-0')},
       {at:2.2,run:()=>preview('cart')},
-    ]},dragTargets:[...clouds.dragTargets,...inventory.dragTargets,...harvest.dragTargets],dropZones:[...inventory.dropZones,...harvest.dropZones],inventory:{order:inventory.order,surface},tapGuide:true,tapTargets,
+    ]},dragTargets:[...inventory.dragTargets,...harvest.dragTargets],dropZones:[...inventory.dropZones,...harvest.dropZones],inventory:{order:inventory.order,surface},tapGuide:true,tapTargets,
     update(dt){if(clock.update(dt))pose();actions.update(dt);harvest.update(dt);planting.update(dt);farmer.update(dt);ambient.update(dt);shadowSystem.update();},
     reset(){ambient.reset();clock.reset();clouds.reset();actions.reset();inventory.reset();harvest.reset();planting.reset();farmer.reset();pose();shadowSystem.update();},
     captureState(){return {time:clock.time,...ambient.captureState(),...modules.captureState()};},

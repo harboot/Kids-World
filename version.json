@@ -1,5 +1,5 @@
 {
-  "version": "42cbcad5b3b6c53942d2d53db7ac47f2fbe814460f94b0ec291ff390cd529f65",
+  "version": "ad0e046614ea80a867bb60155c83cb762fd4d40a13492a1bc9c46fbb44392fca",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "28559b31badf75459249bdf538b4e73fa6bd90f905b897b133087af6c331c751"
+      "revision": "472c11e8bf3a583a3cb53a8bfa3a51cc11eecf950d46737f9dbf552be1c397fb"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -31,7 +31,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-gameplay.js",
-      "revision": "7bf8ce6a8461380ac9a923447a687abd9e9c2b840f99afcfbbb7a75c57488345"
+      "revision": "175f7c4ca886fc4a51934dd7ae44fd7f9b4c44ae10dcb15b7dbdc3a06736c44a"
     },
     {
       "path": "./areas/flower-garden/duck-pond-navigation.js",
@@ -47,7 +47,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-scene.js",
-      "revision": "d88ad83393016f320c1c03d162039f2f69b8d69bec2b5b41ea1baafa63d67cc8"
+      "revision": "302e28f5d5cd6d5aab1811d88caeabd6c2f48e52e02af9102fcecbff023e0796"
     },
     {
       "path": "./areas/flower-garden/duck-pond-terrain.js",
@@ -59,7 +59,7 @@
     },
     {
       "path": "./areas/flower-garden/garden-rabbits.js",
-      "revision": "37da7b98bd6503fdc38b95bc39b710933c7e88e3b1b58d6d4165b2c0adb0e56f"
+      "revision": "9868c0c2bc79a870a605505c0ece617c124e9980e0eec88c587c41c86abd0319"
     },
     {
       "path": "./areas/flower-garden/index.js",
@@ -67,7 +67,7 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-activities.js",
-      "revision": "96b5e9bd8d066bd9e123e676c6b2caaf0f67eee854d2d87917d0f7b821d6aa91"
+      "revision": "9d0d3ab2005a868bf82b4e9d8f1a60cb182005582b446f94c54353fc9c5db7f8"
     },
     {
       "path": "./areas/flower-garden/little-farm-audio.js",
@@ -87,11 +87,11 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-scene.js",
-      "revision": "1fc5373270b9a945f00d92a5d53a2eb21c77567e3b8ddd5370b5ee8989f96a18"
+      "revision": "abb9af6e1db601b27ef981e83a151e3abac3e12daf0e80aeb55c772603c51b68"
     },
     {
       "path": "./areas/flower-garden/little-farm-wildlife.js",
-      "revision": "478491a15c83b6a025817c9645335f667f19f59cb3995cc6e502126ce134b967"
+      "revision": "47e8d1e675acad9d28ccf05503cf9995093e742a3f48c8f8010b72b9d9d3f7ef"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -103,7 +103,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-apples.js",
-      "revision": "9613006463f304da8a405180153b32e87405c2c2604aa9fb01a08088a7a5b4ed"
+      "revision": "e8c029f3a9bf7363217de2111cbf8309dba0977c30acfd23f97b7b92daff7fcc"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-carrots.js",
@@ -119,7 +119,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
-      "revision": "36f9dca69b93a12d5e574d31b6202f103dfdc25271d5acff17570fb0b5d1278f"
+      "revision": "de6253c4696f02688f6a4abd7d80579c8c517f5364805077eb0bd5c8afb835e7"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-play-props.js",
@@ -155,7 +155,7 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-harvest.js",
-      "revision": "777a0d4d67c748a9a3d7b86655dcc45720edab72e4f18b5dbabc0df8b8077833"
+      "revision": "302c80aca0e13ad88c4ce1b09e6065a1e9f64fa259b5a495d482bbf364c4e872"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-inventory.js",
@@ -167,7 +167,7 @@
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-scene.js",
-      "revision": "076a4b0c13f67093a36182285525337b20d00484d0d973fcb9989c1b50175a34"
+      "revision": "d3b2c1b04f4daad50a177c96472927362a2de540441731cead748f31859c58cc"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-audio.js",
@@ -187,11 +187,11 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-scene.js",
-      "revision": "dad298923d16cbe96dfc2e3bd025e42dba27d826d884683eb5076c28ba38f33e"
+      "revision": "e333a549fe3c7dd665bd2282c7deca0a2a676ff7009519375482351393f36e1e"
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-wildlife.js",
-      "revision": "17ae0025fe1936c8a1db4657bb2a5b11f9eac973bcae484961759a2bdce4f98e"
+      "revision": "f3be447ccacfbade764d996aebdec50ba2a30d1b948ecb5adb4865e5fb85355c"
     },
     {
       "path": "./areas/home-decor/bathroom-furniture.js",
@@ -603,7 +603,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe.js",
-      "revision": "36e5d202a0a550dd7b805fac776b70fb4eb6d77acea7abb57658e3534a081800"
+      "revision": "32ac6af293edf472f59cf941c2c03af84127c2ad4f1cab03fe331806372f52f5"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -755,7 +755,7 @@
     },
     {
       "path": "./core/interactive-clouds.js",
-      "revision": "e531ea289f103ee1ceb6942b9ad67b8ae0799bd321098a480b7bde04eada260b"
+      "revision": "944695a198a6b09d2297a8f9255e3d37f5435ee629b7abc4868befcacef67b2f"
     },
     {
       "path": "./core/interactive-scenes.js",

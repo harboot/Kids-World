@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
+const shelf = room => room.tapTargets.filter(target => target.item);
 import { createDragDrop } from '../core/drag-drop.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { createSceneStateManager } from '../core/scene-state.js';
@@ -56,7 +57,6 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
   const camera = new THREE.PerspectiveCamera();
   const { sceneFactories } = area.load({ camera });
   const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 960, height: 540 }) };
-  const drag = createDragDrop(THREE, { canvas, camera });
   function enter(factory) {
     const value = factory.build({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
     camera.position.fromArray(value.config.position);
@@ -65,41 +65,37 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
     camera.lookAt(...value.config.target);
     camera.updateMatrixWorld();
     camera.updateProjectionMatrix();
-    drag.setScene(factory.id, value.dragTargets, value.dropZones);
     return value;
   }
-  function gesture(entry, x = 0, y = .95) {
+  // Shelf items are tapped (through the real picker), never dragged.
+  function gesture(entry, room) {
     const point = entry.pickObject.position.clone().project(camera);
-    const destination = new THREE.Vector3(x, y, .2).project(camera);
-    const pointer = p => ({ clientX: (p.x + 1) * 480, clientY: (1 - p.y) * 270, pointerType: 'touch' });
-    drag.prepare(pointer(point));
-    assert.ok(drag.move(pointer(destination)), entry.id);
-    assert.ok(drag.finish(pointer(destination)), entry.id);
+    const hit = createTapPicker(THREE, camera)(room.tapTargets, canvas.getBoundingClientRect(), (point.x + 1) * 480, (1 - point.y) * 270, 8);
+    assert.equal(hit?.target, entry);
+    assert.ok(hit.target.onTap(), entry.id);
   }
 
   const aria = enter(sceneFactories[0]);
-  const [shirt, skirt, dress, bow, wand, shoes] = aria.dragTargets;
+  const [shirt, skirt, dress, bow, wand, shoes] = shelf(aria);
   const home = shirt.object.position.clone();
-  gesture(shirt, 1.33, 1.5);
-  assert.equal(shirt.object.visible, true);
   assert.deepEqual(shirt.object.position, home);
   for (const entry of [shirt, skirt, bow, wand, shoes]) {
-    gesture(entry);
+    gesture(entry, aria);
     assert.equal(entry.object.visible, false, entry.id);
   }
-  gesture(dress);
+  gesture(dress, aria);
   assert.ok(aria.scene.getObjectByName('Aria').getObjectByName('fitted dress skirt'));
   assert.equal(shirt.object.visible, true);
   assert.equal(skirt.object.visible, true);
-  gesture(shirt);
+  gesture(shirt, aria);
   assert.equal(dress.object.visible, true);
   assert.equal(skirt.object.visible, false, 'the separates return after the dress');
   aria.unload();
 
   for (const index of [1, 2]) {
     const room = enter(sceneFactories[index]);
-    for (const entry of room.dragTargets.slice(0, 6)) {
-      gesture(entry);
+    for (const entry of shelf(room).slice(0, 6)) {
+      gesture(entry, room);
       assert.equal(entry.object.visible, false, entry.id);
     }
     room.unload();
@@ -115,17 +111,17 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
   stage.unload();
 
   const revisited = enter(area.load({ camera }).sceneFactories[0]);
-  assert.equal(revisited.dragTargets[4].object.visible, false);
-  assert.equal(revisited.dragTargets[4].pickObject.visible, false);
+  assert.equal(shelf(revisited)[4].object.visible, false);
+  assert.equal(shelf(revisited)[4].pickObject.visible, false);
   const wornWand = revisited.scene.getObjectByName('Aria').getObjectByName('Magic wand');
   const wandPoint = new THREE.Box3().setFromObject(wornWand).getCenter(new THREE.Vector3()).project(camera);
   const picked = createTapPicker(THREE, camera)(revisited.tapTargets, canvas.getBoundingClientRect(),
     (wandPoint.x + 1) * 480, (1 - wandPoint.y) * 270);
   assert.equal(picked?.target.id, 'color-hand');
   picked.target.onTap();
-  assert.equal(revisited.dragTargets[4].object.visible, false);
+  assert.equal(shelf(revisited)[4].object.visible, false);
   revisited.tapTargets.find(target => target.id === 'return-aria-wand').onTap();
-  assert.equal(revisited.dragTargets[4].object.visible, true);
+  assert.equal(shelf(revisited)[4].object.visible, true);
   assert.equal(revisited.scene.getObjectByName('Aria').getObjectByName('Magic wand'), undefined);
   revisited.unload();
 
@@ -145,7 +141,7 @@ test('Aria reference room keeps all twenty-four rack targets reachable and poses
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera();
   const room = build({ THREE, scene, camera, reducedMotion: () => reduced });
-  const { config, dragTargets, dropZones: [outfitZone] } = room;
+  const { config } = room, dragTargets = shelf(room);
   assert.equal(dragTargets.length, 24);
   for (const slot of ['head', 'hand', 'footwear']) assert.equal(dragTargets.filter(entry => entry.item.slot === slot).length, 4);
   for (const [slot, count] of [['top', 6], ['bottom', 5]]) assert.equal(dragTargets.filter(entry => entry.item.slot === slot).length, count);
@@ -155,11 +151,10 @@ test('Aria reference room keeps all twenty-four rack targets reachable and poses
   const width = 960;
   let height = 540;
   const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width, height }) };
-  const drag = createDragDrop(THREE, { camera, canvas });
+  const pick = createTapPicker(THREE, camera);
   camera.position.fromArray(config.position);
   camera.lookAt(...config.target);
   camera.updateMatrixWorld();
-  drag.setScene(config.id, dragTargets, [outfitZone]);
 
   for (const aspect of [4 / 3, 16 / 9, 20 / 9]) {
     height = width / aspect;
@@ -169,21 +164,12 @@ test('Aria reference room keeps all twenty-four rack targets reachable and poses
     for (const item of dragTargets) {
       const screen = item.pickObject.position.clone().project(camera);
       assert.ok(Math.abs(screen.x) < .88 && Math.abs(screen.y) < .88, item.id);
-      const home = item.object.position.clone();
-      drag.prepare({ clientX: (screen.x + 1) * width / 2, clientY: (1 - screen.y) * height / 2 });
-      assert.ok(drag.move({ clientX: width / 2, clientY: height / 2 }), item.id);
-      assert.ok(item.object.position.distanceTo(home) > .1, item.id);
-      assert.ok(item.object.position.z > .5, item.id);
-      assert.equal(guide.visible, true);
-      assert.ok(guide.children.every(border => border.position.z === 0));
-      assert.ok(guide.children.every(border => Math.min(border.scale.x, border.scale.y) >= .025));
-      drag.cancel();
-      assert.deepEqual(item.object.position, home);
-      assert.equal(guide.visible, false);
+      const hit = pick(room.tapTargets, canvas.getBoundingClientRect(), (screen.x + 1) * width / 2, (1 - screen.y) * height / 2, 8);
+      assert.equal(hit?.target, item, item.id + ' is tappable on the shelf');
     }
   }
 
-  outfitZone.onDrop(shirt);
+  shirt.onTap();
   const shoulder = ariasRoot.getObjectByName('leftShoulder');
   const rest = shoulder.rotation.z;
   room.update(.5);
@@ -191,20 +177,20 @@ test('Aria reference room keeps all twenty-four rack targets reachable and poses
   room.update(.6);
   assert.equal(shoulder.rotation.z, rest);
 
-  outfitZone.onDrop(jacket);
+  jacket.onTap();
   assert.equal(shirt.object.visible, true);
   assert.equal(jacket.object.visible, false);
-  outfitZone.onDrop(dress);
+  dress.onTap();
   assert.equal(jacket.object.visible, true);
   room.tapTargets.find(target => target.id === 'return-aria-dress').onTap();
   assert.equal(jacket.object.visible, false, 'removing a dress restores the newer jacket');
 
-  outfitZone.onDrop(shoes);
-  outfitZone.onDrop(boots);
+  shoes.onTap();
+  boots.onTap();
   assert.equal(shoes.object.visible, true);
   assert.equal(boots.object.visible, false);
   reduced = true;
-  outfitZone.onDrop(shirt);
+  shirt.onTap();
   const reducedShoulder = ariasRoot.getObjectByName('leftShoulder');
   room.update(.5);
   assert.equal(reducedShoulder.rotation.z, rest);
@@ -216,7 +202,7 @@ test('Aria’s skirt covers its lining and the worn bow and wand face the camera
   const room = area.load().sceneFactories[0].build({ THREE, scene });
   const aria = scene.getObjectByName('Aria');
   for (const style of ['skirt', 'bow', 'wand']) {
-    room.dropZones[0].onDrop(room.dragTargets.find(target => target.item.style === style));
+    shelf(room).find(target => target.item.style === style).onTap();
   }
   const skirt = new THREE.Box3().setFromObject(aria.getObjectByName('Lavender skirt'));
   assert.equal(aria.getObjectByName('shorts'), undefined);
@@ -240,11 +226,11 @@ test('Aria cycles seven colors per item and the stage uses the selected color', 
   const room = sceneFactories[0].build({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
   const aria = room.scene.getObjectByName('Aria');
   const colorTarget = slot => room.tapTargets.find(target => target.id === `color-${slot}`);
-  const wand = room.dragTargets.find(target => target.id === 'aria-wand');
+  const wand = shelf(room).find(target => target.id === 'aria-wand');
   const wandColor = root => root.getObjectByName('Magic wand').children[0].material.color.getHex();
   assert.ok(colorTarget('top').object.visible, 'default tops can be recolored');
   assert.ok(colorTarget('top').onTap());
-  room.dropZones[0].onDrop(wand);
+  wand.onTap();
   const first = wandColor(aria);
   const colors = new Set([first]);
   for (let i = 0; i < 6; i++) {
@@ -256,7 +242,7 @@ test('Aria cycles seven colors per item and the stage uses the selected color', 
   assert.equal(wandColor(aria), first);
 
   for (const slot of ['top', 'bottom', 'head', 'footwear', 'dress']) {
-    room.dropZones[0].onDrop(room.dragTargets.find(target => target.item.slot === slot));
+    shelf(room).find(target => target.item.slot === slot).onTap();
     assert.ok(colorTarget(slot).object.visible);
     assert.ok(colorTarget(slot).onTap());
   }
@@ -333,8 +319,8 @@ test('Aria’s Photo mode slides both cabinet assemblies one rug width and resto
   });
   const left = scene.getObjectByName('Aria clothing cabinet');
   const right = scene.getObjectByName('Aria accessory cabinet');
-  const shirt = room.dragTargets.find(target => target.id === 'aria-t_shirt');
-  const shoes = room.dragTargets.find(target => target.id === 'aria-shoes');
+  const shirt = shelf(room).find(target => target.id === 'aria-t_shirt');
+  const shoes = shelf(room).find(target => target.id === 'aria-shoes');
   assert.equal(shirt.object.parent, left);
   assert.equal(shirt.pickObject.parent, left);
   assert.equal(scene.getObjectByName('Hanger for Gold T-shirt').parent, left);
@@ -367,9 +353,9 @@ test('Aria’s new accessories equip, recolor and sync to the stage', () => {
   const aria = room.scene.getObjectByName('Aria');
   const added = ['hair-tie', 'cap', 'tiara', 'umbrella', 'racket', 'mint-sneakers', 'sandals'];
   for (const id of added) {
-    const entry = room.dragTargets.find(target => target.id === `aria-${id}`);
-    assert.ok(room.dropZones[0].accepts(entry));
-    room.dropZones[0].onDrop(entry);
+    const entry = shelf(room).find(target => target.id === `aria-${id}`);
+    assert.ok(entry.object.visible);
+    entry.onTap();
     assert.equal(entry.object.visible, false);
     const slot = entry.item.slot;
     if (slot !== 'footwear') assert.ok(aria.getObjectByName(entry.item.name), entry.id);
@@ -393,8 +379,8 @@ test('Aria’s relaxed palms face inward and the held wand keeps its forward ang
     .transformDirection(aria.getObjectByName(`${side}Wrist`).matrixWorld);
   assert.ok(palm('left').x < -.9);
   assert.ok(palm('right').x > .9);
-  const wand = room.dragTargets.find(target => target.id === 'aria-wand');
-  room.dropZones[0].onDrop(wand);
+  const wand = shelf(room).find(target => target.id === 'aria-wand');
+  wand.onTap();
   assert.ok(palm('left').x < -.9);
   const direction = new THREE.Vector3(0, 1, 0)
     .transformDirection(aria.getObjectByName('Magic wand').matrixWorld);
@@ -410,7 +396,7 @@ test('Aria’s fitted headwear, grip and wardrobe audio stay connected to intera
   });
   const aria = scene.getObjectByName('Aria');
   const max = name => new THREE.Box3().setFromObject(aria.getObjectByName(name)).max;
-  const equip = id => room.dropZones[0].onDrop(room.dragTargets.find(target => target.id === `aria-${id}`));
+  const equip = id => shelf(room).find(target => target.id === `aria-${id}`).onTap();
   const tap = id => room.tapTargets.find(target => target.id === id).onTap();
 
   assert.ok(room.music.bars.length > 0);
@@ -447,38 +433,33 @@ test('Nova and Luma have the full wardrobe controls, color, audio and Photo beha
     const actor = scene.getObjectByName(name);
     const controls = room.tapTargets.filter(entry => entry.id.startsWith(`${id}-action-`));
     assert.equal(controls.length, 6);
-    assert.equal(room.dragTargets.length, 24);
-    assert.equal(new Set(room.dragTargets.map(entry => entry.id)).size, 24);
+    assert.equal(shelf(room).length, 24);
+    assert.equal(new Set(shelf(room).map(entry => entry.id)).size, 24);
     assert.ok(room.music.bars.length);
     for (const [slot, count] of [['top', 6], ['bottom', 5], ['dress', 1], ['head', 4], ['hand', 4], ['footwear', 4]]) {
-      assert.equal(room.dragTargets.filter(entry => entry.item.slot === slot).length, count);
+      assert.equal(shelf(room).filter(entry => entry.item.slot === slot).length, count);
     }
 
     camera.position.fromArray(room.config.position);
     camera.lookAt(...room.config.target);
     camera.updateMatrixWorld();
     const bounds = { width: 960, height: 540, left: 0, top: 0 };
-    const drag = createDragDrop(THREE, { camera, canvas: { getBoundingClientRect: () => bounds } });
-    drag.setScene(room.config.id, room.dragTargets, room.dropZones);
+    const pickShelf = createTapPicker(THREE, camera);
     for (const aspect of [4 / 3, 16 / 9, 20 / 9]) {
       camera.aspect = aspect;
       camera.fov = sceneVerticalFov(aspect, room.config.framing);
       camera.updateProjectionMatrix();
       bounds.height = bounds.width / aspect;
       room.update(.1);
-      for (const entry of room.dragTargets) {
-        const home = entry.object.position.clone();
+      for (const entry of shelf(room)) {
         const point = entry.pickObject.getWorldPosition(new THREE.Vector3()).project(camera);
-        drag.prepare({ clientX: (point.x + 1) * bounds.width / 2, clientY: (1 - point.y) * bounds.height / 2 });
-        assert.ok(drag.move({ clientX: bounds.width / 2, clientY: bounds.height / 2 }), entry.id);
-        assert.ok(entry.object.position.z > .5);
-        drag.cancel();
-        assert.deepEqual(entry.object.position, home);
+        const hit = pickShelf(room.tapTargets, bounds, (point.x + 1) * bounds.width / 2, (1 - point.y) * bounds.height / 2, 8);
+        assert.equal(hit?.target, entry, entry.id);
       }
     }
 
-    const prop = room.dragTargets.find(entry => entry.id === itemId);
-    room.dropZones[0].onDrop(prop);
+    const prop = shelf(room).find(entry => entry.id === itemId);
+    prop.onTap();
     assert.equal(prop.object.visible, false);
     const color = root => root.getObjectByName(prop.item.name).children[0].material.color.getHex();
     const original = color(actor);
@@ -958,8 +939,8 @@ test('the layered stage top fits all three performers and recolors only the jack
   const { sceneFactories } = area.load();
   for (const [index, id, name] of [[0, 'aria', 'Aria'], [1, 'nova', 'Nova'], [2, 'luma', 'Luma']]) {
     const room = sceneFactories[index].build({ THREE, scene: new THREE.Scene() });
-    const item = room.dragTargets.find(target => target.id === `${id}-stage-jacket`);
-    assert.ok(room.dropZones[0].onDrop(item));
+    const item = shelf(room).find(target => target.id === `${id}-stage-jacket`);
+    assert.ok(item.onTap());
     const actor = room.scene.getObjectByName(name);
     const color = part => actor.getObjectByName(part).material.color.getHex();
     const jacket = color('Open jacket shell');

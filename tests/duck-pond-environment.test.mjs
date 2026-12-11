@@ -59,7 +59,7 @@ test('set-back pond leaves a visible foreground bank, fixed tree trunks stay out
   assert.ok(pondRadius(p.x,p.z)>1.03);
   const projected=p.clone().project(camera);
   assert.ok(projected.x>.65&&projected.x<.94);
-  assert.ok(r.dragTargets.filter(t=>t.id.startsWith('pond-food-')).length===1);
+  assert.ok(r.tapTargets.filter(t=>t.id.startsWith('tap-pond-food-')).length===1);
   const trees=[...scene.getObjectsByProperty('name','Fixed pond-side tree'),];
   assert.ok(trees.length>6);
   for(const {position:{x,z}} of trees)assert.ok(z< -12||z>4.5||Math.abs(x)>Math.min(17,(12.2-z)*.72));
@@ -80,28 +80,17 @@ test('soft shadows follow movable pond objects and hide unplaced objects',()=>{
   r.reset();assert.deepEqual(Array.from(a.array),initial);
 });
 
-test('pond clouds are horizontally draggable, resume drift and persist until reset',()=>{
-  const r=createDuckPondScene(THREE),targets=r.dragTargets.filter(t=>t.id.startsWith('move-pond-cloud-'));
+test('pond clouds are tap targets that glide ahead and persist until reset',()=>{
+  const r=createDuckPondScene(THREE),targets=r.tapTargets.filter(t=>t.id.startsWith('tap-move-pond-cloud-'));
   assert.equal(targets.length,3);
-  assert.ok(targets.every(t=>!r.objectQueue.some(e=>e.id===t.id)));
+  assert.equal(r.dragTargets.filter(t=>t.id.startsWith('move-pond-cloud-')).length,0);
   const t=targets[1],cloud=t.object,home=cloud.position.clone();
-  const camera=new THREE.PerspectiveCamera(r.config.framing.verticalFov,16/9,.05,1000);
-  camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
-  const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};
-  const drag=createDragDrop(THREE,{canvas,camera});
-  drag.setScene('duck-pond',r.dragTargets,r.dropZones);
-  const screen=cloud.position.clone().project(camera);
-  const start={clientX:(screen.x+1)*480,clientY:(1-screen.y)*270,pointerType:'mouse'};
-  const end={...start,clientX:start.clientX+90,clientY:start.clientY+25};
-  drag.prepare(start);assert.equal(drag.move(end),true);
-  const moved=cloud.position.clone();assert.ok(moved.x>home.x+1);
-  assert.equal(moved.y,home.y);assert.equal(moved.z,home.z);
-  r.update(.5);assert.ok(cloud.position.equals(moved));
-  assert.equal(drag.finish(end),true);assert.ok(cloud.position.equals(moved));
-  r.update(.5);assert.ok(cloud.position.x>moved.x);
-  const state=r.captureState(),saved=cloud.position.clone();
+  assert.equal(t.onTap(),true);
+  for(let i=0;i<40;i++)r.update(.05);
+  assert.ok(cloud.position.x>home.x+2);
+  const state=r.captureState();
   r.reset();assert.ok(cloud.position.equals(home));
-  r.restoreState(state);assert.ok(cloud.position.distanceTo(saved)<1e-8);
+  r.restoreState(state);assert.ok(cloud.position.x>home.x+2);
 });
 
 test('close-up pond keeps rear left and right placement and subtle photo crop',()=>{
