@@ -321,7 +321,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const queuePanel=createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled:()=>unlockedInput()&&!dragDrop.active,
     guideEnabled:()=>guideIdle()&&!tapInteractions.pressing,
     onAccepted(item){selectMovedObject(item.object);if(!item.silent)audio.effect('interact');}});
-  const tapGuideOn=()=>guideIdle()&&unlockedInput()&&!game.dataset.cameraMode&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active&&!tapInteractions.pressing;
+  const tapGuideOn=()=>unlockedInput()&&!game.dataset.cameraMode&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active;
   const tapGuide=createTapGuide({hand:game.querySelector('#tap-guide-hand'),project:createTapGuideProjector(THREE,{camera,canvas}),enabled:tapGuideOn});
   // A second hand for scenes that point at two targets at once (Little Town shops).
   const hand2=game.querySelector('#tap-guide-hand-2');

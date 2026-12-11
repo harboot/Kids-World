@@ -1,5 +1,5 @@
 {
-  "version": "678bea5cd0c46aac146825aa20372dae0673e269cd3d1a45ed0693cb1912dde6",
+  "version": "79c71181094be22c177231e7921702c5b70613212fc28bd6d8a966c93cd5a101",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "27a1e00530542b470ebf55c78773621ce538c1929c36edd0ee68f35b0827d6d9"
+      "revision": "bad428e88fca1c515cd5e3649468557fbf738206aaf51e46775506e9aef7d279"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -731,7 +731,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "dc6dfc119084a1e9cce0350a9ec70c588195e61c0fc00a27a7d319d4ef7daf1c"
+      "revision": "07006d2235876dcb073028eff7d85b322427db2f8990284cd7b454c5244fc781"
     },
     {
       "path": "./core/geometry.js",
@@ -739,7 +739,7 @@
     },
     {
       "path": "./core/hand-guide.js",
-      "revision": "a5a8bff6fee009e51e03d65472392362f279bbc2b4df891235a2e08e20a415d1"
+      "revision": "1dce9db58c87cdd21bdb24a3e36630caa6f39ae5c12a0e5e31f9733a83255972"
     },
     {
       "path": "./core/humanoid/accessory.js",
@@ -1107,7 +1107,7 @@
     },
     {
       "path": "./core/tap-guide.js",
-      "revision": "c660ea8439116149bee9affc2e65d65df94714ebc5c0ce7ad0be0bb52754a8e6"
+      "revision": "5f3a856de8a0f24187f2ddbcdb548d5e34b507d78eaed3a2d9604c078ce0adf8"
     },
     {
       "path": "./core/tap-interactions.js",
@@ -1119,7 +1119,7 @@
     },
     {
       "path": "./core/tutorial.js",
-      "revision": "2b09e426402c9f82f76aa0ea2f18a878311c891235efe94862783fa86c257eb9"
+      "revision": "0ca8cd52bbb5a588a996ae8689e343458eb80314b86fd702973dcfc804effad5"
     },
     {
       "path": "./core/water-surface.js",
@@ -1171,7 +1171,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "8f66b7a22c1ddb08716c57fb320fd90c8914eba8728aa12fd1ef53b567ea7d17"
+      "revision": "0638a9f9745c5d44b5424b201aa067c48bcdfd31025350d55bc1811cc9ea6a89"
     },
     {
       "path": "./vendor/three.LICENSE",
