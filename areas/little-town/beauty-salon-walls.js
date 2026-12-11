@@ -4,7 +4,7 @@ import { salon, salonLayout, salonWallArea } from './beauty-salon-layout.js';
 
 const { rose, roseDark, roseLight, cream, white, gold, lilac, lilacDark, mint, charcoal, yellow, skin, brown, wood } = salon;
 
-// Eight movable wall decorations in all (the player's whole decoration set), each a toggle run on tap.
+// Five movable wall decorations in all (the player's whole decoration set), each a toggle run on tap.
 function createSalonWallModels(THREE, block) {
   const clone = mesh => { mesh.material = mesh.material.clone(); return mesh; };
   // A little girl's head: face, two eyes, a smile and a block of hair (used by the poster and the style board).
@@ -23,31 +23,6 @@ function createSalonWallModels(THREE, block) {
       block(face, 'Poster title', roseDark, [0, 0.42, 0.09], [0.5, 0.07, 0.02]);
       block(face, 'Poster line', gold, [0, -0.42, 0.09], [0.4, 0.04, 0.02]);
       return on => bow.material.color.setHex(on ? 0xf0b429 : lilac);
-    },
-    'hairstyle-board': face => {
-      block(face, 'Styles frame', wood, [0, 0, 0.03], [1.3, 0.8, 0.06]);
-      block(face, 'Styles board', cream, [0, 0, 0.07], [1.2, 0.7, 0.02]);
-      const tiles = [];
-      [[-0.4, brown, roseLight], [0, 0xd8a23a, 0xe3d9f3], [0.4, 0x2f2a2a, 0xd8efe6]].forEach(([x, hair, back], i) => {
-        tiles.push(clone(block(face, 'Style tile', back, [x, 0, 0.085], [0.34, 0.5, 0.02])));
-        head(face, [x, 0.02, 0.1], 1.0, hair);
-        // Each style has its own accessory: a ribbon, a clip or a band.
-        block(face, 'Style accessory', [rose, lilac, gold][i], [x + 0.13, 0.17, 0.12], [0.1, 0.07, 0.02]).rotation.z = 0.4 * (i - 1);
-      });
-      block(face, 'Styles title', rose, [0, 0.29, 0.09], [0.6, 0.05, 0.02]);
-      const colors = tiles.map(tile => tile.material.color.getHex());
-      return on => tiles.forEach((tile, i) => tile.material.color.setHex(colors[(i + (on ? 1 : 0)) % colors.length]));
-    },
-    'wall-clock': face => {
-      block(face, 'Clock frame', rose, [0, 0, 0.04], [0.62, 0.62, 0.07]);
-      block(face, 'Clock face', white, [0, 0, 0.085], [0.5, 0.5, 0.03]);
-      const hands = new THREE.Group();
-      hands.position.set(0, 0, 0.11);
-      face.add(hands);
-      block(hands, 'Clock minute hand', charcoal, [0, 0.1, 0], [0.035, 0.22, 0.015]);
-      block(hands, 'Clock hour hand', charcoal, [0.07, 0, 0.004], [0.16, 0.035, 0.015]);
-      block(face, 'Clock hub', gold, [0, 0, 0.125], [0.07, 0.07, 0.015]);
-      return on => { hands.rotation.z = on ? -1.1 : 0; };
     },
     'scissors-sign': face => {
       block(face, 'Scissors board', lilac, [0, 0, 0.03], [0.95, 0.8, 0.05]);
@@ -74,17 +49,6 @@ function createSalonWallModels(THREE, block) {
       heart[0].rotation.z = Math.PI / 4;
       for (const x of [-0.105, 0.105]) heart.push(clone(block(face, 'Heart lobe', rose, [x, 0.13, 0.09], [0.21, 0.21, 0.02])));
       return on => heart.forEach(mesh => mesh.material.color.setHex(on ? 0xd94a7a : rose));
-    },
-    'price-list': face => {
-      block(face, 'Price frame', wood, [0, 0, 0.03], [1.0, 0.76, 0.06]);
-      block(face, 'Price board', 0x3a3340, [0, 0, 0.07], [0.9, 0.66, 0.02]);
-      block(face, 'Price title', rose, [0, 0.22, 0.09], [0.6, 0.09, 0.02]);
-      for (const y of [0.06, -0.08, -0.22]) {
-        block(face, 'Price line', white, [-0.12, y, 0.09], [0.5, 0.04, 0.02]);
-        block(face, 'Price tag', white, [0.3, y, 0.09], [0.14, 0.04, 0.02]);
-      }
-      const dot = clone(block(face, 'Price dot', lilac, [0.34, 0.22, 0.095], [0.1, 0.1, 0.02]));
-      return on => dot.material.color.setHex(on ? 0x76a85a : lilac);
     },
     'flower-art': face => {
       block(face, 'Flower frame', cream, [0, 0, 0.035], [0.9, 1.0, 0.07]);
@@ -141,11 +105,8 @@ export function createSalonWalls(THREE, { scene, sceneId, doorAssembly, toggleDo
   const models = createSalonWallModels(THREE, block);
   // The back wall's start places keep clear of the two big mirrors behind the chairs (x = -2.4 and 2.4).
   decorate('style-poster', 'Style Poster', { horizontal: -5.1, height: 2.15, span: 0.42, vertical: 0.57 }, models['style-poster']);
-  decorate('hairstyle-board', 'Hairstyle Board', { horizontal: -3.9, height: 2.0, span: 0.62, vertical: 0.42 }, models['hairstyle-board']);
-  decorate('wall-clock', 'Wall Clock', { horizontal: 0, height: 2.4, span: 0.34, vertical: 0.34 }, models['wall-clock']);
   decorate('scissors-sign', 'Scissors Sign', { horizontal: 3.9, height: 2.0, span: 0.5, vertical: 0.42 }, models['scissors-sign']);
   decorate('heart-frame', 'Heart Frame', { horizontal: 5.2, height: 2.1, span: 0.47, vertical: 0.47 }, models['heart-frame']);
-  decorate('price-list', 'Price List', { side: true, horizontal: -0.6, height: 2.0, span: 0.52, vertical: 0.4 }, models['price-list']);
   decorate('flower-art', 'Flower Art', { wall: 'right', horizontal: -1.3, height: 2.0, span: 0.47, vertical: 0.52 }, models['flower-art']);
   decorate('bow-sign', 'Bow Sign', { wall: 'right', horizontal: 1.3, height: 2.0, span: 0.47, vertical: 0.42 }, models['bow-sign']);
   return complete();

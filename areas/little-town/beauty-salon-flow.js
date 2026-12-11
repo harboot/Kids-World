@@ -11,16 +11,15 @@
 //   -> inChair(id)       'chair-wait' (bubble over the hairdresser)
 //   -> startWash(chair)  'to-wash' (the customer walks to the wash chair) -> atWash(id) 'foam' -> 'rinse'
 //   -> event 'washed' 'returning' (back to the swivel chair) -> backInChair(id) 'comb' (bubble over the comb trolley)
-//   -> startComb(chair)  'combing' for `combSeconds` -> 'choose' (bubbles over the three accessory rows)
-//   -> pick(id, style)   'styling' for `styleSeconds` (the accessory flies to the hair, the hair changes)
-//   -> 'turn' (bubble over the chair) -> startMirror(chair) 'mirroring' for `mirrorSeconds`
-//   -> 'to-mirror' (walks to the mirror) 'mirroring' (pose) 'back' (walks back and sits) -> 'finish' for `finishSeconds` -> event 'lower' -> leave(id) 'leaving' -> gone(id).
-// Events (subscribe): {type: 'bubble' | 'call' | 'wash' | 'foam' | 'rinse' | 'washed' | 'comb' | 'comb-end' | 'choose' | 'style' |
-//   'style-end' | 'mirror' | 'mirror-end' | 'lower' | 'gone', visit, ...}
+//   -> startComb(chair)  'combing' for `combSeconds` -> 'turn' (tap the styling table with its mirror)
+//   -> startMirror(chair) 'mirroring' for `mirrorSeconds` (the chair turns to the mirror, the hair changes and the customer poses)
+//   -> 'finish' for `finishSeconds` -> event 'lower' -> leave(id) 'leaving' (pays and walks out) -> gone(id).
+// Events (subscribe): {type: 'bubble' | 'call' | 'wash' | 'foam' | 'rinse' | 'washed' | 'comb' | 'comb-end' | 'mirror' |
+//   'mirror-end' | 'lower' | 'gone', visit, ...}
 const between = (random, [min, max]) => min + (max - min) * random();
 
 export function createSalonFlow({
-  chairs, maxInside = 3, gap = [8, 16], firstGap = [3, 3], foamSeconds = 3.4, rinseSeconds = 2.8, combSeconds = 3.6, styleSeconds = 3.4,
+  chairs, maxInside = 3, gap = [8, 16], firstGap = [3, 3], foamSeconds = 3.4, rinseSeconds = 2.8, combSeconds = 3.6,
   mirrorSeconds = 4.4, finishSeconds = 2.6, random = Math.random,
 } = {}) {
   if (!Array.isArray(chairs) || !chairs.length) throw new TypeError('A salon needs swivel chairs');
@@ -32,7 +31,7 @@ export function createSalonFlow({
   const onChair = chair => [...visits.values()].find(v => v.chair === chair) ?? null;
   const setState = (visit, state) => { visit.state = state; emit({ type: 'bubble', visit }); };
   const washing = new Set(['to-wash', 'foam', 'rinse']);
-  const timed = new Set(['foam', 'rinse', 'combing', 'styling', 'mirroring', 'finish']);
+  const timed = new Set(['foam', 'rinse', 'combing', 'mirroring', 'finish']);
 
   const api = {
     get visits() { return [...visits.values()]; },
@@ -112,42 +111,15 @@ export function createSalonFlow({
       emit({ type: 'comb', visit });
       return true;
     },
-    // Tap on one of the accessory rows: that accessory flies to the hair and the hairstyle changes.
-    pick(id, style) {
-      const visit = find(id);
-      if (visit?.state !== 'choose') return false;
-      visit.state = 'styling';
-      visit.style = style;
-      visit.timer = styleSeconds;
-      emit({ type: 'bubble', visit });
-      emit({ type: 'style', visit, style });
-      return true;
-    },
-    // Tap on the swivel chair: it turns to the mirror and the customer looks and smiles.
+    // Tap on the styling table (its mirror): the chair turns to the mirror, the hair changes and the customer poses.
     startMirror(chair) {
       const visit = onChair(chair);
       if (visit?.state !== 'turn') return false;
-      visit.state = 'to-mirror';
-      emit({ type: 'bubble', visit });
-      emit({ type: 'mirror', visit });
-      return true;
-    },
-    // The customer has walked up to the mirror and strikes a pose.
-    atMirror(id) {
-      const visit = find(id);
-      if (visit?.state !== 'to-mirror') return false;
       visit.state = 'mirroring';
+      visit.style = visit.wish;
       visit.timer = mirrorSeconds;
       emit({ type: 'bubble', visit });
-      return true;
-    },
-    // The customer is back in the chair after the mirror.
-    backSeated(id) {
-      const visit = find(id);
-      if (visit?.state !== 'back') return false;
-      visit.state = 'finish';
-      visit.timer = finishSeconds;
-      emit({ type: 'bubble', visit });
+      emit({ type: 'mirror', visit });
       return true;
     },
     // The visit stops needing its place (finished, or its seat or chair was moved away).
@@ -183,9 +155,8 @@ export function createSalonFlow({
         if (visit.timer > 0) continue;
         if (visit.state === 'foam') { visit.state = 'rinse'; visit.timer = rinseSeconds; emit({ type: 'rinse', visit }); }
         else if (visit.state === 'rinse') { visit.state = 'returning'; emit({ type: 'washed', visit }); }
-        else if (visit.state === 'combing') { setState(visit, 'choose'); emit({ type: 'comb-end', visit }); }
-        else if (visit.state === 'styling') { setState(visit, 'turn'); emit({ type: 'style-end', visit }); }
-        else if (visit.state === 'mirroring') { visit.state = 'back'; emit({ type: 'bubble', visit }); emit({ type: 'mirror-end', visit }); }
+        else if (visit.state === 'combing') { setState(visit, 'turn'); emit({ type: 'comb-end', visit }); }
+        else if (visit.state === 'mirroring') { visit.state = 'finish'; visit.timer = finishSeconds; emit({ type: 'bubble', visit }); emit({ type: 'mirror-end', visit }); }
         else { visit.state = 'lowering'; emit({ type: 'lower', visit }); }
       }
     },

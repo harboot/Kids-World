@@ -16,13 +16,12 @@ export const beautySalonConfig = {
   foamSeconds: 3.4,           // the hairdresser lathers the hair
   rinseSeconds: 2.8,          // the water runs and the foam shrinks away
   combSeconds: 3.6,           // the hairdresser combs until the hair is tidy
-  styleSeconds: 3.4,          // the accessory flies to the hair (carrySeconds) and the new style shows for a moment
-  mirrorSeconds: 4.4,         // the customer poses at the styling mirror
+  mirrorSeconds: 4.4,         // the chair turns to the mirror and the customer poses
   finishSeconds: 1.2,         // back in the chair, a moment before the customer stands up
   paySeconds: 1.8,            // short pay animation at the reception desk
   messyHair: .16,             // how much the hair puffs up after the wash (0 = not at all); the comb smooths it
   sitSeconds: .9,             // sitting down: the body glides onto the seat and the legs bend this slowly
   standSeconds: .6,           // standing up: the body glides off the seat this slowly
-  accessorySeconds: 1.5,      // flight time of an accessory from the rack to the hair
+  accessorySeconds: 1.5,      // flight time of an accessory from the styling table to the hair
   maxBubbles: 4,              // picture bubbles at once: steps of customers already in the salon first, waiting ones last
 };

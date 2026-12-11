@@ -1,5 +1,4 @@
 import { pickInteractionSide } from '../../core/shop/access.js';
-import { createFloorSpill } from '../../core/room/floor-spill.js';
 import { createServiceProps } from './burger-shop-service-props.js';
 import { createShopWalker } from '../../core/shop/walker.js';
 import { createCarry } from '../../core/shop/carry.js';
@@ -17,8 +16,8 @@ import { createSceneKit } from '../../core/scene-kit.js';
 // them in through the door one by one (a child sometimes with a parent) to a free waiting seat. A picture bubble always
 // floats over what must be tapped next (see Bubbles below): tap the customer and they walk to a free swivel chair; tap
 // their hairdresser (the customer goes to the wash chair, the hair is lathered and rinsed, and they walk back); tap the
-// comb trolley (the hairdresser combs the hair tidy); tap one of the three accessory rows on the rack (the accessory
-// flies to the hair and the hairstyle changes); tap the styling mirror (the chair turns to it and the customer smiles).
+// comb trolley (the hairdresser combs the hair tidy); tap the styling table with its mirror (the chair turns to the mirror,
+// an accessory flies to the hair, the hairstyle changes and the customer poses).
 // Then the customer, or the parent of a child, pays at the reception desk and leaves through the door. Nothing here
 // scores, penalises or times the player, and there is no dragging.
 const benchSeats = {
@@ -26,8 +25,9 @@ const benchSeats = {
   'bench-b': { xs: [-0.667, 0, 0.667], top: 0.545, half: 1.0, adult: true },
   'child-seat': { xs: [-0.25, 0.25], top: 0.385, half: 0.5, adult: false },
 };
-const swivelIds = ['swivel-chair-a', 'swivel-chair-b'];
-const chairSeatTop = 0.6, washSeatTop = 0.6;
+const swivelIds = ['styling-set-a', 'styling-set-b'];
+const chairSeatTop = 0.6, washSeatTop = 0.6, chairOffsetZ = 0.4;   // the swivel chair's place inside its styling set
+const tableZ = -0.95;   // the dressing table's place inside its styling set
 const exitDistance = 1.6;
 const walkOver = new Set(['floor-mat']);
 const washSpots = [[-0.85, -0.2], [0.85, -0.2], [-0.85, 0.35], [0.85, 0.35]];
@@ -40,7 +40,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   const chairIds = swivelIds.filter(id => byId.has(id));
   const flow = createSalonFlow({
     chairs: chairIds, maxInside: Math.min(config.maxInside, actors.length), gap: config.arrivalGap, firstGap: [config.firstCustomer, config.firstCustomer],
-    foamSeconds: config.foamSeconds, rinseSeconds: config.rinseSeconds, combSeconds: config.combSeconds, styleSeconds: config.styleSeconds,
+    foamSeconds: config.foamSeconds, rinseSeconds: config.rinseSeconds, combSeconds: config.combSeconds,
     mirrorSeconds: config.mirrorSeconds, finishSeconds: config.finishSeconds, random,
   });
 
@@ -71,7 +71,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   }
   const chairs = chairIds.map(id => {
     const station = byId.get(id);
-    const { object, offset } = virtual(`${id} seat`, station);
+    const { object, offset } = virtual(`${id} seat`, station, [0, chairOffsetZ]);
     const seat = {
       id: `${id}:seat`, kind: 'chair', furniture: station, chair: id, object, offset, footprint: station.footprint, occupant: null, top: chairSeatTop, activity: 'salon',
       approaches: [[0, 1.45], [-0.7, 1.4], [0.7, 1.4], [-1.3, 0.5], [1.3, 0.5], [-1.3, -0.3], [1.3, -0.3]],
@@ -111,7 +111,6 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   syncSeats();
   const desk = byId.get('reception-desk');
   const trolley = byId.get('comb-trolley');
-  const rack = byId.get('accessory-rack');
 
   // Walking ------------------------------------------------------------------------------------------
   const visitors = actors.map(actor => ({
@@ -179,6 +178,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
       onUpdate: activity => {
         if (seat.kind === 'chair') {
           activity.turnYaw = seat.object.rotation.y + furniture.swivelAngle(seat.chair);
+          activity.mode = visitor.visit?.state === 'mirroring' ? 'smile' : '';
         }
         visitor.seatTop = activity.seat;
       },
@@ -216,7 +216,6 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     visit.paid = !(pay && desk?.object.visible);
     visit.payer = visit.escort ?? visit.patient;
     for (const member of membersOf(visit)) {
-      if (member.preen) endPreen(member);
       member.status = 'leaving'; member.tries = 0; member.retry = 0; member.pending = false;
       if (member.seat) { member.seat.occupant = null; member.seat = null; }
       release(member);
@@ -283,7 +282,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   }
 
   // Props that relocate travel slowly (core/shop/carry.js) and never appear somewhere else suddenly: the comb goes
-  // from its trolley to the hair and back, an accessory from the rack to the head.
+  // from its trolley to the hair and back, an accessory from the styling table to the head.
   const carry = createCarry(THREE, scene, { reducedMotion, seconds: config.carrySeconds, audio });
   const tmpPoint = new THREE.Vector3(), tmpQuat = new THREE.Quaternion(), tmpEuler = new THREE.Euler();
   const yawQuat = new THREE.Quaternion();
@@ -386,14 +385,14 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     if (visit.state === 'combing') actor.setPuff(Math.max(0, visit.timer / config.combSeconds), config.messyHair);
   }
 
-  // An accessory copy flies from its row on the rack to the head, then sits on the hair; the hairstyle changes as it lands.
+  // An accessory copy flies from the styling table to the head, then sits on the hair; the hairstyle changes as it lands.
   function sendAccessory(visit, style) {
     const { actor } = visit.patient, color = Math.floor(random() * 3);
     const model = furniture.makeAccessory(style, color), head = headOf(actor), place = hairStyles[style].place;
-    const rackSpot = furniture.rackSpot(style, color, tmpPoint);
-    rack.model.localToWorld(rackSpot);
+    const table = byId.get(visit.chair);
+    const tableSpot = table.object.localToWorld(tmpPoint.set(0, 1.05, tableZ));
     model.scale.setScalar(1);
-    model.quaternion.copy(rack.object.quaternion);
+    model.quaternion.copy(table.object.quaternion);
     const arrive = () => {
       if (visit.patient.visit !== visit) { model.removeFromParent(); return; }
       actor.setHairStyle(hairStyles[style].hair);
@@ -402,7 +401,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     };
     tmpEuler.set(...place.rot);
     const local = new THREE.Quaternion().setFromEuler(tmpEuler);
-    carry.fly(model, rackSpot, out => head.localToWorld(out.set(...place.pos)), arrive, {
+    carry.fly(model, tableSpot, out => head.localToWorld(out.set(...place.pos)), arrive, {
       arc: .7, seconds: config.accessorySeconds, keep: true,
       quaternion: out => head.getWorldQuaternion(out).multiply(local),
       scale: () => place.scale * head.getWorldScale(world).x,
@@ -419,44 +418,15 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     else if (event.type === 'washed') { setOn(washStation, false); visit.patient.actor.setFoam(0); visit.patient.actor.setPuff(1, config.messyHair); stopWash(visit); backToChair(visit); }
     else if (event.type === 'comb') sendComb(visit);
     else if (event.type === 'comb-end') { visit.patient.actor.setPuff(0); returnComb(); }
-    else if (event.type === 'style') sendAccessory(visit, event.style);
-    else if (event.type === 'mirror') startToMirror(visit);
-    else if (event.type === 'mirror-end') { endPreen(visit.patient); backToChair(visit); }
+    else if (event.type === 'mirror') {
+      furniture.setSwivel(visit.chair, true);
+      audio?.play('swivel-out', byId.get(visit.chair).object);
+      sendAccessory(visit, visit.style);
+    } else if (event.type === 'mirror-end') {
+      furniture.setSwivel(visit.chair, false);
+      audio?.play('swivel-back', byId.get(visit.chair).object);
+    }
   });
-  // The tapped styling mirror: the customer gets up, walks to it, strikes a pose, then walks back and sits again.
-  function startToMirror(visit) {
-    const { patient } = visit, mirror = byId.get('styling-mirror-' + visit.chair.slice(-1));
-    if (patient.seat) { patient.seat.occupant = null; patient.seat = null; }
-    release(patient);
-    patient.status = 'to-mirror';
-    const { halfZ } = mirror.footprint;
-    const spots = [[0, halfZ + .5], [-.5, halfZ + .5], [.5, halfZ + .5], [0, halfZ + 1]]
-      .map(([x, z]) => new THREE.Vector3(x, 0, z).applyQuaternion(mirror.object.quaternion).add(mirror.object.position));
-    const route = routeTo(patient, spots);
-    const facing = mirror.object.rotation.y + Math.PI;
-    const arrive = () => {
-      patient.status = 'preening';
-      patient.preen = { t: 0, yaw: facing };
-      patient.actor.root.rotation.y = facing;
-      audio?.play('glint', patient.actor.root);
-      flow.atMirror(visit.id);
-    };
-    if (route) walkPath(patient, route.points, arrive); else arrive();
-  }
-  function endPreen(visitor) {
-    visitor.preen = null;
-    visitor.actor.visual.position.y = 0;
-    visitor.actor.visual.rotation.z = 0;
-  }
-  // A little sway and bounce while posing at the mirror.
-  function updatePreen(visitor, dt) {
-    const preen = visitor.preen;
-    preen.t += dt;
-    const { root, visual } = visitor.actor;
-    root.rotation.y = preen.yaw + .25 * Math.sin(preen.t * 2.2);
-    visual.position.y = Math.abs(Math.sin(preen.t * 3.2)) * .035;
-    visual.rotation.z = .06 * Math.sin(preen.t * 2.2);
-  }
   function startToChair(visit) {
     const { patient } = visit, chair = chairOf(visit.chair);
     if (patient.seat) { patient.seat.occupant = null; patient.seat = null; }
@@ -503,12 +473,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     };
   });
   const firstIn = state => flow.visits.filter(visit => visit.state === state).sort((a, b) => a.id - b.id)[0];
-  // The three accessory rows are tapped only while a customer is choosing; their hit box is on only then.
-  for (const item of furniture.items) {
-    item.target.enabled = () => !!firstIn('choose');
-    item.target.onTap = () => { const visit = firstIn('choose'); if (visit) flow.pick(visit.id, item.style); };
-  }
-  // Taps on the comb trolley (the hairdresser combs) and on the swivel chairs (to the mirror, or free play when empty).
+  // Taps on the comb trolley (the hairdresser combs) and on the styling sets (the mirror step, or free play when empty).
   function use(station) {
     if (station.id === 'comb-trolley') {
       const visit = firstIn('comb');
@@ -517,17 +482,13 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     }
     if (chairIds.includes(station.id)) {
       const visit = flow.onChair(station.id);
-      if (!visit) {
+      if (visit?.state === 'turn') flow.startMirror(station.id);
+      else if (!visit) {
         const on = !furniture.swivelOn(station.id);
         furniture.setSwivel(station.id, on);
         audio?.play(on ? 'swivel-out' : 'swivel-back', station.object);
       }
       return true;
-    }
-    // A tap on a styling mirror turns the chair in front of it (mirror a with chair a, b with b) once the hair is done.
-    if (station.id.startsWith('styling-mirror-')) {
-      const chairId = 'swivel-chair-' + station.id.slice(-1);
-      if (flow.onChair(chairId)?.state === 'turn') { flow.startMirror(chairId); return true; }
     }
     return false;
   }
@@ -581,29 +542,23 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   // Bubbles -----------------------------------------------------------------------------------------------
   // A picture bubble floats over whatever must be tapped next. A pool of `maxBubbles` is shared (core/shop/
   // speech-bubbles.js); each frame the wishes are ranked: the next step of customers already in the salon, oldest
-  // visit first (hairdresser, comb trolley, accessory rack, swivel chair), then waiting customers with their wished style.
+  // visit first (hairdresser, comb trolley, styling table), then waiting customers with their wished style.
   // Everything without a bubble stays tappable. `top(out)` fills the world point just above the thing to tap.
   const bubblePool = createBubblePool(THREE, scene, { bubbles: props.bubbles, size: config.maxBubbles + 1, name, only: Object.keys(salonBubblePictures), reducedMotion, audio });
   const headTop = (object, height, out) => { object.getWorldPosition(out); out.y = height; };
   function wishes() {
-    // Bubbles belong to customers only: the hairstyle each one wishes, from the moment they wait until they choose it.
+    // Bubbles belong to customers only: the hairstyle each one wishes, while they wait and again at the mirror step.
     // The next thing to tap is shown by the hand guide.
     const asking = [];
     for (const visit of [...flow.visits].sort((a, b) => a.id - b.id)) {
       const visitor = visit.patient;
-      const shownAt = visit.state === 'waiting' ? visitor.status === 'sitting' : visit.state === 'choose';
+      const shownAt = visit.state === 'waiting' ? visitor.status === 'sitting' : visit.state === 'turn';
       if (!shownAt) continue;
       const { actor } = visitor;
       asking.push({ key: `customer:${visit.id}`, kind: visit.wish, top: out => headTop(actor.visual, (visitor.seatTop ?? .5) + (actor.bodyHeight ?? 1.6) * .66 + .12, out) });
     }
     return chooseWishes([{ wishes: asking }], config.maxBubbles);
   }
-  // While a customer chooses the three accessory rows are tappable (and a bit larger hit box is on).
-  function updateItems() {
-    const choosing = !!firstIn('choose');
-    for (const item of furniture.items) item.proxy.visible = choosing;
-  }
-
   function update(dt, viewer) {
     syncSeats();
     if (!flow.inside && !flow.completedCount && !(benchesReady() && chairs.some(chair => chair.seat.available()))) flow.restart();
@@ -615,7 +570,6 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
       if (visitor.status === 'away') visitor.cooldown -= dt;
       if (visitor.status === 'entering' && visitor.startIn > 0 && (visitor.startIn -= dt) <= 0) startWalking(visitor);
       if (visitor.walk) stepWalk(visitor, dt);
-      else if (visitor.status === 'preening' && visitor.preen) updatePreen(visitor, dt);
       else if (visitor.status === 'seat-wait' && (visitor.retry -= dt) <= 0) goSit(visitor, visitor.seat);
       else if (visitor.status === 'leaving' && visitor.pending && !actor.root.userData.activity && (visitor.retry -= dt) <= 0) {
         visitor.pending = false;
@@ -628,7 +582,6 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
           else if (visit.patient === visitor && visitor.seat.kind === 'chair') {
             if (visit.state === 'to-chair') flow.inChair(visit.id);
             else if (visit.state === 'returning') flow.backInChair(visit.id);
-            else if (visit.state === 'back') flow.backSeated(visit.id);
           } else if (visit.patient === visitor && visitor.seat.kind === 'wash' && visit.state === 'to-wash') flow.atWash(visit.id);
         } else if (!activity) giveUp(visitor);   // the seat or chair was moved or turned away
       }
@@ -641,15 +594,8 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     updateComb(dt);
     updateStanding(dt);
     carry.update(dt);
-    updateItems();
     bubblePool.update(dt, wishes());
-    spill.update(dt);
   }
-
-  const spill = createFloorSpill(THREE, {
-    scene, template, placement, reducedMotion, random, delay: config.stainDelay, inset: config.stainInset, id: 'salon-floor-stain', audio,
-    blocked: spot => Math.hypot(spot.x - doorPoint.x, spot.z - doorPoint.z) < 1.5,
-  });
 
   // A seat, swivel chair or the wash chair that is moved or turned gives up its seats.
   function cancel(station) {
@@ -663,7 +609,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     for (const visitor of visitors) {
       if (visitor.walk) placement.register(visitor.actor.root, visitor.actor.radius);
       visitor.actor.resetLook?.();
-      Object.assign(visitor, { walk: null, startIn: 0, visit: null, seat: null, status: 'away', shown: 0, cooldown: 0, left: false, pending: false, preen: null });
+      Object.assign(visitor, { walk: null, startIn: 0, visit: null, seat: null, status: 'away', shown: 0, cooldown: 0, left: false, pending: false });
       visitor.actor.visual.position.y = 0; visitor.actor.visual.rotation.z = 0;
       visitor.actor.root.visible = false;
       visitor.actor.root.position.copy(doorPoint);
@@ -673,13 +619,12 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     setOn(washStation, false);
     washers.clear();
     payment.reset();
-    spill.restoreState(null);
     carry.clear();
     standing.clear();
     bubblePool.reset();
     combItem.at = false; combItem.visit = null; combItem.model.visible = false;
   }
 
-  return { update, cancel, reset, flow, seats: allSeats, tapTargets: [...patientTargets, ...staffTargets, spill.tapTarget], patientTargets, staffTargets, spill, chairs, staffRoles: staff.map(person => person.role),
+  return { update, cancel, reset, flow, seats: allSeats, tapTargets: [...patientTargets, ...staffTargets], patientTargets, staffTargets, chairs, staffRoles: staff.map(person => person.role),
     patientIndex: visitor => visitors.indexOf(visitor) };
 }

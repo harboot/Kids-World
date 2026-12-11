@@ -139,24 +139,6 @@ export function createSalonModels(THREE, kit) {
     return group;
   }
 
-  // Accessory rack: a standing board on feet with three rows of big accessories: ribbons, clips and hair bands.
-  function accessoryRack(root) {
-    box(root, wood, [1.5, 0.07, 0.5], [0, 0.04, 0]);
-    for (const x of [-0.7, 0.7]) box(root, wood, [0.08, 1.8, 0.1], [x, 0.94, -0.12]);
-    box(root, white, [1.42, 1.7, 0.05], [0, 0.95, -0.16]);
-    box(root, roseLight, [1.34, 1.62, 0.02], [0, 0.95, -0.125]);
-    box(root, rose, [1.5, 0.14, 0.12], [0, 1.88, -0.12]);
-    [[1.52, 'ribbon'], [1.0, 'clip'], [0.48, 'band']].forEach(([y, kind]) => {
-      box(root, wood, [1.34, 0.05, 0.22], [0, y - 0.22, -0.03]);
-      [[-0.42, rose], [0, lilac], [0.42, yellow]].forEach(([x, color]) => {
-        const place = [x, y, -0.05];
-        if (kind === 'ribbon') ribbon(root, color, place);
-        else if (kind === 'clip') butterflyClip(root, color, place);
-        else hairBand(root, color, place);
-      });
-    });
-  }
-
   function receptionDesk(root) {
     box(root, white, [2.4, 0.9, 0.7], [0, 0.45, 0]);
     box(root, roseLight, [2.4, 0.08, 0.8], [0, 0.94, 0]);
@@ -173,9 +155,10 @@ export function createSalonModels(THREE, kit) {
     box(root, rose, [0.24, 0.2, 0.04], [0.6, 1.0, -0.2]);
   }
 
-  // A counter with a big mirror above it, joinable with the other counters (same body, height and top).
-  function stylingMirror(root) {
+  // A dressing table with a big mirror standing on it (the mirror is part of the table, so the piece needs no wall).
+  function vanityTable(root) {
     counterBody(root, 1);
+    for (const x of [-0.5, 0.5]) box(root, gold, [0.06, 0.2, 0.06], [x, 1.03, -0.3]);
     box(root, gold, [1.1, 1.5, 0.07], [0, 1.82, -0.32]);
     box(root, glass, [0.96, 1.36, 0.03], [0, 1.82, -0.285]);
     box(root, white, [0.3, 0.05, 0.02], [-0.2, 2.2, -0.265]).rotation.z = 0.7;
@@ -282,6 +265,6 @@ export function createSalonModels(THREE, kit) {
     });
   }
 
-  return { box, disc, ball, comb, ribbon, butterflyClip, hairBand, swivelChair, washChair, combTrolley, accessoryRack, receptionDesk, stylingMirror,
+  return { box, disc, ball, comb, ribbon, butterflyClip, hairBand, swivelChair, washChair, combTrolley, receptionDesk, vanityTable,
     supplyFront, supplyCorner, towelShelf, dryerStand, bench, trashBin, doorMat, plant, magazineRack };
 }
