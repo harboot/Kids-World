@@ -7,6 +7,7 @@ import { createConcertEquipment } from './concert-equipment.js';
 import { createConcertScenery } from './concert-scenery.js';
 import { createConcertPerformance } from './concert-performance.js';
 import { createConcertAudience } from './concert-audience.js';
+import { createStageFloor } from './concert-stage-floor.js';
 import { createConcertSpeakers } from './concert-speakers.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { metadata } from './metadata.js';
@@ -80,9 +81,10 @@ function concertStage(context, descriptor, outfits) {
     ...descriptor, ...stageCamera, renderScene: scene, ground: () => 0,
   });
   const speakers = createConcertSpeakers(context, descriptor.id, cue);
-  const equipment = createConcertEquipment(context, descriptor.id, cue);
-  const decor = createConcertDecor(context, descriptor.id, cue);
-  const extras = createConcertFloorDecor(context, descriptor.id, cue);
+  const stageFloor = createStageFloor(context, descriptor.id, performers.map((_, index) => (index - 1) * 1.65));
+  const equipment = createConcertEquipment(context, descriptor.id, cue, stageFloor);
+  const decor = createConcertDecor(context, descriptor.id, cue, stageFloor);
+  const extras = createConcertFloorDecor(context, descriptor.id, cue, stageFloor);
   const audience = createConcertAudience(context);
   const performance = createConcertPerformance(actors, performers, descriptor.id, context.reducedMotion, cue);
   let powered = false;

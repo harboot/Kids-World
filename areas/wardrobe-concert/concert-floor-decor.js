@@ -1,5 +1,4 @@
-const sideSlots = [-3.46, 3.46];
-const displayZ = .94;
+const startSpots = [[-3.46, .94], [3.46, .94]];
 const modes = ['Heart', 'Star', 'Encore'];
 const glyphs = {
   E: ['111','100','110','100','111'],
@@ -10,13 +9,7 @@ const glyphs = {
   '!': ['1','1','1','0','1'],
 };
 
-export function createConcertFloorDecor({ THREE, scene, reducedMotion }, sceneId, cue) {
-  const surface = new THREE.Mesh(new THREE.PlaneGeometry(8.3, 1.65),
-    new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
-  surface.name = 'Concert side decoration placement area';
-  surface.rotation.x = -Math.PI / 2;
-  surface.position.set(0, .004, .67);
-  scene.add(surface);
+export function createConcertFloorDecor({ THREE, scene, reducedMotion }, sceneId, cue, stage) {
 
   const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
   const purple = new THREE.MeshStandardMaterial({ color: 0x60557e, roughness: .71 });
@@ -104,30 +97,14 @@ export function createConcertFloorDecor({ THREE, scene, reducedMotion }, sceneId
   board.add(pixels);
   signs.push(pixels);
 
-  const dragTargets = [[machine, 'bubble-machine'], [board, 'encore-board']].map(([object, id], index) => {
+  // Both can stand anywhere on the stage floor; the shared stage placement keeps them apart.
+  const dragTargets = [[machine, 'bubble-machine', .31, .22], [board, 'encore-board', .48, .17]].map(([object, id, halfX, halfZ], index) => {
     object.visible = false;
-    object.position.set(sideSlots[index], .004, displayZ);
+    object.position.set(startSpots[index][0], .004, startSpots[index][1]);
     scene.add(object);
-    function constrainPosition(point) {
-      const slots = sideSlots.filter(x => dragTargets.every(target =>
-        target.object === object || !target.object.visible || target.object.position.x !== x));
-      const best = slots.reduce((nearest, x) =>
-        nearest === undefined || Math.abs(point.x - x) < Math.abs(point.x - nearest) ? x : nearest, undefined);
-      return best === undefined ? null : point.set(best, .004, displayZ);
-    }
-    return { id: `concert-${id}`, sceneId, object, dragSurface: surface, constrainPosition, silent: true };
+    return stage.item({ id: `concert-${id}`, object, halfX, halfZ });
   });
-  const dropZone = {
-    id: 'concert-side-decor-lane', sceneId, object: surface,
-    accepts: target => dragTargets.includes(target),
-    onDrop(target, { point }) {
-      const position = target.constrainPosition(point);
-      if (!position) return false;
-      target.object.position.copy(position);
-      cue('decorPlace');
-      return true;
-    },
-  };
+  const dropZones = stage.zones('concert-side-decor', target => dragTargets.includes(target), () => cue('decorPlace'));
 
   const bubbleGeometry = new THREE.SphereGeometry(1, 14, 10);
   const sparkleGeometry = new THREE.SphereGeometry(.19, 8, 6);
@@ -161,7 +138,7 @@ export function createConcertFloorDecor({ THREE, scene, reducedMotion }, sceneId
     const offset = (step % 5) - 2;
     bubble.originX = machine.position.x + inner * (.08 + (step % 3) * .12);
     bubble.originY = .40 + (reducedMotion?.() ? (step % 6) * .14 : 0);
-    bubble.originZ = displayZ + .32 + offset * .035;
+    bubble.originZ = machine.position.z + .32 + offset * .035;
     bubble.direction = inner;
     bubble.age = 0;
     bubble.object.position.set(bubble.originX, bubble.originY, bubble.originZ);
@@ -200,7 +177,7 @@ export function createConcertFloorDecor({ THREE, scene, reducedMotion }, sceneId
   ];
 
   return {
-    dragTargets, dropZones: [dropZone], tapTargets, order: dragTargets.map(entry => entry.id),
+    dragTargets, dropZones, tapTargets, order: dragTargets.map(entry => entry.id),
     captureState: () => ({ message }),
     restoreState(state) {
       const value = state?.message;

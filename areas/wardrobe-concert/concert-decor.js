@@ -1,11 +1,12 @@
 import { showMusic } from './concert-audio.js';
+import { createRailSlider } from './concert-rail.js';
 
 const logoColors = [0x9b82c1, 0xf6c780, 0xeaa8bf, 0x9bd5cb, 0xaab9ef];
 const panelColors = [0xa3b9e0, 0xc6a9da, 0x9fcac5, 0xe9bdac];
 const tau = Math.PI * 2;
 const starStep = Math.PI / 3;
 
-export function createConcertDecor({ THREE, scene, reducedMotion }, sceneId, cue) {
+export function createConcertDecor({ THREE, scene, reducedMotion }, sceneId, cue, stage) {
   const invisible = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   function surface(name, width, height, y, z) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), invisible);
@@ -14,8 +15,9 @@ export function createConcertDecor({ THREE, scene, reducedMotion }, sceneId, cue
     scene.add(mesh);
     return mesh;
   }
-  const backdrop = surface('Concert backdrop decor mounts', 8.7, 2.65, 1.77, -2.33);
-  const rail = surface('Hanging star mounts', 6.4, .63, 3.08, -1.05);
+  // The hanging stars have their own rail, a little in front of the spotlight rail.
+  const starRailZ = -.78, starRailY = 3.10;
+  const rail = surface('Hanging star mounts', 9, .63, 3.08, starRailZ);
   const metal = new THREE.MeshStandardMaterial({ color: 0x433750, roughness: .62, metalness: .28 });
   const gold = new THREE.MeshStandardMaterial({ color: 0xf0bd79, roughness: .53, metalness: .33 });
   const cable = new THREE.MeshStandardMaterial({ color: 0xa391a6, roughness: .65 });
@@ -32,6 +34,11 @@ export function createConcertDecor({ THREE, scene, reducedMotion }, sceneId, cue
     mesh.scale.set(...size);
     return mesh;
   }
+  const starRail = new THREE.Group();
+  starRail.name = 'Hanging star rail';
+  box(starRail, metal, [7.6, .05, .07], [0, starRailY + .06, starRailZ]);
+  for (const x of [-3.4, 3.4]) box(starRail, metal, [.06, .06, .36], [x, starRailY + .06, starRailZ - .18]);
+  scene.add(starRail);
   function starShape(radius, inner, thickness) {
     const outline = new THREE.Shape();
     for (let i = 0; i < 10; i++) {
@@ -49,8 +56,18 @@ export function createConcertDecor({ THREE, scene, reducedMotion }, sceneId, cue
     return geometry;
   }
 
+  // The logo and LED panels stand on the stage floor on small frames.
+  function standingFrame(root, legX, legHeight, baseWidth) {
+    box(root, metal, [baseWidth, .04, .30], [0, .024, 0]);
+    for (const x of legX) box(root, metal, [.07, legHeight, .07], [x, .044 + legHeight / 2, 0]);
+  }
+  const emblemRoot = new THREE.Group();
+  emblemRoot.name = '3D Group Logo';
   const emblem = new THREE.Group();
-  emblem.name = '3D Group Logo';
+  emblem.name = 'Logo emblem';
+  emblem.position.y = 1.12;
+  emblemRoot.add(emblem);
+  standingFrame(emblemRoot, [0], .6, .9);
   const logoMaterial = new THREE.MeshStandardMaterial({ roughness: .50, metalness: .20 });
   const badge = new THREE.CylinderGeometry(1, 1, .095, 32);
   const rear = part(emblem, badge, metal, 0, 0, 0);
@@ -67,9 +84,14 @@ export function createConcertDecor({ THREE, scene, reducedMotion }, sceneId, cue
   const panels = [0, 1].map(index => {
     const object = new THREE.Group();
     object.name = `LED Panel ${index + 1}`;
-    box(object, metal, [1.34,.83,.115], [0,0,0]);
+    const body = new THREE.Group();
+    body.name = 'LED screen';
+    body.position.y = .98;
+    object.add(body);
+    standingFrame(object, [-.46, .46], .52, 1.5);
+    box(body, metal, [1.34,.83,.115], [0,0,0]);
     const screen = new THREE.MeshStandardMaterial({ color: 0x292739, roughness: .82 });
-    box(object, screen, [1.21,.71,.030], [0,0,.061]);
+    box(body, screen, [1.21,.71,.030], [0,0,.061]);
     const colors = panelColors.map(color => new THREE.MeshBasicMaterial({ color }));
     const bars = new THREE.Group(), stars = new THREE.Group(), wave = new THREE.Group();
     for (let i = 0; i < 7; i++) {
@@ -81,7 +103,7 @@ export function createConcertDecor({ THREE, scene, reducedMotion }, sceneId, cue
     for (let i = 0; i < 11; i++) {
       box(wave, colors[(i + 1) % colors.length], [.065,.065,.020], [(i - 5) * .100,0,.09]);
     }
-    object.add(bars, stars, wave);
+    body.add(bars, stars, wave);
     return { object, views: [bars, stars, wave], mode: 0 };
   });
 
@@ -103,49 +125,42 @@ export function createConcertDecor({ THREE, scene, reducedMotion }, sceneId, cue
     return { object, swivel, step: 0, spin: null };
   });
 
-  const displays = { logo: [[0, 2.62, -2.57]], panel: [[-2.95,1.62,-2.46],[2.95,1.62,-2.46]],
-    star: [[-2.12,3.10,-1.09],[2.12,3.10,-1.09]] };
-  const byKind = { logo: [], panel: [], star: [] };
-  function targetFor(object, kind, index) {
-    const support = kind === 'star' ? rail : backdrop;
-    const choices = displays[kind];
-    function availableSlots() {
-      return choices.filter(([x]) => byKind[kind].every(entry =>
-        entry.object === object || !entry.object.visible || entry.object.position.x !== x));
-    }
-    function snap(point) {
-      const best = availableSlots().reduce((nearest, slot) =>
-        !nearest || Math.abs(point.x - slot[0]) < Math.abs(point.x - nearest[0]) ? slot : nearest, null);
-      return best ? point.fromArray(best) : null;
-    }
-    object.position.fromArray(choices[index]);
+  const starSlide = createRailSlider({ min: -3.1, max: 3.1, gap: .62, y: starRailY, z: starRailZ, peers: () => stars });
+  function railTarget(object, index) {
+    object.position.set((index - .5) * 4.24, starRailY, starRailZ);
     object.visible = false;
     scene.add(object);
-    const entry = {
-      id: `concert-decor-${kind}-${index + 1}`, sceneId, object, dragSurface: support,
-      silent: true, constrainPosition: snap,
-    };
-    byKind[kind].push(entry);
+    const entry = { id: `concert-decor-star-${index + 1}`, sceneId, object, dragSurface: rail, silent: true };
+    entry.constrainPosition = starSlide(entry);
     return entry;
   }
+  function floorTarget(object, id, halfX, halfZ, x, z) {
+    object.position.set(x, .004, z);
+    object.visible = false;
+    scene.add(object);
+    return stage.item({ id, object, halfX, halfZ });
+  }
 
-  const logo = targetFor(emblem, 'logo', 0);
-  const ledTargets = panels.map(({ object }, index) => targetFor(object, 'panel', index));
-  const starTargets = stars.map(({ object }, index) => targetFor(object, 'star', index));
+  const logo = floorTarget(emblemRoot, 'concert-decor-logo-1', .48, .17, 0, -2.2);
+  const ledTargets = panels.map(({ object }, index) =>
+    floorTarget(object, `concert-decor-panel-${index + 1}`, .78, .17, (index ? 1 : -1) * 3.1, -2.2));
+  const starTargets = stars.map(({ object }, index) => railTarget(object, index));
   const dragTargets = [logo, ...ledTargets, ...starTargets];
+  const floorItems = [logo, ...ledTargets];
   const dropZones = [
-    { id: 'concert-decor-backdrop', object: backdrop, accepts: target => target === logo || ledTargets.includes(target) },
-    { id: 'concert-decor-rail', object: rail, accepts: target => starTargets.includes(target) },
-  ].map(zone => ({
-    ...zone, sceneId,
-    onDrop(target, { point }) {
-      const result = target.constrainPosition(point);
-      if (!result) return false;
-      target.object.position.copy(result);
-      cue('decorPlace');
-      return true;
+    ...stage.zones('concert-decor-floor', target => floorItems.includes(target), () => cue('decorPlace')),
+    {
+      id: 'concert-decor-rail', sceneId, object: rail,
+      accepts: target => starTargets.includes(target),
+      onDrop(target, { point }) {
+        const result = target.constrainPosition(point.clone());
+        if (!result) return false;
+        target.object.position.copy(result);
+        cue('decorPlace');
+        return true;
+      },
     },
-  }));
+  ];
 
   let logoMode = 0, clock = 0;
   function applyLogo(mode) {
