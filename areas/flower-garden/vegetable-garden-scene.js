@@ -15,6 +15,7 @@ import {vegetableMusic,playVegetableSound} from './vegetable-garden-audio.js';
 import {createInstanceBatcher} from '../../core/objects/instance-batcher.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 import {createSceneKit} from '../../core/scene-kit.js';
+import {createHopTaps,createPulseTaps,createWaveTaps} from './rabbit-hill-tap-fx.js';
 
 export const vegetableGround=(x,z)=>.25+Math.max(0,Math.abs(x)-21)*.035+
   Math.max(0,-z-16)*(.06+.025*Math.cos(x*.4));
@@ -33,7 +34,7 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
     tint:(x,z,c)=>c.set(0x78ac53).lerp(light,.47+.18*Math.sin(x*.5+z*.38)+.07*Math.cos(z*.84)),name:'Vegetable Garden placement terrain'});scene.add(surface);
   const template=createSceneTemplate({id:sceneId,title:'Vegetable Garden',renderScene:scene,
     ground:vegetableGround,preset:'wide-outdoor',position:vegetableCamera.position,target:vegetableCamera.target,
-    framing:{verticalFov:61,minVerticalFov:61,fitNarrow:true,photoMagnification:1.2},
+    framing:{verticalFov:55.9,minVerticalFov:55.9,fitNarrow:true,photoMagnification:1.2},
     arena:{minZ:-14,maxZ:5.8,maxHalfWidth:24,perspectiveOriginZ:10.5,taper:1.32}});
 
   // Winding sandy trail, with a lighter center and wider irregular edges.
@@ -127,9 +128,15 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.12,frequency:1.15});
   function pose(){clouds.pose();poseWind(clock.time,1);}
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  const tapTargets=[...actions.tapTargets,...harvest.tapTargets,...clouds.tapTargets];
+  // Tap-only extras for scenery that had no interaction: rocks hop, irrigation water ripples, hills and greenery bounce.
+  const tapFx=[
+    createHopTaps(stones.children.map((object,i)=>({id:'hop-rock-'+(i+1),object})),{reducedMotion,sceneId}),
+    createWaveTaps([{id:'wave-irrigation',object:channel,water,glints}],{reducedMotion,sceneId}),
+    createPulseTaps([{id:'pulse-greenery',object:shrubs},{id:'pulse-hills',object:hills}],{reducedMotion,sceneId,amp:.08}),
+  ];
+  const tapTargets=[...actions.tapTargets,...tapFx.flatMap(f=>f.tapTargets),...harvest.tapTargets,...clouds.tapTargets];
   const preview=id=>tapTargets.find(t=>t.id==='tap-vegetable-'+id)?.onTap();
-  const modules=composeLifecycle({clouds,actions,harvest,planting,farmer});
+  const modules=composeLifecycle({clouds,actions,harvest,planting,farmer,fx:{update:dt=>{for(const f of tapFx)f.update(dt);},reset:()=>{for(const f of tapFx)f.reset();},captureState:()=>tapFx.map(f=>f.captureState()),restoreState:s=>tapFx.forEach((f,i)=>f.restoreState(s?.[i]))}});
   const ambient=createAmbientCue({cues:['birds','breeze','irrigation'],play:key=>cue(key,key==='irrigation'?channel:undefined)});
   return {...template.complete({music:vegetableMusic,
     intro:{duration:5,cameraOffset:[-.85,.48,.55],cues:[
@@ -140,8 +147,8 @@ export function createVegetableGardenScene(THREE,{scene=new THREE.Scene(),reduce
       {at:1.6,run:()=>harvest.previewCollect('vegetable-tree-1-0')},
       {at:2.2,run:()=>preview('cart')},
     ]},dragTargets:[...inventory.dragTargets,...harvest.dragTargets],dropZones:[...inventory.dropZones,...harvest.dropZones],inventory:{order:inventory.order,surface},tapGuide:true,tapTargets,
-    update(dt){if(clock.update(dt))pose();actions.update(dt);harvest.update(dt);planting.update(dt);farmer.update(dt);ambient.update(dt);shadowSystem.update();},
-    reset(){ambient.reset();clock.reset();clouds.reset();actions.reset();inventory.reset();harvest.reset();planting.reset();farmer.reset();pose();shadowSystem.update();},
+    update(dt){if(clock.update(dt))pose();actions.update(dt);harvest.update(dt);planting.update(dt);farmer.update(dt);for(const f of tapFx)f.update(dt);ambient.update(dt);shadowSystem.update();},
+    reset(){ambient.reset();clock.reset();clouds.reset();actions.reset();inventory.reset();harvest.reset();planting.reset();farmer.reset();for(const f of tapFx)f.reset();pose();shadowSystem.update();},
     captureState(){return {time:clock.time,...ambient.captureState(),...modules.captureState()};},
     restoreState(state){ambient.restoreState(state);clock.restore(Number.isFinite(state?.time)?state.time:0);modules.restoreState(state);pose();shadowSystem.update();}
   }),getHarvestOrders:harvest.getOrders};

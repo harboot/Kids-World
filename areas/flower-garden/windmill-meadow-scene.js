@@ -15,6 +15,7 @@ import {addMeadowInventory} from './windmill-meadow-inventory.js';
 import { createInstanceBatcher } from '../../core/objects/instance-batcher.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 import {createSceneKit} from '../../core/scene-kit.js';
+import {createSwayTaps,createPulseTaps} from './rabbit-hill-tap-fx.js';
 
 export const meadowGround = (x,z) =>
   .22 + .19*Math.sin(x*.36+z*.19) + .13*Math.cos(z*.57-x*.16) +
@@ -59,7 +60,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
     const peak=mesh(facet,matte(c),x,0,z,w,h,6,mountains);peak.rotation.y=random()*.8;
   }
   batchParts(mountains);
-  const treeGeo=createMeadowTreeGeometries(THREE),shadowSpecs=[];
+  const treeGeo=createMeadowTreeGeometries(THREE),shadowSpecs=[],backTrees=[];
   const borders=addGroup(THREE,scene,'Meadow background shrubs');
   for(let i=0;i<22;i++){
     const x=-22+i*2.15,z=-15-random()*5,s=.52+random()*.55;
@@ -68,6 +69,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
     tree.scale.setScalar(s);tree.rotation.y=random()*6.28;
     buildMeadowTree(tree,{mesh,matte,round,...treeGeo,batchParts});
     shadowSpecs.push({object:tree,rx:1.1*s,rz:3.2*s,dx:.35*s,dz:2.25*s});
+    backTrees.push({id:'sway-back-tree-'+i,object:tree,amp:.04});
   }
   for(let i=0;i<38;i++){
     const x=-23+random()*46,z=-13.8-random()*9;
@@ -125,7 +127,13 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   poseSky();
   let ambience=5;
   const toggleSky=()=>{nightTarget=1-nightTarget;playMeadowSound(playCue,nightTarget?'sunset':'sunrise');return true;};
-  const tapTargets=[...wildlife.tapTargets,...mechanics.tapTargets,...clouds.tapTargets,
+  // Tap-only extras: background trees sway, shrub border and mountains bounce softly.
+  const tapFx=[
+    createSwayTaps(backTrees,{reducedMotion,sceneId:'windmill-meadow'}),
+    createPulseTaps([{id:'pulse-back-shrubs',object:borders}],{reducedMotion,sceneId:'windmill-meadow',amp:.1}),
+    createPulseTaps([{id:'pulse-mountains',object:mountains}],{reducedMotion,sceneId:'windmill-meadow',amp:.04,duration:1.6}),
+  ];
+  const tapTargets=[...wildlife.tapTargets,...tapFx.flatMap(f=>f.tapTargets),...mechanics.tapTargets,...clouds.tapTargets,
     {id:'tap-meadow-sun',sceneId:'windmill-meadow',object:sun,silent:true,onTap:()=>sun.visible&&toggleSky()},
     {id:'tap-meadow-moon',sceneId:'windmill-meadow',object:moon,silent:true,onTap:()=>moon.visible&&toggleSky()}];
   const previewTap=id=>tapTargets.find(t=>t.id==='tap-meadow-'+id).onTap();
@@ -142,9 +150,9 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
     ]},
     tapTargets,dragTargets:[...inventory.dragTargets,...wildlife.dragTargets],dropZones:[...inventory.dropZones,...wildlife.dropZones],
     inventory:{order:inventory.order,surface},
-    update(dt){ambience-=dt;if(ambience<=0){playMeadowSound(playCue,night>.65?'crickets':'breeze');ambience=night>.65?5:7;}if(night!==nightTarget){night=nightTarget>night?Math.min(nightTarget,night+dt/4):Math.max(nightTarget,night-dt/4);poseSky();}if(wind.update(dt))pose();mechanics.update(dt);wildlife.update(dt);shadows.update();},
-    reset(){ambience=5;night=nightTarget=0;poseSky();wind.reset();clouds.reset();inventory.reset();wildlife.reset();mechanics.reset();pose();shadows.update();},
-    captureState(){return {night,nightTarget,time:wind.time,wind:wind.captureState(),clouds:clouds.captureState(),wildlife:wildlife.captureState(),mechanics:mechanics.captureState()};},
-    restoreState(state){night=Math.max(0,Math.min(1,state.night??0));nightTarget=state.nightTarget===1?1:0;poseSky();wind.restoreState(state.wind??{time:state.time,travel:state.time});clouds.restoreState(state.clouds);wildlife.restoreState(state.wildlife);mechanics.restoreState(state.mechanics);pose();shadows.update();},
+    update(dt){ambience-=dt;if(ambience<=0){playMeadowSound(playCue,night>.65?'crickets':'breeze');ambience=night>.65?5:7;}if(night!==nightTarget){night=nightTarget>night?Math.min(nightTarget,night+dt/4):Math.max(nightTarget,night-dt/4);poseSky();}if(wind.update(dt))pose();mechanics.update(dt);wildlife.update(dt);for(const f of tapFx)f.update(dt);shadows.update();},
+    reset(){ambience=5;night=nightTarget=0;poseSky();wind.reset();clouds.reset();inventory.reset();wildlife.reset();mechanics.reset();for(const f of tapFx)f.reset();pose();shadows.update();},
+    captureState(){return {night,nightTarget,time:wind.time,wind:wind.captureState(),clouds:clouds.captureState(),wildlife:wildlife.captureState(),mechanics:mechanics.captureState(),fx:tapFx.map(f=>f.captureState())};},
+    restoreState(state){night=Math.max(0,Math.min(1,state.night??0));nightTarget=state.nightTarget===1?1:0;poseSky();wind.restoreState(state.wind??{time:state.time,travel:state.time});clouds.restoreState(state.clouds);wildlife.restoreState(state.wildlife);mechanics.restoreState(state.mechanics);tapFx.forEach((f,i)=>f.restoreState(state.fx?.[i]));pose();shadows.update();},
   });
 }

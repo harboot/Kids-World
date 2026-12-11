@@ -17,6 +17,7 @@ import {addFarmWildlife} from './little-farm-wildlife.js';
 import {farmMusic,playFarmSound} from './little-farm-audio.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 import {createSceneKit} from '../../core/scene-kit.js';
+import {createSwayTaps,createPulseTaps,createGrowTaps} from './rabbit-hill-tap-fx.js';
 
 // Flat central yard allows stable barn floors, animal movement and future placement.
 export const farmGround=(x,z)=>.3+Math.max(0,Math.abs(x)-20)*.025+
@@ -40,7 +41,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   }
   path.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));path.setIndex(indices);path.computeVertexNormals();
   const trail=new THREE.Mesh(path,matte(0xdac396));trail.name='Farm winding path';scene.add(trail);
-  const shadows=[],treeGeo=createMeadowTreeGeometries(THREE);
+  const shadows=[],treeGeo=createMeadowTreeGeometries(THREE),backTrees=[];
   const rear=addGroup(THREE,scene,'Farm distant hills');
   for(let i=0;i<9;i++)mesh(round,matte(i%2?0x88b579:0x9dc18a),-30+i*7.5,.25,-22-random()*7,7,3+random()*3,5,rear);
   batchParts(rear);
@@ -50,7 +51,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
     const tree=addGroup(THREE,scene,'Farm background tree',x,farmGround(x,z),z);
     const s=.55+random()*.55;tree.scale.setScalar(s);tree.rotation.y=random()*6.28;
     buildMeadowTree(tree,{mesh,matte,round,...treeGeo,batchParts});
-    shadows.push({object:tree,rx:1.3*s,rz:1.1*s});
+    shadows.push({object:tree,rx:1.3*s,rz:1.1*s});backTrees.push({id:'sway-back-tree-'+i,object:tree,amp:.04});
     buildMeadowShrub(shrubs,{mesh,matte,round,ground:farmGround,x:x+.8,z:z+1,scale:.6});
   }
   batchParts(shrubs);
@@ -58,8 +59,8 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   function place(name,x,z,yaw,build,rx,rz){
     const g=addGroup(THREE,scene,name,x,farmGround(x,z),z,yaw);build(g);shadows.push({object:g,rx,rz});return g;
   }
-  place('Open cow shelter',-5.5,-6.6,.12,models.shelter,2.6,1.8);
-  place('Chicken coop',5.1,-6.1,-.13,models.coop,1.7,1.4);
+  const shelter=place('Open cow shelter',-5.5,-6.6,.12,models.shelter,2.6,1.8);
+  const coop=place('Chicken coop',5.1,-6.1,-.13,models.coop,1.7,1.4);
   place('Cow 1',-4.1,-.7,.65,g=>models.cow(g),.95,1.25);
   place('Cow 2',-2.7,1.5,-.75,g=>models.cow(g,{brown:true}),.95,1.25);
   place('Calf',-5.65,-1.45,.9,g=>models.cow(g,{calf:true}),.65,.9);
@@ -87,13 +88,22 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.13,frequency:1.2});
   function pose(){clouds.pose();poseWind(time,1);}
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  const tapTargets=[...wildlife.tapTargets,...activities.tapTargets,...extras.tapTargets,...clouds.tapTargets];
+  // Tap-only extras for scenery that had no interaction: trees/fences/wheelbarrow sway, flowers grow, barn parts and hills bounce.
+  const sceneryId='little-farm',byName=n=>scene.getObjectByName(n);
+  const tapFx=[
+    createSwayTaps([...backTrees,{id:'sway-wheelbarrow',object:byName('Farm wheelbarrow'),amp:.1},
+      ...extras.fences.map((object,i)=>({id:'sway-fence-'+(i+1),object,amp:.05}))],{reducedMotion,sceneId:sceneryId}),
+    createGrowTaps([1,2].map(i=>({id:'grow-flowers-'+i,object:byName('Farm wildflower cluster '+i)})),1.9,sceneryId),
+    createPulseTaps([{id:'pulse-shelter',object:shelter},{id:'pulse-coop',object:coop}],{reducedMotion,sceneId:sceneryId,amp:.05,duration:1.2}),
+    createPulseTaps([{id:'pulse-shrubs',object:shrubs},{id:'pulse-hills',object:rear}],{reducedMotion,sceneId:sceneryId,amp:.08}),
+  ];
+  const tapTargets=[...wildlife.tapTargets,...tapFx.flatMap(f=>f.tapTargets),...activities.tapTargets,...extras.tapTargets,...clouds.tapTargets];
   const preview=id=>tapTargets.find(t=>t.id==='tap-farm-'+id)?.onTap();
   return template.complete({music:farmMusic,tapGuide:true,tapTargets,
     intro:{duration:5,cameraOffset:[-.65,.28,.35],cues:[{at:.35,run:()=>preview('cow-1')},{at:1,run:()=>preview('hen-1')},{at:1.45,run:()=>preview('rooster')},{at:2.1,run:()=>preview('mud-2')},{at:2.65,run:()=>preview('pump')}]},dragTargets:[...clouds.dragTargets,...wildlife.dragTargets,...activities.dragTargets,...inventory.dragTargets],dropZones:[...wildlife.dropZones,...activities.dropZones,...inventory.dropZones],inventory:{order:inventory.order,surface},
-    update(dt){if(!reducedMotion?.()){time+=dt;pose();}wildlife.update(dt);activities.update(dt);extras.update(dt);ambient.update(dt);shadowSystem.update();},
-    reset(){time=0;ambient.reset();clouds.reset();activities.reset();wildlife.reset();inventory.reset();extras.reset();pose();shadowSystem.update();},
-    captureState(){return {time,...ambient.captureState(),clouds:clouds.captureState(),wildlife:wildlife.captureState(),activities:activities.captureState(),extras:extras.captureState()};},
-    restoreState(state){ambient.restoreState(state);time=Number.isFinite(state?.time)?state.time:0;clouds.restoreState(state?.clouds);activities.reset();wildlife.restoreState(state?.wildlife);activities.restoreState(state?.activities);extras.restoreState(state?.extras);pose();shadowSystem.update();}
+    update(dt){if(!reducedMotion?.()){time+=dt;pose();}wildlife.update(dt);activities.update(dt);extras.update(dt);for(const f of tapFx)f.update(dt);ambient.update(dt);shadowSystem.update();},
+    reset(){time=0;ambient.reset();clouds.reset();activities.reset();wildlife.reset();inventory.reset();extras.reset();for(const f of tapFx)f.reset();pose();shadowSystem.update();},
+    captureState(){return {time,...ambient.captureState(),clouds:clouds.captureState(),wildlife:wildlife.captureState(),activities:activities.captureState(),extras:extras.captureState(),fx:tapFx.map(f=>f.captureState())};},
+    restoreState(state){ambient.restoreState(state);time=Number.isFinite(state?.time)?state.time:0;clouds.restoreState(state?.clouds);activities.reset();wildlife.restoreState(state?.wildlife);activities.restoreState(state?.activities);extras.restoreState(state?.extras);tapFx.forEach((f,i)=>f.restoreState(state?.fx?.[i]));pose();shadowSystem.update();}
   });
 }

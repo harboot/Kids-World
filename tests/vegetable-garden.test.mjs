@@ -17,7 +17,7 @@ test('Vegetable Garden retains three movable soil plots, dry play terrain and wi
   assert.equal(r.config.id,'vegetable-garden');
   assert.equal(r.config.title,'Vegetable Garden');
   assert.equal(r.objectQueue.length,19);
-  assert.equal(r.tapTargets.length,34);
+  assert.equal(r.tapTargets.length,43);
   assert.equal(r.dragTargets.length,19);
   const beds=r.objectQueue.filter(i=>i.id.startsWith('vegetable-plot-')).map(i=>i.object);
   assert.equal(beds.length,3);
@@ -248,7 +248,7 @@ test('Vegetable Garden closer camera and larger props retain safe placement acro
     const o=item.object,home=o.position.clone(),kind=o.userData.inventoryKind;
     if(scales[kind])assert.equal(o.scale.x,scales[kind],item.id);
     const drag=r.dragTargets.find(t=>t.id===item.id);
-    assert.ok(Math.abs(drag.constrainPosition(new THREE.Vector3(0,0,50)).z-3.948125)<1e-8,item.id+' shared front limit');
+    assert.ok(Math.abs(drag.constrainPosition(new THREE.Vector3(0,0,50)).z-3.498125)<1e-8,item.id+' shared front limit');
     for(const aspect of [4/3,16/9,2.4]){
       const camera=new THREE.PerspectiveCamera(sceneVerticalFov(aspect,r.config.framing),aspect,.1,100);
       camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
@@ -267,8 +267,8 @@ test('Vegetable Garden closer camera and larger props retain safe placement acro
   const left=sparrow.constrainPosition(new THREE.Vector3(-100,0,-4));
   const right=sparrow.constrainPosition(new THREE.Vector3(100,0,-4));
   assert.ok(-left.x>11&&right.x>9.23,'front-left extension without moving the right road');
-  assert.ok(sparrow.constrainPosition(new THREE.Vector3(-100,0,3)).x<-7.4);
-  assert.ok(sparrow.constrainPosition(new THREE.Vector3(-100,0,50)).z>4.5);
+  assert.ok(sparrow.constrainPosition(new THREE.Vector3(-100,0,3)).x<-6.6);
+  assert.ok(sparrow.constrainPosition(new THREE.Vector3(-100,0,50)).z>4.1);
   assert.ok(right.x<cartRoadX(right.z)-1.65,'road stays clear');
   const pad=r.objectQueue.find(i=>i.id==='vegetable-plot-carrot').object.getObjectByName('Planting soil');
   assert.ok(pad);

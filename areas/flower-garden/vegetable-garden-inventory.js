@@ -17,7 +17,7 @@ const definitions=[
   ['flowers-2','Flower cluster 2',2.25,-5.8,'flowers',null,.75],
   ['scarecrow','Scarecrow',0,-10.5,'scarecrow',.23,.95],
   ['well','Garden well',7.6,-8.1,'well',.76,1.0],
-  ['tree-1','Apple tree',-14.2,-10.4,'tree',.35,1.95],
+  ['tree-1','Apple tree',-14.0,-12.2,'tree',.35,1.95],
   ['tree-2','Orange tree',9,-10.8,'tree',.35,1.95],
   ['tree-3','Durian tree',-5.7,-11.7,'tree',.35,1.95],
   ['tree-4','Banana tree',4.6,-11.7,'tree',.35,1.95],
@@ -31,10 +31,10 @@ export const vegetableModelScales=Object.freeze({greenhouse:1.25,tree:1.25,farme
 // The right-hand road is reserved for the harvest cart, never for placed props.
 export const cartRoadX=z=>Math.max(3.2,.83*(10.5-z)+.45)+.045*Math.max(0,-z-25)**2;
 export const cartDockZ=-5;
-export const gardenFrontLimit=4.25-.75*vegetableModelScales.flowers*.35;
+export const gardenFrontLimit=3.8-.75*vegetableModelScales.flowers*.35;
 export const gardenFrontLimitAt=x=>gardenFrontLimit+.65*Math.max(0,Math.min(1,(-x-1.5)/2.5));
 export const cartRoadHeading=z=>Math.atan2(cartRoadX(z+.2)-cartRoadX(z-.2),.4);
-export const gardenSideLimit=(template,z,margin)=>Math.max(0,Math.min(24-margin,.91*((10.5-z)*.895+6.55*.445)-margin));
+export const gardenSideLimit=(template,z,margin)=>Math.max(0,Math.min(24-margin,.91*((10.5-z)*.805+6.55*.4)-margin));
 export const gardenLeftLimit=(template,z,margin)=>gardenSideLimit(template,z,margin)+.6*Math.max(0,Math.min(1,(z+3)/6));
 export const gardenRightLimit=(template,z,margin)=>Math.max(0,Math.min(gardenSideLimit(template,z,margin),cartRoadX(z)-1.65-margin));
 export function addVegetableGardenInventory(THREE,{scene,surface,template,ground,mesh,matte,round,box,batchParts,shadows,stones}){
@@ -66,7 +66,7 @@ export function addVegetableGardenInventory(THREE,{scene,surface,template,ground
       front=bounds.max.z-home.z,top=bounds.max.y-home.y;
     // Actual per-model extents, not just footprint: a tall crop shortens its
     // projected depth. The lower camera-facing edge must also clear the HUD.
-    const screenLimit=z=>Math.max(0,.95*.985*((10.5-z-front)*.895+(6.55-top)*.445)-halfX-(kind==="plot"?.9:kind==="snail"?.63:0));
+    const screenLimit=z=>Math.max(0,.95*.985*((10.5-z-front)*.805+(6.55-top)*.4)-halfX-(kind==="plot"?.9:kind==="snail"?.63:0));
 
     const constrain=p=>{
       // Preserve the common front edge; larger objects still retain lateral
