@@ -6,8 +6,10 @@ const { black, red, redLight, cream, white, gold, stoneDark, pink, green } = mas
 // the towel that flies onto a back, a hot stone, the tea cup, the shoe pair that flies to the shelf and back, and the
 // floating steam puff and heart. Every model is a Group with its origin at its middle.
 export function createMassageProps(THREE, kit) {
+  const cylinder = new THREE.CylinderGeometry(0.5, 0.5, 1, 16);
   const named = (name, build) => { const group = new THREE.Group(); group.name = name; build(group); return group; };
   const box = (group, color, size, position) => kit.mesh(kit.box, kit.matte(color), ...position, ...size, group);
+  const disc = (group, color, size, position) => kit.mesh(cylinder, kit.matte(color), ...position, ...size, group);
   const ball = (group, color, size, position) => kit.mesh(kit.round, kit.matte(color), ...position, ...size, group);
   return {
     // A flat folded towel with a red band, lying in the xz plane.
@@ -20,10 +22,12 @@ export function createMassageProps(THREE, kit) {
       ball(group, stoneDark, [0.2, 0.12, 0.17], [0, 0, 0]);
       ball(group, 0x6a4a40, [0.12, 0.05, 0.1], [0, 0.04, 0]);
     }),
+    // A round cup (cylinder) with a handle on a red saucer; `userData.tea` is the green tea on top.
     cup: () => named('Tea cup', group => {
-      box(group, white, [0.16, 0.12, 0.16], [0, 0, 0]);
-      group.userData.tea = box(group, green, [0.12, 0.02, 0.12], [0, 0.06, 0]);
-      box(group, red, [0.17, 0.025, 0.17], [0, -0.03, 0]);
+      disc(group, white, [0.17, 0.13, 0.17], [0, 0, 0]);
+      group.userData.tea = disc(group, green, [0.14, 0.02, 0.14], [0, 0.06, 0]);
+      disc(group, red, [0.24, 0.025, 0.24], [0, -0.07, 0]);
+      box(group, white, [0.05, 0.07, 0.03], [0.105, 0.0, 0]);
     }),
     // A pair of street shoes, toes toward +z.
     shoes: color => named('Shoe pair', group => {
