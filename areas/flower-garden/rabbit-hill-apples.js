@@ -1,7 +1,7 @@
 import {captureTransform,restoreTransform} from '../../core/scene-state.js';
 import { createOrchardTreeModel } from '../../core/objects/trees.js';
 import { addGroup } from '../../core/geometry.js';
-import { createObjectAction,shakeAngle,easedHop } from '../../core/object-animation.js';
+import { createObjectAction,shakeAngle,easedHop,smoothStep } from '../../core/object-animation.js';
 
 // Area-owned activity: tap a fruit tree, sweep a ground-following basket over apples.
 export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,playCue,reducedMotion,placement,constrainPosition}) {
@@ -22,7 +22,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
   const fruits=positions.map(([x,y,z],i)=>{
     const branch=apple(canopy,i);branch.position.set(x,y,z);
     const object=apple(scene,i);object.name='Fallen apple '+i;object.visible=false;
-    return {branch,object,state:'branch',start:new THREE.Vector3(),end:new THREE.Vector3(),elapsed:0};
+    return {branch,object,state:'branch',start:new THREE.Vector3(),end:new THREE.Vector3(),elapsed:0,grow:0};
   });
   const basket=addGroup(THREE,scene,'Draggable apple basket');
   const home=new THREE.Vector3(-4.6,ground(-4.6,2.8),2.8);
@@ -38,7 +38,7 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
   const target={id:'hill-apple-basket',sceneId:'rabbit-hill',object:basket,dragSurface:terrainMesh,constrainPosition:p=>constrainPosition(p,.45)};
   const treeTarget={id:'move-apple-tree',sceneId:'rabbit-hill',object:tree,dragSurface:terrainMesh,constrainPosition:p=>constrainPosition(p,.8)};
   placement.register(basket,.65);
-  for(const f of fruits)placement.register(f.object,.24,()=>f.state==='fall'?[f.end]:f.state==='ground'?[f.object.position]:[]);
+  for(const f of fruits)placement.register(f.object,.45,()=>f.state==='fall'?[f.end]:f.state==='ground'?[f.object.position]:[]);
   let count=0;
   const shake=createObjectAction(.85);
   const end=new THREE.Vector3();
@@ -65,9 +65,15 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
     f.state='fall';f.elapsed=0;f.object.visible=true;
     return true;
   }
+  // Apples are normal size on the branch and in the basket; once on the ground they swell to 2x
+  // (and lift with the swelling so they never sink into the grass).
+  function growApple(f){
+    const k=1+smoothStep(f.grow);
+    f.object.scale.setScalar(k);f.object.position.y=f.end.y+.24*(k-1);
+  }
   function resetFruit(){
     shake.reset();count=0;tree.rotation.z=0;
-    fruits.forEach(f=>{f.state='branch';f.branch.visible=true;f.object.visible=false;});
+    fruits.forEach(f=>{f.state='branch';f.grow=0;f.object.scale.setScalar(1);f.branch.visible=true;f.object.visible=false;});
     stored.forEach(f=>f.visible=false);
   }
   function reset(){basket.position.copy(home);tree.position.copy(treeHome);resetFruit();}
@@ -88,23 +94,26 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
           const t=Math.min(1,f.elapsed/.85);
           f.object.position.lerpVectors(f.start,f.end,t);
           f.object.position.y=f.start.y+(f.end.y-f.start.y)*t*t;
-          if(t===1){f.state='ground';cue(55);}
+          if(t===1){f.state='ground';f.grow=0;cue(55);}
+        } else if(f.state==='ground'&&f.grow<1){
+          f.grow=Math.min(1,f.grow+dt/.35);growApple(f);
         } else if(f.state==='collect'){
           f.elapsed+=dt;const t=Math.min(1,f.elapsed/.30);
           basket.updateWorldMatrix(true,false);end.set(...slots[f.slot]);basket.localToWorld(end);
           f.object.position.lerpVectors(f.start,end,t);f.object.position.y+=easedHop(t,.5);
+          f.object.scale.setScalar(2-1.14*smoothStep(t));
           if(t===1){f.state='stored';f.object.visible=false;stored[f.slot].visible=true;}
         }
       }
       // Fruit stays on the ground or in the basket until scene reset.
     },
     captureState(){return {count,shake:shake.remaining,stored:stored.map(f=>f.visible),
-      fruits:fruits.map(f=>({state:f.state,elapsed:f.elapsed,slot:f.slot,start:f.start.toArray(),end:f.end.toArray(),branch:f.branch.visible,object:captureTransform(f.object)}))};},
+      fruits:fruits.map(f=>({state:f.state,elapsed:f.elapsed,slot:f.slot,grow:f.grow,start:f.start.toArray(),end:f.end.toArray(),branch:f.branch.visible,object:captureTransform(f.object)}))};},
     restoreState(state){
       count=state.count;shake.restore(state.shake);
       stored.forEach((f,i)=>f.visible=state.stored[i]);
       fruits.forEach((f,i)=>{const data=state.fruits[i];f.state=data.state;f.elapsed=data.elapsed;f.slot=data.slot;
-        f.start.fromArray(data.start);f.end.fromArray(data.end);f.branch.visible=data.branch;restoreTransform(f.object,data.object);});
+        f.start.fromArray(data.start);f.end.fromArray(data.end);f.branch.visible=data.branch;restoreTransform(f.object,data.object);f.grow=data.grow??(data.state==='ground'?1:0);});
     },reset,
   };
 }

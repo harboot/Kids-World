@@ -15,6 +15,7 @@ import { createObjectPlacement } from '../../core/object-placement.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 import {createSceneKit} from '../../core/scene-kit.js';
+import {createRainbowTaps,createSwayTaps} from './rabbit-hill-tap-fx.js';
 
 // A self-contained landscape composition in its own local coordinates.
 // No geometry, terrain, lighting, or camera positions from the legacy map.
@@ -100,6 +101,11 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   const dragTargets=[...rabbits.dragTargets,...apples.dragTargets,...decor.dragTargets,...life.dragTargets,...treeTargets,...extra.dragTargets];
   const byId=id=>dragTargets.find(t=>t.id===id).object;
   const rock=byId('decor-rocks');
+  // Tap-only extras: trees and the basket sway, wooden fences turn rainbow-coloured.
+  const tapFx=[
+    createSwayTaps([...trees.map((t,i)=>({id:'sway-tree-'+i,object:t.g,amp:.04})),{id:'sway-apple-basket',object:byId('hill-apple-basket'),amp:.14}],{reducedMotion}),
+    createRainbowTaps(THREE,[{id:'rainbow-meadow-fence',object:fence},{id:'rainbow-fence-1',object:byId('hill-fence-1')},{id:'rainbow-fence-2',object:byId('hill-fence-2')}]),
+  ];
   const shadows=createSoftShadows(THREE,{scene,ground,name:'Rabbit Hill soft object shadows',objects:[
     ...trees.map(({g})=>({object:g,rx:1.40*g.scale.x,rz:.94*g.scale.x,dx:.48*g.scale.x,dz:-.25*g.scale.x})),
     {object:byId('move-apple-tree'),rx:1.70,rz:1.15,dx:.55,dz:-.28},
@@ -116,7 +122,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
   // Deterministic inventory: large scenery first, then props, then animals.
   // Consumable carrots and fruit are activities, not inventory entries.
   const orderedIds=['move-apple-tree',...treeTargets.map(t=>t.id),...decor.dragTargets.map(t=>t.id),'hill-apple-basket','move-rabbit-0','move-rabbit-1','move-rabbit-2','move-squirrel',...extra.dragTargets.map(t=>t.id)];
-  return template.complete({tapGuide:true,tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets,...decor.tapTargets,...hive.tapTargets,...extra.tapTargets],dragTargets,dropZones,
+  return template.complete({tapGuide:true,tapTargets:[...rabbits.tapTargets,...apples.tapTargets,...life.tapTargets,...decor.tapTargets,...hive.tapTargets,...extra.tapTargets,...tapFx.flatMap(f=>f.tapTargets)],dragTargets,dropZones,
     inventory:{order:orderedIds,surface:terrainMesh},
     intro:{cues:[
       {at:.55,run:()=>rabbits.tapTargets[0].onTap()},
@@ -124,7 +130,7 @@ export function createRabbitHillScene(THREE, { touch, signal, reducedMotion, pla
       {at:1.9,run:()=>life.tapTargets[0].onTap()},
       {at:2.35,run:()=>rabbits.tapTargets[2].onTap()},
     ]},
-    captureState(){return {rabbits:rabbits.captureState(),apples:apples.captureState(),life:life.captureState(),decor:decor.captureState(),hive:hive.captureState(),extra:extra.captureState()};},
-    restoreState(state){rabbits.restoreState(state.rabbits);apples.restoreState(state.apples);life.restoreState(state.life);decor.restoreState(state.decor);hive.restoreState(state.hive);extra.restoreState(state.extra);updateShadows();},
-    update(dt){rabbits.update(dt);apples.update(dt);life.update(dt);decor.update(dt);hive.update(dt);extra.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();hive.reset();extra.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}});
+    captureState(){return {rabbits:rabbits.captureState(),apples:apples.captureState(),life:life.captureState(),decor:decor.captureState(),hive:hive.captureState(),extra:extra.captureState(),fx:tapFx.map(f=>f.captureState())};},
+    restoreState(state){rabbits.restoreState(state.rabbits);apples.restoreState(state.apples);life.restoreState(state.life);decor.restoreState(state.decor);hive.restoreState(state.hive);extra.restoreState(state.extra);tapFx.forEach((f,i)=>f.restoreState(state.fx?.[i]));updateShadows();},
+    update(dt){rabbits.update(dt);apples.update(dt);life.update(dt);decor.update(dt);hive.update(dt);extra.update(dt);for(const f of tapFx)f.update(dt);updateShadows();},reset(){rabbits.reset();apples.reset();life.reset();decor.reset();hive.reset();extra.reset();for(const f of tapFx)f.reset();for(const t of trees)t.g.position.copy(t.home);updateShadows();}});
 }

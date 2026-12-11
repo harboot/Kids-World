@@ -1,4 +1,4 @@
-import {buildFlowerCluster} from '../../core/objects/vegetation.js';
+import {createGrowTaps,createStemTaps,createPicnicLift} from './rabbit-hill-tap-fx.js';
 import { buildMeadowShrub } from '../../core/objects/vegetation.js';
 import { addGroup } from '../../core/geometry.js';
 import { createObjectInventory } from '../../core/object-inventory.js';
@@ -22,26 +22,31 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
   }
   const cyl=new THREE.CylinderGeometry(1,1,1,12),taper=new THREE.CylinderGeometry(1,.72,1,12);
   const cream=matte(0xffedca),pink=matte(0xe77883),wood=matte(0xb57b48),green=matte(0x529b49);
-  prop('picnic-set',5.0,2.45,1.25,g=>{
+  const lifts=[];
+  const picnic=prop('picnic-set',5.0,2.45,1.25,g=>{
     mesh(box,pink,0,.045,0,2.55,.09,1.75,g);
     for(let x=-2;x<=2;x++)for(let z=-1;z<=1;z++)if((x+z)%2===0)
       mesh(box,cream,x*.49,.095,z*.54,.47,.015,.52,g);
-    // Plates, sandwiches, fruit, juice bottles and cups stay with the blanket.
-    for(const [x,z] of [[-.62,-.32],[.57,-.25]]){
-      mesh(cyl,cream,x,.14,z,.38,.065,.38,g);
-      for(let i=0;i<3;i++){
-        mesh(box,i===1?green:matte(0xe2a855),x,.20+i*.065,z,.36,.06,.26,g).rotation.y=.22;
-      }
-    }
-    for(const [x,z] of [[-.65,.47],[.05,.43],[.63,.42]]){
-      mesh(taper,matte(0xffd15b),x,.27,z,.13,.33,.13,g);
-      mesh(cyl,cream,x,.45,z,.14,.035,.14,g);
-      mesh(box,pink,x+.05,.51,z,.025,.17,.025,g).rotation.z=-.25;
-    }
+    // Everything on the blanket is its own group so the tap can float items apart.
+    const lift=(x,z,height,build)=>{
+      const o=addGroup(THREE,g,'Picnic item',x,0,z);build(o);batchParts(o);
+      lifts.push({object:o,height,delay:lifts.length%3*.05,phase:lifts.length*1.7,tilt:.07});
+    };
+    for(const [x,z] of [[-.62,-.32],[.57,-.25]])lift(x,z,.9+lifts.length*.07,o=>{
+      mesh(cyl,cream,0,.14,0,.38,.065,.38,o);
+      for(let i=0;i<3;i++)mesh(box,i===1?green:matte(0xe2a855),0,.20+i*.065,0,.36,.06,.26,o).rotation.y=.22;
+    });
+    for(const [x,z] of [[-.65,.47],[.05,.43],[.63,.42]])lift(x,z,.9+lifts.length*.07,o=>{
+      mesh(taper,matte(0xffd15b),0,.27,0,.13,.33,.13,o);
+      mesh(cyl,cream,0,.45,0,.14,.035,.14,o);
+      mesh(box,pink,.05,.51,0,.025,.17,.025,o).rotation.z=-.25;
+    });
     for(const [x,z,c] of [[0,-.49,0xe84e45],[.25,-.52,0xffaa36],[-.18,-.52,0x8fc65a]])
-      mesh(round,matte(c),x,.22,z,.16,.17,.16,g);
-    mesh(box,wood,1.0,.25,-.52,.31,.31,.38,g);
-    mesh(box,cream,1.0,.42,-.52,.34,.045,.41,g);
+      lift(x,z,.9+lifts.length*.07,o=>mesh(round,matte(c),0,.22,0,.16,.17,.16,o));
+    lift(1.0,-.52,.9+lifts.length*.07,o=>{
+      mesh(box,wood,0,.25,0,.31,.31,.38,o);
+      mesh(box,cream,0,.42,0,.34,.045,.41,o);
+    });
   });
   function flowerPot(id,x,z,color){
     const root=prop(id,x,z,.45,g=>{
@@ -64,20 +69,32 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
   }
   flowerPot('decor-flower-pot',-5.8,1.9,0xef86b0);
   flowerPot('decor-yellow-pot',5.8,.55,0xffd344);
-  for(const [id,x,z] of [['decor-mushrooms',-5.4,.5],['decor-mushrooms-2',-3.4,-5.5]])prop(id,x,z,.55,g=>{
+  const growing=[];
+  for(const [id,x,z] of [['decor-mushrooms',-5.4,.5],['decor-mushrooms-2',-3.4,-5.5]])growing.push({id:'grow-'+id,object:prop(id,x,z,.55,g=>{
     for(const [x,z,s] of [[-.25,.1,.32],[.2,-.1,.43],[.27,.27,.22]]){
       mesh(cyl,cream,x,s*.75,z,s*.23,s*1.5,s*.23,g);
       mesh(round,matte(0xe86551),x,s*1.45,z,s,s*.48,s,g);
       for(const dx of [-.45,.36])mesh(round,cream,x+dx*s,s*1.78,z+.13*s,.08,.035,.08,g);
     }
-  });
+  })});
+  const stemmed=[];
   for(const [i,x,z] of [[0,-6.6,1.5],[1,6.1,-2.6]]){
-    prop('decor-flower-clump-'+i,x,z,.65,g=>{
-      buildFlowerCluster(g,{mesh,matte,box,facet,round,index:i});
+    const stems=[],colors=[0xffd24a,0xf58bb3,0xc5a2ed,0xfff5d4];
+    const object=prop('decor-flower-clump-'+i,x,z,.65,g=>{
+      for(let j=0;j<9;j++){
+        const a=j*2.399963,r=j===0?0:.28+.12*(j%4),h=.30+.095*(j%4),c=matte(colors[(i+j)%4]);
+        const f=addGroup(THREE,g,'Tall flower',Math.cos(a)*r,0,Math.sin(a)*r);
+        const stem=mesh(box,green,0,h/2,0,.06,h,.06,f);
+        const head=addGroup(THREE,f,'Flower head',0,h,0);
+        for(let k=0;k<5;k++)mesh(round,c,Math.cos(k*1.257)*.16,0,Math.sin(k*1.257)*.16,.13,.055,.13,head);
+        mesh(round,matte(0xffd247),0,.055,0,.10,.065,.10,head);
+        batchParts(head);stems.push({stem,head,h});
+      }
     },true);
+    stemmed.push({id:'tap-stems-'+i,object,stems});
   }
   for(const [i,x,z,scale] of [[0,-6.5,-4,.78],[1,6.2,-4.5,.93]])
-    prop('decor-shrub-'+i,x,z,.65,g=>buildMeadowShrub(g,{mesh,matte,round,ground:()=>0,x:0,z:0,scale}));
+    growing.push({id:'grow-decor-shrub-'+i,object:prop('decor-shrub-'+i,x,z,.65,g=>buildMeadowShrub(g,{mesh,matte,round,ground:()=>0,x:0,z:0,scale}))});
   let rock,cover,worm,segments=[],rockTime=4;
   rock=prop('decor-rocks',5.55,-1.1,.73,g=>{
     cover=addGroup(THREE,g,'Liftable rock');
@@ -119,10 +136,12 @@ export function addRabbitHillDecor(THREE,{scene,mesh,box,round,facet,matte,groun
   tapTargets.push({id:'lift-decor-rocks',sceneId:'rabbit-hill',object:rock,onTap(){
     if(!rock.visible||rockTime<4)return false;rockTime=0;poseRock();return true;
   }});
+  const fx=[createGrowTaps(growing),createStemTaps(stemmed),createPicnicLift(picnic,lifts,{playCue})];
+  tapTargets.push(...fx.flatMap(f=>f.tapTargets));
   const {dragTargets,dropZones}=inventory;
   return {tapTargets,dragTargets,dropZones,
-    captureState(){return {rockTime,water:watering.map(e=>e.time)};},
-    restoreState(state){rockTime=state?.rockTime??4;poseRock();watering.forEach((e,i)=>{e.time=state?.water?.[i]??waterDuration;poseWater(e);});},
-    update(dt){if(rockTime<4){rockTime=Math.min(4,rockTime+dt);poseRock();}else if(cover.position.x!==0)poseRock();for(const e of watering){if(e.time<waterDuration){e.time=Math.min(waterDuration,e.time+dt);poseWater(e);}}},
-    reset(){rockTime=4;poseRock();inventory.reset();for(const e of watering){e.time=waterDuration;e.drops.visible=false;}}};
+    captureState(){return {rockTime,water:watering.map(e=>e.time),fx:fx.map(f=>f.captureState())};},
+    restoreState(state){fx.forEach((f,i)=>f.restoreState(state?.fx?.[i]));rockTime=state?.rockTime??4;poseRock();watering.forEach((e,i)=>{e.time=state?.water?.[i]??waterDuration;poseWater(e);});},
+    update(dt){for(const f of fx)f.update(dt);if(rockTime<4){rockTime=Math.min(4,rockTime+dt);poseRock();}else if(cover.position.x!==0)poseRock();for(const e of watering){if(e.time<waterDuration){e.time=Math.min(waterDuration,e.time+dt);poseWater(e);}}},
+    reset(){for(const f of fx)f.reset();rockTime=4;poseRock();inventory.reset();for(const e of watering){e.time=waterDuration;e.drops.visible=false;}}};
 }
