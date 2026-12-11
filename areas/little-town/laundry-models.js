@@ -52,7 +52,7 @@ export function createLaundryModels(THREE, kit) {
     const drum = group(root, 'Drum', [0, 0.55, 0.45]);
     for (const [x, y, color] of [[0, 0.16, pink], [-0.14, -0.08, yellow], [0.14, -0.08, green]]) ball(drum, color, [0.1, 0.1, 0.05], [x, y, 0]);
     box(drum, white, [0.38, 0.05, 0.05], [0, 0, 0]);
-    hitBox(root, [1.04, 1.3, 1.0], [0, 0.65, 0]);
+    hitBox(root, [1.3, 1.5, 1.3], [0, 0.75, 0.1]);
     root.userData.drum = drum;
     root.userData.glass = glassMesh;
     return drum;
@@ -77,7 +77,7 @@ export function createLaundryModels(THREE, kit) {
     box(iron, charcoal, [0.2, 0.06, 0.06], [-0.02, 0.19, 0]);
     box(iron, red, [0.05, 0.04, 0.05], [0.12, 0.17, 0]);
     box(root, steelDark, [0.1, 0.06, 0.1], [0.95, 1.0, -0.3]);
-    hitBox(root, [2.3, 1.2, 1.1], [0, 0.6, 0]);
+    hitBox(root, [2.6, 1.4, 1.5], [0, 0.7, 0.1]);
     root.userData.iron = iron;
     root.userData.stack = stack;
   }
@@ -87,14 +87,17 @@ export function createLaundryModels(THREE, kit) {
     for (const x of [-0.66, 0.66]) box(root, blueDark, [0.07, 1.7, 0.5], [x, 0.85, 0]);
     for (const y of [0.04, 0.58, 1.12, 1.7]) box(root, y === 1.7 ? blue : white, [1.4, 0.07, 0.5], [0, y, 0]);
     box(root, blueLight, [1.32, 1.66, 0.04], [0, 0.86, -0.23]);
+    const bottles = [];
     [-0.45, -0.15, 0.15, 0.45].forEach((x, i) => {
-      box(root, [blue, pink, green, yellow][i], [0.2, 0.34, 0.16], [x, 0.78, 0.02]);
-      box(root, white, [0.1, 0.1, 0.17], [x, 0.9, 0.02]);
-      disc(root, [orange, purple, blue, red][i], [0.16, 0.3, 0.16], [x, 1.3, 0.02]);
-      box(root, white, [0.1, 0.06, 0.1], [x, 1.5, 0.02]);
+      bottles.push(box(root, [blue, pink, green, yellow][i], [0.2, 0.34, 0.16], [x, 0.78, 0.02]));
+      bottles.push(box(root, white, [0.1, 0.1, 0.17], [x, 0.9, 0.02]));
+      bottles.push(disc(root, [orange, purple, blue, red][i], [0.16, 0.3, 0.16], [x, 1.3, 0.02]));
+      bottles.push(box(root, white, [0.1, 0.06, 0.1], [x, 1.5, 0.02]));
     });
+    root.userData.bottles = bottles;
     for (const x of [-0.4, 0.1]) box(root, [pink, blue][x < 0 ? 0 : 1], [0.4, 0.26, 0.36], [x, 0.2, 0]);
     box(root, yellow, [0.4, 0.26, 0.36], [0.5, 0.2, 0]);
+    hitBox(root, [1.6, 1.9, 0.9], [0, 0.95, 0.1]);
   }
 
   // Laundry cart: a wheeled white wire basket on a blue frame, overflowing with colourful clothes.
@@ -106,8 +109,10 @@ export function createLaundryModels(THREE, kit) {
     for (const y of [0.45, 0.6]) box(root, steel, [0.92, 0.03, 0.72], [0, y, 0]);
     box(root, blueDark, [0.9, 0.06, 0.06], [0, 0.9, -0.34]);
     for (const x of [-0.42, 0.42]) box(root, blueDark, [0.06, 0.6, 0.06], [x, 0.6, -0.34]);
-    [[-0.22, pink], [0.05, yellow], [0.25, green]].forEach(([x, color], i) => ball(root, color, [0.22, 0.14, 0.22], [x, 0.78 + (i % 2) * 0.05, 0.02]));
-    box(root, white, [0.3, 0.08, 0.26], [0.0, 0.92, 0.1]);
+    const pile = [[-0.22, pink], [0.05, yellow], [0.25, green]].map(([x, color], i) => ball(root, color, [0.22, 0.14, 0.22], [x, 0.78 + (i % 2) * 0.05, 0.02]));
+    pile.push(box(root, white, [0.3, 0.08, 0.26], [0.0, 0.92, 0.1]));
+    root.userData.pile = pile;
+    hitBox(root, [1.1, 1.2, 0.9], [0, 0.6, 0]);
   }
 
   // Drying rack: a folding white frame with shirts and socks hung to dry. A tap swings the clothes.
@@ -127,8 +132,8 @@ export function createLaundryModels(THREE, kit) {
       });
       hung.push(g);
     });
-    hitBox(root, [1.5, 1.4, 0.7], [0, 0.7, 0]);
-    return on => hung.forEach((g, i) => { g.rotation.z = on ? (i % 2 ? -0.12 : 0.12) : 0; });
+    hitBox(root, [1.6, 1.5, 0.9], [0, 0.75, 0]);
+    root.userData.hung = hung;
   }
 
   // Soap machine: a tall blue vending box with a lit window of soap packets, a coin slot and a big button. A tap lights it.
@@ -143,7 +148,8 @@ export function createLaundryModels(THREE, kit) {
     box(root, yellow, [0.12, 0.12, 0.05], [0.22, 0.24, 0.38]);
     box(root, steel, [0.1, 0.02, 0.05], [-0.2, 0.26, 0.38]);
     box(root, white, [0.84, 0.05, 0.74], [0, 1.52, 0]);
-    return on => window.material.color.setHex(on ? 0xfff2a8 : blueLight);
+    hitBox(root, [1.0, 1.7, 0.9], [0, 0.85, 0.05]);
+    root.userData.window = window;
   }
 
   // Basket stack: three round wicker-coloured baskets with towels and socks, standing together.
@@ -155,7 +161,7 @@ export function createLaundryModels(THREE, kit) {
     clothes(root, [-0.1, 0.43, -0.05], 0.42, [yellow, green, white]);
     ball(root, red, [0.1, 0.08, 0.1], [0.1, 0.48, 0.12]);
     disc(root, green, [0.48, 0.3, 0.48], [0.0, 0.57, 0.0]).visible = false;
-    hitBox(root, [0.8, 0.7, 0.7], [0, 0.35, 0]);
+    hitBox(root, [1.0, 0.9, 0.9], [0, 0.45, 0]);
   }
 
   // Waiting bench: a low blue bench for two with a white back rail and two round cushions to sit on.
@@ -171,8 +177,9 @@ export function createLaundryModels(THREE, kit) {
   function plant(root) {
     disc(root, orange, [0.46, 0.4, 0.46], [0, 0.2, 0]);
     disc(root, woodDark, [0.4, 0.04, 0.4], [0, 0.4, 0]);
-    [[0, 0.8, 0, 0.5], [-0.18, 0.62, 0.05, 0.34], [0.18, 0.66, -0.04, 0.36], [0.02, 1.08, 0.04, 0.3]].forEach(([x, y, z, s]) => ball(root, y > 1 ? greenDark : green, [s, s * 0.8, s], [x, y, z]));
+    root.userData.leaves = [[0, 0.8, 0, 0.5], [-0.18, 0.62, 0.05, 0.34], [0.18, 0.66, -0.04, 0.36], [0.02, 1.08, 0.04, 0.3]].map(([x, y, z, s]) => ball(root, y > 1 ? greenDark : green, [s, s * 0.8, s], [x, y, z]));
     box(root, greenDark, [0.06, 0.4, 0.06], [0, 0.6, 0]);
+    hitBox(root, [0.9, 1.4, 0.9], [0, 0.7, 0]);
   }
 
   // Trash bin: a steel can with a blue lid and a round opening ring.

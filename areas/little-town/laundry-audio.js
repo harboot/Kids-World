@@ -14,6 +14,13 @@ export const laundrySounds = {
   iron: [noise(90, 84, .9, .05, 0, 1.6, .05), noise(88, 80, .6, .03, .5, 1.6, .05)],
   // A machine is done: a little bright ding.
   ding: bell([84, 91], .06, { step: .14, duration: .5 }),
+  // Decoration taps: a wobble boing, clinking bottles, a leafy rustle, a fabric swish, rolling wheels, a soft bounce.
+  'decor-soap-machine': [note(72, .25, .05, 0, { wave: 'triangle', endPitch: 80, attack: .01 }), ...bell([88, 93], .04, { step: .12, duration: .3 })],
+  'decor-detergent-shelf': bell([84, 88, 91, 96], .04, { step: .09, duration: .25 }),
+  'decor-plant': [noise(95, 88, .5, .04, 0, 1.4, .08), note(76, .3, .03, .05, { wave: 'triangle', endPitch: 72, attack: .02 })],
+  'decor-drying-rack': [noise(88, 80, .6, .04, 0, 1.2, .1), noise(86, 78, .4, .03, .25, 1.2, .1)],
+  'decor-laundry-cart': [0, .18, .36].map(offset => noise(55, 60, .25, .04, offset, 1.8, .06)),
+  'decor-basket-stack': [note(60, .25, .05, 0, { wave: 'triangle', endPitch: 72, attack: .01 }), note(66, .2, .04, .22, { wave: 'triangle', endPitch: 74, attack: .01 })],
   // The clean clothes are shown: a happy rising chime.
   cheer: bell([79, 84, 88, 91, 96], .05, { step: .1, duration: .4 }),
 };

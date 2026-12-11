@@ -286,7 +286,13 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
     const height = guest.actor.bodyHeight ?? 1.6;
     hit(guest.actor.root, 'Customer hit area', [.8, height * .95, .8], height * .5);
     return { id: `laundry-customer-${i + 1}`, sceneId, object: guest.actor.root, enabled: () => true,
-      onTap() { if (!dirtyOn(guest) || !flow.tapCustomer(guest.visit.id)) react(guest.actor); } };
+      onTap() {
+        if (dirtyOn(guest) && flow.tapCustomer(guest.visit.id)) return;
+        // Standing in front of the machine they wait for: a tap on them counts as a tap on that machine.
+        const visit = guest.visit, machine = visit?.state === 'wash-ready' ? visit.washer : visit?.state === 'dry-ready' ? visit.dryer : visit?.state === 'iron-ready' ? ironTableId : null;
+        if (machine && flow.tapMachine(machine)) return;
+        react(guest.actor);
+      } };
   });
   const staffTargets = staff.map((entry, i) => {
     hit(entry.person.root, 'Staff hit area', [.8, 1.7, .8], .85);
