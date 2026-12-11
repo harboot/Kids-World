@@ -9,6 +9,7 @@ import { createMeadowTreeGeometries, buildMeadowTree } from '../../core/objects/
 import { buildMeadowFlower, buildMeadowShrub } from '../../core/objects/vegetation.js';
 import { buildBearsTreeHomeTerrain, addBearsTreeHomePath } from './bears-tree-home-terrain.js';
 import { addBearsTreeHomeInventory } from './bears-tree-home-inventory.js';
+import { createYardActors } from './bears-tree-home-actors.js';
 
 // Scene 1 of Imagination: a bear's wooden house built into a giant tree, with a yard to arrange.
 export function createBearsTreeHomeScene({ THREE, scene = new THREE.Scene(), reducedMotion, playCue }) {
@@ -30,7 +31,7 @@ export function createBearsTreeHomeScene({ THREE, scene = new THREE.Scene(), red
   // The giant tree house stays put; it blocks movement like a large object.
   const house = addGroup(THREE, scene, "Bear's tree house", 0, ground(0, -9), -9);
   models.house(house);
-  placement.register(house, { halfX: 2.9, halfZ: 2.2 }, () => [new THREE.Vector3(0, 0, -8.6)]);
+  placement.register(house, { halfX: 2.9, halfZ: 2.3 }, () => [new THREE.Vector3(0, 0, -8.6)]);
 
   // Fixed scenery around the yard keeps every camera angle full without taking play space.
   const rand = seededRandom(2203), treeGeometries = createMeadowTreeGeometries(THREE), scenery = addGroup(THREE, scene, 'Yard scenery');
@@ -46,15 +47,17 @@ export function createBearsTreeHomeScene({ THREE, scene = new THREE.Scene(), red
   }
   batchParts(scenery);
 
+  const actors = createYardActors(THREE, { scene, kit, ground, template, yard, reducedMotion });
   const shadows = createSoftShadows(THREE, { scene, ground, name: "Bear's Tree Home shadows", objects: [
     { object: house, rx: 3.4, rz: 2.3, dx: .5, dz: -.2 }, ...inventory.shadows,
+    { object: actors.bruno.root, rx: .6, rz: .5 }, { object: actors.mimi.root, rx: .5, rz: .4 },
   ] });
-  const tapTargets = [];
+  const tapTargets = [...actors.tapTargets];
   return template.complete({
     tapTargets, dragTargets: inventory.dragTargets, dropZones: inventory.dropZones,
     inventory: { order: inventory.order, surface: terrainMesh }, tapGuide: true,
-    update() { shadows.update(); },
-    reset() { inventory.reset(); shadows.update(); },
+    update(dt) { actors.update(dt); shadows.update(); },
+    reset() { inventory.reset(); actors.reset(); shadows.update(); },
     captureState() { return {}; }, restoreState() { shadows.update(); },
   });
 }
