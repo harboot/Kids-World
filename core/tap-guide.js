@@ -56,7 +56,7 @@ export function createTapGuide({hand,project,enabled,slot=0,now=()=>performance.
     if(!scene||!enabled()){if(wasEnabled||selected)cancel();wasEnabled=false;return;}
     if(!wasEnabled){wasEnabled=true;nextAt=Math.max(nextAt,now()+pause());}
     if(selected){
-      if(engine.running&&now()<endAt)return;
+      if(engine.running)return;
       cancel();
     }
     if(now()<nextAt)return;
@@ -67,11 +67,12 @@ export function createTapGuide({hand,project,enabled,slot=0,now=()=>performance.
       if(target.guide===false||(slot>0&&!target.guideRepeat)||(target.guideRepeat?!target.guideRepeat(slot):clicked.has(target.id)))continue;
       const drag=target.guideGesture==='drag',pickTargets=drag?dragTargets:tapTargets;
       const p=project(target,pickTargets);if(!p)continue;
-      selected=target;point=p;projectAt=now()+200;endAt=now()+GESTURE_MS*REPETITIONS;
+      selected=target;point=p;projectAt=now()+200;endAt=Infinity;
       cursor=(index+1)%targets.length;
-      if(engine.start({gesture:drag?'drag':'tap',gestureMs:GESTURE_MS,repetitions:REPETITIONS,restMs:REST_MS,
-        enabled:()=>enabled()&&selected===target,completed:()=>target.guideRepeat?!target.guideRepeat(slot):clicked.has(target.id),resolvePoints(){
-          if(now()>=projectAt){point=project(target,pickTargets);projectAt=now()+200;}
+      if(engine.start({gesture:drag?'drag':'tap',gestureMs:GESTURE_MS,repetitions:REPETITIONS,restMs:REST_MS,persistent:true,
+        enabled:()=>enabled()&&selected===target,completed:()=>target.active===false||target.enabled?.()===false||(target.guideRepeat?!target.guideRepeat(slot):clicked.has(target.id)),resolvePoints(){
+          // The hand stays on the last good spot when the target is briefly hidden or off screen; it only goes away when the target is tapped or no longer valid.
+          if(now()>=projectAt){point=project(target,pickTargets)??point;projectAt=now()+200;}
           return point?{from:point,to:point.to}:null;
         }}))return;
       selected=null;break;

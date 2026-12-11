@@ -57,7 +57,7 @@ test('all five Flower Garden scenes opt in to tap guidance',()=>{
   assert.equal(createVegetableGardenScene(THREE).tapGuide,true);
 });
 
-test('guide rotates after a burst and teaches cloud drags only once successfully completed',()=>{
+test('hand stays on its target (no blink, no rotation) until it is tapped; clouds drag only once completed',()=>{
   let time=0,callback;
   const hand={hidden:true,style:{}},engine=createTutorialEngine({hand,requestFrame:fn=>{callback=fn;return 1;},cancelFrame:()=>{},reducedMotion:()=>false});
   const tap={id:'tap'},cloud={id:'cloud',guideGesture:'drag'},other={id:'other'};
@@ -65,15 +65,12 @@ test('guide rotates after a burst and teaches cloud drags only once successfully
   const guide=createTapGuide({hand,engine,enabled:()=>true,now:()=>time,project:(t,group)=>{
     assert.ok(group.includes(t));return t===cloud?{x:50,y:20,to:{x:140,y:20}}:{x:20,y:50};
   }});
-  guide.mount(scene);guide.hint();time=4000;guide.hint();callback(time);
+  guide.mount(scene);guide.hint();callback(time);
   assert.equal(hand.style.left,'20px');
-  time+=5400;guide.hint();assert.equal(hand.hidden,true);
-  time+=3999;guide.hint();assert.equal(hand.hidden,true);
-  time++;guide.hint();callback(time);assert.equal(hand.style.left,'50px');
-  time+=1000;callback(time);assert.ok(parseFloat(hand.style.left)>50);
+  for(const step of [1500,2000,4000,9000]){time+=step;guide.hint();callback(time);assert.equal(hand.hidden,false);assert.equal(hand.style.left,'20px');}
+  guide.mark(tap);assert.equal(hand.hidden,true);
+  time+=10;guide.hint();callback(time);assert.equal(hand.style.left,'50px');
   guide.mark(cloud);assert.equal(hand.hidden,true);
-  time+=4000;guide.hint();callback(time);assert.equal(hand.style.left,'20px');
-  guide.mark(tap);time+=4000;guide.hint();assert.equal(hand.hidden,true);
 });
 
 test('all five scenes register clouds as tap targets (no cloud dragging)',()=>{

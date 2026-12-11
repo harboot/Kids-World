@@ -12,8 +12,9 @@ export function normalizeTutorial(options={}){
 
 export function sampleTutorial(config,elapsed,from,to=from){
   const burst=config.gestureMs*config.repetitions;
-  const cycle=Math.max(0,elapsed)%(burst+config.restMs),step=(cycle%config.gestureMs)/config.gestureMs;
-  const visible=cycle<burst&&step<5/6;
+  // `persistent`: the hand loops its gesture forever and never blinks or rests; the caller hides it.
+  const cycle=config.persistent?Math.max(0,elapsed)%config.gestureMs:Math.max(0,elapsed)%(burst+config.restMs),step=(cycle%config.gestureMs)/config.gestureMs;
+  const visible=config.persistent||(cycle<burst&&step<5/6);
   const t=Math.max(0,Math.min(1,(step-1/6)/(5/9))),ease=t*t*(3-2*t);
   return {visible,x:config.gesture==='drag'?from.x+(to.x-from.x)*ease:from.x,
     y:config.gesture==='drag'?from.y+(to.y-from.y)*ease:from.y,

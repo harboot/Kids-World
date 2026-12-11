@@ -68,14 +68,13 @@ export function attachTapGuide(room, { source, sources, max = 1, delay = 0, paus
 
 // Generic hand guide for free-play scenes (any area): at once up to `max` hands point at things the
 // child can tap, so the child always knows what to click. Floor stains (ids with "spill" or "stain") come first, then
-// the usable targets tapped least recently, so the hand tours the scene. A hint nobody taps within `staleSeconds` is
-// skipped (it may be hidden behind something). Targets that already bring their own `guideRepeat` (scene-specific
+// the usable targets tapped least recently, so the hand tours the scene. A hint stays until it is tapped. Targets that already bring their own `guideRepeat` (scene-specific
 // guides, drag steps) and targets with `guide: false` are left alone. It only marks targets, never changes play.
-export function attachIdleGuide(room, { delay = 0, max = 2, staleSeconds = 10, reshowAfter = 3 } = {}) {
+export function attachIdleGuide(room, { delay = 0, max = 2, reshowAfter = 3 } = {}) {
   const targets = (room.tapTargets ?? []).filter(target => target.guide !== false && target.object && !target.guideRepeat && target.active !== false);
   if (!targets.length) return room;
   const lastTap = new Map(targets.map(target => [target, -1]));
-  let clock = 0, stale = 0, watching = null;
+  let clock = 0;
   const shown = target => { for (let node = target.pickObject ?? target.object; node; node = node.parent) if (!node.visible) return false; return true; };
   const isStain = target => /spill|stain/.test(target.id ?? '');
   for (const target of targets) {
@@ -87,13 +86,5 @@ export function attachIdleGuide(room, { delay = 0, max = 2, staleSeconds = 10, r
     .map(target => ({ target }));
   const guide = attachTapGuide(room, { sources, max, delay, reshowAfter, targets });
   room.tapGuide = true;
-  const update = room.update;
-  room.update = (dt, viewer) => {
-    update?.(dt, viewer);
-    const current = guide.hints.find(Boolean)?.target ?? null;
-    if (!current || current !== watching) { watching = current; stale = 0; return; }
-    stale += dt;
-    if (stale >= staleSeconds) { lastTap.set(current, ++clock); stale = 0; watching = null; guide.tapped(current, reshowAfter); }
-  };
   return room;
 }
