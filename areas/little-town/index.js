@@ -1,15 +1,16 @@
 import { createBurgerShopScene } from './burger-shop-scene.js';
 import { createHappyTeethScene } from './happy-teeth-scene.js';
 import { createBeautySalonScene } from './beauty-salon-scene.js';
+import { createFamilyMassageScene } from './family-massage-scene.js';
 import { createPlaceholderShopScene } from './placeholder-shop-scene.js';
 import { metadata } from './metadata.js';
 
-// Scenes 4-4 and 4-5 are empty shop rooms until their phases are built.
+// Scene 4-5 is an empty shop room until its phase is built.
 const sceneBuilders = {
   'burger-shop': createBurgerShopScene,
   'happy-teeth': createHappyTeethScene,
   'beauty-salon': createBeautySalonScene,
-  'family-massage': context => createPlaceholderShopScene(context, 'family-massage'),
+  'family-massage': createFamilyMassageScene,
   'cafe-cake': context => createPlaceholderShopScene(context, 'cafe-cake'),
 };
 
