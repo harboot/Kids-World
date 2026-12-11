@@ -831,12 +831,14 @@ test('the concert box adds five positionable props with independent, persistent 
   const targets = ids.map(id => stage.tapTargets.find(target => target.id === `interact-concert-decor-${id}`));
   for (const [index, id] of ids.entries()) {
     assert.equal(queue.current.id, `concert-decor-${id}`);
-    const position = index < 3 ? [-2.7, 1.7, -2.33] : [-2.0, 3.1, -1.05];
+    const position = [[0, .004, -2.2], [-3, .004, -2.2], [3, .004, -2.2], [-2, 3.1, -.78], [2, 3.1, -.78]][index];
     assert.ok(queue.place(queue.current, { point: new THREE.Vector3(...position) }));
   }
   assert.equal(queue.remaining, 2);
   assert.equal(targets[0].object.position.x, 0);
   assert.ok(targets[1].object.position.x < 0 && targets[2].object.position.x > 0);
+  assert.ok(targets.slice(0, 3).every(target => target.object.position.y < .01), 'the logo and panels stand on the stage');
+  assert.ok(targets.slice(3).every(target => target.object.position.z > -.9 && target.object.position.y > 3), 'stars hang on their own rail in front of the spotlights');
   assert.ok(targets[3].object.position.x < 0 && targets[4].object.position.x > 0);
 
   const { config } = stage;
@@ -847,7 +849,7 @@ test('the concert box adds five positionable props with independent, persistent 
   const bounds = { left: 0, top: 0, width: 960, height: 540 };
   const pick = createTapPicker(THREE, camera);
   const focus = [
-    [.20,2.62,-2.49], [-2.95,1.62,-2.40], [2.95,1.62,-2.40], [-2.12,2.57,-1.05], [2.12,2.57,-1.05],
+    [.20,1.17,-2.09], [-3,1.0,-2.1], [3,1.0,-2.1], [-2,2.57,-.78], [2,2.57,-.78],
   ];
   for (const [index, position] of focus.entries()) {
     const point = new THREE.Vector3(...position).project(camera);
@@ -893,8 +895,7 @@ test('the last two concert props pop bubbles and cycle a persistent Encore displ
   assert.equal(queue.current.id, 'concert-bubble-machine');
   assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-3.1, .004, .8) }));
   assert.equal(queue.current.id, 'concert-encore-board');
-  // Dropping on the same side sends the second piece to the free mount.
-  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-3.1, .004, .8) }));
+  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(3.1, .004, .8) }));
   assert.equal(queue.remaining, 0);
 
   const machine = stage.tapTargets.find(target => target.id === 'interact-concert-bubble-machine');
@@ -911,7 +912,7 @@ test('the last two concert props pop bubbles and cycle a persistent Encore displ
     return pick(stage.tapTargets, bounds, (point.x + 1) * 480, (1 - point.y) * 270)?.target;
   }
 
-  assert.equal(pointedAt(new THREE.Vector3(-3.46, .25, 1.18)), machine);
+  assert.equal(pointedAt(machine.object.position.clone().add(new THREE.Vector3(0, .25, .24))), machine);
   machine.onTap();
   const first = stage.tapTargets.find(target => target.id === 'pop-concert-bubble-1');
   const y = first.object.position.y;
@@ -924,7 +925,7 @@ test('the last two concert props pop bubbles and cycle a persistent Encore displ
   assert.equal(bubble.onTap(), false);
   assert.ok(cues.length >= 20);
 
-  assert.equal(pointedAt(new THREE.Vector3(3.46, .74, 1.02)), sign);
+  assert.equal(pointedAt(sign.object.position.clone().add(new THREE.Vector3(0, .74, .1))), sign);
   assert.ok(sign.object.getObjectByName('Encore Heart').visible);
   sign.onTap();
   assert.ok(sign.object.getObjectByName('Encore Star').visible);
@@ -990,5 +991,26 @@ test('the concert audience is cheap instanced decoration that only moves while p
   stage.tapTargets.find(target => target.id.startsWith('power-')).onTap();
   stage.update(.3);
   assert.notEqual(head.instanceMatrix.array.slice(0, 16).join(), before);
+  stage.unload();
+});
+
+test('spotlights slide along their rail and the four stage props can stand anywhere on the stage', () => {
+  const stage = area.load().sceneFactories[3].build({ THREE, scene: new THREE.Scene() });
+  const drop = (id, x, y, z) => {
+    const target = stage.dragTargets.find(entry => entry.id === id);
+    const zone = stage.dropZones.find(entry => entry.accepts(entry.object && target));
+    target.object.visible = true;
+    assert.ok(zone.onDrop(target, { point: new THREE.Vector3(x, y, z) }), id);
+    return target.object.position;
+  };
+  assert.equal(drop('concert-spotlight-1', 1.37, 2.98, -1.05).x, 1.37);
+  const next = drop('concert-spotlight-2', 1.4, 2.98, -1.05);
+  assert.ok(Math.abs(next.x - 1.37) >= .44 - 1e-6 && next.y === 2.98 && next.z === -1.09);
+  const star = drop('concert-decor-star-1', .5, 3.1, -.78);
+  assert.deepEqual([star.x, star.z], [.5, -.78]);
+  for (const id of ['concert-decor-logo-1', 'concert-decor-panel-1', 'concert-bubble-machine', 'concert-encore-board']) {
+    const point = drop(id, 1.2, .004, -1.3);
+    assert.ok(point.x < 4.45 && point.z <= 1.62 && point.z >= -2.62 && point.y === .004, id);
+  }
   stage.unload();
 });
