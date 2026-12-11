@@ -41,6 +41,6 @@ export function attachBurgerShopGuide(room) {
   }
 
   const marked = [...room.tapTargets.filter(t => t.kind), visits.spill.tapTarget, ...Object.values(makers).map(tap).filter(Boolean)];
-  const guide = attachTapGuide(room, { sources, max: 2, delay: burgerShopConfig.handGuideDelay, targets: marked });
+  const guide = attachTapGuide(room, { sources, max: 2, delay: burgerShopConfig.handGuideDelay, targets: marked, exclusive: true });
   return room;
 }

@@ -48,7 +48,7 @@ export function createHandGuide({ source, sources = null, max = 1, delay = 0, en
 // picture bubble marks) or null; `targets` are the tap targets the guide may point at: each gets `guideRepeat`
 // (the shared tap guide shows the hand only for the hinted target) and a tap on it hides the hint. Returns the
 // guide. The hand is there at once and goes away only when its target is tapped or becomes invalid.
-export function attachTapGuide(room, { source, sources, max = 1, delay = 0, pauseMs = 0, reshowAfter = Infinity, targets = [] }) {
+export function attachTapGuide(room, { source, sources, max = 1, delay = 0, pauseMs = 0, reshowAfter = Infinity, targets = [], exclusive = false }) {
   const guide = createHandGuide({ source, sources, max, delay });
   room.tapGuideHands = max;
   room.tapGuidePauseMs = pauseMs;
@@ -58,6 +58,8 @@ export function attachTapGuide(room, { source, sources, max = 1, delay = 0, paus
     const original = target.onTap;
     target.onTap = (...args) => { guide.tapped(target, reshowAfter); return original?.apply(target, args); };
   }
+  // `exclusive`: gameplay-only guide. Every other tap target (wall decor, paint, cameras, furniture, people who only react) never gets a hand.
+  if (exclusive) for (const other of room.tapTargets ?? []) if (!targets.includes(other) && !other.guideRepeat) other.guide = false;
   const update = room.update;
   room.update = (dt, viewer) => { update?.(dt, viewer); guide.update(dt); };
   const reset = room.reset;

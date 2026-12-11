@@ -109,3 +109,11 @@ test('tapping one target hides only the hand that points at it',()=>{
   assert.equal(one.hand.hidden,false);assert.equal(two.hand.hidden,false);
   g1.mark(a);g2.mark(a);assert.equal(one.hand.hidden,true);assert.equal(two.hand.hidden,false);
 });
+
+test('exclusive hand guide keeps decor and other taps without a hand',async()=>{
+  const {attachTapGuide}=await import('../core/hand-guide.js');
+  const hinted={id:'hinted',onTap(){}},decor={id:'wall-decor',onTap(){}};
+  const room={tapTargets:[hinted,decor]};
+  attachTapGuide(room,{source:()=>({target:hinted}),targets:[hinted],exclusive:true});
+  assert.equal(decor.guide,false);assert.equal(hinted.guide,undefined);
+});
