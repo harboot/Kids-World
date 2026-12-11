@@ -29,12 +29,13 @@ export const vegetableModelScales=Object.freeze({greenhouse:1.25,tree:1.25,farme
   flock:1.5,snail:1.5,tomato:1.25,corn:1.25,pumpkin:1.25,eggplant:1.25,
   flowers:1.15,scarecrow:1.2,well:1.15,cart:1.8});
 // The right-hand road is reserved for the harvest cart, never for placed props.
-export const cartRoadX=z=>Math.max(3.2,.83*(10.5-z)+.45)+.045*Math.max(0,-z-25)**2;
+export const gardenLeftShift=3;
+// The cart lane moves left with the camera so it keeps its place on screen.
+export const cartRoadX=z=>Math.max(3.2,.83*(10.5-z)+.45)+.045*Math.max(0,-z-25)**2-(gardenLeftShift-.8);
 export const cartDockZ=-5;
 export const gardenFrontLimit=3.8-.75*vegetableModelScales.flowers*.35;
-export const gardenFrontLimitAt=x=>gardenFrontLimit+.65*Math.max(0,Math.min(1,(-x-1.5)/2.5))+1.1*Math.max(0,Math.min(1,(-x-3)/4));
+export const gardenFrontLimitAt=x=>gardenFrontLimit+.65*Math.max(0,Math.min(1,(-x-1.5)/2.5))+.25*Math.max(0,Math.min(1,(-x-3)/4));
 export const cartRoadHeading=z=>Math.atan2(cartRoadX(z+.2)-cartRoadX(z-.2),.4);
-export const gardenLeftShift=.8;
 export const gardenSideLimit=(template,z,margin)=>Math.max(0,Math.min(24-margin,.91*((10.5-z)*.805+6.55*.4)-margin));
 export const gardenLeftLimit=(template,z,margin)=>gardenSideLimit(template,z,margin)+.6*Math.max(0,Math.min(1,(z+3)/6))+gardenLeftShift;
 export const gardenRightLimit=(template,z,margin)=>Math.max(0,Math.min(gardenSideLimit(template,z,margin)-gardenLeftShift,cartRoadX(z)-1.65-margin));
