@@ -96,8 +96,8 @@ export const areaMetadata = {
         "title": "Family Massage"
       },
       {
-        "id": "cafe-cake",
-        "title": "Café & Cake"
+        "id": "laundry",
+        "title": "Laundry"
       }
     ]
   },
