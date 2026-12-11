@@ -22,3 +22,17 @@ test("Bear's Tree Home frame builds a playable scene", () => {
   assert.equal(result.config.id, 'bears-tree-home');
   assert.ok(result.scene.children.length > 3);
 });
+
+test("Bear's Tree Home box holds 19 items, snaps fences and keeps the house clear", () => {
+  const result = createBearsTreeHomeScene({ THREE });
+  assert.equal(result.objectQueue.length, 19);
+  const ids = result.dragTargets.map(t => t.id);
+  assert.ok(['daisy-bed', 'beehive-1', 'fence-1', 'gate', 'pumpkin-1', 'lantern'].every(id => ids.includes(id)));
+  const zone = result.dropZones[0], fence = result.dragTargets.find(t => t.id === 'fence-2'), other = result.dragTargets.find(t => t.id === 'fence-1');
+  other.object.position.set(0, 0, 0);
+  assert.ok(zone.onDrop(fence, { point: new THREE.Vector3(1.6, 0, .1) }));
+  assert.ok(Math.abs(fence.object.position.x - 1.5) < 1e-6 && Math.abs(fence.object.position.z) < 1e-6);
+  const hive = result.dragTargets.find(t => t.id === 'beehive-1');
+  assert.ok(zone.onDrop(hive, { point: new THREE.Vector3(0, 0, -7) }));
+  assert.ok(Math.hypot(hive.object.position.x, hive.object.position.z + 8.6) > 1.5 || Math.abs(hive.object.position.x) > 3);
+});

@@ -1,5 +1,5 @@
 {
-  "version": "4a09191b43ed00f6bb8516906c4c0629c992458ccd30a0a9ba0189432dc951f1",
+  "version": "a6a569065d00a5b8d87e89af9e00cceabe166fd04416539568bb88f1b2badba9",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "354b5ff2a0e514da5735540b6d9965904aa26f554f69eb8ed33ed90b30f95f59"
+      "revision": "e8176fb6ac56637a8ec1e6c60f3e0983cc542cd042c3bba26b27061d47beb0a5"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -370,8 +370,16 @@
       "revision": "2e10ee1ba2f23ad63f9ebc3147f47f006a4782e4d30c774d24eed1b2a3835dca"
     },
     {
+      "path": "./areas/imagination/bears-tree-home-inventory.js",
+      "revision": "20c0431c2769f13d9610f2fcd11127461d9e131cffc471db7d65237019a0113f"
+    },
+    {
+      "path": "./areas/imagination/bears-tree-home-models.js",
+      "revision": "c8955a10fd1007190f6f257731b66b735bc6c304fda1895dce849cb69939174a"
+    },
+    {
       "path": "./areas/imagination/bears-tree-home-scene.js",
-      "revision": "3fc42be08ad13d9c058af1d71258a263ff6ecd24304d481d74a7790d342b8f37"
+      "revision": "4f0975cec8b9b2fb9e2b4a83f69c3dd6912a25e66a6b3e71b495337aff14f538"
     },
     {
       "path": "./areas/imagination/bears-tree-home-terrain.js",
@@ -1112,6 +1120,10 @@
     {
       "path": "./core/objects/willow.js",
       "revision": "3213584205b902204b9bef37e337fa74c25b3bfbd0206a1b04efc0874fc99721"
+    },
+    {
+      "path": "./core/outdoor/fence-snap.js",
+      "revision": "853abe68f4d0302f56cd371e82b16a0b3f339bd944f89a58ae910e09822de1b4"
     },
     {
       "path": "./core/random.js",
