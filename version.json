@@ -1,5 +1,5 @@
 {
-  "version": "e0fdebfc2c7c0991b40977e6ded37186bdcaa84ce6e223b18b48dee644e7a3e2",
+  "version": "f2feca82ebe1e88130fb8a7d8d4ec0a5ce0f79d03e64cfbc7e3b6fc7fed9e5c4",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b21c7a0d35738ee4e29daf4c017efea29a60b1e27de08ca90b1531d7533c8496"
+      "revision": "ade24b435ba87365da2dce3615f20db5f96ae043619e189e38204dcb2b9e3fcf"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -687,7 +687,7 @@
     },
     {
       "path": "./core/animal-motion.js",
-      "revision": "e9f4eecbbcc3dd555980ef3848415f36ac72786dd2860edeb3063e1c37c8da0f"
+      "revision": "1e8badbf372d46eaaf4d123ec50d10facd0fda7b32bc39ed2b61ec73eb47bf16"
     },
     {
       "path": "./core/animal-navigation.js",
@@ -951,7 +951,7 @@
     },
     {
       "path": "./core/room/activity-engine.js",
-      "revision": "fdb6c1fa942288c5bd0fb0258781f5c65675f4748d4d2632f9545f0b05199a44"
+      "revision": "22de679677048b563538d335ab92b4936c3ba96513996db7f9fd1b0b0df8b87e"
     },
     {
       "path": "./core/room/activity-library.js",
@@ -991,7 +991,7 @@
     },
     {
       "path": "./core/room/resident-engine.js",
-      "revision": "9c341480592ed438461473c4591b6747beb44989868058124ba2ca01f78a1bc9"
+      "revision": "19db4eae72c222edc7349a956404c3d70bfa776681bbd1d16f1ee54c37c05055"
     },
     {
       "path": "./core/room/room-engine.js",

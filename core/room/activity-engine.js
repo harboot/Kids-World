@@ -109,7 +109,9 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
         if (activity.approachTime > (activity.approachTimeout ?? (activity.kind === 'hide' ? 25 : 14))) {
           endActivity(actor);
         } else if (actor.blocked > 0.55) {
-          const path = navigator.route(actor, activity.goal, { exact: true, dynamic: true });
+          // Second blocked replan = gap too narrow: walk straight through instead of steering back and forth.
+          activity.replans = (activity.replans ?? 0) + 1;
+          const path = activity.replans > 1 ? [] : navigator.route(actor, activity.goal, { exact: true, dynamic: true });
           if (path.length) actor.path = path;
           else onStuck?.(actor, activity.goal);
           actor.blocked = 0;
