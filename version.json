@@ -1,5 +1,5 @@
 {
-  "version": "9fd9997926a26f9a9a8fc2afb9cea3b53ba70065e0c29e045b10119e5cbcee0f",
+  "version": "be1f98330133c73b029f619ac974f01963016c707965aae24574c6e37dd0c87a",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "81e7e49aaca45d9a9d9516f1b27d3a54bc8c48711312e87eff2ddd1c737c84b1"
+      "revision": "622ca50c86877d7407a78ac0b2c751ce6a5b6bf0d003cb38b672b03c85eb6dee"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -1107,7 +1107,7 @@
     },
     {
       "path": "./core/tap-guide.js",
-      "revision": "5f3a856de8a0f24187f2ddbcdb548d5e34b507d78eaed3a2d9604c078ce0adf8"
+      "revision": "fb4ae8d929332b7b3dfa9f0c98fc9b52b2a64b891ff16d2dd1eda4ee6a9e29d8"
     },
     {
       "path": "./core/tap-interactions.js",

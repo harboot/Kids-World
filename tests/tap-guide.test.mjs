@@ -99,3 +99,13 @@ test('farm delivery guide taps egg or full bucket and repeats on refill',()=>{
   assert.ok(bucket.guideRepeat());assert.ok(project(bucket,r.tapTargets));
   assert.ok(bucket.onTap());assert.equal(bucket.guideRepeat(),false);
 });
+
+test('tapping one target hides only the hand that points at it',()=>{
+  const cbs=[];const mk=()=>{const hand={hidden:true,style:{}};return {hand,engine:createTutorialEngine({hand,requestFrame:fn=>{cbs.push(fn);return 1;},cancelFrame:()=>{},reducedMotion:()=>false})};};
+  const a={id:'a',guideRepeat:s=>s===0},b={id:'b',guideRepeat:s=>s===1},scene={tapGuide:true,tapGuideHands:2,tapTargets:[a,b]};
+  const one=mk(),two=mk(),project=t=>({x:t===a?10:90,y:5});
+  const g1=createTapGuide({hand:one.hand,engine:one.engine,enabled:()=>true,now:()=>0,project}),g2=createTapGuide({hand:two.hand,engine:two.engine,slot:1,enabled:()=>true,now:()=>0,project});
+  g1.mount(scene);g2.mount(scene);g1.hint();g2.hint();cbs.forEach(fn=>fn(0));
+  assert.equal(one.hand.hidden,false);assert.equal(two.hand.hidden,false);
+  g1.mark(a);g2.mark(a);assert.equal(one.hand.hidden,true);assert.equal(two.hand.hidden,false);
+});

@@ -51,7 +51,8 @@ export function createTapGuide({hand,project,enabled,slot=0,now=()=>performance.
     targets=[...tapTargets,...dragTargets.filter(t=>t.guideGesture==='drag')];
     clicked=scene?getSceneTapped(scene):new Set();cursor=0;wasEnabled=false;
   }
-  function mark(target){if(!scene||!targets.includes(target))return;clicked.add(target.id);cancel();}
+  // Only the hand that points at the tapped target goes away; a second hand on another target keeps going.
+  function mark(target){if(!scene||!targets.includes(target))return;clicked.add(target.id);if(selected===target)cancel();}
   function hint(){
     if(!scene||!enabled()){if(wasEnabled||selected)cancel();wasEnabled=false;return;}
     if(!wasEnabled){wasEnabled=true;nextAt=Math.max(nextAt,now()+pause());}
