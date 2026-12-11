@@ -1,3 +1,4 @@
+import {createCarry} from '../../core/shop/carry.js';
 import {playFarmSound} from './little-farm-audio.js';
 import {addGroup} from '../../core/geometry.js';
 import {createObjectPlacement} from '../../core/object-placement.js';
@@ -126,23 +127,31 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
   }
   // Tapping a feed supply serves it: hay goes into the cow shelter, corn is scattered near the hens and chicks.
   const cornSpots=[[0,.9],[.9,0],[-.9,0],[0,-.9],[.8,.8],[-.8,.8],[1.5,0],[-1.5,0]];
+  const carry=createCarry(THREE,scene,{reducedMotion:()=>reducedMotion?.()??false,seconds:.9});
+  const fly=(f,p)=>{
+    const flying=f.source.clone(true),from=f.source.getWorldPosition(new THREE.Vector3());
+    flying.scale.copy(f.source.getWorldScale(new THREE.Vector3()));
+    f.flying=true;f.source.visible=false;
+    carry.fly(flying,from,out=>out.copy(p),()=>{f.flying=false;f.source.visible=true;if(!serve(f,f.supply,p))f.source.visible=true;},{arc:.8});
+    return true;
+  };
   function tapFeed(f){
-    if(!f.base.visible||!f.source.visible||f.food.visible)return false;
+    if(!f.base.visible||!f.source.visible||f.food.visible||f.flying)return false;
     if(f.kind==='hay'){
       const shelter=scene.getObjectByName('Open cow shelter');
-      return shelter?.visible?serve(f,f.supply,shelter.localToWorld(new THREE.Vector3(0,.48,1.55))):false;
+      return shelter?.visible?fly(f,shelter.localToWorld(new THREE.Vector3(0,.48,1.55))):false;
     }
     for(const a of actors.filter(a=>!a.cow&&a.root.visible&&!a.dragging))
       for(const [dx,dz] of cornSpots){
         // Stay within the animal-accessible space so the food can never be stranded.
         const p=placement.resolve(f.food,new THREE.Vector3(a.root.position.x+dx,0,a.root.position.z+dz),{radius:.30,margin:.35,ignore:actors.map(x=>x.root),
           constrainPosition:p=>{p.z=Math.max(minZ+1.1,Math.min(2.65,p.z));return template.constrainPosition(p,.65);}});
-        if(p)return serve(f,f.supply,p);
+        if(p)return fly(f,p);
       }
     return false;
   }
   for(const f of feeds)tapTargets.push({id:'tap-farm-'+f.kind+'-supply',sceneId,object:f.source,pickObject:f.supply.pickObject,silent:true,
-    enabled:()=>f.base.visible&&f.source.visible&&!f.food.visible,onTap:()=>tapFeed(f)});
+    enabled:()=>f.base.visible&&f.source.visible&&!f.food.visible&&!f.flying,onTap:()=>tapFeed(f)});
   const dropZones=[];
   function updateFeed(f,dt){
     if(!f.food.visible||f.dragging)return;
@@ -198,6 +207,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     else a.wait=.55;
   }
   function reset(){
+    carry.clear();for(const f of feeds)f.flying=false;
     chickMeet=0;
     for(const a of actors){a.dragging=false;a.home.copy(a.originalHome);a.root.position.copy(a.home);a.root.rotation.y=a.yaw;a.path=[];a.moving=false;a.blocked=a.reroute=a.phase=a.turn=0;a.wait=1+a.i*.25;a.trail=[];a.eating=false;a.activity=null;a.action.reset();pose(a);}
     for(const f of feeds){clearAssignment(f);f.source.position.copy(f.home);f.source.visible=true;f.food.visible=false;f.food.scale.setScalar(1);f.remaining=f.retry=0;f.served=[];f.dragging=false;}
@@ -222,7 +232,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     feedTray:{accepts:t=>t===feeds[0].supply||t===feeds[0].dropped,serve(t,p){return serve(feeds[0],t,p);},
       moving(){const f=feeds[0];return f.food.visible&&f.food.position.y>ground(f.food.position.x,f.food.position.z)+.15;}},tapTargets,dragTargets:[],dropZones,reset,
     update(dt){
-      const step=Math.min(dt,.1);if(step<=0)return;
+      const step=Math.min(dt,.1);if(step<=0)return;carry.update(step);
       chickMeet=Math.max(0,chickMeet-step);feeds.forEach(f=>updateFeed(f,step));
       for(const a of actors){
         if(!a.root.visible||a.dragging)continue;

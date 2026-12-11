@@ -86,7 +86,7 @@ test('Hay pile and corn supply are tap targets; trough is a pump tap target',()=
   const hay=r.scene.getObjectByName('Hay feed station'),supply=r.tapTargets.find(t=>t.id==='tap-farm-hay-supply');
   assert.equal(supply.pickObject,hay);
   assert.ok(r.dragTargets.every(t=>!t.id.includes('supply')&&!t.id.includes('dropped')));
-  assert.ok(supply.onTap());
+  assert.ok(supply.onTap());for(let i=0;i<30;i++)r.update(.05);
   assert.ok(r.scene.getObjectByName('Dropped hay').visible);
   assert.equal(r.tapTargets.find(t=>t.id==='tap-farm-pump').object,r.scene.getObjectByName('Farm water trough'));
 });

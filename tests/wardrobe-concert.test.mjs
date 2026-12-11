@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
-const shelf = room => room.tapTargets.filter(target => target.item);
+// Clothes now float between shelf and performer; the wrapped tap lets the flight land before returning.
+const shelf = room => room.tapTargets.filter(target => target.item).map(target => {
+  if (!target.landed) {
+    const tap = target.onTap;
+    target.onTap = () => { const done = tap(); room.update(.7); return done; };
+    target.landed = true;
+  }
+  return target;
+});
 import { createDragDrop } from '../core/drag-drop.js';
 import { createObjectQueue } from '../core/object-queue.js';
 import { createSceneStateManager } from '../core/scene-state.js';
@@ -72,7 +80,7 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
     const point = entry.pickObject.position.clone().project(camera);
     const hit = createTapPicker(THREE, camera)(room.tapTargets, canvas.getBoundingClientRect(), (point.x + 1) * 480, (1 - point.y) * 270, 8);
     assert.equal(hit?.target, entry);
-    assert.ok(hit.target.onTap(), entry.id);
+    assert.ok(shelf(room).includes(hit.target) && hit.target.onTap(), entry.id);
   }
 
   const aria = enter(sceneFactories[0]);
@@ -120,7 +128,7 @@ test('real wardrobe drags equip and return items, and the stage restores all thr
   assert.equal(picked?.target.id, 'color-hand');
   picked.target.onTap();
   assert.equal(shelf(revisited)[4].object.visible, false);
-  revisited.tapTargets.find(target => target.id === 'return-aria-wand').onTap();
+  revisited.tapTargets.find(target => target.id === 'return-aria-wand').onTap();revisited.update(1);
   assert.equal(shelf(revisited)[4].object.visible, true);
   assert.equal(revisited.scene.getObjectByName('Aria').getObjectByName('Magic wand'), undefined);
   revisited.unload();
@@ -182,7 +190,7 @@ test('Aria reference room keeps all twenty-four rack targets reachable and poses
   assert.equal(jacket.object.visible, false);
   dress.onTap();
   assert.equal(jacket.object.visible, true);
-  room.tapTargets.find(target => target.id === 'return-aria-dress').onTap();
+  room.tapTargets.find(target => target.id === 'return-aria-dress').onTap();room.update(1);
   assert.equal(jacket.object.visible, false, 'removing a dress restores the newer jacket');
 
   shoes.onTap();

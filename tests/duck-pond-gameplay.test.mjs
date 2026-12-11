@@ -59,7 +59,7 @@ test('food is replenished, attracts nearby ducks and is eaten; hidden ducks rema
   const target=r.tapTargets.find(t=>t.id==='tap-pond-food-0');
   const floating=r.scene.getObjectByName('Floating duck food');
   const ducks=r.objectQueue.filter(e=>e.id.includes('duck')),homes=ducks.map(e=>e.object.position.clone());
-  assert.equal(target.onTap(),true);
+  assert.equal(target.onTap(),true);tick(r,1);
   assert.ok(floating.visible&&!target.enabled());
   tick(r,9);
   assert.ok(ducks.some((e,i)=>e.object.position.distanceTo(homes[i])>.1));
@@ -67,7 +67,7 @@ test('food is replenished, attracts nearby ducks and is eaten; hidden ducks rema
   r.reset();const queue=createObjectQueue(r.objectQueue);
   assert.equal(queue.remaining,21);
   assert.equal(tap(r,'tap-pond-mother-duck'),false);
-  assert.equal(target.onTap(),true);tick(r,3);
+  assert.equal(target.onTap(),true);tick(r,4);
   assert.ok(floating.visible);
   assert.ok(ducks.every((e,i)=>!e.object.visible&&e.object.position.distanceTo(homes[i])<1e-7));
   queue.close();

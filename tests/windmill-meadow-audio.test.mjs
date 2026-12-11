@@ -21,6 +21,6 @@ test('ambient cues follow the sky and feeding plays distinct grass and chewing s
   assert.ok(tap(r,'sun').onTap());assert.equal(cues.at(-1).notes,meadowSounds.sunset);
   advance(r,7.1);assert.equal(cues.at(-1).notes,meadowSounds.crickets);
   assert.ok(tap(r,'moon').onTap());assert.equal(cues.at(-1).notes,meadowSounds.sunrise);
-  assert.ok(tap(r,'grass-food').onTap());assert.equal(cues.at(-1).notes,meadowSounds.grass);
+  assert.ok(tap(r,'grass-food').onTap());advance(r,1);assert.ok(cues.some(c=>c.notes===meadowSounds.grass));
   advance(r,2.1);assert.equal(cues.filter(c=>c.notes===meadowSounds.eat).length,2);
 });

@@ -1,5 +1,5 @@
 {
-  "version": "ad0e046614ea80a867bb60155c83cb762fd4d40a13492a1bc9c46fbb44392fca",
+  "version": "fee324e59d01ffab215083c89395e1d7496cb8b79cb3a3b5ee647aed5b914963",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "472c11e8bf3a583a3cb53a8bfa3a51cc11eecf950d46737f9dbf552be1c397fb"
+      "revision": "9917cd48cd48e3c759bf120eb10aa67a6a191fcef085d9bd0a0b8ace8bc25836"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -31,7 +31,7 @@
     },
     {
       "path": "./areas/flower-garden/duck-pond-gameplay.js",
-      "revision": "175f7c4ca886fc4a51934dd7ae44fd7f9b4c44ae10dcb15b7dbdc3a06736c44a"
+      "revision": "d2371569958900809777d3592f018854bc064c605d2ed2ec173eacbc82985250"
     },
     {
       "path": "./areas/flower-garden/duck-pond-navigation.js",
@@ -91,7 +91,7 @@
     },
     {
       "path": "./areas/flower-garden/little-farm-wildlife.js",
-      "revision": "47e8d1e675acad9d28ccf05503cf9995093e742a3f48c8f8010b72b9d9d3f7ef"
+      "revision": "b32bb8400901cacae409d34072340a1964f47158a303ad82a39c23ff70c092cc"
     },
     {
       "path": "./areas/flower-garden/metadata.js",
@@ -191,7 +191,7 @@
     },
     {
       "path": "./areas/flower-garden/windmill-meadow-wildlife.js",
-      "revision": "f3be447ccacfbade764d996aebdec50ba2a30d1b948ecb5adb4865e5fb85355c"
+      "revision": "fa1fedf8dbc7a4bff350842246e955004fdf9dbac29670ffe5fecc680830e91c"
     },
     {
       "path": "./areas/home-decor/bathroom-furniture.js",
@@ -603,7 +603,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe.js",
-      "revision": "32ac6af293edf472f59cf941c2c03af84127c2ad4f1cab03fe331806372f52f5"
+      "revision": "d9a1de8cb8784f1ac404919429bf3382c8255c2e41ae1fab0fc3e171a993d144"
     },
     {
       "path": "./assets/icons/icon-192.png",

@@ -1,3 +1,4 @@
+import {createCarry} from '../../core/shop/carry.js';
 import { createObjectAction,smoothStep,arc,interpolateYaw,smoothTurn,faceTargetYaw,actionEnvelope,wingFlap,blendPose } from '../../core/object-animation.js';
 import { nearbyActors,findAttractionPosition,distanceXZ } from '../../core/object-attraction.js';
 import { captureTransform,restoreTransform } from '../../core/scene-state.js';
@@ -272,14 +273,22 @@ export function addDuckPondGameplay(THREE,options){
   poseDragonfly();
   // Tapping the grain bowl scatters food on the water in front of the mother duck; ducks swim over to eat it.
   const foodSpots=[[0,1.5],[1.5,0],[-1.5,0],[0,-1.5],[1.3,1.3],[-1.3,1.3],[2.4,0],[-2.4,0]];
+  const foodCarry=createCarry(THREE,scene,{reducedMotion,seconds:.9});
+  let foodFlying=false;
   function tapFood(){
     const source=food.sourceTargets[0];
-    if(!alive()||food.dropped.visible||!food.spawner.ready(0))return false;
-    const base=mother.root.position;
-    for(const [dx,dz] of foodSpots)if(dropFood(source,{point:new THREE.Vector3(base.x+dx,0,base.z+dz)}))return true;
-    return false;
+    if(!alive()||food.dropped.visible||foodFlying||!food.spawner.ready(0))return false;
+    const base=mother.root.position,flyer=food.sources[0].clone(true),from=food.sources[0].getWorldPosition(new THREE.Vector3());
+    flyer.scale.copy(food.sources[0].getWorldScale(new THREE.Vector3()));
+    const aim=new THREE.Vector3(base.x,water.height+.03,base.z+1.5);
+    foodFlying=true;
+    foodCarry.fly(flyer,from,out=>out.copy(aim),()=>{
+      foodFlying=false;
+      for(const [dx,dz] of foodSpots)if(dropFood(source,{point:new THREE.Vector3(base.x+dx,0,base.z+dz)}))return;
+    },{arc:1});
+    return true;
   }
-  const foodTaps=food.sources.map((object,i)=>({id:'tap-pond-food-'+i,sceneId:'duck-pond',object,silent:true,enabled:()=>!food.dropped.visible&&food.spawner.ready(i),onTap:tapFood}));
+  const foodTaps=food.sources.map((object,i)=>({id:'tap-pond-food-'+i,sceneId:'duck-pond',object,silent:true,enabled:()=>!food.dropped.visible&&!foodFlying&&food.spawner.ready(i),onTap:tapFood}));
   return {
     tapTargets:[
       ...actors.map(a=>({id:a.i===0?'tap-pond-mother-duck':'tap-pond-duckling-'+a.i,sceneId:'duck-pond',object:a.root,silent:true,onTap(){
@@ -300,6 +309,7 @@ export function addDuckPondGameplay(THREE,options){
     dragTargets:[],dropZones:[],
     update(dt){
       if(!alive()||!Number.isFinite(dt)||dt<=0)return;
+      foodCarry.update(dt);
       // Bound movement substeps so a long frame cannot skip a narrow obstacle.
       dt=Math.min(dt,5);
       const steps=Math.max(1,Math.ceil(dt/.055)),step=dt/steps;
@@ -348,6 +358,7 @@ export function addDuckPondGameplay(THREE,options){
       splash=null;droplets.visible=false;
     },
     reset(){
+      foodCarry.clear();foodFlying=false;
       stopCruise();feedPhase='idle';feedTime=wait=elapsed=paddleTime=bloomTime=0;lilyAction.reset();food.reset();
       for(const a of actors){a.action.reset();a.greetTurn=0;a.dragging=false;poseDuck(a);}
       jump=null;splash=null;droplets.visible=false;resetFrogPose();

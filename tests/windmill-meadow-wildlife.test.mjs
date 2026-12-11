@@ -44,7 +44,7 @@ test('front-right grass supply is independent of inventory and a tap feeds the s
   assert.equal(r.objectQueue.length,20);
   assert.equal(r.dragTargets.some(t=>t.id.includes('grass')),false);
   for(let i=0;i<2;i++){
-    assert.ok(source.onTap());
+    assert.ok(source.onTap());advance(r,1);
     assert.ok(food.visible);assert.equal(source.enabled(),false);
     advance(r,10);assert.ok(!food.visible);assert.ok(source.enabled());
   }

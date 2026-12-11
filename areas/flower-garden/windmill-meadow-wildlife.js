@@ -1,3 +1,4 @@
+import {createCarry} from '../../core/shop/carry.js';
 import {poseMeadowSheep,poseMeadowMushrooms} from '../../core/objects/meadow-play-poses.js';
 import {playMeadowSound} from './windmill-meadow-audio.js';
 import {addGroup} from '../../core/geometry.js';
@@ -55,15 +56,22 @@ export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory
   const constrain=p=>template.constrainPosition(p,.23);
   let feeding=null,retry=0;
   // Tapping the grass bunch drops fresh grass in front of a sheep, which walks over and eats it.
-  let nextSheep=0;
+  let nextSheep=0,flying=false;
+  const carry=createCarry(THREE,scene,{reducedMotion:()=>reducedMotion?.()??false,seconds:.9});
   const spots=[[0,.9],[.9,0],[-.9,0],[0,-.9],[.8,.8],[-.8,.8]];
   function dropGrass(point){
     const p=inventory.placement.resolve(food,point,{radius:.23,margin:.23,ignore:actors.map(a=>a.root)});if(!p)return false;
-    food.position.copy(p);food.visible=true;food.scale.setScalar(1);spawner.consume(0);
-    feeding=null;retry=0;playMeadowSound(playCue,'grass',food);findFeeder();return true;
+    const flyer=source.clone(true),from=source.getWorldPosition(new THREE.Vector3());
+    flying=true;source.visible=false;
+    carry.fly(flyer,from,out=>out.copy(p),()=>{
+      flying=false;source.visible=true;
+      food.position.copy(p);food.visible=true;food.scale.setScalar(1);spawner.consume(0);
+      feeding=null;retry=0;playMeadowSound(playCue,'grass',food);findFeeder();
+    },{arc:.8});
+    return true;
   }
   function feedSheep(){
-    if(food.visible||!source.visible)return false;
+    if(food.visible||!source.visible||flying)return false;
     for(let n=0;n<actors.length;n++){
       const a=actors[(nextSheep+n)%actors.length];
       if(!a.root.visible||a.dragging)continue;
@@ -72,7 +80,7 @@ export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory
     }
     return false;
   }
-  tapTargets.push({id:'tap-meadow-grass-food',sceneId,object:source,silent:true,enabled:()=>!food.visible,onTap:feedSheep});
+  tapTargets.push({id:'tap-meadow-grass-food',sceneId,object:source,silent:true,enabled:()=>!food.visible&&!flying,onTap:feedSheep});
   function findFeeder(){
     for(const a of nearbyActors(actors,food.position,{position:a=>a.root.position,eligible:a=>a.root.visible&&!a.dragging})){
       const radius=a.root.scale.x*.92;
@@ -154,12 +162,13 @@ export function addMeadowWildlife(THREE,{scene,surface,template,ground,inventory
   action('mushrooms'+suffix,mushrooms,4.4,t=>poseMeadowMushrooms(caps,t));
   }
   function reset(){
+    carry.clear();flying=false;source.visible=true;
     actions.forEach(e=>{e.seq.reset();e.pose(0);});
     actors.forEach(a=>{a.path=[];a.moving=false;a.dragging=false;a.phase=0;poseSheep(a);});
     feeding=null;retry=0;source.position.copy(home);spawner.reset();food.visible=false;food.scale.setScalar(1);
   }
   return {tapTargets,dragTargets:[],dropZones:[],
-    update(dt){for(const e of actions){if(e.seq.active){e.seq.update(dt);e.pose(e.seq.time);}}updateFood(dt);},
+    update(dt){for(const e of actions){if(e.seq.active){e.seq.update(dt);e.pose(e.seq.time);}}updateFood(dt);carry.update(dt);},
     reset,
     captureState(){return {actions:actions.map(e=>e.seq.captureState()),food:food.visible?food.position.toArray():null,
       feeding:feeding?{id:feeding.actor.id,time:feeding.time,wait:feeding.wait,path:feeding.actor.path,phase:feeding.actor.phase}:null};},
