@@ -134,8 +134,10 @@ export function createActivityEngine(THREE, { actors, activities, navigator, mot
       const { root } = actor;
       visualOffset.copy(activity.seatPoint).sub(root.position);
       visualOffset.applyAxisAngle(up, -root.rotation.y).multiplyScalar(activity.blend);
-      if (activity.kind === 'hide' || activity.kind === 'nap' || activity.kind === 'recline') visualOffset.y = activity.seat * activity.blend;
+      if (activity.kind === 'hide' || activity.kind === 'nap' || activity.kind === 'recline' || activity.kind === 'prone') visualOffset.y = activity.seat * activity.blend;
       if (activity.kind === 'recline') actor.visual.rotation.x = -Math.PI / 2 * activity.blend;
+      // Face-down on a mat (head toward +Z of the root): the body tips forward instead of backward.
+      if (activity.kind === 'prone') actor.visual.rotation.x = Math.PI / 2 * activity.blend;
       actor.visual.position.copy(visualOffset);
     }
     if (activity.kind === 'rock') {

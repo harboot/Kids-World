@@ -63,7 +63,7 @@ export function createResidentPerson(THREE, config, { child = false, idle = null
       if (!use) return;
       const { kind, seat, blend, time: t } = use;
       const low = kind === 'watch' || kind === 'play';
-      if ((seat && kind !== 'recline') || low) {
+      if ((seat && kind !== 'recline' && kind !== 'prone') || low) {
         const height = seat || 0.26;
         hips.position.y = THREE.MathUtils.lerp(hipHeight, height + 0.055, blend);
         for (const { hip, knee, ankle } of legs) {
