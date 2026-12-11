@@ -6,10 +6,10 @@
 // between customers and the short machine animations; every request waits as long as needed.
 //
 // Each customer comes ALONE with one basket of dirty clothes and uses ONE washer, ONE dryer and the iron table in turn
-// (machines and the table are shared: a customer who finds none free waits on a bench or beside the machine):
-//   enter({guest}) 'entering' -> arrived(id): 'dirty' at the washer (or 'queue' on a bench when no washer is free; the
-//   next free washer calls the longest-waiting customer: 'to-washer' -> arrived(id) -> 'dirty')
-//   tapCustomer(id) 'loading' (the clothes fly into the washer) -> 'wash-ready' -> tapMachine(washer) 'washing' ->
+// (machines and the table are shared). Everybody first sits on a bench (at most four inside):
+//   enter({guest}) 'entering' -> arrived(id): 'queue' (seated, waiting)
+//   tapCustomer(id) with a free washer: 'to-washer' (the customer walks there) -> arrived(id) 'loading' (the clothes fly
+//   from the customer into the washer) -> 'wash-ready' -> tapMachine(washer) 'washing' ->
 //   'wash-done' -> (a free dryer: the clothes fly there, the customer walks over: 'to-dryer' -> arrived(id)) 'dry-ready'
 //   -> tapMachine(dryer) 'drying' -> 'dry-done' -> (the iron table is free: 'to-iron' -> arrived(id)) 'iron-ready'
 //   -> tapMachine('iron-table') 'ironing' -> 'show' (clean clothes held up, hearts) -> 'leaving' -> gone(id).
@@ -55,13 +55,12 @@ export function createLaundryFlow({
     // Room inside, and a washer or a free bench seat to wait on.
     // A washer nobody holds or is heading to.
     get hasFreeWasher() { return !!freeWasher(); },
-    canArrive: () => visits.size < maxInside && (!!freeWasher() || machines.seats > 0),
+    canArrive: () => visits.size < maxInside && machines.seats > 0,
 
-    // A customer is on the way in. They get a free washer at once, or a bench seat when none is free.
+    // A customer is on the way in, to a bench seat.
     arrive({ guest }) {
       if (!api.canArrive()) return null;
-      const washer = freeWasher() ?? null;
-      const visit = { id: ++serial, guest, state: 'entering', washer, dryer: null, iron: false, busy: 0, seconds: 0, aborted: false };
+      const visit = { id: ++serial, guest, state: 'entering', washer: null, dryer: null, iron: false, busy: 0, seconds: 0, aborted: false };
       visits.set(visit.id, visit);
       countdown = between(random, gap);
       emit({ type: 'enter', visit });
@@ -71,19 +70,28 @@ export function createLaundryFlow({
     arrived(id) {
       const visit = find(id);
       if (!visit) return false;
-      const next = { entering: visit.washer ? 'dirty' : 'queue', 'to-washer': 'dirty', 'to-dryer': 'dry-ready', 'to-iron': 'iron-ready' }[visit.state];
+      if (visit.state === 'to-washer') {
+        // At the washer: the dirty clothes fly from the customer into it.
+        visit.state = 'loading';
+        visit.busy = visit.seconds = seconds.load;
+        emit({ type: 'bubble', visit });
+        emit({ type: 'load', visit });
+        return true;
+      }
+      const next = { entering: 'queue', 'to-dryer': 'dry-ready', 'to-iron': 'iron-ready' }[visit.state];
       if (!next) return false;
       setState(visit, next);
       return true;
     },
-    // Tap on the customer: the dirty clothes fly into the washer.
+    // Tap on a seated customer: with a free washer they walk over to it (the washer is theirs from now on).
     tapCustomer(id) {
       const visit = find(id);
-      if (visit?.state !== 'dirty' || visit.busy > 0) return false;
-      visit.state = 'loading';
-      visit.busy = visit.seconds = seconds.load;
-      emit({ type: 'bubble', visit });
-      emit({ type: 'load', visit });
+      if (visit?.state !== 'queue' || visit.busy > 0) return false;
+      const washer = freeWasher();
+      if (!washer) return false;
+      visit.washer = washer;
+      setState(visit, 'to-washer');
+      emit({ type: 'call', visit });
       return true;
     },
     // Tap on a washer, a dryer or the iron table: the customer waiting for exactly that starts it.
@@ -131,10 +139,7 @@ export function createLaundryFlow({
       }
       // Machines are handed on in the order customers arrived: a waiting customer takes the first free one.
       for (const visit of list()) {
-        if (visit.state === 'queue') {
-          const washer = freeWasher();
-          if (washer) { visit.washer = washer; setState(visit, 'to-washer'); emit({ type: 'call', visit }); }
-        } else if (visit.state === 'wash-done') {
+        if (visit.state === 'wash-done') {
           const dryer = freeIn(machines.dryers, 'dryer');
           if (dryer) { visit.dryer = dryer; visit.from = visit.washer; visit.washer = null; setState(visit, 'to-dryer'); emit({ type: 'move', visit, kind: 'dryer' }); }
         } else if (visit.state === 'dry-done' && ironFree()) {

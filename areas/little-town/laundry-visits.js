@@ -12,10 +12,10 @@ import { laundryLayout } from './laundry-layout.js';
 // door, at most four inside, each with one basket of dirty clothes. It is self service: nobody sits down while their
 // clothes are in a machine, they stand at it. A picture bubble floats over what must be tapped next, the hand guide
 // points at the same thing, and nothing times or scores the child:
-//   the customer with dirty clothes (tap) -> the clothes fly into a free washer -> the washer (tap) starts, foam
+//   the seated customer (tap, a washer must be free) walks to it and the clothes fly into the washer -> the washer (tap) starts, foam
 //   -> the clothes fly to a free dryer and the customer follows -> the dryer (tap) starts, warm tumble
 //   -> the clothes fly to the iron table and the customer follows -> the iron table (tap) -> the customer irons, then holds
-//   the clean clothes up with hearts and leaves. A customer who finds no free washer waits on a bench (four seats).
+//   the clean clothes up with hearts and leaves. Everybody first waits on a bench (four seats).
 const bench = { xs: [-.35, .35], top: .55, ids: ['waiting-bench-a', 'waiting-bench-b'] };
 const washers = ['washer-a', 'washer-b'], dryers = ['dryer-a', 'dryer-b'];
 const exitDistance = 1.6;
@@ -133,10 +133,7 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
     guest.status = 'walking';
     audio?.play('door', doorPoint);
     walkTo(guest, doorPoint, () => {
-      const visit = guest.visit;
-      if (!visit) return;
-      if (visit.washer) standAt(guest, placeAt.get(visit.washer), 'carry');
-      else toBench(guest);
+      if (guest.visit) toBench(guest);
     });
   }
   function toBench(guest) {
@@ -150,7 +147,7 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
       return started;
     }));
   }
-  // A free washer called this customer from the bench: stand up and walk there.
+  // A tapped customer stands up from the bench and walks to the washer given to them.
   function callFromBench(visit) {
     const guest = visit.guest;
     release(guest);
@@ -281,7 +278,8 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
     root.add(proxy);
   };
   const react = (person, kind = 'no') => person.root.userData.react?.(kind);
-  const dirtyOn = guest => guest.visit?.state === 'dirty' && !guest.leaving && guest.holding && guest.visit.busy === 0;
+  // A seated customer can be sent to a washer once one is free.
+  const dirtyOn = guest => guest.visit?.state === 'queue' && !guest.leaving && guest.holding && guest.visit.busy === 0 && flow.hasFreeWasher;
   const guestTargets = guests.map((guest, i) => {
     const height = guest.actor.bodyHeight ?? 1.6;
     hit(guest.actor.root, 'Customer hit area', [.8, height * .95, .8], height * .5);
@@ -310,15 +308,12 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
     const idle = guests.filter(guest => guest.status === 'away' && guest.cooldown <= 0);
     if (!idle.length) return;
     const guest = idle[Math.floor(random() * idle.length)];
-    // With no free washer the customer waits on a bench: a reachable seat is needed before they come in.
-    let seat = null;
-    if (!flow.hasFreeWasher) {
-      seat = benchSeats.find(item => item.available() && !item.occupant && spotsOf(item, item.approaches).some(spot => reached(map, spot.x, spot.z)));
-      if (!seat) return;
-    }
+    // Everybody sits on a bench first: a reachable seat is needed before they come in.
+    const seat = benchSeats.find(item => item.available() && !item.occupant && spotsOf(item, item.approaches).some(spot => reached(map, spot.x, spot.z)));
+    if (!seat) return;
     const visit = flow.arrive({ guest });
     if (!visit) return;
-    if (seat) seat.occupant = guest;
+    seat.occupant = guest;
     Object.assign(visit, { aborted: false });
     Object.assign(guest, { visit, status: 'entering', place: null, seat, expect: null, holding: false, action: null, leaving: false, flying: 0, stack: null });
     startWalking(guest);
@@ -335,7 +330,7 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
     for (const visit of flow.visits) {
       if (visit.aborted || visit.busy > 0) continue;
       const { state, guest } = visit;
-      if (state === 'dirty' && ready(guest)) customers.push({ key: `visit:${visit.id}`, kind: 'dirty', top: out => headTop(guest, out) });
+      if (state === 'queue' && ready(guest) && flow.hasFreeWasher) customers.push({ key: `visit:${visit.id}`, kind: 'dirty', top: out => headTop(guest, out) });
       else if (state === 'wash-ready' && ready(guest)) machines.push({ key: `wash:${visit.washer}`, kind: 'wash', top: above(visit.washer, 1.55) });
       else if (state === 'dry-ready' && ready(guest)) machines.push({ key: `dry:${visit.dryer}`, kind: 'dry', top: above(visit.dryer, 1.55) });
       else if (state === 'iron-ready' && ready(guest)) machines.push({ key: 'iron', kind: 'iron', top: above(ironTableId, 1.3) });
