@@ -15,8 +15,7 @@ const floorOrder = ['cashier', 'grill-prep', 'serving-counter', 'fries-station',
   'kitchen-cabinet-a', 'kitchen-cabinet-b', 'fries-cabinet',
   'table-set-a', 'table-set-b', 'table-set-c', 'table-set-d',
   'stool-pair', 'trash-bin', 'floor-mat'];
-const wallOrder = ['menu-board', 'burger-lamp', 'poster', 'wall-clock', 'combo-poster',
-  'neon-open', 'photo-frames', 'fries-sign', 'specials-board', 'soda-sign', 'bunting'];
+const wallOrder = ['menu-board', 'burger-lamp', 'poster', 'wall-clock', 'combo-poster'];
 // Bounds of what is drawn: hidden shapes (a cabinet's inactive form) do not count.
 function visibleBox(root) {
   const box = new THREE.Box3();

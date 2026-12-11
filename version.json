@@ -1,5 +1,5 @@
 {
-  "version": "785795b87edc1bc7315b093687033324b8ab60b760e0b95adbd1048847e461e9",
+  "version": "0d53e0ee3f8ba80bd0a989a67d5eb522c368bf9f783ac7d3feb52f048fe8f35f",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b7d2d897a5c1c226ac6e5b6bf7e92db8344f555f61cf2cc1fd55c004f2f51dcd"
+      "revision": "bf753e75de2404619cc808d9ceb28e5ff59efaee4e16270b1d8586eee7d1ddab"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -451,7 +451,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-walls.js",
-      "revision": "4525565c7856926c919083fa7f30a6172cbf8d88798c439709050b6ede4f8cf2"
+      "revision": "2a2c072a85b74497d7c1de0f3e8dd6c2219adea761541537b0a7d33397c4f076"
     },
     {
       "path": "./areas/little-town/family-massage-audio.js",
