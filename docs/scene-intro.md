@@ -44,15 +44,3 @@ system without starting the greenhouse camera ride. At full black, the
 normal scene reset clears the preview harvest, planting progress, moved
 objects and action clocks before the queue is mounted. Cancellation also
 cleans the demonstration; completed introductions are remembered by CORE.
-
-## Test view (`&view=test`)
-
-Add `view=test` to the page URL, for example
-`index.html?area=little-town&scene=burger-shop&view=test` (also `?area=home-decor&scene=<scene id>&view=test`),
-to try gameplay without arranging the room. For a scene that has nothing arranged yet, CORE skips
-the introduction and places every box item through the normal queue placement
-(`createObjectQueue(...).placeAll()`), each at the position it has in the assembled scene that
-the introduction shows, so the usual drop-zone and door-access checks still apply. An item the scene
-refuses stays in the box. The parameter is kept when navigating between scenes and areas, scenes that
-already have saved progress are left alone, and without the parameter nothing changes. Every scene
-with an object box gets this automatically; the layout is simply its introduction layout.
