@@ -7,7 +7,9 @@ import { createMassageModels } from './family-massage-models.js';
 // massage mats lie along z in front of the back wall (heads toward the wall), the genkan with its shoe shelf is at
 // the door, and the tea corner and waiting bench are in front. Order below is the order of the box.
 export function createFamilyMassageFurniture(THREE, options) {
-  const { item, complete } = createFurniturePlacement(THREE, options);
+  let useHandler = null;
+  // A tap on a piece without a toggle (shoe shelf, foot bath ...) goes to the visit module (see setUseHandler).
+  const { item, complete } = createFurniturePlacement(THREE, { ...options, onUse: station => useHandler?.(station) || options.onUse?.(station) });
   const kit = createSceneKit(THREE, options.scene, { flatShading: true });
   const models = createMassageModels(THREE, kit);
 
@@ -31,5 +33,5 @@ export function createFamilyMassageFurniture(THREE, options) {
   item('zen-garden', 'Zen Garden', [4.7, 0.0], [0.7, 0.5], models.zenGarden);
   item('genkan-mat', 'Genkan Mat', [-5.4, 2.0], [0.55, 0.8], models.genkanMat, { solid: false, shadow: false });
 
-  return complete();
+  return { ...complete(), setUseHandler(fn) { useHandler = fn; } };
 }
