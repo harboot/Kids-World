@@ -22,7 +22,7 @@ export function createMassageProps(THREE, kit) {
     }),
     cup: () => named('Tea cup', group => {
       box(group, white, [0.16, 0.12, 0.16], [0, 0, 0]);
-      box(group, green, [0.12, 0.02, 0.12], [0, 0.06, 0]);
+      group.userData.tea = box(group, green, [0.12, 0.02, 0.12], [0, 0.06, 0]);
       box(group, red, [0.17, 0.025, 0.17], [0, -0.03, 0]);
     }),
     // A pair of street shoes, toes toward +z.

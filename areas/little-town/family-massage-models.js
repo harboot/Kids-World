@@ -17,6 +17,16 @@ export function createMassageModels(THREE, kit) {
     return g;
   };
 
+  // An invisible box over a whole piece, so a tap on any part of it (also between the slats) counts.
+  const hitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+  function hitBox(root, size, position) {
+    const mesh = kit.mesh(kit.box, hitMaterial, ...position, ...size, root);
+    mesh.name = 'Tap area';
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    return mesh;
+  }
+
   // A floor cushion (zabuton): a flat red square with a black edge and a gold button.
   function zabuton(root, [x, y, z], color = red) {
     box(root, black, [0.5, 0.07, 0.5], [x, y + 0.035, z]);
@@ -88,20 +98,17 @@ export function createMassageModels(THREE, kit) {
     }
     box(root, red, [1.22, 0.05, 0.52], [0, 0.865, 0]);
     box(root, gold, [0.3, 0.04, 0.03], [0, 0.89, 0.2]);
+    hitBox(root, [1.24, 0.95, 0.54], [0, 0.47, 0]);
   }
 
-  // Chabudai: a low round black table with a red rim, tea cups on top and four zabuton around it.
+  // Chabudai: a low round black table with a red rim; guests stand around it and the cups are separate props.
   function teaTable(root) {
     disc(root, black, [0.9, 0.06, 0.9], [0, 0.42, 0]);
     disc(root, red, [0.94, 0.03, 0.94], [0, 0.45, 0]);
     disc(root, lacquer, [0.12, 0.4, 0.12], [0, 0.2, 0]);
     disc(root, black, [0.5, 0.05, 0.5], [0, 0.025, 0]);
-    for (const [x, z] of [[-0.25, 0.1], [0.25, 0.1], [0, -0.25]]) {
-      disc(root, white, [0.15, 0.1, 0.15], [x, 0.53, z]);
-      disc(root, 0x6d9a52, [0.11, 0.03, 0.11], [x, 0.575, z]);
-    }
     disc(root, gold, [0.18, 0.04, 0.18], [0, 0.5, -0.05]);
-    for (const [x, z] of [[-0.72, 0], [0.72, 0], [0, 0.72], [0, -0.72]]) zabuton(root, [x, 0, z]);
+    hitBox(root, [1.9, 0.7, 1.9], [0, 0.35, 0]);   // the three cups are separate props of the visit (family-massage-visits.js)
   }
 
   // Tea counter: a low black counter with a red top, a kettle, a teapot, five big cups and a plate of sweets.
@@ -138,20 +145,7 @@ export function createMassageModels(THREE, kit) {
     for (const x of [-0.35, 0.1]) box(root, white, [0.4, 0.2, 0.36], [x, 1.27, 0]);
     box(root, woodLight, [0.4, 0.2, 0.34], [0.5, 1.27, 0]);
     for (const [x, color] of [[0.4, pink], [0.5, white], [0.6, 0x9ac27a]]) ball(root, color, [0.09, 0.07, 0.09], [x - 0.05, 1.42, 0]);
-  }
-
-  // Towel warmer: a black steamer cabinet with a glass front full of rolled towels and a puff of steam on top.
-  function towelWarmer(root) {
-    box(root, black, [0.9, 0.9, 0.55], [0, 0.45, 0]);
-    box(root, red, [0.96, 0.07, 0.6], [0, 0.935, 0]);
-    box(root, 0xcfeaf0, [0.7, 0.55, 0.03], [0, 0.5, 0.285]);
-    for (const [x, y] of [[-0.18, 0.3], [0.18, 0.3], [-0.18, 0.5], [0.18, 0.5], [0, 0.7]]) towelRoll(root, [x, y, 0.1]);
-    box(root, gold, [0.5, 0.04, 0.03], [0, 0.82, 0.29]);
-    for (const x of [-0.25, 0.25]) disc(root, gold, [0.08, 0.06, 0.08], [x, 0.1, 0.29]);
-    const steam = group(root, 'Steam', [0, 1.0, 0]);
-    for (const [x, y, size] of [[0, 0.1, 0.2], [0.08, 0.28, 0.16], [-0.06, 0.44, 0.12]]) ball(steam, white, [size, size, size], [x, y, 0]);
-    steam.visible = false;
-    return on => { steam.visible = on; };
+    hitBox(root, [1.4, 1.8, 0.54], [0, 0.9, 0]);
   }
 
   // Hot stone tray: a low black table with a dark tray of smooth stacked stones, a bowl of oil and a candle.
@@ -169,6 +163,7 @@ export function createMassageModels(THREE, kit) {
     disc(root, 0xe5c06a, [0.15, 0.03, 0.15], [0.38, 0.67, 0.1]);
     disc(root, cream, [0.1, 0.12, 0.1], [0.34, 0.62, -0.16]);
     ball(root, 0xffb347, [0.04, 0.07, 0.04], [0.34, 0.72, -0.16]);
+    hitBox(root, [1.06, 0.95, 0.76], [0, 0.47, 0]);
     return on => stones.forEach(stone => { stone.material = stone.material.clone(); stone.material.color.setHex(on ? 0x6a4a40 : stoneDark); });
   }
 
@@ -270,32 +265,6 @@ export function createMassageModels(THREE, kit) {
     });
   }
 
-  // Reception desk: a low black desk with a red top, a service bell, a guest book and a tea flask. Not a cashier.
-  function receptionDesk(root) {
-    box(root, black, [1.6, 0.9, 0.6], [0, 0.45, 0]);
-    box(root, red, [1.66, 0.07, 0.66], [0, 0.935, 0]);
-    box(root, gold, [1.5, 0.03, 0.04], [0, 0.7, 0.305]);
-    box(root, lacquer, [0.7, 0.45, 0.03], [-0.4, 0.38, 0.31]);
-    box(root, lacquer, [0.7, 0.45, 0.03], [0.4, 0.38, 0.31]);
-    disc(root, gold, [0.16, 0.08, 0.16], [-0.5, 1.02, 0.05]);
-    ball(root, gold, [0.1, 0.06, 0.1], [-0.5, 1.07, 0.05]);
-    box(root, cream, [0.4, 0.04, 0.3], [0.1, 0.99, 0]);
-    box(root, red, [0.04, 0.06, 0.3], [-0.1, 1.0, 0]);
-    disc(root, cream, [0.16, 0.34, 0.16], [0.6, 1.14, -0.05]);
-    box(root, gold, [0.2, 0.04, 0.1], [0.6, 1.32, -0.05]);
-    box(root, red, [0.3, 0.3, 0.04], [-0.1, 1.2, -0.2]);
-    ball(root, gold, [0.14, 0.14, 0.03], [-0.1, 1.2, -0.17]);
-  }
-
-  // Genkan mat: a dark stone slab with a red border and three cream stepping stones, where shoes come off.
-  function genkanMat(root) {
-    box(root, stoneDark, [1.1, 0.025, 1.6], [0, 0.0125, 0]);
-    box(root, black, [0.94, 0.03, 1.44], [0, 0.015, 0]);
-    for (const z of [-0.45, 0, 0.45]) box(root, cream, [0.7, 0.032, 0.3], [0, 0.017, z]);
-    box(root, red, [0.94, 0.034, 0.05], [0, 0.017, -0.7]);
-    box(root, red, [0.94, 0.034, 0.05], [0, 0.017, 0.7]);
-  }
-
-  return { box, disc, ball, zabuton, towelRoll, massageMat, massageChair, waitingBench, shoeShelf, teaTable, teaCounter, towelShelf, towelWarmer,
-    hotStoneTray, footBath, andonLamp, byobu, bonsai, zenGarden, ikebana, bamboo, receptionDesk, genkanMat };
+  return { box, disc, ball, zabuton, towelRoll, massageMat, massageChair, waitingBench, shoeShelf, teaTable, teaCounter, towelShelf,
+    hotStoneTray, footBath, andonLamp, byobu, bonsai, zenGarden, ikebana, bamboo };
 }
