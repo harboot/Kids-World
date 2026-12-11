@@ -158,10 +158,10 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       {at:1.45,run:()=>previewTap('tap-pond-frog')},
       {at:2.65,run:()=>previewTap('tap-pond-lily-1')},
     ]},
-    dragTargets:[...objects.dragTargets,...gameplay.dragTargets,...characters.fixedTargets,...clouds.dragTargets],dropZones:[...objects.dropZones,...gameplay.dropZones,fixedZone],
+    dragTargets:[...objects.dragTargets,...gameplay.dragTargets,...characters.fixedTargets],dropZones:[...objects.dropZones,...gameplay.dropZones,fixedZone],
     inventory:{order:[...objects.order,...characters.fixedTargets.map(t=>t.id)],surface:placementSurface},
     // Tapping the pond shows the same bounded ripple used by future actors.
-    tapTargets:[...gameplay.tapTargets,...characters.tapTargets,...objects.extras.tapTargets,...objects.sakura.tapTargets,...benchTaps,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
+    tapTargets:[...gameplay.tapTargets,...clouds.tapTargets,...characters.tapTargets,...objects.extras.tapTargets,...objects.sakura.tapTargets,...benchTaps,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
       const p=hit?.point;if(!p||!surfacePlacement.allows(p.x,p.z,'water'))return false;
       const accepted=ripples.emit(p.x,p.z);
       if(accepted)playPondSound(playCue,pondSounds.ripple,p);

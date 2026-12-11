@@ -125,7 +125,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
   poseSky();
   let ambience=5;
   const toggleSky=()=>{nightTarget=1-nightTarget;playMeadowSound(playCue,nightTarget?'sunset':'sunrise');return true;};
-  const tapTargets=[...wildlife.tapTargets,...mechanics.tapTargets,
+  const tapTargets=[...wildlife.tapTargets,...mechanics.tapTargets,...clouds.tapTargets,
     {id:'tap-meadow-sun',sceneId:'windmill-meadow',object:sun,silent:true,onTap:()=>sun.visible&&toggleSky()},
     {id:'tap-meadow-moon',sceneId:'windmill-meadow',object:moon,silent:true,onTap:()=>moon.visible&&toggleSky()}];
   const previewTap=id=>tapTargets.find(t=>t.id==='tap-meadow-'+id).onTap();
@@ -140,7 +140,7 @@ export function createWindmillMeadowScene(THREE,{scene=new THREE.Scene(),reduced
       {at:1.8,run:()=>previewTap('mushrooms')},
       {at:2.1,run:()=>previewTap('kite-child')},
     ]},
-    tapTargets,dragTargets:[...inventory.dragTargets,...clouds.dragTargets,...wildlife.dragTargets],dropZones:[...inventory.dropZones,...wildlife.dropZones],
+    tapTargets,dragTargets:[...inventory.dragTargets,...wildlife.dragTargets],dropZones:[...inventory.dropZones,...wildlife.dropZones],
     inventory:{order:inventory.order,surface},
     update(dt){ambience-=dt;if(ambience<=0){playMeadowSound(playCue,night>.65?'crickets':'breeze');ambience=night>.65?5:7;}if(night!==nightTarget){night=nightTarget>night?Math.min(nightTarget,night+dt/4):Math.max(nightTarget,night-dt/4);poseSky();}if(wind.update(dt))pose();mechanics.update(dt);wildlife.update(dt);shadows.update();},
     reset(){ambience=5;night=nightTarget=0;poseSky();wind.reset();clouds.reset();inventory.reset();wildlife.reset();mechanics.reset();pose();shadows.update();},

@@ -22,54 +22,6 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
   const itemById = new Map([...items, ...Object.values(defaults)].map(item => [item.id, item]));
   let outfit = outfits.get(performer.id) ?? {};
   const targetMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-  const target = new THREE.Mesh(new THREE.BoxGeometry(.83, 1.89, .41), targetMaterial);
-  target.position.y = .95;
-  scene.add(target);
-
-  const highlight = new THREE.Group();
-  highlight.name = "Wardrobe placement guide";
-  const guideMaterial = new THREE.MeshBasicMaterial({ color: 0xffd26a, depthTest: false, depthWrite: false });
-  const guideGeometry = new THREE.PlaneGeometry(1, 1);
-  const borders = Array.from({ length: 4 }, () => {
-    const border = new THREE.Mesh(guideGeometry, guideMaterial);
-    border.renderOrder = 3;
-    highlight.add(border);
-    return border;
-  });
-  highlight.visible = false;
-  scene.add(highlight);
-
-  function showGuide(width, height, y, x) {
-    const thickness = .026;
-    highlight.position.set(x, y, .15);
-    if (camera) camera.getWorldQuaternion(highlight.quaternion);
-    for (const [index, border] of borders.entries()) {
-      const side = index % 2 ? 1 : -1;
-      if (index < 2) {
-        border.position.set(0, side * height / 2, 0);
-        border.scale.set(width + thickness, thickness, 1);
-      } else {
-        border.position.set(side * width / 2, 0, 0);
-        border.scale.set(thickness, height - thickness, 1);
-      }
-    }
-  }
-
-  const cameraPosition = new THREE.Vector3();
-  const dragPosition = new THREE.Vector3();
-  function bringToFront(object) {
-    if (!camera) return;
-    camera.getWorldPosition(cameraPosition);
-    const depth = .54;
-    // Move along the viewing ray so advancing the preview preserves its screen position.
-    const position = object.getWorldPosition(dragPosition);
-    const distance = cameraPosition.z - position.z;
-    if (distance <= 0 || cameraPosition.z <= depth) return;
-    position.lerp(cameraPosition, (depth - position.z) / distance);
-    object.position.copy(object.parent.worldToLocal(position));
-    object.updateMatrixWorld(true);
-  }
-
   const hitGeometry = new THREE.BoxGeometry(.28, 1, .30);
   const dragTargets = items.map(item => {
     const object = itemModel(THREE, item);
@@ -81,13 +33,9 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     const displayParent = design.displayParent(item);
     displayParent.add(object, hit);
     return {
-      id: item.id, sceneId, object, pickObject: hit, item,
-      guideGesture: 'drag', guideDestination: target,
-      onDragMove: () => bringToFront(object),
-      onDragState(active) {
-        if (active) showGuide(...regions[item.slot]);
-        highlight.visible = active;
-      },
+      // Tapping a shelf item dresses the performer in it (no dragging).
+      id: item.id, sceneId, object, pickObject: hit, item, silent: true,
+      onTap: () => changeItem(item),
     };
   });
 
@@ -175,17 +123,11 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     cue('color');
     return changed;
   }
-  const dropZone = {
-    id: `${sceneId}-performer`, sceneId, object: target,
-    accepts: entry => dragTargets.includes(entry) && entry.object.visible,
-    onDrop: entry => changeItem(entry.item),
-  };
-
   return {
     music: dressingMusic,
-    dragTargets,
-    dropZones: [dropZone],
-    tapTargets: [...wornTargets, ...returnTargets, ...performance.tapTargets],
+    dragTargets: [],
+    dropZones: [],
+    tapTargets: [...dragTargets, ...wornTargets, ...returnTargets, ...performance.tapTargets],
     tapGuide: true,
     update(dt) {
       design.update(dt);

@@ -10,7 +10,7 @@ test('Rabbit Hill exposes three rabbits and three planted carrots in an independ
   validateTapTargets(hill.tapTargets,[hill.config]);
   validateDragTargets(hill.dragTargets,hill.dropZones,[hill.config]);
   assert.equal(hill.tapTargets.filter(t=>/^rabbit-\d+$/.test(t.id)).length,3);
-  assert.equal(hill.dragTargets.filter(t=>/^rabbit-carrot-\d+$/.test(t.id)).length,3);
+  assert.equal(hill.tapTargets.filter(t=>/^tap-rabbit-carrot-\d+$/.test(t.id)).length,3);
   hill.update(.016);
   hill.reset();
   controller.abort();
@@ -36,15 +36,13 @@ test('Rabbit Hill contains only planted carrot supply, not legacy patch or tray'
 
 test('carrot feeding consumes a planted carrot and returns rabbits to their homes', () => {
   const hill = createRabbitHillScene(THREE,{signal:new AbortController().signal,reducedMotion:()=>true});
-  const target = hill.dragTargets.find(t=>t.id==='rabbit-carrot-0');
-  const zone = hill.dropZones.find(t=>t.id==='rabbit-hill-ground');
+  const target = hill.tapTargets.find(t=>t.id==='tap-rabbit-carrot-0');
   const rabbit = hill.tapTargets.find(t=>t.id==='rabbit-0').object;
   const home = rabbit.position.clone();
   // Place the carrot near the first rabbit, but clear of its footprint.
-  const hit = {point: new THREE.Vector3(home.x+1.3,0,home.z)};
-  assert.equal(zone.onDrop(target,hit),true);
+  assert.equal(target.onTap(),true);
   assert.equal(target.object.visible,false);
-  hill.update(.016);
+  hill.update(1);
   const dropped = hill.scene.getObjectByName('Rabbit Hill dropped carrot');
   assert.equal(dropped.visible,true);
   for(let i=0;i<180;i++)hill.update(.05);

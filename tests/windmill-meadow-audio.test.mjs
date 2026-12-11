@@ -21,8 +21,6 @@ test('ambient cues follow the sky and feeding plays distinct grass and chewing s
   assert.ok(tap(r,'sun').onTap());assert.equal(cues.at(-1).notes,meadowSounds.sunset);
   advance(r,7.1);assert.equal(cues.at(-1).notes,meadowSounds.crickets);
   assert.ok(tap(r,'moon').onTap());assert.equal(cues.at(-1).notes,meadowSounds.sunrise);
-  const source=r.dragTargets.find(t=>t.id==='meadow-grass-food'),zone=r.dropZones.find(z=>z.id==='meadow-grass-drop');
-  const point=tap(r,'sheep').object.position.clone().add(new THREE.Vector3(0,0,.35));
-  assert.ok(zone.onDrop(source,{point}));assert.equal(cues.at(-1).notes,meadowSounds.grass);
+  assert.ok(tap(r,'grass-food').onTap());assert.equal(cues.at(-1).notes,meadowSounds.grass);
   advance(r,2.1);assert.equal(cues.filter(c=>c.notes===meadowSounds.eat).length,2);
 });

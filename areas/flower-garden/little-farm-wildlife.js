@@ -124,16 +124,26 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
     f.food.scale.setScalar(Math.max(.35,f.remaining/(f.kind==='hay'?3:4)));
     f.retry=0;sound('feed',f.food);findFeeder(f);return true;
   }
-  const dropZones=feeds.map(f=>({id:'farm-'+f.kind+'-drop',sceneId,object:surface,
-    accepts:t=>f.kind!=='hay'&&(t===f.supply||t===f.dropped),onDrop(t,hit){
-      if(f.kind==='hay')return false;
-      if(t===f.supply&&(!f.base.visible||f.food.visible))return false;
-      // Stay within the animal-accessible space so a child cannot strand the food.
-      const p=placement.resolve(f.food,hit.point,{radius:.30,margin:.35,ignore:actors.map(a=>a.root),
-        constrainPosition:p=>{p.z=Math.max(minZ+1.1,Math.min(2.65,p.z));return template.constrainPosition(p,.65);}});
-      if(!p)return false;
-      return serve(f,t,p);
-    }}));
+  // Tapping a feed supply serves it: hay goes into the cow shelter, corn is scattered near the hens and chicks.
+  const cornSpots=[[0,.9],[.9,0],[-.9,0],[0,-.9],[.8,.8],[-.8,.8],[1.5,0],[-1.5,0]];
+  function tapFeed(f){
+    if(!f.base.visible||!f.source.visible||f.food.visible)return false;
+    if(f.kind==='hay'){
+      const shelter=scene.getObjectByName('Open cow shelter');
+      return shelter?.visible?serve(f,f.supply,shelter.localToWorld(new THREE.Vector3(0,.48,1.55))):false;
+    }
+    for(const a of actors.filter(a=>!a.cow&&a.root.visible&&!a.dragging))
+      for(const [dx,dz] of cornSpots){
+        // Stay within the animal-accessible space so the food can never be stranded.
+        const p=placement.resolve(f.food,new THREE.Vector3(a.root.position.x+dx,0,a.root.position.z+dz),{radius:.30,margin:.35,ignore:actors.map(x=>x.root),
+          constrainPosition:p=>{p.z=Math.max(minZ+1.1,Math.min(2.65,p.z));return template.constrainPosition(p,.65);}});
+        if(p)return serve(f,f.supply,p);
+      }
+    return false;
+  }
+  for(const f of feeds)tapTargets.push({id:'tap-farm-'+f.kind+'-supply',sceneId,object:f.source,pickObject:f.supply.pickObject,silent:true,
+    enabled:()=>f.base.visible&&f.source.visible&&!f.food.visible,onTap:()=>tapFeed(f)});
+  const dropZones=[];
   function updateFeed(f,dt){
     if(!f.food.visible||f.dragging)return;
     if(!f.assign){f.retry-=dt;if(f.retry<=0){f.retry=.7;findFeeder(f);}return;}
@@ -210,7 +220,7 @@ export function addFarmWildlife(THREE,{scene,surface,template,ground,mesh,matte,
   };
   return {activity,feedStations:feeds.map(f=>f.base),
     feedTray:{accepts:t=>t===feeds[0].supply||t===feeds[0].dropped,serve(t,p){return serve(feeds[0],t,p);},
-      moving(){const f=feeds[0];return f.food.visible&&f.food.position.y>ground(f.food.position.x,f.food.position.z)+.15;}},tapTargets,dragTargets:feeds.flatMap(f=>[f.supply,f.dropped]),dropZones,reset,
+      moving(){const f=feeds[0];return f.food.visible&&f.food.position.y>ground(f.food.position.x,f.food.position.z)+.15;}},tapTargets,dragTargets:[],dropZones,reset,
     update(dt){
       const step=Math.min(dt,.1);if(step<=0)return;
       chickMeet=Math.max(0,chickMeet-step);feeds.forEach(f=>updateFeed(f,step));

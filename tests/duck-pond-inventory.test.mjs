@@ -34,7 +34,7 @@ test('21 assembled roots are queued in order with shared movement pivots and val
   const r=make(),entries=validateObjectQueue(r.objectQueue,r.scene);
   assert.deepEqual(entries.map(e=>e.id),expected);
   assert.equal(r.dragTargets.filter(t=>expected.includes(t.id)).length,21);
-  assert.equal(r.dragTargets.filter(t=>t.id.startsWith('pond-food-')).length,1);
+  assert.equal(r.tapTargets.filter(t=>t.id.startsWith('tap-pond-food-')).length,1);
   assertSurfaces(entries);
   const mother=entries[0].object,child=entries[1].object,frog=entries[3].object;
   assert.ok(mother.scale.x>child.scale.x);

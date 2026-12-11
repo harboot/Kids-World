@@ -22,16 +22,12 @@ test('standalone Rabbit Hill uses local world and repeatable interactions in lan
     const p=t.object.getWorldPosition(new THREE.Vector3());p.y+=.7;
     const at=screen(p);assert.equal(pick(rabbit.tapTargets,bounds,at.clientX,at.clientY,8)?.target,t);
   }
-  const drag=createDragDrop(THREE,{canvas,camera});
-  drag.setScene(rabbit.config.id,rabbit.dragTargets,rabbit.dropZones);
-  const t=rabbit.dragTargets[1], start=screen(t.object.getWorldPosition(new THREE.Vector3())), end=screen(new THREE.Vector3(0,.65,0));
-  assert.ok(start.clientY<380);
-  drag.prepare(start);drag.move(end);assert.equal(drag.active,true);drag.cancel();assert.equal(t.object.visible,true);
+  const carrot=rabbit.tapTargets.find(t=>t.id==='tap-rabbit-carrot-1');
   for(let cycle=0;cycle<2;cycle++){
-    drag.prepare(start);drag.move(end);assert.equal(drag.active,true);drag.finish(end);
-    assert.equal(t.object.visible,false);
+    assert.equal(carrot.onTap(),true);
+    assert.equal(carrot.object.visible,false);
     for(let i=0;i<110;i++)rabbit.update(.1);
-    assert.equal(t.object.visible,true);
+    assert.equal(carrot.object.visible,true);
   }
 });
 

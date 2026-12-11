@@ -2,7 +2,6 @@ import {captureTransform,restoreTransform} from '../../core/scene-state.js';
 import { createOrchardTreeModel } from '../../core/objects/trees.js';
 import { addGroup } from '../../core/geometry.js';
 import { createObjectAction,shakeAngle,easedHop } from '../../core/object-animation.js';
-import { distanceXZ } from '../../core/object-attraction.js';
 
 // Area-owned activity: tap a fruit tree, sweep a ground-following basket over apples.
 export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,ground,terrainMesh,playCue,reducedMotion,placement,constrainPosition}) {
@@ -36,12 +35,11 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
   mesh(new THREE.TorusGeometry(.60,.065,7,20,Math.PI),rim,0,.46,0,1,1,1,basket);
   const slots=[[-.24,.48,-.19],[.22,.48,-.18],[0,.48,.21],[-.18,.69,.04],[.20,.69,.06]];
   const stored=slots.map(([x,y,z],i)=>{const f=apple(basket,i);f.position.set(x,y,z);f.scale.setScalar(.86);f.visible=false;return f;});
-  const target={id:'hill-apple-basket',sceneId:'rabbit-hill',object:basket,dragSurface:terrainMesh,constrainPosition:p=>constrainPosition(p,.45),
-    onDragState(active){dragging=active;},onDragMove(){collectNearby();}};
+  const target={id:'hill-apple-basket',sceneId:'rabbit-hill',object:basket,dragSurface:terrainMesh,constrainPosition:p=>constrainPosition(p,.45)};
   const treeTarget={id:'move-apple-tree',sceneId:'rabbit-hill',object:tree,dragSurface:terrainMesh,constrainPosition:p=>constrainPosition(p,.8)};
   placement.register(basket,.65);
   for(const f of fruits)placement.register(f.object,.24,()=>f.state==='fall'?[f.end]:f.state==='ground'?[f.object.position]:[]);
-  let dragging=false,count=0;
+  let count=0;
   const shake=createObjectAction(.85);
   const end=new THREE.Vector3();
   function cue(note){
@@ -54,12 +52,6 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
   function collect(f){
     if(!basket.visible||f.state!=='ground'||count>=slots.length)return false;
     f.state='collect';f.elapsed=0;f.start.copy(f.object.position);f.slot=count++;cue(72+f.slot*2);return true;
-  }
-  function collectNearby(){
-    for(const f of fruits){
-      if(f.state!=='ground'||distanceXZ(f.object.position,basket.position)>1.05)continue;
-      collect(f);
-    }
   }
   function shakeTree(){
     const i=fruits.findIndex(f=>f.state==='branch');
@@ -78,15 +70,15 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
     fruits.forEach(f=>{f.state='branch';f.branch.visible=true;f.object.visible=false;});
     stored.forEach(f=>f.visible=false);
   }
-  function reset(){dragging=false;basket.position.copy(home);tree.position.copy(treeHome);resetFruit();}
+  function reset(){basket.position.copy(home);tree.position.copy(treeHome);resetFruit();}
   reset();
-  const fruitTargets=fruits.map((f,i)=>({id:'move-fallen-apple-'+i,sceneId:'rabbit-hill',object:f.object,enabled:()=>f.state==='ground'}));
+  // Fallen apples are collected by tapping them: they hop into the basket.
+  const fruitTaps=fruits.map((f,i)=>({id:'tap-fallen-apple-'+i,sceneId:'rabbit-hill',object:f.object,silent:true,enabled:()=>f.state==='ground'&&basket.visible,onTap:()=>collect(f)}));
   return {
-    tapTargets:[{id:'hill-apple-tree',sceneId:'rabbit-hill',object:tree,onTap:shakeTree,silent:true}],
-    dragTargets:[target,treeTarget,...fruitTargets],
-    dropZones:[{id:'hill-apple-basket-drop',sceneId:'rabbit-hill',object:basket,accepts:t=>basket.visible&&fruitTargets.includes(t),onDrop(t,hit){const f=fruits[fruitTargets.indexOf(t)];if(!f||!collect(f))return false;if(hit?.point){f.start.copy(hit.point);f.object.position.copy(hit.point);}return true;}},
-      {id:'hill-basket-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>t===target,
-      onDrop(t,hit){const p=placement.resolve(basket,hit.point,{ignore:fruits.filter(f=>f.state==='ground'||f.state==='collect').map(f=>f.object)});if(!p)return false;basket.position.copy(p);collectNearby();return true;}},
+    tapTargets:[{id:'hill-apple-tree',sceneId:'rabbit-hill',object:tree,onTap:shakeTree,silent:true},...fruitTaps],
+    dragTargets:[target,treeTarget],
+    dropZones:[{id:'hill-basket-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>t===target,
+      onDrop(t,hit){const p=placement.resolve(basket,hit.point,{ignore:fruits.filter(f=>f.state==='ground'||f.state==='collect').map(f=>f.object)});if(!p)return false;basket.position.copy(p);return true;}},
       {id:'hill-apple-tree-ground',sceneId:'rabbit-hill',object:terrainMesh,accepts:t=>t===treeTarget,onDrop(t,hit){const p=placement.resolve(tree,hit.point,{margin:.85});if(!p)return false;tree.position.copy(p);return true;}}],
     update(dt){
       shake.update(dt);tree.rotation.z=reducedMotion?.()?0:shakeAngle(shake.remaining,35,.095,shake.remaining);
@@ -104,13 +96,12 @@ export function addRabbitHillApples(THREE,{scene,mesh,box,round,facet,matte,grou
           if(t===1){f.state='stored';f.object.visible=false;stored[f.slot].visible=true;}
         }
       }
-      if(dragging)collectNearby();
       // Fruit stays on the ground or in the basket until scene reset.
     },
     captureState(){return {count,shake:shake.remaining,stored:stored.map(f=>f.visible),
       fruits:fruits.map(f=>({state:f.state,elapsed:f.elapsed,slot:f.slot,start:f.start.toArray(),end:f.end.toArray(),branch:f.branch.visible,object:captureTransform(f.object)}))};},
     restoreState(state){
-      dragging=false;count=state.count;shake.restore(state.shake);
+      count=state.count;shake.restore(state.shake);
       stored.forEach((f,i)=>f.visible=state.stored[i]);
       fruits.forEach((f,i)=>{const data=state.fruits[i];f.state=data.state;f.elapsed=data.elapsed;f.slot=data.slot;
         f.start.fromArray(data.start);f.end.fromArray(data.end);f.branch.visible=data.branch;restoreTransform(f.object,data.object);});

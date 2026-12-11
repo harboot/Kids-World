@@ -11,6 +11,7 @@ import {sceneVerticalFov} from '../core/scene-framing.js';
 
 const tap=(r,id)=>r.tapTargets.find(t=>t.id==='tap-vegetable-'+id);
 const drag=(r,id)=>r.dragTargets.find(t=>t.id===id);
+const hv=(r,id)=>r.tapTargets.find(t=>t.id==='tap-vegetable-harvest-'+id);
 const zone=(r,id)=>r.dropZones.find(z=>z.id===id);
 const advance=(r,seconds)=>{for(let i=0;i<Math.ceil(seconds*60);i++)r.update(1/60);};
 const state=r=>r.captureState();
@@ -82,10 +83,9 @@ test('5E dedicated audio responds only to accepted actions; no restore replay an
   restoreSceneState(fresh,captureSceneState(r));
   advance(r,148);
   assert.ok(tap(r,'tomato-1').onTap());advance(r,2);
-  const cartZone=zone(r,'vegetable-harvest-drop-vegetable-cart');
-  const fruits=r.dragTargets.filter(t=>t.id.startsWith('move-vegetable-harvest-vegetable-tomato-1'));
-  for(const f of fruits)assert.ok(cartZone.onDrop(f,{point:cartZone.object.position.clone()}));
-  assert.ok(cartZone.onDrop(drag(r,'move-vegetable-harvest-planted-carrot')));
+  const fruits=r.tapTargets.filter(t=>t.id.startsWith('tap-vegetable-harvest-vegetable-tomato-1'));
+  for(const f of fruits)assert.ok(f.onTap());
+  assert.ok(hv(r,'planted-carrot').onTap());
   advance(r,.5);assert.ok(tap(r,'cart').onTap());advance(r,4.2);
   for(const key of ['water','ripe','pull','collect','full','empty','rolling'])assert.ok(cues.some(c=>c.notes===vegetableSounds[key]),key);
   for(const key of ['birds','breeze','irrigation'])assert.ok(cues.filter(c=>c.notes===vegetableSounds[key]).length>=1,key);
@@ -94,14 +94,14 @@ test('5E guide suggests available harvest rather than manual sowing or watering'
   const r=createVegetableGardenScene(THREE);
   assert.ok(!r.tapTargets.some(t=>t.id.includes('-plant-')));
   assert.equal(drag(r,'move-vegetable-watering-can'),undefined);
-  const fruit=drag(r,'move-vegetable-harvest-planted-carrot');
+  const fruit=hv(r,'planted-carrot');
   assert.equal(fruit.guideRepeat(),false);advance(r,150);assert.equal(fruit.guideRepeat(),true);
   assert.ok(fruit.guideRepeat());
   const camera=new THREE.PerspectiveCamera(sceneVerticalFov(16/9,r.config.framing),16/9,.1,100);
   camera.position.set(...r.config.position);camera.lookAt(...r.config.target);camera.updateMatrixWorld();
   const canvas={getBoundingClientRect:()=>({left:0,top:0,width:960,height:540})};
-  const project=createTapGuideProjector(THREE,{camera,canvas});assert.ok(project(fruit,r.dragTargets)?.to);
-  assert.ok(zone(r,'vegetable-harvest-drop-vegetable-cart').onDrop(fruit));advance(r,.4);
+  const project=createTapGuideProjector(THREE,{camera,canvas});assert.ok(project(fruit,r.tapTargets));
+  assert.ok(fruit.onTap());advance(r,.4);
   assert.equal(fruit.guideRepeat(),false);r.reset();assert.equal(fruit.guideRepeat(),false);
 });
 

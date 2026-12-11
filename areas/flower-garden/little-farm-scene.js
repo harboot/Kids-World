@@ -68,7 +68,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   place('Rooster',5.6,-1.9,-.55,g=>models.chicken(g,{color:0xaa5838,rooster:true}),.5,.6);
   place('Chick group',4,.85,0,g=>{for(let i=0;i<3;i++){const chick=addGroup(THREE,g,'Chick '+(i+1),(i-1)*.52,0,0);models.chicken(chick,{color:0xf5d45c,chick:true});}},.85,.35);
   const wildlife=addFarmWildlife(THREE,{scene,surface,template,ground:farmGround,mesh,matte,round,batchParts,playCue,reducedMotion,shadows});
-  const activities=addFarmActivities(THREE,{scene,surface,template,ground:farmGround,mesh,matte,round,batchParts,playCue,shadows,wildlife});
+  const activities=addFarmActivities(THREE,{scene,surface,template,ground:farmGround,mesh,matte,round,batchParts,playCue,shadows,wildlife,reducedMotion});
   const extras=addFarmExtras(THREE,{scene,ground:farmGround,mesh,matte,round,batchParts,shadows,playCue,startSceneRide,reducedMotion});
   const inventory=addFarmInventory(THREE,{scene,surface,template,ground:farmGround,mesh,matte,round,batchParts,shadows,wildlife,activities,extras});
   const shadowSystem=createSoftShadows(THREE,{scene,ground:farmGround,objects:shadows,name:'Farm soft shadows',color:0x384c2d,opacity:.35});
@@ -87,7 +87,7 @@ export function createLittleFarmScene(THREE,{scene=new THREE.Scene(),reducedMoti
   const poseWind=createInstancedWind(THREE,grass,blades,{amplitude:.13,frequency:1.2});
   function pose(){clouds.pose();poseWind(time,1);}
   pose();grass.computeBoundingSphere();grass.boundingSphere.radius+=.5;
-  const tapTargets=[...wildlife.tapTargets,...activities.tapTargets,...extras.tapTargets];
+  const tapTargets=[...wildlife.tapTargets,...activities.tapTargets,...extras.tapTargets,...clouds.tapTargets];
   const preview=id=>tapTargets.find(t=>t.id==='tap-farm-'+id)?.onTap();
   return template.complete({music:farmMusic,tapGuide:true,tapTargets,
     intro:{duration:5,cameraOffset:[-.65,.28,.35],cues:[{at:.35,run:()=>preview('cow-1')},{at:1,run:()=>preview('hen-1')},{at:1.45,run:()=>preview('rooster')},{at:2.1,run:()=>preview('mud-2')},{at:2.65,run:()=>preview('pump')}]},dragTargets:[...clouds.dragTargets,...wildlife.dragTargets,...activities.dragTargets,...inventory.dragTargets],dropZones:[...wildlife.dropZones,...activities.dropZones,...inventory.dropZones],inventory:{order:inventory.order,surface},

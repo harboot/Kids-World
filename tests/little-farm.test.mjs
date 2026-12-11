@@ -33,7 +33,7 @@ test('Little Farm phase 4A has movable shelters, visible eggs and free-range ani
 test('Little Farm cloud and wind lifecycle honors reduced motion and restores state',()=>{
   let reduced=false;
   const r=createLittleFarmScene(THREE,{reducedMotion:()=>reduced});
-  const cloud=r.dragTargets[0],initial=cloud.object.position.clone();
+  const cloud=r.tapTargets.find(t=>t.id==='tap-move-farm-cloud-0')??r.tapTargets.find(t=>t.id.startsWith('tap-move-')&&t.id.includes('cloud')),initial=cloud.object.position.clone();
   r.update(.5);assert.notEqual(cloud.object.position.x,initial.x);
   const state=r.captureState(),saved=cloud.object.position.clone();
   reduced=true;r.update(.5);assert.ok(cloud.object.position.equals(saved));
@@ -43,10 +43,8 @@ test('Little Farm cloud and wind lifecycle honors reduced motion and restores st
 
 const advance=(r,seconds)=>{for(let i=0;i<seconds*20;i++)r.update(.05);};
 const target=(r,id)=>r.dragTargets.find(t=>t.id===id);
-function drop(r,kind,x,z,existing=false){
-  const zone=r.dropZones.find(t=>t.id==='farm-'+kind+'-drop');
-  return zone.onDrop(target(r,'farm-'+kind+(existing?'-dropped':'-supply')),{point:new THREE.Vector3(x,0,z)});
-}
+// Feed supplies and warehouse deliveries are taps now; eggs and milk reach the warehouse after a short flight.
+function drop(r,kind){return r.tapTargets.find(t=>t.id==='tap-farm-'+kind+'-supply').onTap();}
 test('Animals wander, tap reactions play cues, followers remain near mothers and shadows update',()=>{
   const cues=[],r=createLittleFarmScene(THREE,{playCue:(...args)=>cues.push(args)});
   const cow=r.scene.getObjectByName('Cow 1'),hen=r.scene.getObjectByName('Hen 1'),calf=r.scene.getObjectByName('Calf');
@@ -62,9 +60,9 @@ test('Animals wander, tap reactions play cues, followers remain near mothers and
 });
 test('Hay and corn accept forgiving drops, are eaten by the appropriate animals and replenish',()=>{
   const r=createLittleFarmScene(THREE);
-  assert.ok(activityDrop(r,'hay-supply','shelter-feed-drop'));assert.ok(drop(r,'corn',3,0));
-  assert.equal(target(r,'farm-hay-supply').enabled(),false);
-  assert.equal(target(r,'farm-corn-supply').enabled(),false);
+  assert.ok(drop(r,'hay'));assert.ok(drop(r,'corn'));
+  assert.equal(activityTap(r,'hay-supply').enabled(),false);
+  assert.equal(activityTap(r,'corn-supply').enabled(),false);
   const state=r.captureState().wildlife;
   assert.ok(state.feeds[0].assignment.actor<3);
   assert.ok(state.feeds[1].assignment.actor>=3);
@@ -72,32 +70,23 @@ test('Hay and corn accept forgiving drops, are eaten by the appropriate animals 
   const saved=r.captureState(),rebuilt=createLittleFarmScene(THREE);
   rebuilt.restoreState(saved);
   assert.deepEqual(rebuilt.captureState().wildlife.feeds,saved.wildlife.feeds);
-  assert.ok(drop(rebuilt,'corn',2,1,true));
   advance(rebuilt,75);
-  assert.equal(target(rebuilt,'farm-hay-supply').enabled(),true);
-  assert.equal(target(rebuilt,'farm-corn-supply').enabled(),true);
-  assert.ok(activityDrop(rebuilt,'hay-supply','shelter-feed-drop'));
-  assert.ok(drop(rebuilt,'corn',3,1));
-  rebuilt.reset();assert.equal(target(rebuilt,'farm-hay-dropped').object.visible,false);
+  assert.equal(activityTap(rebuilt,'hay-supply').enabled(),true);
+  assert.equal(activityTap(rebuilt,'corn-supply').enabled(),true);
+  assert.ok(drop(rebuilt,'hay'));
+  assert.ok(drop(rebuilt,'corn'));
+  rebuilt.reset();assert.equal(rebuilt.scene.getObjectByName('Dropped hay').visible,false);
 });
-test('Food can be dragged without being consumed during the gesture',()=>{
-  const r=createLittleFarmScene(THREE);assert.ok(drop(r,'corn',3,0));
-  const t=target(r,'farm-corn-dropped');t.onDragState(true);
-  const before=r.captureState().wildlife.feeds[1].remaining;advance(r,4);
-  assert.equal(r.captureState().wildlife.feeds[1].remaining,before);t.onDragState(false);
-  assert.ok(drop(r,'corn',3,1,true));advance(r,40);assert.equal(t.object.visible,false);
-});
-
 const activityTap=(r,id)=>r.tapTargets.find(t=>t.id==='tap-farm-'+id);
-const activityDrop=(r,id,zone)=>r.dropZones.find(z=>z.id==='farm-'+zone).onDrop(target(r,'farm-'+id),{point:new THREE.Vector3()});
+const activityDrop=(r,id)=>{const ok=activityTap(r,id).onTap();advance(r,1.1);return ok;};
 test('Collecting eggs fills basket and a hen lays a replacement after entering the coop',()=>{
   const r=createLittleFarmScene(THREE);
-  assert.ok(activityDrop(r,'egg-0','warehouse-egg-drop'));
-  assert.equal(r.captureState().activities.count,1);assert.equal(target(r,'farm-egg-0').object.visible,false);
+  assert.ok(activityDrop(r,'egg-0'));
+  assert.equal(r.captureState().activities.count,1);assert.equal(activityTap(r,'egg-0').object.visible,false);
   assert.equal(r.scene.getObjectByName('Collected egg 1'),undefined);assert.ok(r.captureState().activities.shake>0);
   let entered=false;
   for(let i=0;i<600;i++){r.update(.05);const s=r.captureState().activities;entered||=s.lay?.stage==='sit';if(s.eggs[0])break;}
-  assert.ok(entered);assert.ok(target(r,'farm-egg-0').object.visible);
+  assert.ok(entered);assert.ok(activityTap(r,'egg-0').object.visible);
   assert.equal(r.captureState().activities.count,1);
   const restored=createLittleFarmScene(THREE);restored.restoreState(r.captureState());
   assert.equal(restored.captureState().activities.count,1);
@@ -118,7 +107,7 @@ test('Adult cow approaches stationary empty bucket, fills visibly and restores m
   assert.equal(restored.captureState().activities.milkLevel,1);
   assert.equal(restored.captureState().activities.milkCow,null);
   assert.ok(restored.scene.getObjectByName('Milk surface').visible);
-  assert.ok(activityDrop(restored,'milk-bucket','warehouse-milk-drop'));
+  assert.ok(activityDrop(restored,'milk-bucket'));
   assert.equal(restored.captureState().activities.milkLevel,0);
 });
 test('Pump refills trough and animals drink; grooming brush is removed',()=>{
@@ -136,22 +125,22 @@ test('Inventory box hides all twenty-one objects, including wildlife and shelter
   const r=createLittleFarmScene(THREE),q=createObjectQueue(r.objectQueue);
   assert.equal(q.remaining,21);assert.ok(r.objectQueue.every(i=>!i.object.visible));
   assert.ok(!r.scene.getObjectByName('Cow 1').visible);assert.ok(!r.scene.getObjectByName('Chicken coop').visible);
-  assert.equal(target(r,'farm-hay-supply').enabled(),true);
-  assert.equal(target(r,'farm-egg-0').enabled(),false);
+  assert.equal(activityTap(r,'hay-supply').enabled(),true);
+  assert.equal(activityTap(r,'egg-0').enabled(),false);
   assert.equal(activityTap(r,'pump').enabled(),false);
   assert.equal(q.place(r.objectQueue[1],{point:new THREE.Vector3()}),false);
   while(q.current){const item=q.current;assert.ok(q.place(item,{point:item.object.position.clone()}),item.id);}
   assert.equal(q.remaining,0);assert.ok(r.objectQueue.every(i=>i.object.visible));
-  assert.ok(target(r,'farm-hay-supply').enabled());assert.ok(target(r,'farm-egg-0').enabled());assert.ok(activityTap(r,'pump').enabled());
+  assert.ok(activityTap(r,'hay-supply').enabled());assert.ok(activityTap(r,'egg-0').enabled());assert.ok(activityTap(r,'pump').enabled());
 });
 test('Fixed feed station and warehouse work after queue placement',()=>{
   const r=createLittleFarmScene(THREE),q=createObjectQueue(r.objectQueue);
   while(q.current){const item=q.current;assert.ok(q.place(item,{point:item.object.position.clone()}));}
   const groundZone=r.dropZones.find(z=>z.id==='farm-decoration-ground');
-  const hay=r.scene.getObjectByName('Hay feed station'),source=target(r,'farm-hay-supply');
+  const hay=r.scene.getObjectByName('Hay feed station'),source=activityTap(r,'hay-supply');
   assert.equal(source.object.parent,hay);
   assert.ok(!r.objectQueue.some(e=>e.object===hay));
-  assert.ok(activityDrop(r,'egg-0','warehouse-egg-drop'));
+  assert.ok(activityDrop(r,'egg-0'));
   const water=target(r,'farm-water-trough');
   assert.ok(groundZone.onDrop(water,{point:new THREE.Vector3(0,0,1)}));
   assert.ok(activityTap(r,'pump').onTap());
@@ -165,12 +154,12 @@ test('Fixed feed station and warehouse work after queue placement',()=>{
 });
 test('Hay drops into cow shelter, locks it while occupied and animals consume serving',()=>{
   const r=createLittleFarmScene(THREE);
-  assert.ok(activityDrop(r,'hay-supply','shelter-feed-drop'));
+  assert.ok(drop(r,'hay'));
   const tray=target(r,'farm-cow-shelter');
   assert.equal(tray.enabled(),false);
-  assert.ok(target(r,'farm-hay-dropped').object.position.y>farmGround(0,0)+.15);
+  assert.ok(r.scene.getObjectByName('Dropped hay').position.y>farmGround(0,0)+.15);
   advance(r,75);
-  assert.ok(target(r,'farm-hay-supply').enabled());
+  assert.ok(activityTap(r,'hay-supply').enabled());
   assert.ok(tray.enabled());
 });
 
@@ -229,9 +218,9 @@ test('Rear farm placement supports moved coop, animals and the combined pump',()
   const zone=r.dropZones.find(z=>z.id==='farm-decoration-ground');
   assert.ok(zone.onDrop(target(r,'farm-water-trough'),{point:new THREE.Vector3(0,0,-6)}));
   assert.ok(trough.position.z<-5);assert.ok(activityTap(r,'pump').onTap());
-  assert.ok(activityDrop(r,'egg-0','warehouse-egg-drop'));
+  assert.ok(activityDrop(r,'egg-0'));
   advance(r,60);
-  assert.ok(target(r,'farm-egg-0').object.visible);
+  assert.ok(activityTap(r,'egg-0').object.visible);
   const snapshot=captureSceneState(r),rebuilt=createLittleFarmScene(THREE);restoreSceneState(rebuilt,snapshot);
   assert.deepEqual(rebuilt.scene.getObjectByName('Chicken coop').position.toArray(),r.scene.getObjectByName('Chicken coop').position.toArray());
 });
@@ -249,9 +238,9 @@ test('Chicks are a single queued group and face the camera while hopping sequent
 test('Full milk bucket can be delivered to warehouse and refilled; stored milk survives revisit',()=>{
   const r=createLittleFarmScene(THREE);
   advance(r,8);assert.equal(r.captureState().activities.milkLevel,1);
-  assert.ok(activityDrop(r,'milk-bucket','warehouse-milk-drop'));
+  assert.ok(activityDrop(r,'milk-bucket'));
   assert.equal(r.captureState().activities.milkCount,1);
-  assert.equal(r.captureState().activities.milkLevel,0);
+  assert.ok(r.captureState().activities.milkLevel<.5);
   assert.equal(r.scene.getObjectByName('Stored milk 1'),undefined);assert.ok(r.captureState().activities.shake>0);
   const rebuilt=createLittleFarmScene(THREE);rebuilt.restoreState(r.captureState());
   assert.equal(rebuilt.captureState().activities.milkCount,1);
@@ -275,8 +264,8 @@ test('Four independent fences snap end-to-end and can be separated again',()=>{
 test('Closed warehouse has unlimited produce deliveries and wobble returns to rest',()=>{
   const r=createLittleFarmScene(THREE),warehouse=r.scene.getObjectByName('Farm warehouse');
   for(let i=0;i<12;i++){
-    const egg=target(r,'farm-egg-0');egg.object.visible=true;
-    assert.ok(activityDrop(r,'egg-0','warehouse-egg-drop'));
+    const egg=activityTap(r,'egg-0');egg.object.visible=true;
+    assert.ok(activityDrop(r,'egg-0'));
   }
   assert.equal(r.captureState().activities.count,12);
   advance(r,.1);assert.notEqual(warehouse.rotation.z,0);

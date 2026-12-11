@@ -7,10 +7,10 @@ import { createDragDrop } from '../core/drag-drop.js';
 test('rabbit movement, radius feeding, waiting carrot and living meadow',()=>{
   const r=createRabbitHillScene(THREE,{touch:true,signal:{aborted:false},reducedMotion:()=>false,playCue:()=>{}});
   const rabbits=r.tapTargets.filter(t=>t.id.startsWith('rabbit-'));
-  const source=r.dragTargets[1], ground=r.dropZones.find(z=>z.id==='rabbit-hill-ground');
+  const source=r.tapTargets.find(t=>t.id==='tap-rabbit-carrot-2');
   const before=rabbits.map(t=>t.object.position.clone());
-  assert.equal(ground.onDrop(source,{point:new THREE.Vector3(3,0,1)}),true);
-  for(let i=0;i<15;i++)r.update(.1);
+  assert.equal(source.onTap(),true);
+  for(let i=0;i<20;i++)r.update(.1);
   assert.ok(rabbits[2].object.position.distanceTo(before[2])>.1||rabbits[2].object.getObjectByName('Rabbit head').rotation.x>.15);
   assert.ok(rabbits[0].object.position.distanceTo(before[0])<.001);
   for(let i=0;i<100;i++)r.update(.1);
@@ -26,11 +26,9 @@ test('rabbit movement, radius feeding, waiting carrot and living meadow',()=>{
   drag.prepare(screen(grab));drag.move(end);assert.equal(drag.active,true);r.update(.1);
   drag.finish(end);r.update(.1);assert.ok(rd.object.position.x < -5);
   const pos=rd.object.position.clone();r.update(.1);assert.ok(rd.object.position.distanceTo(pos)<.001);
-  assert.equal(ground.onDrop(source,{point:new THREE.Vector3(7,0,4)}),true);
-  for(let i=0;i<15;i++)r.update(.1);
+  assert.equal(source.onTap(),true);
+  for(let i=0;i<20;i++)r.update(.1);
   assert.equal(source.object.visible,false);
-  const carrot=r.dragTargets.find(t=>t.id==='move-ground-carrot');
-  assert.equal(carrot.enabled(),true);
   const rz=r.dropZones.find(z=>z.id==='rabbit-reposition-ground');
   assert.equal(rz.onDrop(rd,{point:new THREE.Vector3(6,0,4)}),true);
   for(let i=0;i<110;i++)r.update(.1);

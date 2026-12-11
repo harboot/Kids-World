@@ -37,22 +37,16 @@ test('nature reactions are repeatable, serialized, and reset to rest',()=>{
   assert.ok(tap(restored,'mushrooms').object.getObjectsByProperty('name','Meadow mushroom').every(c=>c.scale.x===1));
   assert.ok(tap(restored,'tree-1').onTap());
 });
-test('front-right grass supply is independent of inventory and feeds both sheep on repeat drops',()=>{
+test('front-right grass supply is independent of inventory and a tap feeds the sheep one after another',()=>{
   const r=make();placed(r);
-  const source=r.dragTargets.find(t=>t.id==='meadow-grass-food'),food=r.dragTargets.find(t=>t.id==='meadow-dropped-grass'),zone=r.dropZones.find(z=>z.id==='meadow-grass-drop');
+  const source=tap(r,'grass-food'),food=r.scene.getObjectByName('Dropped meadow grass');
   assert.ok(source.object.position.x>4&&source.object.position.z>2);
   assert.equal(r.objectQueue.length,20);
-  for(const id of ['sheep','lamb']){
-    const sheep=tap(r,id).object;
-    const before=sheep.position.clone(),point=before.clone().add(new THREE.Vector3(0,0,.35));
-    assert.ok(zone.onDrop(source,{point}));
-    assert.ok(food.object.visible);
-    advance(r,.7);assert.ok(food.object.scale.x<1);
-    advance(r,2);assert.ok(!food.object.visible);assert.ok(source.enabled());
-    assert.ok(Math.abs(sheep.position.y-meadowGround(sheep.position.x,sheep.position.z))<1e-6);
+  assert.equal(r.dragTargets.some(t=>t.id.includes('grass')),false);
+  for(let i=0;i<2;i++){
+    assert.ok(source.onTap());
+    assert.ok(food.visible);assert.equal(source.enabled(),false);
+    advance(r,10);assert.ok(!food.visible);assert.ok(source.enabled());
   }
-  const sheep=tap(r,'sheep').object;
-  assert.ok(zone.onDrop(source,{point:sheep.position.clone().add(new THREE.Vector3(-2,0,0))}));
-  advance(r,5);assert.equal(food.object.visible,false);
-  r.reset();assert.equal(food.object.visible,false);
+  r.reset();assert.equal(food.visible,false);
 });

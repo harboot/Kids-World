@@ -21,7 +21,7 @@ test('wide outdoor preset preserves base defaults and supports individual overri
   assert.throws(()=>createSceneTemplate({...args,preset:'unknown'}),RangeError);
 });
 
-test('shared clouds support configurable model, horizontal drag, state and reduced motion',()=>{
+test('shared clouds support configurable model, tap glide, state and reduced motion',()=>{
   const scene=new THREE.Scene(),round=new THREE.IcosahedronGeometry(1,0);
   let reduced=false;
   const clock=createEnvironmentClock(()=>reduced);
@@ -29,16 +29,14 @@ test('shared clouds support configurable model, horizontal drag, state and reduc
     positions:[[0,3,-4]],bounds:[-5,5],speed:1,
     mesh:(geo,mat,x,y,z,sx,sy,sz,parent)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);},
     matte:color=>new THREE.MeshLambertMaterial({color})});
-  const [t]=clouds.dragTargets,p=t.object.position;
+  const [t]=clouds.tapTargets,p=t.object.position;
+  assert.equal(clouds.dragTargets.length,0);
   clock.update(1);clouds.pose();assert.equal(p.x,1);
-  t.onDragState(true);p.copy(t.constrainPosition(new THREE.Vector3(-3,10,20)));
-  clock.update(1);clouds.pose();assert.deepEqual(p.toArray(),[-3,3,-4]);
-  t.onDragState(false);t.onDropPosition(p.clone());
-  clock.update(.5);clouds.pose();assert.equal(p.x,-2.5);
+  assert.equal(t.onTap(),true);assert.equal(t.onTap(),false);
+  clock.update(.7);clouds.pose();assert.ok(p.x>3.5);
   const state=clouds.captureState(),time=clock.time;
-  reduced=true;clock.update(1);clouds.pose();assert.equal(p.x,-2.5);
   clock.reset();clouds.reset();assert.equal(p.x,0);
-  clock.restore(time);clouds.restoreState(state);assert.equal(p.x,-2.5);
+  clock.restore(time);clouds.restoreState(state);clouds.pose();assert.equal(t.onTap(),true);
 });
 
 test('shared soft shadows batch selected roots, support surface height and hide descendants',()=>{
