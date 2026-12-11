@@ -57,6 +57,13 @@ for (const { id, visibility, thumbnail, entry, directory, metadataPath } of area
     throw new Error(`Missing public thumbnail for area "${id}": ${thumbnail}`);
   }
   if (thumbnail) mandatory.add(thumbnail.slice(2));
+  for (const scene of definition.scenes ?? []) {
+    if (!scene.thumbnail) continue;
+    if (!scene.thumbnail.startsWith(directory + '/') || !sources.has(scene.thumbnail)) {
+      throw new Error(`Missing scene thumbnail for "${id}/${scene.id}": ${scene.thumbnail}`);
+    }
+    (show ? mandatory : optional).add(scene.thumbnail);
+  }
 }
 validateAreaRegistry(registry);
 

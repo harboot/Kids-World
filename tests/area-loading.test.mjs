@@ -54,6 +54,15 @@ class Element extends EventTarget {
   click() { this.dispatchEvent(new Event('click')); }
 }
 
+function pickerAreas(game) {
+  return game.querySelector('#area-list').children[0].children;
+}
+
+function pickScene(game, areaIndex, sceneIndex = 0) {
+  pickerAreas(game)[areaIndex].click();
+  game.querySelector('#area-list').children[1].children[1].children[sceneIndex].click();
+}
+
 function gameFixture(t, areas, startingArea, { online = true, preferences = new Map(), areaAliases = {} } = {}) {
   const window = new EventTarget();
   const document = new Element();
@@ -183,7 +192,7 @@ test('picker and history transitions handle failure and keep the newest destinat
   await ready;
   const select = id => {
     game.querySelector('#choose-level').click();
-    game.querySelector('#area-list').children.find(group => group.children[0].children[0].textContent === id).children[1].children[0].click();
+    pickScene(game, pickerAreas(game).findIndex(button => button.textContent === id));
   };
 
   select('broken');
@@ -368,9 +377,9 @@ test('root startup opens the public area picker without loading the last area', 
   assert.deepEqual(scenes, []);
   assert.deepEqual(f.writes, []);
   assert.ok(f.game.querySelector('#level-picker').open);
-  const cards = f.game.querySelector('#area-list').children;
-  assert.deepEqual(cards.map(group => group.children[0].children[0].textContent), ['garden', 'snow']);
-  cards[0].children[1].children[0].click();
+  const cards = pickerAreas(f.game);
+  assert.deepEqual(cards.map(button => button.textContent), ['garden', 'snow']);
+  pickScene(f.game, 0);
   await setImmediate();
   assert.deepEqual(scenes, ['garden']);
   assert.equal(f.game.dataset.home, undefined);
@@ -389,12 +398,12 @@ test('a failed first selection leaves the area menu usable', async t => {
   const broken = area('broken', async () => { throw new Error('bad import'); });
   const f = gameFixture(t, { garden, broken }, null);
   await f.ready;
-  f.game.querySelector('#area-list').children[1].children[1].children[0].click();
+  pickScene(f.game, 1);
   await setImmediate();
   assert.equal(f.game.dataset.home, 'true');
   assert.match(f.game.querySelector('#notice').textContent, /broken could not load/);
   f.game.querySelector('#start').click();
-  f.game.querySelector('#area-list').children[0].children[1].children[0].click();
+  pickScene(f.game, 0);
   await setImmediate();
   assert.equal(f.game.dataset.level, 'garden');
 });
@@ -460,7 +469,7 @@ test('the picker opens the chosen scene directly and restores scene URLs through
   const areas = { garden: areaWithScenes('garden'), home: areaWithScenes('home') };
   const f = gameFixture(t, areas, null);
   await f.ready;
-  const pick = (areaIndex, sceneIndex) => f.game.querySelector('#area-list').children[areaIndex].children[1].children[sceneIndex].click();
+  const pick = (areaIndex, sceneIndex) => pickScene(f.game, areaIndex, sceneIndex);
   const open = () => f.game.querySelector('#choose-level').click();
   pick(0, 1);
   await setImmediate();

@@ -371,14 +371,14 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     delete game.dataset.level;
     game.dataset.home = 'true';
     game.dataset.state = 'menu';
-    areaName.textContent = 'Choose scene';
+    areaName.textContent = 'Choose Area';
     document.title = 'Kids World';
     theme.content = areas[defaultArea].themeColor;
     canvas.setAttribute('aria-label', 'Kids World');
     heading.firstChild.textContent = 'Kids ';
     heading.querySelector('span').textContent = 'World';
     menuMessage.textContent = 'Choose a scene to play.';
-    startLabel.textContent = 'Choose scene';
+    startLabel.textContent = 'Choose Area';
     start.hidden = false;
     start.disabled = false;
     chooseLevel.disabled = false;
@@ -571,7 +571,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     if (levelPicker.open || transition || terminal || game.dataset.state === 'error') return;
     if (!worlds.active && game.dataset.home !== 'true') return;
     if (playing()) menu(true);
-    renderAreaList(areaList, {
+    const activeAreaButton = renderAreaList(areaList, {
       areas, currentArea: worlds.active?.id, currentScene: interactiveScenes.index,
       select(id, index) {
         if (id !== worlds.active?.id) {
@@ -584,6 +584,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       },
     });
     levelPicker.showModal();
+    activeAreaButton?.scrollIntoView?.({ block: 'nearest' });
   }
   chooseLevel.addEventListener('click', openScenePicker);
 

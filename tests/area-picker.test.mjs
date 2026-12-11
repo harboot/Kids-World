@@ -9,44 +9,47 @@ class Element extends EventTarget {
   replaceChildren(...children) { this.children = children; }
   setAttribute(name,value) { this.attributes.set(name,value); }
 }
-test('the picker groups public scenes, keeps area thumbnails and marks the current scene', () => {
+test('the picker shows public areas as text and displays scenes for the selected area', () => {
   const list = new Element();
   list.ownerDocument = { createElement: () => new Element() };
   const selected = [];
+  const garden = areas['flower-garden'];
   renderAreaList(list, {
-    areas: { ...areas, hidden: { ...areas['flower-garden'], show: false } },
+    areas: { ...areas, hidden: { ...garden, show: false } },
     currentArea: 'flower-garden', currentScene: 1,
     select: (...destination) => selected.push(destination),
   });
-  assert.equal(list.children.length, 4);
-  const [garden, home, wardrobe, town] = list.children;
-  const [gardenHeader, gardenScenes] = garden.children;
-  const [homeHeader, homeScenes] = home.children;
-  const [wardrobeHeader, wardrobeScenes] = wardrobe.children;
-  assert.equal(wardrobeHeader.children[1].textContent, 'Wardrobe & Concert');
-  assert.ok(wardrobeHeader.children[0].src.endsWith('/wardrobe-concert/wardrobe-concert.jpg'));
-  assert.deepEqual(wardrobeScenes.children.map(card => card.textContent), [
-    'Aria’s Wardrobe', 'Nova’s Wardrobe', 'Luma’s Wardrobe', 'Concert Stage',
+  const [sidebar, gallery] = list.children;
+  const [title, scenes] = gallery.children;
+  const [gardenButton, homeButton, wardrobeButton, townButton] = sidebar.children;
+  const names = () => scenes.children.map(card => card.children.at(-1).textContent);
+  const click = element => element.dispatchEvent(new Event('click'));
+
+  assert.deepEqual(sidebar.children.map(button => button.textContent), [
+    'Flower Garden', 'Home Decor', 'Wardrobe & Concert', 'Little Town',
   ]);
-  const [townHeader, townScenes] = town.children;
-  assert.equal(townHeader.children[1].textContent, 'Little Town');
-  assert.ok(townHeader.children[0].src.endsWith('/little-town/little-town.jpg'));
-  assert.deepEqual(townScenes.children.map(card => card.textContent), [
-    'Burger Shop', 'Happy Teeth', 'Beauty Salon', 'Family Massage', 'Laundry',
-  ]);
-  assert.equal(gardenHeader.children[1].textContent, 'Flower Garden');
-  assert.ok(gardenHeader.children[0].src.endsWith('/flower-garden/flower-garden.jpg'));
-  assert.equal(homeHeader.children[1].textContent, 'Home Decor');
-  assert.ok(homeHeader.children[0].src.endsWith('/home-decor/home-decor.jpg'));
-  assert.deepEqual(gardenScenes.children.map(card => card.textContent), [
-    'Rabbit Hill', 'Duck Pond', 'Windmill Meadow', 'Little Farm', 'Vegetable Garden',
-  ]);
-  assert.deepEqual(homeScenes.children.map(card => card.textContent), ['Cozy Living Room', 'Cozy Bedroom', 'Cozy Kitchen', 'Storage & Bathroom']);
-  assert.deepEqual([...gardenScenes.children, ...homeScenes.children, ...wardrobeScenes.children, ...townScenes.children].filter(
-    card => card.attributes.get('aria-current') === 'location'
-  ).map(card => card.textContent), ['Duck Pond']);
-  gardenScenes.children[1].dispatchEvent(new Event('click'));
-  homeScenes.children[1].dispatchEvent(new Event('click'));
-  wardrobeScenes.children[3].dispatchEvent(new Event('click'));
+  assert.ok(sidebar.children.every(button => button.children.length === 0));
+  assert.equal(gardenButton.attributes.get('aria-pressed'), 'true');
+  assert.equal(title.textContent, 'Flower Garden');
+  assert.deepEqual(names(), ['Rabbit Hill', 'Duck Pond', 'Windmill Meadow', 'Little Farm', 'Vegetable Garden']);
+  assert.deepEqual(scenes.children.map(card => card.children[0].src), garden.scenes.map(scene => new URL('../' + scene.thumbnail, import.meta.url).href));
+  assert.ok(scenes.children.every(card => card.children[0].src?.endsWith('.jpg')));
+  assert.equal(scenes.children[1].attributes.get('aria-current'), 'location');
+  click(scenes.children[1]);
+
+  click(homeButton);
+  assert.deepEqual(selected, [['flower-garden', 1]]);
+  assert.equal(gardenButton.attributes.get('aria-pressed'), 'false');
+  assert.equal(homeButton.attributes.get('aria-pressed'), 'true');
+  assert.equal(title.textContent, 'Home Decor');
+  assert.deepEqual(names(), ['Cozy Living Room', 'Cozy Bedroom', 'Cozy Kitchen', 'Storage & Bathroom']);
+  assert.ok(scenes.children.every(card => card.children.length === 1 && !card.attributes.has('aria-current')));
+  click(scenes.children[1]);
+
+  click(wardrobeButton);
+  assert.deepEqual(names(), ['Aria’s Wardrobe', 'Nova’s Wardrobe', 'Luma’s Wardrobe', 'Concert Stage']);
+  click(scenes.children[3]);
+  click(townButton);
+  assert.deepEqual(names(), ['Burger Shop', 'Happy Teeth', 'Beauty Salon', 'Family Massage', 'Laundry']);
   assert.deepEqual(selected, [['flower-garden', 1], ['home-decor', 1], ['wardrobe-concert', 3]]);
 });
