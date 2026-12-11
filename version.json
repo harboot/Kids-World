@@ -1,5 +1,5 @@
 {
-  "version": "be1f98330133c73b029f619ac974f01963016c707965aae24574c6e37dd0c87a",
+  "version": "b95aad49d0e6c557822ec9e8aae7271e0d29e966daceb6c8415c2bc45aad2fbc",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "622ca50c86877d7407a78ac0b2c751ce6a5b6bf0d003cb38b672b03c85eb6dee"
+      "revision": "d692b4ae789780011d5e07c5f1f6838cd17558610aa9ef7465de6154203150c8"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -619,7 +619,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/concert-performance.js",
-      "revision": "eacd29872754b8291b5c14fd8ebbb7c6bc1223e7b83f66f710aee8764066a12a"
+      "revision": "f42d2eaeef378fc24aaffcfaff3f69ed4fed354a5d4b48b8c7def9744b27c1f5"
     },
     {
       "path": "./areas/wardrobe-concert/concert-scenery.js",
@@ -635,11 +635,11 @@
     },
     {
       "path": "./areas/wardrobe-concert/dressing-performance.js",
-      "revision": "29712767cd2292c98bb089d6f098681aa8b9ceebfec6fc29bd87fe20296295d8"
+      "revision": "22a21dff99b287685b96356a638cee647787522bdc867d8415edc76b72e3e672"
     },
     {
       "path": "./areas/wardrobe-concert/dressing-room.js",
-      "revision": "478f299286dbf870aad31fe2a3079505a07c2acdb5747eb0c2f181f33cc32265"
+      "revision": "6a8ca3b41bd8ec1e5f723b090e2218da2dc8e9a176a40554673aeef03d207ecd"
     },
     {
       "path": "./areas/wardrobe-concert/index.js",
@@ -671,7 +671,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/wardrobe.js",
-      "revision": "d9a1de8cb8784f1ac404919429bf3382c8255c2e41ae1fab0fc3e171a993d144"
+      "revision": "9239cf579f84685fb1701773990d0bc5fadab8f0e13eb2bfb44c9e27099620c8"
     },
     {
       "path": "./assets/icons/icon-192.png",
@@ -800,6 +800,10 @@
     {
       "path": "./core/humanoid/materials.js",
       "revision": "61e2857b6fd078af84bd6ec0b4fbf9ff561a9b743bfc7aa8ebc986ea9f5f2732"
+    },
+    {
+      "path": "./core/humanoid/pose-smoother.js",
+      "revision": "97482e5130e8fa008366e9becf56887f8895c27fec175fbb33187a51b0dc375e"
     },
     {
       "path": "./core/humanoid/pose.js",

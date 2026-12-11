@@ -183,7 +183,7 @@ test('Aria reference room keeps all twenty-four rack targets reachable and poses
   room.update(.5);
   assert.ok(shoulder.rotation.z > rest + .2);
   room.update(.6);
-  assert.equal(shoulder.rotation.z, rest);
+  assert.ok(Math.abs(shoulder.rotation.z - rest) < .02, "pose eases back to rest");
 
   jacket.onTap();
   assert.equal(shirt.object.visible, true);
