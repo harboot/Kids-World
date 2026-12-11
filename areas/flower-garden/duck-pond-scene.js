@@ -16,6 +16,7 @@ import { addPondCharacters } from './duck-pond-characters.js';
 import { addDuckPondObjects } from './duck-pond-objects.js';
 import { createInstanceBatcher } from '../../core/objects/instance-batcher.js';
 import { buildDuckPondTerrain,pondPoint,pondRadius,POND_Z_OFFSET,POND_WIDTH_SCALE } from './duck-pond-terrain.js';
+import {createSwayTaps,createRainbowTaps,createGrowTaps,createPulseTaps} from './rabbit-hill-tap-fx.js';
 import {setupSceneLighting} from '../../core/scene-lighting.js';
 import {createSceneKit} from '../../core/scene-kit.js';
 
@@ -35,10 +36,10 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
   // Distant hills and three-sided vegetation frame all CORE photo angles.
   for(const [x,z,s,h,c] of [[-18,-23,10,7,0x98bb9f],[-6,-26,12,8,0x9bc2a6],[8,-24,11,8,0x8fb8a0],[20,-20,11,7,0x95b99e],[-25,-17,8,4,0x82b77a],[25,-17,8,5,0x81b47a],[-17,25,12,7,0x98bb9f],[0,30,13,8,0x9bc2a6],[18,24,12,7,0x95b99e]])
     mesh(round,matte(c),x,-.8,z,s,h,6);
-  const treeGeo=createMeadowTreeGeometries(THREE),shadowSpecs=[];
+  const treeGeo=createMeadowTreeGeometries(THREE),shadowSpecs=[],fixedTrees=[];
   function tree(x,z,s){
     const g=addGroup(THREE,scene,'Fixed pond-side tree',x,ground(x,z),z);
-    g.scale.setScalar(s);g.rotation.y=rand()*Math.PI*2;
+    g.scale.setScalar(s);g.rotation.y=rand()*Math.PI*2;fixedTrees.push(g);
     buildMeadowTree(g,{mesh,matte,round,...treeGeo,batchParts});
     surfacePlacement.collision.register(g,meadowTreeTrunkRadius(s));
     shadowSpecs.push({object:g,rx:1.40*s,rz:.94*s,dx:.48*s,dz:-.25*s});
@@ -148,6 +149,18 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
       spec('pond-bridge',1.15,4.05,.16,-.03),
       {...spec('pond-fisherman',.31,.42),heightAt:(x,z)=>deckY(z)+.075},
     ]});
+  // Tap-only extras: ordinary trees sway, the fence turns rainbow, flower beds and the borders bounce, the bridge shakes like an earthquake.
+  const sceneId='duck-pond',quakeCenter=bridge.position;
+  const tapFx=[
+    createSwayTaps([...fixedTrees.map((g,i)=>({id:'sway-pond-tree-'+i,object:g,amp:.04})),...[1,2].map(i=>({id:'sway-pond-movable-tree-'+i,object:byId('pond-tree-'+i),amp:.04}))],{reducedMotion,sceneId}),
+    createRainbowTaps(THREE,[{id:'rainbow-pond-fence',object:fence}],sceneId),
+    createGrowTaps([1,2].map(i=>({id:'grow-pond-flowers-'+i,object:byId('pond-flowers-'+i)})),2,sceneId),
+    createPulseTaps([{id:'bounce-pond-borders',object:flowers}],{reducedMotion,sceneId}),
+  ];
+  const bridgeTap={id:'tap-pond-bridge',sceneId,object:bridge,silent:true,onTap(){
+    if(!characters.quake())return false;
+    gameplay.scare(quakeCenter,11);objects.extras.scare(quakeCenter,11);return true;
+  }};
   const previewTap=id=>gameplay.tapTargets.find(t=>t.id===id).onTap();
   const benchTaps=['pond-bench','pond-bench-2'].map(id=>{const bench=byId(id),view=createBenchView(THREE,bench);return {id:'tap-'+id,sceneId:'duck-pond',object:bench,silent:true,onTap(){return bench.visible&&startSceneRide?.(view)===true;}};});
   return template.complete({tapGuide:true,
@@ -161,15 +174,15 @@ export function createDuckPondScene(THREE,{scene=new THREE.Scene(),reducedMotion
     dragTargets:[...objects.dragTargets,...gameplay.dragTargets,...characters.fixedTargets],dropZones:[...objects.dropZones,...gameplay.dropZones,fixedZone],
     inventory:{order:[...objects.order,...characters.fixedTargets.map(t=>t.id)],surface:placementSurface},
     // Tapping the pond shows the same bounded ripple used by future actors.
-    tapTargets:[...gameplay.tapTargets,...clouds.tapTargets,...characters.tapTargets,...objects.extras.tapTargets,...objects.sakura.tapTargets,...benchTaps,{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
+    tapTargets:[...gameplay.tapTargets,...clouds.tapTargets,...characters.tapTargets,...objects.extras.tapTargets,...objects.sakura.tapTargets,...benchTaps,bridgeTap,...tapFx.flatMap(f=>f.tapTargets),{id:'duck-pond-water',sceneId:'duck-pond',object:water.mesh,silent:true,onTap({hit}={}){
       const p=hit?.point;if(!p||!surfacePlacement.allows(p.x,p.z,'water'))return false;
       const accepted=ripples.emit(p.x,p.z);
       if(accepted)playPondSound(playCue,pondSounds.ripple,p);
       return objects.extras.onWaterTap()||accepted;
     }}],
-    update(dt){if(clock.update(dt))pose();gameplay.update(dt);characters.update(dt);objects.extras.update(dt);objects.sakura.update(dt);ripples.update(dt);shadows.update();},
-    reset(){clock.reset();clouds.reset();pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();objects.extras.reset();objects.sakura.reset();shadows.update();},
-    captureState(){return {time:clock.time,clouds:clouds.captureState(),gameplay:gameplay.captureState(),characters:characters.captureState(),extras:objects.extras.captureState(),sakura:objects.sakura.captureState()};},
-    restoreState(state){clock.restore(state.time);clouds.restoreState(state.clouds);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);objects.extras.restoreState(state.extras);objects.sakura.restoreState(state.sakura);shadows.update();},
+    update(dt){if(clock.update(dt))pose();gameplay.update(dt);characters.update(dt);objects.extras.update(dt);objects.sakura.update(dt);for(const f of tapFx)f.update(dt);ripples.update(dt);shadows.update();},
+    reset(){clock.reset();clouds.reset();pose();ripples.reset();objects.reset();gameplay.reset();characters.reset();objects.extras.reset();objects.sakura.reset();for(const f of tapFx)f.reset();shadows.update();},
+    captureState(){return {time:clock.time,clouds:clouds.captureState(),gameplay:gameplay.captureState(),characters:characters.captureState(),extras:objects.extras.captureState(),sakura:objects.sakura.captureState(),fx:tapFx.map(f=>f.captureState())};},
+    restoreState(state){clock.restore(state.time);clouds.restoreState(state.clouds);pose();ripples.setTime(state.time);if(state.gameplay)gameplay.restoreState(state.gameplay);characters.restoreState(state.characters);objects.extras.restoreState(state.extras);objects.sakura.restoreState(state.sakura);tapFx.forEach((f,i)=>f.restoreState(state.fx?.[i]));shadows.update();},
   });
 }
