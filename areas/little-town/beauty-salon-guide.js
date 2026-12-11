@@ -38,6 +38,6 @@ export function attachBeautySalonGuide(room) {
   }
 
   const marked = [visits.spill.tapTarget, ...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind === 'accessory' || ['comb-trolley', 'styling-mirror-a', 'styling-mirror-b'].includes(t.id))];
-  const guide = attachTapGuide(room, { sources, max: 2, delay: beautySalonConfig.handGuideDelay, targets: marked });
+  const guide = attachTapGuide(room, { sources, max: 2, delay: beautySalonConfig.handGuideDelay, targets: marked, exclusive: true });
   return room;
 }

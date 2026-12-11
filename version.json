@@ -1,5 +1,5 @@
 {
-  "version": "6eafe3908a2c5da07e3d363d58d9864a73a6ada725f59687a5a96193e4f81936",
+  "version": "ebee84344740c2d8929fc8c92f8b98d784bd24092807dadff96ba3d559e2f510",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "6c32f2bc18666156d164035b80449b96d96edf397132f78cad410ec5e0b11fa4"
+      "revision": "d34073939b39b2ec5f01322317c7c6d93411c6679ba111b293db98f7e3a864ef"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -359,7 +359,7 @@
     },
     {
       "path": "./areas/little-town/beauty-salon-guide.js",
-      "revision": "9f0c10b193641ce9eab0245cc8b995d537f66b6edbcde3c6f431d648d06f4f52"
+      "revision": "a4f590429e9f91f85718a58848998e8c27ff9b8183c67237da7e9ba0f7a61a20"
     },
     {
       "path": "./areas/little-town/beauty-salon-items.js",
@@ -415,7 +415,7 @@
     },
     {
       "path": "./areas/little-town/burger-shop-guide.js",
-      "revision": "2b13854c388821af74a3744b70aedfcf485273381a6414c568a95201dc450649"
+      "revision": "fdf72a07529255ff0f3cffc9df0a7381946a7d3388a983285aa7367926ccce23"
     },
     {
       "path": "./areas/little-town/burger-shop-layout.js",
@@ -479,7 +479,7 @@
     },
     {
       "path": "./areas/little-town/family-massage-guide.js",
-      "revision": "2d47974c51d29ea5cf3cffbbee262e79319c7aea41800b9b2986d800cd8ff35c"
+      "revision": "8d75b03546041b3271607d8fb7fe6154cee8366ee7235fbb401963156bf3b939"
     },
     {
       "path": "./areas/little-town/family-massage-layout.js",
@@ -543,7 +543,7 @@
     },
     {
       "path": "./areas/little-town/happy-teeth-guide.js",
-      "revision": "d1500215620c05fad1f78220bcbc498c7456dd42d3b9ced88ae58ad05ae7794c"
+      "revision": "84ae9ee672ab9576175e70e674415b9b42cc7c7fd77008ec8fb9720537e7ba61"
     },
     {
       "path": "./areas/little-town/happy-teeth-items.js",
@@ -743,7 +743,7 @@
     },
     {
       "path": "./core/hand-guide.js",
-      "revision": "1dce9db58c87cdd21bdb24a3e36630caa6f39ae5c12a0e5e31f9733a83255972"
+      "revision": "bb08c9292cb3eff1f1daf89ac36a2d0f018a7e59402a15f36c6309ff48a3db37"
     },
     {
       "path": "./core/humanoid/accessory.js",

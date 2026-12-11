@@ -41,6 +41,6 @@ export function attachHappyTeethGuide(room) {
   }
 
   const marked = [visits.spill.tapTarget, ...patientTargets, ...staffTargets, ...room.tapTargets.filter(t => t.kind || ['tooth-model', 'sticker-dispenser'].includes(t.id))];
-  const guide = attachTapGuide(room, { sources, max: 2, delay: happyTeethConfig.handGuideDelay, targets: marked });
+  const guide = attachTapGuide(room, { sources, max: 2, delay: happyTeethConfig.handGuideDelay, targets: marked, exclusive: true });
   return room;
 }

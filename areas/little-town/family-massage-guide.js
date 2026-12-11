@@ -36,6 +36,6 @@ export function attachFamilyMassageGuide(room) {
 
   const marked = [visits.spill.tapTarget, ...guestTargets, ...staffTargets, ...towelTargets,
     ...Object.values(stations).map(tap).filter(Boolean), tap('massage-chair'), tap('massage-mat-a'), tap('massage-mat-b')].filter(Boolean);
-  attachTapGuide(room, { sources, max: 2, delay: familyMassageConfig.handGuideDelay, targets: marked });
+  attachTapGuide(room, { sources, max: 2, delay: familyMassageConfig.handGuideDelay, targets: marked, exclusive: true });
   return room;
 }
