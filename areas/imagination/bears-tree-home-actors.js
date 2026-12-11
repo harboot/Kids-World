@@ -56,6 +56,24 @@ export function createYardActors(THREE, { scene, kit, ground, template, yard, re
     if (!a.path.length) { a.timer = 1; return; }
     a.pending = { action, face: face ? { x: face.x, z: face.z } : null }; a.mode = 'walk';
   }
+  // The door: Bruno walks to the front step and goes in, or comes out again. `doorOpen` tells the door to swing.
+  const brunoActor = actors[0], doorSpot = { x: 0, z: -5.6 };
+  function enterHouse(done) {
+    const a = brunoActor;
+    if (a.mode === 'inside' || a.pending?.action === 'enter' && a.mode === 'walk') return false;
+    a.path = nav.route(a, doorSpot, { dynamic: true });
+    if (!a.path.length) a.path = [{ ...doorSpot }];
+    a.pending = { action: 'enter', face: null, done }; a.mode = 'walk'; a.action = null;
+    return true;
+  }
+  function leaveHouse() {
+    const a = brunoActor;
+    if (a.mode !== 'inside') return false;
+    a.root.position.set(doorSpot.x, ground(doorSpot.x, doorSpot.z), doorSpot.z); a.root.rotation.y = Math.PI * 0 + .0; a.root.visible = true;
+    a.mode = 'idle'; a.timer = 1.2; a.doorHold = 1.2; a.action = null;
+    return true;
+  }
+  const doorOpen = () => brunoActor.doorHold > 0 || (brunoActor.mode === 'walk' && brunoActor.pending?.action === 'enter' && Math.hypot(brunoActor.root.position.x - doorSpot.x, brunoActor.root.position.z - doorSpot.z) < 1.6);
   function startAction(a, name, seconds = 2.4) { a.mode = 'act'; a.action = name; a.actionTime = 0; a.duration = seconds; a.moving = false; }
 
   function pose(a, dt) {
@@ -82,6 +100,12 @@ export function createYardActors(THREE, { scene, kit, ground, template, yard, re
   }
   function update(dt) {
     for (const a of actors) {
+      a.doorHold = Math.max(0, (a.doorHold ?? 0) - dt);
+      if (a.mode === 'inside') {
+        a.timer -= dt;
+        if (a.timer <= 0) leaveHouse();
+        continue;
+      }
       if (!a.root.visible) continue;
       if (a.mode === 'idle') { a.moving = false; a.timer -= dt; if (a.timer <= 0) choose(a); }
       else if (a.mode === 'walk') {
@@ -89,6 +113,7 @@ export function createYardActors(THREE, { scene, kit, ground, template, yard, re
           const { action, face } = a.pending ?? {};
           if (face) a.root.rotation.y = Math.atan2(face.x - a.root.position.x, face.z - a.root.position.z);
           a.moving = false;
+          if (action === 'enter') { a.root.visible = false; a.mode = 'inside'; a.timer = 3.5; a.doorHold = 1.1; a.pending.done?.(); continue; }
           if (action && action !== 'idle') startAction(a, action, 2 + rand() * 1.4); else { a.mode = 'idle'; a.timer = 1 + rand() * 2; }
         }
       } else if (a.mode === 'act') {
@@ -105,14 +130,14 @@ export function createYardActors(THREE, { scene, kit, ground, template, yard, re
     const bee = createBeeModel(THREE, { parent: scene, kit });
     return { ...bee, center: i < 2 ? 'daisy-bed' : 'beehive-' + (i - 1), angle: i * 1.7, radius: .55 + (i % 3) * .22, speed: 1.4 + (i % 4) * .25, lift: .75 + (i % 3) * .15, phase: i };
   });
-  let clock = 0;
+  let clock = 0, excited = 0;
   function updateBees(dt) {
-    clock += dt;
+    clock += dt; excited = Math.max(0, excited - dt);
     for (const b of bees) {
       const c = roots.get(b.center), at = c?.visible ? c.position : null;
       b.root.visible = !!at;
       if (!at) continue;
-      b.angle += dt * b.speed * (reducedMotion() ? .4 : 1);
+      b.angle += dt * b.speed * (reducedMotion() ? .4 : 1) * (excited > 0 ? 2.6 : 1);
       const x = at.x + Math.cos(b.angle) * b.radius, z = at.z + Math.sin(b.angle) * b.radius;
       b.root.position.set(x, ground(x, z) + b.lift + Math.sin(clock * 3 + b.phase) * .08, z);
       b.root.rotation.y = -b.angle;
@@ -126,8 +151,9 @@ export function createYardActors(THREE, { scene, kit, ground, template, yard, re
       a.path = []; startAction(a, a.id === 'bruno' ? 'wave' : 'spin', a.id === 'bruno' ? 2.2 : 1.4); return true;
     } }));
   return {
-    bruno, mimi, bees, actors, tapTargets, update, startAction,
-    reset() { actors.forEach(place); },
+    bruno, mimi, bees, actors, tapTargets, update, startAction, enterHouse, leaveHouse, doorOpen,
+    get brunoInside() { return brunoActor.mode === 'inside'; }, excite(seconds) { excited = Math.max(excited, seconds); },
+    reset() { actors.forEach(a => { a.root.visible = true; a.doorHold = 0; place(a); }); excited = 0; },
     captureState() { return {}; }, restoreState() {},
   };
 }

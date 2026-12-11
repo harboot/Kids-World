@@ -1,5 +1,5 @@
 {
-  "version": "0a5d651d41fa751bf2685c71fa8f5ac7fcb3807156e8b498b593a9ae32883620",
+  "version": "9aa44d3b757bf618f90649038711c8bff3b684235f844418089dcf6fa910f2ff",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b43cc0af79066df21926ff0d08091f305008d6f9e44f7647605690bc53c91f31"
+      "revision": "a60aae0102eec07e4b09a1faaa7d54be8340a9de993dd14d1e06bc734c9e2c20"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -371,7 +371,7 @@
     },
     {
       "path": "./areas/imagination/bears-tree-home-actors.js",
-      "revision": "b74c66f8df6abdff1ae9eabf1f4160d88e7c79f3957aee1546f3023d5dda762f"
+      "revision": "9087dd248db54a040bdc6574f985265d37597ab5fdcf5ea7472cb0d706d0a2d4"
     },
     {
       "path": "./areas/imagination/bears-tree-home-characters.js",
@@ -387,7 +387,11 @@
     },
     {
       "path": "./areas/imagination/bears-tree-home-scene.js",
-      "revision": "945d9941fdd7320bf8c732b204c4060bfd897a7d9931a4c1e1271eadab37662e"
+      "revision": "942f9bc1a49d505086f320ff883719c76849dc518279a470b4df4709878d46f7"
+    },
+    {
+      "path": "./areas/imagination/bears-tree-home-taps.js",
+      "revision": "2019d196fb7c7a54709b07b20799f2752a0b956b434f282a86f82fb15e14c974"
     },
     {
       "path": "./areas/imagination/bears-tree-home-terrain.js",
@@ -399,7 +403,7 @@
     },
     {
       "path": "./areas/imagination/index.js",
-      "revision": "69aa389f9369daf945d9e31906a0b2f8fa3b0e13184d438a12c6c2976755cb4c"
+      "revision": "93c4f7efa52c15b2796cab527c96e974628034e2f0456884a5b57418bc730937"
     },
     {
       "path": "./areas/imagination/metadata.js",
