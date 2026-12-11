@@ -1,5 +1,5 @@
 {
-  "version": "186dfefc06313d17a9981fc725259e11fd214431a511e157bcb6e776e62acead",
+  "version": "0f1866d83b71d3ebf1d6948b1fd98bf619aa450253ab4135c53679fd7a26b43a",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "407a47b018af3be68a92674f1128ff34eab5e75acc42ecaaee2f6b4055a73704"
+      "revision": "edec8d8bdc2e3d54e530ea9b9b59b839b5772d1997134b9c822f9ffbf22ced74"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -103,7 +103,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-apples.js",
-      "revision": "e8c029f3a9bf7363217de2111cbf8309dba0977c30acfd23f97b7b92daff7fcc"
+      "revision": "2c5f65cf62e2c4952e17a03434c7d87d1818a526f2dc0e0be68e561c847872ab"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-carrots.js",
@@ -111,7 +111,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-decor.js",
-      "revision": "53a21a41cb4de42960a03e91a9975add9dcf04a97063c93aebee4d4741189eda"
+      "revision": "ad7fe646295b346fcf4997effdc85f3a618bc14b57abffa003906f15c66370d2"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-hive.js",
@@ -119,7 +119,7 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-life.js",
-      "revision": "de6253c4696f02688f6a4abd7d80579c8c517f5364805077eb0bd5c8afb835e7"
+      "revision": "9aa0bdd7f87569b893b2b95c1b06039666e1539b25e22b2673eed87187383b6c"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-play-props.js",
@@ -131,7 +131,11 @@
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-scene.js",
-      "revision": "8b32471b8dcaec8ecee3b75a801771e4df5cae7f1e6462a41019853644e2cc72"
+      "revision": "59c792df884184e37a601646d78e58fb78a668bba5b6d4fe67d33905766b32f8"
+    },
+    {
+      "path": "./areas/flower-garden/rabbit-hill-tap-fx.js",
+      "revision": "7d9a7020f81c347766c3ba97a9d42ccea0e028583ea52ab74fa2b98c4e95756f"
     },
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
