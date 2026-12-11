@@ -4,7 +4,7 @@ import { ironTableId } from './laundry-flow.js';
 
 // Hand guide of the Laundry (core/hand-guide.js). The game is tap-only. The hand taps the next target, the same thing the
 // picture bubble marks (gameplay targets only):
-//   a customer with dirty clothes -> that customer      clothes in a washer or a dryer -> that machine
+//   a seated customer, once a washer is free -> that customer      clothes in a washer or a dryer -> that machine
 //   clothes on the iron table -> the iron table
 // At most two hands at once. It only marks targets (guideRepeat); it never changes gameplay.
 export function attachLaundryGuide(room) {
@@ -23,7 +23,7 @@ export function attachLaundryGuide(room) {
       else if (entry.state === 'dry-ready') add(tap(entry.dryer));
       else if (entry.state === 'iron-ready') add(tap(ironTableId));
     }
-    for (const entry of live) if (entry.state === 'dirty') add(guestTargets[guests.indexOf(entry.guest)]);
+    for (const entry of live) if (entry.state === 'queue' && flow.hasFreeWasher) add(guestTargets[guests.indexOf(entry.guest)]);
     return found.slice(0, 2);
   }
 
