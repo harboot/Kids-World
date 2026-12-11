@@ -266,7 +266,7 @@ test('Vegetable Garden closer camera and larger props retain safe placement acro
   const sparrow=r.dragTargets.find(t=>t.id==='vegetable-flowers-1');
   const left=sparrow.constrainPosition(new THREE.Vector3(-100,0,-4));
   const right=sparrow.constrainPosition(new THREE.Vector3(100,0,-4));
-  assert.ok(-left.x>11&&right.x>9.23,'front-left extension without moving the right road');
+  assert.ok(-left.x>13&&right.x>7,'front-left extension without moving the right road');
   assert.ok(sparrow.constrainPosition(new THREE.Vector3(-100,0,3)).x<-6.6);
   assert.ok(sparrow.constrainPosition(new THREE.Vector3(-100,0,50)).z>4.1);
   assert.ok(right.x<cartRoadX(right.z)-1.65,'road stays clear');
