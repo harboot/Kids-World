@@ -117,3 +117,22 @@ export function createPicnicLift(group,items,{playCue,hold=3,rise=2.4,gravity=16
     const drop=rise+hold+.37;if(before<drop&&was>=drop)playCue?.([[52,{wave:'noise',duration:.12,level:.12}],[45,{duration:.14,level:.1,endPitch:40},.02]]);};
   return collect([e]);
 }
+
+// Hop: a small eased bounce (two hops, shrinking) for rocks and similar props that stay put.
+export function createHopTaps(list,{reducedMotion,duration=.9,height=.35,sceneId='rabbit-hill'}={}){
+  return collect(list.map(({id,object,height:h=height})=>{
+    const y0=object.position.y;
+    return oneShot(id,object,duration,t=>{
+      const u=Math.min(1,t/duration);
+      object.position.y=y0+(t?h*(reducedMotion?.()?.4:1)*Math.abs(Math.sin(Math.PI*2*u))*(1-u):0);
+    },{silent:false,sceneId});
+  }));
+}
+
+// Wave: the water surface wobbles wider and its highlights slide sideways, then it settles.
+export function createWaveTaps(list,{reducedMotion,duration=1.8,sceneId='rabbit-hill'}={}){
+  return collect(list.map(({id,object,water,glints})=>oneShot(id,object,duration,t=>{
+    const u=Math.min(1,t/duration),env=t?Math.sin(Math.PI*u)*(reducedMotion?.()?.4:1):0;
+    glints.position.x=.7*env*Math.sin(t*7);water.scale.z=1+.3*env*Math.sin(t*9);
+  },{silent:false,sceneId})));
+}
