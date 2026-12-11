@@ -6,7 +6,6 @@ export const staffPosts = [
   { name: 'Therapist A', furniture: 'massage-mat-a', job: 'therapist', sides: ['x+', 'x-', 'back', 'front'] },
   { name: 'Therapist B', furniture: 'massage-mat-b', job: 'therapist', sides: ['x-', 'x+', 'back', 'front'] },
   { name: 'Tea Server', furniture: 'tea-counter', job: 'server', sides: ['back', 'front'] },
-  { name: 'Greeter', furniture: 'reception-desk', job: 'greeter', sides: ['back', 'front'], faceOut: true },
 ];
 
 // Local spots on one side of a footprint ({ halfX, halfZ }), 0.5 m from the edge.

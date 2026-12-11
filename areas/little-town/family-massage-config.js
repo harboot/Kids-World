@@ -18,11 +18,12 @@ export const familyMassageConfig = {
   leaveCooldown: [10, 20],    // a family that left waits this long before coming again
   shoeSeconds: 1.2,           // shoes fly to the shelf and slippers go on
   towelSeconds: 2.6,          // the warm towel flies onto each lying guest
-  steamSeconds: 4,            // a child soaks the feet in the steaming foot bath
+  steamSeconds: 5,            // a child soaks the feet in the steaming foot bath
   massageSeconds: 3.4,        // each of shoulder, back and feet
-  stoneSeconds: 4,            // hot stones on the backs of the adults
-  teaSeconds: 6,              // the cups arrive and everybody drinks
-  cupSeconds: 1.3,            // flight time of a tea cup from the counter to a guest
+  stoneSeconds: 2.4,          // the hot stones fly into the foot bath
+  teaSeconds: 4,              // the guest stands at the tea table and drinks
+  cupSeconds: 1.1,            // flight time of a tea cup from the table to the guest's mouth
+  refillSeconds: 1.2,         // the server pours and the empty cups fill again
   benchSeconds: .9,           // the guests sit down on the bench
   maxBubbles: 4,              // picture bubbles at once
 };

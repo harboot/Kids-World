@@ -1,26 +1,30 @@
-// Rules of the Family Massage visit, independent of THREE and of any scene: which family is inside and which step comes
-// next. The scene drives people, props and bubbles from the events below (the same split as happy-teeth-flow.js).
+// Rules of the Family Massage visit, independent of THREE and of any scene: which family is inside, which member is
+// served and which step comes next. The scene drives people, props and bubbles from the events below (the same split as
+// happy-teeth-flow.js).
 //
 // Made for ages 3-4: no score, money, penalty or timer on the child. The only clocks are the random gap between
 // families and the short animations; every request waits as long as needed. Nobody pays here: the tea is the reward.
 //
-// One visit is a whole family (2-3 people) and only ONE family is inside at a time:
-//   arrive({family, needs}) 'entering' -> atShelf(id) 'shoes' (tap the shoe shelf) -> 'unshoeing' for `shoeSeconds`
-//   -> 'to-bench' -> seated(id) 'waiting' (tap a family member or a therapist) -> call(id, needs) 'settling'
-//   (adults lie on the mats, a child sits at the foot bath or in the massage chair) -> placed(id)
-//   -> the steps below, each one asked with a bubble and started by tap(id), then it runs for its own seconds:
-//        'towel' (only with a mat guest)  'steam' (only with a foot bath child)  'shoulder'  'back'  'feet'
-//        'stones' (only with an adult on a mat)
-//   -> 'rising' (everybody gets up and goes to the tea table) -> risen(id) -> 'tea' (tap; the cups arrive and all drink)
-//   -> 'leaving' (shoes back on, wave, out of the door) -> gone(id).
-// `needs` = {towel, steam, stones} says which optional steps this family takes (the scene knows the furniture).
-// Events (subscribe): {type: 'bubble' | 'shoes' | 'bench' | 'call' | 'start' | 'end' | 'rise' | 'leave' | 'gone', visit, step?}
+// ONE family (2-3 people) is inside at a time and it is served ONE PERSON at a time:
+//   arrive({family}) 'entering' -> atShelf(id) 'shoes' (tap the shoe shelf) -> 'unshoeing' for `shoeSeconds`
+//   -> 'to-bench' -> seated(id) 'waiting' (tap a person on the bench) -> call(id, kind, prep) 'settling'
+//   (kind 'mat': an adult lies on a mat; kind 'bath': a child sits at the foot bath) -> placed(id)
+//   -> kind 'mat':  'towel' (tap the towel shelf; the towel flies to the mat) then 'shoulder' 'back' 'feet' on their own
+//      kind 'bath': 'stones' (tap the hot stones; they fly into the foot bath) then 'steam' on their own
+//      (`prep` false skips the towel / stones tap when that furniture is missing)
+//   -> 'rising' (the person gets up and walks to the tea table) -> risen(id) -> 'tea' (stands there; sip(id) once a cup is
+//   full, the scene refills empty cups when the table is tapped) -> the person leaves ('done') -> 'waiting' again for the
+//   next person of the family, or 'finished' after the last one -> gone(id).
+// Events (subscribe): {type: 'bubble' | 'shoes' | 'bench' | 'call' | 'start' | 'end' | 'rise' | 'done' | 'leave' | 'gone', visit, step?}
 const between = (random, [min, max]) => min + (max - min) * random();
-export const massageSteps = ['towel', 'steam', 'shoulder', 'back', 'feet', 'stones'];
+export const massageSteps = ['towel', 'shoulder', 'back', 'feet', 'stones', 'steam'];
+// The step that runs on its own after the given one (a tap step is followed by the running steps).
+const chain = { towel: 'shoulder', shoulder: 'back', back: 'feet', stones: 'steam' };
+const tapSteps = ['towel', 'stones'];
 
 export function createMassageFlow({
   gap = [8, 16], firstGap = [3, 3], shoeSeconds = 1.2,
-  seconds = { towel: 2.6, steam: 4, shoulder: 3.4, back: 3.4, feet: 3.4, stones: 4, tea: 6 }, random = Math.random,
+  seconds = { towel: 2.6, shoulder: 3.4, back: 3.4, feet: 3.4, stones: 2.4, steam: 5, tea: 4 }, random = Math.random,
 } = {}) {
   const visits = new Map();
   const listeners = new Set();
@@ -28,12 +32,17 @@ export function createMassageFlow({
   let countdown = between(random, firstGap), serial = 0, completed = 0;
   const find = id => visits.get(id) ?? null;
   const setState = (visit, state) => { visit.state = state; visit.busy = 0; emit({ type: 'bubble', visit }); };
-  const stepsOf = visit => massageSteps.filter(step => !['towel', 'steam', 'stones'].includes(step) || visit.needs[step]);
-  function nextStep(visit, from = null) {
-    const list = stepsOf(visit);
-    const next = from === null ? list[0] : list[list.indexOf(from) + 1];
-    if (next) setState(visit, next);
-    else { setState(visit, 'rising'); emit({ type: 'rise', visit }); }
+  // A step that runs for its own seconds (a tap step after the tap, the others at once).
+  function run(visit, step) {
+    visit.state = step;
+    visit.busy = visit.seconds = seconds[step];
+    emit({ type: 'bubble', visit });
+    emit({ type: 'start', visit, step });
+  }
+  function finishMember(visit) {
+    visit.served++;
+    emit({ type: 'done', visit, last: visit.served >= visit.count });
+    setState(visit, visit.served >= visit.count ? 'finished' : 'waiting');
   }
 
   const api = {
@@ -46,9 +55,9 @@ export function createMassageFlow({
     restart() { countdown = between(random, firstGap); },
 
     // A family is on the way in.
-    arrive({ family }) {
+    arrive({ family, count = family?.length || 1 }) {
       if (visits.size) return null;
-      const visit = { id: ++serial, family, needs: { towel: false, steam: false, stones: false }, state: 'entering', busy: 0, seconds: 0 };
+      const visit = { id: ++serial, family, count, served: 0, kind: null, prep: true, state: 'entering', busy: 0, seconds: 0 };
       visits.set(visit.id, visit);
       countdown = between(random, gap);
       return visit;
@@ -76,36 +85,53 @@ export function createMassageFlow({
       setState(visit, 'waiting');
       return true;
     },
-    // Tap on a family member or a therapist: the family goes to the mats (needs = the optional steps to take).
-    call(id, needs = {}) {
+    // Tap on a person of the family: that person goes to a mat ('mat') or to the foot bath ('bath').
+    call(id, kind, prep = true) {
       const visit = find(id);
-      if (visit?.state !== 'waiting') return false;
-      visit.needs = { towel: !!needs.towel, steam: !!needs.steam, stones: !!needs.stones };
+      if (visit?.state !== 'waiting' || !['mat', 'bath'].includes(kind)) return false;
+      visit.kind = kind;
+      visit.prep = !!prep;
       setState(visit, 'settling');
       emit({ type: 'call', visit });
       return true;
     },
-    // Everybody lies, sits or soaks at their place.
+    // The person lies or sits at the place.
     placed(id) {
       const visit = find(id);
       if (visit?.state !== 'settling') return false;
-      nextStep(visit);
+      const first = visit.kind === 'mat' ? 'towel' : 'stones';
+      if (visit.prep) setState(visit, first);
+      else run(visit, chain[first]);
       return true;
     },
-    // Tap on what the bubble shows (shelf, foot bath, therapist, tray): the step runs for its own seconds.
+    // Tap on the towel shelf or the hot stones (whichever the bubble shows): it flies, then the massage or the soak runs.
     tap(id, step) {
       const visit = find(id);
-      if (!visit || visit.state !== step || visit.busy > 0 || !seconds[step]) return false;
-      visit.busy = visit.seconds = seconds[step];
-      emit({ type: 'bubble', visit });
-      emit({ type: 'start', visit, step });
+      if (!visit || visit.state !== step || visit.busy > 0 || !tapSteps.includes(step)) return false;
+      run(visit, step);
       return true;
     },
-    // Everybody sits at the tea table.
+    // The person stands at the tea table.
     risen(id) {
       const visit = find(id);
       if (visit?.state !== 'rising') return false;
       setState(visit, 'tea');
+      return true;
+    },
+    // A cup is full: the person drinks.
+    sip(id) {
+      const visit = find(id);
+      if (visit?.state !== 'tea' || visit.busy > 0) return false;
+      visit.busy = visit.seconds = seconds.tea;
+      emit({ type: 'bubble', visit });
+      emit({ type: 'start', visit, step: 'tea' });
+      return true;
+    },
+    // There is no tea table: the person leaves without tea.
+    skipTea(id) {
+      const visit = find(id);
+      if (visit?.state !== 'tea' || visit.busy > 0) return false;
+      finishMember(visit);
       return true;
     },
     // The visit has to end now (a place was moved away).
@@ -132,9 +158,14 @@ export function createMassageFlow({
         visit.busy -= dt;
         if (visit.busy > 0) continue;
         visit.busy = 0;
-        if (visit.state === 'unshoeing') { setState(visit, 'to-bench'); emit({ type: 'bench', visit }); }
-        else if (visit.state === 'tea') { emit({ type: 'end', visit, step: 'tea' }); setState(visit, 'leaving'); emit({ type: 'leave', visit }); }
-        else { const step = visit.state; emit({ type: 'end', visit, step }); nextStep(visit, step); }
+        const step = visit.state;
+        if (step === 'unshoeing') { setState(visit, 'to-bench'); emit({ type: 'bench', visit }); }
+        else if (step === 'tea') { emit({ type: 'end', visit, step }); finishMember(visit); }
+        else {
+          emit({ type: 'end', visit, step });
+          if (chain[step]) run(visit, chain[step]);
+          else { setState(visit, 'rising'); emit({ type: 'rise', visit }); }
+        }
       }
     },
     reset() { visits.clear(); countdown = between(random, firstGap); },
