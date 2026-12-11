@@ -72,14 +72,14 @@ export function createMassageModels(THREE, kit) {
     box(root, gold, [0.5, 0.05, 0.02], [0, 0.6, 0.35]);
   }
 
-  // Waiting bench: a long low black bench with three zabuton to sit on and a slatted back.
+  // Waiting bench: a short low black bench with two zabuton to sit on and a slatted back (two of them stand in the room).
   function waitingBench(root) {
-    for (const x of [-0.9, 0.9]) for (const z of [-0.2, 0.2]) box(root, black, [0.07, 0.4, 0.07], [x, 0.2, z]);
-    box(root, lacquer, [2.0, 0.08, 0.6], [0, 0.42, 0]);
-    box(root, black, [2.0, 0.07, 0.07], [0, 0.78, -0.27]);
-    for (const x of [-0.9, 0.9]) box(root, black, [0.07, 0.4, 0.07], [x, 0.62, -0.27]);
-    for (const x of [-0.55, -0.18, 0.18, 0.55]) box(root, black, [0.05, 0.28, 0.04], [x, 0.62, -0.27]);
-    [-0.65, 0, 0.65].forEach((x, i) => zabuton(root, [x, 0.46, 0.02], i === 1 ? redLight : red));
+    for (const x of [-0.6, 0.6]) for (const z of [-0.2, 0.2]) box(root, black, [0.07, 0.4, 0.07], [x, 0.2, z]);
+    box(root, lacquer, [1.4, 0.08, 0.6], [0, 0.42, 0]);
+    box(root, black, [1.4, 0.07, 0.07], [0, 0.78, -0.27]);
+    for (const x of [-0.6, 0.6]) box(root, black, [0.07, 0.4, 0.07], [x, 0.62, -0.27]);
+    for (const x of [-0.35, 0, 0.35]) box(root, black, [0.05, 0.28, 0.04], [x, 0.62, -0.27]);
+    [-0.35, 0.35].forEach((x, i) => zabuton(root, [x, 0.46, 0.02], i ? redLight : red));
   }
 
   // The genkan shoe shelf: a low black cabinet with open slats and slippers and sandals in rows.
@@ -101,35 +101,24 @@ export function createMassageModels(THREE, kit) {
     hitBox(root, [1.24, 0.95, 0.54], [0, 0.47, 0]);
   }
 
-  // Chabudai: a low round black table with a red rim; guests stand around it and the cups are separate props.
+  // Long tea table: a low black table with a red top and gold stripe. A cream teapot with a spout, a handle and a lid
+  // and a plate of sweets stand at the back, the three cups (separate props of the visit) in a row at the front. The tea
+  // server stands behind it and the guests stand in front.
   function teaTable(root) {
-    disc(root, black, [0.9, 0.06, 0.9], [0, 0.42, 0]);
-    disc(root, red, [0.94, 0.03, 0.94], [0, 0.45, 0]);
-    disc(root, lacquer, [0.12, 0.4, 0.12], [0, 0.2, 0]);
-    disc(root, black, [0.5, 0.05, 0.5], [0, 0.025, 0]);
-    disc(root, gold, [0.18, 0.04, 0.18], [0, 0.5, -0.05]);
-    hitBox(root, [1.9, 0.7, 1.9], [0, 0.35, 0]);   // the three cups are separate props of the visit (family-massage-visits.js)
-  }
-
-  // Tea counter: a low black counter with a red top, a kettle, a teapot, five big cups and a plate of sweets.
-  function teaCounter(root) {
-    box(root, black, [1.4, 0.7, 0.6], [0, 0.35, 0]);
-    box(root, red, [1.46, 0.07, 0.66], [0, 0.735, 0]);
-    box(root, gold, [1.3, 0.03, 0.04], [0, 0.55, 0.305]);
-    box(root, lacquer, [0.64, 0.4, 0.03], [-0.34, 0.33, 0.31]);
-    box(root, lacquer, [0.64, 0.4, 0.03], [0.34, 0.33, 0.31]);
-    box(root, gold, [0.05, 0.1, 0.03], [-0.04, 0.36, 0.33]);
-    box(root, gold, [0.05, 0.1, 0.03], [0.04, 0.36, 0.33]);
-    ball(root, stoneDark, [0.3, 0.26, 0.3], [-0.5, 0.9, 0]);
-    box(root, black, [0.05, 0.05, 0.2], [-0.5, 1.08, 0]).rotation.y = 0.4;
-    ball(root, cream, [0.26, 0.22, 0.26], [-0.05, 0.9, -0.05]);
-    box(root, cream, [0.05, 0.14, 0.14], [0.14, 0.92, -0.05]);
-    box(root, gold, [0.06, 0.05, 0.06], [-0.05, 1.03, -0.05]);
-    for (let i = 0; i < 5; i++) {
-      disc(root, white, [0.15, 0.1, 0.15], [0.12 + i * 0.1 * 0 + (i % 3) * 0.2, 0.82, 0.18 - Math.floor(i / 3) * 0.2]);
+    box(root, black, [2.5, 0.7, 0.7], [0, 0.35, 0]);
+    box(root, red, [2.6, 0.07, 0.78], [0, 0.735, 0]);
+    box(root, gold, [2.4, 0.03, 0.04], [0, 0.55, 0.355]);
+    for (const x of [-0.62, 0.62]) {
+      box(root, lacquer, [1.1, 0.4, 0.03], [x, 0.33, 0.36]);
+      box(root, gold, [0.05, 0.1, 0.03], [x + (x < 0 ? 0.45 : -0.45), 0.36, 0.38]);
     }
-    disc(root, black, [0.34, 0.03, 0.34], [0.52, 0.795, 0.05]);
-    for (const [x, z, color] of [[0.46, 0.0, pink], [0.58, 0.1, white], [0.5, 0.12, 0x9ac27a]]) ball(root, color, [0.1, 0.07, 0.1], [x, 0.84, z]);
+    ball(root, cream, [0.3, 0.26, 0.3], [-0.85, 0.92, -0.18]);
+    box(root, cream, [0.05, 0.06, 0.16], [-0.67, 0.96, -0.18]).rotation.y = 0.3;
+    box(root, cream, [0.04, 0.16, 0.1], [-1.03, 0.94, -0.18]);
+    ball(root, gold, [0.07, 0.06, 0.07], [-0.85, 1.07, -0.18]);
+    disc(root, black, [0.4, 0.03, 0.4], [0.9, 0.765, -0.12]);
+    for (const [x, z, color] of [[0.82, -0.12, pink], [0.96, -0.06, white], [0.9, -0.2, 0x9ac27a]]) ball(root, color, [0.12, 0.08, 0.12], [x, 0.82, z]);
+    hitBox(root, [2.6, 1.0, 0.8], [0, 0.5, 0]);
   }
 
   // Towel shelf: an open black shelf with rolled towels, folded stacks and a basket of soaps.
@@ -265,6 +254,6 @@ export function createMassageModels(THREE, kit) {
     });
   }
 
-  return { box, disc, ball, zabuton, towelRoll, massageMat, massageChair, waitingBench, shoeShelf, teaTable, teaCounter, towelShelf,
+  return { box, disc, ball, zabuton, towelRoll, massageMat, massageChair, waitingBench, shoeShelf, teaTable, towelShelf,
     hotStoneTray, footBath, andonLamp, byobu, bonsai, zenGarden, ikebana, bamboo };
 }
