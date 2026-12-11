@@ -8,10 +8,10 @@ export const metadata = {
   themeColor: '#e9eedc',
   sceneCount: 5,
   scenes: [
-    { id: 'rabbit-hill', title: 'Rabbit Hill' },
-    { id: 'duck-pond', title: 'Duck Pond' },
-    { id: 'windmill-meadow', title: 'Windmill Meadow' },
-    { id: 'little-farm', title: 'Little Farm' },
-    { id: 'vegetable-garden', title: 'Vegetable Garden' },
+    { id: 'rabbit-hill', title: 'Rabbit Hill', thumbnail: 'areas/flower-garden/thumbnails/rabbit-hill.jpg' },
+    { id: 'duck-pond', title: 'Duck Pond', thumbnail: 'areas/flower-garden/thumbnails/duck-pond.jpg' },
+    { id: 'windmill-meadow', title: 'Windmill Meadow', thumbnail: 'areas/flower-garden/thumbnails/windmill-meadow.jpg' },
+    { id: 'little-farm', title: 'Little Farm', thumbnail: 'areas/flower-garden/thumbnails/little-farm.jpg' },
+    { id: 'vegetable-garden', title: 'Vegetable Garden', thumbnail: 'areas/flower-garden/thumbnails/vegetable-garden.jpg' },
   ],
 };

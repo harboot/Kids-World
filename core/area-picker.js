@@ -1,44 +1,67 @@
 import { isPublicArea } from './area-registry.js';
 
+// The release generator includes scene thumbnails declared in area metadata.
+const pickerModuleURL = import.meta.url;
+
 export function renderAreaList(list, { areas, currentArea, currentScene, select }) {
   const document = list.ownerDocument;
-  const groups = [];
-  for (const [id, area] of Object.entries(areas)) {
-    if (!isPublicArea(areas, id)) continue;
-    const group = document.createElement('section');
-    group.className = 'area-group';
-    group.setAttribute('aria-labelledby', 'picker-area-' + id);
+  const entries = Object.entries(areas).filter(([id]) => isPublicArea(areas, id));
+  const sidebar = document.createElement('div');
+  sidebar.className = 'area-sidebar';
+  sidebar.setAttribute('role', 'group');
+  sidebar.setAttribute('aria-label', 'Areas');
 
-    const header = document.createElement('header');
-    header.className = 'area-group-header';
-    if (area.thumbnail) {
-      const image = document.createElement('img');
-      image.src = area.thumbnail;
-      image.alt = '';
-      image.width = 640;
-      image.height = 360;
-      image.decoding = 'async';
-      header.append(image);
-    }
-    const title = document.createElement('h3');
-    title.id = 'picker-area-' + id;
+  const gallery = document.createElement('section');
+  gallery.className = 'scene-gallery';
+  gallery.setAttribute('aria-labelledby', 'picker-area-title');
+  const title = document.createElement('h3');
+  title.id = 'picker-area-title';
+  const scenes = document.createElement('div');
+  scenes.className = 'scene-list';
+  gallery.append(title, scenes);
+
+  const buttons = new Map();
+  function showArea(id, area) {
+    for (const [key, button] of buttons) button.setAttribute('aria-pressed', String(key === id));
     title.textContent = area.title;
-    header.append(title);
-
-    const scenes = document.createElement('div');
-    scenes.className = 'scene-list';
+    const cards = [];
     for (let index = 0; index < area.sceneCount; index++) {
+      const scene = area.scenes?.[index];
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'scene-card';
-      card.textContent = area.scenes?.[index].title ?? `Scene ${index + 1}`;
+      if (scene?.thumbnail) {
+        const image = document.createElement('img');
+        image.src = new URL('../' + scene.thumbnail, pickerModuleURL).href;
+        image.alt = '';
+        image.width = 480;
+        image.height = 270;
+        image.decoding = 'async';
+        image.loading = 'lazy';
+        card.append(image);
+      }
+      const label = document.createElement('span');
+      label.textContent = scene?.title ?? `Scene ${index + 1}`;
+      card.append(label);
       if (id === currentArea && index === currentScene) card.setAttribute('aria-current', 'location');
       card.addEventListener('click', () => select(id, index));
-      scenes.append(card);
+      cards.push(card);
     }
-
-    group.append(header, scenes);
-    groups.push(group);
+    scenes.replaceChildren(...cards);
+    gallery.scrollTop = 0;
   }
-  list.replaceChildren(...groups);
+
+  for (const [id, area] of entries) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'area-button';
+    button.textContent = area.title;
+    button.addEventListener('click', () => showArea(id, area));
+    buttons.set(id, button);
+    sidebar.append(button);
+  }
+  const initial = entries.find(([id]) => id === currentArea) ?? entries[0];
+  if (initial) showArea(...initial);
+  list.replaceChildren(sidebar, gallery);
+  return buttons.get(initial?.[0]);
 }

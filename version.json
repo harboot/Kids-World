@@ -1,13 +1,13 @@
 {
-  "version": "9035c6c5c20b275ed48bfb7ca548d024efdd9bb0046f5d9f44c0ac87e9a06f78",
+  "version": "924c295190ff25ea8d93ce7f4122d7a0070db1c6142405060b67c1fb1c68349e",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "795b78b27d453233e0be3912dcc619a3bed09fdd6b3733acef8ed8ff67f702d1"
+      "revision": "bfc5557144547739500476d937107c354e03899b6d8a6c7a95bb988a4b2d1ea7"
     },
     {
       "path": "./area-stats.json",
-      "revision": "315dc0af6869b9fecd0a69770e96a7c9d70904fa1cc84d77ec0e5a169d95b933"
+      "revision": "5bdab3d064095ba60b7a23a313252da7a1977321ce115260b7164ab604501df9"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -95,7 +95,7 @@
     },
     {
       "path": "./areas/flower-garden/metadata.js",
-      "revision": "1af0b116eeaecee126fdd218cf0771e7fbd3261b11dc8eb19d508404a3962715"
+      "revision": "e2492dd52d1d4cdc6227d2ca261da47a87f559b03da5fa9dd4da83f35f3113c4"
     },
     {
       "path": "./areas/flower-garden/music.js",
@@ -140,6 +140,26 @@
     {
       "path": "./areas/flower-garden/rabbit-hill-terrain.js",
       "revision": "69eba855674027aaf982cca39ddc830a760b9306cad413c4a3de59819cace643"
+    },
+    {
+      "path": "./areas/flower-garden/thumbnails/duck-pond.jpg",
+      "revision": "9de2aaa39f5c232158b2ce9a79a4e53ca5965c44efa74bc9665c10c0c837ef7d"
+    },
+    {
+      "path": "./areas/flower-garden/thumbnails/little-farm.jpg",
+      "revision": "f7defe081f318cbb51961d0e8dff7c8ef4c5601735c2796fc4f2bfe1a8ab72a7"
+    },
+    {
+      "path": "./areas/flower-garden/thumbnails/rabbit-hill.jpg",
+      "revision": "30e96d842775e2d23542a8971427cd161a99226de3f6becaadb2fb4c56520a25"
+    },
+    {
+      "path": "./areas/flower-garden/thumbnails/vegetable-garden.jpg",
+      "revision": "3d6df8484563a19e4bf79242b337030298c0607adbc0f90fc065aef597630276"
+    },
+    {
+      "path": "./areas/flower-garden/thumbnails/windmill-meadow.jpg",
+      "revision": "a1aa7ee46f6d2792dae45a51e18552f79ff859425dc036ae126c35b45a860639"
     },
     {
       "path": "./areas/flower-garden/vegetable-garden-actions.js",
@@ -771,7 +791,7 @@
     },
     {
       "path": "./core/area-picker.js",
-      "revision": "32f019f648756231182db5afcb1bd882cb7d8a783e6cc995396929480c0c13c6"
+      "revision": "a164840a8c89fa749af8bb8cf23b280901ae555d4f9ca4a9be380d679ef44ae0"
     },
     {
       "path": "./core/area-registry.js",
@@ -803,7 +823,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "07006d2235876dcb073028eff7d85b322427db2f8990284cd7b454c5244fc781"
+      "revision": "ef19c0e4d605f72e9bd6d3e5a530b45d645f100f1b56fea42e3f08d66802a8e4"
     },
     {
       "path": "./core/geometry.js",
@@ -1211,7 +1231,7 @@
     },
     {
       "path": "./index.html",
-      "revision": "4d8942a3f8b1c7683d6377f48044ad0d279f7f018b78d850bbf2a604640b6553"
+      "revision": "8e49ee644fbc3ccbb8f1e843edacf9478e6e9551a4680f5a514342c1230ac436"
     },
     {
       "path": "./manifest.webmanifest",
@@ -1247,7 +1267,7 @@
     },
     {
       "path": "./style.css",
-      "revision": "0638a9f9745c5d44b5424b201aa067c48bcdfd31025350d55bc1811cc9ea6a89"
+      "revision": "1a07fcdca34fc927d42abaaafa0819ed546d043243420e82a69021239aefd0f5"
     },
     {
       "path": "./vendor/three.LICENSE",

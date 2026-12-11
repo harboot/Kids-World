@@ -15,23 +15,28 @@ export const areaMetadata = {
     "scenes": [
       {
         "id": "rabbit-hill",
-        "title": "Rabbit Hill"
+        "title": "Rabbit Hill",
+        "thumbnail": "areas/flower-garden/thumbnails/rabbit-hill.jpg"
       },
       {
         "id": "duck-pond",
-        "title": "Duck Pond"
+        "title": "Duck Pond",
+        "thumbnail": "areas/flower-garden/thumbnails/duck-pond.jpg"
       },
       {
         "id": "windmill-meadow",
-        "title": "Windmill Meadow"
+        "title": "Windmill Meadow",
+        "thumbnail": "areas/flower-garden/thumbnails/windmill-meadow.jpg"
       },
       {
         "id": "little-farm",
-        "title": "Little Farm"
+        "title": "Little Farm",
+        "thumbnail": "areas/flower-garden/thumbnails/little-farm.jpg"
       },
       {
         "id": "vegetable-garden",
-        "title": "Vegetable Garden"
+        "title": "Vegetable Garden",
+        "thumbnail": "areas/flower-garden/thumbnails/vegetable-garden.jpg"
       }
     ]
   },
