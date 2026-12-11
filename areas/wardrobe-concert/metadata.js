@@ -8,9 +8,9 @@ export const metadata = {
   themeColor: '#e8def8',
   sceneCount: 4,
   scenes: [
-    { id: 'aria-wardrobe', title: 'Aria’s Wardrobe' },
-    { id: 'nova-wardrobe', title: 'Nova’s Wardrobe' },
-    { id: 'luma-wardrobe', title: 'Luma’s Wardrobe' },
-    { id: 'concert-stage', title: 'Concert Stage' },
+    { id: 'aria-wardrobe', title: 'Aria’s Wardrobe', thumbnail: 'areas/wardrobe-concert/thumbnails/aria-wardrobe.jpg' },
+    { id: 'nova-wardrobe', title: 'Nova’s Wardrobe', thumbnail: 'areas/wardrobe-concert/thumbnails/nova-wardrobe.jpg' },
+    { id: 'luma-wardrobe', title: 'Luma’s Wardrobe', thumbnail: 'areas/wardrobe-concert/thumbnails/luma-wardrobe.jpg' },
+    { id: 'concert-stage', title: 'Concert Stage', thumbnail: 'areas/wardrobe-concert/thumbnails/concert-stage.jpg' },
   ],
 };
