@@ -3,8 +3,8 @@ import { createNpcCostume } from '../../core/humanoid/costume.js';
 import { createBurgerShopPerson } from './burger-shop-people.js';
 
 // People of Family Massage, all universal humanoids made with the Burger Shop person builder (walk, 'sit' and 'tea'
-// come from there). Four staff wear a kimono (the robe costume of core/humanoid/costume.js plus an obi sash), in the red
-// and black of the ryokan: two therapists, a tea server and a greeter (no cashier: nobody pays here). Ten family members
+// come from there). Three staff wear a kimono (the robe costume of core/humanoid/costume.js plus an obi sash), in the red
+// and black of the ryokan: two therapists and a tea server (no cashier or greeter: nobody pays here). Ten family members
 // in four families of 2-3 (customers wear ordinary clothes). Poses added here (use.kind, use.mode):
 //   'therapist' mode 'knead' (leans over the mat, hands press and roll) or 'press' (arms straight down, rocking)
 //   'server'    mode 'carry' (both hands hold a tray) or 'pour' (a pot is tipped over a cup)
@@ -31,8 +31,6 @@ export const staffRoles = [
     profile: profile('massage-therapist-b', { preset: 'normal', height: 1.76, headSize: 1.06 }, '#C58A64', 'short', '#1f1a1c', kimonoOutfit('#1b1517'), { preset: 'square' }) },
   { name: 'Tea Server', job: 'server', speed: .78, kimono: { color: palette.darkRed, trimColor: palette.gold }, obi: palette.gold,
     profile: profile('massage-tea-server', { preset: 'female', height: 1.64, headSize: 1.08 }, '#F0C8A0', 'ponytail', '#2b2429', kimonoOutfit('#1b1517'), { preset: 'round' }) },
-  { name: 'Greeter', job: 'greeter', speed: .78, kimono: { color: palette.red, trimColor: palette.gold }, obi: palette.black,
-    profile: profile('massage-greeter', { preset: 'female', height: 1.66, headSize: 1.08 }, '#D79B73', 'long', '#1f1a1c', kimonoOutfit('#1b1517'), { preset: 'oval' }) },
 ];
 
 // Four families arriving together. `family` groups the members; a visit takes one family (2-3 people).

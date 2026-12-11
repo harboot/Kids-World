@@ -5,8 +5,7 @@ import { createMassagePerson, staffRoles, familyMembers, families } from './fami
 import { staffPosts, postSpots } from './family-massage-posts.js';
 import { familyMassageConfig } from './family-massage-config.js';
 
-// People of Family Massage: two therapists (each at a mat), a tea server (at the tea counter) and a greeter (at the
-// reception desk; nobody pays here), and a pool of ten family members in four families of 2-3. Each staff member keeps a
+// People of Family Massage: two therapists (each at a mat), a tea server (at the tea counter; nobody pays here), and a pool of ten family members in four families of 2-3. Each staff member keeps a
 // virtual post that follows its furniture (family-massage-posts.js), so they keep working when it is moved or turned.
 // The visit flow (M3) is plugged in with `createVisits(context)`; it gets the hidden family actors and the staff, and
 // drives staff poses through `setMode(name, mode)` (e.g. 'Therapist A' -> 'knead').

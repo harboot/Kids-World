@@ -8,7 +8,7 @@ import { createFamilyMassageVisits } from './family-massage-visits.js';
 import { attachFamilyMassageGuide } from './family-massage-guide.js';
 import { familyMassageMusic, familyMassageSounds } from './family-massage-audio.js';
 
-// Scene 4 of Little Town: the Family Massage ryokan in the shared shop room: furniture, wall decor, four kimono staff,
+// Scene 4 of Little Town: the Family Massage ryokan in the shared shop room: furniture, wall decor, three kimono staff,
 // ten guests in four families and the tap-only visit (see family-massage-visits.js). Nobody pays here: the tea is the
 // reward. The wooden door with a noren curtain and the two CCTV cameras come with the shared shop room.
 export function createFamilyMassageScene(context) {

@@ -1,4 +1,3 @@
-import { createFloorSpill } from '../../core/room/floor-spill.js';
 import { createShopWalker } from '../../core/shop/walker.js';
 import { createCarry } from '../../core/shop/carry.js';
 import { createPictureBubbles, createBubblePool, chooseWishes } from '../../core/shop/speech-bubbles.js';
@@ -9,21 +8,22 @@ import { massageBubblePictures } from './family-massage-bubbles.js';
 import { massageLayout } from './family-massage-layout.js';
 
 // The guest half of Family Massage. Ten family members form four families; the random arrival clock of
-// family-massage-flow.js sends ONE family at a time in through the noren door. A picture bubble floats over what
-// must be tapped next, the hand guide points at the same thing, and nothing times or scores the child:
-//   shoe shelf  -> the shoes fly onto the shelf and slippers go on     -> the family sits on the waiting bench
-//   family member or a therapist -> adults lie face down on the mats; a child soaks the feet in the foot bath and
-//                  then sits in the massage chair (a second child lies on a free mat)
-//   towel shelf -> warm towels fly onto the backs      foot bath -> steam, then the child moves to the chair
-//   therapist   -> shoulder, back and feet in turn (hands move, hearts rise)    hot stone tray -> stones on adult backs
-//   everybody gets up (used towels stay on the mats: tap one and it flies back to the shelf) and kneels at the tea table
-//   tea counter -> the cups fly to each guest and they drink: the tea is the final reward. No cashier, no payment.
-//   then the shoes fly back to the feet, a wave, and out of the door.
+// family-massage-flow.js sends ONE family at a time in through the noren door, and the family is served ONE PERSON at a
+// time. A picture bubble floats over what must be tapped next, the hand guide points at the same thing, and nothing
+// times or scores the child:
+//   shoe shelf (any part) -> the shoes fly onto the shelf and slippers go on -> the family sits on the waiting bench
+//   a person on the bench -> an adult lies face down on a mat, a child sits at the foot bath
+//   towel shelf (any part) -> a warm towel flies onto the adult's back, then the therapist massages shoulder, back, feet
+//   hot stones (any part) -> the stones fly into the foot bath, steam rises while the child soaks
+//   then the person walks to the tea table and drinks standing (3 cups on the table; a tap on the table refills empty cups)
+//   and leaves: the shoes fly back to the feet, a wave and out of the door. Then the next person of the family is tapped.
 const bench = { xs: [-.65, 0, .65], top: .55 };
-const teeSeatTop = .13, chairSeatTop = .6, bathSeatTop = .39;
+const bathSeatTop = .39;
 const regionZ = { shoulder: -.5, back: 0, feet: .6 };         // along the mat (head toward -z)
 const regionMode = { shoulder: 'knead', back: 'press', feet: 'knead' };
 const regionSteps = ['shoulder', 'back', 'feet'];
+const cupSpots = [[-.25, .1], [.25, .1], [0, -.25]];   // on the tea table, table frame
+const teaApproaches = [[0, 1.4], [-1, 1], [1, 1], [1.4, 0], [-1.4, 0], [0, -1.4], [-1, -1], [1, -1]];
 const exitDistance = 1.6;
 
 export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, template, placement, stations, furniture, actors, families, staff, staffActors, doorPoint, random, reducedMotion = () => false, audio = null, config, name = 'Family Massage' }) {
@@ -34,8 +34,8 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
   const outside = new THREE.Vector3(-massageLayout.width / 2 - exitDistance, 0, doorPoint.z);
   const flow = createMassageFlow({
     gap: config.arrivalGap, firstGap: [config.firstFamily, config.firstFamily], shoeSeconds: config.shoeSeconds, random,
-    seconds: { towel: config.towelSeconds, steam: config.steamSeconds, shoulder: config.massageSeconds, back: config.massageSeconds, feet: config.massageSeconds,
-      stones: config.stoneSeconds, tea: config.teaSeconds },
+    seconds: { towel: config.towelSeconds, shoulder: config.massageSeconds, back: config.massageSeconds, feet: config.massageSeconds,
+      stones: config.stoneSeconds, steam: config.steamSeconds, tea: config.teaSeconds },
   });
   const carry = createCarry(THREE, scene, { reducedMotion, seconds: config.carrySeconds, audio });
   const floaters = createFloaters(THREE, scene, props, { reducedMotion });
@@ -71,10 +71,9 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     approaches: [[0, -.85], [-.4, -.9], [.4, -.9], [0, .85], [-.4, .9], [.4, .9], [-1.5, 0], [1.5, 0]] }));
   const mats = ['massage-mat-a', 'massage-mat-b'].map(id => virtual(id + ' lying', byId.get(id), [0, 0], Math.PI));
   const bath = virtual('foot bath seat', byId.get('foot-bath'), [0, .5], Math.PI, { approaches: [[0, -.75], [-.5, -.7], [.5, -.7]] });
-  const chair = byId.get('massage-chair');
-  const chairApproaches = [[0, 1.25], [-.55, 1.25], [.55, 1.25]];
-  const teaSeats = [[.72, 0], [-.72, 0], [0, .72], [0, -.72]].map(([x, z], i) =>
-    virtual(`tea seat ${i + 1}`, byId.get('tea-table'), [x, z], Math.atan2(-x, -z), { approaches: [[0, -.85], [-.55, -.8], [.55, -.8], [-1.3, -.1], [1.3, -.1]] }));
+  const teaTable = byId.get('tea-table');
+  // A guest stands at the tea table (a station at its middle; the approaches are the standing places around it).
+  const teaStand = virtual('tea stand', teaTable, [0, 0], 0, { approaches: teaApproaches });
   const shelf = byId.get('shoe-shelf');
   const shelfLocal = [[-.5, .85], [0, .85], [.5, .85]];
   syncVirtuals();
@@ -82,18 +81,17 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
   // Guests ----------------------------------------------------------------------------------------------------
   const guests = actors.map((actor, i) => ({
     actor, index: i, status: 'away', cooldown: 0, startIn: 0, visit: null, walk: null, seat: null, place: null, expect: null, holding: false,
-    action: null, tries: 0, retry: 0, towel: null, stones: [], slot: 0, side: 1, shoes: null,
+    action: null, tries: 0, retry: 0, towel: null, slot: 0, side: 1, shoes: null, done: false, leaving: false,
   }));
   const guestOf = actor => guests[actors.indexOf(actor)];
   const familyGuests = families.map(list => list.map(guestOf));
   const familyCooldown = families.map(() => 0);
   const allPeople = [...staffActors, ...actors];
-  const solid = () => stations.filter(station => station.object.visible && station.id !== 'genkan-mat');
+  const solid = () => stations.filter(station => station.object.visible);
   const walker = createShopWalker(THREE, { template, placement, solid, doorPoint, people: () => allPeople });
   const { accessMap, reached, routeTo, walkPath, walkTo, stepWalk } = walker;
   const therapists = staff.filter(entry => entry.def.job === 'therapist');
   const server = staff.find(entry => entry.def.job === 'server');
-  const greeter = staff.find(entry => entry.def.job === 'greeter');
   const therapistOf = matStation => therapists.find(entry => entry.def.furniture === matStation.source.id);
   const setMode = (entry, mode) => { if (entry) entry.state.mode = mode; };
   const activityOf = guest => guest.actor.root.userData.activity;
@@ -123,7 +121,6 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     actor.setFootwear('shoes');
     guest.status = 'walking';
     audio?.play('door', doorPoint);
-    if (guest.slot === 0) { setMode(greeter, 'bow'); later(2.2, () => setMode(greeter, '')); }
     walkTo(guest, doorPoint, () => goTo(guest, spotsOf(shelf, [shelfLocal[guest.slot % 3]]), () => atShelf(guest)));
   }
   function atShelf(guest) {
@@ -149,7 +146,7 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     carry.fly(model, point, out => out.copy(actor.root.position).setY(.06), () => { actor.setFootwear('shoes'); audio?.play('shoes', actor.root); then(); }, { arc: .5, seconds: config.shoeSeconds * .8 });
   }
 
-  // Sitting (bench and tea table) --------------------------------------------------------------------------------
+  // Sitting (bench) -----------------------------------------------------------------------------------------------
   function sitDown(guest, seat, top, spot) {
     const { actor } = guest;
     const started = seat.available() && engine.requestAction(seat, {
@@ -171,25 +168,15 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     });
   }
 
-  // Places: mats (prone), foot bath, massage chair ---------------------------------------------------------------
-  // Adults take the mats first; the first child soaks the feet and then sits in the chair (or lies on a free mat).
-  function plan(visit) {
-    const free = mats.filter(mat => mat.available() && !mat.occupant);
-    const chairFree = chair?.object.visible && chair.available();
-    const adults = visit.members.filter(guest => !guest.actor.child), kids = visit.members.filter(guest => guest.actor.child);
-    const result = [];
-    for (const guest of adults) { const mat = free.shift(); if (mat) result.push({ guest, kind: 'mat', mat }); }
-    kids.forEach((guest, i) => {
-      if (i === 0 && chairFree) result.push({ guest, kind: shown('foot-bath') && bath.available() ? 'bath' : 'chair' });
-      else { const mat = free.shift(); if (mat) result.push({ guest, kind: 'mat', mat }); }
-    });
-    return result;
+  // Places: a mat (prone) for an adult, the foot bath for a child -------------------------------------------------
+  const freeMat = () => mats.find(mat => mat.available() && !mat.occupant);
+  const bathFree = () => shown('foot-bath') && bath.available() && !bath.occupant;
+  // Where this person goes, or null when no place is free.
+  function placeFor(guest) {
+    const mat = freeMat();
+    if (guest.actor.child) return bathFree() ? { kind: 'bath' } : mat ? { kind: 'mat', mat } : null;
+    return mat ? { kind: 'mat', mat } : null;
   }
-  const needsOf = list => ({
-    towel: shown('towel-shelf') && list.some(item => item.kind === 'mat'),
-    steam: list.some(item => item.kind === 'bath'),
-    stones: shown('hot-stone-tray') && list.some(item => item.kind === 'mat' && !item.guest.actor.child),
-  });
   const relaxed = visit => regionSteps.includes(visit?.state) && visit.busy > 0;
   function lie(guest, mat) {
     const { actor } = guest, f = factor(guest);
@@ -207,19 +194,6 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
       return started;
     }));
   }
-  function sitChair(guest) {
-    const { actor } = guest;
-    guest.place = { kind: 'chair', station: chair };
-    guest.seat = chair;
-    goTo(guest, spotsOf(chair, chairApproaches), index => act(guest, () => {
-      const started = chair.available() && engine.requestAction(chair, {
-        kind: 'massage', seat: chairSeatTop, seatSide: 0, seatZ: .08, approaches: [chairApproaches[index]], names: [actor.name], faceStation: false, seconds: Infinity, manual: true,
-        blendSeconds: config.sitSeconds, onUpdate: activity => { activity.mode = relaxed(guest.visit) ? 'relax' : ''; },
-      }, actor.name);
-      if (started) { guest.expect = 'massage'; guest.holding = false; }
-      return started;
-    }));
-  }
   function soak(guest) {
     const { actor } = guest;
     guest.place = { kind: 'bath', station: bath };
@@ -233,22 +207,18 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
       return started;
     }));
   }
+  // The tapped person gets up from the bench and goes to the place.
   function settle(visit) {
-    for (const item of visit.plan) {
-      const { guest } = item;
-      release(guest);
-      if (item.kind === 'mat') lie(guest, item.mat);
-      else if (item.kind === 'bath') soak(guest);
-      else sitChair(guest);
-    }
-    for (const guest of visit.members) if (!visit.plan.some(item => item.guest === guest)) { guest.place = null; }
+    const guest = visit.current, item = visit.plan;
+    release(guest);
+    if (item.kind === 'mat') lie(guest, item.mat);
+    else soak(guest);
   }
 
   // The steps ----------------------------------------------------------------------------------------------------
-  const lying = visit => visit.members.filter(guest => guest.place?.kind === 'mat');
   const chestOf = guest => guest.actor.rig.joints.get('chest');
   const headTop = (guest, out, extra = .32) => { guest.actor.rig.joints.get('head').getWorldPosition(out); out.y += extra * Math.max(.8, factor(guest)); return out; };
-  // Where a towel or stone sits on a back: just behind the chest joint (the body is tipped face down on the mat).
+  // Where a towel sits on a back: just behind the chest joint (the body is tipped face down on the mat).
   function backPoint(guest, out, lift = .13) {
     const chest = chestOf(guest);
     chest.getWorldPosition(out);
@@ -256,14 +226,19 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     return out.add(point2.set(0, 0, -lift * factor(guest)).applyQuaternion(quat));
   }
   function backPose(guest, out) { return chestOf(guest).getWorldQuaternion(out).multiply(tilt); }
-  function sendTowels(visit) {
-    const shelfSpot = toWorld(byId.get('towel-shelf').object, 0, 1.0, 0);
-    lying(visit).forEach((guest, i) => later(i * .5, () => {
-      if (guest.visit !== visit) return;
-      const towel = props.towel();
-      carry.fly(towel, shelfSpot, out => backPoint(guest, out, .15), () => { audio?.play('towel', towel); guest.towel = towel; },
-        { arc: .6, keep: true, seconds: 1.4, quaternion: out => backPose(guest, out), scale: () => factor(guest) });
-    }));
+  const towelHome = out => toWorld(byId.get('towel-shelf').object, 0, 1.0, 0, out);
+  function sendTowel(visit) {
+    const guest = visit.current;
+    const towel = props.towel();
+    carry.fly(towel, towelHome(new THREE.Vector3()), out => backPoint(guest, out, .15), () => { audio?.play('towel', towel); guest.towel = towel; },
+      { arc: .6, keep: true, seconds: 1.4, quaternion: out => backPose(guest, out), scale: () => factor(guest) });
+  }
+  function takeTowel(guest) {
+    const towel = guest.towel;
+    guest.towel = null;
+    if (!towel) return;
+    carry.cancel(towel);
+    carry.fly(towel, towel.position.clone(), towelHome, () => {}, { arc: .5, seconds: 1, scale: () => 1 });
   }
   function aim(visit, step) {
     for (const mat of mats) {
@@ -285,145 +260,109 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     const visit = flow.visits[0];
     if (!visit) return;
     if (visit.state === 'steam' && visit.busy > 0) floaters.emit('steam', toWorld(byId.get('foot-bath').object, (random() - .5) * .5, .5, -.05 + (random() - .5) * .4), { scale: .5, span: 1.6, speed: .3 });
-    if (relaxed(visit)) for (const guest of visit.members) if (guest.place && guest.place.kind !== 'bath') floaters.emit('heart', headTop(guest, new THREE.Vector3(), .15).add({ x: (random() - .5) * .3, y: 0, z: (random() - .5) * .3 }), { scale: .8, span: 1.5, speed: .35 });
-    if (visit.state === 'stones' && visit.busy > 0) for (const guest of lying(visit)) if (!guest.actor.child) floaters.emit('steam', backPoint(guest, new THREE.Vector3(), .25), { scale: .4, span: 1.2, speed: .3 });
+    const guest = visit.current;
+    if (relaxed(visit) && guest?.place?.kind === 'mat') floaters.emit('heart', headTop(guest, new THREE.Vector3(), .15).add({ x: (random() - .5) * .3, y: 0, z: (random() - .5) * .3 }), { scale: .8, span: 1.5, speed: .35 });
   }
   const tray = byId.get('hot-stone-tray');
   const setOn = (station, on) => { if (station && station.on !== undefined && station.on !== on) station.toggle(); };
-  function sendStones(visit) {
-    setOn(tray, true);
+  // Two hot stones fly from the tray into the foot bath and stay in the water.
+  let bathStones = [];
+  const trayPoint = out => toWorld(tray.object, -.12, .85, 0, out);
+  function sendStones() {
     audio?.play('steam', tray.object);
-    const from = toWorld(tray.object, -.12, .85, 0);
-    lying(visit).filter(guest => !guest.actor.child).forEach((guest, i) => later(i * .6, () => {
-      if (guest.visit !== visit) return;
-      [0, 1].forEach(k => {
-        const stone = props.stone();
-        carry.fly(stone, from, out => backPoint(guest, out, .13).add(point2.set(k ? .08 : -.08, 0, 0).applyQuaternion(quat.copy(guest.actor.root.quaternion))), () => audio?.play('stone', stone),
-          { arc: .6, keep: true, seconds: 1.3, scale: () => factor(guest) });
-        guest.stones.push(stone);
-      });
-    }));
+    [-1, 1].forEach((side, k) => {
+      const stone = props.stone();
+      bathStones.push(stone);
+      carry.fly(stone, trayPoint(new THREE.Vector3()), out => toWorld(byId.get('foot-bath').object, side * .15, .4, -.05, out), () => audio?.play('stone', stone),
+        { arc: .6, keep: true, seconds: 1.3 + k * .2, scale: () => 1 });
+    });
   }
-  function returnStones(visit) {
-    const from = toWorld(tray.object, -.12, .85, 0);
-    for (const guest of visit.members) {
-      for (const stone of guest.stones.splice(0)) {
-        carry.cancel(stone);
-        carry.fly(stone, stone.position.clone(), out => out.copy(from), () => {}, { arc: .6, seconds: 1.1, scale: () => 1 });
-      }
+  function returnStones() {
+    for (const stone of bathStones.splice(0)) {
+      carry.cancel(stone);
+      carry.fly(stone, stone.position.clone(), trayPoint, () => {}, { arc: .6, seconds: 1.1, scale: () => 1 });
     }
     setOn(tray, false);
   }
-  // Stones and towels follow the body while they lie on it.
-  function followProps() {
-    for (const guest of guests) {
-      if (guest.towel && !carry.flights.some(flight => flight.model === guest.towel)) {
-        backPoint(guest, guest.towel.position, .15);
-        backPose(guest, guest.towel.quaternion);
-        guest.towel.scale.setScalar(factor(guest));
-      }
-      guest.stones.forEach((stone, k) => {
-        if (carry.flights.some(flight => flight.model === stone)) return;
-        backPoint(guest, stone.position, .13);
-        stone.position.add(point2.set(k ? .08 : -.08, 0, 0).applyQuaternion(quat.copy(guest.actor.root.quaternion)));
-      });
+
+  // The tea table: three cups, a tap on the table fills the empty ones ------------------------------------------
+  const cups = cupSpots.map(([x, z], i) => {
+    const model = props.cup();
+    model.name = `Table cup ${i + 1}`;
+    model.scale.setScalar(.95);
+    scene.add(model);
+    return { model, full: true, spot: [x, z] };
+  });
+  function syncCups() {
+    for (const cup of cups) {
+      toWorld(teaTable.object, cup.spot[0], .53, cup.spot[1], cup.model.position);
+      cup.model.quaternion.copy(teaTable.object.quaternion);
+      cup.model.visible = teaTable.object.visible;
+      cup.model.userData.tea.visible = cup.full;
     }
   }
-  // Used towels: a towel that lay on a back stays on the mat; a tap flies it back to the shelf.
-  const hitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-  const towelSlots = Array.from({ length: 3 }, (_, i) => {
-    const group = props.towel();
-    group.name = `Used towel ${i + 1}`;
-    group.visible = false;
-    const proxy = new THREE.Mesh(kit.box, hitMaterial);
-    proxy.name = 'Used towel hit area';
-    proxy.scale.set(.8, .5, .9);
-    proxy.position.y = .12;
-    group.add(proxy);
-    scene.add(group);
-    const slot = { group, busy: false, mat: null };
-    slot.target = { id: `massage-towel-${i + 1}`, sceneId, object: group, pickObject: proxy, kind: 'towel', enabled: () => group.visible && !slot.busy,
-      onTap() {
-        if (!group.visible || slot.busy) return;
-        slot.busy = true;
-        toWorld(byId.get('towel-shelf').object, 0, 1.0, 0, point);
-        const home = point.clone();
-        carry.fly(group, group.position.clone(), out => out.copy(home), () => { group.visible = false; slot.busy = false; slot.mat = null; audio?.play('pop', group); },
-          { arc: .6, keep: true, seconds: config.carrySeconds });
-      } };
-    return slot;
-  });
-  function leaveTowel(guest) {
-    const towel = guest.towel;
-    guest.towel = null;
-    const slot = towelSlots.find(entry => !entry.group.visible && !entry.busy);
-    const mat = guest.place?.station;
-    if (!towel) return;
-    if (!slot || !mat) { towel.removeFromParent(); return; }
-    slot.busy = true;
-    const spot = new THREE.Vector3();
-    carry.cancel(towel);
-    carry.fly(towel, towel.position.clone(), out => toWorld(mat.object, 0, .3, .1, out).setY(.29), () => {
-      towel.removeFromParent();
-      slot.busy = false;
-      slot.mat = mat;
-      slot.group.visible = true;
-      slot.group.scale.setScalar(1);
-      slot.group.position.copy(spot);
-      slot.group.quaternion.copy(mat.object.quaternion);
-    }, { arc: .4, keep: true, seconds: .9, quaternion: out => out.copy(mat.object.quaternion), scale: () => 1, onProgress: () => toWorld(mat.object, 0, .3, .1, spot).setY(.29) });
+  const fullCup = () => cups.find(cup => cup.full);
+  let refilling = false;
+  function refill() {
+    if (refilling || cups.every(cup => cup.full) || !teaTable.object.visible) return false;
+    refilling = true;
+    audio?.play('pour', teaTable.object);
+    setMode(server, 'pour');
+    later(config.refillSeconds, () => {
+      for (const cup of cups) cup.full = true;
+      audio?.play('gong', teaTable.object);
+      refilling = false;
+    });
+    later(config.refillSeconds + .4, () => setMode(server, ''));
+    return true;
   }
-  const clearTowels = () => { for (const slot of towelSlots) { slot.group.visible = false; slot.busy = false; slot.mat = null; } };
+  function drink(visit) {
+    const guest = visit.current, cup = fullCup();
+    if (!cup) return;
+    cup.full = false;
+    audio?.play('pop', cup.model);
+    const model = props.cup();
+    carry.fly(model, cup.model.position.clone(), out => { guest.actor.rig.joints.get('head').getWorldPosition(out); const yaw = guest.actor.root.rotation.y; return out.add(point2.set(Math.sin(yaw) * .22, -.42 * factor(guest), Math.cos(yaw) * .22)); },
+      () => { const activity = guest.actor.activity; if (activity) activity.kind = 'tea'; audio?.play('pop', guest.actor.root); },
+      { arc: .5, seconds: config.cupSeconds });
+  }
 
   // Rising and the tea table ---------------------------------------------------------------------------------------
   function rise(visit) {
-    returnStones(visit);
-    setOn(byId.get('towel-warmer'), false);
+    const guest = visit.current;
+    returnStones();
     for (const entry of therapists) heal(entry);
-    visit.members.forEach((guest, i) => {
-      leaveTowel(guest);
-      release(guest);
-      guest.place = null;
-      const seat = teaSeats[[0, 1, 3, 2][i]];
-      later(.2 + i * .4, () => {
-        if (guest.visit !== visit) return;
-        seat.occupant = guest;
-        goSit(guest, seat, teeSeatTop);
-      });
+    takeTowel(guest);
+    release(guest);
+    guest.place = null;
+    guest.seat = teaStand;
+    teaStand.occupant = guest;
+    later(.2, () => {
+      if (guest.visit !== visit || guest.leaving) return;
+      goTo(guest, spotsOf(teaStand, teaApproaches), index => act(guest, () => {
+        const started = teaStand.available() && engine.requestAction(teaStand, {
+          kind: 'stand', approaches: [teaApproaches[index]], names: [guest.actor.name], faceStation: true, seconds: Infinity, manual: true,
+        }, guest.actor.name);
+        if (started) { guest.expect = 'stand'; guest.holding = false; }
+        return started;
+      }));
     });
-  }
-  function serveTea(visit) {
-    audio?.play('pour', server?.person.root);
-    setMode(server, 'pour');
-    later(1.6, () => setMode(server, 'carry'));
-    const counter = byId.get('tea-counter');
-    visit.members.forEach((guest, i) => later(.4 + i * .4, () => {
-      if (guest.visit !== visit) return;
-      const cup = props.cup();
-      toWorld(counter.object, .3, .88, .18, point);
-      carry.fly(cup, point, out => { guest.actor.rig.joints.get('head').getWorldPosition(out); const yaw = guest.actor.root.rotation.y; return out.add(point2.set(Math.sin(yaw) * .22, -.42 * factor(guest), Math.cos(yaw) * .22)); },
-        () => { const activity = guest.actor.activity; if (activity) activity.kind = 'tea'; audio?.play('pop', guest.actor.root); },
-        { arc: .5, seconds: config.cupSeconds });
-    }));
   }
 
   // Leaving ------------------------------------------------------------------------------------------------------
-  function depart(visit) {
-    setMode(server, '');
-    setMode(greeter, 'wave');
-    later(2.8, () => setMode(greeter, ''));
-    for (const guest of visit.members) {
-      release(guest);
-      guest.place = null;
-      if (guest.towel) { guest.towel.removeFromParent(); guest.towel = null; }
-      for (const stone of guest.stones.splice(0)) stone.removeFromParent();
-      if (visit.aborted || guest.actor.footwear() === 'shoes') { guest.actor.setFootwear('shoes'); leaveRoom(guest); continue; }
-      const slot = guest.slot;
-      goTo(guest, spotsOf(shelf, [shelfLocal[slot % 3]]), () => {
-        guest.actor.root.rotation.y = shelf.object.rotation.y + Math.PI;
-        shoesToFeet(guest, () => { guest.actor.root.userData.react?.('serve'); later(.5, () => leaveRoom(guest)); });
-      });
-    }
+  // One person leaves: the shoes fly back to the feet, a wave and out of the door.
+  function depart(guest, aborted = false) {
+    if (guest.leaving) return;
+    guest.leaving = true;
+    takeTowel(guest);
+    release(guest);
+    guest.place = null;
+    if (aborted || guest.actor.footwear() === 'shoes') { guest.actor.setFootwear('shoes'); leaveRoom(guest); return; }
+    const slot = guest.slot;
+    goTo(guest, spotsOf(shelf, [shelfLocal[slot % 3]]), () => {
+      guest.actor.root.rotation.y = shelf.object.rotation.y + Math.PI;
+      shoesToFeet(guest, () => { guest.actor.root.userData.react?.('serve'); later(.5, () => leaveRoom(guest)); });
+    });
   }
   function leaveRoom(guest) {
     const { actor } = guest;
@@ -439,15 +378,15 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     actor.root.visible = false;
     actor.root.position.copy(doorPoint);
     actor.setFootwear('shoes');
-    Object.assign(guest, { visit: null, status: 'away', place: null, seat: null, expect: null, holding: false, action: null, walk: null });
+    Object.assign(guest, { visit: null, status: 'away', place: null, seat: null, expect: null, holding: false, action: null, walk: null, done: false, leaving: false });
     familyCooldown[actor.family - 1] = config.leaveCooldown[0] + random() * (config.leaveCooldown[1] - config.leaveCooldown[0]);
     if (visit && visit.members.every(member => member.visit !== visit)) { flow.gone(visit.id); for (const entry of therapists) heal(entry); }
   }
-  // A seat, mat or chair that was moved away ends the visit politely: everybody walks out.
+  // A seat, mat or table that was moved away ends the visit politely: everybody walks out.
   function abort(visit) {
     if (!visit || visit.aborted) return;
     visit.aborted = true;
-    returnStones(visit);
+    returnStones();
     flow.leave(visit.id);
   }
 
@@ -457,43 +396,38 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     else if (type === 'bench') toBench(visit);
     else if (type === 'call') settle(visit);
     else if (type === 'start') {
-      if (step === 'towel') { setOn(byId.get('towel-warmer'), true); sendTowels(visit); }
+      if (step === 'towel') sendTowel(visit);
+      else if (step === 'stones') sendStones();
       else if (step === 'steam') audio?.play('steam', byId.get('foot-bath').object);
       else if (regionSteps.includes(step)) {
-        audio?.play('knead', byId.get('massage-chair').object);
+        audio?.play('knead', byId.get('massage-mat-a').object);
         for (const mat of mats) if (mat.occupant?.visit === visit) setMode(therapistOf(mat), regionMode[step]);
-      } else if (step === 'stones') sendStones(visit);
-      else if (step === 'tea') serveTea(visit);
+      } else if (step === 'tea') drink(visit);
     } else if (type === 'end') {
-      if (step === 'towel') setOn(byId.get('towel-warmer'), false);
-      else if (step === 'steam') { const kid = visit.members.find(guest => guest.place?.kind === 'bath'); if (kid) { release(kid); bath.occupant = null; later(.3, () => sitChair(kid)); } }
-      else if (regionSteps.includes(step)) for (const entry of therapists) setMode(entry, '');
-      else if (step === 'tea') audio?.play('gong', server?.person.root);
+      if (regionSteps.includes(step)) for (const entry of therapists) setMode(entry, '');
+      else if (step === 'tea') { const activity = visit.current?.actor.activity; if (activity) activity.kind = 'stand'; }
     } else if (type === 'rise') rise(visit);
-    else if (type === 'leave') depart(visit);
+    else if (type === 'done') { visit.current.done = true; depart(visit.current); }
+    else if (type === 'leave') { for (const guest of visit.members) depart(guest, true); }
     else if (type === 'bubble') {
+      if (visit.state === 'stones' && visit.busy === 0) setOn(tray, false);   // the next tap must switch it on, not off
       if (regionSteps.includes(visit.state) && visit.busy === 0) aim(visit, visit.state);
     }
   });
-  // The steps ask for their furniture only while they are the current step.
-  function stepTap(step) {
-    const visit = flow.visits[0];
-    return !!visit && visit.state === step && flow.tap(visit.id, step);
-  }
-  const regionTap = () => { const visit = flow.visits[0]; return !!visit && regionSteps.includes(visit.state) && flow.tap(visit.id, visit.state); };
+  // The prep steps ask for their furniture only while they are the current step.
+  const stepTap = step => { const visit = flow.visits[0]; return !!visit && visit.state === step && flow.tap(visit.id, step); };
   function use(station) {
     const visit = flow.visits[0];
     if (station.id === 'shoe-shelf') { if (visit?.state === 'shoes') flow.shoes(visit.id); return true; }
     if (station.id === 'towel-shelf') return stepTap('towel') || true;
-    if (station.id === 'foot-bath') return stepTap('steam') || true;
-    if (station.id === 'hot-stone-tray') { if (visit?.state === 'stones') flow.tap(visit.id, 'stones'); return false; }
-    if (station.id === 'tea-counter') return stepTap('tea') || true;
-    if (['massage-mat-a', 'massage-mat-b', 'massage-chair'].includes(station.id)) return regionTap();
+    if (station.id === 'hot-stone-tray') { stepTap('stones'); return false; }
+    if (station.id === 'tea-table') return refill() || true;
     return false;
   }
   furniture.setUseHandler?.(use);
 
   // Taps on people ---------------------------------------------------------------------------------------------
+  const hitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   const hitBox = new THREE.BoxGeometry(1, 1, 1);
   const hit = (root, label, size, y) => {
     const proxy = new THREE.Mesh(hitBox, hitMaterial);
@@ -503,38 +437,33 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     root.add(proxy);
   };
   const react = (person, kind = 'no') => person.root.userData.react?.(kind);
-  function callFamily(visit) {
-    if (!visit || visit.state !== 'waiting' || !visit.members.every(guest => guest.expect === 'sit' && guest.holding)) return false;
-    visit.plan = plan(visit);
-    if (!visit.plan.length) return false;
-    return flow.call(visit.id, needsOf(visit.plan));
+  // A person on the bench who is still to be served.
+  const waitingOn = guest => guest.visit?.state === 'waiting' && !guest.done && !guest.leaving && guest.expect === 'sit' && guest.holding && guest.seat?.source?.id === 'waiting-bench';
+  function callGuest(guest) {
+    const visit = guest.visit;
+    if (!waitingOn(guest)) return false;
+    const plan = placeFor(guest);
+    if (!plan) return false;
+    visit.current = guest;
+    visit.plan = plan;
+    const prep = plan.kind === 'mat' ? shown('towel-shelf') : shown('hot-stone-tray');
+    return flow.call(visit.id, plan.kind, prep);
   }
   const guestTargets = guests.map((guest, i) => {
     const height = guest.actor.bodyHeight ?? 1.6;
     hit(guest.actor.root, 'Guest hit area', [.8, height * .95, .8], height * .5);
     return { id: `massage-guest-${i + 1}`, sceneId, object: guest.actor.root, enabled: () => true,
-      onTap() {
-        const visit = guest.visit;
-        if (visit?.state === 'waiting' && !callFamily(visit)) react(guest.actor);
-        else if (regionSteps.includes(visit?.state) && regionTap()) return;
-      } };
+      onTap() { if (guest.visit?.state === 'waiting' && !callGuest(guest)) react(guest.actor); } };
   });
   const staffTargets = staff.map((entry, i) => {
     hit(entry.person.root, 'Staff hit area', [.8, 1.7, .8], .85);
     return { id: `massage-staff-${i + 1}`, sceneId, object: entry.person.root, enabled: () => true,
-      onTap() {
-        const visit = flow.visits[0];
-        if (entry.def.job === 'therapist') {
-          if (visit?.state === 'waiting') { if (!callFamily(visit)) react(entry.person); }
-          else if (!regionTap()) react(entry.person, 'serve');
-        } else if (entry.def.job === 'server') { if (!stepTap('tea')) react(entry.person, 'serve'); }
-        else { setMode(greeter, 'bow'); later(2.2, () => setMode(greeter, '')); }
-      } };
+      onTap() { react(entry.person, 'serve'); } };
   });
 
   // Arrivals -----------------------------------------------------------------------------------------------------
   let retry = 0;
-  const placesReady = () => shown('shoe-shelf') && shown('waiting-bench') && (shown('massage-mat-a') || shown('massage-mat-b') || shown('massage-chair'));
+  const placesReady = () => shown('shoe-shelf') && shown('waiting-bench') && (shown('massage-mat-a') || shown('massage-mat-b') || shown('foot-bath'));
   function tryArrival() {
     if (!placesReady()) return;
     const map = accessMap();
@@ -546,9 +475,9 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     if (free.length < members.length) return;
     const visit = flow.arrive({ family: members });
     if (!visit) return;
-    Object.assign(visit, { members, aborted: false, plan: [] });
+    Object.assign(visit, { members, aborted: false, plan: null, current: null });
     members.forEach((guest, k) => {
-      Object.assign(guest, { visit, status: 'entering', slot: k, startIn: k * config.familyDelay, place: null, seat: null, expect: null, holding: false, action: null });
+      Object.assign(guest, { visit, status: 'entering', slot: k, startIn: k * config.familyDelay, place: null, seat: null, expect: null, holding: false, action: null, done: false, leaving: false });
       if (k === 0) startWalking(guest);
     });
   }
@@ -556,28 +485,28 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
   // Bubbles --------------------------------------------------------------------------------------------------------
   const bubbles = createPictureBubbles(THREE, kit, { pictures: massageBubblePictures });
   const bubblePool = createBubblePool(THREE, scene, { bubbles, size: config.maxBubbles + 1, name, only: Object.keys(massageBubblePictures), reducedMotion, audio });
-  function leadFor(visit) {
-    const { state, members } = visit;
-    if (state === 'steam') return members.find(guest => guest.place?.kind === 'bath');
-    if (state === 'towel' || state === 'stones') return lying(visit).find(guest => state === 'towel' || !guest.actor.child);
-    if (regionSteps.includes(state)) return lying(visit)[0] ?? members.find(guest => guest.place?.kind === 'chair');
-    return members[0];
-  }
+  // A bubble floats over what must be tapped: the furniture (a point above it) or the first person waiting on the bench.
+  const above = (id, y) => out => toWorld(byId.get(id).object, 0, y, 0, out);
   function wishes() {
-    const asks = [];
     const visit = flow.visits[0];
-    const kind = visit && !visit.aborted && visit.busy === 0 && ({ shoes: 'shoes', waiting: 'massage', tea: 'tea' }[visit.state] ?? (massageBubblePictures[visit.state] ? visit.state : null));
-    const lead = kind && leadFor(visit);
-    if (lead && (visit.state === 'shoes' ? lead.status === 'shelf' : (visit.state === 'waiting' || visit.state === 'tea') ? lead.holding : true)) {
-      asks.push({ key: `visit:${visit.id}`, kind, top: out => headTop(lead, out) });
+    if (!visit || visit.aborted || visit.busy > 0) return [];
+    const key = `visit:${visit.id}`;
+    const { state } = visit;
+    if (state === 'shoes' && visit.members.every(guest => guest.status === 'shelf')) return [{ key, kind: 'shoes', top: above('shoe-shelf', 1.15) }];
+    if (state === 'waiting') {
+      const lead = visit.members.find(waitingOn);
+      return lead ? [{ key, kind: 'massage', top: out => headTop(lead, out) }] : [];
     }
-    const towels = towelSlots.filter(slot => slot.group.visible && !slot.busy).map(slot => ({ key: `towel:${slot.target.id}`, kind: 'towel', top: out => out.copy(slot.group.position).setY(.7) }));
-    return chooseWishes([{ wishes: asks }, { wishes: towels, cap: 2 }], config.maxBubbles);
+    if (state === 'towel') return [{ key, kind: 'towel', top: above('towel-shelf', 2.0) }];
+    if (state === 'stones') return [{ key, kind: 'stones', top: above('hot-stone-tray', 1.2) }];
+    if (state === 'tea' && visit.current?.holding && !fullCup()) return [{ key, kind: 'tea', top: above('tea-table', .9) }];
+    return [];
   }
 
   // Frame update ----------------------------------------------------------------------------------------------------
   function update(dt) {
     syncVirtuals();
+    syncCups();
     if (!flow.inside && !flow.completedCount && !placesReady()) flow.restart();
     flow.update(dt);
     retry -= dt;
@@ -593,33 +522,39 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
         else if (++guest.tries > 10) { guest.action = null; abort(visit); } else guest.retry = .3;
       }
       if (guest.expect) {
-        if (activityOf(guest) === guest.expect || (guest.expect === 'sit' && activityOf(guest) === 'tea')) guest.holding = true;
+        if (activityOf(guest) === guest.expect) guest.holding = true;
         else if (guest.holding && !guest.action) { guest.holding = false; guest.expect = null; abort(visit); }
       }
     }
     for (const visit of flow.visits) {
-      const inPlace = list => list.every(guest => guest.holding);
+      const current = visit.current;
       if (visit.state === 'to-bench' && visit.members.every(guest => guest.holding || guest.status === 'stay')) flow.seated(visit.id);
-      else if (visit.state === 'settling' && inPlace(visit.members.filter(guest => guest.place))) flow.placed(visit.id);
-      else if (visit.state === 'rising' && inPlace(visit.members)) flow.risen(visit.id);
-      else if (visit.state === 'stones' && visit.busy === 0 && tray.on) setOn(tray, false);
+      else if (visit.state === 'settling' && current?.holding) flow.placed(visit.id);
+      else if (visit.state === 'rising' && current?.holding) flow.risen(visit.id);
+      else if (visit.state === 'tea' && visit.busy === 0 && current?.holding) {
+        if (!teaStand.available()) flow.skipTea(visit.id);
+        else if (fullCup()) flow.sip(visit.id);
+      }
     }
     emitEffects(dt);
     followProps();
     carry.update(dt);
     floaters.update(dt);
-    bubblePool.update(dt, wishes());
-    spill.update(dt);
+    bubblePool.update(dt, chooseWishes([{ wishes: wishes() }], config.maxBubbles));
   }
-  const spill = createFloorSpill(THREE, {
-    scene, template, placement, reducedMotion, random, delay: config.stainDelay, inset: config.stainInset, id: 'massage-floor-stain', audio,
-    blocked: spot => Math.hypot(spot.x - doorPoint.x, spot.z - doorPoint.z) < 1.5,
-  });
+  // The towel follows the body while it lies on it.
+  function followProps() {
+    for (const guest of guests) {
+      if (!guest.towel || carry.flights.some(flight => flight.model === guest.towel)) continue;
+      backPoint(guest, guest.towel.position, .15);
+      backPose(guest, guest.towel.quaternion);
+      guest.towel.scale.setScalar(factor(guest));
+    }
+  }
 
-  // A seat, mat or chair that is moved or turned gives up its guest.
+  // A seat, mat or table that is moved or turned gives up its guest.
   function cancel(station) {
     for (const virtualStation of virtuals) if (virtualStation.source === station) engine.cancel(virtualStation);
-    if (station === chair) engine.cancel(chair);
   }
   function reset() {
     flow.reset();
@@ -627,8 +562,7 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     for (const guest of guests) {
       if (guest.walk) placement.register(guest.actor.root, guest.actor.radius);
       if (guest.towel) guest.towel.removeFromParent();
-      for (const stone of guest.stones) stone.removeFromParent();
-      Object.assign(guest, { walk: null, startIn: 0, visit: null, seat: null, place: null, expect: null, holding: false, action: null, status: 'away', towel: null, stones: [] });
+      Object.assign(guest, { walk: null, startIn: 0, visit: null, seat: null, place: null, expect: null, holding: false, action: null, status: 'away', towel: null, done: false, leaving: false });
       guest.actor.setFootwear('shoes');
       guest.actor.root.visible = false;
       guest.actor.root.position.copy(doorPoint);
@@ -638,14 +572,15 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     carry.clear();
     floaters.clear();
     bubblePool.reset();
-    clearTowels();
-    spill.restoreState(null);
+    for (const stone of bathStones.splice(0)) stone.removeFromParent();
+    for (const cup of cups) cup.full = true;
+    refilling = false;
     setOn(tray, false);
     for (const entry of therapists) heal(entry);
-    setMode(server, ''); setMode(greeter, '');
+    setMode(server, '');
   }
   for (const entry of therapists) entry.home = entry.job.approaches;
 
-  return { update, cancel, reset, flow, tapTargets: [...guestTargets, ...staffTargets, spill.tapTarget, ...towelSlots.map(slot => slot.target)],
-    guestTargets, staffTargets, staffIndex: entry => staff.indexOf(entry), towelTargets: towelSlots.map(slot => slot.target), spill, therapists, server, guests, guestIndex: guest => guests.indexOf(guest), bubblePool };
+  return { update, cancel, reset, flow, tapTargets: [...guestTargets, ...staffTargets],
+    guestTargets, staffTargets, staffIndex: entry => staff.indexOf(entry), therapists, server, guests, guestIndex: guest => guests.indexOf(guest), bubblePool, waitingOn, cupsEmpty: () => !fullCup() };
 }

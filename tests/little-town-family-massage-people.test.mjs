@@ -4,10 +4,10 @@ import * as THREE from '../vendor/three.module.min.js';
 import { createMassagePerson, staffRoles, families } from '../areas/little-town/family-massage-people.js';
 import { postSpots } from '../areas/little-town/family-massage-posts.js';
 
-test('four families of two or three, four kimono staff', () => {
+test('four families of two or three, three kimono staff', () => {
   assert.equal(families.length, 4);
   for (const family of families) assert.ok(family.length >= 2 && family.length <= 3);
-  assert.deepEqual(staffRoles.map(role => role.job), ['therapist', 'therapist', 'server', 'greeter']);
+  assert.deepEqual(staffRoles.map(role => role.job), ['therapist', 'therapist', 'server']);
 });
 
 test('poses run, footwear swaps and the prone body tips face down', () => {

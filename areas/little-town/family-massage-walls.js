@@ -4,7 +4,7 @@ import { massage, massageLayout, massageWallArea } from './family-massage-layout
 
 const { black, lacquer, red, redDark, redLight, cream, shoji, gold, wood, green, greenLight, white, pink, stone } = massage;
 
-// Eight movable wall decorations in all (the player's whole decoration set), each a toggle run on tap.
+// Five movable wall decorations in all (the player's whole decoration set), each a toggle run on tap.
 function createMassageWallModels(THREE, block) {
   const clone = mesh => { mesh.material = mesh.material.clone(); return mesh; };
   return {
@@ -42,17 +42,6 @@ function createMassageWallModels(THREE, block) {
       block(face, 'Fan pivot', gold, [0, -0.28, 0.1], [0.08, 0.08, 0.03]);
       return on => ribs.forEach((blade, i) => { blade.rotation.z = -(i - 3) * (on ? 0.3 : 0.22); });
     },
-    fusuma: face => {
-      block(face, 'Panel frame', black, [0, 0, 0.03], [1.2, 0.9, 0.06]);
-      block(face, 'Panel paper', shoji, [0, 0, 0.065], [1.12, 0.82, 0.02]);
-      const waves = [];
-      for (let row = 0; row < 3; row++) for (let col = 0; col < 4; col++) {
-        const x = -0.42 + col * 0.28 + (row % 2) * 0.14, y = 0.22 - row * 0.22;
-        waves.push(clone(block(face, 'Wave scale', row % 2 ? redLight : red, [x, y, 0.085], [0.2, 0.2, 0.012])));
-        block(face, 'Wave scale core', shoji, [x, y - 0.02, 0.095], [0.12, 0.12, 0.012]);
-      }
-      return on => waves.forEach(wave => wave.material.color.setHex(on ? 0xd94a3c : red));
-    },
     'sakura-frame': face => {
       block(face, 'Sakura frame', gold, [0, 0, 0.035], [0.9, 0.9, 0.07]);
       block(face, 'Sakura mat', cream, [0, 0, 0.075], [0.78, 0.78, 0.02]);
@@ -63,29 +52,6 @@ function createMassageWallModels(THREE, block) {
         block(face, 'Blossom center', gold, [x, y, 0.112], [0.05, 0.05, 0.015]);
       }
       return on => petals.forEach(petal => petal.material.color.setHex(on ? 0xf48fb1 : pink));
-    },
-    clock: face => {
-      block(face, 'Clock frame', black, [0, 0, 0.04], [0.62, 0.62, 0.07]);
-      block(face, 'Clock face', shoji, [0, 0, 0.085], [0.5, 0.5, 0.03]);
-      const hands = new THREE.Group();
-      hands.position.set(0, 0, 0.11);
-      face.add(hands);
-      block(hands, 'Clock minute hand', black, [0, 0.1, 0], [0.035, 0.22, 0.015]);
-      block(hands, 'Clock hour hand', red, [0.07, 0, 0.004], [0.16, 0.035, 0.015]);
-      block(face, 'Clock hub', gold, [0, 0, 0.125], [0.07, 0.07, 0.015]);
-      return on => { hands.rotation.z = on ? -1.1 : 0; };
-    },
-    shelf: face => {
-      block(face, 'Shelf board', black, [0, -0.1, 0.1], [1.2, 0.06, 0.2]);
-      block(face, 'Shelf bracket', lacquer, [-0.45, -0.22, 0.06], [0.05, 0.2, 0.08]);
-      block(face, 'Shelf bracket', lacquer, [0.45, -0.22, 0.06], [0.05, 0.2, 0.08]);
-      block(face, 'Shelf back', red, [0, 0.12, 0.03], [1.2, 0.5, 0.04]);
-      block(face, 'Vase', white, [-0.35, 0.05, 0.12], [0.16, 0.26, 0.14]);
-      block(face, 'Vase rim', red, [-0.35, 0.2, 0.12], [0.18, 0.04, 0.16]);
-      const teapot = clone(block(face, 'Shelf teapot', cream, [0.0, 0.0, 0.12], [0.24, 0.2, 0.16]));
-      block(face, 'Teapot lid', gold, [0, 0.12, 0.12], [0.1, 0.05, 0.08]);
-      for (const x of [0.3, 0.45]) block(face, 'Shelf cup', white, [x, -0.03, 0.12], [0.1, 0.1, 0.1]);
-      return on => teapot.material.color.setHex(on ? 0xe0705f : cream);
     },
     'lucky-cat': face => {
       block(face, 'Cat plaque', lacquer, [0, 0, 0.03], [0.76, 0.84, 0.05]);
@@ -134,11 +100,8 @@ export function createMassageWalls(THREE, { scene, sceneId, doorAssembly, toggle
   // The back wall's start places keep clear of the folding screen (x = -3.0) and the tall flower stand (x = 2.3).
   decorate('scroll', 'Hanging Scroll', { horizontal: -5.0, height: 2.1, span: 0.27, vertical: 0.66 }, models.scroll);
   decorate('fan', 'Folding Fan', { horizontal: -1.6, height: 2.1, span: 0.5, vertical: 0.36 }, models.fan);
-  decorate('clock', 'Wall Clock', { horizontal: 0, height: 2.4, span: 0.34, vertical: 0.34 }, models.clock);
   decorate('sakura-frame', 'Sakura Frame', { horizontal: 1.7, height: 2.05, span: 0.47, vertical: 0.47 }, models['sakura-frame']);
   decorate('lanterns', 'Paper Lanterns', { horizontal: 4.0, height: 2.2, span: 0.47, vertical: 0.4 }, models.lanterns);
-  decorate('fusuma', 'Wave Panel', { side: true, horizontal: -0.6, height: 2.0, span: 0.62, vertical: 0.47 }, models.fusuma);
-  decorate('shelf', 'Display Shelf', { wall: 'right', horizontal: -1.3, height: 2.0, span: 0.62, vertical: 0.4 }, models.shelf);
   decorate('lucky-cat', 'Lucky Cat Plaque', { wall: 'right', horizontal: 1.3, height: 2.0, span: 0.4, vertical: 0.44 }, models['lucky-cat']);
   return complete();
 }
