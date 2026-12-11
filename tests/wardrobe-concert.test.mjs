@@ -504,13 +504,13 @@ test('concert queues four speakers, snaps them apart below the stage and restore
     stage.scene.updateMatrixWorld(true);
     const ray = new THREE.Raycaster();
     for (const x of [-2.65, -1.05, 1.05, 2.65]) {
-      const point = new THREE.Vector3(x, -.39, 2.14).project(camera);
+      const point = new THREE.Vector3(x, -.9, 2.14).project(camera);
       assert.ok(Math.abs(point.x) < .87 && point.y > -.84);
       ray.setFromCamera(point, camera);
       assert.ok(ray.intersectObject(queue.current.surface).length);
     }
   }
-  const drop = { point: new THREE.Vector3(0, -.39, 2.14) };
+  const drop = { point: new THREE.Vector3(0, -.9, 2.14) };
   for (let count = 0; count < 4; count++) {
     assert.equal(queue.current.id, `concert-speaker-${count + 1}`);
     assert.ok(queue.place(queue.current, drop));
@@ -518,7 +518,7 @@ test('concert queues four speakers, snaps them apart below the stage and restore
   assert.equal(queue.current.id, 'concert-spotlight-1');
   const positions = stage.objectQueue.slice(0, 4).map(item => item.object.position.clone());
   for (const [index, position] of positions.entries()) {
-    assert.equal(position.y, -.39);
+    assert.equal(position.y, -.9);
     assert.ok(position.z > 1.98);
     for (const other of positions.slice(0, index)) {
       assert.ok(Math.abs(position.x - other.x) >= .60 - 1e-6 ||
@@ -571,7 +571,7 @@ test('the concert trio holds distinct poses and waves one performer at a time', 
 test('placed concert speakers track a high grip and stay in their lane when dragged far away', () => {
   const stage = area.load().sceneFactories[3].build({ THREE, scene: new THREE.Scene() });
   const queue = createObjectQueue(stage.objectQueue);
-  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-1, -.39, 2.15) }));
+  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-1, -.9, 2.15) }));
   const speaker = stage.dragTargets[0].object;
   const config = stage.config;
   const camera = new THREE.PerspectiveCamera(config.framing.verticalFov, 16 / 9, .1, 30);
@@ -585,15 +585,15 @@ test('placed concert speakers track a high grip and stay in their lane when drag
     const point = new THREE.Vector3(x, y, z).project(camera);
     return { clientX: (point.x + 1) * 480, clientY: (1 - point.y) * 270, pointerType: 'touch' };
   }
-  drag.prepare(pointer(-1, .13, 2.35));
-  assert.ok(drag.move(pointer(1.2, .13, 2.35)));
+  drag.prepare(pointer(-1, -.38, 2.35));
+  assert.ok(drag.move(pointer(1.2, -.38, 2.35)));
   assert.ok(Math.abs(speaker.position.x - 1.2) < .05);
-  const beyond = pointer(1.7, .13, .55);
+  const beyond = pointer(1.7, -.38, .55);
   assert.ok(drag.move(beyond));
   const preview = speaker.position.clone();
   assert.ok(preview.x > 1.5);
   assert.ok(preview.z >= 1.98);
-  assert.equal(preview.y, -.39);
+  assert.equal(preview.y, -.9);
   assert.ok(drag.finish(beyond));
   assert.deepEqual(speaker.position, preview);
   queue.close();
@@ -657,7 +657,7 @@ test('concert mounts four working spotlights and places three non-rotating micro
   assert.equal(beams.length, 4);
   assert.ok(beams.every(light => !light.visible && !light.castShadow));
   for (const x of [-2.4, -1, 1, 2.4]) {
-    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(x, -.39, 2.14) }));
+    assert.ok(queue.place(queue.current, { point: new THREE.Vector3(x, -.9, 2.14) }));
   }
   scene.updateMatrixWorld(true);
   const ray = new THREE.Raycaster();
@@ -766,7 +766,7 @@ test('performers dance with stage power and respond individually to actual chara
   });
   const trio = ['Aria', 'Nova', 'Luma'].map(name => scene.getObjectByName(name));
   const queue = createObjectQueue(stage.objectQueue);
-  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-2.65, -.39, 2.1) }));
+  assert.ok(queue.place(queue.current, { point: new THREE.Vector3(-2.65, -.9, 2.1) }));
   const switchPower = stage.tapTargets.find(target => target.id === 'power-concert-speaker-1').onTap;
   const legAngles = actor => ['leftKnee', 'rightKnee'].map(name => actor.getObjectByName(name).rotation.x);
   const sampledKnees = () => trio.map(legAngles);
@@ -824,7 +824,7 @@ test('the concert box adds five positionable props with independent, persistent 
   const stage = factory.build({ THREE, scene, reducedMotion: () => reduced, playCue: notes => cues.push(notes) });
   const queue = createObjectQueue(stage.objectQueue);
   for (let i = 0; i < 11; i++) {
-    const position = i < 4 ? [0, -.39, 2.14] : i < 8 ? [0, 2.98, -1.05] : [0, .004, .86];
+    const position = i < 4 ? [0, -.9, 2.14] : i < 8 ? [0, 2.98, -1.05] : [0, .004, .86];
     assert.ok(queue.place(queue.current, { point: new THREE.Vector3(...position) }));
   }
   const ids = ['logo-1', 'panel-1', 'panel-2', 'star-1', 'star-2'];
@@ -974,5 +974,21 @@ test('the layered stage top fits all three performers and recolors only the jack
   for (const name of ['Aria', 'Nova', 'Luma']) {
     assert.ok(stage.scene.getObjectByName(name).getObjectByName('Open jacket shell'));
   }
+  stage.unload();
+});
+
+test('the concert audience is cheap instanced decoration that only moves while powered', () => {
+  const scene = new THREE.Scene();
+  const stage = area.load().sceneFactories[3].build({ THREE, scene });
+  const crowd = scene.getObjectByName('Concert audience');
+  assert.ok(crowd.children.length <= 6 && crowd.children.every(mesh => mesh.isInstancedMesh && mesh.count >= 30));
+  assert.ok(!stage.tapTargets.some(target => crowd.getObjectById(target.object.id)));
+  const head = crowd.getObjectByName('Audience head');
+  const before = head.instanceMatrix.array.slice(0, 16).join();
+  stage.update(.3);
+  assert.equal(head.instanceMatrix.array.slice(0, 16).join(), before);
+  stage.tapTargets.find(target => target.id.startsWith('power-')).onTap();
+  stage.update(.3);
+  assert.notEqual(head.instanceMatrix.array.slice(0, 16).join(), before);
   stage.unload();
 });

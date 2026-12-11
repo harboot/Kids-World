@@ -49,7 +49,7 @@ export function createConcertScenery({ THREE, scene }, sceneId, panel, onChange)
     new THREE.MeshStandardMaterial({ roughness: .85 }));
   floor.name = 'Stage floor';
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, .001, -.55);
+  floor.position.set(0, 0, -.55);
 
   const curtain = new THREE.Group();
   curtain.name = 'Stage curtains';

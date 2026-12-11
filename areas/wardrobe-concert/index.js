@@ -6,6 +6,7 @@ import { concertCues, showMusic, standbyMusic } from './concert-audio.js';
 import { createConcertEquipment } from './concert-equipment.js';
 import { createConcertScenery } from './concert-scenery.js';
 import { createConcertPerformance } from './concert-performance.js';
+import { createConcertAudience } from './concert-audience.js';
 import { createConcertSpeakers } from './concert-speakers.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { metadata } from './metadata.js';
@@ -25,8 +26,8 @@ const roomCamera = {
   framing: { verticalFov: 37, minVerticalFov: 35, fitNarrow: true, photoMagnification: 1.16 },
 };
 const stageCamera = {
-  position: [0, 2.55, 8.55],
-  target: [0, .75, -.25],
+  position: [0, 2.6, 9.3],
+  target: [0, .5, -.25],
   framing: { verticalFov: 36, minVerticalFov: 34, fitNarrow: true, photoMagnification: 1.16 },
 };
 
@@ -61,14 +62,16 @@ function wardrobeRoom(context, descriptor, performer, outfits) {
 
 function concertStage(context, descriptor, outfits) {
   const { THREE, scene } = context;
-  const panel = sceneShell(context, 0x36254f, 0x302641, -.39);
-  panel(0x695186, [10, .39, 4.6], [0, -.195, -.55]);
+  // The platform top sits .02 below the floor plane so no coplanar faces can flicker.
+  const panel = sceneShell(context, 0x36254f, 0x302641, -.9);
+  panel(0x695186, [10, .88, 4.6], [0, -.46, -.55]);
   panel(0xfaac82, [10, .065, .04], [0, -.075, 1.77]);
+  panel(0xfaac82, [10, .04, .04], [0, -.80, 1.77]);
   const cue = id => context.playCue?.(concertCues[id]);
   const scenery = createConcertScenery(context, descriptor.id, panel, cue);
   performers.forEach(({ accent }, index) => {
     const x = (index - 1) * 1.65;
-    panel(accent, [1.08, .035, 1.2], [x, -.0165, 0]);
+    panel(accent, [1.08, .008, 1.2], [x, .004, 0]);
   });
 
   const actors = performers.map((performer, index) =>
@@ -80,11 +83,13 @@ function concertStage(context, descriptor, outfits) {
   const equipment = createConcertEquipment(context, descriptor.id, cue);
   const decor = createConcertDecor(context, descriptor.id, cue);
   const extras = createConcertFloorDecor(context, descriptor.id, cue);
+  const audience = createConcertAudience(context);
   const performance = createConcertPerformance(actors, performers, descriptor.id, context.reducedMotion, cue);
   let powered = false;
   function applyPower(active) {
     powered = active;
     speakers.setPower(active);
+    audience.setPower(active);
     equipment.setPower(active);
     stage.music = active ? showMusic : standbyMusic;
   }
@@ -118,8 +123,12 @@ function concertStage(context, descriptor, outfits) {
       equipment.update(dt);
       decor.update(dt, powered);
       extras.update(dt);
+      audience.update(dt);
     },
-    unload: () => actors.forEach(actor => actor.dispose()),
+    unload() {
+      audience.dispose();
+      actors.forEach(actor => actor.dispose());
+    },
   });
   return stage;
 }
