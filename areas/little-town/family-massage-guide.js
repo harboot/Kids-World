@@ -6,7 +6,7 @@ import { familyMassageConfig } from './family-massage-config.js';
 //   at the genkan        -> the shoe shelf         waiting on the bench -> the first family member
 //   towel / steam steps  -> the towel shelf / the foot bath      massage steps -> the therapist of the first mat
 //   stones               -> the hot stone tray     tea          -> the tea counter
-// A used towel on a mat and a floor stain get the second hand. It only marks targets (guideRepeat); it never changes gameplay.
+// A floor stain always gets a hand (the first); a used towel on a mat gets a free hand. It only marks targets (guideRepeat); it never changes gameplay.
 export function attachFamilyMassageGuide(room) {
   const visits = room.residents?.visits;
   if (!visits) return room;
@@ -28,8 +28,10 @@ export function attachFamilyMassageGuide(room) {
       }
       if (target && shown(target)) found.push({ target });
     }
-    for (const target of [...towelTargets, visits.spill.tapTarget]) if (target.enabled() && shown(target) && found.length < 2) found.push({ target });
-    return found;
+    for (const target of towelTargets) if (target.enabled() && shown(target) && found.length < 2) found.push({ target });
+    // A floor stain always gets a hand, and the first one: the visit's next step keeps the other hand.
+    const stain = visits.spill.tapTarget;
+    return stain.enabled() && shown(stain) ? [{ target: stain }, ...found.slice(0, 1)] : found;
   }
 
   const marked = [visits.spill.tapTarget, ...guestTargets, ...staffTargets, ...towelTargets,
