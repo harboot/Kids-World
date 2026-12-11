@@ -1,5 +1,5 @@
 {
-  "version": "0cdb0cafc9521aaf4a6d2aa92b61cd05f364bf4b973313a654c60bf6f1eca0d0",
+  "version": "fa73756513c9c16950bd477a339c90086d3c2dd38cdac4a4a80535bb07769359",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "b384d460c3b76279fa314bf208aa872c3ce49a1ffb31cc0d2cc761a57ed1abc1"
+      "revision": "c1207e50bf06b13496525eedb5b69655020c4ec71c2580be0bbf7dae971fdee7"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -727,7 +727,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "b34f3c78e3386eab669029267b50001833902de86fe9ba2f83d9c961b8e65f4e"
+      "revision": "dc6dfc119084a1e9cce0350a9ec70c588195e61c0fc00a27a7d319d4ef7daf1c"
     },
     {
       "path": "./core/geometry.js",
@@ -859,7 +859,7 @@
     },
     {
       "path": "./core/object-queue-panel.js",
-      "revision": "4b5af435da5fc11f355abc30f38b8c6b440b3af69d5fc3763f9c0ff9ca1c6254"
+      "revision": "ac5cf15fef5fa48f0404772098a4ffdd4798170043dc25b234708610adf08d93"
     },
     {
       "path": "./core/object-queue.js",
@@ -1112,10 +1112,6 @@
     {
       "path": "./core/terrain.js",
       "revision": "c9c41a27b0f28810cb4e12ed8783b7d4d6c5bdb903bd01b633a72abf02fab991"
-    },
-    {
-      "path": "./core/test-view.js",
-      "revision": "7056e949c99c2292816f7e43d815155fda70afe8840cd84d6aca57b14db4fba0"
     },
     {
       "path": "./core/tutorial.js",
