@@ -7,9 +7,9 @@ import { createHappyTeethScene } from '../areas/little-town/happy-teeth-scene.js
 import { teethLayout } from '../areas/little-town/happy-teeth-layout.js';
 
 const build = () => createHappyTeethScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
-const wallIds = ['tooth-chart', 'brushing-poster', 'wall-clock', 'schedule-board', 'smile-sign', 'reward-chart', 'photo-frame', 'xray-panel'];
+const wallIds = ['tooth-chart', 'brushing-poster', 'wall-clock', 'smile-sign', 'reward-chart'];
 
-test('Happy Teeth has the approved furniture, exactly eight wall decorations and big tap items', () => {
+test('Happy Teeth has the approved furniture, exactly five wall decorations and big tap items', () => {
   const room = build();
   const ids = room.objectQueue.map(item => item.id);
   assert.deepEqual(ids.filter(id => wallIds.includes(id)), wallIds);

@@ -46,76 +46,6 @@ function createBurgerWallModels(THREE, block) {
       banner.material = banner.material.clone();
       return on => banner.material.color.setHex(on ? 0x76a85a : 0xd9533f);
     },
-    'neon-open': face => {
-      block(face, 'Neon plate', 0x2b2528, [0, 0, 0.03], [1.0, 0.5, 0.05]);
-      const lit = [];
-      const bar = (name, color, position, size) => {
-        const mesh = block(face, name, color, position, size);
-        mesh.material = mesh.material.clone();
-        mesh.material.emissive.setHex(color);
-        mesh.material.emissiveIntensity = 0;
-        lit.push(mesh.material);
-      };
-      bar('Neon top', 0xff6a55, [0, 0.2, 0.07], [0.9, 0.03, 0.02]);
-      bar('Neon bottom', 0xff6a55, [0, -0.2, 0.07], [0.9, 0.03, 0.02]);
-      for (const [i, x] of [-0.3, -0.1, 0.1, 0.3].entries()) {
-        bar('Neon letter ' + i, 0xfff0b0, [x, 0, 0.07], [0.12, 0.22, 0.02]);
-        block(face, 'Neon letter gap', 0x2b2528, [x, 0.02, 0.085], [0.05, 0.1, 0.02]);
-      }
-      return on => { for (const material of lit) material.emissiveIntensity = on ? 0.9 : 0; };
-    },
-    'photo-frames': face => {
-      const pictures = [];
-      for (const [x, y, w, h, frame, tint] of [[-0.34, 0.06, 0.34, 0.44, 0x6e4a33, 0xe0a14d], [0.04, -0.06, 0.4, 0.3, 0xd1503f, 0x7fb6c4], [0.4, 0.08, 0.3, 0.4, 0x3d3a3f, 0xd9533f]]) {
-        block(face, 'Small frame', frame, [x, y, 0.035], [w, h, 0.06]);
-        block(face, 'Small frame mat', 0xf7f3ea, [x, y, 0.07], [w - 0.07, h - 0.07, 0.02]);
-        pictures.push(block(face, 'Small frame picture', tint, [x, y, 0.085], [w - 0.15, h - 0.15, 0.02]));
-      }
-      for (const picture of pictures) picture.material = picture.material.clone();
-      const colors = pictures.map(picture => picture.material.color.getHex());
-      return on => pictures.forEach((picture, i) => picture.material.color.setHex(colors[(i + (on ? 1 : 0)) % colors.length]));
-    },
-    'fries-sign': face => {
-      block(face, 'Fries sign board', 0xf2c14e, [0, 0, 0.03], [0.76, 0.86, 0.05]);
-      block(face, 'Fries sign rim', 0xd1503f, [0, 0, 0.06], [0.64, 0.74, 0.02]);
-      block(face, 'Fries box', 0xd1503f, [0, -0.14, 0.09], [0.36, 0.3, 0.02]);
-      const fries = [];
-      for (const [i, x] of [-0.12, -0.04, 0.04, 0.12].entries()) fries.push(block(face, 'Sign fry', 0xf6d65a, [x, 0.12 + (i % 2) * 0.03, 0.09], [0.06, 0.34, 0.02]));
-      return on => fries.forEach((fry, i) => { fry.rotation.z = on ? (i - 1.5) * 0.18 : 0; });
-    },
-    'specials-board': face => {
-      block(face, 'Specials frame', 0xb88455, [0, 0, 0.03], [1.0, 0.76, 0.06]);
-      block(face, 'Specials chalkboard', 0x2f3a34, [0, 0, 0.07], [0.9, 0.66, 0.02]);
-      block(face, 'Specials title', 0xe8b84a, [0, 0.22, 0.09], [0.6, 0.09, 0.02]);
-      for (const y of [0.06, -0.08, -0.22]) {
-        block(face, 'Specials line', 0xf3f0ea, [-0.12, y, 0.09], [0.5, 0.04, 0.02]);
-        block(face, 'Specials price', 0xf3f0ea, [0.3, y, 0.09], [0.14, 0.04, 0.02]);
-      }
-      const star = block(face, 'Specials star', 0xd1503f, [0.34, 0.22, 0.095], [0.1, 0.1, 0.02]);
-      star.rotation.z = Math.PI / 4;
-      return on => { star.rotation.z = on ? 0 : Math.PI / 4; };
-    },
-    'soda-sign': face => {
-      block(face, 'Soda sign board', 0xf7f3ea, [0, 0, 0.03], [0.62, 0.9, 0.05]);
-      block(face, 'Soda sign rim', 0x4fa3a5, [0, 0, 0.06], [0.54, 0.82, 0.02]);
-      block(face, 'Soda cup', 0xf7f3ea, [0, -0.04, 0.09], [0.26, 0.4, 0.02]);
-      block(face, 'Soda cup stripe', 0xd1503f, [0, -0.02, 0.1], [0.26, 0.1, 0.02]);
-      block(face, 'Soda lid', 0xd1503f, [0, 0.19, 0.1], [0.3, 0.05, 0.02]);
-      const straw = block(face, 'Soda straw', 0xd1503f, [0.05, 0.31, 0.1], [0.035, 0.22, 0.02]);
-      return on => { straw.rotation.z = on ? -0.4 : 0; };
-    },
-    'bunting': face => {
-      block(face, 'Bunting string', 0x3d3a3f, [0, 0.1, 0.03], [1.8, 0.025, 0.02]);
-      const flags = [];
-      for (let i = 0; i < 7; i++) {
-        const flag = block(face, 'Bunting flag', [0xd1503f, 0xf7f3ea, 0xe8b84a][i % 3], [-0.75 + i * 0.25, -0.02, 0.04], [0.17, 0.17, 0.015]);
-        flag.rotation.z = Math.PI / 4;
-        flag.material = flag.material.clone();
-        flags.push(flag);
-      }
-      const colors = flags.map(flag => flag.material.color.getHex());
-      return on => flags.forEach((flag, i) => flag.material.color.setHex(colors[(i + (on ? 1 : 0)) % colors.length]));
-    },
     'wall-clock': face => {
       block(face, 'Clock frame', 0xd1503f, [0, 0, 0.04], [0.62, 0.62, 0.07]);
       block(face, 'Clock face', 0xf7f3ea, [0, 0, 0.085], [0.5, 0.5, 0.03]);
@@ -152,11 +82,5 @@ export function createBurgerShopWalls(THREE, { scene, sceneId, doorAssembly, tog
   decorate('poster', 'Shop Poster', { side: true, horizontal: -2.2, height: 1.9, span: 0.32, vertical: 0.46 }, models['poster']);
   decorate('wall-clock', 'Wall Clock', { horizontal: -0.9, height: 2.3, span: 0.34, vertical: 0.34 }, models['wall-clock']);
   decorate('combo-poster', 'Combo Poster', { horizontal: -3.3, height: 2.1, span: 0.38, vertical: 0.52 }, models['combo-poster']);
-  decorate('neon-open', 'Open Neon Sign', { horizontal: -5.5, height: 2.1, span: 0.5, vertical: 0.25 }, models['neon-open']);
-  decorate('photo-frames', 'Small Photo Frames', { horizontal: 0.6, height: 1.95, span: 0.55, vertical: 0.3 }, models['photo-frames']);
-  decorate('fries-sign', 'Fries Sign', { horizontal: 5.7, height: 2.1, span: 0.38, vertical: 0.43 }, models['fries-sign']);
-  decorate('specials-board', 'Specials Board', { side: true, horizontal: -0.5, height: 2.0, span: 0.5, vertical: 0.38 }, models['specials-board']);
-  decorate('soda-sign', 'Soda Sign', { wall: 'right', horizontal: -1.5, height: 1.9, span: 0.31, vertical: 0.45 }, models['soda-sign']);
-  decorate('bunting', 'Bunting', { wall: 'right', horizontal: 1.4, height: 2.55, span: 0.9, vertical: 0.2 }, models['bunting']);
   return complete();
 }
