@@ -73,6 +73,7 @@ export function createMassagePerson(THREE, definition, { reducedMotion = () => f
   const rot = (name, x = 0, z = 0) => { const j = joint(name); j.rotation.x -= x; j.rotation.z += z; };
   const wave = (time, rate) => reducedMotion() ? 0 : Math.sin(time * rate);
   const height = definition.profile.body.height / 1.68;
+  const hipsRest = joint('hips').rotation.x;
 
   // Kimono: the robe costume follows the pose (updated after it every frame); an obi sash sits at the waist.
   let costume = null;
@@ -134,7 +135,16 @@ export function createMassagePerson(THREE, definition, { reducedMotion = () => f
         rot(side + 'Shoulder', -.12 * b);
         rot(side + 'Elbow', -.15 * b);
       }
-      joint('hips').rotation.x += .015 * wave(use.time, 2.2) * (use.mode === 'relax' ? 1 : 0) * b;
+      joint('hips').rotation.x = hipsRest + .015 * wave(use.time, 2.2) * (use.mode === 'relax' ? 1 : 0) * b;
+    },
+    // Customer standing at the tea table with a cup: the right hand brings the cup to the mouth, the head tips back
+    // a little and the cup is lowered again (the cup itself is a prop the visit puts into the hand).
+    drink(use) {
+      const b = use.blend, sip = reducedMotion() ? .6 : .5 + .5 * Math.sin(use.time * 2.2 - 1.2);
+      rot('rightShoulder', (1.0 + .25 * sip) * b);
+      rot('rightElbow', (1.25 + .15 * sip) * b);
+      joint('head').rotation.x -= (.04 + .22 * sip) * b;
+      joint('chest').rotation.x -= .03 * sip * b;
     },
     // Customer in the massage chair: leans back with hands on the arms; 'relax' lets the head droop and sway.
     massage(use) {
@@ -152,6 +162,7 @@ export function createMassagePerson(THREE, definition, { reducedMotion = () => f
   person.pose = (...args) => {
     pose(...args);
     const use = args[4];
+    if (use?.kind !== 'prone') joint('hips').rotation.x = hipsRest;   // the walk never resets the hips pitch
     if (use && use.blend > 0 && poses[use.kind]) poses[use.kind](use);
     costume?.update(0);
   };

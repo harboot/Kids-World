@@ -8,10 +8,10 @@ import { massageLayout } from '../areas/little-town/family-massage-layout.js';
 
 const build = () => createFamilyMassageScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
 const wallIds = ['scroll', 'fan', 'sakura-frame', 'lanterns', 'lucky-cat'];
-const floorIds = ['massage-mat-a', 'massage-mat-b', 'massage-chair', 'waiting-bench', 'tea-counter', 'tea-table', 'shoe-shelf',
-  'towel-shelf', 'hot-stone-tray', 'foot-bath', 'byobu', 'ikebana', 'andon-lamp', 'bamboo', 'bonsai', 'zen-garden'];
+const floorIds = ['massage-mat-a', 'massage-mat-b', 'massage-chair', 'waiting-bench-a', 'waiting-bench-b', 'tea-table', 'shoe-shelf',
+  'towel-shelf', 'hot-stone-tray', 'foot-bath', 'byobu-a', 'byobu-b', 'ikebana', 'andon-lamp', 'bamboo', 'bonsai', 'zen-garden'];
 
-test('Family Massage has 16 floor pieces and exactly five wall decorations', () => {
+test('Family Massage has 17 floor pieces and exactly five wall decorations', () => {
   const ids = build().objectQueue.map(item => item.id);
   assert.deepEqual(ids.filter(id => wallIds.includes(id)), wallIds);
   for (const id of floorIds) assert.ok(ids.includes(id), id);
@@ -29,7 +29,7 @@ test('test view places everything and keeps the door and the massage places reac
     const c = Math.cos(angle), s = Math.sin(angle);
     return [[halfX + gap, 0], [-halfX - gap, 0], [0, halfZ + gap], [0, -halfZ - gap]].map(([lx, lz]) => ({ x: x + lx * c + lz * s, z: z - lx * s + lz * c }));
   };
-  const targets = shapes.filter(shape => ['massage-mat-a', 'massage-mat-b', 'massage-chair', 'foot-bath', 'tea-counter', 'tea-table', 'waiting-bench', 'shoe-shelf'].includes(shape.id))
+  const targets = shapes.filter(shape => ['massage-mat-a', 'massage-mat-b', 'massage-chair', 'foot-bath', 'tea-table', 'waiting-bench-a', 'waiting-bench-b', 'shoe-shelf'].includes(shape.id))
     .map(shape => ({ id: shape.id, sides: sidesOf(shape) }));
   const map = createAccessMap({ bounds: { minX: -width / 2 + 0.3, maxX: width / 2 - 0.3, minZ: -depth / 2 + 0.3, maxZ: depth / 2 - 0.3 }, cell: 0.1, actorRadius: 0.26,
     doors: [{ x: -width / 2 + 0.62, z: doorZ }], targets, obstacles: () => shapes });

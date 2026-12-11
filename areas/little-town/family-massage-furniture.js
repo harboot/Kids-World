@@ -2,7 +2,7 @@ import { createFurniturePlacement } from '../../core/room/furniture-placement.js
 import { createSceneKit } from '../../core/scene-kit.js';
 import { createMassageModels } from './family-massage-models.js';
 
-// Family Massage furniture (16 floor pieces). Models face +Z at turn 0 and `turn` starts a piece facing another side
+// Family Massage furniture (17 floor pieces). Models face +Z at turn 0 and `turn` starts a piece facing another side
 // (1 faces +X, toward the room from the left wall). Footprints are half extents of the unrotated model. The two
 // massage mats lie along z in front of the back wall (heads toward the wall), the shoe shelf is at
 // the door, and the tea corner and waiting bench are in front. Order below is the order of the box.
@@ -16,14 +16,15 @@ export function createFamilyMassageFurniture(THREE, options) {
   item('massage-mat-a', 'Massage Mat A', [-1.6, -1.1], [0.5, 1.05], models.massageMat);
   item('massage-mat-b', 'Massage Mat B', [1.2, -1.1], [0.5, 1.05], models.massageMat);
   item('massage-chair', 'Massage Chair', [4.0, -2.7], [0.45, 0.7], models.massageChair);
-  item('waiting-bench', 'Waiting Bench', [-1.0, 2.9], [1.0, 0.35], models.waitingBench);
-  item('tea-counter', 'Tea Counter', [1.0, 3.0], [0.7, 0.35], models.teaCounter);
-  item('tea-table', 'Tea Table', [3.4, 2.2], [0.95, 0.95], models.teaTable);
+  item('waiting-bench-a', 'Waiting Bench A', [-2.3, 2.9], [0.7, 0.35], models.waitingBench);
+  item('waiting-bench-b', 'Waiting Bench B', [-0.5, 2.9], [0.7, 0.35], models.waitingBench);
+  item('tea-table', 'Tea Table', [3.2, 1.9], [1.3, 0.4], models.teaTable);
   item('shoe-shelf', 'Shoe Shelf', [-5.95, 0.4], [0.6, 0.3], models.shoeShelf, { turn: 1 });
   item('towel-shelf', 'Towel Shelf', [-5.95, -2.5], [0.7, 0.3], models.towelShelf, { turn: 1 });
   item('hot-stone-tray', 'Hot Stone Tray', [0.1, -3.05], [0.5, 0.35], models.hotStoneTray);
   item('foot-bath', 'Foot Bath', [-4.5, -2.2], [0.55, 0.5], models.footBath);
-  item('byobu', 'Folding Screen', [-3.0, -3.3], [0.85, 0.15], models.byobu);
+  item('byobu-a', 'Folding Screen A', [-3.0, -3.3], [0.85, 0.15], models.byobu);
+  item('byobu-b', 'Folding Screen B', [0.8, -3.3], [0.85, 0.15], models.byobu);
   item('ikebana', 'Flower Stand', [2.3, -3.2], [0.3, 0.3], models.ikebana);
   item('andon-lamp', 'Paper Lantern', [5.9, -3.0], [0.25, 0.25], models.andonLamp);
   item('bamboo', 'Bamboo Planter', [6.0, -0.9], [0.35, 0.35], models.bamboo);
