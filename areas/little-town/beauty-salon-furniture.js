@@ -9,9 +9,8 @@ import { beautySalonConfig } from './beauty-salon-config.js';
 const plantSeconds = 1.6, swivelSpeed = beautySalonConfig.swivelSpeed;
 
 // Beauty Salon furniture. Models face +Z at turn 0 (the FRONT carries drawers), `turn` starts a piece facing
-// another side, and footprints are half extents of the unrotated model. The two swivel chairs face the camera
-// with a styling mirror counter behind each, so there is room between chair and mirror for a hairdresser and an
-// assistant. Order below is the order of the box (and of test view placement): big pieces first.
+// another side, and footprints are half extents of the unrotated model. The two styling sets (table with mirror + swivel chair)
+// face the camera. Order below is the order of the box (and of test view placement): big pieces first.
 export function createBeautySalonFurniture(THREE, options) {
   // Dropped near either back corner, a supply cabinet becomes a corner (L) piece without drawers.
   const cornerX = salonLayout.width / 2 - 0.1 - 0.75, cornerZ = -salonLayout.depth / 2 + 0.1 + 0.75;
@@ -24,24 +23,28 @@ export function createBeautySalonFurniture(THREE, options) {
   const models = createSalonModels(THREE, kit);
   const reduced = () => options.reducedMotion?.() ?? false;
 
-  // Swivel chairs turn the seat around to face the mirror (and back to the camera). A tap is handled by the visit
-  // module (see setUseHandler), which calls `setSwivel`; the chair has no toggle of its own.
+  // Each styling set is ONE piece: a dressing table with its mirror standing on it (so it needs no wall) and a swivel
+  // chair in front. A tap is handled by the visit module (see setUseHandler), which calls `setSwivel` to turn the seat
+  // to the mirror; the chair has no toggle of its own. The set's id is also the id of the chair seat.
   const swivels = [], swivelById = new Map();
-  const chair = (id, name, x) => item(id, name, [x, -0.9], [0.5, 0.5], root => {
-    const state = { swivel: models.swivelChair(root), target: 0 };
+  const setZ = -salonLayout.depth / 2 + 0.1 + 1.3, tableZ = -0.95, chairZ = 0.4;
+  const stylingSet = (id, name, x) => item(id, name, [x, setZ], [0.65, 1.3], root => {
+    const table = new THREE.Group(), seat = new THREE.Group();
+    table.position.z = tableZ;
+    seat.position.z = chairZ;
+    root.add(table, seat);
+    models.vanityTable(table);
+    const state = { swivel: models.swivelChair(seat), target: 0 };
     swivels.push(state);
     swivelById.set(id, state);
   });
-  chair('swivel-chair-a', 'Swivel Chair A', -2.4);
-  chair('swivel-chair-b', 'Swivel Chair B', 2.4);
+  stylingSet('styling-set-a', 'Styling Set A', -2.4);
+  stylingSet('styling-set-b', 'Styling Set B', 2.4);
 
   item('reception-desk', 'Reception Desk', [-5.3, 0.0], [1.2, 0.4], models.receptionDesk, { turn: 1 });
-  item('styling-mirror-a', 'Styling Mirror A', [-2.4, -3.1], [0.6, 0.4], models.stylingMirror);
-  item('styling-mirror-b', 'Styling Mirror B', [2.4, -3.1], [0.6, 0.4], models.stylingMirror);
   // The wash basin chair: a tap turns the tap water on and off.
   item('wash-chair', 'Hair Wash Basin Chair', [0, -2.5], [0.55, 0.9], root => models.washChair(root).glow, { turn: 1 });
   item('comb-trolley', 'Comb Trolley', [0, 0.3], [0.6, 0.4], models.combTrolley);
-  item('accessory-rack', 'Accessory Rack', [4.75, -0.9], [0.75, 0.3], models.accessoryRack);
 
   // Joinable supply cabinets, like the other shops' cabinets (they snap to each other and to the counters);
   // next to a back corner one becomes an L piece without drawers.
@@ -84,10 +87,9 @@ export function createBeautySalonFurniture(THREE, options) {
   item('floor-mat', 'Entrance Mat', [-5.5, 2.0], [0.55, 0.8], models.doorMat, { solid: false, shadow: false });
 
   const furniture = complete();
-  const hosts = new Map(furniture.stations.map(station => [station.id, station]));
-  const items = createSalonItems(THREE, { kit, models, hosts, template: options.template });
-  // Every counter piece has the same height, depth and top; widths are 1.2 modules (half width = port distance).
-  const modules = { 'reception-desk': 1.2, 'styling-mirror-a': 0.6, 'styling-mirror-b': 0.6 };
+  const items = createSalonItems(THREE, { models });
+  // The reception desk is a joinable counter piece (half width = port distance).
+  const modules = { 'reception-desk': 1.2 };
   for (const station of furniture.stations) {
     const { id, object } = station;
     if (id.startsWith('supply-cabinet-')) {
@@ -98,11 +100,8 @@ export function createBeautySalonFurniture(THREE, options) {
   return {
     ...furniture,
     trashLid: () => lid,
-    items: items.items,
-    tapTargets: [...furniture.tapTargets, ...items.tapTargets],
     makeAccessory: items.makeAccessory,
     makeComb: items.makeComb,
-    rackSpot: items.rackSpot,
     // Swivel chairs: `on` turns the seat to the mirror; `swivelAngle` is how far it has turned (radians).
     setSwivel(id, on) {
       const state = swivelById.get(id);

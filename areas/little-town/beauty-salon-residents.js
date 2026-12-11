@@ -97,8 +97,8 @@ export function createBeautySalonResidents(THREE, { scene, template, placement, 
   // The hairdresser and the assistant work while their customer is being combed or styled.
   const workMode = (job, chair) => {
     const state = visits.flow.onChair(chair)?.state;
-    if (job === 'stylist') return state === 'combing' ? 'comb' : state === 'styling' ? 'style' : '';
-    return ['combing', 'styling'].includes(state) ? 'help' : '';
+    if (job === 'stylist') return state === 'combing' ? 'comb' : state === 'mirroring' ? 'style' : '';
+    return ['combing', 'mirroring'].includes(state) ? 'help' : '';
   };
   const jobs = staff.map(({ role, chair }) => {
     const spots = sideSpots(chair.footprint, role.flip);

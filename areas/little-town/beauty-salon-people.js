@@ -19,16 +19,16 @@ const profile = (id, body, skin, hair, hairColor, clothing, face = {}) => ({
 });
 
 export const staffRoles = [
-  { name: 'Hairdresser A', chair: 'swivel-chair-a', job: 'stylist', side: ['ends', 'back', 'front'],
+  { name: 'Hairdresser A', chair: 'styling-set-a', job: 'stylist', side: ['ends', 'back', 'front'],
     profile: profile('salon-hairdresser-a', { preset: 'female', height: 1.68, headSize: 1.08 }, '#C58A64', 'long', '#2b2429',
       outfit('#e8789a', '#3d3a3f', '#f8cfdc', 'jacket'), { preset: 'oval' }) },
-  { name: 'Assistant A', chair: 'swivel-chair-a', job: 'assistant', side: ['ends', 'back', 'front'], flip: true,
+  { name: 'Assistant A', chair: 'styling-set-a', job: 'assistant', side: ['ends', 'back', 'front'], flip: true,
     profile: profile('salon-assistant-a', { preset: 'slim', height: 1.72, headSize: 1.07 }, '#F0C8A0', 'short', '#7a5a3a',
       outfit('#b7a0dc', '#fbf7f5'), { preset: 'round' }) },
-  { name: 'Hairdresser B', chair: 'swivel-chair-b', job: 'stylist', side: ['ends', 'back', 'front'],
+  { name: 'Hairdresser B', chair: 'styling-set-b', job: 'stylist', side: ['ends', 'back', 'front'],
     profile: profile('salon-hairdresser-b', { preset: 'normal', height: 1.78, headSize: 1.06 }, '#8D5A3F', 'side_parted', '#1f1a1c',
       outfit('#e8789a', '#3d3a3f', '#f8cfdc', 'jacket'), { preset: 'square', facialHair: 'mustache', facialHairColor: '#1f1a1c' }) },
-  { name: 'Assistant B', chair: 'swivel-chair-b', job: 'assistant', side: ['ends', 'back', 'front'], flip: true,
+  { name: 'Assistant B', chair: 'styling-set-b', job: 'assistant', side: ['ends', 'back', 'front'], flip: true,
     profile: profile('salon-assistant-b', { preset: 'female', height: 1.64, headSize: 1.08 }, '#E0AC83', 'ponytail', '#C9A15A',
       outfit('#a9dfc9', '#fbf7f5'), { preset: 'oval' }) },
 ];
