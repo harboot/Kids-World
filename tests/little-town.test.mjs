@@ -10,7 +10,7 @@ import { createBurgerShopScene } from '../areas/little-town/burger-shop-scene.js
 import { createKitchenCabinetSnaps } from '../core/room/cabinet-snaps.js';
 import { createCozyLivingRoomScene } from '../areas/home-decor/cozy-living-room-scene.js';
 
-const sceneIds = ['burger-shop', 'happy-teeth', 'beauty-salon', 'family-massage', 'cafe-cake'];
+const sceneIds = ['burger-shop', 'happy-teeth', 'beauty-salon', 'family-massage', 'laundry'];
 const floorOrder = ['cashier', 'grill-prep', 'serving-counter', 'fries-station', 'drink-machine', 'condiment-stand',
   'kitchen-cabinet-a', 'kitchen-cabinet-b', 'fries-cabinet',
   'table-set-a', 'table-set-b', 'table-set-c', 'table-set-d',
