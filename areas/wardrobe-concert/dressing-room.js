@@ -1,4 +1,3 @@
-import { createProceduralPose } from '../../core/humanoid/pose.js';
 
 const cream = 0xffeee1;
 const gold = 0xf5c77e;
@@ -183,16 +182,15 @@ export function buildDressingRoom({ THREE, scene, isScenePhoto, reducedMotion },
   return { arrange, displayParent, update, reactionDuration: 1.05, makeReaction: makeMakeoverPose };
 }
 
-function makeMakeoverPose(character) {
-  const pose = createProceduralPose(character);
+function makeMakeoverPose() {
+  // Channel values at full strength; the performance layer blends them over its own pose.
+  const values = {
+    chestX: .045, chestY: -.24, chestZ: -.07, headX: -.035, headY: .22, headZ: .13,
+    leftX: -.27, leftZ: .44, leftElbow: -.85, rightX: -.15, rightZ: -.11,
+  };
   return progress => {
-    // Ease into a presentation pose, hold briefly, then relax with feet planted.
+    // Ease into a presentation pose, hold briefly, then relax.
     const phase = Math.min(1, progress / .30, (1 - progress) / .34);
-    const blend = phase * phase * (3 - 2 * phase);
-    pose.rotate('chest', .045 * blend, -.24 * blend, -.07 * blend);
-    pose.rotate('head', -.035 * blend, .22 * blend, .13 * blend);
-    pose.rotate('leftShoulder', -.27 * blend, 0, .44 * blend);
-    pose.rotate('leftElbow', -.85 * blend);
-    pose.rotate('rightShoulder', -.15 * blend, 0, -.11 * blend);
+    return { weight: phase * phase * (3 - 2 * phase), values };
   };
 }

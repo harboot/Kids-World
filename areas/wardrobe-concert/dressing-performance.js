@@ -1,4 +1,5 @@
 import { createProceduralPose } from '../../core/humanoid/pose.js';
+import { createPoseSmoother } from '../../core/humanoid/pose-smoother.js';
 
 const actions = [
   { id: 'greeting', name: 'Greeting pose', pose: [0, -.12, .17, -.25, .66, -1.24, -.13, -.13] },
@@ -59,7 +60,8 @@ export function createDressingPerformance({ THREE, scene, camera, reducedMotion,
   buttons.name = `${performer.name} pose and animation controls`;
   scene.add(buttons);
   let selected = null, action = null, elapsed = 0, idle = 0;
-  let rig, pose, blend = 0;
+  let rig, pose;
+  const smoother = createPoseSmoother({ rate: 14 });
 
   const tapTargets = actions.map((entry, index) => {
     const object = new THREE.Group();
@@ -99,7 +101,6 @@ export function createDressingPerformance({ THREE, scene, camera, reducedMotion,
         if (entry.pose) {
           selected = selected === entry ? null : entry;
           action = null;
-          blend = 0;
         } else {
           action = entry;
           elapsed = 0;
@@ -118,26 +119,24 @@ export function createDressingPerformance({ THREE, scene, camera, reducedMotion,
     }
   }
 
-  function update(dt, makeover) {
+  function update(dt, reaction) {
     buttons.visible = !isScenePhoto?.();
     if (camera && buttons.visible) {
       camera.getWorldQuaternion(facing);
       for (const { object } of tapTargets) object.quaternion.copy(facing);
     }
-    if (makeover) return;
     if (rig !== actor.character) {
       rig = actor.character;
       pose = createProceduralPose(rig);
     }
     const still = reducedMotion?.();
     if (!still) idle += dt;
-    blend = still ? 1 : Math.min(1, blend + dt / .30);
-    let chestX = 0, chestY = 0, chestZ = 0, headY = 0, headZ = 0;
+        let chestX = 0, chestY = 0, chestZ = 0, headY = 0, headZ = 0;
     let wristTurn = 0;
     let leftX = 0, leftZ = 0, leftElbow = 0, rightX = 0, rightZ = 0, rightElbow = 0;
     if (selected) {
       const [turn, lean, look, armX, armZ, elbow, otherX, otherZ] = selected.pose;
-      const weight = ease(blend);
+      const weight = 1;
       chestY = turn * weight; chestZ = lean * weight; headY = look * weight;
       leftX = armX * weight; leftZ = armZ * weight; leftElbow = elbow * weight;
       rightX = otherX * weight; rightZ = otherZ * weight;
@@ -184,14 +183,24 @@ export function createDressingPerformance({ THREE, scene, camera, reducedMotion,
       }
     }
     const breath = still ? 0 : Math.sin(idle * 1.78);
+    const target = {
+      chestX, chestY, chestZ, headX: chestX * .33, headY, headZ, wristTurn,
+      leftX, leftZ, leftElbow, rightX, rightZ, rightElbow,
+    };
+    if (reaction) {
+      // The outfit-change reaction is layered over the current pose, never replacing it.
+      const { weight, values } = reaction;
+      for (const [key, value] of Object.entries(values)) target[key] += (value - target[key]) * weight;
+    }
+    const v = smoother.step(dt, target, still);
     rig.joints.get('chest').scale.set(1 + breath * .005, 1, 1 + breath * .012);
-    pose.rotate('chest', chestX, chestY, chestZ);
-    pose.rotate('head', chestX * .33, headY, headZ);
-    pose.rotate('leftShoulder', leftX, 0, leftZ);
-    pose.rotate('rightShoulder', rightX, 0, rightZ);
-    pose.rotate('leftElbow', leftElbow);
-    pose.rotate('leftWrist', 0, wristTurn);
-    pose.rotate('rightElbow', rightElbow);
+    pose.rotate('chest', v.chestX, v.chestY, v.chestZ);
+    pose.rotate('head', v.headX, v.headY, v.headZ);
+    pose.rotate('leftShoulder', v.leftX, 0, v.leftZ);
+    pose.rotate('rightShoulder', v.rightX, 0, v.rightZ);
+    pose.rotate('leftElbow', v.leftElbow);
+    pose.rotate('leftWrist', 0, v.wristTurn);
+    pose.rotate('rightElbow', v.rightElbow);
   }
 
   return { tapTargets, update };
