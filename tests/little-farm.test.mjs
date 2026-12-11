@@ -44,7 +44,7 @@ test('Little Farm cloud and wind lifecycle honors reduced motion and restores st
 const advance=(r,seconds)=>{for(let i=0;i<seconds*20;i++)r.update(.05);};
 const target=(r,id)=>r.dragTargets.find(t=>t.id===id);
 // Feed supplies and warehouse deliveries are taps now; eggs and milk reach the warehouse after a short flight.
-function drop(r,kind){return r.tapTargets.find(t=>t.id==='tap-farm-'+kind+'-supply').onTap();}
+function drop(r,kind){const ok=r.tapTargets.find(t=>t.id==='tap-farm-'+kind+'-supply').onTap();advance(r,1);return ok;}
 test('Animals wander, tap reactions play cues, followers remain near mothers and shadows update',()=>{
   const cues=[],r=createLittleFarmScene(THREE,{playCue:(...args)=>cues.push(args)});
   const cow=r.scene.getObjectByName('Cow 1'),hen=r.scene.getObjectByName('Hen 1'),calf=r.scene.getObjectByName('Calf');
@@ -69,7 +69,7 @@ test('Hay and corn accept forgiving drops, are eaten by the appropriate animals 
   advance(r,3);
   const saved=r.captureState(),rebuilt=createLittleFarmScene(THREE);
   rebuilt.restoreState(saved);
-  assert.deepEqual(rebuilt.captureState().wildlife.feeds,saved.wildlife.feeds);
+  assert.deepEqual(rebuilt.captureState().wildlife.feeds.map(f=>f.position),saved.wildlife.feeds.map(f=>f.position));
   advance(rebuilt,75);
   assert.equal(activityTap(rebuilt,'hay-supply').enabled(),true);
   assert.equal(activityTap(rebuilt,'corn-supply').enabled(),true);

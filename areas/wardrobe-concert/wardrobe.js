@@ -1,6 +1,7 @@
 import { dressingMusic, dressingSounds } from './dressing-audio.js';
 import { createDressingPerformance } from './dressing-performance.js';
 import { isWorn, withWardrobeItem } from './outfits.js';
+import { createCarry } from '../../core/shop/carry.js';
 import { itemModel } from './wardrobe-models.js';
 
 const regions = {
@@ -21,6 +22,8 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     [slot, { ...clothing, id: `default-${slot}`, slot }]));
   const itemById = new Map([...items, ...Object.values(defaults)].map(item => [item.id, item]));
   let outfit = outfits.get(performer.id) ?? {};
+  const carry = createCarry(THREE, scene, { reducedMotion, seconds: .7 });
+  const pending = new Set();
   const targetMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   const hitGeometry = new THREE.BoxGeometry(.28, 1, .30);
   const dragTargets = items.map(item => {
@@ -67,8 +70,8 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
   function refreshShelf() {
     for (const [index, { object, pickObject, item }] of dragTargets.entries()) {
       const worn = isWorn(outfit, item);
-      object.visible = pickObject.visible = !worn;
-      returnTargets[index].object.visible = worn;
+      object.visible = pickObject.visible = !worn && !pending.has(item.id);
+      returnTargets[index].object.visible = worn && !pending.has(item.id);
     }
     for (const { object, slot } of wornTargets) {
       const item = currentItem(slot);
@@ -99,12 +102,29 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     pose = react && !reducedMotion?.() ? makeReaction(actor.character) : null;
     return true;
   }
+  // Clothes never jump: a copy floats between the shelf and the performer, and the change lands when it arrives.
+  const wearPoint = new THREE.Vector3();
   function changeItem(item) {
-    if (!item) return false;
-    const sound = isWorn(outfit, item) ? 'remove' : 'equip';
-    const changed = applyOutfit(withWardrobeItem(outfit, item), true);
+    if (!item || pending.has(item.id)) return false;
+    const entry = dragTargets.find(target => target.item === item);
+    const worn = isWorn(outfit, item);
+    const sound = worn ? 'remove' : 'equip';
+    const [, , y, x] = regions[item.slot];
+    const body = new THREE.Vector3(x, y, .3);
+    const shelf = entry.object.getWorldPosition(new THREE.Vector3());
+    const flying = entry.object.clone(true);
+    entry.object.getWorldQuaternion(flying.quaternion);
+    entry.object.getWorldScale(flying.scale);
+    flying.visible = true;
+    pending.add(item.id);
+    const from = worn ? body : shelf, to = worn ? shelf : body;
+    entry.object.visible = entry.pickObject.visible = false;
     cue(sound);
-    return changed;
+    carry.fly(flying, from, out => out.copy(to), () => {
+      pending.delete(item.id);
+      applyOutfit(withWardrobeItem(outfit, item), true);
+    }, { arc: .35 });
+    return true;
   }
   function cycleColor(slot) {
     const current = currentItem(slot);
@@ -140,6 +160,7 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
       for (const { object, slot } of accessoryTargets) {
         if (object.visible) locateAccessory(object, outfit[slot]);
       }
+      carry.update(dt);
     },
   };
 }
