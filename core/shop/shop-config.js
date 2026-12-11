@@ -10,5 +10,5 @@ export const commonShopConfig = {
   stainDelay: [20, 30],       // a floor stain appears at random after this many seconds; tap it to mop it away
   carrySeconds: 1.1,          // tap-only play: an item that relocates travels this long (smooth, never a jump)
   maxBubbles: 4,              // picture bubbles shown at once (see speech-bubbles.js)
-  handGuideDelay: 2,          // idle seconds before the hand shows the next tap (the hand then repeats after a short rest)
+  handGuideDelay: 0,          // no idle delay: the hand shows at once and stays until its target is tapped
 };

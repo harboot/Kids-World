@@ -37,9 +37,9 @@ export function createTapGuideProjector(THREE,{camera,canvas}){
   };
 }
 
-// One gesture burst per target, followed by a quiet interval before the next.
-export const TAP_GUIDE_PAUSE_MS=4000;
-const GESTURE_MS=1800,REPETITIONS=3;
+// No idle delay: the hand shows as soon as a target is valid and stays until that target is tapped (or stops being valid).
+export const TAP_GUIDE_PAUSE_MS=0;
+const GESTURE_MS=1800,REPETITIONS=3,REST_MS=300;
 // `slot` 0 is the normal guide. A scene may show more hands at once (`scene.tapGuideHands`, only for targets whose
 // `guideRepeat(slot)` says they are the slot's hint): slot 1 is a second guide with its own hand element.
 export function createTapGuide({hand,project,enabled,slot=0,now=()=>performance.now(),engine=createTutorialEngine({hand})}){
@@ -57,7 +57,7 @@ export function createTapGuide({hand,project,enabled,slot=0,now=()=>performance.
     if(!wasEnabled){wasEnabled=true;nextAt=Math.max(nextAt,now()+pause());}
     if(selected){
       if(engine.running&&now()<endAt)return;
-      cancel();return;
+      cancel();
     }
     if(now()<nextAt)return;
     const order=Array.from({length:targets.length},(_,i)=>(cursor+i)%targets.length);
@@ -69,14 +69,14 @@ export function createTapGuide({hand,project,enabled,slot=0,now=()=>performance.
       const p=project(target,pickTargets);if(!p)continue;
       selected=target;point=p;projectAt=now()+200;endAt=now()+GESTURE_MS*REPETITIONS;
       cursor=(index+1)%targets.length;
-      if(engine.start({gesture:drag?'drag':'tap',gestureMs:GESTURE_MS,repetitions:REPETITIONS,restMs:pause(),
+      if(engine.start({gesture:drag?'drag':'tap',gestureMs:GESTURE_MS,repetitions:REPETITIONS,restMs:REST_MS,
         enabled:()=>enabled()&&selected===target,completed:()=>target.guideRepeat?!target.guideRepeat(slot):clicked.has(target.id),resolvePoints(){
           if(now()>=projectAt){point=project(target,pickTargets);projectAt=now()+200;}
           return point?{from:point,to:point.to}:null;
         }}))return;
       selected=null;break;
     }
-    nextAt=now()+600;
+    nextAt=now()+200;
   }
   return {mount,mark,hint,cancel,dispose:cancel};
 }

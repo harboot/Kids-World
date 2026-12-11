@@ -1,5 +1,5 @@
 {
-  "version": "602abc090280304fe987b59279c8fb9a6f99a1b9ad38d1807bc9522c9b4d4c4d",
+  "version": "0cdb0cafc9521aaf4a6d2aa92b61cd05f364bf4b973313a654c60bf6f1eca0d0",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "0a738cebee8a9bc7362d23373b95cbff59a850bb8e51f117874bd9372b353eb6"
+      "revision": "b384d460c3b76279fa314bf208aa872c3ce49a1ffb31cc0d2cc761a57ed1abc1"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -735,7 +735,7 @@
     },
     {
       "path": "./core/hand-guide.js",
-      "revision": "9fba3c8c131894df3d3af0d70dc61cbacf9644cc2079062c9d9d40c9032a8afd"
+      "revision": "a5a8bff6fee009e51e03d65472392362f279bbc2b4df891235a2e08e20a415d1"
     },
     {
       "path": "./core/humanoid/accessory.js",
@@ -1079,7 +1079,7 @@
     },
     {
       "path": "./core/shop/shop-config.js",
-      "revision": "91db77a78a756b2aa1f692812faf61b03c5d4e05fe6c26dac9ba4e5656308580"
+      "revision": "72252031583a7c22af03680297e80a8b4f39102c42f7635e8f9e2337ec1aec03"
     },
     {
       "path": "./core/shop/speech-bubbles.js",
@@ -1103,7 +1103,7 @@
     },
     {
       "path": "./core/tap-guide.js",
-      "revision": "f045068cf7630e8a7fa6b418e66a244f33c15ca96696a04073aa0bee40055f53"
+      "revision": "c660ea8439116149bee9affc2e65d65df94714ebc5c0ce7ad0be0bb52754a8e6"
     },
     {
       "path": "./core/tap-interactions.js",
