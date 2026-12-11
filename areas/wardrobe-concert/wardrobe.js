@@ -151,12 +151,13 @@ export function createWardrobe({ THREE, scene, camera, reducedMotion, isScenePho
     tapGuide: true,
     update(dt) {
       design.update(dt);
-      performance.update(dt, Boolean(pose));
+      let reaction = null;
       if (pose) {
         reactionTime = reducedMotion?.() ? reactionDuration : Math.min(reactionDuration, reactionTime + dt);
-        pose(reactionTime / reactionDuration);
+        reaction = pose(reactionTime / reactionDuration);
         if (reactionTime === reactionDuration) pose = null;
       }
+      performance.update(dt, reaction);
       for (const { object, slot } of accessoryTargets) {
         if (object.visible) locateAccessory(object, outfit[slot]);
       }

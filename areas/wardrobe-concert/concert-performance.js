@@ -1,3 +1,4 @@
+import { createPoseSmoother } from '../../core/humanoid/pose-smoother.js';
 import { createProceduralPose } from '../../core/humanoid/pose.js';
 import { showMusic } from './concert-audio.js';
 
@@ -11,7 +12,7 @@ const mix = (from, to, weight) => from + (to - from) * weight;
 
 export function createConcertPerformance(actors, performers, sceneId, reducedMotion, cue) {
   const cast = actors.map((actor, index) => ({
-    actor, pose: createProceduralPose(actor.character), style: styles[index], reactionTime: null,
+    actor, pose: createProceduralPose(actor.character), smoother: createPoseSmoother({ rate: 16 }), style: styles[index], reactionTime: null,
   }));
   let clock = 0, musicTime = 0, danceWeight = 0, previousPower = false;
 
@@ -93,16 +94,21 @@ export function createConcertPerformance(actors, performers, sceneId, reducedMot
         if (fraction === 1) entry.reactionTime = null;
       }
 
+      // Smooth every channel so tapping, reduced-motion toggles or a new outfit never snap the pose.
+      const v = entry.smoother.step(dt, {
+        chestPitch, chestTurn, chestLean, headX: -.018 + breath * .012, look, tilt, armPitch, armLift, elbow, wrist,
+        rightX: -.09 + sway * .025 - (pulse + 1) * .045 * danceWeight, rightZ: -.08 - danceWeight * .13,
+        rightElbow: -.20 * danceWeight,
+      }, reduced);
       character.joints.get('chest').scale.set(1 + breath * .004, 1, 1 + breath * .010);
-      pose.rotate('chest', chestPitch, chestTurn, chestLean);
-      pose.rotate('head', -.018 + breath * .012, look, tilt);
-      pose.rotate('leftShoulder', armPitch, 0, armLift);
-      pose.rotate('leftElbow', elbow);
-      pose.rotate('leftWrist', 0, wrist);
+      pose.rotate('chest', v.chestPitch, v.chestTurn, v.chestLean);
+      pose.rotate('head', v.headX, v.look, v.tilt);
+      pose.rotate('leftShoulder', v.armPitch, 0, v.armLift);
+      pose.rotate('leftElbow', v.elbow);
+      pose.rotate('leftWrist', 0, v.wrist);
       // The prop hand stays near the body. Steps alternate so one foot remains planted.
-      pose.rotate('rightShoulder', -.09 + sway * .025 - (pulse + 1) * .045 * danceWeight,
-        0, -.08 - danceWeight * .13);
-      pose.rotate('rightElbow', -.20 * danceWeight);
+      pose.rotate('rightShoulder', v.rightX, 0, v.rightZ);
+      pose.rotate('rightElbow', v.rightElbow);
       const step = danceWeight * (1 - reactionBlend) * .24;
       for (const side of ['left', 'right']) {
         const lift = Math.max(0, side === 'left' ? groove : -groove) ** 2 * step;
