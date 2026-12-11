@@ -32,7 +32,7 @@ export const vegetableModelScales=Object.freeze({greenhouse:1.25,tree:1.25,farme
 export const cartRoadX=z=>Math.max(3.2,.83*(10.5-z)+.45)+.045*Math.max(0,-z-25)**2;
 export const cartDockZ=-5;
 export const gardenFrontLimit=3.8-.75*vegetableModelScales.flowers*.35;
-export const gardenFrontLimitAt=x=>gardenFrontLimit+.65*Math.max(0,Math.min(1,(-x-1.5)/2.5));
+export const gardenFrontLimitAt=x=>gardenFrontLimit+.65*Math.max(0,Math.min(1,(-x-1.5)/2.5))+1.1*Math.max(0,Math.min(1,(-x-3)/4));
 export const cartRoadHeading=z=>Math.atan2(cartRoadX(z+.2)-cartRoadX(z-.2),.4);
 export const gardenLeftShift=.8;
 export const gardenSideLimit=(template,z,margin)=>Math.max(0,Math.min(24-margin,.91*((10.5-z)*.805+6.55*.4)-margin));
