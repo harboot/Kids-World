@@ -11,7 +11,13 @@ Open [Choose Area](https://harboot.github.io/Kids-World/) or launch an area dire
 | --- | --- |
 | [Flower Garden](https://harboot.github.io/Kids-World/index.html?area=flower-garden) | Rabbit Hill, Duck Pond, Windmill Meadow, Little Farm, Vegetable Garden |
 | [Home Decor](https://harboot.github.io/Kids-World/index.html?area=home-decor) | Cozy Living Room, Cozy Bedroom, Cozy Kitchen, Storage & Bathroom |
+| [Little Town](https://harboot.github.io/Kids-World/index.html?area=little-town) | Burger Shop, Happy Teeth, Beauty Salon, Family Massage, Laundry |
 | [Wardrobe & Concert](https://harboot.github.io/Kids-World/index.html?area=wardrobe-concert) | Aria’s Wardrobe, Nova’s Wardrobe, Luma’s Wardrobe, Concert Stage |
+| [Imagination](https://harboot.github.io/Kids-World/index.html?area=imagination) | Bear’s Tree Home |
+
+Little Town is a set of role-play shops: open the shop, welcome one visitor at
+a time and follow the picture bubbles. Imagination is an outdoor storybook where
+you build fences, paths and gardens and meet the characters.
 
 Use the arrows to switch scenes. Press **Play** where shown to start the scene’s
 introduction. Drag the next item from the box in scenes with an inventory, then
@@ -41,6 +47,10 @@ provides a separate rig, accessory, and animation preview at `move.html`.
 - Wire [tap and drag interactions](docs/interactive-scenes.md), [inventory](docs/object-queue.md),
   [introductions](docs/scene-intro.md), [tutorial cues](docs/tutorial.md), and
   [scene state](docs/scene-state.md).
+- Shared building blocks live in `core/`: `scene-kit.js` and `scene-lighting.js`
+  for scene setup, `object-inventory.js` for the item box, `core/shop/` for shop
+  visits, `core/room/` for room scenes and `core/outdoor/` for fences. See
+  [CORE scene modules](docs/core-scene-modules.md).
 - Follow the [geometry guidelines](docs/geometry-guidelines.md) and
   [performance standards](docs/core-performance.md). Reuse CORE and keep
   scene-specific models and behavior in their area.
@@ -50,12 +60,15 @@ provides a separate rig, accessory, and animation preview at `move.html`.
 Run the relevant tests during development. For example,
 `node --test tests/wardrobe-concert.test.mjs` covers Wardrobe & Concert.
 Use `node --test` for shared changes with broad or uncertain impact.
+Add `?view=test` to a scene URL for the test view where a scene supports it, for
+example `?area=little-town&scene=burger-shop&view=test`.
 
 For changes to areas or runtime assets, follow the
 [generation and validation steps](docs/area-development.md#validation).
 The [release workflow](.github/workflows/area-stats.yml) runs only manually
 (Actions tab, Run workflow, branch `main`); it no longer runs on push. It generates
-statistics and PWA files, checks the PWA manifest, runs the full regression
+statistics and PWA files (`node scripts/generate-area-stats.mjs` and
+`node scripts/generate-pwa-manifest.mjs`, each with `--check`), checks the PWA manifest, runs the full regression
 suite, and deploys the validated release to GitHub Pages.
 The [CPU benchmark workflow](.github/workflows/performance-benchmark.yml)
 runs separately on demand. For rendered performance, use
