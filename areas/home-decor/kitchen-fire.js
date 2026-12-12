@@ -77,8 +77,9 @@ export function createKitchenFire(THREE, { scene, oven, extinguisher, dad, reduc
       [1.12, .85], [1.12, 1.25], [1.12, 1.7], [0, 2.28], [.6, 2.28], [-.45, 2.28],
     ],
   };
+  const canTake = () => phase === 'burning' && extinguisher.available();
   function take() {
-    if (phase !== 'burning' || !extinguisher.available()) return false;
+    if (!canTake()) return false;
     phase = 'toward-extinguisher';
     cancelActor('Dad');
     retry = 0;
@@ -162,7 +163,7 @@ export function createKitchenFire(THREE, { scene, oven, extinguisher, dad, reduc
   }
 
   return {
-    ignite, take, update,
+    ignite, take, canTake, update,
     get panicking() { return fire.visible; },
     get busy() { return phase !== 'ready'; },
     get holding() { return carried.visible; },

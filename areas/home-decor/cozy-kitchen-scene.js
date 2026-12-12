@@ -68,6 +68,8 @@ export function createCozyKitchenScene({ THREE, scene, reducedMotion, playCue, s
     scene, template, placement, reducedMotion, playCue, stations: furniture.stations, extinguisher,
   });
   const wall = mount.complete();
+  const extinguisherTarget = wall.tapTargets.find(target => target.id === extinguisher.id);
+  extinguisherTarget.guideRepeat = residents.canTakeExtinguisher;
   const cameras = createRoomCameras(THREE, { scene, sceneId: template.config.id, startSceneRide, cameras: [
     { mount: [-4.47, 2.93, 2.76], eye: [-4.07, 2.83, 2.68], target: [.65, .85, -1.45], side: true },
     { mount: [4.12, 2.93, -3.37], eye: [3.95, 2.84, -2.96], target: [-.95, .66, .68], side: false },

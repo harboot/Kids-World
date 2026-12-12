@@ -1,5 +1,5 @@
 {
-  "version": "9aa44d3b757bf618f90649038711c8bff3b684235f844418089dcf6fa910f2ff",
+  "version": "7aeb9baacf1274fd6a10a6a6fb9edb521027949ca2e56da4d1dc0b617022c2ee",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "a60aae0102eec07e4b09a1faaa7d54be8340a9de993dd14d1e06bc734c9e2c20"
+      "revision": "fac805df0895efec802fc7d088ea6cdf7a87f0b5d6d615709b9273cee473a203"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -259,7 +259,7 @@
     },
     {
       "path": "./areas/home-decor/cozy-kitchen-scene.js",
-      "revision": "3dc10fd8fa0db9fbe79e7b1475e149d80d6dc87bafa4667a2239b555accf0156"
+      "revision": "888d8ea6ee40214604b7f0d4945839cf27122d4fae63bc7f25592a7316188999"
     },
     {
       "path": "./areas/home-decor/cozy-living-room-scene.js",
@@ -275,7 +275,7 @@
     },
     {
       "path": "./areas/home-decor/kitchen-fire.js",
-      "revision": "fadb9993eb0b91b04084bdb5b2ab0dd6badbcf4e39027f9eb6cd25e29ab192cb"
+      "revision": "6ceda00122a9d1abedb1fa1bee80e4ccc7a778cb91f4628e17449be56013625f"
     },
     {
       "path": "./areas/home-decor/kitchen-furniture.js",
@@ -287,7 +287,7 @@
     },
     {
       "path": "./areas/home-decor/kitchen-residents.js",
-      "revision": "30a436f39f2c18894cdd0e0bbad992dec740431fbd9c2258e835424263fa4e92"
+      "revision": "040f9f578f395211a6fbbb78c5a0498912d332bfcc4bc14fd06fa266d2a5983e"
     },
     {
       "path": "./areas/home-decor/kitchen-spill.js",
@@ -923,7 +923,7 @@
     },
     {
       "path": "./core/game.js",
-      "revision": "ef19c0e4d605f72e9bd6d3e5a530b45d645f100f1b56fea42e3f08d66802a8e4"
+      "revision": "64a3dbaed099b56168cbef07444da76e2689eb01d84acd8dc56753fdf6d78436"
     },
     {
       "path": "./core/geometry.js",
@@ -1307,7 +1307,7 @@
     },
     {
       "path": "./core/tap-guide.js",
-      "revision": "fb4ae8d929332b7b3dfa9f0c98fc9b52b2a64b891ff16d2dd1eda4ee6a9e29d8"
+      "revision": "a5c6ef4761deafc58c45c927a3cb5ecb5eb8aa09cdd70c53a4df54b4d4d55cd9"
     },
     {
       "path": "./core/tap-interactions.js",

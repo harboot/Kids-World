@@ -46,9 +46,10 @@ export function createTapGuide({hand,project,enabled,slot=0,now=()=>performance.
   let scene=null,targets=[],tapTargets=[],dragTargets=[],clicked=new Set(),selected=null,nextAt=0,point=null,projectAt=0,cursor=0,endAt=0,wasEnabled=false;
   const pause=()=>scene?.tapGuidePauseMs??TAP_GUIDE_PAUSE_MS;
   function cancel(){engine.cancel();selected=null;point=null;nextAt=now()+pause();}
-  function mount(next){
+  function mount(next,onlyTargetId){
     cancel();scene=next?.tapGuide&&(next.tapGuideHands??1)>slot?next:null;tapTargets=scene?.tapTargets??[];dragTargets=scene?.dragTargets??[];
     targets=[...tapTargets,...dragTargets.filter(t=>t.guideGesture==='drag')];
+    if(onlyTargetId)targets=targets.filter(target=>target.id===onlyTargetId);
     clicked=scene?getSceneTapped(scene):new Set();cursor=0;wasEnabled=false;
   }
   // Only the hand that points at the tapped target goes away; a second hand on another target keeps going.

@@ -416,6 +416,7 @@ export function createKitchenResidents(THREE, options) {
   });
   return {
     ...residents,
+    canTakeExtinguisher: fire.canTake,
     request(station) {
       if (station === options.extinguisher) return fire.take();
       if (fire.panicking || (fire.busy && station === oven) ||

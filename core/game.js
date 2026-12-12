@@ -17,6 +17,7 @@ import { createObjectQueuePanel } from './object-queue-panel.js';
 import { AreaInitializationError, areaURL, createWorldManager } from './world-manager.js';
 
 const areaLoadTimeout = 30_000;
+const areasWithoutRegularHandGuides = new Set(['flower-garden', 'home-decor', 'wardrobe-concert']);
 
 export async function createGame({ game, loadThree, areas, defaultArea, areaAliases = {} }) {
   validateAreaRegistry(areas);
@@ -192,7 +193,14 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
       tapInteractions.setScene(scene?.id ?? null, targets?.tapTargets ?? []);
       dragDrop.setScene(scene?.id ?? null, targets?.dragTargets ?? [], targets?.dropZones ?? []);
       audio.setScore(scene ? targets?.music ?? worlds.active?.definition.music : undefined);
-      tapGuide.mount(scene?targets:null);tapGuide2.mount(scene?targets:null);
+      const regularGuides = regularHandGuidesEnabled();
+      const guideScene = scene && regularGuides ? targets : null;
+      if (worlds.active?.id === 'home-decor' && scene?.id === 'cozy-kitchen') {
+        tapGuide.mount(targets, 'extinguisher');
+      } else {
+        tapGuide.mount(guideScene);
+      }
+      tapGuide2.mount(guideScene);
       queuePanel.mount([]);
       sceneIntro.mount(scene?targets:null,()=>queuePanel.mount(scene ? targets?.objectQueue ?? [] : [],targets?.tutorial));
       syncHarvestOrders(scene?targets:null);
@@ -310,6 +318,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
     },
   });
   let lastGuideInput = performance.now();
+  const regularHandGuidesEnabled = () => !areasWithoutRegularHandGuides.has(worlds.active?.id);
   const guideIdle = () => performance.now() - lastGuideInput >= 5000;
   const guideActivity = () => { lastGuideInput = performance.now(); };
   const guideListeners = new AbortController();
@@ -319,7 +328,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
   const cctvGuide = createTutorialEngine({hand:game.querySelector('#tap-guide-hand')});
   let cctvExitLearned = false;
   const queuePanel=createObjectQueuePanel(THREE,{game,canvas,camera,view,enabled:()=>unlockedInput()&&!dragDrop.active,
-    guideEnabled:()=>guideIdle()&&!tapInteractions.pressing,
+    guideEnabled:()=>regularHandGuidesEnabled()&&guideIdle()&&!tapInteractions.pressing,
     onAccepted(item){selectMovedObject(item.object);if(!item.silent)audio.effect('interact');}});
   const tapGuideOn=()=>unlockedInput()&&!game.dataset.cameraMode&&!game.dataset.photoPreview&&!game.dataset.cameraTransition&&!queuePanel.guiding&&!queuePanel.dragging&&!dragDrop.active;
   const tapGuide=createTapGuide({hand:game.querySelector('#tap-guide-hand'),project:createTapGuideProjector(THREE,{camera,canvas}),enabled:tapGuideOn});
@@ -710,7 +719,7 @@ export async function createGame({ game, loadThree, areas, defaultArea, areaAlia
         scenePhoto.update(elapsed);
         if(!explorationFade.active)sceneIntro.update(elapsed);
         queuePanel.hint();tapGuide.hint();tapGuide2.hint();
-        if (game.dataset.sceneCctv && guideIdle() && !cctvExitLearned && !cctvGuide.running) {
+        if (regularHandGuidesEnabled() && game.dataset.sceneCctv && guideIdle() && !cctvExitLearned && !cctvGuide.running) {
           const exit = game.querySelector('#scene-ride-exit');
           if (exit && !exit.hidden) cctvGuide.start({gesture:'tap',
             enabled:()=>playing()&&guideIdle()&&Boolean(game.dataset.sceneCctv),
