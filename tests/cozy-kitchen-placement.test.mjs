@@ -196,6 +196,8 @@ test('Wall extinguisher puts out the oven fire, returns to its mount and unlocks
   };
   const object = name => scene.getObjectByName(name);
   const tap = id => kitchen.tapTargets.find(target => target.id === id).onTap();
+  const extinguisher = kitchen.tapTargets.find(target => target.id === 'extinguisher');
+  assert.equal(extinguisher.guideRepeat(), false);
   while (queue.current) {
     const item = queue.current;
     if (item.id === 'extinguisher') {
@@ -205,6 +207,7 @@ test('Wall extinguisher puts out the oven fire, returns to its mount and unlocks
     assert.ok(queue.place(item, { point: item.object.position.clone() }));
   }
 
+  assert.equal(extinguisher.guideRepeat(), false);
   tap('trash-bin');
   assert.ok(object('Trash lid hinge').rotation.x < -1);
   tap('trash-bin');
@@ -213,6 +216,7 @@ test('Wall extinguisher puts out the oven fire, returns to its mount and unlocks
   tap('oven-cabinet');
   tick(() => object('Oven light').visible);
   tick(() => object('Oven fire').visible);
+  assert.equal(extinguisher.guideRepeat(), true);
   const motherYaw = object('Mom').rotation.y;
   const childYaw = object('Child').rotation.y;
   for (let i = 0; i < 30; i++) world.update(1 / 60);
@@ -227,6 +231,7 @@ test('Wall extinguisher puts out the oven fire, returns to its mount and unlocks
   const dad = object('Dad');
   const before = dad.position.clone();
   tap('extinguisher');
+  assert.equal(extinguisher.guideRepeat(), false);
   tick(() => object('Held fire extinguisher').visible);
   assert.ok(before.distanceTo(dad.position) > .5);
   const mounted = object('Fire Extinguisher').getObjectByName('Extinguisher cylinder');
@@ -234,6 +239,7 @@ test('Wall extinguisher puts out the oven fire, returns to its mount and unlocks
   tick(() => object('Extinguisher spray').visible);
   tick(() => !object('Oven fire').visible);
   tick(() => mounted.visible);
+  assert.equal(extinguisher.guideRepeat(), false);
   assert.equal(object('Held fire extinguisher').visible, false);
   assert.equal(object('Extinguisher spray').visible, false);
 
