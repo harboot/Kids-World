@@ -9,19 +9,12 @@ import { createServiceProps } from './burger-shop-service-props.js';
 import { burgerLayout } from './burger-shop-layout.js';
 import { burgerShopConfig as config } from './burger-shop-config.js';
 import { burgerShopMenu as menu, burgerShopPlans } from './burger-shop-menu.js';
+import { createBurgerReveal } from './burger-shop-food.js';
 import { createFloorSpill } from '../../core/room/floor-spill.js';
 
-// The visitor half of the Burger Shop game, tap only. Ten visitors form a pool; the random arrival clock
-// of core/shop/service-floor.js sends them in through the door to a free chair at a clean table. The visitor
-// sits and a picture bubble shows what they want (burger, drink or fries). Ready items on the counter and racks
-// are tapped: the item is carried slowly to the table of the customer who waited longest for it (a tap on an
-// item nobody wants only wiggles it). The visitor eats, trash appears on the table, and once everything is
-// eaten the visitor pays at the cashier, walks out of the door to the edge of the floor and vanishes. Tapping
-// trash carries it slowly into the bin (the lid opens on the way and closes a second after it drops in).
-//
-// At most `maxBubbles` picture bubbles show at once: customer requests first, then the ready item that
-// answers a request, then trash. Everything without a bubble stays tappable. Nothing here scores,
-// penalises or times the player, and there is no dragging.
+// Autonomous restaurant loop: visitors arrive, order, eat, pay and leave. A waiter
+// walks to a stocked cabinet, carries food to the table and serves it. Taps are
+// playful reactions only; trash and spills also disappear automatically.
 const walkOver = new Set(['floor-mat']);
 const sitAction = { seat: .43, seatSide: .78, seatZ: 0 };
 const tableTop = .72;
@@ -37,7 +30,7 @@ function approachOffsets(sign, { halfX }) {
     [sign * .45, .95], [sign * .45, -.95], [sign * .45, 0]];
 }
 
-export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, template, placement, stations, actors, staff = [], doorPoint, random, reducedMotion = () => false, name = 'Burger Shop', audio = null }) {
+export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, template, placement, stations, actors, staff = [], waiter, doorPoint, random, reducedMotion = () => false, name = 'Burger Shop', audio = null }) {
   const props = createServiceProps(THREE, scene);
   const byId = new Map(stations.map(station => [station.id, station]));
   const tables = stations.filter(station => station.id.startsWith('table-set'));
@@ -91,6 +84,11 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
 
   // Things on the tables (children of the table, so they move and turn with it).
   const served = new Map();   // seat id -> {kind: model}
+  const tableReveals = new Map();
+  const foodTaps = [];
+  const tablePicks = new Map();
+  const hitBox = new THREE.BoxGeometry(1, 1, 1);
+  const hitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   const trashTargets = new Map(); // `${table}:${side}:${trashKind}` -> tap target
   const trashTaps = [];
   const trashSlots = Object.fromEntries(Object.values(menu).map(({ trash, slotZ }) => [trash, slotZ]));
@@ -103,6 +101,32 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       model.visible = false;
       seat.table.object.add(model);
       foods[kind] = model;
+      if (kind === 'burger') {
+        const reveal = createBurgerReveal(model, reducedMotion);
+        tableReveals.set(seat.id, reveal);
+        const proxy = new THREE.Mesh(hitBox, hitMaterial);
+        proxy.scale.set(.48, .45, .48);
+        proxy.position.y = .16;
+        // The hit area sits beside the moving model, so it never changes the layers.
+        const pick = new THREE.Group();
+        pick.position.copy(model.position);
+        pick.visible = false;
+        tablePicks.set(seat.id, pick);
+        pick.add(proxy);
+        seat.table.object.add(pick);
+        foodTaps.push({
+          id: 'burger-table-food-' + seat.id, sceneId, object: model, pickObject: proxy, silent: true,
+          enabled: () => model.visible,
+          onTap() {
+            if (!model.visible || !reveal.start()) return;
+            audio?.play('burger-reveal', model);
+            const customer = floor.customers.find(c => c.table === seat.table.id && c.side === seat.side && c.eatingKind === 'burger');
+            // Leave time to finish watching the reveal; repeated taps never restart an active one.
+            if (customer) customer.eatLeft = Math.max(customer.eatLeft, 4.1);
+          },
+        });
+      }
+
     }
     served.set(seat.id, foods);
     for (const [kind, slotZ] of Object.entries(trashSlots)) {
@@ -126,22 +150,9 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   const fly = (...args) => carry.fly(...args);
   const slotWorld = (seat, kind, out) => out.set(seat.sign * slotX, tableTop, menu[kind].slotZ).applyQuaternion(seat.table.object.quaternion).add(seat.table.object.position);
 
-  // Tap on a ready item: it goes to the customer who has waited longest for that kind.
-  function tapItem(target) {
-    const customer = floor.askersAnywhere(target.kind)[0];
-    if (!customer) { target.shake?.(); return; }
-    const seat = seatById.get(`${customer.table}:${customer.side}`);
-    floor.reserve(customer.id);
-    const from = target.object.getWorldPosition(new THREE.Vector3());
-    target.consume();
-    const model = props.served(target.kind);
-    fly(model, from, out => slotWorld(seat, target.kind, out), () => {
-      if (!floor.serve(customer.table, target.kind, customer.id)) floor.reserve(customer.id, false);
-    });
-  }
   // Tap on trash: it goes into the bin.
   function tapTrash(target) {
-    if (!bin || !target.object.visible) return;
+    if (!bin?.object.visible || !target.object.visible) return;
     const kind = target.trashId.split(':')[2];
     const from = target.object.getWorldPosition(new THREE.Vector3());
     target.object.visible = false;
@@ -155,7 +166,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   }
   // Items made by the kitchen are bound once the room has built them.
   function bindItems(targets) {
-    for (const target of targets) if (menu[target.kind]) { target.onTap = () => tapItem(target); itemTargets.push(target); }
+    for (const target of targets) if (menu[target.kind] && target.canDeliver) itemTargets.push(target);
   }
 
   // Visitors -------------------------------------------------------------------------------------
@@ -169,7 +180,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       exit: { id: `burger-door-${index}`, object: exit, footprint: { halfX: .1, halfZ: .1 }, available: () => true },
     };
   });
-  const allPeople = [...staff, ...actors];
+  const allPeople = [...staff, ...actors, waiter];
   const byCustomer = new Map();
   const solid = () => stations.filter(s => s.object.visible && !walkOver.has(s.id));
   function seatSpots(seat) {
@@ -182,6 +193,95 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   // Scripted walking (core/shop/walker.js): through the doorway and along routes found on the fine access grid.
   const walker = createShopWalker(THREE, { template, placement, solid, doorPoint, people: () => allPeople });
   const { accessMap, routeTo, walkPath, walkTo, stepWalk } = walker;
+
+  // One waiter and a fixed pool of hand-held food, shared across all deliveries.
+  const server = { actor: waiter, walk: null };
+  const carried = Object.fromEntries(Object.keys(menu).map(kind => {
+    const model = props.served(kind);
+    model.name = 'Waiter carrying ' + kind;
+    model.position.set(0, 1.08, .43);
+    model.visible = false;
+    waiter.root.add(model);
+    return [kind, model];
+  }));
+  const plating = Object.fromEntries(Object.keys(menu).map(kind => [kind, props.served(kind)]));
+  let delivery = null, deliveryRetry = 0;
+  function finishDelivery() {
+    if (delivery) {
+      floor.reserve(delivery.customer.id, false);
+      carried[delivery.target.kind].visible = false;
+    }
+    waiter.root.userData.carrying = false;
+    delivery = null;
+    deliveryRetry = .4;
+  }
+  function approach(station) {
+    const { object, footprint: { halfX, halfZ } } = station;
+    return [[0, halfZ + .52], [0, -halfZ - .52], [-halfX - .48, 0], [halfX + .48, 0]]
+      .map(([x, z]) => new THREE.Vector3(x, 0, z).applyQuaternion(object.quaternion).add(object.position));
+  }
+  function face(point) {
+    waiter.root.rotation.y = Math.atan2(point.x - waiter.root.position.x, point.z - waiter.root.position.z);
+  }
+  function pickup() {
+    const { target, customer, seat } = delivery;
+    if (customer.state !== 'waiting' || !seat.available() || !target.enabled() || !target.host.object.visible) return finishDelivery();
+    // Let a child finish exploring the ingredients before the waiter takes this burger.
+    if (!target.canDeliver()) { delivery.phase = 'pickup'; return; }
+    face(target.host.object.position);
+    if (!target.consume()) return finishDelivery();
+    carried[target.kind].visible = true;
+    waiter.root.userData.carrying = true;
+    delivery.phase = 'to-table';
+    const route = routeTo(server, approach(seat.table));
+    if (!route) return finishDelivery();
+    walkPath(server, route.points, () => {
+      if (!delivery) return;
+      face(seat.table.object.position);
+      if (!seat.available() || customer.state !== 'waiting') return finishDelivery();
+      waiter.root.userData.react?.('serve');
+      const held = carried[target.kind];
+      const from = held.getWorldPosition(new THREE.Vector3());
+      held.visible = false;
+      delivery.phase = 'placing';
+      fly(plating[target.kind], from, out => slotWorld(seat, target.kind, out), () => {
+        if (seat.available() && customer.state === 'waiting') floor.serve(customer.table, target.kind, customer.id);
+        finishDelivery();
+      }, { arc: .12, seconds: .45 });
+    });
+  }
+  function updateDelivery(dt) {
+    if (server.walk) { stepWalk(server, dt); return; }
+    if (delivery) { if (delivery.phase === 'pickup') pickup(); return; }
+    if ((deliveryRetry -= dt) > 0) return;
+    const waiting = floor.customers.filter(c => c.state === 'waiting' && !c.reserved).sort((a, b) => b.waited - a.waited || a.id - b.id);
+    for (const customer of waiting) {
+      const target = itemTargets.find(t => t.kind === customer.want && t.canDeliver());
+      const seat = seatById.get(seatKeyFor(customer));
+      if (!target || !seat?.available()) continue;
+      const route = routeTo(server, approach(target.host));
+      if (!route) continue;
+      floor.reserve(customer.id);
+      delivery = { target, customer, seat, phase: 'to-cabinet' };
+      walkPath(server, route.points, pickup);
+      return;
+    }
+    deliveryRetry = .5;
+  }
+  const seatKeyFor = customer => `${customer.table}:${customer.side}`;
+  let tidyDelay = 2.5, spillDelay = 4;
+  function tidy(dt) {
+    if ((tidyDelay -= dt) <= 0) {
+      const target = [...trashTargets.values()].find(t => t.object.visible);
+      if (target) tapTrash(target);
+      tidyDelay = 2.5;
+    }
+    const stain = spill.tapTarget;
+    if (stain.object.visible && stain.enabled()) {
+      if ((spillDelay -= dt) <= 0) { stain.onTap(); spillDelay = 4; }
+    } else spillDelay = 4;
+  }
+
 
   function arrive(visitor, seat, delay = 0) {
     const customer = floor.arrive(visitor.actor.name, { table: seat.table.id, side: seat.side });
@@ -244,6 +344,8 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     visitor.retry = 0;
     const pair = served.get(visitor.seat.id);
     for (const model of Object.values(pair)) model.visible = false;
+    tableReveals.get(visitor.seat.id)?.reset();
+    tablePicks.get(visitor.seat.id).visible = false;
     engine.cancelActor(actor.name);
     // A customer who finished walks to the cashier and pays first.
     visitor.pay = pay && !!cashier;
@@ -288,9 +390,11 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     const visitor = event.customer && byCustomer.get(event.customer.id);
     if (event.type === 'serve' && visitor) {
       served.get(visitor.seat.id)[event.kind].visible = true;
+      if (event.kind === 'burger') tablePicks.get(visitor.seat.id).visible = true;
       audio?.play('success', visitor.actor.root);
     } else if (event.type === 'eating-end' && visitor) {
       served.get(visitor.seat.id)[event.kind].visible = false;
+      if (event.kind === 'burger') { tableReveals.get(visitor.seat.id)?.reset(); tablePicks.get(visitor.seat.id).visible = false; }
     } else if (event.type === 'trash') {
       const target = trashTargets.get(event.trash.id);
       if (target) target.object.visible = true;
@@ -332,13 +436,9 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   }
 
   // Picture bubbles ---------------------------------------------------------------------------------
-  // A small pool of bubbles is shared by everything that wants one. Each frame the wishes are ranked
-  // (customer requests first, up to maxRequestBubbles, then the ready item that answers a request, then
-  // trash) and only the best `maxBubbles` are shown, so the shop never gets crowded.
+  // Only customer requests show bubbles; they are descriptive, not player objectives.
   const itemTargets = [];
-  const world = new THREE.Vector3();
   const bubblePool = createBubblePool(THREE, scene, { bubbles: props.bubbles, size: config.maxBubbles + 2, name, reducedMotion, audio });
-  const readyItem = kind => itemTargets.find(target => target.kind === kind && target.enabled());
   function wishes() {
     const asking = [];
     for (const visitor of visitors) {
@@ -350,7 +450,6 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       } });
     }
     asking.sort((a, b) => a.order - b.order);
-    // Bubbles belong to customers only; the ready burger, drink or trash to tap is shown by the hand guide.
     return chooseWishes([{ wishes: asking, cap: config.maxRequestBubbles }], config.maxBubbles);
   }
 
@@ -376,6 +475,9 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
         else if (!activity) depart(visitor);
       }
     }
+    updateDelivery(dt);
+    for (const reveal of tableReveals.values()) reveal.update(dt);
+    tidy(dt);
     carry.update(dt);
     bubblePool.update(dt, wishes());
     updateLid(dt);
@@ -392,7 +494,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     lid.rotation.x = -lidOpenAngle * lidOpen;
   }
 
-  // Floor stains: now and then one appears; tapping it plays the mop animation (shared with Home Decor).
+  // Floor stains are mopped automatically, or by tapping before the automatic clean.
   const spill = createFloorSpill(THREE, {
     scene, template, placement, reducedMotion, random, delay: config.stainDelay, inset: config.stainInset, id: 'burger-floor-stain', audio,
     // Keep the doorway and the entrance clear.
@@ -404,6 +506,14 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     for (const seat of seats) if (seat.table === station) engine.cancel(seat);
   }
   function reset() {
+    if (server.walk) placement.register(waiter.root, waiter.radius);
+    server.walk = null;
+    finishDelivery();
+    waiter.root.position.set(waiter.home[0], 0, waiter.home[1]);
+    waiter.root.rotation.y = waiter.yaw;
+    tableReveals.forEach(reveal => reveal.reset());
+    tablePicks.forEach(pick => { pick.visible = false; });
+    tidyDelay = 2.5; spillDelay = 4;
     floor.reset();
     byCustomer.clear();
     for (const visitor of visitors) {
@@ -424,5 +534,5 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     if (lid) lid.rotation.x = 0;
   }
 
-  return { update, cancel, reset, floor, seats, bindItems, tapTargets: [...trashTaps, spill.tapTarget], spill, trashTargets, flights: carry.flights };
+  return { update, cancel, reset, floor, seats, bindItems, tapTargets: [...trashTaps, ...foodTaps, spill.tapTarget], spill, trashTargets, flights: carry.flights };
 }

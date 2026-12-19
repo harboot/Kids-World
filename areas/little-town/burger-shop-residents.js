@@ -2,11 +2,11 @@ import { createResidentEngine } from '../../core/room/resident-engine.js';
 import { createBurgerShopVisitors } from './burger-shop-visitors.js';
 import { seededRandom } from '../../core/random.js';
 import { createIdleVariations } from '../../core/humanoid/idle-variations.js';
-import { createBurgerShopPerson, staffRoles, visitorProfiles } from './burger-shop-people.js';
+import { createBurgerShopPerson, staffRoles, visitorProfiles, waiterProfile } from './burger-shop-people.js';
 import { burgerLayout } from './burger-shop-layout.js';
 
 // People of the Burger Shop. Four kitchen staff each keep one station (grill, register, fries,
-// drinks); there is no waiter. Ten visitors form a pool; their visits (arrive, order, be served,
+// drinks); a separate waiter transports food. Ten visitors form a pool; their visits (arrive, order, be served,
 // eat, leave) are run by burger-shop-visitors.js.
 
 // Local standing spots around a station, per side. They turn and move with the furniture, so a
@@ -45,7 +45,15 @@ export function createBurgerShopResidents(THREE, { scene, template, placement, s
     person.pose = (travel, ...rest) => { const extra = person.extraTravel || 0; person.extraTravel = 0; pose(travel + extra, ...rest); };
     return Object.assign(person, { home: [doorPoint.x, doorPoint.z], yaw: -Math.PI / 2, bodyHeight: definition.profile.body.height });
   });
-  const actors = [...staffActors, ...visitorActors];
+  const waiter = createBurgerShopPerson(THREE, waiterProfile, { reducedMotion });
+  const waiterPose = waiter.pose;
+  waiter.pose = (travel, ...rest) => {
+    const extra = waiter.extraTravel || 0; waiter.extraTravel = 0;
+    waiterPose(travel + extra, ...rest);
+  };
+  waiter.home = [2.7, .65];
+  waiter.yaw = 0;
+  const actors = [...staffActors, ...visitorActors, waiter];
   const engine = createResidentEngine(THREE, {
     scene, template, placement, reducedMotion, actors, waypoints: [], stations: [], activities: {}, name: 'Burger Shop Residents',
   });
@@ -72,14 +80,18 @@ export function createBurgerShopResidents(THREE, { scene, template, placement, s
 
   // Visitors: the whole visit loop (arrivals, seats, bubbles, serving, trash) lives in burger-shop-visitors.js.
   const visits = createBurgerShopVisitors(THREE, {
-    scene, sceneId: template.config.id, engine, template, placement, stations, actors: visitorActors, staff: staffActors, doorPoint, random: rand, reducedMotion, audio,
+    scene, sceneId: template.config.id, engine, template, placement, stations, actors: visitorActors, staff: staffActors, waiter, doorPoint, random: rand, reducedMotion, audio,
   });
 
   return {
     ...engine,
-    actors: { staff: staffActors, visitors: visitorActors },
+    actors: { staff: staffActors, visitors: visitorActors, waiter },
     visits,
-    tapTargets: visits.tapTargets,
+    tapTargets: [...visits.tapTargets, ...actors.map(actor => ({
+      id: 'burger-person-' + actor.name.toLowerCase().replaceAll(' ', '-'),
+      sceneId: template.config.id, object: actor.root, silent: true,
+      enabled: () => actor.root.visible, onTap: () => actor.root.userData.react?.('wave'),
+    }))],
     service: visits.floor,
     cancel(station) { engine.cancel(station); visits.cancel(station); },
     update(dt, viewer) {
@@ -91,7 +103,11 @@ export function createBurgerShopResidents(THREE, { scene, template, placement, s
       return engine.captureState().map((state, i) => ({ ...state, visible: actors[i].root.visible }));
     },
     restoreState(state) {
-      engine.restoreState(state);
+      // Old saves have fourteen people; the new waiter starts at its authored home.
+      if (state) {
+        const defaults = engine.captureState();
+        engine.restoreState(defaults.map((value, i) => state[i] ?? value));
+      }
       visits.reset();
     },
   };

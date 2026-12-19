@@ -849,3 +849,12 @@ additional 3D view or change placement checks.
 The layered wardrobe top uses the tee as its upper torso surface and shares
 the rig's existing sleeve parts. The new trim, face and prop details build on
 scene load or equip, with no work added to per-frame updates.
+
+## Burger Shop guided-exploration change
+
+The Burger Shop now starts furnished and uses the established fixed camera. The universal resident rig,
+shop access-grid walker, distance-gated resident poses, native frustum culling, and shared scene kit remain in use.
+The additional waiter and all held food, serving models, and ingredient reveal layers are pooled at scene creation.
+Reveal timing and automatic service are gameplay updates (not distance-throttled). No new rendering engine or
+post-processing is introduced. The historical all-scene counts above predate this change; a fresh mobile WebGL
+measurement (FPS, triangles and draw calls) and visual smoke test remain pending.

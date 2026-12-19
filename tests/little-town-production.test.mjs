@@ -10,9 +10,11 @@ import { burgerShopConfig } from '../areas/little-town/burger-shop-config.js';
 function furnished(reducedMotion = () => false, { auto = false } = {}) {
   burgerShopConfig.autoMake.enabled = auto;
   const scene = new THREE.Scene();
-  const room = createBurgerShopScene({ THREE, scene, reducedMotion });
+  const room = createBurgerShopScene({ THREE, scene, reducedMotion }, { arrange: true });
   const queue = createObjectQueue(room.objectQueue);
   while (queue.current) assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
+  // Isolate the cooking inventory from autonomous waiter pickup.
+  for (const entry of room.dragTargets.filter(t => t.id.startsWith('table-set'))) entry.object.visible = false;
   const group = scene.getObjectByName('Burger Shop Residents');
   const run = (seconds, dt = 0.05) => { for (let t = 0; t < seconds; t += dt) room.update(dt, undefined); };
   const tap = id => room.tapTargets.find(target => target.id === id).onTap();
@@ -84,15 +86,16 @@ test('items are tap targets, consume() frees the slot and the next tap refills i
   assert.ok(items('burger').every(entry => entry.object.visible));
 });
 
-test('a tap on an item nobody wants only wiggles it and it stays ready', () => {
+test('a tap reveals the burger layers and it stays ready', () => {
   const { run, tap, ready } = furnished();
   tap('grill-prep'); run(3.5);
   const [burger] = ready('burger');
   burger.onTap();
   run(0.1);
   assert.ok(burger.enabled(), 'still ready');
-  run(1);
-  assert.equal(burger.object.rotation.z, 0, 'settled');
+  assert.equal(burger.canDeliver(), false, 'waiter waits for reveal');
+  run(4);
+  assert.equal(burger.canDeliver(), true, 'settled');
 });
 
 test('with reduced motion items are ready at once', () => {
@@ -157,7 +160,7 @@ test('food appears by itself, one at a time every 7-15 seconds, up to three of e
 
 test('fries stand on red round plates on the long fries cabinet, bigger than before', () => {
   const { run, tap, ready, items, target } = furnished();
-  tap('fries-station'); tap('fries-station'); tap('fries-station'); tap('fries-station'); run(2);
+  tap('fries-station'); tap('fries-station'); tap('fries-station'); tap('fries-station'); run(2.5);
   assert.equal(ready('fries').length, 3);
   assert.deepEqual(items('fries').map(entry => entry.id), ['fries-item-0', 'fries-item-1', 'fries-item-2']);
   const cabinet = target('fries-cabinet');

@@ -21,6 +21,7 @@ export const burgerShopSounds = {
   'lid-open': [noise(52, 62, .14, .06, 0, 1, .01), note(55, .14, .04, 0, { wave: 'triangle', endPitch: 64 })],
   'lid-close': [noise(60, 45, .1, .07, 0, 1, .004), note(48, .12, .05, 0, { wave: 'triangle', endPitch: 40 })],
   'trash-drop': [noise(54, 42, .16, .08, 0, .7, .005), noise(66, 52, .1, .04, .05, 1, .005), note(46, .14, .06, 0, { wave: 'triangle', endPitch: 36 })],
+  'burger-reveal': [note(72, .22, .06, 0, { wave: 'triangle', endPitch: 84 }), note(88, .35, .055, .22), note(95, .4, .04, .45)],
   // Ready item appears: the shared pop plus a tiny bell.
   ready: [note(84, .09, .08, 0, { wave: 'triangle', endPitch: 96, attack: .004 }), ...bell([96], .03, { duration: .3 }).map(([p, o]) => [p, o, .05])],
 };

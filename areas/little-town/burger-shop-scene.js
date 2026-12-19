@@ -4,10 +4,10 @@ import { addBurgerShopDecor } from './burger-shop-decor.js';
 import { burgerCamera, burgerLayout, burgerRoomLook } from './burger-shop-layout.js';
 import { createBurgerShopResidents } from './burger-shop-residents.js';
 import { createShopRoom } from './shop-room.js';
-import { attachBurgerShopGuide } from './burger-shop-guide.js';
+import { createObjectQueue } from '../../core/object-queue.js';
 import { burgerShopMusic, burgerShopSounds } from './burger-shop-audio.js';
 
-export function createBurgerShopScene(context) {
+export function createBurgerShopScene(context, { arrange = false } = {}) {
   const room = createShopRoom(context, {
     id: 'burger-shop', title: 'Burger Shop', name: 'Burger Shop shell',
     layout: burgerLayout, camera: burgerCamera, roomExtras: burgerRoomLook,
@@ -21,7 +21,21 @@ export function createBurgerShopScene(context) {
     first: ['door'],
     sound: { sounds: burgerShopSounds, music: burgerShopMusic },
   });
-  // The kitchen's items are tap targets; the visitors module decides where a tapped item goes.
+  // The waiter knows the ready items; tapping them never dispatches an order.
   room.residents?.visits.bindItems(room.tapTargets.filter(target => target.kind));
-  return attachBurgerShopGuide(room);
+  // The normal game opens fully furnished. The authoring option preserves the
+  // original placement tools for layout tests, without making toddlers use them.
+  if (!arrange) {
+    const queue = createObjectQueue(room.objectQueue);
+    queue.placeAll();
+    // The authored layout is valid; no inventory or drag gestures are needed in play.
+    queue.close();
+    room.objectQueue = [];
+    room.dragTargets = [];
+    room.dropZones = [];
+    room.tutorial = false;
+    room.tapGuide = false;
+    for (const target of room.tapTargets) delete target.onRotate;
+  }
+  return room;
 }

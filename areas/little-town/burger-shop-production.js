@@ -1,7 +1,7 @@
 import { createProductionLine } from '../../core/shop/production.js';
 import { seededRandom } from '../../core/random.js';
 import { burgerShopConfig } from './burger-shop-config.js';
-import { createBurgerModel, createCupModel, createFriesModel } from './burger-shop-food.js';
+import { createBurgerModel, createBurgerReveal, createCupModel, createFriesModel } from './burger-shop-food.js';
 
 // Food production of the Burger Shop. Burgers, cups and fries appear by themselves, one at a time
 // every 7-15 seconds (burgerShopConfig.autoMake), on the serving counter (3 plates), the top of
@@ -13,9 +13,8 @@ import { createBurgerModel, createCupModel, createFriesModel } from './burger-sh
 //
 // Every produced item is a tap target {id, sceneId, object, pickObject, kind: 'burger' | 'drink' |
 // 'fries', consume(), shake(), onTap}. The item is a child of its furniture, so it moves with it.
-// The visitors module sets onTap: a tap carries the item slowly to a customer who asked for it
-// (consume() hides it and frees the slot) or, when nobody wants it, shake() wiggles it. Items are a
-// fixed pool, built once.
+// Taps reveal the burger layers or wiggle other food. The waiter consumes ready slots automatically.
+// An active reveal delays pickup until the food has returned to its original shape.
 const kinds = {
   burger: { host: 'serving-counter', maker: 'grill-prep', sound: 'sizzle', staff: 'Grill Cook', max: 3, model: createBurgerModel, label: 'Burger',
     slots: () => [[-0.8, 1.012, 0.04], [0, 1.012, 0.04], [0.8, 1.012, 0.04]] },
@@ -26,7 +25,7 @@ const kinds = {
   fries: { host: 'fries-cabinet', maker: 'fries-station', sound: 'fryer', staff: 'Fries Cook', max: 3, model: createFriesModel, label: 'Fries',
     slots: () => [[-0.8, 1.012, 0.04], [0, 1.012, 0.04], [0.8, 1.012, 0.04]] },
 };
-const popSeconds = 0.28;
+const popSeconds = 0.75;
 const shakeSeconds = 0.45;
 const token = (kind, slot) => `food:${kind}:${slot}`;
 
@@ -51,7 +50,9 @@ export function createBurgerShopProduction(THREE, { scene, kit, stations, templa
       group.name = `${definition.label} ${slot + 1}`;
       group.position.set(...position);
       group.visible = false;
-      group.add(definition.model(THREE, kit));
+      const model = definition.model(THREE, kit);
+      group.add(model);
+      const reveal = kind === 'burger' ? createBurgerReveal(model, reducedMotion) : null;
       // Invisible, larger pick area so an item is easy to tap with a finger.
       const proxy = new THREE.Mesh(hitBox, hitMaterial);
       proxy.name = `${group.name} hit area`;
@@ -59,13 +60,19 @@ export function createBurgerShopProduction(THREE, { scene, kit, stations, templa
       proxy.position.y = 0.14;
       group.add(proxy);
       host.model.add(group);
-      const item = { kind, slot, group, home: group.position.clone(), pop: 1, shake: 0, shape: host.shape };
+      const item = { kind, slot, group, home: group.position.clone(), pop: 1, shake: 0, shape: host.shape, reveal, from: group.position.clone() };
       item.target = {
         id: `${kind}-item-${slot}`, sceneId: template.config.id, object: group, pickObject: proxy, kind, silent: true,
-        enabled: () => line.isReady(kind, slot),
+        enabled: () => line.isReady(kind, slot) && item.pop >= 1,
+        host,
+        canDeliver: () => group.visible && host.object.visible && line.isReady(kind, slot) && !reveal?.active && item.pop >= 1,
         consume: () => line.consume(kind, slot),
         shake: () => { item.shake = shakeSeconds; },
-        onTap() {},
+        onTap() {
+          if (!item.target.enabled()) return;
+          if (reveal) { if (reveal.start()) audio?.play('burger-reveal', group); }
+          else item.target.shake();
+        },
       };
       items.push(item);
     });
@@ -81,9 +88,23 @@ export function createBurgerShopProduction(THREE, { scene, kit, stations, templa
       item.group.position.copy(item.home);
       item.group.visible = true;
       item.pop = reducedMotion() ? 1 : 0;
-      item.group.scale.setScalar(item.pop ? 1 : 0.01);
+      item.group.scale.setScalar(1);
+      if (!item.pop) {
+        // The cook's reach finishes with the food visibly moving from the cooking
+        // surface to its cabinet slot, rather than appearing out of thin air.
+        const maker = byId.get(kinds[kind].maker).object;
+        const cook = scene.getObjectByName(kinds[kind].staff);
+        item.from.set(0, 1.12, .36);
+        (cook?.visible ? cook : maker).localToWorld(item.from);
+        item.group.parent.worldToLocal(item.from);
+        item.group.position.copy(item.from);
+      }
     } else if (type === 'consume') {
+      item.reveal?.reset();
+      item.shake = 0;
       item.group.visible = false;
+      item.group.position.copy(item.home);
+      item.pop = 1;
       item.group.scale.setScalar(1);
       item.group.rotation.z = 0;
     }
@@ -126,6 +147,7 @@ export function createBurgerShopProduction(THREE, { scene, kit, stations, templa
         make(kind);
       }
       for (const item of items) {
+        item.reveal?.update(dt);
         if (item.shake > 0) {
           // A short "no": the item wiggles from side to side and settles.
           item.shake = Math.max(0, item.shake - dt);
@@ -133,9 +155,9 @@ export function createBurgerShopProduction(THREE, { scene, kit, stations, templa
         }
         if (item.pop >= 1 || !item.group.visible) continue;
         item.pop = Math.min(1, item.pop + dt / popSeconds);
-        const t = item.pop - 1;
-        // Small overshoot, then settles at 1.
-        item.group.scale.setScalar(Math.max(0.01, 1 + 2.7 * t ** 3 + 1.7 * t ** 2));
+        const t = item.pop * item.pop * (3 - 2 * item.pop);
+        item.group.position.lerpVectors(item.from, item.home, t);
+        item.group.position.y += .24 * Math.sin(Math.PI * t);
       }
     },
     captureState: () => items.filter(item => line.isReady(item.kind, item.slot)).map(item => token(item.kind, item.slot)),
@@ -145,7 +167,7 @@ export function createBurgerShopProduction(THREE, { scene, kit, stations, templa
         const [prefix, kind, slot] = String(text).split(':');
         if (prefix === 'food' && saved[kind]) saved[kind].push(Number(slot));
       }
-      for (const item of items) { item.group.visible = false; item.group.position.copy(item.home); item.group.scale.setScalar(1); item.group.rotation.z = 0; }
+      for (const item of items) { item.reveal?.reset(); item.shake = 0; item.pop = 1; item.group.visible = false; item.group.position.copy(item.home); item.group.scale.setScalar(1); item.group.rotation.z = 0; }
       line.restoreState(saved);
       resetTimers();
       for (const item of items) {

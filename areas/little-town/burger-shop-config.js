@@ -9,7 +9,7 @@ export const burgerShopConfig = {
   consume: [15, 20],          // seconds a customer spends eating and drinking in total (shared between their items)
   // Kitchen: food appears by itself, one item at a time per kind, while its table or rack has room.
   // `first` is the wait before the first item, `every` the random gap after each one, `seconds`
-  // how long the staff member's reaching animation lasts before the item pops up. Tapping the
+  // how long staff cook before transferring food to the cabinet. Tapping the
   // grill, drink machine or fries station still makes an item right away.
   autoMake: {
     enabled: true,
@@ -17,7 +17,6 @@ export const burgerShopConfig = {
     every: [7, 15],
     seconds: 1.1,
   },
-  // Picture bubbles: at most `maxBubbles` at once (customer requests first, up to `maxRequestBubbles`, then the
-  // ready item that answers a request, then trash). Everything else stays tappable without a bubble.
+  // Picture bubbles show what visitors want; service does not depend on taps.
   maxRequestBubbles: 2,
 };

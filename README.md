@@ -15,8 +15,10 @@ Open [Choose Area](https://harboot.github.io/Kids-World/) or launch an area dire
 | [Wardrobe & Concert](https://harboot.github.io/Kids-World/index.html?area=wardrobe-concert) | Aria’s Wardrobe, Nova’s Wardrobe, Luma’s Wardrobe, Concert Stage |
 | [Imagination](https://harboot.github.io/Kids-World/index.html?area=imagination) | Bear’s Tree Home |
 
-Little Town is a set of role-play shops: open the shop, welcome one visitor at
-a time and follow the picture bubbles. Imagination is an outdoor storybook where
+Little Town is a set of role-play shops. Burger Shop opens fully furnished: cooks prepare food,
+a waiter carries orders to customers, and customers eat, pay and depart automatically. Tap a burger
+to see its ingredients float apart and reassemble. Other shops still use their decorating and
+picture-request activities. Imagination is an outdoor storybook where
 you build fences, paths and gardens and meet the characters.
 
 Use the arrows to switch scenes. Press **Play** where shown to start the scene’s
@@ -74,3 +76,4 @@ The [CPU benchmark workflow](.github/workflows/performance-benchmark.yml)
 runs separately on demand. For rendered performance, use
 `?area=flower-garden&view=fps` or follow the
 [browser benchmark protocol](docs/performance-baseline.md#browser-benchmark-protocol).
+

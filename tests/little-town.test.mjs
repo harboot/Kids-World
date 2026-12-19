@@ -27,7 +27,7 @@ function visibleBox(root) {
   });
   return box;
 }
-const build = (options = {}) => createBurgerShopScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true, ...options });
+const build = (options = {}) => createBurgerShopScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true, ...options }, { arrange: true });
 
 function advanceTo(queue, id) {
   while (queue.current && queue.current.id !== id) {
@@ -236,21 +236,17 @@ test('Play starts a five-second intro that returns to the centered main camera',
   assert.equal(intro.active, false);
 });
 
-test('leaving and reopening Little Town restores the box item and the placed layout', async t => {
+test('leaving and reopening Little Town keeps Burger Shop furnished without a box', async t => {
   const worlds = createWorldManager(THREE, { areas, camera: new THREE.PerspectiveCamera(), services: { reducedMotion: () => false } });
   t.after(() => worlds.unload());
   const visit = await worlds.load('little-town');
-  const queue = createObjectQueue(visit.sceneSession.current.objectQueue);
-  advanceTo(queue, 'table-set-a');
-  assert.equal(queue.place(queue.current, { point: new THREE.Vector3(-0.2, 0, 2.4) }), true);
-  const placed = visit.sceneSession.current.objectQueue.find(item => item.id === 'table-set-a').object.position.toArray();
+  const room = visit.sceneSession.current;
+  assert.deepEqual(room.objectQueue, []);
+  assert.ok(room.config.renderScene.getObjectByName('Table and Chairs A').visible);
   worlds.unload();
   const reopened = await worlds.load('little-town');
-  const entries = reopened.sceneSession.current.objectQueue;
-  const restored = createObjectQueue(entries);
-  assert.equal(restored.current.id, 'table-set-b');
-  assert.deepEqual(entries.find(item => item.id === 'table-set-a').object.position.toArray(), placed);
-  assert.ok(entries.find(item => item.id === 'stool-pair').object.visible === false);
+  assert.deepEqual(reopened.sceneSession.current.objectQueue, []);
+  assert.ok(reopened.sceneSession.current.config.renderScene.getObjectByName('Table and Chairs A').visible);
 });
 
 test('Burger Shop reads as a fast-food restaurant: no window, checker floor, glass door and signage', () => {
