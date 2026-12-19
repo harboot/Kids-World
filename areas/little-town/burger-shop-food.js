@@ -11,12 +11,17 @@ function cylinder(THREE, kit, taper = 1) {
 export function createBurgerModel(THREE, kit) {
   const group = new THREE.Group();
   group.name = 'Burger';
-  const disc = (color, size, y) => kit.mesh(cylinder(THREE, kit), kit.matte(color), 0, y, 0, ...size, group);
-  disc(0xd9a15a, [0.3, 0.07, 0.3], 0.035);
-  disc(0x6b3f2a, [0.32, 0.06, 0.32], 0.1);
-  disc(0xf1c84b, [0.34, 0.02, 0.34], 0.14);
-  disc(0x76a85a, [0.34, 0.03, 0.34], 0.165);
-  disc(0xe0a14d, [0.3, 0.1, 0.3], 0.23);
+  const disc = (name, color, size, y, taper = 1) => {
+    const layer = kit.mesh(cylinder(THREE, kit, taper), kit.matte(color), 0, y, 0, ...size, group);
+    layer.name = name;
+    return layer;
+  };
+  disc('Bottom bun', 0xd9a15a, [0.30, 0.07, 0.30], 0.035);
+  disc('Patty', 0x6b3f2a, [0.32, 0.06, 0.32], 0.100);
+  disc('Cheese', 0xf1c84b, [0.34, 0.022, 0.34], 0.140);
+  disc('Tomato', 0xd9402f, [0.32, 0.034, 0.32], 0.168);
+  disc('Lettuce', 0x76a85a, [0.36, 0.036, 0.36], 0.203);
+  disc('Top bun', 0xe0a14d, [0.30, 0.10, 0.30], 0.271, 1.12);
   return group;
 }
 
@@ -44,4 +49,36 @@ export function createFriesModel(THREE, kit) {
   box(0xd1503f, [0.22, 0.12, 0.11], [0, 0.06, 0]);
   box(0xf6e6c8, [0.1, 0.05, 0.005], [0, 0.065, 0.058]);
   return outer;
+}
+
+// A repeatable, local exploded-view animation: the whole burger lifts and the six
+// layers separate in order, hover in slow motion and smoothly return to their exact positions.
+export function createBurgerReveal(model, reducedMotion = () => false) {
+  const layers = model.children.map(layer => ({ layer, y: layer.position.y }));
+  const startY = model.position.y, startScale = model.scale.x;
+  const duration = 3.8;
+  let elapsed = duration;
+  const ease = t => t * t * (3 - 2 * t);
+  function apply(amount, hover = 0) {
+    model.position.y = startY + .28 * amount + hover;
+    model.scale.setScalar(startScale * (1 + .45 * amount));
+    layers.forEach(({ layer, y }, i) => { layer.position.y = y + i * .15 * amount; });
+  }
+  return {
+    get active() { return elapsed < duration; },
+    start() {
+      if (elapsed < duration) return false;
+      elapsed = 0;
+      if (reducedMotion()) apply(1);
+      return true;
+    },
+    update(dt) {
+      if (elapsed >= duration) return;
+      elapsed = Math.min(duration, elapsed + dt);
+      const amount = reducedMotion() ? (elapsed < duration ? 1 : 0) :
+        elapsed < .85 ? ease(elapsed / .85) : elapsed < 2.95 ? 1 : ease((duration - elapsed) / .85);
+      apply(amount, reducedMotion() ? 0 : Math.sin(elapsed * 2) * .025 * amount);
+    },
+    reset() { elapsed = duration; apply(0); },
+  };
 }

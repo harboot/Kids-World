@@ -1,7 +1,7 @@
 import { createResidentPerson } from '../../core/room/resident-animations.js';
 import { createIdleVariations, createRigRotator } from '../../core/humanoid/idle-variations.js';
 
-// Humanoids for the Burger Shop: four kitchen staff (one job each) and ten visitors. All use the
+// Humanoids for the Burger Shop: four kitchen staff, a waiter and ten visitors. All use the
 // universal humanoid rig; the job and eating poses below are added on top of the shared walk and
 // seated poses, in the same way the Home Decor residents extend theirs.
 const outfit = (top, bottom, shoes = '#3f3a40') => ({
@@ -26,6 +26,12 @@ export const staffRoles = [
     profile: profile('burger-drinks-server', { preset: 'normal', height: 1.7, headSize: 1.1 }, '#E0AC83', 'bun', '#8a5a3a',
       outfit('#E8B84A', '#3D3A3F'), { preset: 'oval' }) },
 ];
+
+export const waiterProfile = {
+  name: 'Waiter', radius: .26, speed: 1.35,
+  profile: profile('burger-waiter', { preset: 'slim', height: 1.73, headSize: 1.1 }, '#D59A70', 'side_parted', '#3c2821',
+    outfit('#4fa3a5', '#3D3A3F'), { preset: 'round' }),
+};
 
 export const visitorProfiles = [
   { name: 'Visitor 1', radius: .26, speed: 1.0, profile: profile('burger-visitor-1', { preset: 'normal', height: 1.78 }, '#A87052', 'side_parted', '#352724',
@@ -132,7 +138,7 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
   // One-off reactions on top of the job pose, started with `person.root.userData.react(kind)`:
   // 'serve' reaches out with the right hand (a burger or cup is being put down) and 'no' shakes the
   // head and waves a hand (the shelf is full). Both are short and harmless; nothing else changes.
-  const reactions = { serve: 1.1, no: 0.9 };
+  const reactions = { serve: 1.1, no: 0.9, wave: 1.25 };
   let reaction = null;
   const react = kind => { if (reactions[kind]) reaction = { kind, time: 0, length: reactions[kind] }; };
   function reactPose(dt) {
@@ -144,6 +150,10 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
         rot('rightShoulder', .55 * env);
         rot('rightElbow', -.35 * env);
         joint('head').rotation.x += .1 * env;
+      } else if (reaction.kind === 'wave') {
+        rot('leftShoulder', 1.65 * env, -.6 * env);
+        rot('leftElbow', (.95 + .25 * Math.sin(t * 24)) * env);
+        joint('head').rotation.z += .14 * env;
       } else {
         joint('head').rotation.y += Math.sin(t * 22) * .38 * env;
         rot('leftShoulder', .9 * env);
@@ -159,6 +169,12 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
     const run = use && jobs[use.kind];
     if (idle) idle.update(dt, { busy: (idleBusy ? idleBusy(use) : !run) || !!reaction || reducedMotion() });
     if (run && use.blend > 0) run(idle ? { ...use, blend: use.blend * idle.jobBlend() } : use);
+    if (person.root.userData.carrying) {
+      for (const side of ['left', 'right']) {
+        rot(side + 'Shoulder', .85);
+        rot(side + 'Elbow', .85);
+      }
+    }
     reactPose(dt);
     if (idle && !reducedMotion()) idle.pose(idleRig);
   });

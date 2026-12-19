@@ -1,219 +1,121 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
-import { createObjectQueue } from '../core/object-queue.js';
 import { createBurgerShopScene } from '../areas/little-town/burger-shop-scene.js';
-import { visitorProfiles } from '../areas/little-town/burger-shop-people.js';
 import { burgerShopConfig as config } from '../areas/little-town/burger-shop-config.js';
 
-function shop({ tables = ['a', 'b', 'c', 'd'], auto = false, mode = {} } = {}) {
-  config.autoMake.enabled = auto;
+function shop(options = {}) {
   const scene = new THREE.Scene();
-  const room = createBurgerShopScene({ THREE, scene, reducedMotion: () => false, ...mode });
-  const queue = createObjectQueue(room.objectQueue);
-  while (queue.current) assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
-  for (const id of ['a', 'b', 'c', 'd']) {
-    if (!tables.includes(id)) room.dragTargets.find(t => t.id === 'table-set-' + id).object.visible = false;
-  }
+  const room = createBurgerShopScene({ THREE, scene, reducedMotion: () => false, ...options });
   const service = room.residents.service;
-  const run = (seconds, dt = 0.05) => { for (let t = 0; t < seconds; t += dt) room.update(dt, undefined); };
-  const until = (condition, limit = 120) => { for (let t = 0; t < limit; t += 0.05) { if (condition()) return true; room.update(0.05, undefined); } return condition(); };
-  const tapId = id => room.tapTargets.find(t => t.id === id).onTap();
-  const items = kind => room.tapTargets.filter(t => t.kind === kind);
-  const person = name => scene.getObjectByName(name);
-  const bubbles = () => scene.children.filter(o => o.name.startsWith('Burger Shop bubble') && o.visible);
-  const made = kind => {
-    tapId({ burger: 'grill-prep', drink: 'drink-machine', fries: 'fries-station' }[kind]);
-    assert.ok(until(() => items(kind).some(i => i.enabled()), 30), kind);
-    return items(kind).find(i => i.enabled());
+  const run = (seconds, dt = .05) => { for (let t = 0; t < seconds; t += dt) room.update(dt, undefined); };
+  const until = (condition, limit = 120) => {
+    for (let t = 0; t < limit; t += .05) { if (condition()) return true; room.update(.05, undefined); }
+    return condition();
   };
-  const carry = () => run(config.carrySeconds + 0.3);
-  return { scene, room, service, run, until, tapId, items, person, bubbles, made, carry };
+  const target = id => room.tapTargets.find(t => t.id === id);
+  const bubbles = () => scene.children.filter(o => o.name.startsWith('Burger Shop bubble') && o.visible);
+  return { scene, room, service, run, until, target, bubbles };
 }
-const asking = service => service.customers.filter(c => c.state === 'waiting');
 
-test('a visitor walks in from outside, sits, and a picture bubble shows what they want', () => {
-  const { service, until, bubbles, person, run } = shop();
-  assert.ok(until(() => asking(service).length > 0, 60));
-  run(.5);
-  const c = asking(service)[0];
-  assert.ok(['burger', 'drink', 'fries'].includes(c.want));
-  assert.ok(bubbles().some(b => b.getObjectByName(`Bubble ${c.want}`)?.visible));
-  assert.equal(person(c.visitor).userData.activity, 'sit');
+test('opens with a fully furnished tap-only shop and NPCs arrive without input', () => {
+  const { room, target, service, until, bubbles } = shop();
+  assert.deepEqual(room.objectQueue, []);
+  assert.deepEqual(room.dragTargets, []);
+  assert.equal(room.tapGuide, false);
+  for (const id of ['door', 'table-set-a', 'table-set-b', 'cashier', 'grill-prep', 'serving-counter', 'fries-cabinet', 'trash-bin'])
+    assert.ok(target(id).object.visible, id);
+  assert.ok(until(() => service.customers.some(c => c.state === 'waiting'), 60));
+  assert.ok(bubbles().length <= config.maxBubbles);
 });
 
-test('a tap carries the item slowly to the customer who asked for it; a wrong tap only wiggles', () => {
-  const { service, until, run, made, carry, scene, room } = shop({ tables: ['a'] });
-  assert.ok(until(() => asking(service).length > 0, 60));
-  run(.3);
-  const c = asking(service)[0];
-  const other = ['burger', 'drink', 'fries'].find(kind => !asking(service).some(x => x.want === kind));
-  const wrong = made(other);
-  wrong.onTap();
-  run(.2);
-  assert.ok(wrong.enabled(), 'a wrong tap leaves the item where it is');
-  const item = made(c.want);
-  const from = item.object.getWorldPosition(new THREE.Vector3());
-  item.onTap();
-  assert.equal(item.enabled(), false, 'the item left its place');
-  assert.equal(c.reserved, true);
-  assert.equal(c.state, 'waiting', 'not served until it arrives');
-  const flying = scene.children.find(o => o.name === `Served ${c.want}`);
-  assert.ok(flying, 'a carried copy moves in the scene');
-  let last = flying.position.clone(), biggest = 0, moved = 0;
-  for (let i = 0; i < 40 && c.state === 'waiting'; i++) {
-    room.update(.05, undefined);
-    biggest = Math.max(biggest, flying.position.distanceTo(last));
-    moved += flying.position.distanceTo(last);
-    last = flying.position.clone();
-  }
-  assert.ok(biggest < moved * .3, 'moves in small steps, never jumps: ' + biggest + ' of ' + moved);
-  assert.ok(moved > from.distanceTo(last) * .9);
-  carry();
-  assert.equal(c.state, 'eating');
-});
-
-test('trash is tapped and carried to the bin: the lid opens on the way and closes a second after it dropped in', () => {
-  const { service, until, run, made, carry, scene, room } = shop({ tables: ['a'] });
-  assert.ok(until(() => asking(service).length > 0, 60));
-  run(.3);
-  const c = asking(service)[0];
-  made(c.want).onTap();
-  carry();
-  assert.ok(until(() => service.trash.length > 0, 40));
-  const dish = service.trash[0];
-  const trash = room.residents.visits.trashTargets.get(dish.id);
-  const lid = scene.getObjectByName('Trash lid');
-  assert.equal(trash.object.visible, true);
-  trash.onTap();
-  assert.equal(trash.object.visible, false);
-  assert.ok(until(() => lid.rotation.x < -1, 3), 'lid opens while the trash flies in');
-  assert.ok(until(() => service.trash.length === 0, 3));
-  run(.4);
-  assert.ok(lid.rotation.x < -1, 'still open just after the drop');
-  run(2);
-  assert.ok(lid.rotation.x > -.1, 'closed again');
-});
-
-test('with two customers waiting for the same kind, the one who waited longest is served first', () => {
-  const { service, until, run, made, carry } = shop({ tables: ['a'] });
-  assert.ok(until(() => asking(service).length >= 2, 120));
-  run(.3);
-  const [x, y] = asking(service).sort((a, b) => b.waited - a.waited);
-  const kind = x.want;
-  if (y.want !== kind) return;
-  made(kind).onTap();
-  carry();
-  assert.equal(x.state, 'eating');
-  assert.equal(y.state, 'waiting');
-});
-
-test('never more bubbles than the limit are shown', () => {
-  const { run, bubbles, service } = shop({ auto: true });
-  let most = 0;
-  for (let t = 0; t < 120; t += .1) { run(.1); most = Math.max(most, bubbles().length); }
-  assert.ok(service.inside >= 2);
-  assert.ok(most >= 1 && most <= config.maxBubbles, String(most));
-});
-
-test('the first visitor comes 3 seconds after the tables are placed, and a customer consumes 15 to 20 seconds in total', () => {
-  const { service, run, until } = shop();
-  service.restart();
-  run(2.8);
-  assert.equal(service.customers.length, 0);
-  run(0.5);
-  assert.ok(service.customers.length >= 1);
-  assert.ok(until(() => service.customers.some(c => c.state === 'waiting'), 40));
-  const c = service.customers[0];
-  assert.ok(c.consume >= 15 && c.consume <= 20, String(c.consume));
-});
-
-test('the hand guide points at the ready item for a waiting customer, then at trash', () => {
-  const { service, until, run, made, tapId, carry, room } = shop({ tables: ['a'] });
-  assert.ok(until(() => asking(service).length > 0, 60));
-  run(.3);
-  const c = asking(service)[0];
-  run(9);
-  const maker = room.tapTargets.find(t => t.id === ({ burger: 'grill-prep', drink: 'drink-machine', fries: 'fries-station' }[c.want]));
-  assert.equal(maker.guideRepeat(), true, 'first tap the maker');
-  tapId(maker.id);
-  assert.equal(maker.guideRepeat(), false, 'any input hides the hint');
-  const item = made(c.want);
-  run(6);
-  assert.equal(item.guideRepeat(), true, 'then tap the ready item');
-  item.onTap();
-  carry();
-  assert.ok(until(() => service.trash.length > 0, 40));
-  run(6);
-  const trash = room.residents.visits.trashTargets.get(service.trash[0].id);
-  assert.equal(trash.guideRepeat(), true, 'then tap the trash');
-});
-
-test('a finished customer pays at the cashier; floor stains come and a tap mops them', () => {
-  const { service, room, until, run, made, carry, person } = shop({ tables: ['a'] });
-  assert.ok(until(() => asking(service).length > 0, 60));
-  run(.2);
-  const c = asking(service)[0];
-  const cashier = room.dragTargets.find(t => t.id === 'cashier').object;
-  let paid = false;
-  for (const kind of c.plan.wants) {
-    assert.ok(until(() => c.state === 'waiting' && c.want === kind, 60));
-    made(kind).onTap();
-    carry();
-  }
-  assert.ok(until(() => {
-    const p = person(c.visitor);
-    if (p.userData.activity === 'pay') { paid = true; assert.ok(p.position.distanceTo(cashier.position) < 1.8); }
-    return !service.find(c.id);
-  }, 120));
-  assert.ok(paid, 'visited the cashier');
-  const stain = room.tapTargets.find(t => t.id === 'burger-floor-stain');
-  assert.ok(until(() => stain.object.visible, 40));
-  assert.ok(stain.object.position.distanceTo(new THREE.Vector3(-5.88, stain.object.position.y, 2)) >= 1.5, 'not at the door');
-  stain.onTap();
-  run(3);
-  assert.equal(stain.object.visible, false, 'mopped away');
-});
-
-test('moving a table sends its visitors away, and visitors sit when the space behind the chair is blocked', () => {
-  const { service, room, until, run, person } = shop({ tables: ['a'] });
-  const table = room.dragTargets.find(t => t.id === 'table-set-a');
-  const floor = room.dropZones.find(z => z.id === 'burger-shop-floor');
-  table.onDragState(true);
-  floor.onDrop(table, { point: new THREE.Vector3(-5.2, 0, -1.6) });
-  table.onDragState(false);
-  assert.ok(until(() => asking(service).length >= 1, 60));
-  const c = asking(service)[0];
-  assert.equal(person(c.visitor).userData.activity, 'sit');
-  table.onDragState(true);
-  run(.5);
-  table.onDragState(false);
-  assert.ok(until(() => !service.find(c.id), 60), 'the visitor gave up the seat and left');
-});
-
-test('customers can ask for fries and a fries item reaches their table', () => {
-  const { service, run, made, carry, scene } = shop({ tables: ['a'] });
-  let served = false;
-  for (let i = 0; i < 4000 && !served; i++) {
+test('waiter walks to a cabinet, carries every food kind and serves customers without any taps', () => {
+  const { room, service, run } = shop();
+  const waiter = room.residents.actors.waiter.root;
+  const carried = new Set(), delivered = new Set();
+  let moved = 0, paid = false, departed = 0, previous = waiter.position.clone();
+  service.subscribe(event => {
+    if (event.type === 'serve') delivered.add(event.kind);
+    if (event.type === 'gone') departed++;
+  });
+  for (let i = 0; i < 3600; i++) {
     run(.05);
-    for (const c of service.customers.filter(x => x.state === 'waiting')) {
-      if (c.want === 'fries') {
-        assert.ok(scene.children.some(b => b.visible && b.name.startsWith('Burger Shop bubble') && b.getObjectByName('Bubble fries')?.visible) || true);
-        made('fries').onTap();
-        carry();
-        assert.equal(c.state, 'eating');
-        served = true;
-      } else { made(c.want).onTap(); carry(); }
+    const current = waiter.position.clone();
+    moved += previous.distanceTo(current);
+    previous = current;
+    for (const kind of ['burger', 'drink', 'fries']) {
+      if (waiter.getObjectByName('Waiter carrying ' + kind).visible) carried.add(kind);
     }
-    for (const dish of service.trash) service.clearTrash(dish.id);
+    if (room.residents.actors.visitors.some(actor => actor.root.userData.activity === 'pay')) paid = true;
   }
-  assert.ok(served, 'a customer asked for fries');
+  assert.ok(moved > 10, 'waiter actually walks');
+  assert.deepEqual([...carried].sort(), ['burger', 'drink', 'fries']);
+  assert.deepEqual([...delivered].sort(), ['burger', 'drink', 'fries']);
+  assert.ok(paid && departed > 0, 'customers pay and leave on their own');
 });
 
-test('no bubbles are shown in photo mode or in a CCTV view', () => {
-  for (const mode of [{ isScenePhoto: () => true }, { isSceneRide: () => true }]) {
-    const { service, until, run, bubbles } = shop({ mode });
-    assert.ok(until(() => asking(service).length > 0, 60));
+test('counter burger floats into six separated layers, ignores repeated taps, and reassembles', () => {
+  const { target, until, run } = shop();
+  const burger = target('burger-item-0');
+  assert.ok(until(() => burger.canDeliver(), 8));
+  const model = burger.object.getObjectByName('Burger');
+  const layers = ['Bottom bun', 'Patty', 'Cheese', 'Tomato', 'Lettuce', 'Top bun'].map(name => model.getObjectByName(name));
+  assert.ok(layers.every(Boolean));
+  const original = layers.map(layer => layer.position.y);
+  burger.onTap();
+  run(1.1);
+  assert.equal(burger.canDeliver(), false, 'busy until reveal ends');
+  assert.ok(model.position.y > .2);
+  for (let i = 1; i < layers.length; i++) assert.ok(layers[i].position.y - layers[i - 1].position.y > .14);
+  burger.onTap();
+  run(3);
+  assert.deepEqual(layers.map(layer => layer.position.y), original);
+  assert.equal(model.position.y, 0);
+});
+
+test('served burger remains visible through the reveal even near the end of eating', () => {
+  const { room, service, until, run } = shop();
+  assert.ok(until(() => service.customers.some(c => c.eatingKind === 'burger'), 150));
+  const customer = service.customers.find(c => c.eatingKind === 'burger');
+  const target = room.tapTargets.find(t => t.id === 'burger-table-food-' + customer.table + ':' + customer.side);
+  assert.ok(target.enabled());
+  customer.eatLeft = .05;
+  target.onTap();
+  run(1);
+  assert.ok(target.object.visible);
+  assert.ok(target.object.getObjectByName('Top bun').position.y > .8);
+  run(3);
+  assert.ok(target.object.getObjectByName('Top bun').position.y < .4);
+});
+
+test('trash and stains clear automatically and the bin lid opens', () => {
+  const { scene, room, service, until } = shop();
+  assert.ok(until(() => service.trash.length > 0, 120));
+  const ids = service.trash.map(t => t.id);
+  assert.ok(until(() => scene.getObjectByName('Trash lid').rotation.x < -.8, 8));
+  assert.ok(until(() => ids.every(id => !service.trash.some(t => t.id === id)), 12));
+  const stain = room.residents.visits.spill.tapTarget;
+  assert.ok(until(() => stain.object.visible, 60));
+  assert.ok(until(() => !stain.object.visible, 12));
+});
+
+test('scene reset clears in-flight waiter food, reservations and burger animation', () => {
+  const { room, service, until, run } = shop();
+  const waiter = room.residents.actors.waiter.root;
+  assert.ok(until(() => waiter.userData.carrying, 90));
+  room.restoreState(undefined);
+  assert.equal(service.inside, 0);
+  assert.equal(waiter.userData.carrying, false);
+  assert.ok(waiter.children.filter(c => c.name.startsWith('Waiter carrying')).every(c => !c.visible));
+  run(1);
+  assert.equal(service.inside, 0);
+  assert.ok(until(() => service.servedCount > 0 && service.customers.some(c => c.state === 'eating'), 120));
+});
+
+test('no bubbles are shown in photo or CCTV mode', () => {
+  for (const options of [{ isScenePhoto: () => true }, { isSceneRide: () => true }]) {
+    const { service, until, run, bubbles } = shop(options);
+    assert.ok(until(() => service.customers.some(c => c.state === 'waiting'), 60));
     run(1);
     assert.equal(bubbles().length, 0);
   }

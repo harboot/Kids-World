@@ -7,7 +7,7 @@ import { staffRoles, visitorProfiles } from '../areas/little-town/burger-shop-pe
 
 function furnished(reducedMotion = () => false) {
   const scene = new THREE.Scene();
-  const room = createBurgerShopScene({ THREE, scene, reducedMotion });
+  const room = createBurgerShopScene({ THREE, scene, reducedMotion }, { arrange: true });
   const queue = createObjectQueue(room.objectQueue);
   while (queue.current) assert.ok(queue.place(queue.current, { point: queue.current.object.position.clone() }));
   const group = scene.getObjectByName('Burger Shop Residents');
@@ -16,13 +16,13 @@ function furnished(reducedMotion = () => false) {
   return { scene, room, group, find, run };
 }
 
-test('the Burger Shop has four kitchen staff with their own jobs and ten visitors, and no waiter', () => {
+test('the Burger Shop has four kitchen staff with their own jobs and ten visitors, and one waiter', () => {
   const { group } = furnished();
   assert.equal(staffRoles.length, 4);
   assert.equal(visitorProfiles.length, 10);
-  assert.equal(group.children.length, 14);
+  assert.equal(group.children.length, 15);
   assert.deepEqual(new Set(staffRoles.map(role => role.job)).size, 4);
-  assert.ok(!group.children.some(child => /waiter|waitress/i.test(child.name)));
+  assert.ok(group.children.some(child => child.name === 'Waiter'));
   for (const child of group.children) assert.ok(child.getObjectByName('head') || child.children.length, child.name);
 });
 
@@ -58,7 +58,7 @@ test('staff follow a station that the player moves', () => {
 
 test('staff stay hidden until their station is unpacked', () => {
   const scene = new THREE.Scene();
-  const room = createBurgerShopScene({ THREE, scene, reducedMotion: () => false });
+  const room = createBurgerShopScene({ THREE, scene, reducedMotion: () => false }, { arrange: true });
   createObjectQueue(room.objectQueue);
   for (let t = 0; t < 1; t += 0.05) room.update(0.05, undefined);
   const group = scene.getObjectByName('Burger Shop Residents');
