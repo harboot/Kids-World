@@ -14,6 +14,7 @@ export function createConcertPerformance(actors, performers, sceneId, reducedMot
   const cast = actors.map((actor, index) => ({
     actor, pose: createProceduralPose(actor.character), smoother: createPoseSmoother({ rate: 16 }), style: styles[index], reactionTime: null,
   }));
+  let beatSeconds = showMusic.beat;
   let clock = 0, musicTime = 0, danceWeight = 0, previousPower = false;
 
   const tapTargets = cast.map((entry, index) => {
@@ -39,7 +40,7 @@ export function createConcertPerformance(actors, performers, sceneId, reducedMot
       : Math.max(0, danceWeight - blendStep);
     if (!reduced && (powered || danceWeight > 0)) musicTime += dt;
     else if (!powered) musicTime = 0;
-    const beat = musicTime / showMusic.beat;
+    const beat = musicTime / beatSeconds;
 
     for (const [index, entry] of cast.entries()) {
       const { actor, pose, style } = entry;
@@ -120,5 +121,7 @@ export function createConcertPerformance(actors, performers, sceneId, reducedMot
     }
   }
   update(0);
-  return { tapTargets, update };
+  return { tapTargets, update, setBeat(seconds) {
+    if (Number.isFinite(seconds) && seconds > 0) { beatSeconds = seconds; musicTime = 0; }
+  } };
 }

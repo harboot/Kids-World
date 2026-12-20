@@ -69,7 +69,7 @@ export function createCityBillboardSystem(THREE) {
     const mesh=new THREE.Mesh(plane,new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));
     mesh.name='Animated LED display';mesh.scale.set(2.76,2.01,1);mesh.position.z=.105;
     group.add(mesh);
-    const screen={group,texture,pixels,offset:index*1.7,gate:createAnimationDistanceGate(),key:-1,skin:index%frames.length};
+    const screen={group,texture,pixels,offset:index*1.7,gate:createAnimationDistanceGate(),key:-1,skin:index%frames.length,manualTime:Infinity,manualFrom:new Uint8Array(pixels.length),manualTarget:index%frames.length};
     screens.push(screen);
     pixels.set(frames[screen.skin]);texture.needsUpdate=true;
     return group;
@@ -78,6 +78,18 @@ export function createCityBillboardSystem(THREE) {
   function update(dt,viewer,reduced=false) {
     if(!reduced)elapsed+=dt;
     for(const screen of screens){
+      if(screen.manualTime<6.5){
+        screen.manualTime+=dt;
+        const mix=reduced?1:Math.min(1,screen.manualTime/1.1);
+        const step=Math.round(mix*24),key=100+step;
+        if(screen.key!==key){
+          const a=screen.manualFrom,b=frames[screen.manualTarget];
+          for(let i=0;i<a.length;i++)screen.pixels[i]=Math.round(a[i]+(b[i]-a[i])*step/24);
+          screen.texture.needsUpdate=true;screen.key=key;
+        }
+        if(screen.manualTime>=6.5){screen.offset=screen.manualTarget*6.5-elapsed;screen.skin=screen.manualTarget;}
+        continue;
+      }
       const phase=reduced?screen.skin:(elapsed+screen.offset)/6.5;
       const state=Math.floor(phase)%frames.length;
       // Hold each design for most of the cycle and crossfade over two seconds.
@@ -93,5 +105,10 @@ export function createCityBillboardSystem(THREE) {
       screen.texture.needsUpdate=true;screen.key=key;
     }
   }
-  return {mount,update,screens};
+  function cycle(screen){
+    const current=screen.manualTime<6.5?screen.manualTarget:Math.floor((elapsed+screen.offset)/6.5)%frames.length;
+    screen.manualTarget=(current+1)%frames.length;
+    screen.manualFrom.set(screen.pixels);screen.manualTime=0;screen.key=-1;
+  }
+  return {mount,update,screens,cycle};
 }

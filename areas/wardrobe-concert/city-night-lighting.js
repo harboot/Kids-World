@@ -66,18 +66,19 @@ export function createCityNightLighting({THREE,scene,reducedMotion},street,stage
     }));
     beam.name='Outdoor spotlight beam';root.add(beam);
     const wash=pool('Moving stage light pool',colors[i],.15,0,deck+.018,0,1.8,1.8);
-    return {side,head,light,beam,wash,lensMat};
+    return {side,support,head,light,beam,wash,lensMat};
   });
   const apron=stage.children.filter(child=>child.name==='Stage apron accent');
   for(const part of apron)part.material=part.material.clone();
-  let elapsed=0;
+  let elapsed=0, beat=showMusic.beat, beatClock=0, paletteOffset=0, paletteTarget=0;
   function colorAt(offset,still) {
-    const phase=still?offset:elapsed*.16+offset, i=Math.floor(phase)%colors.length;
+    const phase=paletteOffset+offset+(still?0:elapsed*.16), i=Math.floor(phase)%colors.length;
     return tint.setHex(colors[i]).lerp(next.setHex(colors[(i+1)%colors.length]),phase%1);
   }
   function update(dt,viewer) {
     const still=!!reducedMotion?.();
-    if(!still)elapsed+=dt;
+    if(!still){elapsed+=dt;beatClock+=dt/beat;}
+    paletteOffset+= (paletteTarget-paletteOffset)*(still?1:Math.min(1,dt*2));
     street.billboards.update(dt,viewer,still);
     for(let i=0;i<spots.length;i++){
       const {side,head,light,beam,wash,lensMat}=spots[i];
@@ -95,16 +96,16 @@ export function createCityNightLighting({THREE,scene,reducedMotion},street,stage
       light.color.copy(color);beam.material.color.copy(color);lensMat.color.copy(color);
       wash.material.color.copy(color);wash.position.x=tx;wash.position.z=tz;
       // Low-amplitude, gradual beat pulse, never a flash.
-      light.intensity=24+(still?0:3*Math.sin(elapsed*Math.PI/(showMusic.beat*4)));
+      light.intensity=24+(still?0:3*Math.sin(beatClock*Math.PI/4));
     }
     reflections.forEach((mesh,i)=>{
       mesh.material.color.copy(colorAt(i*.7,still));
     });
     apron.forEach((part,i)=>{
       part.material.emissive.copy(colorAt(i*1.2,still));
-      part.material.emissiveIntensity=.32+(still?0:.12*Math.sin(elapsed*Math.PI/(showMusic.beat*4)+i*.65));
+      part.material.emissiveIntensity=.32+(still?0:.12*Math.sin(beatClock*Math.PI/4+i*.65));
     });
   }
   update(0);
-  return {update};
+  return {update,spots,cyclePalette(){paletteTarget++;},setBeat(seconds){beat=seconds;beatClock=0;}};
 }
