@@ -142,11 +142,11 @@ export const areaMetadata = {
       "Wardrobe",
       "& Concert"
     ],
-    "description": "Visit three dressing rooms and see the pop trio together on stage.",
+    "description": "Visit three dressing rooms and see the pop trio on stage and explore a city night street.",
     "loadingMessage": "Opening the dressing rooms…",
     "canvasLabel": "3D dressing rooms and concert stage",
     "themeColor": "#e8def8",
-    "sceneCount": 4,
+    "sceneCount": 5,
     "scenes": [
       {
         "id": "aria-wardrobe",
@@ -167,6 +167,10 @@ export const areaMetadata = {
         "id": "concert-stage",
         "title": "Concert Stage",
         "thumbnail": "areas/wardrobe-concert/thumbnails/concert-stage.jpg"
+      },
+      {
+        "id": "city-night-concert",
+        "title": "City Night Concert"
       }
     ]
   }

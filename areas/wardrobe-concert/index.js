@@ -9,6 +9,7 @@ import { createConcertPerformance } from './concert-performance.js';
 import { createConcertAudience } from './concert-audience.js';
 import { createStageFloor } from './concert-stage-floor.js';
 import { createConcertSpeakers } from './concert-speakers.js';
+import { createCityNightConcert } from './city-night-concert.js';
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { metadata } from './metadata.js';
 import { addPerformer, performers } from './performers.js';
@@ -146,7 +147,9 @@ export default {
     return {
       sceneFactories: metadata.scenes.map((descriptor, index) => ({
         id: descriptor.id,
-        build: context => attachIdleGuide(index < performers.length
+        build: context => descriptor.id === 'city-night-concert'
+          ? createCityNightConcert(context, descriptor)
+          : attachIdleGuide(index < performers.length
           ? wardrobeRoom(context, descriptor, performers[index], outfits)
           : concertStage(context, descriptor, outfits)),
       })),
