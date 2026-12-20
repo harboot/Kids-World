@@ -138,9 +138,32 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
   // One-off reactions on top of the job pose, started with `person.root.userData.react(kind)`:
   // 'serve' reaches out with the right hand (a burger or cup is being put down) and 'no' shakes the
   // head and waves a hand (the shelf is full). Both are short and harmless; nothing else changes.
-  const reactions = { serve: 1.1, no: 0.9, wave: 1.25 };
+  const reactions = { serve: 1.1, no: 0.9, wave: 1.25, toss: 1.8, spin: 1.6, tummy: 1.6 };
+  const playful = new Set(['wave', 'toss', 'spin', 'tummy']);
+  // The patty and spatula are purely visual props, not stock or food orders.
+  let patty, spatula;
+  if (role?.job === 'grill') {
+    const dark = new THREE.MeshLambertMaterial({ color: 0x6b3f2a });
+    const steel = new THREE.MeshLambertMaterial({ color: 0xb9c2c8 });
+    patty = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .055, 14), dark);
+    patty.name = 'Tossed patty'; patty.visible = false; person.visual.add(patty);
+    spatula = new THREE.Group(); spatula.name = 'Cook spatula'; spatula.visible = false;
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(.035, .035, .25), dark);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(.16, .025, .17), steel);
+    blade.position.z = .18; spatula.add(handle, blade);
+    person.rig.sockets.get('rightHand').add(spatula);
+  }
+  const handPoint = new THREE.Vector3();
+  const neutralYaw = person.visual.rotation.y;
   let reaction = null;
-  const react = kind => { if (reactions[kind]) reaction = { kind, time: 0, length: reactions[kind] }; };
+  const resetReact = () => {
+    reaction = null; person.visual.rotation.y = neutralYaw;
+    if (patty) patty.visible = spatula.visible = false;
+  };
+  const react = kind => {
+    if (!reactions[kind] || (reaction && playful.has(reaction.kind))) return;
+    reaction = { kind, time: 0, length: reactions[kind] };
+  };
   function reactPose(dt) {
     if (!reaction) return;
     reaction.time += dt;
@@ -150,6 +173,19 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
         rot('rightShoulder', .55 * env);
         rot('rightElbow', -.35 * env);
         joint('head').rotation.x += .1 * env;
+      } else if (reaction.kind === 'toss') {
+        rot('rightShoulder', .6 * env);
+        rot('rightElbow', .45 * env);
+        joint('head').rotation.x -= .22 * env;
+      } else if (reaction.kind === 'spin') {
+        person.visual.rotation.y = neutralYaw + Math.PI * 2 * (t * t * (3 - 2 * t));
+        joint('head').rotation.z += .12 * env;
+      } else if (reaction.kind === 'tummy') {
+        rot('leftShoulder', .75 * env, .15 * env);
+        rot('leftElbow', (.8 + .25 * Math.sin(t * 22)) * env);
+        rot('rightShoulder', .65 * env, -.15 * env);
+        rot('rightElbow', .65 * env);
+        joint('head').rotation.x += .13 * env;
       } else if (reaction.kind === 'wave') {
         rot('leftShoulder', 1.65 * env, -.6 * env);
         rot('leftElbow', (.95 + .25 * Math.sin(t * 24)) * env);
@@ -160,7 +196,15 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
         rot('leftElbow', .6 * env);
       }
     }
-    if (t >= 1) reaction = null;
+    if (reaction.kind === 'toss' && patty) {
+      spatula.visible = patty.visible = true;
+      spatula.children[1].getWorldPosition(handPoint);
+      person.visual.worldToLocal(handPoint);
+      patty.position.copy(handPoint);
+      patty.position.y += .04 + (reducedMotion() ? 0 : .76 * Math.sin(Math.PI * t));
+      patty.rotation.x = reducedMotion() ? 0 : Math.PI * 2 * t;
+    }
+    if (t >= 1) resetReact();
   }
   // Staff only: now and then a short idle gesture (core/humanoid/idle-variations.js) on top of the job.
   // It waits while the staff member walks, reacts to a serve, or motion is reduced.
@@ -176,9 +220,15 @@ export function createBurgerShopPerson(THREE, definition, { child = false, reduc
       }
     }
     reactPose(dt);
+    if (definition.name === 'Waiter') {
+      const tray = person.root.getObjectByName('Waiter tray');
+      if (tray) tray.visible = !!person.root.userData.carrying || reaction?.kind === 'spin';
+    }
     if (idle && !reducedMotion()) idle.pose(idleRig);
   });
   person.root.userData.react = react;
+  person.root.userData.resetReaction = resetReact;
+  person.root.userData.playReact = () => react(role?.job === 'grill' ? 'toss' : definition.name === 'Waiter' ? 'spin' : role ? 'wave' : 'tummy');
   person.reacting = () => !!reaction;
   return { ...person, name: definition.name, radius: definition.radius ?? .27, speed: definition.speed ?? .9, delay: 0, role };
 }

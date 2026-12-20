@@ -9,7 +9,8 @@ import { createServiceProps } from './burger-shop-service-props.js';
 import { burgerLayout } from './burger-shop-layout.js';
 import { burgerShopConfig as config } from './burger-shop-config.js';
 import { burgerShopMenu as menu, burgerShopPlans } from './burger-shop-menu.js';
-import { createBurgerReveal } from './burger-shop-food.js';
+import { createFoodPlay } from './burger-shop-food.js';
+import { createSceneKit } from '../../core/scene-kit.js';
 import { createFloorSpill } from '../../core/room/floor-spill.js';
 
 // Autonomous restaurant loop: visitors arrive, order, eat, pay and leave. A waiter
@@ -32,6 +33,7 @@ function approachOffsets(sign, { halfX }) {
 
 export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, template, placement, stations, actors, staff = [], waiter, doorPoint, random, reducedMotion = () => false, name = 'Burger Shop', audio = null }) {
   const props = createServiceProps(THREE, scene);
+  const foodKit = createSceneKit(THREE, scene, { flatShading: true });
   const byId = new Map(stations.map(station => [station.id, station]));
   const tables = stations.filter(station => station.id.startsWith('table-set'));
   const bin = byId.get('trash-bin');
@@ -92,7 +94,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   const trashTargets = new Map(); // `${table}:${side}:${trashKind}` -> tap target
   const trashTaps = [];
   const trashSlots = Object.fromEntries(Object.values(menu).map(({ trash, slotZ }) => [trash, slotZ]));
-  let lidOpen = 0, lidHold = 0, lidSounded = false;
+  let lidOpen = 0, lidHold = 0, lidSounded = false, lidLaugh = 0;
   for (const seat of seats) {
     const foods = {};
     for (const [kind, { slotZ }] of Object.entries(menu)) {
@@ -101,9 +103,10 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       model.visible = false;
       seat.table.object.add(model);
       foods[kind] = model;
-      if (kind === 'burger') {
-        const reveal = createBurgerReveal(model, reducedMotion);
-        tableReveals.set(seat.id, reveal);
+      {
+        const key = seat.id + ':' + kind;
+        const reveal = createFoodPlay(THREE, foodKit, kind, model, reducedMotion);
+        tableReveals.set(key, reveal);
         const proxy = new THREE.Mesh(hitBox, hitMaterial);
         proxy.scale.set(.48, .45, .48);
         proxy.position.y = .16;
@@ -111,18 +114,18 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
         const pick = new THREE.Group();
         pick.position.copy(model.position);
         pick.visible = false;
-        tablePicks.set(seat.id, pick);
+        tablePicks.set(key, pick);
         pick.add(proxy);
         seat.table.object.add(pick);
         foodTaps.push({
-          id: 'burger-table-food-' + seat.id, sceneId, object: model, pickObject: proxy, silent: true,
+          id: (kind === 'burger' ? 'burger-table-food-' : 'burger-table-' + kind + '-') + seat.id, sceneId, object: model, pickObject: proxy, silent: true,
           enabled: () => model.visible,
           onTap() {
             if (!model.visible || !reveal.start()) return;
-            audio?.play('burger-reveal', model);
-            const customer = floor.customers.find(c => c.table === seat.table.id && c.side === seat.side && c.eatingKind === 'burger');
+            audio?.play(kind === 'burger' ? 'burger-reveal' : 'food-play', model);
+            const customer = floor.customers.find(c => c.table === seat.table.id && c.side === seat.side && c.eatingKind === kind);
             // Leave time to finish watching the reveal; repeated taps never restart an active one.
-            if (customer) customer.eatLeft = Math.max(customer.eatLeft, 4.1);
+            if (customer) customer.eatLeft = Math.max(customer.eatLeft, kind === 'burger' ? 4.1 : 2.8);
           },
         });
       }
@@ -196,12 +199,14 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
 
   // One waiter and a fixed pool of hand-held food, shared across all deliveries.
   const server = { actor: waiter, walk: null };
+  const tray = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .035, 16), new THREE.MeshLambertMaterial({ color: 0x776653 }));
+  tray.name = 'Waiter tray'; tray.position.set(0, 1.06, .43); tray.visible = false; waiter.visual.add(tray);
   const carried = Object.fromEntries(Object.keys(menu).map(kind => {
     const model = props.served(kind);
     model.name = 'Waiter carrying ' + kind;
     model.position.set(0, 1.08, .43);
     model.visible = false;
-    waiter.root.add(model);
+    waiter.visual.add(model);
     return [kind, model];
   }));
   const plating = Object.fromEntries(Object.keys(menu).map(kind => [kind, props.served(kind)]));
@@ -212,6 +217,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
       carried[delivery.target.kind].visible = false;
     }
     waiter.root.userData.carrying = false;
+    tray.visible = false;
     delivery = null;
     deliveryRetry = .4;
   }
@@ -232,6 +238,7 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     if (!target.consume()) return finishDelivery();
     carried[target.kind].visible = true;
     waiter.root.userData.carrying = true;
+    tray.visible = true;
     delivery.phase = 'to-table';
     const route = routeTo(server, approach(seat.table));
     if (!route) return finishDelivery();
@@ -344,8 +351,10 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     visitor.retry = 0;
     const pair = served.get(visitor.seat.id);
     for (const model of Object.values(pair)) model.visible = false;
-    tableReveals.get(visitor.seat.id)?.reset();
-    tablePicks.get(visitor.seat.id).visible = false;
+    for (const kind of Object.keys(menu)) {
+      const key = visitor.seat.id + ':' + kind;
+      tableReveals.get(key)?.reset(); tablePicks.get(key).visible = false;
+    }
     engine.cancelActor(actor.name);
     // A customer who finished walks to the cashier and pays first.
     visitor.pay = pay && !!cashier;
@@ -390,11 +399,12 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     const visitor = event.customer && byCustomer.get(event.customer.id);
     if (event.type === 'serve' && visitor) {
       served.get(visitor.seat.id)[event.kind].visible = true;
-      if (event.kind === 'burger') tablePicks.get(visitor.seat.id).visible = true;
+      tablePicks.get(visitor.seat.id + ':' + event.kind).visible = true;
       audio?.play('success', visitor.actor.root);
     } else if (event.type === 'eating-end' && visitor) {
       served.get(visitor.seat.id)[event.kind].visible = false;
-      if (event.kind === 'burger') { tableReveals.get(visitor.seat.id)?.reset(); tablePicks.get(visitor.seat.id).visible = false; }
+      const key = visitor.seat.id + ':' + event.kind;
+      tableReveals.get(key)?.reset(); tablePicks.get(key).visible = false;
     } else if (event.type === 'trash') {
       const target = trashTargets.get(event.trash.id);
       if (target) target.object.visible = true;
@@ -488,8 +498,9 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
   function updateLid(dt) {
     if (!lid) return;
     lidHold = Math.max(0, lidHold - dt);
+    lidLaugh = Math.max(0, lidLaugh - dt);
     if ((lidHold > 0) !== lidSounded) { lidSounded = lidHold > 0; audio?.play(lidSounded ? 'lid-open' : 'lid-close', bin.object); }
-    const target = lidHold > 0 ? 1 : 0;
+    const target = lidHold > 0 ? 1 : lidLaugh > 0 ? (reducedMotion() ? 1 : .5 + .5 * Math.sin(lidLaugh * 14)) : 0;
     lidOpen = reducedMotion() ? target : lidOpen + Math.max(-dt * 6, Math.min(dt * 6, target - lidOpen));
     lid.rotation.x = -lidOpenAngle * lidOpen;
   }
@@ -529,10 +540,10 @@ export function createBurgerShopVisitors(THREE, { scene, sceneId, engine, templa
     carry.clear();
     bubblePool.reset();
     payment.reset();
-    lidOpen = lidHold = 0;
+    lidOpen = lidHold = lidLaugh = 0;
     lidSounded = false;
     if (lid) lid.rotation.x = 0;
   }
 
-  return { update, cancel, reset, floor, seats, bindItems, tapTargets: [...trashTaps, ...foodTaps, spill.tapTarget], spill, trashTargets, flights: carry.flights };
+  return { update, cancel, reset, floor, seats, bindItems, laughBin() { if (lidLaugh <= 0) { lidLaugh = 1.8; audio?.play('food-play', bin?.object); } }, tapTargets: [...trashTaps, ...foodTaps, spill.tapTarget], spill, trashTargets, flights: carry.flights };
 }

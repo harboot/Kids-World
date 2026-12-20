@@ -4,6 +4,7 @@ import { addBurgerShopDecor } from './burger-shop-decor.js';
 import { burgerCamera, burgerLayout, burgerRoomLook } from './burger-shop-layout.js';
 import { createBurgerShopResidents } from './burger-shop-residents.js';
 import { createShopRoom } from './shop-room.js';
+import { attachBurgerShopPlay } from './burger-shop-play.js';
 import { createObjectQueue } from '../../core/object-queue.js';
 import { burgerShopMusic, burgerShopSounds } from './burger-shop-audio.js';
 
@@ -36,6 +37,7 @@ export function createBurgerShopScene(context, { arrange = false } = {}) {
     room.tutorial = false;
     room.tapGuide = false;
     for (const target of room.tapTargets) delete target.onRotate;
+    attachBurgerShopPlay(context.THREE, room, context.reducedMotion);
   }
   return room;
 }

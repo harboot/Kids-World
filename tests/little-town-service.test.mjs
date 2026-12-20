@@ -106,7 +106,7 @@ test('scene reset clears in-flight waiter food, reservations and burger animatio
   room.restoreState(undefined);
   assert.equal(service.inside, 0);
   assert.equal(waiter.userData.carrying, false);
-  assert.ok(waiter.children.filter(c => c.name.startsWith('Waiter carrying')).every(c => !c.visible));
+  for (const kind of ['burger', 'drink', 'fries']) assert.equal(waiter.getObjectByName('Waiter carrying ' + kind).visible, false);
   run(1);
   assert.equal(service.inside, 0);
   assert.ok(until(() => service.servedCount > 0 && service.customers.some(c => c.state === 'eating'), 120));
@@ -119,4 +119,74 @@ test('no bubbles are shown in photo or CCTV mode', () => {
     run(1);
     assert.equal(bubbles().length, 0);
   }
+});
+
+test('fries jump and soda bubbles float, then food becomes available again', () => {
+  for (const kind of ['fries', 'drink']) {
+    const { target, until, run } = shop();
+    const food = target(kind + '-item-0');
+    assert.ok(until(() => food.canDeliver(), 12));
+    const parts = [];
+    food.object.traverse(part => { if (part.name.startsWith(kind === 'fries' ? 'Jumping fry' : 'Soda bubble')) parts.push(part); });
+    assert.ok(parts.length >= 5);
+    const y = parts.map(part => part.position.y);
+    food.onTap();
+    run(.65);
+    assert.equal(food.canDeliver(), false);
+    assert.ok(parts.some((part, i) => kind === 'fries' ? part.position.y > y[i] + .15 : part.visible && part.position.y > .4));
+    run(3);
+    assert.ok(parts.every((part, i) => kind === 'fries' ? part.position.y === y[i] : !part.visible));
+  }
+});
+
+test('chef tosses a patty and waiter spins while the restaurant continues', () => {
+  const { room, target, run, until, service } = shop();
+  const cook = target('burger-person-grill-cook');
+  const patty = cook.object.getObjectByName('Tossed patty');
+  cook.onTap(); run(.5);
+  assert.ok(patty.visible && cook.object.getObjectByName('Cook spatula').visible);
+  assert.ok(patty.rotation.x > 1);
+  run(2); assert.equal(patty.visible, false);
+  const waiter = room.residents.actors.waiter;
+  const yaw = waiter.visual.rotation.y;
+  target('burger-person-waiter').onTap(); run(.6);
+  assert.ok(Math.abs(waiter.visual.rotation.y - yaw) > 1);
+  run(2); assert.equal(waiter.visual.rotation.y, yaw);
+  assert.ok(until(() => service.customers.some(c => c.state === 'eating'), 120));
+  const customer = room.residents.actors.visitors.find(actor => actor.root.visible);
+  assert.ok(customer);
+  target('burger-person-' + customer.name.toLowerCase().replaceAll(' ', '-')).onTap();
+  run(.6);
+  room.restoreState(undefined);
+  assert.equal(service.inside, 0);
+});
+
+test('prop effects activate and restore without changing inventory', () => {
+  const { scene, room, target, run } = shop();
+  const coin = scene.getObjectByName('Play coin 0');
+  const fridge = scene.getObjectByName('Fridge door hinge');
+  const frost = scene.getObjectByName('Cold puff 0');
+  const sauce = scene.getObjectByName('Sauce heart droplet 0');
+  const stool = scene.getObjectByName('Spinning stool 0');
+  const plate = scene.getObjectByName('Magic plate');
+  const lid = scene.getObjectByName('Trash lid');
+  const lamp = scene.getObjectByName('Lamp top bun').material;
+  for (const id of ['cashier', 'burger-mini-fridge', 'condiment-stand', 'burger-stool-0', 'burger-magic-plate', 'trash-bin', 'burger-lamp']) target(id).onTap();
+  run(.8);
+  assert.ok(coin.visible);
+  assert.ok(Math.abs(fridge.rotation.y) > 1 && frost.visible);
+  assert.ok(sauce.visible);
+  assert.ok(stool.rotation.y > 1);
+  assert.ok(plate.position.y > 1.1);
+  assert.ok(Math.abs(lid.rotation.x) > .05);
+  assert.equal(lamp.emissiveIntensity, .65);
+  room.restoreState(undefined);
+  assert.equal(coin.visible, false);
+  assert.equal(fridge.rotation.y, 0);
+  assert.equal(frost.visible, false);
+  assert.equal(sauce.visible, false);
+  assert.equal(stool.rotation.y, 0);
+  assert.equal(plate.position.y, .89);
+  assert.notEqual(lamp.emissiveIntensity, .65);
+  assert.deepEqual(room.objectQueue, []);
 });
