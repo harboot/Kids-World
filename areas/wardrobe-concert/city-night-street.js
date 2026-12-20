@@ -1,4 +1,5 @@
 import { createSceneKit } from '../../core/scene-kit.js';
+import { createCityBillboardSystem } from './city-night-billboards.js';
 import { setupSceneLighting } from '../../core/scene-lighting.js';
 
 // +Z faces the fixed audience camera. The road is a pedestrian plaza; leave its
@@ -70,6 +71,7 @@ export function createCityNightStreet({ THREE, scene }) {
     return item;
   }
   const batch = g => makeBatch(THREE, g, kit.box, white, light);
+  const billboards = createCityBillboardSystem(THREE);
   const street = group('Pedestrian avenue');
   const paving = batch(street);
   const middle = (back + front) / 2, length = front - back;
@@ -145,12 +147,10 @@ export function createCityNightStreet({ THREE, scene }) {
         p(lit ? 0xc9c9ea : 0x343c58,end+side*.035,y,dz,.07,.77,.83,0,lit);
       }
     }
-    // Large static LED panels angled toward the camera at the shop's street corner.
-    if (seed % 2 === 0) {
-      const x = side * width * .27, y = 5.2;
-      p(0x20243b,x,y,.38,2.65,2.55,.24,side*.22);
-      for (let k = 0; k < 5; k++)
-        p([shop.sign,0x6576c5,0x75e0e8,0xf8a4e2,0xfde0a3][k],x,y+(k-2)*.43,.54,2.50,.38,.075,side*.22,true);
+    // Angle the displays toward the audience at the street corners. Mounts
+    // project above the sidewalk, leaving ground-level walking space free.
+    if (seed % 2 === 0 || z > -15) {
+      billboards.mount(block, {x:side*width*.27,y:5.35,z:1.10,yaw:side*.62,index:billboards.screens.length});
     }
     b.finish();
   }
@@ -205,5 +205,5 @@ export function createCityNightStreet({ THREE, scene }) {
     const x = Math.sin(i*12.9898)*19, y = 12.2+(i*7%11)*.83;
     kit.mesh(kit.facet,light,x,y,-33,.055,.055,.055,sky);
   }
-  return root;
+  return { root, billboards };
 }

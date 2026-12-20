@@ -921,3 +921,16 @@ not distance-throttled because the three actors are the interactive focal subjec
 owns/disposes its actor instances. Static street batches remain unchanged. A single non-shadow
 frontal fill improves face readability; dynamic lighting, audience, equipment taps and final
 thumbnail are still deferred. Browser visual and mobile GPU checks remain pending.
+
+## City Night Concert — Phase 3
+
+The city screens now use scene-local 64 × 48 procedural LED textures with four original motifs
+and slow crossfades. Pixel arrays and geometry are allocated at build time; uploads are quantized
+during transitions, with the shared cosmetic distance gate applied per screen. Static building
+instances remain batched. Two non-shadow spotlight fixtures on the stage sweep in smooth arcs;
+their lights and transparent beam meshes reuse transforms and materials. A shared small radial
+texture creates inexpensive warm sidewalk pools and colored street/stage light spill instead of
+adding street lights, reflection render passes or post-processing. Light color transitions and
+intensity variation are gradual; reduced motion retains steady lights and still billboard artwork.
+Stage lighting is a focal effect and updates at normal cadence. The existing indoor concert is
+unchanged. Browser visual verification and device GPU/frame-rate measurements remain pending.
