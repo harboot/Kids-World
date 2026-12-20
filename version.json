@@ -1,5 +1,5 @@
 {
-  "version": "5df1268dbef0c200ace0818c89a5549109e437ca1460253529c26c8ccf7d246e",
+  "version": "7ef4f2d3f2e3c2ec75461d84ad7c716d4254bc6d0fac53404ebed4ebf2e52109",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "423178230728ed5d232e1b1673558d02ea6c4e256f59842474707bbfae046d24"
+      "revision": "5dd55a914496fac6792cd670ea9fac22e082850d0a295cea0b11501ada4e2722"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -571,11 +571,15 @@
     },
     {
       "path": "./areas/little-town/family-massage-models.js",
-      "revision": "1daab95f17f87ba833ea091b4d7bc4aecb7459423546d04ee3b58b702f00fb94"
+      "revision": "cbcbc4bd1f2d6b3e2b7decc1f2f804c459348b954f82b42ca5a631ced96df336"
     },
     {
       "path": "./areas/little-town/family-massage-people.js",
       "revision": "fff1ad50164f3464872d4269965dcdd4de087900f2903cd493bb60b802c96d09"
+    },
+    {
+      "path": "./areas/little-town/family-massage-play.js",
+      "revision": "4762c5d4085fcd0c7377746b4337e08521c11f901b69aef1f58d7ff58ff1a399"
     },
     {
       "path": "./areas/little-town/family-massage-posts.js",
@@ -587,15 +591,15 @@
     },
     {
       "path": "./areas/little-town/family-massage-residents.js",
-      "revision": "94bf1626b06d0d36d6f4d012b2ee423aca6dd28d0c9dcc63dc9f6531be345b0f"
+      "revision": "8e4c00cfbe3c83afaa279b2d3658f8eced9445f6301d331882730a7c9c523c3c"
     },
     {
       "path": "./areas/little-town/family-massage-scene.js",
-      "revision": "8353d8c2bde0ae43f299266e448dacd1c9ad1f55104e56af62c3cd854c932b08"
+      "revision": "f2be6df6ef90f0701a82ef2c0800ec71dd1b7050394f8bfae6cf8d35bb495330"
     },
     {
       "path": "./areas/little-town/family-massage-visits.js",
-      "revision": "4f8aaf62d6517e877c7c1fcaef80bae2b29694d5d099eb6561027aded6c7896b"
+      "revision": "a5cc27218a2cd9268d7ee952c563d6366ace53435d0f4afbc7fe27870333c6d7"
     },
     {
       "path": "./areas/little-town/family-massage-walls.js",
