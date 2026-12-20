@@ -45,7 +45,7 @@ export function createFriesModel(THREE, kit) {
   outer.add(group);
   const box = (color, size, position) => kit.mesh(kit.box, kit.matte(color), ...position, ...size, group);
   [[-0.06, 0.2, -0.02, 0.08], [0, 0.23, 0.02, -0.05], [0.06, 0.19, -0.02, 0.1], [-0.03, 0.22, 0.03, 0], [0.04, 0.24, 0.0, -0.1]]
-    .forEach(([x, top, z, tilt]) => { box(0xf3c94a, [0.04, top - 0.08, 0.04], [x, 0.08 + (top - 0.08) / 2, z]).rotation.z = tilt; });
+    .forEach(([x, top, z, tilt]) => { const fry = box(0xf3c94a, [0.04, top - 0.08, 0.04], [x, 0.08 + (top - 0.08) / 2, z]); fry.name = 'Jumping fry'; fry.rotation.z = tilt; });
   box(0xd1503f, [0.22, 0.12, 0.11], [0, 0.06, 0]);
   box(0xf6e6c8, [0.1, 0.05, 0.005], [0, 0.065, 0.058]);
   return outer;
@@ -80,5 +80,50 @@ export function createBurgerReveal(model, reducedMotion = () => false) {
       apply(amount, reducedMotion() ? 0 : Math.sin(elapsed * 2) * .025 * amount);
     },
     reset() { elapsed = duration; apply(0); },
+  };
+}
+
+// All interactive food stays local to its model. Only reusable meshes are animated;
+// a waiter/consumer cannot take a portion halfway through its little show.
+export function createFoodPlay(THREE, kit, kind, model, reducedMotion = () => false) {
+  if (kind === 'burger') return createBurgerReveal(model, reducedMotion);
+  const fries = [];
+  model.traverse(part => { if (part.name === 'Jumping fry') fries.push({ part, y: part.position.y, z: part.rotation.z }); });
+  const bubbles = [];
+  if (kind === 'drink') {
+    for (let i = 0; i < 7; i++) {
+      const bubble = kit.mesh(kit.round, kit.matte([0xade9ed, 0xffd995, 0xffffff][i % 3]), 0, .26, 0, .04, .04, .04, model);
+      bubble.name = 'Soda bubble ' + i; bubble.visible = false; bubbles.push(bubble);
+    }
+  }
+  const duration = 2.5;
+  let elapsed = duration;
+  function reset() {
+    elapsed = duration;
+    fries.forEach(({ part, y, z }) => { part.position.y = y; part.rotation.z = z; });
+    bubbles.forEach(bubble => { bubble.visible = false; });
+  }
+  return {
+    get active() { return elapsed < duration; },
+    start() { if (elapsed < duration) return false; elapsed = 0; return true; },
+    update(dt) {
+      if (elapsed >= duration) return;
+      elapsed = Math.min(duration, elapsed + dt);
+      fries.forEach(({ part, y, z }, i) => {
+        const phase = Math.max(0, Math.min(1, (elapsed - i * .19) / 1.25));
+        const arc = Math.sin(phase * Math.PI);
+        part.position.y = y + (reducedMotion() ? 0 : .48 * arc);
+        part.rotation.z = z + (reducedMotion() ? 0 : arc * Math.sin(phase * Math.PI * 2) * .65);
+      });
+      bubbles.forEach((bubble, i) => {
+        const phase = (elapsed - i * .18) / 1.15;
+        bubble.visible = phase > 0 && phase < 1;
+        if (!bubble.visible) return;
+        bubble.position.set(Math.sin(i * 2.4) * (.03 + .17 * phase), .3 + (reducedMotion() ? .2 : .65 * phase), Math.cos(i * 2.4) * (.03 + .1 * phase));
+        bubble.scale.setScalar(.035 + .04 * Math.sin(Math.PI * phase));
+      });
+      if (elapsed >= duration) reset();
+    },
+    reset,
   };
 }

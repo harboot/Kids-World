@@ -90,7 +90,7 @@ export function createBurgerShopResidents(THREE, { scene, template, placement, s
     tapTargets: [...visits.tapTargets, ...actors.map(actor => ({
       id: 'burger-person-' + actor.name.toLowerCase().replaceAll(' ', '-'),
       sceneId: template.config.id, object: actor.root, silent: true,
-      enabled: () => actor.root.visible, onTap: () => actor.root.userData.react?.('wave'),
+      enabled: () => actor.root.visible, onTap: () => { actor.root.userData.playReact?.(); audio?.play('food-play', actor.root); },
     }))],
     service: visits.floor,
     cancel(station) { engine.cancel(station); visits.cancel(station); },
@@ -109,6 +109,7 @@ export function createBurgerShopResidents(THREE, { scene, template, placement, s
         engine.restoreState(defaults.map((value, i) => state[i] ?? value));
       }
       visits.reset();
+      actors.forEach(actor => actor.root.userData.resetReaction?.());
     },
   };
 }

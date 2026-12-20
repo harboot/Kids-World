@@ -1,7 +1,7 @@
 import { createProductionLine } from '../../core/shop/production.js';
 import { seededRandom } from '../../core/random.js';
 import { burgerShopConfig } from './burger-shop-config.js';
-import { createBurgerModel, createBurgerReveal, createCupModel, createFriesModel } from './burger-shop-food.js';
+import { createBurgerModel, createFoodPlay, createCupModel, createFriesModel } from './burger-shop-food.js';
 
 // Food production of the Burger Shop. Burgers, cups and fries appear by themselves, one at a time
 // every 7-15 seconds (burgerShopConfig.autoMake), on the serving counter (3 plates), the top of
@@ -52,7 +52,7 @@ export function createBurgerShopProduction(THREE, { scene, kit, stations, templa
       group.visible = false;
       const model = definition.model(THREE, kit);
       group.add(model);
-      const reveal = kind === 'burger' ? createBurgerReveal(model, reducedMotion) : null;
+      const reveal = createFoodPlay(THREE, kit, kind, model, reducedMotion);
       // Invisible, larger pick area so an item is easy to tap with a finger.
       const proxy = new THREE.Mesh(hitBox, hitMaterial);
       proxy.name = `${group.name} hit area`;
@@ -70,8 +70,7 @@ export function createBurgerShopProduction(THREE, { scene, kit, stations, templa
         shake: () => { item.shake = shakeSeconds; },
         onTap() {
           if (!item.target.enabled()) return;
-          if (reveal) { if (reveal.start()) audio?.play('burger-reveal', group); }
-          else item.target.shake();
+          if (reveal.start()) audio?.play(kind === 'burger' ? 'burger-reveal' : 'food-play', group);
         },
       };
       items.push(item);

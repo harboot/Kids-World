@@ -855,6 +855,9 @@ scene load or equip, with no work added to per-frame updates.
 The Burger Shop now starts furnished and uses the established fixed camera. The universal resident rig,
 shop access-grid walker, distance-gated resident poses, native frustum culling, and shared scene kit remain in use.
 The additional waiter and all held food, serving models, and ingredient reveal layers are pooled at scene creation.
+Fries, soda bubbles, character reactions and the register, mini fridge, sauce heart, free stools, plate,
+bin and lamp effects use pooled scene-local meshes and bounded timers. Food is temporarily reserved during
+its animation; the waiter and customer reactions do not change navigation or order state.
 Reveal timing and automatic service are gameplay updates (not distance-throttled). No new rendering engine or
 post-processing is introduced. The historical all-scene counts above predate this change; a fresh mobile WebGL
 measurement (FPS, triangles and draw calls) and visual smoke test remain pending.
