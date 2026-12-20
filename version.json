@@ -1,5 +1,5 @@
 {
-  "version": "f89c4bd629bfaf60153020387202c98e055628b2b9f419d5fa807a9f10feef2a",
+  "version": "5df1268dbef0c200ace0818c89a5549109e437ca1460253529c26c8ccf7d246e",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "5bdf8920195a2215ee5a81098a080a565de08ab65c6b1eb52956d343237ecf62"
+      "revision": "423178230728ed5d232e1b1673558d02ea6c4e256f59842474707bbfae046d24"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -415,7 +415,7 @@
     },
     {
       "path": "./areas/little-town/beauty-salon-audio.js",
-      "revision": "12fc4b11a8c2cf4cad74098dd5c95051375cecae3b4e27ae4a21d15226dafbdb"
+      "revision": "4b6e4b2b98eace52bd655fc20cb4a41a6dd38719ff7a795586b3ddcca1b27ddf"
     },
     {
       "path": "./areas/little-town/beauty-salon-bubbles.js",
@@ -451,23 +451,27 @@
     },
     {
       "path": "./areas/little-town/beauty-salon-models.js",
-      "revision": "75049ae909e4056c3db4b8442387a61823b1ad333d2a62ca719fbdb1af5cd97c"
+      "revision": "31c8bb247d56d2389028b2ed63b2fb72cec3e6d6276aea8d9e681ca38ae6c9a6"
     },
     {
       "path": "./areas/little-town/beauty-salon-people.js",
       "revision": "d1fe1e1d6343aeccfe9e556c5b77623c47d686581cb899db3dd01a297ebb48be"
     },
     {
+      "path": "./areas/little-town/beauty-salon-play.js",
+      "revision": "3792f2eb1779144b5ed739a0db017dd97136433d4fad754b1192983ece45f71e"
+    },
+    {
       "path": "./areas/little-town/beauty-salon-residents.js",
-      "revision": "4ed8353e2bcef2d2a46cbff7ab47012adf267e87ea6382b881e5df99e9173acf"
+      "revision": "b902d79a9295008e07ba19dced58e28649f44c9eb282a579c33cfce900e6970e"
     },
     {
       "path": "./areas/little-town/beauty-salon-scene.js",
-      "revision": "df79dbd2c14cce0706d426508ba08eac515582ae3beed1b5a2ab5f1c51b16245"
+      "revision": "82dbf9521acd0b6b094f3baa2fe9c42b5b38132eb707ccf0373f223d821a4389"
     },
     {
       "path": "./areas/little-town/beauty-salon-visits.js",
-      "revision": "f0f92cfdad0a29210f4357fcd7c8c021e764caaff63ac0aa774ae163ea8393f3"
+      "revision": "534495fbd66ee812b30462287139b2a448498154ba3ace45637c9878ae3cf650"
     },
     {
       "path": "./areas/little-town/beauty-salon-walls.js",

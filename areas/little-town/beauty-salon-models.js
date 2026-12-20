@@ -187,7 +187,7 @@ export function createSalonModels(THREE, kit) {
       box(root, color, [0.34, 0.13, 0.36], [x, 0.1 + y, 0]));
     for (const x of [-0.4, 0.1]) box(root, white, [0.3, 0.2, 0.22], [x, 0.7, 0]), box(root, rose, [0.2, 0.02, 0.02], [x, 0.76, 0.12]);
     box(root, wood, [0.4, 0.2, 0.34], [0.45, 0.7, 0]);
-    [[-0.45, rose], [-0.15, mint], [0.2, lilac], [0.5, yellow]].forEach(([x, color]) => disc(root, color, [0.2, 0.3, 0.2], [x, 1.33, 0]));
+    [[-0.45, rose], [-0.15, mint], [0.2, lilac], [0.5, yellow]].forEach(([x, color]) => { disc(root, color, [0.2, 0.3, 0.2], [x, 1.33, 0]).name = 'Salon shelf bottle'; });
     box(root, white, [0.4, 0.22, 0.3], [0.0, 1.89, 0]);
   }
 
@@ -260,8 +260,10 @@ export function createSalonModels(THREE, kit) {
     for (const x of [-0.38, 0.38]) box(root, wood, [0.05, 0.5, 0.4], [x, 0.28, 0]);
     box(root, wood, [0.8, 0.2, 0.05], [0, 0.13, 0.18]);
     [[-0.25, rose], [0, lilac], [0.25, mint]].forEach(([x, color]) => {
-      box(root, color, [0.2, 0.4, 0.03], [x, 0.38, -0.05]).rotation.x = -0.18;
-      box(root, white, [0.12, 0.1, 0.01], [x, 0.44, -0.03]).rotation.x = -0.18;
+      const book = new THREE.Group();
+      book.name = 'Salon magazine'; book.position.set(x,.38,-.05); root.add(book);
+      box(book, color, [0.2, 0.4, 0.03], [0,0,0]).rotation.x = -0.18;
+      box(book, white, [0.12, 0.1, 0.01], [0,.06,.02]).rotation.x = -0.18;
     });
   }
 

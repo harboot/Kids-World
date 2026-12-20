@@ -870,3 +870,13 @@ props, payment and floor spill helpers. Shared equipment is serialized until it 
 Tap effects are bounded timers with meshes created once, native frustum culling, and no new render pipeline;
 chair effects do not alter patient seating or the automatic lift. All service timing remains independent of
 viewer distance. A mobile visual smoke test and fresh FPS, draw-call and triangle measurements remain pending.
+
+## Beauty Salon guided-exploration change
+
+The salon opens fully furnished with the existing fixed camera, resident rig, access-grid walking and
+distance-gated resident poses. The automatic visit coordinator serializes access to the shared wash basin
+and flying comb, and waits for the styling chair to return before departure. Optional taps animate only
+decorative display models, pooled accessory replicas and particles; service water, tools and chair state remain
+controlled by the visit flow. The shared render pipeline and native frustum culling are unchanged. Timed
+service updates cannot be distance-throttled. Browser/mobile visual inspection and fresh FPS, draw-call and
+triangle measurements are pending.
