@@ -1,5 +1,5 @@
 {
-  "version": "d6106e00f2352817a5e18a4510a4ca4d54b0de81f1074afecab24ab0cb9e2e13",
+  "version": "819c1487ba81a68780b22c72df9f346e2e18df51f369b2346a62a6a3967e4eb4",
   "files": [
     {
       "path": "./area-catalog.js",
@@ -7,7 +7,7 @@
     },
     {
       "path": "./area-stats.json",
-      "revision": "dcbd697879fec02677b22fe64336a2ddba16574b3e0081a8ea5a32c9d6ffcc10"
+      "revision": "6b8e628192b45c306237cfc921e7df7dd709f98fa141663c9f567608099c4421"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -782,16 +782,24 @@
       "revision": "9935850b70d744285a4946a33a83131a3d6a4860c4c82137905185a12a26569c"
     },
     {
+      "path": "./areas/wardrobe-concert/city-night-audience.js",
+      "revision": "69085bae3e74f1b65d6b813dfc2e002bc4f85cd7969b8acc7f1c7a39f7f50f7e"
+    },
+    {
       "path": "./areas/wardrobe-concert/city-night-billboards.js",
       "revision": "b1e80455f4646c5ea16c0f9f0221e05854b433d42e8678a67028740a68a60d14"
     },
     {
       "path": "./areas/wardrobe-concert/city-night-concert.js",
-      "revision": "fa2c9b6ef1949b0a254c11c34267e6cc8b69964bc2cdb0b9c6354e63f1548f0a"
+      "revision": "19efb73ab0495dbd99c07fe2785cc91b4211cad7faa895b4ac243deb08a70e83"
     },
     {
       "path": "./areas/wardrobe-concert/city-night-lighting.js",
       "revision": "6203c19f3fe46a37aff64596137468d814b89daaf953dcbf2048bc1b4db646d6"
+    },
+    {
+      "path": "./areas/wardrobe-concert/city-night-public.js",
+      "revision": "d69941883359c95c37aa8b81bacd82b721803089f697ecb6dd84236793e49ce5"
     },
     {
       "path": "./areas/wardrobe-concert/city-night-stage.js",

@@ -934,3 +934,20 @@ adding street lights, reflection render passes or post-processing. Light color t
 intensity variation are gradual; reduced motion retains steady lights and still billboard artwork.
 Stage lighting is a focal effect and updates at normal cadence. The existing indoor concert is
 unchanged. Browser visual verification and device GPU/frame-rate measurements remain pending.
+
+## City Night Concert — Phase 4
+
+The scene now has 44 decorative fans in nine shared instanced meshes, arranged in side,
+rear and foreground wing sections with the camera-to-performer sightlines kept clear.
+The specialized crowd representation follows the indoor concert's low-poly audience
+approach rather than allocating 44 Universal Humanoid rigs; this is a mobile rendering
+trade-off for non-interactive background characters. Cheer, clap, dance, camera-phone
+and lightstick poses run in place and reuse instance matrices, with conservative
+bounds and a cosmetic distance gate. Six individual public pedestrians use the
+Universal Humanoid Character Builder, distance-driven shared walk gait and disjoint
+sidewalk patrols. Paths bend around lamp bases; each pedestrian pauses, faces the
+concert and resumes. Travel is never distance-throttled, but cosmetic joint updates
+accumulate actual travel and time between gated poses. Reduced motion holds both
+crowd and public NPCs stationary. No extra render passes, shadows or per-frame
+geometry creation were added. Shop interior navigation and interactive kiosks are
+not included. Hardware visual, FPS, triangle and draw-call measurement remain pending.
