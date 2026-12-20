@@ -909,5 +909,15 @@ two shared materials, conservative instance bounds and native frustum culling. N
 or player collision are needed yet. The wide landscape frame shows the street and facades while
 reserving an open central footprint for the forthcoming stage. The original four factories,
 outfit persistence and indoor concert remain unchanged. No post-processing or additional shadow
-lights are introduced. Performers, audience, interactive equipment and final thumbnail follow in
-later phases. Mobile visual and GPU performance checks remain pending.
+lights are introduced. At Phase 1, performers, audience, interactive equipment and final thumbnail were deferred. Mobile visual and GPU performance checks remain pending.
+
+## City Night Concert — Phase 2
+
+The outdoor scene now builds a .28 m portable deck, three performer positions, static PA cabinets
+and microphone stands, with a closer fixed landscape camera. It reuses the existing game-camera
+outfit map, Universal Humanoid builder, costume update, concert pose smoother and original music.
+No duplicated choreography or new per-frame geometry/material allocation. Performer updates are
+not distance-throttled because the three actors are the interactive focal subjects, and each scene
+owns/disposes its actor instances. Static street batches remain unchanged. A single non-shadow
+frontal fill improves face readability; dynamic lighting, audience, equipment taps and final
+thumbnail are still deferred. Browser visual and mobile GPU checks remain pending.

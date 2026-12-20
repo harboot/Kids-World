@@ -3,6 +3,9 @@ import { test } from 'node:test';
 import * as THREE from '../vendor/three.module.min.js';
 import wardrobe from '../areas/wardrobe-concert/index.js';
 import { metadata } from '../areas/wardrobe-concert/metadata.js';
+import { cityStageLayout } from '../areas/wardrobe-concert/city-night-stage.js';
+import { showMusic } from '../areas/wardrobe-concert/concert-audio.js';
+import { sceneVerticalFov } from '../core/scene-framing.js';
 import { cityStreetLayout } from '../areas/wardrobe-concert/city-night-street.js';
 
 const build = (index = 4) => {
@@ -18,7 +21,8 @@ test('the fifth scene is registered without changing the original scene order', 
   const room=build();
   assert.equal(room.config.id,'city-night-concert');
   assert.deepEqual(room.objectQueue,[]);
-  assert.deepEqual(room.tapTargets,[]);
+  assert.deepEqual(room.tapTargets.map(t=>t.id),['concert-performer-aria','concert-performer-nova','concert-performer-luma']);
+  assert.equal(room.music,showMusic);
   assert.equal(room.tapGuide,false);
   assert.equal(room.tutorial,false);
   assert.equal(room.scene.background.getHex(),0x141a39);
@@ -69,5 +73,90 @@ test('the existing indoor concert still builds its performers and draggable equi
   assert.ok(room.objectQueue.length>0);
   assert.ok(!room.scene.getObjectByName('City Night Street'));
   room.update(.016);
+  room.unload();
+});
+
+test('outdoor stage is low, fully furnished, and all performers dance without player input',()=>{
+  const room=build();
+  const stage=room.scene.getObjectByName('City Concert Stage');
+  const stageBounds=new THREE.Box3().setFromObject(stage);
+  const { minX,maxX,minZ,maxZ }=cityStreetLayout.performance;
+  assert.ok(stageBounds.min.x>=minX && stageBounds.max.x<=maxX);
+  assert.ok(stageBounds.min.z>=minZ && stageBounds.max.z<=maxZ);
+  const deck=stage.getObjectByName('Portable stage deck');
+  assert.ok(Math.abs(new THREE.Box3().setFromObject(deck).max.y-cityStageLayout.y)<1e-6);
+  const cast=['Aria','Nova','Luma'].map(name=>room.scene.getObjectByName(name));
+  const start=cast.map(root=>{
+    const rotations=[];
+    root.traverse(n=>rotations.push(...n.quaternion.toArray()));
+    return rotations;
+  });
+  for(let i=0;i<120;i++)room.update(1/60);
+  cast.forEach((root,i)=>{
+    assert.equal(root.position.x,cityStageLayout.slots[i].x);
+    assert.equal(root.position.z,cityStageLayout.slots[i].z);
+    const bounds=new THREE.Box3().setFromObject(root);
+    assert.ok(bounds.min.y>=cityStageLayout.y-.02 && bounds.min.y<cityStageLayout.y+.10);
+    const rotations=[];
+    root.traverse(n=>rotations.push(...n.quaternion.toArray()));
+    assert.notDeepEqual(rotations,start[i]);
+    assert.ok(rotations.every(Number.isFinite));
+  });
+  // Preserve full body and stage in landscape without moving the camera.
+  for(const aspect of [4/3,16/9,21/9]){
+    const camera=new THREE.PerspectiveCamera(sceneVerticalFov(aspect,room.config.framing),aspect,.1,120);
+    camera.position.set(...room.config.position);
+    camera.lookAt(...room.config.target);
+    camera.updateMatrixWorld(true);
+    for(const root of cast){
+      const b=new THREE.Box3().setFromObject(root);
+      for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
+        const p=new THREE.Vector3(x,y,z).project(camera);
+        assert.ok(Math.abs(p.x)<.95&&Math.abs(p.y)<.95,root.name+' '+aspect+' '+p.toArray());
+      }
+    }
+  }
+  room.unload();
+  for(const root of cast)assert.equal(root.parent,null);
+});
+
+test('outdoor and indoor concerts use the same camera-scoped wardrobe selections',()=>{
+  const camera=new THREE.PerspectiveCamera();
+  const factories=wardrobe.load({camera}).sceneFactories;
+  const scene=new THREE.Scene();
+  const dressing=factories[0].build({THREE,scene,camera,reducedMotion:()=>true});
+  const item=dressing.tapTargets.find(t=>t.id==='aria-tiara');
+  assert.ok(item);
+  item.onTap();
+  dressing.update(.1);
+  const name='Gold tiara';
+  assert.ok(scene.getObjectByName('Aria').getObjectByName(name));
+  dressing.unload();
+  for(const i of [3,4]){
+    const s=new THREE.Scene();
+    const room=factories[i].build({THREE,scene:s,camera,reducedMotion:()=>true});
+    assert.ok(s.getObjectByName('Aria').getObjectByName(name));
+    room.update(.1);
+    room.unload();
+  }
+  const s=new THREE.Scene();
+  const fresh=wardrobe.load({camera:new THREE.PerspectiveCamera()}).sceneFactories[4].build({THREE,scene:s,reducedMotion:()=>true});
+  assert.ok(!s.getObjectByName('Aria').getObjectByName(name),'outfit must not leak between games');
+  fresh.unload();
+});
+
+test('performer taps are optional and reduced motion remains stable',()=>{
+  let cues=0;
+  const scene=new THREE.Scene();
+  const room=wardrobe.load().sceneFactories[4].build({THREE,scene,reducedMotion:()=>true,playCue:()=>cues++});
+  for(const t of room.tapTargets)assert.equal(t.onTap(),true);
+  assert.equal(cues,3);
+  for(let i=0;i<60;i++)room.update(1/60);
+  for(const name of ['Aria','Nova','Luma']) {
+    scene.getObjectByName(name).traverse(n=>{
+      assert.ok(n.position.toArray().every(Number.isFinite));
+      assert.ok(n.quaternion.toArray().every(Number.isFinite));
+    });
+  }
   room.unload();
 });

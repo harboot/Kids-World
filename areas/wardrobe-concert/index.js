@@ -148,7 +148,7 @@ export default {
       sceneFactories: metadata.scenes.map((descriptor, index) => ({
         id: descriptor.id,
         build: context => descriptor.id === 'city-night-concert'
-          ? createCityNightConcert(context, descriptor)
+          ? createCityNightConcert(context, descriptor, outfits)
           : attachIdleGuide(index < performers.length
           ? wardrobeRoom(context, descriptor, performers[index], outfits)
           : concertStage(context, descriptor, outfits)),
