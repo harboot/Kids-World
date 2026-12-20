@@ -370,3 +370,59 @@ test('play prop bursts are bounded, repeatable and expire, including reduced mot
     room.unload();
   }
 });
+
+test('the city opening uses the standard five-second fade and restores gameplay',async()=>{
+  const {createSceneIntro,sceneIntroPose}=await import('../core/cinematic.js');
+  const room=build();
+  assert.equal(room.intro.duration,5);
+  const opacities=[],poses=[];let ready=0;
+  const intro=createSceneIntro({setOpacity:v=>opacities.push(v),setPose:p=>poses.push(p)});
+  intro.mount(room,()=>ready++);
+  assert.equal(intro.waiting,true);assert.equal(intro.start(),true);
+  for(let i=0;i<51;i++){intro.update(.1);room.update(.1);}
+  assert.equal(ready,1);assert.equal(intro.active,false);assert.equal(opacities.at(-1),0);
+  assert.deepEqual(sceneIntroPose(room.config,room.intro,1).position,room.config.position);
+  assert.notDeepEqual(poses[0].position,room.config.position);
+  intro.mount(room,()=>ready++);assert.equal(intro.waiting,false);assert.equal(ready,2);
+  room.unload();
+});
+
+test('the optional encore star triggers a finite ride, restores the view, and supports cancellation',async()=>{
+  const {createSceneRide}=await import('../core/scene-ride.js');
+  const {createTapPicker}=await import('../core/tap-interactions.js');
+  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(41,16/9,.1,120);
+  const ride=createSceneRide(THREE,{camera});
+  const room=wardrobe.load().sceneFactories[4].build({THREE,scene,reducedMotion:()=>false,
+    startSceneRide:config=>ride.start(config),isSceneRide:()=>ride.active});
+  camera.position.set(...room.config.position);camera.lookAt(...room.config.target);camera.updateMatrixWorld(true);
+  const start=camera.position.clone(),rotation=camera.quaternion.clone();
+  scene.updateMatrixWorld(true);
+  const star=room.tapTargets.find(t=>t.id==='city-encore');
+  const pos=star.object.getWorldPosition(new THREE.Vector3()).project(camera);
+  const hit=createTapPicker(THREE,camera)(room.tapTargets,{left:0,top:0,width:960,height:540},(pos.x+1)*480,(1-pos.y)*270);
+  assert.equal(hit?.target.id,star.id);
+  assert.equal(star.onTap(),true);assert.ok(ride.active);
+  for(let i=0;i<120;i++){room.update(1/60);ride.update(1/60);}
+  assert.ok(!camera.position.equals(start));
+  assert.ok(scene.getObjectByName('city-confetti effects').children.some(p=>p.visible));
+  for(let i=0;i<240;i++){room.update(1/60);ride.update(1/60);}
+  assert.equal(ride.active,false);assert.ok(camera.position.equals(start));assert.ok(camera.quaternion.equals(rotation));
+  assert.equal(star.onTap(),true);ride.cancel();room.update(.05);
+  assert.equal(star.onTap(),true);ride.cancel();room.update(.05);
+  room.unload();
+});
+
+test('reduced motion leaves the camera still during opening and encore',()=>{
+  let rides=0;
+  const scene=new THREE.Scene();
+  const room=wardrobe.load().sceneFactories[4].build({THREE,scene,reducedMotion:()=>true,startSceneRide:()=>{rides++;return true;}});
+  assert.deepEqual(room.intro.cameraOffset,[0,0,0]);
+  const star=room.tapTargets.find(t=>t.id==='city-encore');
+  const cast=scene.getObjectByName('Nova'),sample=()=>{const q=[];cast.traverse(n=>q.push(...n.quaternion.toArray()));return q;};
+  room.update(.1);const before=sample();assert.equal(star.onTap(),true);
+  for(let i=0;i<60;i++)room.update(1/60);
+  assert.notDeepEqual(sample(),before);assert.equal(rides,0);
+  for(let i=0;i<300;i++)room.update(1/60);
+  assert.deepEqual(sample(),before);
+  room.unload();
+});

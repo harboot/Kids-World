@@ -14,7 +14,7 @@ export function createConcertPerformance(actors, performers, sceneId, reducedMot
   const cast = actors.map((actor, index) => ({
     actor, pose: createProceduralPose(actor.character), smoother: createPoseSmoother({ rate: 16 }), style: styles[index], reactionTime: null,
   }));
-  let beatSeconds = showMusic.beat;
+  let beatSeconds = showMusic.beat, finaleWeight = 0;
   let clock = 0, musicTime = 0, danceWeight = 0, previousPower = false;
 
   const tapTargets = cast.map((entry, index) => {
@@ -95,6 +95,18 @@ export function createConcertPerformance(actors, performers, sceneId, reducedMot
         if (fraction === 1) entry.reactionTime = null;
       }
 
+      // Optional outdoor encore: the three cast members strike distinct
+      // celebratory poses, while the original indoor performance stays unchanged.
+      const finale = finaleWeight;
+      chestPitch = mix(chestPitch, index===0?.15:-.045,finale);
+      chestTurn = mix(chestTurn, index===0?.10:index===2?-.10:0,finale);
+      chestLean = mix(chestLean, index===1?-.08:index===2?.075:0,finale);
+      look = mix(look,0,finale); tilt = mix(tilt,index===2?.13:0,finale);
+      armPitch = mix(armPitch,index===0?-.45:-1.04,finale);
+      armLift = mix(armLift,index===0?.34:index===1?1.35:1.04,finale);
+      elbow = mix(elbow,index===0?-1.35:-.75,finale);
+      wrist = mix(wrist,index===2?.7:.24,finale);
+
       // Smooth every channel so tapping, reduced-motion toggles or a new outfit never snap the pose.
       const v = entry.smoother.step(dt, {
         chestPitch, chestTurn, chestLean, headX: -.018 + breath * .012, look, tilt, armPitch, armLift, elbow, wrist,
@@ -110,7 +122,7 @@ export function createConcertPerformance(actors, performers, sceneId, reducedMot
       // The prop hand stays near the body. Steps alternate so one foot remains planted.
       pose.rotate('rightShoulder', v.rightX, 0, v.rightZ);
       pose.rotate('rightElbow', v.rightElbow);
-      const step = danceWeight * (1 - reactionBlend) * .24;
+      const step = danceWeight * (1 - reactionBlend) * (1-finale) * .24;
       for (const side of ['left', 'right']) {
         const lift = Math.max(0, side === 'left' ? groove : -groove) ** 2 * step;
         pose.rotate(`${side}Hip`, -lift);
@@ -121,7 +133,7 @@ export function createConcertPerformance(actors, performers, sceneId, reducedMot
     }
   }
   update(0);
-  return { tapTargets, update, setBeat(seconds) {
+  return { tapTargets, update, setFinale(weight) { finaleWeight = Math.max(0,Math.min(1,weight)); }, setBeat(seconds) {
     if (Number.isFinite(seconds) && seconds > 0) { beatSeconds = seconds; musicTime = 0; }
   } };
 }
