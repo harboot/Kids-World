@@ -2,6 +2,7 @@
 import { note, noise, bell } from '../../core/audio-cues.js';
 
 export const beautySalonSounds = {
+  dryer: [noise(74, 96, 1.2, .04, 0, .8, .15), note(76, .9, .025, 0, { wave: 'triangle', endPitch: 87 })],
   // A customer comes in: a soft three-note door chime.
   door: bell([86, 90, 93], .05, { step: .14, duration: .5 }),
   // Hair wash: a splash as the tap opens, then bubbling while the hair is lathered.

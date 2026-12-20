@@ -12,14 +12,9 @@ import { salonLayout } from './beauty-salon-layout.js';
 import { beautySalonConfig as config } from './beauty-salon-config.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 
-// The customer half of the Beauty Salon. Ten people form a pool; the random arrival clock of beauty-salon-flow.js sends
-// them in through the door one by one (a child sometimes with a parent) to a free waiting seat. A picture bubble always
-// floats over what must be tapped next (see Bubbles below): tap the customer and they walk to a free swivel chair; tap
-// their hairdresser (the customer goes to the wash chair, the hair is lathered and rinsed, and they walk back); tap the
-// comb trolley (the hairdresser combs the hair tidy); tap the styling table with its mirror (the chair turns to the mirror,
-// an accessory flies to the hair, the hairstyle changes and the customer poses).
-// Then the customer, or the parent of a child, pays at the reception desk and leaves through the door. Nothing here
-// scores, penalises or times the player, and there is no dragging.
+// The visit loop handles arrivals, hair washing, combing, styling and departure.
+// Normal play advances automatically; the original manual sequence is retained
+// only for the layout/authoring option. Taps in normal play never dispatch work.
 const benchSeats = {
   'bench-a': { xs: [-0.667, 0, 0.667], top: 0.545, half: 1.0, adult: true },
   'bench-b': { xs: [-0.667, 0, 0.667], top: 0.545, half: 1.0, adult: true },
@@ -32,7 +27,7 @@ const exitDistance = 1.6;
 const walkOver = new Set(['floor-mat']);
 const washSpots = [[-0.85, -0.2], [0.85, -0.2], [-0.85, 0.35], [0.85, 0.35]];
 
-export function createBeautySalonVisits(THREE, { scene, sceneId, engine, template, placement, stations, furniture, actors, staff = [], doorPoint, random, reducedMotion = () => false, name = 'Beauty Salon', audio = null }) {
+export function createBeautySalonVisits(THREE, { scene, sceneId, engine, template, placement, stations, furniture, actors, staff = [], doorPoint, random, reducedMotion = () => false, name = 'Beauty Salon', audio = null, automatic = false }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const props = createServiceProps(THREE, scene, { pictures: salonBubblePictures });
   const byId = new Map(stations.map(station => [station.id, station]));
@@ -190,6 +185,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   }
   function giveUp(visitor) {
     const visit = visitor.visit;
+    if (visitor.seat?.occupant === visitor) visitor.seat.occupant = null;
     visitor.seat = null;
     if (visit && visit.patient === visitor) depart(visit);
     else leaveAlone(visitor);
@@ -212,7 +208,8 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     flow.leave(visit.id);
     const chair = visit.chair && chairOf(visit.chair);
     if (chair) furniture.setSwivel(chair.id, false);
-    stopWash(visit);
+    if (washers.has(visit)) stopWash(visit);
+    if (combItem.visit === visit) returnComb();
     visit.paid = !(pay && desk?.object.visible);
     visit.payer = visit.escort ?? visit.patient;
     for (const member of membersOf(visit)) {
@@ -448,6 +445,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     proxy.position.y = y;
     root.add(proxy);
   };
+  const freeChair = () => flow.freeChairs(id => { const rec = chairOf(id); return rec.seat.available() && rec.station.object.visible && !rec.seat.occupant; })[0];
   const reactOf = person => person.actor.root.userData.react?.('no');
   const patientTargets = visitors.map((visitor, i) => {
     const height = visitor.actor.bodyHeight ?? 1.6;
@@ -455,9 +453,10 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     return {
       id: `salon-customer-${i + 1}`, sceneId, object: visitor.actor.root, enabled: () => true,
       onTap() {
+        if (automatic) { visitor.actor.root.userData.react?.('wave'); audio?.play('glint', visitor.actor.root); return; }
         const visit = visitor.visit;
         if (!visit || visit.patient !== visitor || visit.state !== 'waiting' || visitor.status !== 'sitting') return;
-        const chair = flow.freeChairs(id => { const rec = chairOf(id); return rec.seat.available() && rec.station.object.visible; })[0];
+        const chair = freeChair();
         if (!chair || !flow.call(visit.id, chair)) reactOf(visitor);
       },
     };
@@ -467,6 +466,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     return {
       id: `salon-staff-${i + 1}`, sceneId, object: person.root, enabled: () => true,
       onTap() {
+        if (automatic) { person.root.userData.react?.('wave'); audio?.play('glint', person.root); return; }
         if (person.role?.chair) { if (!flow.startWash(person.role.chair)) person.root.userData.react?.(flow.onChair(person.role.chair)?.state === 'chair-wait' ? 'no' : 'serve'); }
         else person.root.userData.react?.('serve');
       },
@@ -559,6 +559,21 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     }
     return chooseWishes([{ wishes: asking }], config.maxBubbles);
   }
+  // One wash basin and one flying service comb are shared by both stylists.
+  // Wait until the basin is free and the comb is safely back on its trolley.
+  let autoClock = 0;
+  function advanceSalon(dt) {
+    if ((autoClock -= dt) > 0) return;
+    autoClock = .4;
+    const waiting = firstIn('waiting'), free = freeChair();
+    if (waiting && free && waiting.patient.status === 'sitting') flow.call(waiting.id, free);
+    const wash = firstIn('chair-wait');
+    if (wash && flow.washFree && washSeat?.available() && !washSeat.occupant) flow.startWash(wash.chair);
+    const comb = firstIn('comb');
+    if (comb && !combItem.model.visible) flow.startComb(comb.chair);
+    const turn = firstIn('turn');
+    if (turn) flow.startMirror(turn.chair);
+  }
   function update(dt, viewer) {
     syncSeats();
     if (!flow.inside && !flow.completedCount && !(benchesReady() && chairs.some(chair => chair.seat.available()))) flow.restart();
@@ -588,8 +603,9 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
     }
     // A customer whose chair has swiveled back to face the room stands up and leaves.
     for (const visit of flow.visits) {
-      if (visit.state === 'lowering') depart(visit, { pay: true });
+      if (visit.state === 'lowering' && furniture.swivelAngle(visit.chair) < .03) depart(visit, { pay: true });
     }
+    if (automatic) advanceSalon(dt);
     updateWash();
     updateComb(dt);
     updateStanding(dt);
@@ -606,6 +622,7 @@ export function createBeautySalonVisits(THREE, { scene, sceneId, engine, templat
   }
   function reset() {
     flow.reset();
+    autoClock = 0;
     for (const visitor of visitors) {
       if (visitor.walk) placement.register(visitor.actor.root, visitor.actor.radius);
       visitor.actor.resetLook?.();

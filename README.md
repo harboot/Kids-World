@@ -21,8 +21,9 @@ to see its ingredients float apart and reassemble. Fries jump, drinks bubble, an
 perform playful reactions. The register, mini fridge, sauce stand, free stools, plate, bin and burger lamp
 also respond to taps; none of these surprises is required for service. Happy Teeth also opens fully furnished:
 patients queue, receive a check-up, brushing, a mirror and a sticker, then pay and leave without player input.
-Tap people, equipment and decor for optional surprises. The remaining shops still use their decorating and
-picture-request activities. Imagination is an outdoor storybook where
+Tap people, equipment and decor for optional surprises. Beauty Salon also runs automatically: customers
+wait, get their hair washed, combed and restyled with accessories, pay and leave. Tap salon equipment,
+staff and customers for playful animations. The remaining shops still use their decorating and picture-request activities. Imagination is an outdoor storybook where
 you build fences, paths and gardens and meet the characters.
 
 Use the arrows to switch scenes. Press **Play** where shown to start the scene’s

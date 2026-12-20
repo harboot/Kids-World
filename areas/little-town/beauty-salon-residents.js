@@ -18,7 +18,7 @@ function sideSpots({ halfX, halfZ }, flip) {
   };
 }
 
-export function createBeautySalonResidents(THREE, { scene, template, placement, stations, furniture, reducedMotion = () => false, audio = null }) {
+export function createBeautySalonResidents(THREE, { scene, template, placement, stations, furniture, reducedMotion = () => false, audio = null, automatic = false }) {
   const byId = new Map(stations.map(station => [station.id, station]));
   const rand = seededRandom(20263);
   const doorPoint = new THREE.Vector3(-salonLayout.width / 2 + .62, 0, salonLayout.doorZ);
@@ -91,7 +91,7 @@ export function createBeautySalonResidents(THREE, { scene, template, placement, 
   });
 
   const visits = createBeautySalonVisits(THREE, {
-    scene, sceneId: template.config.id, engine, template, placement, stations, furniture, actors: customerActors, staff: allStaff, doorPoint, random: rand, reducedMotion, audio,
+    scene, sceneId: template.config.id, engine, template, placement, stations, furniture, actors: customerActors, staff: allStaff, doorPoint, random: rand, reducedMotion, audio, automatic,
   });
 
   // The hairdresser and the assistant work while their customer is being combed or styled.
@@ -143,8 +143,12 @@ export function createBeautySalonResidents(THREE, { scene, template, placement, 
       return engine.captureState().map((state, i) => ({ ...state, visible: actors[i].root.visible }));
     },
     restoreState(state) {
+      // A reset without a saved state still releases all virtual seat/post reservations.
+      for (const actor of actors) engine.cancelActor(actor.name);
       engine.restoreState(state);
+      retry = 0;
       visits.reset();
+      for (const actor of actors) actor.root.userData.resetReaction?.();
     },
   };
 }
