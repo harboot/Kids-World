@@ -2,7 +2,7 @@ export const metadata = {
   id: 'wardrobe-concert',
   title: 'Wardrobe & Concert',
   heading: ['Wardrobe', '& Concert'],
-  description: 'Visit three dressing rooms and see the pop trio on stage and explore a city night street.',
+  description: 'Visit three dressing rooms and see the pop trio perform on an indoor stage and a city night street.',
   loadingMessage: 'Opening the dressing rooms…',
   canvasLabel: '3D dressing rooms and concert stage',
   themeColor: '#e8def8',

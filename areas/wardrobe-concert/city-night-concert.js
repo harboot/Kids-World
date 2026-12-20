@@ -1,13 +1,52 @@
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { createCityNightStreet } from './city-night-street.js';
+import { cityStageLayout, createCityNightStage } from './city-night-stage.js';
+import { addPerformer, performers } from './performers.js';
+import { createConcertPerformance } from './concert-performance.js';
+import { concertCues, showMusic } from './concert-audio.js';
 
-// Phase 1: the street environment is independently reachable. Stage, shared
-// performers, music, crowd and interactive lights follow in subsequent phases.
-export function createCityNightConcert(context, descriptor) {
+// Independent outdoor show. Use the exact same wardrobe data, rig and
+// choreography as the indoor concert without importing its placement game.
+export function createCityNightConcert(context, descriptor, outfits = new Map()) {
+  const { THREE, scene } = context;
   createCityNightStreet(context);
+  createCityNightStage(context, performers);
+
+  // Soft frontal fill keeps faces legible at night. Dynamic spotlights and
+  // billboard lighting belong to phase 3.
+  const fill = new THREE.DirectionalLight(0xffe5ed, 1.0);
+  fill.position.set(-2,4,6);
+  fill.name = 'Outdoor performer fill';
+  scene.add(fill);
+
+  const actors = performers.map((performer, i) => {
+    const slot = cityStageLayout.slots[i];
+    const actor = addPerformer(THREE, scene, performer, slot.x, outfits.get(performer.id));
+    const placement = actor.character.root.parent;
+    placement.position.y = cityStageLayout.y + .012;
+    placement.position.z = slot.z;
+    return actor;
+  });
+  const cue = id => context.playCue?.(concertCues[id]);
+  const performance = createConcertPerformance(actors, performers, descriptor.id, context.reducedMotion, cue);
+
   return createSceneTemplate({
-    ...descriptor, renderScene: context.scene, ground: () => 0,
-    position: [0, 3.35, 12.5], target: [0, 2.15, -3.3],
-    framing: { verticalFov: 47, minVerticalFov: 40, fitNarrow: true, photoMagnification: 1.16 },
-  }).complete({ tutorial: false, tapGuide: false });
+    ...descriptor, renderScene: scene, ground: () => 0,
+    // Closer, near-audience height framing keeps the full cast readable while
+    // retaining the deep city backdrop and space at the edges for future crowds.
+    position: [0, 2.75, 8.8], target: [0, 1.75, -1.0],
+    framing: { verticalFov: 41, minVerticalFov: 38, fitNarrow: true, photoMagnification: 1.16 },
+  }).complete({
+    tutorial: false, tapGuide: false,
+    music: showMusic,
+    tapTargets: performance.tapTargets.map(target => ({...target, guide:false})),
+    update(dt) { performance.update(dt, true); },
+    unload() {
+      for (const actor of actors) {
+        const placement = actor.character.root.parent;
+        actor.dispose();
+        placement.removeFromParent();
+      }
+    },
+  });
 }
