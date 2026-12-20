@@ -64,3 +64,20 @@ export const showMusic = {
     { notes: [[.5,92],[1.5,92],[2.5,92],[3.5,92]], duration: .065, level: .023, attack: .006, wave: 'noise' },
   ],
 };
+
+// Two original street-show arrangements; the indoor score is unchanged.
+export const cityConcertTracks = [
+  showMusic,
+  { ...showMusic, beat: .55, bars: [
+    {chord:[53,60,69],melody:[[0,77],[1,81],[2,84],[3,81]]},
+    {chord:[50,57,65],melody:[[0,74],[1,77],[2.5,81]]},
+    {chord:[46,53,62],melody:[[0,77],[1,74],[2,70],[3,74]]},
+    {chord:[48,55,64],melody:[[0,76],[1.5,79],[3,72]]},
+  ]},
+  { ...showMusic, beat: .36, bars: [
+    {chord:[55,62,71],melody:[[0,79],[.5,83],[1.5,86],[2,83],[3,79]]},
+    {chord:[52,59,67],melody:[[0,76],[.5,79],[1.5,83],[3,79]]},
+    {chord:[48,55,64],melody:[[0,76],[1,79],[2,84],[3.5,79]]},
+    {chord:[50,57,66],melody:[[0,78],[1,81],[2,86],[3,81]]},
+  ]},
+];

@@ -21,7 +21,7 @@ test('the fifth scene is registered without changing the original scene order', 
   const room=build();
   assert.equal(room.config.id,'city-night-concert');
   assert.deepEqual(room.objectQueue,[]);
-  assert.deepEqual(room.tapTargets.map(t=>t.id),['concert-performer-aria','concert-performer-nova','concert-performer-luma']);
+  assert.deepEqual(room.tapTargets.filter(t=>t.id.startsWith('concert-performer-')).map(t=>t.id),['concert-performer-aria','concert-performer-nova','concert-performer-luma']);
   assert.equal(room.music,showMusic);
   assert.equal(room.tapGuide,false);
   assert.equal(room.tutorial,false);
@@ -149,7 +149,7 @@ test('performer taps are optional and reduced motion remains stable',()=>{
   let cues=0;
   const scene=new THREE.Scene();
   const room=wardrobe.load().sceneFactories[4].build({THREE,scene,reducedMotion:()=>true,playCue:()=>cues++});
-  for(const t of room.tapTargets)assert.equal(t.onTap(),true);
+  for(const t of room.tapTargets.filter(t=>t.id.startsWith('concert-performer-')))assert.equal(t.onTap(),true);
   assert.equal(cues,3);
   for(let i=0;i<60;i++)room.update(1/60);
   for(const name of ['Aria','Nova','Luma']) {
@@ -302,4 +302,71 @@ test('outdoor crowd and pedestrian positions remain stable with reduced motion',
   assert.deepEqual(arms.instanceMatrix.array,before);
   room.unload();
   assert.equal(group.parent,null);
+});
+
+test('outdoor taps cycle three original tracks and preserve the automatic show',async()=>{
+  const {cityConcertTracks}=await import('../areas/wardrobe-concert/concert-audio.js');
+  const {validateTapTargets}=await import('../core/tap-interactions.js');
+  const scores=[],scene=new THREE.Scene();
+  const room=wardrobe.load().sceneFactories[4].build({THREE,scene,reducedMotion:()=>false,setSceneMusic:score=>scores.push(score)});
+  validateTapTargets(room.tapTargets,[room.config]);
+  assert.ok(room.tapTargets.every(t=>t.guide===false));
+  assert.deepEqual(room.dragTargets,[]);
+  const actor=scene.getObjectByName('Nova');
+  const tap=id=>assert.equal(room.tapTargets.find(t=>t.id===id).onTap(),true);
+  for(let i=1;i<=3;i++){
+    tap('city-speaker-'+(i%2));
+    assert.equal(room.music,cityConcertTracks[i%3]);
+    assert.equal(scores.at(-1),room.music);
+    const before=[];actor.traverse(n=>before.push(...n.quaternion.toArray()));
+    for(let f=0;f<60;f++)room.update(1/60);
+    const after=[];actor.traverse(n=>after.push(...n.quaternion.toArray()));
+    assert.notDeepEqual(after,before);
+  }
+  room.unload();
+});
+
+test('manual lights, LED, windows and audience react even in reduced motion',()=>{
+  const scene=new THREE.Scene();
+  const room=wardrobe.load().sceneFactories[4].build({THREE,scene,reducedMotion:()=>true});
+  const tap=id=>room.tapTargets.find(t=>t.id===id).onTap();
+  const led=scene.getObjectByName('Animated LED display').material.map;
+  const light=scene.getObjectByName('Outdoor moving spotlight');
+  const window=room.tapTargets.find(t=>t.id==='city-shop-window-0').object.parent.getObjectByName('Illuminated details');
+  const arms=scene.getObjectByName('City fans leftArm').instanceMatrix.array;
+  const before=[led.image.data.slice(),light.color.clone(),window.instanceColor.array.slice(),arms.slice()];
+  for(const id of ['city-billboard-0','city-spotlight-0','city-shop-window-0','city-audience'])tap(id);
+  room.update(.1);
+  assert.notDeepEqual(led.image.data,before[0]);
+  assert.ok(!light.color.equals(before[1]));
+  assert.notDeepEqual(window.instanceColor.array,before[2]);
+  assert.notDeepEqual(arms,before[3]);
+  for(let f=0;f<180;f++)room.update(1/60);
+  assert.deepEqual(arms,before[3]);
+  room.unload();
+});
+
+test('play prop bursts are bounded, repeatable and expire, including reduced motion',()=>{
+  for(const reduced of [false,true]){
+    const scene=new THREE.Scene();
+    const room=wardrobe.load().sceneFactories[4].build({THREE,scene,reducedMotion:()=>reduced});
+    const tap=id=>room.tapTargets.find(t=>t.id===id).onTap();
+    const nodes=new Set();scene.traverse(n=>nodes.add(n));
+    const effects=['city-bubbles','city-confetti','city-balloons'];
+    for(const id of effects){tap(id);tap(id);}
+    tap('city-robot');
+    for(let f=0;f<60;f++)room.update(1/60);
+    for(const id of effects){
+      const particles=scene.getObjectByName(id+' effects').children;
+      assert.ok(particles.some(p=>p.visible));
+      assert.ok(particles.every(p=>p.position.toArray().every(Number.isFinite)));
+    }
+    const arm=scene.getObjectByName('Robot arm');
+    assert.notEqual(arm.rotation.z,0);
+    for(let f=0;f<300;f++)room.update(1/60);
+    for(const id of effects)assert.ok(scene.getObjectByName(id+' effects').children.every(p=>!p.visible));
+    assert.equal(Math.abs(arm.rotation.z),0);
+    const after=new Set();scene.traverse(n=>after.add(n));assert.deepEqual(after,nodes);
+    room.unload();
+  }
 });

@@ -951,3 +951,17 @@ accumulate actual travel and time between gated poses. Reduced motion holds both
 crowd and public NPCs stationary. No extra render passes, shadows or per-frame
 geometry creation were added. Shop interior navigation and interactive kiosks are
 not included. Hardware visual, FPS, triangle and draw-call measurement remain pending.
+
+## City Night Concert — Phase 5
+
+Optional scene-local taps switch between three original procedural music arrangements
+and adjust the shared choreography tempo; all performers and pedestrians continue
+automatically. Lighting palettes and billboard motifs can be changed manually,
+with gradual transitions in normal motion. Animated shop windows retain their
+existing instanced architecture. The audience reacts as a group. Two compact
+stage machines, a balloon cart with one reusable humanoid vendor and a toy robot
+offer short, repeatable responses. Bubble, confetti and balloon effects reuse
+18, 24 and 5 allocated meshes, respectively; rapid taps restart rather than
+stack bursts. Reduced motion presents still effects and poses. No new lights,
+render passes or per-frame geometry/material creation are added. Browser visual
+and mobile GPU measurements remain pending.

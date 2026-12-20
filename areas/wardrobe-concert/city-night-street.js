@@ -22,11 +22,12 @@ const shops = [
 // and still allows native frustum culling between buildings.
 function makeBatch(THREE, root, geometry, solid, glowing) {
   const parts = [[], []];
-  function box(color, x, y, z, sx, sy, sz, yaw = 0, glow = false) {
-    parts[glow ? 1 : 0].push({ color, x, y, z, sx, sy, sz, yaw });
+  function box(color, x, y, z, sx, sy, sz, yaw = 0, glow = false, tag = null) {
+    parts[glow ? 1 : 0].push({ color, x, y, z, sx, sy, sz, yaw, tag });
   }
   function finish() {
     const dummy = new THREE.Object3D(), color = new THREE.Color();
+    let luminous;
     parts.forEach((list, kind) => {
       if (!list.length) return;
       const mesh = new THREE.InstancedMesh(geometry, kind ? glowing : solid, list.length);
@@ -44,7 +45,9 @@ function makeBatch(THREE, root, geometry, solid, glowing) {
       mesh.computeBoundingBox();
       mesh.computeBoundingSphere();
       root.add(mesh);
+      if(kind)luminous=mesh;
     });
+    return {mesh:luminous,indices:parts[1].flatMap((p,i)=>p.tag==='shop-window'?[i]:[])};
   }
   return { box, finish };
 }
@@ -72,6 +75,19 @@ export function createCityNightStreet({ THREE, scene }) {
   }
   const batch = g => makeBatch(THREE, g, kit.box, white, light);
   const billboards = createCityBillboardSystem(THREE);
+  const storefronts=[];
+  const hitMaterial=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+  const windowColors=[0xffdca5,0x9edcf2,0xf0b4de,0xc7e6af];
+  const tint=new THREE.Color();
+  function update(dt,still){
+    for(const shop of storefronts){
+      if(shop.mix>=1)continue;
+      shop.mix=still?1:Math.min(1,shop.mix+dt*1.5);
+      tint.copy(shop.from).lerp(shop.to,shop.mix);
+      for(const index of shop.indices)shop.mesh.setColorAt(index,tint);
+      shop.mesh.instanceColor.needsUpdate=true;
+    }
+  }
   const street = group('Pedestrian avenue');
   const paving = batch(street);
   const middle = (back + front) / 2, length = front - back;
@@ -109,7 +125,7 @@ export function createCityNightStreet({ THREE, scene }) {
       const x = (i - (cols - 1) / 2) * (width - .6) / cols;
       const door = i === Math.floor(cols / 2);
       p(0x202c47, x, 1.24, .16, .94, 2.16, .1);
-      p(door ? 0x87c1d8 : shop.glass, x, 1.25, .23, .76, 1.91, .035, 0, true);
+      p(door ? 0x87c1d8 : shop.glass, x, 1.25, .23, .76, 1.91, .035, 0, true, door?null:'shop-window');
       p(0x44546c, x, 1.24, .265, .045, 1.94, .035);
       if (!door) {
         p(shop.sign, x - .15, .54, .29, .27, .57, .10);
@@ -152,7 +168,13 @@ export function createCityNightStreet({ THREE, scene }) {
     if (seed % 2 === 0 || z > -15) {
       billboards.mount(block, {x:side*width*.27,y:5.35,z:1.10,yaw:side*.62,index:billboards.screens.length});
     }
-    b.finish();
+    const {mesh,indices}=b.finish();
+    const hit=new THREE.Mesh(kit.box,hitMaterial);
+    hit.name='Interactive shop windows';hit.position.set(0,1.25,.31);hit.scale.set(width-.3,2.05,.075);block.add(hit);
+    const from=new THREE.Color(shop.glass),to=from.clone();
+    const entry={object:hit,mesh,indices,from,to,mix:1,index:seed%windowColors.length,
+      cycle(){from.lerp(to,entry.mix);entry.index=(entry.index+1)%windowColors.length;to.setHex(windowColors[entry.index]);entry.mix=0;}};
+    storefronts.push(entry);
   }
   for (const side of [-1, 1]) {
     for (let i = 0; i < 5; i++) {
@@ -205,5 +227,5 @@ export function createCityNightStreet({ THREE, scene }) {
     const x = Math.sin(i*12.9898)*19, y = 12.2+(i*7%11)*.83;
     kit.mesh(kit.facet,light,x,y,-33,.055,.055,.055,sky);
   }
-  return { root, billboards };
+  return { root, billboards, storefronts, update };
 }

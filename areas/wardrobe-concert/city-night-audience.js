@@ -72,13 +72,13 @@ export function createCityNightAudience({THREE,scene,reducedMotion}){
     dummy.rotation.set(rx,f.yaw,rz,'YXZ');dummy.scale.setScalar(visible?s:0);
     dummy.updateMatrix();meshes[part].setMatrixAt(i,dummy.matrix);
   }
-  function pose(clock,moving){
+  function pose(clock,moving,cheer=0){
     const beat=clock/showMusic.beat;
     for(let i=0;i<fans.length;i++){
       const f=fans[i],s=f.scale,phase=beat*Math.PI+f.phase;
       const wave=moving?Math.sin(phase):0;
       const sway=moving?.025*Math.sin(phase*.5):0;
-      const bounce=moving&&f.mode==='dance'?.035*Math.max(0,wave):0;
+      const bounce=moving?(f.mode==='dance'?.035*Math.max(0,wave):0)+cheer*.04*Math.max(0,wave):0;
       put('leftLeg',i,f,-.066,.15+bounce,0,s);
       put('rightLeg',i,f,.066,.15+bounce,0,s);
       put('torso',i,f,sway,.46+bounce,0,s,0,sway*.65);
@@ -92,6 +92,7 @@ export function createCityNightAudience({THREE,scene,reducedMotion}){
         if(f.mode==='dance'){rz=side*(.72+.26*wave);rx=-.35;}
         if(f.mode==='stick'&&side===1){rz=2.12+.22*wave;rx=-.30;}
         if(f.mode==='phone'&&side===1){rx=-1.65;rz=-.24;}
+        rx+=(-.22-rx)*cheer;rz+=(side*(2.14+.12*wave)-rz)*cheer;
         const x=sway+side*.168,y=.61+bounce;
         put(side===-1?'leftArm':'rightArm',i,f,x,y,0,s,rx,rz);
         if(side===1){
@@ -105,7 +106,7 @@ export function createCityNightAudience({THREE,scene,reducedMotion}){
     }
     for(const mesh of instances)mesh.instanceMatrix.needsUpdate=true;
   }
-  let clock=0,lastStill=null;
+  let clock=0,lastStill=null,beatSeconds=showMusic.beat,cheerLeft=0,lastCheer=0;
   pose(0,false);
   // Conservative bounds cover every in-place arm, prop and bounce pose.
   for(const mesh of instances){
@@ -113,12 +114,17 @@ export function createCityNightAudience({THREE,scene,reducedMotion}){
     mesh.computeBoundingSphere();mesh.boundingSphere.radius+=.52;
   }
   return {group,fans,count:fans.length,
+    setBeat(seconds){beatSeconds=seconds;},
+    cheer(){cheerLeft=2.8;},
     update(dt,viewer){
       const still=!!reducedMotion?.();
-      if(!still)clock+=dt;
+      if(!still)clock+=dt*showMusic.beat/beatSeconds;
+      cheerLeft=Math.max(0,cheerLeft-dt);
+      const cheer=still?Number(cheerLeft>0):Math.min(1,cheerLeft/.45,(2.8-cheerLeft)/.3);
       const changed=still!==lastStill;
-      if(changed||(!still&&gate(dt,viewer,center))){
-        pose(clock,!still);
+      if(changed||cheer!==lastCheer||(!still&&gate(dt,viewer,center))){
+        pose(clock,!still,cheer);
+        lastCheer=cheer;
         lastStill=still;
       }
     },

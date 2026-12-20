@@ -6,7 +6,8 @@ import { createCityNightLighting } from './city-night-lighting.js';
 import { cityStageLayout, createCityNightStage } from './city-night-stage.js';
 import { addPerformer, performers } from './performers.js';
 import { createConcertPerformance } from './concert-performance.js';
-import { concertCues, showMusic } from './concert-audio.js';
+import { createCityNightPlay } from './city-night-play.js';
+import { concertCues, showMusic, cityConcertTracks } from './concert-audio.js';
 
 // Independent outdoor show. Use the exact same wardrobe data, rig and
 // choreography as the indoor concert without importing its placement game.
@@ -35,7 +36,25 @@ export function createCityNightConcert(context, descriptor, outfits = new Map())
   const cue = id => context.playCue?.(concertCues[id]);
   const performance = createConcertPerformance(actors, performers, descriptor.id, context.reducedMotion, cue);
 
-  return createSceneTemplate({
+  const play = createCityNightPlay(context,stage,cue);
+  let trackIndex=0;
+  const tap=(id,object,action,sound)=>({id,object,guide:false,onTap(){action();cue(sound);return true;}});
+  const cycleMusic=()=>{
+    trackIndex=(trackIndex+1)%cityConcertTracks.length;
+    const score=cityConcertTracks[trackIndex];
+    room.music=score;context.setSceneMusic?.(score);
+    performance.setBeat(score.beat);lighting.setBeat(score.beat);
+    audience.setBeat(score.beat);play.setBeat(score.beat);
+  };
+  const equipment=[
+    ...stage.children.filter(o=>o.name==='Outdoor PA speaker').map((o,i)=>tap('city-speaker-'+i,o,cycleMusic,'speaker')),
+    ...lighting.spots.flatMap((s,i)=>[tap('city-spotlight-'+i,s.support,lighting.cyclePalette,'spotlight'),tap('city-light-head-'+i,s.head,lighting.cyclePalette,'spotlight')]),
+    ...street.billboards.screens.map((s,i)=>tap('city-billboard-'+i,s.group,()=>street.billboards.cycle(s),'ledMode')),
+    tap('city-audience',audience.group,audience.cheer,'encoreBoard'),
+    ...street.storefronts.map((s,i)=>tap('city-shop-window-'+i,s.object,s.cycle,'ledMode')),
+    ...play.targets,
+  ];
+  const room=createSceneTemplate({
     ...descriptor, renderScene: scene, ground: () => 0,
     // Closer, near-audience height framing keeps the full cast readable while
     // retaining the deep city backdrop and space at the edges for future crowds.
@@ -44,13 +63,13 @@ export function createCityNightConcert(context, descriptor, outfits = new Map())
   }).complete({
     tutorial: false, tapGuide: false,
     music: showMusic,
-    tapTargets: performance.tapTargets.map(target => ({...target, guide:false})),
+    tapTargets: [...performance.tapTargets.map(target => ({...target, guide:false})),...equipment.map(t=>({...t,sceneId:descriptor.id,silent:true}))],
     update(dt, viewer) {
-      performance.update(dt, true); lighting.update(dt, viewer);
-      audience.update(dt, viewer); publicPeople.update(dt, viewer);
+      performance.update(dt, true); lighting.update(dt, viewer);street.update(dt,!!context.reducedMotion?.());
+      audience.update(dt, viewer); publicPeople.update(dt, viewer);play.update(dt);
     },
     unload() {
-      publicPeople.dispose();
+      play.dispose();publicPeople.dispose();
       for (const actor of actors) {
         const placement = actor.character.root.parent;
         actor.dispose();
@@ -58,4 +77,5 @@ export function createCityNightConcert(context, descriptor, outfits = new Map())
       }
     },
   });
+  return room;
 }
