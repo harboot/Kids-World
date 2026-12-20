@@ -160,3 +160,72 @@ test('performer taps are optional and reduced motion remains stable',()=>{
   }
   room.unload();
 });
+
+test('city billboards and spotlights animate smoothly while keeping the central stage clear',()=>{
+  const room=build(), scene=room.scene;
+  const displays=[], lights=[], reflections=[];
+  scene.traverse(node=>{
+    if(node.name==='Animated LED display')displays.push(node);
+    if(node.name==='Outdoor moving spotlight')lights.push(node);
+    if(node.name==='Neon street reflection')reflections.push(node);
+  });
+  assert.ok(displays.length>=6);
+  assert.equal(lights.length,2);
+  assert.equal(reflections.length,8);
+  const camera=new THREE.PerspectiveCamera(room.config.framing.verticalFov,16/9,.1,120);
+  camera.position.set(...room.config.position);
+  camera.lookAt(...room.config.target);
+  camera.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+  const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  for(const side of [-1,1]){
+    assert.ok(displays.some(d=>Math.sign(d.getWorldPosition(new THREE.Vector3()).x)===side&&frustum.intersectsObject(d)), 'visible billboard on each street side');
+  }
+  const image=displays[0].material.map;
+  assert.equal(image.image.width,64);assert.equal(image.image.height,48);
+  const pixels=image.image.data, before=pixels.slice(), oldVersion=image.version;
+  const original=lights.map(l=>l.target.position.clone());
+  const nodes=new Set();scene.traverse(n=>nodes.add(n));
+  let min=Infinity,max=-Infinity;
+  for(let i=0;i<480;i++){
+    room.update(1/60,camera.position);
+    for(const light of lights){
+      min=Math.min(min,light.intensity);max=Math.max(max,light.intensity);
+      assert.equal(light.castShadow,false);
+      assert.ok(Math.abs(light.target.position.x)<2.4);
+      assert.ok(Math.abs(light.target.position.z)<=.51);
+    }
+  }
+  assert.ok(min>=20&&max<=28,'restrained intensity variation');
+  assert.equal(image.image.data,pixels,'reuse pixel buffer');
+  assert.notDeepEqual(pixels,before);
+  assert.ok(image.version>oldVersion);
+  assert.ok(lights.some((light,i)=>!light.target.position.equals(original[i])));
+  const after=new Set();scene.traverse(n=>after.add(n));
+  assert.deepEqual(after,nodes,'lighting must not allocate scene objects every frame');
+  room.unload();
+});
+
+test('reduced motion keeps outdoor displays and lighting stationary',()=>{
+  let reduced=true;
+  const scene=new THREE.Scene();
+  const room=wardrobe.load().sceneFactories[4].build({THREE,scene,reducedMotion:()=>reduced});
+  const display=scene.getObjectByName('Animated LED display');
+  const light=scene.getObjectByName('Outdoor moving spotlight');
+  const texture=display.material.map, version=texture.version;
+  const before=texture.image.data.slice(), point=light.target.position.clone(), color=light.color.clone();
+  for(let i=0;i<480;i++)room.update(1/60);
+  assert.equal(texture.version,version);
+  assert.deepEqual(texture.image.data,before);
+  assert.ok(light.target.position.equals(point));
+  assert.ok(light.color.equals(color));
+  assert.equal(light.intensity,24);
+  reduced=false;
+  for(let i=0;i<300;i++)room.update(1/60);
+  assert.ok(!light.target.position.equals(point));
+  assert.ok(texture.version>version);
+  reduced=true;room.update(1/60);
+  const still=texture.version;
+  for(let i=0;i<120;i++)room.update(1/60);
+  assert.equal(texture.version,still);
+  room.unload();
+});

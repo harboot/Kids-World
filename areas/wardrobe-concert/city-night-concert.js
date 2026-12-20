@@ -1,5 +1,6 @@
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { createCityNightStreet } from './city-night-street.js';
+import { createCityNightLighting } from './city-night-lighting.js';
 import { cityStageLayout, createCityNightStage } from './city-night-stage.js';
 import { addPerformer, performers } from './performers.js';
 import { createConcertPerformance } from './concert-performance.js';
@@ -9,11 +10,11 @@ import { concertCues, showMusic } from './concert-audio.js';
 // choreography as the indoor concert without importing its placement game.
 export function createCityNightConcert(context, descriptor, outfits = new Map()) {
   const { THREE, scene } = context;
-  createCityNightStreet(context);
-  createCityNightStage(context, performers);
+  const street = createCityNightStreet(context);
+  const stage = createCityNightStage(context, performers);
+  const lighting = createCityNightLighting(context, street, stage);
 
-  // Soft frontal fill keeps faces legible at night. Dynamic spotlights and
-  // billboard lighting belong to phase 3.
+  // Soft frontal fill keeps faces legible under the moving colored spots.
   const fill = new THREE.DirectionalLight(0xffe5ed, 1.0);
   fill.position.set(-2,4,6);
   fill.name = 'Outdoor performer fill';
@@ -40,7 +41,7 @@ export function createCityNightConcert(context, descriptor, outfits = new Map())
     tutorial: false, tapGuide: false,
     music: showMusic,
     tapTargets: performance.tapTargets.map(target => ({...target, guide:false})),
-    update(dt) { performance.update(dt, true); },
+    update(dt, viewer) { performance.update(dt, true); lighting.update(dt, viewer); },
     unload() {
       for (const actor of actors) {
         const placement = actor.character.root.parent;
