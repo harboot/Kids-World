@@ -1,5 +1,7 @@
 import { createSceneTemplate } from '../../core/scene-template.js';
 import { createCityNightStreet } from './city-night-street.js';
+import { createCityNightAudience } from './city-night-audience.js';
+import { createCityNightPublic } from './city-night-public.js';
 import { createCityNightLighting } from './city-night-lighting.js';
 import { cityStageLayout, createCityNightStage } from './city-night-stage.js';
 import { addPerformer, performers } from './performers.js';
@@ -13,6 +15,8 @@ export function createCityNightConcert(context, descriptor, outfits = new Map())
   const street = createCityNightStreet(context);
   const stage = createCityNightStage(context, performers);
   const lighting = createCityNightLighting(context, street, stage);
+  const audience = createCityNightAudience(context);
+  const publicPeople = createCityNightPublic(context);
 
   // Soft frontal fill keeps faces legible under the moving colored spots.
   const fill = new THREE.DirectionalLight(0xffe5ed, 1.0);
@@ -41,8 +45,12 @@ export function createCityNightConcert(context, descriptor, outfits = new Map())
     tutorial: false, tapGuide: false,
     music: showMusic,
     tapTargets: performance.tapTargets.map(target => ({...target, guide:false})),
-    update(dt, viewer) { performance.update(dt, true); lighting.update(dt, viewer); },
+    update(dt, viewer) {
+      performance.update(dt, true); lighting.update(dt, viewer);
+      audience.update(dt, viewer); publicPeople.update(dt, viewer);
+    },
     unload() {
+      publicPeople.dispose();
       for (const actor of actors) {
         const placement = actor.character.root.parent;
         actor.dispose();

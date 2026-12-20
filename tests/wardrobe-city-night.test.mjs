@@ -229,3 +229,77 @@ test('reduced motion keeps outdoor displays and lighting stationary',()=>{
   assert.equal(texture.version,still);
   room.unload();
 });
+
+test('outdoor crowd wraps around the stage, animates and keeps cast sightlines clear', async()=>{
+  const {cityAudienceLayout}=await import('../areas/wardrobe-concert/city-night-audience.js');
+  const fans=cityAudienceLayout(), room=build();
+  const crowd=room.scene.getObjectByName('City Concert Audience');
+  assert.equal(fans.length,44);
+  assert.ok(crowd.children.every(m=>m.isInstancedMesh&&m.count===fans.length));
+  assert.ok(crowd.getObjectByName('City fans phone'));
+  assert.ok(crowd.getObjectByName('City fans lightstick'));
+  assert.equal(new Set(fans.map(f=>f.mode)).size,5);
+  const {width,depth,z}=cityStageLayout;
+  const camera=new THREE.Vector3(...room.config.position);
+  for(const f of fans){
+    assert.ok(Math.abs(f.x)<cityStreetLayout.roadHalfWidth-.35);
+    assert.ok(Math.abs(f.x)>width/2+.25||Math.abs(f.z-z)>depth/2+.25);
+    // A nearer fan must not enter a line from the camera to any performer.
+    for(const slot of cityStageLayout.slots){
+      if(f.z<=slot.z||f.z>=camera.z)continue;
+      const ratio=(camera.z-f.z)/(camera.z-slot.z);
+      const lineX=slot.x*ratio;
+      assert.ok(Math.abs(f.x-lineX)>.7,JSON.stringify(f));
+    }
+  }
+  const arms=crowd.getObjectByName('City fans rightArm');
+  const before=arms.instanceMatrix.array.slice();
+  for(let i=0;i<100;i++)room.update(1/60);
+  assert.notDeepEqual(arms.instanceMatrix.array,before);
+  assert.ok(arms.instanceMatrix.array.every(Number.isFinite));
+  room.unload();
+});
+
+test('public NPCs walk, pause, turn toward the concert and resume in disjoint sidewalk sections',async()=>{
+  const {createCityNightPublic,publicRoutes}=await import('../areas/wardrobe-concert/city-night-public.js');
+  const scene=new THREE.Scene();
+  const publicNpc=createCityNightPublic({THREE,scene,reducedMotion:()=>false});
+  const {people}=publicNpc;
+  assert.equal(people.length,6);
+  const start=people.map(p=>p.root.position.clone());
+  const states=people.map(()=>new Set());
+  for(let i=0;i<600;i++){
+    publicNpc.update(.05);
+    people.forEach((p,j)=>{
+      states[j].add(p.mode);
+      assert.ok(Math.abs(p.root.position.x)>=5.9&&Math.abs(p.root.position.x)<=6.61);
+      assert.ok(p.z>=publicRoutes[Math.floor(j/2)].min&&p.z<=publicRoutes[Math.floor(j/2)].max);
+      assert.ok(Math.abs(p.root.position.y-.165)<1e-7);
+      assert.ok(p.rig.joints.get('leftHip').rotation.toArray().slice(0,3).every(Number.isFinite));
+    });
+  }
+  assert.ok(people.every((p,i)=>p.root.position.distanceTo(start[i])>.05));
+  assert.ok(states.every(s=>s.has('walk')&&s.has('watch')));
+  const watch=people.find(p=>p.mode==='watch');
+  if(watch){
+    publicNpc.update(.2);
+    const expected=Math.atan2(-watch.root.position.x,-watch.root.position.z);
+    assert.ok(Math.abs(Math.sin(watch.root.rotation.y-expected))<.4);
+  }
+  publicNpc.dispose();
+  assert.equal(publicNpc.group.parent,null);
+});
+
+test('outdoor crowd and pedestrian positions remain stable with reduced motion',()=>{
+  const scene=new THREE.Scene();
+  const room=wardrobe.load().sceneFactories[4].build({THREE,scene,reducedMotion:()=>true});
+  const group=scene.getObjectByName('City Public NPCs');
+  const positions=group.children.map(n=>n.position.toArray());
+  const arms=scene.getObjectByName('City fans leftArm');
+  const before=arms.instanceMatrix.array.slice();
+  for(let i=0;i<180;i++)room.update(1/60);
+  assert.deepEqual(group.children.map(n=>n.position.toArray()),positions);
+  assert.deepEqual(arms.instanceMatrix.array,before);
+  room.unload();
+  assert.equal(group.parent,null);
+});
