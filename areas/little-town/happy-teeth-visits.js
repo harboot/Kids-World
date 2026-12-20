@@ -13,14 +13,10 @@ import { teethLayout } from './happy-teeth-layout.js';
 import { happyTeethConfig as config } from './happy-teeth-config.js';
 import { createSceneKit } from '../../core/scene-kit.js';
 
-// The patient half of Happy Teeth. Ten people form a pool; the random arrival clock of happy-teeth-flow.js
-// sends them in through the door one by one (a child sometimes with a parent), to a free seat on a
-// waiting bench. A picture bubble always floats over what must be tapped next (see Bubbles below): tap the
-// patient and they walk to a free exam chair; tap their doctor (chair rises, lamp on, the doctor looks); tap
-// the tooth brush on the cart (it flies to the big tooth and brushes until it sparkles; the plaque returns a few seconds later); tap the hand mirror (the patient holds it up and
-// smiles); tap the sticker dispenser and then one of the three big stickers (it sticks on the shirt front);
-// the patient pays at the reception desk and leaves through the door. Nothing here scores, penalises or
-// times the player, and there is no dragging.
+// The patient half of Happy Teeth. Ten people form a pool; children can arrive with a parent.
+// In normal play the coordinator advances every check-up, including payment and cleanup.
+// The manual tap sequence is kept only for the layout/authoring option. Bubbles indicate
+// waiting patients; optional tap surprises never decide whether a patient receives care.
 const benchSeats = {
   'bench-a': { xs: [-0.667, 0, 0.667], top: 0.545, half: 1.0, adult: true },
   'bench-b': { xs: [-0.667, 0, 0.667], top: 0.545, half: 1.0, adult: true },
@@ -34,7 +30,7 @@ const chairLinks = {
 const exitDistance = 1.6;
 const walkOver = new Set(['floor-mat']);
 
-export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template, placement, stations, furniture, actors, staff = [], doorPoint, random, reducedMotion = () => false, name = 'Happy Teeth', audio = null }) {
+export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template, placement, stations, furniture, actors, staff = [], doorPoint, random, reducedMotion = () => false, name = 'Happy Teeth', audio = null, automatic = false }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const props = createServiceProps(THREE, scene, { pictures: teethBubblePictures });
   const byId = new Map(stations.map(station => [station.id, station]));
@@ -386,7 +382,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     const chair = visit.chair && chairOf(visit.chair);
     if (event.type === 'call') startToChair(visit);
     else if (event.type === 'exam') openExam(chair);
-    else if (event.type === 'brush') { if (!scrubbing()) chair.plaque?.dirty(); sendBrush(chair); }
+    else if (event.type === 'brush') { chair.plaque?.dirty(); sendBrush(chair); }
     else if (event.type === 'brush-done') { audio?.play('sparkle', chair.tooth.object); returnBrush(chair); chair.plaque?.set(1); chair.plaque?.sparkle(config.sparkleSeconds); dirtyIn = config.plaqueBackSeconds; }
     else if (event.type === 'mirror') sendMirror(visit, chair);
     else if (event.type === 'mirror-end') returnMirror(chair);
@@ -413,6 +409,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     proxy.position.y = y;
     root.add(proxy);
   };
+  const freeChair = () => flow.freeChairs(id => { const rec = chairOf(id); return rec.seat.available() && rec.station.object.visible; })[0];
   const reactOf = person => person.actor.root.userData.react?.('no');
   const patientTargets = visitors.map((visitor, i) => {
     const height = visitor.actor.bodyHeight ?? 1.6;
@@ -420,9 +417,10 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     return {
       id: `teeth-patient-${i + 1}`, sceneId, object: visitor.actor.root, enabled: () => true,
       onTap() {
+        if (automatic) { visitor.actor.root.userData.react?.('wave'); audio?.play('sparkle', visitor.actor.root); return; }
         const visit = visitor.visit;
         if (!visit || visit.patient !== visitor || visit.state !== 'waiting' || visitor.status !== 'sitting') return;
-        const chair = flow.freeChairs(id => { const rec = chairOf(id); return rec.seat.available() && rec.station.object.visible; })[0];
+        const chair = freeChair();
         if (!chair || !flow.call(visit.id, chair)) reactOf(visitor);
       },
     };
@@ -431,7 +429,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     hit(person.root, 'Staff hit area', [.8, 1.7, .8], .85);
     return {
       id: `teeth-staff-${i + 1}`, sceneId, object: person.root, enabled: () => true,
-      onTap() { if (person.role?.chair) flow.startExam(person.role.chair); else person.root.userData.react?.('serve'); },
+      onTap() { if (automatic) { person.root.userData.react?.('wave'); audio?.play('sparkle', person.root); return; } if (person.role?.chair) flow.startExam(person.role.chair); else person.root.userData.react?.('serve'); },
     };
   });
   // Tools on the carts and dispenser are tapped only while they are the next step; their hit box is on only then.
@@ -530,7 +528,33 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
         item.scaleNow = reducedMotion() ? goal : (item.scaleNow ?? 1) + (goal - (item.scaleNow ?? 1)) * Math.min(1, dt * 5);
         item.group.scale.setScalar(item.scaleNow);
       }
-      item.proxy.visible = relevant[item.kind](item);
+      item.proxy.visible = automatic ? item.group.visible : relevant[item.kind](item);
+    }
+  }
+
+  // The equipment is shared: do not start a new brushing or mirror animation
+  // until the previous prop has returned to its cart.
+  let autoClock = 0, spillClock = 3, choiceClock = 0;
+  function advanceClinic(dt) {
+    const choosing = firstIn('choosing');
+    choiceClock = choosing ? choiceClock + dt : 0;
+    if ((autoClock -= dt) > 0) return;
+    autoClock = .4;
+    const waiting = firstIn('waiting'), free = freeChair();
+    if (waiting && free && waiting.patient.status === 'sitting') flow.call(waiting.id, free);
+    const exam = firstIn('chair-wait');
+    if (exam) flow.startExam(exam.chair);
+    const brush = firstIn('brush');
+    if (brush && !scrubbing() && ![...scrubBrushes.values()].some(entry => entry.model.visible)) flow.startBrush(brush.chair);
+    const mirror = firstIn('mirror');
+    if (mirror && !heldMirror.visible) flow.showMirror(mirror.id);
+    if (choosing && choiceClock >= 1.2) {
+      const pictures = ['star', 'heart', 'tooth'];
+      flow.stick(choosing.id, pictures[(choosing.id - 1) % pictures.length]);
+      choiceClock = 0;
+    } else if (!choosing) {
+      const sticker = firstIn('sticker');
+      if (sticker) flow.openStickers(sticker.id);
     }
   }
 
@@ -562,6 +586,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     for (const visit of flow.visits) {
       if (visit.state === 'lowering' && furniture.chairLift(visit.chair) < .02) depart(visit, { pay: true });
     }
+    if (automatic) advanceClinic(dt);
     updateScrub(dt);
     updateDirty(dt);
     const scrubVisit = flow.visits.find(visit => visit.state === 'scrubbing');
@@ -571,6 +596,11 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
     updateStickers(dt);
     bubblePool.update(dt, wishes());
     spill.update(dt);
+    if (automatic) {
+      if (spill.tapTarget.object.visible && spill.tapTarget.enabled()) {
+        if ((spillClock -= dt) <= 0) { spill.tapTarget.onTap(); spillClock = 3; }
+      } else spillClock = 3;
+    }
   }
 
   const spill = createFloorSpill(THREE, {
@@ -585,6 +615,7 @@ export function createHappyTeethVisits(THREE, { scene, sceneId, engine, template
   function reset() {
     flow.reset();
     dirtyIn = 0;
+    autoClock = choiceClock = 0; spillClock = 3;
     for (const visitor of visitors) {
       if (visitor.walk) placement.register(visitor.actor.root, visitor.actor.radius);
       removeSticker(visitor);

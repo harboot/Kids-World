@@ -18,7 +18,7 @@ function sideSpots({ halfX, halfZ }, flip) {
   };
 }
 
-export function createHappyTeethResidents(THREE, { scene, template, placement, stations, furniture, reducedMotion = () => false, audio = null }) {
+export function createHappyTeethResidents(THREE, { scene, template, placement, stations, furniture, reducedMotion = () => false, audio = null, automatic = false }) {
   const byId = new Map(stations.map(station => [station.id, station]));
   const rand = seededRandom(20262);
   const doorPoint = new THREE.Vector3(-teethLayout.width / 2 + .62, 0, teethLayout.doorZ);
@@ -94,7 +94,7 @@ export function createHappyTeethResidents(THREE, { scene, template, placement, s
   });
 
   const visits = createHappyTeethVisits(THREE, {
-    scene, sceneId: template.config.id, engine, template, placement, stations, furniture, actors: patientActors, staff: allStaff, doorPoint, random: rand, reducedMotion, audio,
+    scene, sceneId: template.config.id, engine, template, placement, stations, furniture, actors: patientActors, staff: allStaff, doorPoint, random: rand, reducedMotion, audio, automatic,
   });
 
   const jobs = staff.map(({ role, chair }) => {
@@ -143,6 +143,7 @@ export function createHappyTeethResidents(THREE, { scene, template, placement, s
     restoreState(state) {
       engine.restoreState(state);
       visits.reset();
+      for (const actor of actors) actor.root.userData.resetReaction?.();
     },
   };
 }
