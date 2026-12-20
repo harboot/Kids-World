@@ -153,7 +153,8 @@ export function createMassageModels(THREE, kit) {
     disc(root, cream, [0.1, 0.12, 0.1], [0.34, 0.62, -0.16]);
     ball(root, 0xffb347, [0.04, 0.07, 0.04], [0.34, 0.72, -0.16]);
     hitBox(root, [1.06, 0.95, 0.76], [0, 0.47, 0]);
-    return on => stones.forEach(stone => { stone.material = stone.material.clone(); stone.material.color.setHex(on ? 0x6a4a40 : stoneDark); });
+    for (const stone of stones) stone.material = stone.material.clone();
+    return on => stones.forEach(stone => stone.material.color.setHex(on ? 0x6a4a40 : stoneDark));
   }
 
   // Foot bath: a round wooden tub of warm water with petals, and a low stool with a folded towel to sit on.
@@ -172,6 +173,7 @@ export function createMassageModels(THREE, kit) {
   function andonLamp(root) {
     box(root, black, [0.46, 0.06, 0.46], [0, 0.03, 0]);
     const paper = box(root, shoji, [0.36, 0.6, 0.36], [0, 0.4, 0]);
+    paper.name = "Andon paper";
     for (const [x, z] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) box(root, black, [0.04, 0.66, 0.04], [x, 0.4, z]);
     for (const y of [0.1, 0.7]) box(root, black, [0.42, 0.04, 0.42], [0, y, 0]);
     for (const y of [0.3, 0.5]) for (const s of [-1, 1]) {
@@ -248,9 +250,10 @@ export function createMassageModels(THREE, kit) {
     box(root, red, [0.64, 0.05, 0.64], [0, 0.42, 0]);
     box(root, stone, [0.5, 0.03, 0.5], [0, 0.44, 0]);
     [[-0.15, -0.1, 1.9], [0.12, -0.14, 1.7], [0.0, 0.08, 1.95], [-0.12, 0.14, 1.55], [0.16, 0.1, 1.75]].forEach(([x, z, h]) => {
-      disc(root, green, [0.07, h, 0.07], [x, 0.44 + h / 2, z]);
-      for (let y = 0.9; y < h; y += 0.45) disc(root, gold, [0.09, 0.03, 0.09], [x, 0.44 + y, z]);
-      ball(root, greenLight, [0.2, 0.05, 0.1], [x + 0.1, 0.44 + h - 0.1, z]).rotation.z = 0.5;
+      const stalk = group(root, 'Bamboo stalk', [x,.44,z]);
+      disc(stalk, green, [0.07, h, 0.07], [0,h/2,0]);
+      for (let y = 0.9; y < h; y += 0.45) disc(stalk, gold, [0.09, 0.03, 0.09], [0,y,0]);
+      ball(stalk, greenLight, [0.2, 0.05, 0.1], [.1,h-.1,0]).rotation.z = .5;
     });
   }
 

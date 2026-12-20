@@ -880,3 +880,12 @@ decorative display models, pooled accessory replicas and particles; service wate
 controlled by the visit flow. The shared render pipeline and native frustum culling are unchanged. Timed
 service updates cannot be distance-throttled. Browser/mobile visual inspection and fresh FPS, draw-call and
 triangle measurements are pending.
+
+## Family Massage guided-exploration change
+
+The ryokan opens fully furnished with the existing fixed camera, universal resident rig, distance-gated
+poses, and access-grid walking. The visit coordinator automatically schedules shoe removal, adult massage,
+child foot baths, tea and departure. Shared bath stones wait for the previous return flight; tea refill uses
+the existing timer and cup logic. Separate, bounded cosmetic animations use scene-local pooled display props,
+petals, rings and hearts, native frustum culling, and the existing renderer. Treatment timing is not
+distance-throttled. Mobile WebGL smoke testing and fresh FPS, triangle and draw-call measurements remain pending.

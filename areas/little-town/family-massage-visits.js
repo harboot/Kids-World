@@ -7,15 +7,9 @@ import { createMassageProps, createFloaters } from './family-massage-props.js';
 import { massageBubblePictures } from './family-massage-bubbles.js';
 import { massageLayout } from './family-massage-layout.js';
 
-// The guest half of Family Massage. Ten customers (the people of family-massage-people.js) come ONE BY ONE through the
-// noren door, at most four inside, and are served at the same time: the child taps them one by one. A picture bubble
-// floats over what must be tapped next, the hand guide points at the same thing, and nothing times or scores the child:
-//   shoe shelf (any part) -> the shoes of everybody at the door fly onto the shelf, bare feet -> they sit on the waiting benches
-//   a customer on a bench -> an adult lies face down on a mat, a child sits at the foot bath
-//   towel shelf (any part) -> warm towels fly onto the backs, then the therapists massage shoulder, back, feet
-//   hot stones (any part) -> the stones fly into the foot bath, steam rises while the child soaks
-//   then the customer walks to the long tea table and drinks standing (3 cups; the server refills when the table is tapped)
-//   and leaves: the shoes fly back to the feet, a wave and out of the door.
+// Guests arrive individually, change shoes, wait, receive a massage or foot bath, drink tea,
+// and depart. Normal play advances each visit automatically; the former tap sequence is
+// retained only for authoring. Cosmetic taps never change a guest's treatment.
 const bench = { xs: [-.35, .35], top: .55, ids: ['waiting-bench-a', 'waiting-bench-b'] };
 const bathSeatTop = .39;
 const regionZ = { shoulder: -.5, back: 0, feet: .6 };         // along the mat (head toward -z)
@@ -25,14 +19,14 @@ const standXs = [-.6, 0, .6];   // three places in front of the long tea table, 
 const cupHeight = .83;
 const exitDistance = 1.6;
 
-export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, template, placement, stations, furniture, actors, staff, staffActors, doorPoint, random, reducedMotion = () => false, audio = null, config, name = 'Family Massage' }) {
+export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, template, placement, stations, furniture, actors, staff, staffActors, doorPoint, random, reducedMotion = () => false, audio = null, config, name = 'Family Massage', automatic = false }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const props = createMassageProps(THREE, kit);
   const byId = new Map(stations.map(station => [station.id, station]));
   const shown = id => !!byId.get(id)?.object.visible;
   const outside = new THREE.Vector3(-massageLayout.width / 2 - exitDistance, 0, doorPoint.z);
   const flow = createMassageFlow({
-    gap: config.arrivalGap, firstGap: [config.firstFamily, config.firstFamily], shoeSeconds: config.shoeSeconds, random,
+    gap: config.arrivalGap, firstGap: [config.firstFamily, config.firstFamily], shoeSeconds: config.shoeSeconds, maxInside: config.maxInside, random,
     seconds: { towel: config.towelSeconds, shoulder: config.massageSeconds, back: config.massageSeconds, feet: config.massageSeconds,
       stones: config.stoneSeconds, steam: config.steamSeconds, tea: config.teaSeconds },
   });
@@ -163,7 +157,7 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
   // Where this customer goes, or null when no place is free.
   function placeFor(guest) {
     const mat = freeMat();
-    if (guest.actor.child) return bathFree() ? { kind: 'bath' } : mat ? { kind: 'mat', mat } : null;
+    if (guest.actor.child) return bathFree() ? { kind: 'bath' } : !automatic && mat ? { kind: 'mat', mat } : null;
     return mat ? { kind: 'mat', mat } : null;
   }
   const relaxed = visit => regionSteps.includes(visit?.state) && visit.busy > 0;
@@ -412,9 +406,10 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     else if (type === 'call') settle(visit);
     else if (type === 'start') {
       if (step === 'towel') sendTowel(visit);
-      else if (step === 'stones') sendStones();
+      else if (step === 'stones') { setOn(tray, true); sendStones(); }
       else if (step === 'steam') audio?.play('steam', byId.get('foot-bath').object);
       else if (regionSteps.includes(step)) {
+        aim(visit, step);
         audio?.play('knead', guest.place?.station.object ?? byId.get('massage-mat-a').object);
         setMode(therapistFor(guest), regionMode[step]);
       } else if (step === 'tea') drink(visit);
@@ -425,7 +420,6 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     else if (type === 'leave') depart(guest, !!visit.aborted);
     else if (type === 'bubble') {
       if (visit.state === 'stones' && visit.busy === 0) setOn(tray, false);   // the next tap must switch it on, not off
-      if (regionSteps.includes(visit.state) && visit.busy === 0) aim(visit, visit.state);
     }
   });
   // A tap on the shoe shelf, towel shelf or hot stones serves everybody who waits for it.
@@ -465,12 +459,27 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
     const height = guest.actor.bodyHeight ?? 1.6;
     hit(guest.actor.root, 'Guest hit area', [.8, height * .95, .8], height * .5);
     return { id: `massage-guest-${i + 1}`, sceneId, object: guest.actor.root, enabled: () => true,
-      onTap() { if (guest.visit?.state === 'waiting' && !callGuest(guest)) react(guest.actor); } };
+      onTap() {
+        if (automatic) {
+          if (guest.actor.root.visible) {
+            if (!['prone','drink'].includes(activityOf(guest)) && guest.actor.activity?.kind !== 'drink') react(guest.actor, 'wave');
+            floaters.emit('heart', headTop(guest, new THREE.Vector3()), {scale:1.5,span:1.4});
+            audio?.play('gong', guest.actor.root);
+          }
+        } else if (guest.visit?.state === 'waiting' && !callGuest(guest)) react(guest.actor);
+      } };
   });
   const staffTargets = staff.map((entry, i) => {
     hit(entry.person.root, 'Staff hit area', [.8, 1.7, .8], .85);
     return { id: `massage-staff-${i + 1}`, sceneId, object: entry.person.root, enabled: () => true,
-      onTap() { react(entry.person, 'serve'); } };
+      onTap() {
+        if (automatic) {
+          if (!entry.state.mode) react(entry.person, 'wave');
+          const top = entry.person.rig.joints.get('head').getWorldPosition(new THREE.Vector3()); top.y += .32;
+          floaters.emit('heart', top, {scale:1.5,span:1.4});
+          audio?.play('gong', entry.person.root);
+        } else react(entry.person, 'serve');
+      } };
   });
 
   // Arrivals -----------------------------------------------------------------------------------------------------
@@ -517,6 +526,20 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
   }
 
   // Frame update ----------------------------------------------------------------------------------------------------
+  let autoClock = 0;
+  function advanceSpa(dt) {
+    if ((autoClock -= dt) > 0) return;
+    autoClock = .4;
+    for (const visit of flow.visits) {
+      if (visit.aborted || visit.busy > 0) continue;
+      if (visit.state === 'shoes') flow.shoes(visit.id);
+      else if (visit.state === 'waiting') callGuest(visit.guest);
+      else if (visit.state === 'towel') flow.tap(visit.id, 'towel');
+      else if (visit.state === 'stones' && !bathStones.length && !carry.flights.some(f => f.model.name === 'Hot stone')) flow.tap(visit.id, 'stones');
+      else if (visit.state === 'tea' && !hasTea(visit)) refill();
+    }
+  }
+
   function update(dt) {
     syncVirtuals();
     syncCups();
@@ -548,11 +571,12 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
         else if (hasTea(visit)) flow.sip(visit.id);
       }
     }
+    if (automatic) advanceSpa(dt);
     emitEffects(dt);
     followProps();
     carry.update(dt);
     floaters.update(dt);
-    bubblePool.update(dt, chooseWishes(wishes(), config.maxBubbles));
+    bubblePool.update(dt, automatic ? [] : chooseWishes(wishes(), config.maxBubbles));
   }
   // The towel follows the body while it lies on it.
   function followProps() {
@@ -570,6 +594,7 @@ export function createFamilyMassageVisits(THREE, { scene, sceneId, engine, templ
   }
   function reset() {
     flow.reset();
+    autoClock = retry = emitClock = 0;
     timers = [];
     for (const guest of guests) {
       if (guest.walk) placement.register(guest.actor.root, guest.actor.radius);
