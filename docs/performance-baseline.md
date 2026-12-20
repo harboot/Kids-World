@@ -889,3 +889,14 @@ child foot baths, tea and departure. Shared bath stones wait for the previous re
 the existing timer and cup logic. Separate, bounded cosmetic animations use scene-local pooled display props,
 petals, rings and hearts, native frustum culling, and the existing renderer. Treatment timing is not
 distance-throttled. Mobile WebGL smoke testing and fresh FPS, triangle and draw-call measurements remain pending.
+
+## Laundry guided-exploration change
+
+The laundromat opens furnished with fixed camera, resident rig and existing access-grid walking.
+The visit coordinator automatically advances ready customers through two washers, two dryers and
+one iron station, preserving machine ownership and waiting for arrival and transfers to finish.
+Cosmetic bubbles and socks use bounded timers and scene-local reusable meshes; the display clothes,
+bin and decorative reactions reuse existing models. The service drum and iron have independent
+transforms; no new render pipeline or per-frame mesh creation is introduced. Service scheduling
+is not distance-throttled. A mobile WebGL smoke test and fresh FPS, draw-call and triangle
+measurements remain pending.

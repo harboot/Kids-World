@@ -9,9 +9,9 @@ import { laundryBubblePictures } from './laundry-bubbles.js';
 import { laundryLayout } from './laundry-layout.js';
 
 // The customer half of the Laundry. Eight customers (the people of laundry-people.js) come ONE BY ONE through the glass
-// door, at most four inside, each with one basket of dirty clothes. It is self service: nobody sits down while their
-// clothes are in a machine, they stand at it. A picture bubble floats over what must be tapped next, the hand guide
-// points at the same thing, and nothing times or scores the child:
+// door, at most four inside, each with one basket of dirty clothes. Customers stand by their machine.
+// Normal play automatically advances each step; the optional arrange mode retains picture requests. Neither mode
+// times or scores the child:
 //   the seated customer (tap, a washer must be free) walks to it and the clothes fly into the washer -> the washer (tap) starts, foam
 //   -> the clothes fly to a free dryer and the customer follows -> the dryer (tap) starts, warm tumble
 //   -> the clothes fly to the iron table and the customer follows -> the iron table (tap) -> the customer irons, then holds
@@ -22,7 +22,7 @@ const exitDistance = 1.6;
 const machineApproach = [[0, .95], [-.55, .95], [.55, .95]];
 const ironApproach = [[0, .95], [-.55, .95], [.55, .95]];
 
-export function createLaundryVisits(THREE, { scene, sceneId, engine, template, placement, stations, furniture, actors, staff, staffActors, doorPoint, random, reducedMotion = () => false, audio = null, config, name = 'Laundry' }) {
+export function createLaundryVisits(THREE, { scene, sceneId, engine, template, placement, stations, furniture, actors, staff, staffActors, doorPoint, random, reducedMotion = () => false, audio = null, config, automatic = false, name = 'Laundry' }) {
   const kit = createSceneKit(THREE, scene, { flatShading: true });
   const props = createLaundryProps(THREE, kit);
   const byId = new Map(stations.map(station => [station.id, station]));
@@ -30,7 +30,7 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
   const usable = id => shown(id) && byId.get(id).available();
   const outside = new THREE.Vector3(-laundryLayout.width / 2 - exitDistance, 0, doorPoint.z);
   const flow = createLaundryFlow({
-    gap: config.arrivalGap, firstGap: [config.firstArrival, config.firstArrival], random,
+    maxInside: config.maxInside, gap: config.arrivalGap, firstGap: [config.firstArrival, config.firstArrival], random,
     seconds: { load: config.loadSeconds, washing: config.washSeconds, drying: config.drySeconds, ironing: config.ironSeconds, show: config.showSeconds },
   });
   const carry = createCarry(THREE, scene, { reducedMotion, seconds: config.carrySeconds, audio });
@@ -155,7 +155,7 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
   }
 
   // The steps --------------------------------------------------------------------------------------------------
-  const door = id => toWorld(byId.get(id).object, 0, .6, .55, new THREE.Vector3());
+  const door = (id, out = new THREE.Vector3()) => toWorld(byId.get(id).object, 0, .6, .55, out);
   const running = new Map();   // machine id -> {kind: 'wash' | 'dry' | 'iron'}
   // The dirty clothes fly from the basket into the washer.
   function load(visit) {
@@ -185,25 +185,34 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
 
   function startMachine(visit, step) {
     const id = step === 'washing' ? visit.washer : step === 'drying' ? visit.dryer : ironTableId;
-    running.set(id, { kind: step });
+    running.set(id, { kind: step, elapsed: 0 });
     audio?.play(step === 'washing' ? 'wash' : step === 'drying' ? 'dry' : 'iron', byId.get(id).object);
     if (step === 'ironing') setKind(visit.guest, 'iron');
   }
   function endMachine(visit, step) {
     const id = step === 'washing' ? visit.washer : step === 'drying' ? visit.dryer : ironTableId;
-    running.delete(id);
+    stopMachine(id);
     const station = byId.get(id);
-    const glass = station.model.userData?.glass;
-    if (glass) glass.material.color.setHex(0xcfeaf5);
     audio?.play('ding', station.object);
+  }
+  function stopMachine(id) {
+    if (!id) return;
+    running.delete(id);
+    const { glass, drum, iron } = byId.get(id).model.userData;
+    if (glass) glass.material.color.setHex(0xcfeaf5);
+    if (drum) drum.rotation.z = 0;
+    if (iron) iron.position.z = .05;
+  }
+  function clearBundle(guest) {
+    const model = guest.ironBundle;
+    if (model) { carry.cancel(model); model.removeFromParent(); }
+    guest.ironBundle = null;
   }
   function show(visit) {
     const guest = visit.guest;
     setKind(guest, 'show');
     audio?.play('cheer', guest.actor.root);
-    const model = guest.ironBundle;
-    guest.ironBundle = null;
-    if (model) { carry.cancel(model); model.removeFromParent(); }
+    clearBundle(guest);
     const stack = props.stack();
     stack.scale.setScalar(.9 * factor(guest));
     stack.position.set(0, .08, .06);
@@ -216,6 +225,7 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
   function depart(guest) {
     if (guest.leaving) return;
     guest.leaving = true;
+    clearBundle(guest);
     guest.stack?.removeFromParent();
     guest.stack = null;
     if (guest.basket) { guest.basket.userData.dirty.visible = false; guest.basket.userData.clean.visible = !guest.visit?.aborted; }
@@ -245,7 +255,7 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
   function abort(visit) {
     if (!visit || visit.aborted) return;
     visit.aborted = true;
-    for (const id of [visit.washer, visit.dryer, ironTableId]) running.delete(id);
+    for (const id of [visit.washer, visit.dryer, visit.iron ? ironTableId : null]) stopMachine(id);
     flow.leave(visit.id);
   }
 
@@ -263,6 +273,7 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
   });
   // Taps on machines and on the iron table.
   furniture.setUseHandler?.(station => {
+    if (automatic) return false;
     if ([...washers, ...dryers, ironTableId].includes(station.id)) { flow.tapMachine(station.id); return true; }
     return false;
   });
@@ -280,11 +291,23 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
   const react = (person, kind = 'no') => person.root.userData.react?.(kind);
   // A seated customer can be sent to a washer once one is free.
   const dirtyOn = guest => guest.visit?.state === 'queue' && !guest.leaving && guest.holding && guest.visit.busy === 0 && flow.hasFreeWasher;
+  function happy(person, wave = true) {
+    if (!person.root.visible) return;
+    if (wave) react(person, 'wave');
+    person.rig.joints.get('head').getWorldPosition(point);
+    point.y += .32;
+    floaters.emit('heart', point, { scale: .9, span: 1.5, speed: .4 });
+    audio?.play('ding', person.root);
+  }
   const guestTargets = guests.map((guest, i) => {
     const height = guest.actor.bodyHeight ?? 1.6;
     hit(guest.actor.root, 'Customer hit area', [.8, height * .95, .8], height * .5);
     return { id: `laundry-customer-${i + 1}`, sceneId, object: guest.actor.root, enabled: () => true,
       onTap() {
+        if (automatic) {
+          happy(guest.actor, !guest.walk && !['carry', 'iron', 'show'].includes(guest.actor.activity?.kind) && !guest.basket?.userData.dirty.visible);
+          return;
+        }
         if (dirtyOn(guest) && flow.tapCustomer(guest.visit.id)) return;
         // Standing in front of the machine they wait for: a tap on them counts as a tap on that machine.
         const visit = guest.visit, machine = visit?.state === 'wash-ready' ? visit.washer : visit?.state === 'dry-ready' ? visit.dryer : visit?.state === 'iron-ready' ? ironTableId : null;
@@ -295,7 +318,7 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
   const staffTargets = staff.map((entry, i) => {
     hit(entry.person.root, 'Staff hit area', [.8, 1.7, .8], .85);
     return { id: `laundry-staff-${i + 1}`, sceneId, object: entry.person.root, enabled: () => true,
-      onTap() { react(entry.person, 'serve'); } };
+      onTap() { if (automatic) happy(entry.person); else react(entry.person, 'serve'); } };
   });
 
   // Arrivals -----------------------------------------------------------------------------------------------------
@@ -340,16 +363,20 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
 
   // Frame update ----------------------------------------------------------------------------------------------------
   const free = list => list.filter(usable);
-  let effectClock = 0;
+  let effectClock = 0, autoClock = 0;
   function animateMachines(dt) {
     effectClock -= dt;
     const puff = effectClock <= 0;
     if (puff) effectClock = .4;
-    for (const [id, { kind }] of running) {
+    for (const [id, run] of running) {
+      const { kind } = run;
+      run.elapsed += dt;
       const station = byId.get(id);
       if (!station?.object.visible) continue;
       const drum = station.model.userData?.drum, glass = station.model.userData?.glass;
       if (kind === 'ironing') {
+        const iron = station.model.userData.iron;
+        if (iron && !reducedMotion()) iron.position.z = .05 + .13 * Math.sin(run.elapsed * 5);
         if (puff) floaters.emit('steam', toWorld(station.object, .45 + (random() - .5) * .3, 1.15, 0, new THREE.Vector3()), { scale: .5, span: 1.4, speed: .4 });
         continue;
       }
@@ -393,11 +420,24 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
       if ((visit.state === 'entering' || visit.state === 'to-washer' || visit.state === 'to-dryer' || visit.state === 'to-iron') && guest.holding && !guest.flying) flow.arrived(visit.id);
       else if (visit.state === 'entering' && guest.status === 'stay') flow.arrived(visit.id);
     }
+    autoClock -= dt;
+    if (automatic && autoClock <= 0) {
+      autoClock = .4;
+      for (const visit of flow.visits) {
+        const { guest, state } = visit;
+        if (visit.aborted || !ready(guest)) continue;
+        if (dirtyOn(guest)) flow.tapCustomer(visit.id);
+        else {
+          const id = state === 'wash-ready' ? visit.washer : state === 'dry-ready' ? visit.dryer : state === 'iron-ready' ? ironTableId : null;
+          if (id) flow.tapMachine(id);
+        }
+      }
+    }
     animateMachines(dt);
     emitHearts(dt);
     carry.update(dt);
     floaters.update(dt);
-    bubblePool.update(dt, chooseWishes(wishes(), config.maxBubbles));
+    bubblePool.update(dt, automatic ? [] : chooseWishes(wishes(), config.maxBubbles));
   }
 
   // A machine, seat or table that is moved or turned gives up its customer.
@@ -407,10 +447,12 @@ export function createLaundryVisits(THREE, { scene, sceneId, engine, template, p
   function reset() {
     flow.reset();
     timers = [];
-    running.clear();
+    for (const id of [...washers, ...dryers, ironTableId]) stopMachine(id);
+    autoClock = retry = effectClock = 0;
     for (const guest of guests) {
       if (guest.walk) placement.register(guest.actor.root, guest.actor.radius);
       dropBasket(guest);
+      clearBundle(guest);
       guest.stack?.removeFromParent();
       Object.assign(guest, { walk: null, visit: null, seat: null, place: null, expect: null, holding: false, action: null, status: 'away', leaving: false, cooldown: 0, flying: 0, stack: null });
       guest.actor.root.visible = false;

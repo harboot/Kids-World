@@ -32,5 +32,5 @@ export function createLaundryFurniture(THREE, options) {
 
   const placed = complete();
   decorTaps = createLaundryDecorTaps(THREE, { stations: placed.stations, audio: options.audio, reducedMotion: options.reducedMotion });
-  return { ...placed, update(dt) { placed.update(dt); decorTaps.update(dt); }, setUseHandler(fn) { useHandler = fn; } };
+  return { ...placed, update(dt) { placed.update(dt); decorTaps.update(dt); }, restoreState(state) { decorTaps.reset(); placed.restoreState(state); }, setUseHandler(fn) { useHandler = fn; } };
 }

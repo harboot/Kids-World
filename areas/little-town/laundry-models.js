@@ -49,7 +49,7 @@ export function createLaundryModels(THREE, kit) {
     faceDisc(root, dryer ? orange : blueDark, 0.64, 0.08, [0, 0.55, 0.5]);
     const glassMesh = faceDisc(root, glass, 0.54, 0.09, [0, 0.55, 0.52]);
     glassMesh.material = glassMesh.material.clone();
-    const drum = group(root, 'Drum', [0, 0.55, 0.45]);
+    const drum = group(root, 'Drum', [0, 0.55, 0.585]);
     for (const [x, y, color] of [[0, 0.16, pink], [-0.14, -0.08, yellow], [0.14, -0.08, green]]) ball(drum, color, [0.1, 0.1, 0.05], [x, y, 0]);
     box(drum, white, [0.38, 0.05, 0.05], [0, 0, 0]);
     hitBox(root, [1.3, 1.5, 1.3], [0, 0.75, 0.1]);
@@ -185,8 +185,10 @@ export function createLaundryModels(THREE, kit) {
   // Trash bin: a steel can with a blue lid and a round opening ring.
   function trashBin(root) {
     disc(root, steel, [0.5, 0.7, 0.5], [0, 0.35, 0]);
-    disc(root, blue, [0.54, 0.08, 0.54], [0, 0.74, 0]);
-    disc(root, charcoal, [0.3, 0.02, 0.3], [0, 0.79, 0]);
+    const lid = group(root, 'Trash lid', [0, .74, -.26]);
+    disc(lid, blue, [0.54, 0.08, 0.54], [0, 0, .26]);
+    disc(lid, charcoal, [0.3, 0.02, 0.3], [0, .05, .26]);
+    root.userData.lid = lid;
     box(root, steelDark, [0.34, 0.05, 0.02], [0, 0.45, 0.25]);
   }
 
