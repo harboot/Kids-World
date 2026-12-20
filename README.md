@@ -19,7 +19,9 @@ Little Town is a set of role-play shops. Burger Shop opens fully furnished: cook
 a waiter carries orders to customers, and customers eat, pay and depart automatically. Tap a burger
 to see its ingredients float apart and reassemble. Fries jump, drinks bubble, and staff and customers
 perform playful reactions. The register, mini fridge, sauce stand, free stools, plate, bin and burger lamp
-also respond to taps; none of these surprises is required for service. Other shops still use their decorating and
+also respond to taps; none of these surprises is required for service. Happy Teeth also opens fully furnished:
+patients queue, receive a check-up, brushing, a mirror and a sticker, then pay and leave without player input.
+Tap people, equipment and decor for optional surprises. The remaining shops still use their decorating and
 picture-request activities. Imagination is an outdoor storybook where
 you build fences, paths and gardens and meet the characters.
 

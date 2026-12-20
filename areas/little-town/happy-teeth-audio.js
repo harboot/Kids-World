@@ -2,6 +2,7 @@
 import { note, noise, bell } from '../../core/audio-cues.js';
 
 export const happyTeethSounds = {
+  play: bell([84, 91, 96], .045, { step: .12, duration: .35 }),
   // A patient comes in: a soft three-note door chime.
   door: bell([84, 88, 91], .05, { step: .14, duration: .5 }),
   // Exam chair: a quiet motor hum rising or falling, and a lamp click.

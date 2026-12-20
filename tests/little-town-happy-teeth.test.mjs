@@ -6,7 +6,7 @@ import { createAccessMap } from '../core/shop/access.js';
 import { createHappyTeethScene } from '../areas/little-town/happy-teeth-scene.js';
 import { teethLayout } from '../areas/little-town/happy-teeth-layout.js';
 
-const build = () => createHappyTeethScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true });
+const build = () => createHappyTeethScene({ THREE, scene: new THREE.Scene(), reducedMotion: () => true }, { arrange: true });
 const wallIds = ['tooth-chart', 'brushing-poster', 'wall-clock', 'smile-sign', 'reward-chart'];
 
 test('Happy Teeth has the approved furniture, exactly five wall decorations and big tap items', () => {
@@ -51,4 +51,70 @@ test('test view places everything and the layout keeps the door and every piece 
   for (const chair of chairs) for (const side of sidesOf(chair)) assert.ok(result.map.reached(side.x, side.z), `${chair.id} ${side.x},${side.z}`);
   // Room for a doctor and an assistant behind each chair.
   for (const chair of chairs) for (const dx of [-0.35, 0.35]) assert.ok(result.map.reached(chair.x + dx, chair.z - chair.halfZ - 0.55), `${chair.id} staff ${dx}`);
+});
+
+function clinic(reducedMotion = false) {
+  const scene = new THREE.Scene();
+  const room = createHappyTeethScene({ THREE, scene, reducedMotion: () => reducedMotion });
+  const flow = room.residents.visits.flow;
+  const target = id => room.tapTargets.find(t => t.id === id);
+  const run = seconds => { for (let t = 0; t < seconds; t += .05) room.update(.05); };
+  const until = (condition, seconds = 160) => {
+    for (let t = 0; t < seconds; t += .05) { if (condition()) return true; room.update(.05); }
+    return condition();
+  };
+  return { scene, room, flow, target, run, until };
+}
+
+test('default clinic needs no arranging or taps and repeatedly completes patient visits', () => {
+  const { room, flow, until, target } = clinic();
+  assert.deepEqual(room.objectQueue, []);
+  assert.deepEqual(room.dragTargets, []);
+  assert.equal(room.tapGuide, false);
+  assert.ok(target('exam-chair-a').object.visible);
+  const events = new Set(), chairs = new Set();
+  flow.subscribe(e => { events.add(e.type); if (e.type === 'exam') chairs.add(e.visit.chair); });
+  assert.ok(until(() => flow.completedCount >= 3, 240), JSON.stringify(flow.visits.map(v => v.state)));
+  for (const event of ['call','exam','brush','brush-done','mirror','stick','lower','gone']) assert.ok(events.has(event), event);
+  assert.equal(chairs.size, 2);
+});
+
+test('tap effects cannot interrupt examination and return to their original pose', () => {
+  const { scene, room, flow, target, run, until } = clinic();
+  assert.ok(until(() => flow.visits.some(v => v.state === 'exam')));
+  const visit = flow.visits.find(v => v.state === 'exam');
+  const station = room.stations.find(s => s.id === visit.chair);
+  const original = station.on;
+  target(visit.chair).onTap();
+  target('tooth-model').onTap();
+  target('sink-mirror').onTap();
+  target('trash-bin').onTap();
+  target('reception-desk').onTap();
+  target('magazine-rack').onTap();
+  target('sticker-dispenser').onTap();
+  target('towel-shelf').onTap();
+  const brush = target('toothbrush-1');
+  brush.onTap();
+  run(.5);
+  assert.equal(station.on, original);
+  assert.ok(scene.getObjectByName('Tooth magic sparkle 0').visible);
+  assert.ok(scene.getObjectByName('Sink bubble 0').visible);
+  assert.ok(scene.getObjectByName('Reception coin 0').visible);
+  assert.ok(scene.getObjectByName('Magazine picture 0').visible);
+  assert.ok(brush.object.children[0].position.y > .1);
+  assert.ok(Math.abs(scene.getObjectByName('Trash lid').rotation.x) > .1);
+  room.restoreState(undefined);
+  assert.equal(flow.inside, 0);
+  assert.equal(scene.getObjectByName('Tooth magic sparkle 0').visible, false);
+  assert.equal(scene.getObjectByName('Trash lid').rotation.x, 0);
+  assert.equal(brush.object.children[0].position.y, 0);
+  assert.ok(until(() => flow.visits.some(v => v.state === 'exam')));
+});
+
+test('reduced-motion clinic still completes visits and removes floor stains automatically', () => {
+  const { room, flow, until } = clinic(true);
+  assert.ok(until(() => flow.completedCount > 0));
+  const stain = room.residents.visits.spill.tapTarget;
+  assert.ok(until(() => stain.object.visible, 90));
+  assert.ok(until(() => !stain.object.visible, 15));
 });

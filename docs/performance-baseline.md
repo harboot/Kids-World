@@ -861,3 +861,12 @@ its animation; the waiter and customer reactions do not change navigation or ord
 Reveal timing and automatic service are gameplay updates (not distance-throttled). No new rendering engine or
 post-processing is introduced. The historical all-scene counts above predate this change; a fresh mobile WebGL
 measurement (FPS, triangles and draw calls) and visual smoke test remain pending.
+
+## Happy Teeth guided-exploration change
+
+The clinic opens fully furnished with the existing fixed camera, resident rig, access-grid walking and
+distance-gated character poses. The automatic visit coordinator reuses the clinic flow, pooled brush/mirror
+props, payment and floor spill helpers. Shared equipment is serialized until it has returned to its cart.
+Tap effects are bounded timers with meshes created once, native frustum culling, and no new render pipeline;
+chair effects do not alter patient seating or the automatic lift. All service timing remains independent of
+viewer distance. A mobile visual smoke test and fresh FPS, draw-call and triangle measurements remain pending.
