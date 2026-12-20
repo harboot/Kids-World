@@ -1,13 +1,13 @@
 {
-  "version": "33c97c60888e124d6ca0c7b28c1640acae93ce3697eb1a6b010317ed3b49e54c",
+  "version": "2e45c513b7f177c0dd47dfa2245b89529d0d172a7ca5e357389ee7356b4c1eb2",
   "files": [
     {
       "path": "./area-catalog.js",
-      "revision": "4d27dc217919bd45f46fd4e7311f955fd18a4f236ee05caddad0c54b01ad1520"
+      "revision": "40d2224f5850dfca6390ea47c531e5f9e1c2678936fee641ad20699a56aed7a5"
     },
     {
       "path": "./area-stats.json",
-      "revision": "debb0b2a3924033dd895497a54a57ce73297dfaf22b830fe92fe4f92a104f252"
+      "revision": "2063cc784ccc7a1859c432f2ff13a10a2ae7281dd97fe3a3474049639d13c601"
     },
     {
       "path": "./areas/flower-garden/duck-pond-audio.js",
@@ -791,7 +791,11 @@
     },
     {
       "path": "./areas/wardrobe-concert/city-night-concert.js",
-      "revision": "c1283f88528dffc2a109cdf7efd8a1e57f2661ef83370bc8f6fb084a7e296216"
+      "revision": "71e685e7eb740afe7b52e8021ced0c620a37b158964608ae6ce05bca4efc0e7d"
+    },
+    {
+      "path": "./areas/wardrobe-concert/city-night-finale.js",
+      "revision": "2041165c25a409ca7837bb27d00a8f28933943993f13856e09bcfb7603396d11"
     },
     {
       "path": "./areas/wardrobe-concert/city-night-lighting.js",
@@ -835,7 +839,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/concert-performance.js",
-      "revision": "57d335979ce0b16ef74f31a8109c3565bdc5fe79ce50842676b8de2b4b5a33c8"
+      "revision": "b725a94810b775dec2e439e0aebc5f080fbc28077bf1a0dce3c79a4698916f11"
     },
     {
       "path": "./areas/wardrobe-concert/concert-rail.js",
@@ -871,7 +875,7 @@
     },
     {
       "path": "./areas/wardrobe-concert/metadata.js",
-      "revision": "ac2f198fcbf80181046c4b9b2d4c4cd71645f15135ed32b86e0d6f16533906bb"
+      "revision": "df555005c54c5eace2cedc411cdd81bfeba183df5d267ad75668afd98b910e51"
     },
     {
       "path": "./areas/wardrobe-concert/outfits.js",
@@ -888,6 +892,10 @@
     {
       "path": "./areas/wardrobe-concert/thumbnails/aria-wardrobe.jpg",
       "revision": "ee20dc9008e92b8bafeaba97e84ca5529c4443b0d3928bb528a51e9c2f520ed2"
+    },
+    {
+      "path": "./areas/wardrobe-concert/thumbnails/city-night-concert.jpg",
+      "revision": "ffdc7f671bc61bbc5b3ae4db4be2fe3e18a3f59bfe2cf590fd931524980c4b2b"
     },
     {
       "path": "./areas/wardrobe-concert/thumbnails/concert-stage.jpg",

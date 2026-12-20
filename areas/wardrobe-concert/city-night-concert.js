@@ -6,6 +6,7 @@ import { createCityNightLighting } from './city-night-lighting.js';
 import { cityStageLayout, createCityNightStage } from './city-night-stage.js';
 import { addPerformer, performers } from './performers.js';
 import { createConcertPerformance } from './concert-performance.js';
+import { createCityNightFinale } from './city-night-finale.js';
 import { createCityNightPlay } from './city-night-play.js';
 import { concertCues, showMusic, cityConcertTracks } from './concert-audio.js';
 
@@ -37,6 +38,7 @@ export function createCityNightConcert(context, descriptor, outfits = new Map())
   const performance = createConcertPerformance(actors, performers, descriptor.id, context.reducedMotion, cue);
 
   const play = createCityNightPlay(context,stage,cue);
+  const finale=createCityNightFinale(context,stage,{performance,audience,play,cue});
   let trackIndex=0;
   const tap=(id,object,action,sound)=>({id,object,guide:false,onTap(){action();cue(sound);return true;}});
   const cycleMusic=()=>{
@@ -52,7 +54,7 @@ export function createCityNightConcert(context, descriptor, outfits = new Map())
     ...street.billboards.screens.map((s,i)=>tap('city-billboard-'+i,s.group,()=>street.billboards.cycle(s),'ledMode')),
     tap('city-audience',audience.group,audience.cheer,'encoreBoard'),
     ...street.storefronts.map((s,i)=>tap('city-shop-window-'+i,s.object,s.cycle,'ledMode')),
-    ...play.targets,
+    ...play.targets,finale.target,
   ];
   const room=createSceneTemplate({
     ...descriptor, renderScene: scene, ground: () => 0,
@@ -62,14 +64,19 @@ export function createCityNightConcert(context, descriptor, outfits = new Map())
     framing: { verticalFov: 41, minVerticalFov: 38, fitNarrow: true, photoMagnification: 1.16 },
   }).complete({
     tutorial: false, tapGuide: false,
+    intro:{duration:5,cameraOffset:context.reducedMotion?.()?[0,0,0]:[-.65,.20,.55],cues:[
+      {at:.65,run:()=>cue('encoreBoard')},
+      {at:1.15,run:()=>audience.cheer()},
+      {at:2.10,run:()=>play.targets.find(t=>t.id==='city-bubbles')?.onTap()},
+    ]},
     music: showMusic,
     tapTargets: [...performance.tapTargets.map(target => ({...target, guide:false})),...equipment.map(t=>({...t,sceneId:descriptor.id,silent:true}))],
     update(dt, viewer) {
-      performance.update(dt, true); lighting.update(dt, viewer);street.update(dt,!!context.reducedMotion?.());
+      finale.update(dt);performance.update(dt, true); lighting.update(dt, viewer);street.update(dt,!!context.reducedMotion?.());
       audience.update(dt, viewer); publicPeople.update(dt, viewer);play.update(dt);
     },
     unload() {
-      play.dispose();publicPeople.dispose();
+      finale.dispose();play.dispose();publicPeople.dispose();
       for (const actor of actors) {
         const placement = actor.character.root.parent;
         actor.dispose();

@@ -170,7 +170,8 @@ export const areaMetadata = {
       },
       {
         "id": "city-night-concert",
-        "title": "City Night Concert"
+        "title": "City Night Concert",
+        "thumbnail": "areas/wardrobe-concert/thumbnails/city-night-concert.jpg"
       }
     ]
   }

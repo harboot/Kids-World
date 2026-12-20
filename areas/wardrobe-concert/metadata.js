@@ -12,6 +12,6 @@ export const metadata = {
     { id: 'nova-wardrobe', title: 'Nova’s Wardrobe', thumbnail: 'areas/wardrobe-concert/thumbnails/nova-wardrobe.jpg' },
     { id: 'luma-wardrobe', title: 'Luma’s Wardrobe', thumbnail: 'areas/wardrobe-concert/thumbnails/luma-wardrobe.jpg' },
     { id: 'concert-stage', title: 'Concert Stage', thumbnail: 'areas/wardrobe-concert/thumbnails/concert-stage.jpg' },
-    { id: 'city-night-concert', title: 'City Night Concert' },
+    { id: 'city-night-concert', title: 'City Night Concert', thumbnail: 'areas/wardrobe-concert/thumbnails/city-night-concert.jpg' },
   ],
 };

@@ -965,3 +965,17 @@ offer short, repeatable responses. Bubble, confetti and balloon effects reuse
 stack bursts. Reduced motion presents still effects and poses. No new lights,
 render passes or per-frame geometry/material creation are added. Browser visual
 and mobile GPU measurements remain pending.
+
+## City Night Concert — Phase 6
+
+The first visit uses CORE's standard five-second, fade-through-black scene
+introduction with a modest forward camera motion, audience cheer and bubbles;
+the normal fixed camera is restored before player interaction. The gold star on
+the stage apron is an optional encore, using CORE's temporary scene ride and
+existing cancel control. It smoothly frames all three performers, blends their
+celebration poses through the existing shared pose smoother, and returns to the
+automatic concert. Reduced motion keeps the camera fixed for both sequences.
+No extra camera or render loop is introduced. The scene menu thumbnail is an
+offline render of the actual scene geometry and reference camera, with
+approximate lighting rather than a browser screenshot. Visual device testing
+and hardware performance measurements remain pending.
