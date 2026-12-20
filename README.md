@@ -12,7 +12,7 @@ Open [Choose Area](https://harboot.github.io/Kids-World/) or launch an area dire
 | [Flower Garden](https://harboot.github.io/Kids-World/index.html?area=flower-garden) | Rabbit Hill, Duck Pond, Windmill Meadow, Little Farm, Vegetable Garden |
 | [Home Decor](https://harboot.github.io/Kids-World/index.html?area=home-decor) | Cozy Living Room, Cozy Bedroom, Cozy Kitchen, Storage & Bathroom |
 | [Little Town](https://harboot.github.io/Kids-World/index.html?area=little-town) | Burger Shop, Happy Teeth, Beauty Salon, Family Massage, Laundry |
-| [Wardrobe & Concert](https://harboot.github.io/Kids-World/index.html?area=wardrobe-concert) | Aria’s Wardrobe, Nova’s Wardrobe, Luma’s Wardrobe, Concert Stage |
+| [Wardrobe & Concert](https://harboot.github.io/Kids-World/index.html?area=wardrobe-concert) | Aria’s Wardrobe, Nova’s Wardrobe, Luma’s Wardrobe, Concert Stage, City Night Concert |
 | [Imagination](https://harboot.github.io/Kids-World/index.html?area=imagination) | Bear’s Tree Home |
 
 Little Town is a set of role-play shops. Burger Shop opens fully furnished: cooks prepare food,
