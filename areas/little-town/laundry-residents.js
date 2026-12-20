@@ -100,8 +100,11 @@ export function createLaundryResidents(THREE, { scene, template, placement, stat
       return engine.captureState().map((state, i) => ({ ...state, visible: actors[i].root.visible }));
     },
     restoreState(state) {
+      for (const actor of actors) engine.cancelActor(actor.name);
       engine.restoreState(state);
+      retry = 0;
       visits?.reset?.();
+      for (const actor of actors) actor.root.userData.resetReaction?.();
     },
   };
 }

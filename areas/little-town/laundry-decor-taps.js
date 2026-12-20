@@ -15,7 +15,7 @@ export function createLaundryDecorTaps(THREE, { stations, audio = null, reducedM
     'soap-machine'(model, parts, t, fade) {
       model.rotation.z = sin(t * 26) * 0.07 * fade;
       model.position.y = abs(sin(t * 13)) * 0.06 * fade;
-      parts.window.material.color.setHex(sin(t * 18) > 0 ? 0xfff2a8 : 0xbfe0f2);
+      parts.window.material.color.setHSL(.54 - .37 * Math.sin(Math.PI * t / duration), .7, .82);
     },
     'detergent-shelf'(model, parts, t) {
       parts.bottles.forEach((mesh, i) => {
@@ -65,6 +65,7 @@ export function createLaundryDecorTaps(THREE, { stations, audio = null, reducedM
       if (!reducedMotion()) active.set(station.id, 0);
       return true;
     },
+    reset() { for (const id of active.keys()) finish(id); active.clear(); },
     update(dt) {
       for (const [id, elapsed] of active) {
         const t = elapsed + dt, station = byId.get(id);

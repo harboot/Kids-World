@@ -25,8 +25,9 @@ Tap people, equipment and decor for optional surprises. Beauty Salon also runs a
 wait, get their hair washed, combed and restyled with accessories, pay and leave. Tap salon equipment,
 staff and customers for playful animations. Family Massage opens furnished too: guests remove shoes,
 wait, receive an adult massage or child foot bath, drink tea, put their shoes back on and leave. All treatment
-steps are automatic; the Japanese garden and spa decorations offer optional tap surprises. Laundry still uses
-its decorating and picture-request activities. Imagination is an outdoor storybook where
+steps are automatic; the Japanese garden and spa decorations offer optional tap surprises. Laundry opens fully furnished: customers automatically queue, wash, dry, iron, show their clean clothes
+and leave. Tap machines for soap bubbles and dancing socks, the folding table for floating clothes,
+or people and decorations for playful reactions. All five Little Town shops now use guided exploration. Imagination is an outdoor storybook where
 you build fences, paths and gardens and meet the characters.
 
 Use the arrows to switch scenes. Press **Play** where shown to start the scene’s
